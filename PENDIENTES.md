@@ -28,8 +28,15 @@ Cada bloque se cierra con: compilar · hornear lo que toque · capturas revisada
       músculos del pie del hombre (su GLB solo trae las piezas que cambian): comprobado en `mujer_planta.png`. Pendiente de revisión profesional y del director.
 - [x] Cámara de la vista inferior: no había fallo, `vista 4` es la superior y la inferior es `vista 5` (`pl_inferior.png`).
       Desde abajo la planta queda en sombra (las tres luces vienen de arriba): valorar una luz de relleno inferior.
-- [x] Oído interno sustituido por NIH 3D 3DPX-002432 (CC BY; `oido_nih.js`, encaje medio 0,44 mm, hoja `hoja_oido_nih.png`).
-      Pendiente del director clínico y de revisión profesional.
+- [x] Oído interno sustituido por NIH 3D 3DPX-002432 (CC BY; `oido_nih.js`, encaje medio 0,44 mm, p95 1,1, máx 1,6 mm).
+      Revisión del director aplicada: quiralidad forzada (derecho giro, izquierdo espejo; 0,88 frente a 0,99 mm del reparto
+      contrario), sin islas (cada pieza, una componente). Abierto: reparto cóclea/vestíbulo por un plano a la altura de la
+      ventana redonda (hoy por cercanía a las piezas de Z-Anatomy); contar las vueltas de la cóclea (2½–2¾) y ver ampollas y
+      pilar común en capturas grandes; orientación en el peñasco con el temporal en fantasma. Pendiente de revisión profesional.
+- [x] Aponeurosis plantar con la revisión del director (2026-11-23): vértice sobre la anchura de la tuberosidad (no del
+      calcáneo entero), lengüetas de los dedos 2.º–5.º casi paralelas (2,9 mm, el 5.º ×0,8) y más profundas al terminar
+      (6 → 2,5 mm bajo el hueso). Abierto (bajo): hueco entre la banda lateral y la central (simplificación declarada),
+      banda del 5.º quizá 0,6–0,7, espesor de la lámina; mecanismo de molinete cuando haya dedos con movimiento.
 - [ ] Riñón: la superficie ya es de BodyParts3D (libre). Pelvis renal y vasos intrarrenales, posible origen Cowley (CC BY-NC),
       sin fuente libre: modelarlos o dejarlos declarados (decide el usuario). HRA trae pirámides, papilas y columnas renales
       (CC BY) que podrían añadirse como corte del riñón.

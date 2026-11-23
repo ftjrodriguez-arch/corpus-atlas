@@ -81,7 +81,7 @@ function rejilla(P, celda) {
 }
 
 /* ── encaje de la malla de NIH sobre un conjunto de puntos de Corpus ── */
-function encajar(S, T) {   // S: puntos fuente (Float64Array), T: destino → { R, s, t, cs, err, espejo }
+function encajar(S, T, quiero) {   // S: puntos fuente, T: destino, quiero: true = solo espejo, false = solo giro → { R, s, t, cs, err, p95, max, espejo }
   const cs = centro(S), ct = centro(T), es = ejes(S, cs), et = ejes(T, ct);
   const escala0 = Math.sqrt(et.var.reduce((a, b) => a + b) / es.var.reduce((a, b) => a + b));
   const tam = Math.sqrt(et.var[0]), busca = rejilla(T, tam / 6);
@@ -93,6 +93,7 @@ function encajar(S, T) {   // S: puntos fuente (Float64Array), T: destino → { 
     let R = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
     for (let a = 0; a < 3; a++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) R[r][c] += et.ejes[a][r] * sig[a] * es.ejes[a][c];
     const espejo = det3(R) < 0;
+    if (quiero !== undefined && espejo !== quiero) continue;
     let s = escala0, t = ct.slice(), err = 0;
     const mueve = i => { const p = [S[i * 3] - cs[0], S[i * 3 + 1] - cs[1], S[i * 3 + 2] - cs[2]]; return [0, 1, 2].map(r => s * (R[r][0] * p[0] + R[r][1] * p[1] + R[r][2] * p[2]) + t[r]); };
     for (let it = 0; it < 30; it++) {
@@ -108,8 +109,11 @@ function encajar(S, T) {   // S: puntos fuente (Float64Array), T: destino → { 
       s = ra.reduce((acc, a, k) => acc + a[0] * Bb[k][0] + a[1] * Bb[k][1] + a[2] * Bb[k][2], 0) / ra.reduce((acc, a) => acc + a[0] ** 2 + a[1] ** 2 + a[2] ** 2, 0);
       const rc = [0, 1, 2].map(r => R[r][0] * ca[0] + R[r][1] * ca[1] + R[r][2] * ca[2]); t = [0, 1, 2].map(k => cq[k] - s * rc[k]);
     }
-    if (!mejor || err < mejor.err) mejor = { R, s, t, cs, err, espejo, sg };
+    if (!mejor || err < mejor.err) mejor = { R, s, t, cs, err, espejo, sg, mueve };
   }
+  // error de todos los vértices (sin descartar el 10 % peor): percentil 95 y máximo
+  const ds = []; for (let i = 0; i < S.length / 3; i++) ds.push(Math.sqrt(busca(mejor.mueve(i))[1]));
+  ds.sort((a, b) => a - b); mejor.p95 = ds[Math.floor(ds.length * 0.95)]; mejor.max = ds[ds.length - 1];
   return mejor;
 }
 
@@ -118,6 +122,31 @@ const copia = fs.existsSync(COPIA) ? JSON.parse(fs.readFileSync(COPIA, 'utf8')) 
 const nodos = {}; for (const nodo of js.nodes) { const ex = nodo.extras || {}; if (nodo.mesh != null && (ex.en === 'Vestibule' || ex.en === 'Cochlea') && ex.lado) (nodos[ex.lado] = nodos[ex.lado] || {})[ex.en] = nodo; }
 if (!Object.keys(nodos).length) { console.log('no hay oído interno en', F); process.exit(1); }
 const stl = DESHACER ? null : leeStl(STL);
+// Quiralidad: el STL es UN oído. Un lado se encaja con giro y el otro con espejo (director clínico, 2026-11-23: si no, la
+// espiral coclear de un lado giraría al revés). Se mide cada lado de las dos maneras y gana el reparto de menor error total.
+const elegido = {};
+if (!DESHACER) {
+  const ajustes = {};
+  for (const lado of Object.keys(nodos)) {
+    const T = [];
+    for (const en of ['Cochlea', 'Vestibule']) { const nodo = nodos[lado][en]; if (!nodo) continue;
+      const a = (copia[nodo.name] || js.meshes[nodo.mesh].primitives[0]).attributes; const p = leeAcc(a.POSITION); for (let i = 0; i < p.length; i++) T.push(p[i]); }
+    ajustes[lado] = { giro: encajar(stl.P, Float64Array.from(T), false), espejo: encajar(stl.P, Float64Array.from(T), true) };
+  }
+  const L = Object.keys(ajustes);
+  if (L.length === 2) {
+    const [a, b] = L, opA = ajustes[a].giro.err + ajustes[b].espejo.err, opB = ajustes[a].espejo.err + ajustes[b].giro.err;
+    elegido[a] = opA <= opB ? ajustes[a].giro : ajustes[a].espejo; elegido[b] = opA <= opB ? ajustes[b].espejo : ajustes[b].giro;
+    console.log(`quiralidad: ${a} ${opA <= opB ? 'giro' : 'espejo'} / ${b} ${opA <= opB ? 'espejo' : 'giro'} (error total ${(Math.min(opA, opB) * 1000).toFixed(2)} mm frente a ${(Math.max(opA, opB) * 1000).toFixed(2)} mm del reparto contrario)`);
+  } else for (const l of L) elegido[l] = ajustes[l].giro.err <= ajustes[l].espejo.err ? ajustes[l].giro : ajustes[l].espejo;
+}
+// componentes conexas de una lista de triángulos (para comprobar que cada pieza sale de una pieza, sin islas)
+function componentes(lista) {
+  const padre = new Map(), raiz = v => { while (padre.get(v) !== v) { padre.set(v, padre.get(padre.get(v))); v = padre.get(v); } return v; };
+  for (const f of lista) for (const v of f) if (!padre.has(v)) padre.set(v, v);
+  for (const [a, b, c] of lista) { const ra = raiz(a); padre.set(raiz(b), ra); padre.set(raiz(c), ra); }
+  const r = new Set(); for (const v of padre.keys()) r.add(raiz(v)); return r.size;
+}
 for (const lado of Object.keys(nodos)) {
   const pares = [['Cochlea', nodos[lado].Cochlea], ['Vestibule', nodos[lado].Vestibule]].filter(p => p[1]);
   const orig = {};
@@ -128,14 +157,24 @@ for (const lado of Object.keys(nodos)) {
   for (const [en] of pares) { P0[en] = leeAcc(orig[en].attributes.POSITION); A0[en] = {}; for (const k of Object.keys(orig[en].attributes)) if (k !== 'POSITION') A0[en][k] = leeAcc(orig[en].attributes[k]);
     for (let i = 0; i < P0[en].length; i++) T.push(P0[en][i]); for (let i = 0; i < P0[en].length / 3; i++) etiqueta.push(en); }
   T = Float64Array.from(T);
-  const E = encajar(stl.P, T), nv = stl.P.length / 3;
+  const E = elegido[lado], nv = stl.P.length / 3;
   const P = new Float64Array(nv * 3);
   for (let i = 0; i < nv; i++) { const p = [stl.P[i * 3] - E.cs[0], stl.P[i * 3 + 1] - E.cs[1], stl.P[i * 3 + 2] - E.cs[2]]; for (let r = 0; r < 3; r++) P[i * 3 + r] = E.s * (E.R[r][0] * p[0] + E.R[r][1] * p[1] + E.R[r][2] * p[2]) + E.t[r]; }
   // cada triángulo, a la pieza de Corpus más cercana a su centro
   const buscaT = rejilla(T, 0.0008), nt = stl.I.length / 3, tri = { Cochlea: [], Vestibule: [] };
   for (let t = 0; t < nt; t++) { const [a, b, c] = [stl.I[t * 3], stl.I[t * 3 + 1], stl.I[t * 3 + 2]];
     const q = [0, 1, 2].map(k => (P[a * 3 + k] + P[b * 3 + k] + P[c * 3 + k]) / 3); const [j] = buscaT(q); tri[etiqueta[j]].push(E.espejo ? [a, c, b] : [a, b, c]); }
-  console.log(`${lado}: encaje con ${E.espejo ? 'espejo' : 'giro'} (combinación ${E.sg}), escala ${E.s.toExponential(3)}, distancia media ${(E.err * 1000).toFixed(2)} mm; triángulos → cóclea ${tri.Cochlea.length}, vestíbulo ${tri.Vestibule.length}`);
+  // islas: los triángulos de una pieza que no están unidos a su componente mayor pasan a la otra pieza
+  for (const [de, a] of [['Cochlea', 'Vestibule'], ['Vestibule', 'Cochlea']]) {
+    const lista = tri[de], padre = new Map(), raiz = v => { while (padre.get(v) !== v) { padre.set(v, padre.get(padre.get(v))); v = padre.get(v); } return v; };
+    for (const f of lista) for (const v of f) if (!padre.has(v)) padre.set(v, v);
+    for (const [x, y, z] of lista) { const r = raiz(x); padre.set(raiz(y), r); padre.set(raiz(z), r); }
+    const cuenta = new Map(); for (const f of lista) { const r = raiz(f[0]); cuenta.set(r, (cuenta.get(r) || 0) + 1); }
+    let mayor = null, nm = -1; for (const [r, c] of cuenta) if (c > nm) { nm = c; mayor = r; }
+    const quedan = [], pasan = []; for (const f of lista) (raiz(f[0]) === mayor ? quedan : pasan).push(f);
+    if (pasan.length) { tri[de] = quedan; tri[a] = tri[a].concat(pasan); console.log(`  ${pasan.length} triángulos sueltos de ${de} pasan a ${a}`); }
+  }
+  console.log(`${lado}: encaje con ${E.espejo ? 'espejo' : 'giro'} (combinación ${E.sg}), escala ${E.s.toExponential(3)}, distancia media ${(E.err * 1000).toFixed(2)} mm, p95 ${(E.p95 * 1000).toFixed(2)} mm, máx ${(E.max * 1000).toFixed(2)} mm; triángulos → cóclea ${tri.Cochlea.length} (${componentes(tri.Cochlea)} componentes), vestíbulo ${tri.Vestibule.length} (${componentes(tri.Vestibule)} componentes)`);
   for (const [en, nodo] of pares) {
     const lista = tri[en]; if (!lista.length) { console.log('  sin triángulos para', en, '— se deja la original'); continue; }
     // vértices propios de la pieza

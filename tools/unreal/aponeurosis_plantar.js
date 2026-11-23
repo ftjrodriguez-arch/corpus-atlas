@@ -24,7 +24,8 @@ const CUERPO = process.argv.slice(2).find(a => !a.startsWith('--')) || 'hombre',
 const F = path.join(PO.IMP, CUERPO, 'muscular.glb'), DIR = path.join(PO.IMP, 'recortes'), COPIA = path.join(DIR, `${CUERPO}_aponeurosis_plantar_original.json`);
 const M = {   // medidas (m) y proporciones; revisar con el director clínico
   vertice_ancho: 0.018, vertice_tras_calcaneo: 0.016, vertice_medial: 0.30,
-  banda_ancho: 0.010, lengueta_ancho: 0.0035, lengueta_sep: 0.0042, banda_hasta_falange: 0.28,
+  banda_ancho: 0.010, lengueta_ancho: 0.0035, lengueta_sep: 0.0042, lengueta_sep_menor: 0.0029, banda_hasta_falange: 0.28,
+  bajo_hueso_punta: 0.0025,   // las lengüetas terminan en profundidad, junto a la vaina y la base de la falange
   lateral_ancho: 0.011, lateral_desde: 0.022,
   cuerda: 0.008,           // altura máxima sobre el fondo de la malla original en la misma franja (arco medial)
   bajo_hueso: 0.006,       // espesor de partes blandas entre el fondo del hueso y la aponeurosis donde no hay malla original
@@ -65,6 +66,11 @@ function huesos(lado) {
     const enZ = t => { const z0 = lo[2] + (hi[2] - lo[2]) * t, h = 0.004; let sx = 0, n2 = 0;
       for (let i = 0; i < b.nv; i++) if (Math.abs(b.P[i * 3 + 2] - z0) < h) { sx += b.P[i * 3]; n2++; } return [n2 ? sx / n2 : (lo[0] + hi[0]) / 2, z0]; };
     H[k] = { lo, hi, enZ };
+    if (k === 'calc') {   // anchura de la tuberosidad (tercio posterior y plantar; sin el sustentáculo, que sobresale a media altura)
+      let a = 1e9, z = -1e9;
+      for (let i = 0; i < b.nv; i++) if (b.P[i * 3 + 2] < lo[2] + 0.025 && b.P[i * 3 + 1] < lo[1] + 0.010) { a = Math.min(a, b.P[i * 3]); z = Math.max(z, b.P[i * 3]); }
+      H[k].tub = a < 1e8 ? [a, z] : [lo[0], hi[0]];
+    }
     for (let i = 0; i < b.nv; i += 2) H.pts.push(b.P[i * 3], b.P[i * 3 + 1], b.P[i * 3 + 2]);
   }
   for (const k of ['calc', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'fp1', 'fp2', 'fp3', 'fp4', 'fp5']) if (!H[k]) throw new Error(`falta el hueso ${k} (${lado})`);
@@ -79,9 +85,11 @@ function plantilla(H) {
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = b + j * (nu + 1) + i; T.push([a, a + 1, a + nu + 2], [a, a + nu + 2, a + nu + 1]); } };
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const c = H.calc, fuera = Math.sign(c.lo[0] + c.hi[0]) || 1;          // hacia fuera del lado (lateral)
-  const lat = fuera > 0 ? c.hi[0] : c.lo[0], med = fuera > 0 ? c.lo[0] : c.hi[0];
-  // vértice en la apófisis medial de la tuberosidad: tercio medial del calcáneo, por delante de su borde posterior
-  const A = [med + (lat - med) * M.vertice_medial, c.lo[2] + M.vertice_tras_calcaneo];
+  const lat = fuera > 0 ? c.hi[0] : c.lo[0];
+  // vértice en la apófisis medial de la tuberosidad: 30 % de la anchura de la TUBEROSIDAD desde medial (director, 2026-11-23:
+  // la caja del calcáneo entero incluye el sustentáculo y desplazaba el vértice), por delante de su borde posterior
+  const latT = fuera > 0 ? c.tub[1] : c.tub[0], medT = fuera > 0 ? c.tub[0] : c.tub[1];
+  const A = [medT + (latT - medT) * M.vertice_medial, c.lo[2] + M.vertice_tras_calcaneo];
   const A1 = [A[0] - fuera * M.vertice_ancho / 2, A[1]], A2 = [A[0] + fuera * M.vertice_ancho / 2, A[1]];
   // base: mitad de los metatarsianos (1.º medial, 5.º lateral)
   const mid = k => H['mt' + k].enZ(0.5);
@@ -93,8 +101,11 @@ function plantilla(H) {
     const mt = H['mt' + k], fp = H['fp' + k], p0 = mt.enZ(0.5), x0 = p0[0], z0 = baseZ(x0) - 0.003;
     const cab = mt.enZ(0.9), fin = fp.enZ(M.banda_hasta_falange), f1 = k === 1 ? 1.3 : 1, anchoK = M.banda_ancho * (k === 1 ? 1.35 : k === 5 ? 0.8 : 1);
     rejilla(8, 20, (u, v) => { const q = lerp([x0, z0], cab, v); return [q[0] + (u - 0.5) * anchoK * (1 - 0.15 * v), q[1]]; }, 'banda', [cab[0] - x0, cab[1] - z0]);
+    // lengüetas casi paralelas a los lados de la vaina flexora (no en «V»; director 2026-11-23, Bojsen-Møller 1976); la del dedo
+    // gordo flanquea el flexor largo hasta el complejo sesamoideo y conserva su separación
+    const sep = k === 1 ? M.lengueta_sep * f1 : M.lengueta_sep_menor * (k === 5 ? 0.8 : 1), abre = k === 1 ? [0.6, 0.4] : [0.85, 0.15];
     for (const s of [-1, 1]) rejilla(3, 10, (u, v) => { const q = lerp([cab[0], cab[1] - 0.001], fin, v), w = M.lengueta_ancho * f1 * (1 - 0.4 * v);
-      return [q[0] + s * M.lengueta_sep * f1 * (0.6 + 0.4 * v) + (u - 0.5) * w, q[1]]; }, 'lengueta', [fin[0] - cab[0], fin[1] - cab[1]]);
+      return [q[0] + s * sep * (abre[0] + abre[1] * v) + (u - 0.5) * w, q[1]]; }, 'lengueta', [fin[0] - cab[0], fin[1] - cab[1]]);
   }
   // banda lateral: apófisis lateral del calcáneo → tuberosidad del 5.º metatarsiano (extremo proximal y lateral)
   const L0 = [lat - fuera * 0.006, c.lo[2] + M.lateral_desde], t5 = H.mt5.enZ(0.06), L1 = [t5[0] + fuera * 0.004, t5[1]];
@@ -114,10 +125,10 @@ function proyector(P, I) {
 /* fondo de los huesos en (x, z): el punto más bajo cerca, menos el espesor de partes blandas */
 function fondo(H) {
   const p = H.pts;
-  return (x, z) => { let y = 1e9, r = 0.007;
+  return (x, z, bajo = M.bajo_hueso) => { let y = 1e9, r = 0.007;
     for (let tries = 0; tries < 4 && y > 1e8; tries++, r *= 1.6)
       for (let i = 0; i < p.length; i += 3) if ((p[i] - x) ** 2 + (p[i + 2] - z) ** 2 < r * r && p[i + 1] < y) y = p[i + 1];
-    return y - M.bajo_hueso; };
+    return y - bajo; };
 }
 
 /* ── por pieza ── */
@@ -138,7 +149,8 @@ for (const nodo of js.nodes) {
   // la aponeurosis cruza el arco tensa (cuerda), no pegada a los huesos: bajo el arco medial no sube más de M.cuerda sobre
   // el punto más bajo de la malla original en esa franja de z (sin esto el borde medial trepaba al sustentáculo, 4 cm)
   const yFila = z => { let m = 1e9; for (let j = 0; j < nv0; j++) if (Math.abs(P0[j * 3 + 2] - z) < 0.006) m = Math.min(m, P0[j * 3 + 1]); return m; };
-  PL.V.forEach(([x, z], i) => { const a = yo(x, z), b = yb(x, z);
+  PL.V.forEach(([x, z], i) => { const inf = PL.info[i], a = yo(x, z);
+    const b = yb(x, z, inf.parte === 'lengueta' ? M.bajo_hueso + (M.bajo_hueso_punta - M.bajo_hueso) * inf.v : M.bajo_hueso);
     // hacia el borde distal de la malla original se pasa al fondo de los huesos (sin escalón)
     const t = ss(zMax - 0.015, zMax - 0.002, z);
     let y = a === null ? b : a + (b - a) * t;

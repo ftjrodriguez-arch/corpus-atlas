@@ -869,6 +869,18 @@ las medidas nuevas son constantes del mismo bloque (`DUR_ENCIMA` 100 ms, `DUR_FU
   primera pregunta de `lec_craneo` es la opción 2 en `estudio_es.json` (comprobar en los demás idiomas); revisión del
   agente `director-clinico` de los rótulos nuevos de la ficha.
 
+## Rendimiento: sombras estáticas con el cuerpo quieto (2026-11-23)
+- Medido con `stat unit` y `stat gpu` (capturas `rend_*`, RTX 3080 Ti, 1600×900): «Shadow Depths» era el 65–75 % de la GPU
+  (8 ms de 12 con el hombre solo; 12,9 de 17,4 con seis capas). Causa: el World Position Offset de la postura hace que Unreal
+  rehaga la caché de las sombras virtuales de cada pieza en cada fotograma, aunque nada se mueva.
+- `ACorpusCuerpo::PonerSombrasEstaticas`: quieto 0,3 s, cada pieza pasa a `ShadowCacheInvalidationBehavior::Static` y
+  `MarkRenderStateDirty` rehace su sombra una vez con la forma final. `AvisarCambioForma` (desde `SubirPostura`,
+  `SubirCorrectivo` y `PonerCorte`) las devuelve a `Auto`. Las piezas nuevas nacen con el estado vigente.
+- Resultado (`rend2_*`): seis capas 17,9 → 5,6 ms por fotograma, «Shadow Depths» 12,9 → 0,7 ms; con el brazo en movimiento
+  12,4 ms; sombras correctas al parar (`sombra_*`). Si se añade algo que cambie la forma sin pasar por esas tres funciones
+  (p. ej. Niagara o una deformación nueva), debe llamar a `AvisarCambioForma`.
+- Para capturas de piezas pequeñas: `acercar` se acumula y por debajo de 10 cm el plano de recorte cercano corta la pieza.
+
 ## Pendiente de pasar desde la web (por fases)
 1. **Atlas:** membranas y piezas semitransparentes, etiquetas y pines, relieves óseos,
    planos de corte, disección por profundidad, piezas solo masculinas por nombre (`MALE_ONLY`), contorno de selección.
