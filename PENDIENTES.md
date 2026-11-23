@@ -119,8 +119,13 @@ riñones en BodyParts3D PART-OF (FMA7204 derecho, FMA7205 izquierdo); el enlace 
       acuesta girando la raíz alrededor de la pelvis, a la altura de una camilla), el resto de pie como en la web.
       Estructuras exploradas (tg) resaltadas según avanza la postura; textos «Qué explora / Cómo se hace / Positivo si».
       Datos en `tools/unreal/pruebas.json`; horneado en `movimiento.js --solo-ejercicios`. Capturas `hoja_pruebas2.png`.
-      Pendiente: revisión del director y profesional de la postura asignada a cada prueba; las sentadas (Slump, Kleiger)
-      salen de pie; los dedos aún no se mueven (ULNT3, Froment, Finkelstein).
+      Director clínico (2026-11-23): las 32 acostadas, correctas; ninguna de pie debería ir acostada; Dial en prono, bien.
+- [ ] Postura «sentado» para las pruebas (obligatoria en Slump, Kleiger, Spurling y retraso en rotación externa; habitual
+      en Tinel, Phalen, Froment, Finkelstein, Cozen, Mill, codo de golfista, flexión del codo, valgo del codo, Hornblower):
+      ampliar `__movCt` para sumar caderas y rodillas a 90° a la pose de la web. Si se dibuja una camilla: en Lachman, pivot,
+      valgo/varo, aprensión rotuliana y Noble (rodilla flexionada en supino) el muslo debe subir 20–30° o la pierna colgar;
+      en Gaenslen y Thomas la pierna explorada cuelga por el borde. Phalen de la web solo flexiona la muñeca derecha.
+      Los dedos aún no se mueven (ULNT3, Froment, Finkelstein).
 - [ ] Dedos de mano y pie con movimiento (el rig solo tiene 27 articulaciones y 5 bits por hueco)
 - [ ] Cinta de suelo y gráficas de la marcha
 
