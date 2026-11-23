@@ -1756,7 +1756,21 @@ void SCorpusInterfaz::RehacerMovimiento()
 	const bool bMarcha = C->PatronMarcha() >= 0;
 	const int32 Ei = C->Ejercicio();
 	const bool bEj = D->Ejercicios().IsValidIndex(Ei);
+	const bool bPrueba = bEj && D->Ejercicios()[Ei].EsPrueba();   // pruebas ortopédicas (tools/unreal/pruebas.json): mismo motor que los ejercicios
 	TWeakObjectPtr<ACorpusJugador> WJ(Jugador);
+	// abre un ejercicio o una prueba con su vista y encuadra el cuerpo entero (en camilla el cuerpo cambia de sitio)
+	const auto AbrirEj = [WC, WJ, D](int32 i)
+	{
+		if (!WC.IsValid() || !D->Ejercicios().IsValidIndex(i)) { return; }
+		WC->QuitarPostura(); WC->PonerEjercicio(i, -1, 0.f); WC->ReproducirEjercicio(true);
+		if (WJ.IsValid() && WJ->CamaraOrbital())
+		{
+			WJ->CamaraOrbital()->Vista(D->Ejercicios()[i].Vista);
+			if (D->Ejercicios()[i].EsPrueba()) { WC->PonerEjercicio(i, -1, 55.f); WJ->CamaraOrbital()->Encuadrar(WC->Caja(FString())); WC->PonerEjercicio(i, -1, 0.f); }
+		}
+	};
+	const int32 PrimerEj = D->Ejercicios().IndexOfByPredicate([](const FCorpusEjercicio& X) { return !X.EsPrueba(); });
+	const int32 PrimeraPrueba = D->Ejercicios().IndexOfByPredicate([](const FCorpusEjercicio& X) { return X.EsPrueba(); });
 	{
 		// en una fila que se parte: «Amplitude articulaire · Marche · Exercice» no cabía siempre en una línea
 		TSharedRef<SWrapBox> Modos = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(HUECO, HUECO));
@@ -1765,16 +1779,9 @@ void SCorpusInterfaz::RehacerMovimiento()
 		{
 			Modos->AddSlot()[ BotonSel(D->T(TEXT("Marcha")), [WC]() { if (WC.IsValid()) { WC->QuitarPostura(); WC->PonerMarcha(0, 0.f); WC->ReproducirMarcha(true); } }, bMarcha) ];
 		}
-		if (D->Ejercicios().Num() > 0)
-		{
-			// ejercicios horneados (movimiento.json → ejercicios): al entrar, la vista que pide el ejercicio
-			Modos->AddSlot()[ BotonSel(D->TEj(TEXT("modo")), [WC, WJ, D]()
-			{
-				if (!WC.IsValid()) { return; }
-				WC->QuitarPostura(); WC->PonerEjercicio(0, -1, 0.f); WC->ReproducirEjercicio(true);
-				if (WJ.IsValid() && WJ->CamaraOrbital() && D->Ejercicios().Num() > 0) { WJ->CamaraOrbital()->Vista(D->Ejercicios()[0].Vista); }
-			}, bEj) ];
-		}
+		// ejercicios y pruebas ortopédicas horneados (movimiento.json → ejercicios): al entrar, la vista que piden
+		if (PrimerEj >= 0) { Modos->AddSlot()[ BotonSel(D->TEj(TEXT("modo")), [AbrirEj, PrimerEj]() { AbrirEj(PrimerEj); }, bEj && !bPrueba) ]; }
+		if (PrimeraPrueba >= 0) { Modos->AddSlot()[ BotonSel(D->TEj(TEXT("pruebas")), [AbrirEj, PrimeraPrueba]() { AbrirEj(PrimeraPrueba); }, bPrueba) ]; }
 		CajaMov->AddSlot().AutoHeight().Padding(0, 0, 0, E_2)[ Modos ];
 	}
 	if (bEj)
@@ -1784,9 +1791,29 @@ void SCorpusInterfaz::RehacerMovimiento()
 		TWeakObjectPtr<UCorpusDatos> WD(D);
 		// ejercicio y variante (profundidad…)
 		TSharedRef<SWrapBox> FilaE = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(HUECO, HUECO));
-		for (int32 i = 0; i < D->Ejercicios().Num(); ++i)
+		if (bPrueba)
 		{
-			FilaE->AddSlot()[ BotonSel(D->Tx(D->Ejercicios()[i].Nombre), [WC, i]() { if (WC.IsValid()) { WC->PonerEjercicio(i, -1, 0.f); WC->ReproducirEjercicio(true); } }, i == Ei) ];
+			// pruebas: por región (rodilla, cadera…), en el orden en que llegan; la región de la prueba puesta, abierta
+			TArray<FString> Regiones;
+			for (const FCorpusEjercicio& X : D->Ejercicios()) { if (X.EsPrueba()) { Regiones.AddUnique(X.Region); } }
+			TSharedRef<SWrapBox> FilaR = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(HUECO, HUECO));
+			for (const FString& R : Regiones)
+			{
+				const int32 Primera = D->Ejercicios().IndexOfByPredicate([&R](const FCorpusEjercicio& X) { return X.EsPrueba() && X.Region == R; });
+				FilaR->AddSlot()[ BotonSel(D->TEj(TEXT("reg_") + R), [AbrirEj, Primera]() { AbrirEj(Primera); }, R == E.Region) ];
+			}
+			CajaMov->AddSlot().AutoHeight().Padding(0, 0, 0, E_2)[ FilaR ];
+			for (int32 i = 0; i < D->Ejercicios().Num(); ++i)
+			{
+				if (D->Ejercicios()[i].EsPrueba() && D->Ejercicios()[i].Region == E.Region) { FilaE->AddSlot()[ BotonSel(D->Tx(D->Ejercicios()[i].Nombre), [AbrirEj, i]() { AbrirEj(i); }, i == Ei) ]; }
+			}
+		}
+		else
+		{
+			for (int32 i = 0; i < D->Ejercicios().Num(); ++i)
+			{
+				if (!D->Ejercicios()[i].EsPrueba()) { FilaE->AddSlot()[ BotonSel(D->Tx(D->Ejercicios()[i].Nombre), [WC, i]() { if (WC.IsValid()) { WC->PonerEjercicio(i, -1, 0.f); WC->ReproducirEjercicio(true); } }, i == Ei) ]; }
+			}
 		}
 		if (E.Variantes.Num() > 1)
 		{
@@ -1797,6 +1824,10 @@ void SCorpusInterfaz::RehacerMovimiento()
 			}
 		}
 		CajaMov->AddSlot().AutoHeight()[ FilaE ];
+		if (bPrueba && !E.Postura.IsEmpty())   // postura del paciente (supino, prono, decúbito lateral, de pie)
+		{
+			CajaMov->AddSlot().AutoHeight().Padding(0, E_2, 0, 0)[ Txt(D->TEj(E.Postura), T_NOTA, C_AMBAR) ];
+		}
 		// fase del ciclo (excéntrica al bajar, isométrica abajo, concéntrica al subir) y qué ocurre en ella
 		AnadirFase(
 			[WC, WD, Ei]()
@@ -1843,7 +1874,7 @@ void SCorpusInterfaz::RehacerMovimiento()
 		CajaMov->AddSlot().AutoHeight().Padding(0, E_2, 0, 0)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, HUECO, 0)[ BotonSel(D->TEj(TEXT("musculos")), [this]() { bEjTecnica = false; RehacerMovimiento(); }, !bEjTecnica) ]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, HUECO, 0)[ BotonSel(D->TEj(bPrueba ? TEXT("estructuras") : TEXT("musculos")), [this]() { bEjTecnica = false; RehacerMovimiento(); }, !bEjTecnica) ]
 			+ SHorizontalBox::Slot().AutoWidth()[ BotonSel(D->TEj(TEXT("tecnica")), [this]() { bEjTecnica = true; RehacerMovimiento(); }, bEjTecnica) ]
 		];
 		if (bEjTecnica)
@@ -1882,7 +1913,7 @@ void SCorpusInterfaz::RehacerMovimiento()
 			}
 			CajaMov->AddSlot().AutoHeight().Padding(0, E_2, 0, 0)[ Ley ];
 		}
-		CajaMov->AddSlot().AutoHeight().Padding(0, E_2, 0, 0)[ Txt(D->TEj(TEXT("leyenda")), T_SECUNDARIO, C_GRIS) ];
+		CajaMov->AddSlot().AutoHeight().Padding(0, E_2, 0, 0)[ Txt(D->TEj(bPrueba ? TEXT("leyenda_pruebas") : TEXT("leyenda")), T_SECUNDARIO, C_GRIS) ];
 		return;
 	}
 	if (bMarcha)

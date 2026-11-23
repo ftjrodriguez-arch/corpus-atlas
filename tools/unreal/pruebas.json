@@ -1,0 +1,49 @@
+{
+  "_nota": "Pruebas ortopédicas del panel de movimiento de la edición Unreal (modo «Pruebas»). movimiento.js hornea cada entrada de CTESTS de la web que no es ejercicio funcional (sin fx, sin ergonomía) con la fuente «ct» y les añade lo de aquí: la postura del paciente (el cuerpo se acuesta girando su raíz), las fases y las estructuras exploradas (tg de la web) resaltadas según avanza la postura. Contenido educativo, pendiente de revisión profesional.",
+  "postura": {
+    "supino": ["lachman", "cajonA", "cajonP", "valgo", "varo", "mcmurray", "pivot", "thomas", "fadir", "faber", "lasegue", "xslr", "gaenslen", "thighthrust", "scour", "noble", "fairbank", "clarke", "squeeze", "cajonT", "tilt", "ulnt1", "ulnt2b", "ulnt3", "apreh"],
+    "prono": ["apley", "ely", "pkb", "thompson", "dial"],
+    "lateral_izq": ["ober", "fair"]
+  },
+  "_postura": "supino: boca arriba; prono: boca abajo; lateral_izq: tumbado sobre el lado izquierdo (se explora el derecho). La pelvis queda a la altura de una camilla (altura_pelvis, m). Las demás pruebas, de pie como en la web.",
+  "altura_pelvis": 0.9,
+  "ciclo": [[0, 0], [40, 1], [75, 1], [100, 0]],
+  "duracion": 5,
+  "fases": [
+    { "ini": 0, "fin": 40,
+      "n": { "es": "Colocación", "en": "Positioning", "pt": "Posicionamento", "fr": "Mise en position", "de": "Lagerung" },
+      "x": { "es": "El examinador lleva el segmento a la posición de la prueba.", "en": "The examiner brings the segment into the test position.", "pt": "O examinador leva o segmento à posição do teste.", "fr": "L’examinateur amène le segment dans la position du test.", "de": "Der Untersucher bringt das Segment in die Testposition." } },
+    { "ini": 40, "fin": 75,
+      "n": { "es": "Prueba", "en": "Test", "pt": "Teste", "fr": "Test", "de": "Test" },
+      "x": { "es": "Posición de la prueba: la estructura explorada queda en tensión o en compresión (resaltada).", "en": "Test position: the structure examined is under tension or compression (highlighted).", "pt": "Posição do teste: a estrutura examinada fica sob tensão ou compressão (destacada).", "fr": "Position du test : la structure explorée est mise en tension ou en compression (en surbrillance).", "de": "Testposition: Die untersuchte Struktur steht unter Spannung oder Kompression (hervorgehoben)." } },
+    { "ini": 75, "fin": 100,
+      "n": { "es": "Vuelta", "en": "Return", "pt": "Retorno", "fr": "Retour", "de": "Rückführung" },
+      "x": { "es": "Vuelta a la posición inicial.", "en": "Return to the starting position.", "pt": "Retorno à posição inicial.", "fr": "Retour à la position de départ.", "de": "Rückkehr in die Ausgangsstellung." } }
+  ],
+  "modos": {
+    "mus": { "es": "Músculo o tendón que la prueba estira, comprime o hace contraer.", "en": "Muscle or tendon that the test stretches, compresses or makes contract.", "pt": "Músculo ou tendão que o teste alonga, comprime ou faz contrair.", "fr": "Muscle ou tendon que le test étire, comprime ou fait contracter.", "de": "Muskel oder Sehne, die der Test dehnt, komprimiert oder anspannt." },
+    "lig": { "es": "Ligamento, cápsula, menisco o rodete que la prueba tensa o comprime.", "en": "Ligament, capsule, meniscus or labrum that the test stresses or compresses.", "pt": "Ligamento, cápsula, menisco ou lábio que o teste tensiona ou comprime.", "fr": "Ligament, capsule, ménisque ou bourrelet que le test met en tension ou comprime.", "de": "Band, Kapsel, Meniskus oder Labrum, das der Test spannt oder komprimiert." },
+    "nerv": { "es": "Nervio o raíz que la prueba pone en tensión (neurodinámica) o comprime.", "en": "Nerve or root that the test tensions (neurodynamics) or compresses.", "pt": "Nervo ou raiz que o teste coloca sob tensão (neurodinâmica) ou comprime.", "fr": "Nerf ou racine que le test met en tension (neurodynamique) ou comprime.", "de": "Nerv oder Wurzel, die der Test unter Spannung setzt (Neurodynamik) oder komprimiert." }
+  },
+  "ui": {
+    "pruebas": { "es": "Pruebas", "en": "Tests", "pt": "Testes", "fr": "Tests", "de": "Tests" },
+    "estructuras": { "es": "Estructuras exploradas", "en": "Structures examined", "pt": "Estruturas examinadas", "fr": "Structures explorées", "de": "Untersuchte Strukturen" },
+    "leyenda_pruebas": { "es": "Estructura explorada: amarillo (posición inicial) → magenta (posición de la prueba). Pruebas de la web en la postura del paciente; contenido educativo, pendiente de revisión profesional.", "en": "Structure examined: yellow (starting position) → magenta (test position). Tests from the web in the patient's position; educational content, pending professional review.", "pt": "Estrutura examinada: amarelo (posição inicial) → magenta (posição do teste). Testes da web na posição do paciente; conteúdo educativo, pendente de revisão profissional.", "fr": "Structure explorée : jaune (position de départ) → magenta (position du test). Tests de la version web dans la position du patient ; contenu éducatif, en attente de relecture professionnelle.", "de": "Untersuchte Struktur: gelb (Ausgangsstellung) → magenta (Testposition). Tests der Web-Version in der Lagerung des Patienten; Lehrinhalt, fachliche Prüfung ausstehend." },
+    "pr_ex": { "es": "Qué explora", "en": "What it examines", "pt": "O que examina", "fr": "Ce qu’il explore", "de": "Was untersucht wird" },
+    "pr_how": { "es": "Cómo se hace", "en": "How to perform", "pt": "Como se faz", "fr": "Réalisation", "de": "Durchführung" },
+    "pr_pos": { "es": "Positivo si", "en": "Positive if", "pt": "Positivo se", "fr": "Positif si", "de": "Positiv, wenn" },
+    "supino": { "es": "Paciente en supino", "en": "Patient supine", "pt": "Paciente em decúbito dorsal", "fr": "Patient en décubitus dorsal", "de": "Patient in Rückenlage" },
+    "prono": { "es": "Paciente en prono", "en": "Patient prone", "pt": "Paciente em decúbito ventral", "fr": "Patient en décubitus ventral", "de": "Patient in Bauchlage" },
+    "lateral_izq": { "es": "Paciente en decúbito lateral izquierdo", "en": "Patient in left side-lying", "pt": "Paciente em decúbito lateral esquerdo", "fr": "Patient en décubitus latéral gauche", "de": "Patient in linker Seitenlage" },
+    "de_pie": { "es": "Paciente de pie o sentado", "en": "Patient standing or sitting", "pt": "Paciente em pé ou sentado", "fr": "Patient debout ou assis", "de": "Patient im Stehen oder Sitzen" },
+    "reg_rodilla": { "es": "Rodilla", "en": "Knee", "pt": "Joelho", "fr": "Genou", "de": "Knie" },
+    "reg_cadera": { "es": "Cadera y pelvis", "en": "Hip and pelvis", "pt": "Quadril e pelve", "fr": "Hanche et bassin", "de": "Hüfte und Becken" },
+    "reg_hombro": { "es": "Hombro", "en": "Shoulder", "pt": "Ombro", "fr": "Épaule", "de": "Schulter" },
+    "reg_codo": { "es": "Codo", "en": "Elbow", "pt": "Cotovelo", "fr": "Coude", "de": "Ellbogen" },
+    "reg_muñeca": { "es": "Muñeca y mano", "en": "Wrist and hand", "pt": "Punho e mão", "fr": "Poignet et main", "de": "Handgelenk und Hand" },
+    "reg_tobillo": { "es": "Tobillo y pie", "en": "Ankle and foot", "pt": "Tornozelo e pé", "fr": "Cheville et pied", "de": "Sprunggelenk und Fuß" },
+    "reg_columna": { "es": "Columna", "en": "Spine", "pt": "Coluna", "fr": "Rachis", "de": "Wirbelsäule" },
+    "reg_cuello": { "es": "Cuello", "en": "Neck", "pt": "Pescoço", "fr": "Cou", "de": "Hals" },
+    "reg_neural": { "es": "Neurodinámica", "en": "Neurodynamics", "pt": "Neurodinâmica", "fr": "Neurodynamique", "de": "Neurodynamik" }
+  }
+}

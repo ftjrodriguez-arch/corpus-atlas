@@ -269,8 +269,10 @@ const PREPARA = `(async()=>{
      más en el JSON. Los textos van en cinco idiomas (idiomas.js: mismo criterio que estudio.js). */
   const EJ = JSON.parse(fs.readFileSync(path.join(__dirname, 'ejercicios.json'), 'utf8')), ID = require('./idiomas.js');
   const c5 = a => { const o = ID.cinco(a); if (!o) return o; const t = (EJ.traducciones || {})[o.es]; if (t) { for (const l of ['fr', 'de']) if (t[l]) { o[l] = t[l]; ID.faltan[l].delete(o.es); } } return o; };
+  const PR = JSON.parse(fs.readFileSync(path.join(__dirname, 'pruebas.json'), 'utf8')), UI = Object.assign({}, EJ.ui, PR.ui);
+  // en las pruebas ortopédicas los títulos son «Qué explora», «Cómo se hace» y «Positivo si» (pruebas.json → ui.pr_*)
   const textosEj = async e => { const T = await E('id=>__movEjTxt(id)', e.id); if (!T) throw new Error('ejercicio sin entrada en CTESTS: ' + e.id);
-    return { n: c5(T.n), textos: ['ex', 'how', 'pos', 'err', 'prog', 'contra'].filter(k => T[k]).map(k => [EJ.ui[k], c5(T[k])]) }; };
+    return { n: c5(T.n), textos: ['ex', 'how', 'pos', 'err', 'prog', 'contra'].filter(k => T[k]).map(k => [UI[e.prueba && UI['pr_' + k] ? 'pr_' + k : k], c5(T[k])]) }; };
   const FUENTES = {
     sentadilla: async e => { const PS = 2, meta = await E('p=>__movSqMeta(p)', PS), T = await textosEj(e);
       const fases = meta.fases.map(f => ({ ini: f.ini, fin: f.fin, tipo: (e.tipo_fase || {})[f.k] || '', n: c5(f.n), x: c5(f.x) }));
@@ -297,10 +299,44 @@ const PREPARA = `(async()=>{
     const grupos = (e.grupos || []).map(g => ({ en: g.en, n: c5(g.n), x: c5(g.x), tipo: g.tipo || fases.map(f => f.tipo), lv: ks.map((k, i) => { const fi = faseDe(i * PS); return Math.round((fi < 0 || !fases[fi].tipo ? 0.08 : (g.nivel || 0.6) * (0.25 + 0.75 * k)) * 1000) / 1000; }) }));
     console.log('  ejercicio %s: %d instantes (fuente ct)', e.id, V.frames.length);
     return { id: e.id, n: T.n, paso: PS, duracion: e.duracion || 4, vista: e.vista === undefined ? 2 : e.vista, inicial: 0, fases, grupos, medidas: [], variantes: [V], textos: T.textos }; };
+  /* ── pruebas ortopédicas (tools/unreal/pruebas.json): cada entrada de CTESTS que no es ejercicio funcional, horneada con la
+     fuente «ct»; fases y textos de pruebas.json; las estructuras exploradas (tg) se encienden según avanza la postura; las
+     pruebas en camilla acuestan el cuerpo girando su raíz alrededor de la pelvis (la pose de la web es relativa al cuerpo) ── */
+  const hornearPruebas = async () => { const out = [];
+    const lista = await E('()=>CTESTS.filter(t=>!t.fx&&t.r!=="ergonomia"&&!t.lie).map(t=>({id:t.id,r:t.r,mode:t.mode,tg:t.tg||[],view:t.view}))');
+    const LEE = f => JSON.parse(fs.readFileSync(path.join(RAIZ, 'data', f), 'utf8'));
+    const CAT = {}; for (const r of LEE('catalog.json')) if (!CAT[r[1]]) CAT[r[1]] = r[2];
+    const N18 = LEE('i18n.json').names, NFR = LEE('i18n_fr.json').names || {}, NDE = LEE('i18n_de.json').names || {};
+    const nombre = en => { const es = CAT[en] || en; return { es, en, pt: N18[es] || en, fr: NFR[es] || en, de: NDE[es] || en }; };
+    const postDe = id => Object.keys(PR.postura).find(p => PR.postura[p].includes(id)) || 'de_pie';
+    const VISTA = { latd: 2, lati: 3, ant: 0, post: 1 };
+    const ROT = { supino: [[1, 0, 0], -90], prono: [[1, 0, 0], 90], lateral_izq: [[0, 0, 1], -90] };
+    const qAA = (ax, g) => { const s = Math.sin(g * Math.PI / 360); return [ax[0] * s, ax[1] * s, ax[2] * s, Math.cos(g * Math.PI / 360)]; };
+    const qMul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+    const qRot = (q, v) => { const u = [q[0], q[1], q[2]], c1 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]].map(x => 2 * x);
+      const c2 = [u[1] * c1[2] - u[2] * c1[1], u[2] * c1[0] - u[0] * c1[2], u[0] * c1[1] - u[1] * c1[0]]; return v.map((x, i) => x + q[3] * c1[i] + c2[i]); };
+    const suave = x => x * x * (3 - 2 * x), kDe = p => { const c = PR.ciclo; for (let i = 1; i < c.length; i++) { const [p0, k0] = c[i - 1], [p1, k1] = c[i]; if (p <= p1) return k0 + (k1 - k0) * suave(p1 > p0 ? (p - p0) / (p1 - p0) : 1); } return c[c.length - 1][1]; };
+    const PIV = [0, 0.95, 0], PIV2 = [0, PR.altura_pelvis || 0.9, 0];   // pelvis de pie → pelvis sobre la camilla (m, glTF)
+    for (const t of lista) {
+      const post = postDe(t.id);
+      const e = { id: t.id, fuente: 'ct', prueba: true, duracion: PR.duracion, vista: post === 'de_pie' ? (VISTA[t.view] ?? 2) : 2, ciclo: PR.ciclo, fases: [], grupos: [] };
+      const X = await FUENTES.ct(e);
+      X.clase = 'prueba'; X.region = t.r; X.postura = post; X.modo = t.mode;
+      X.fases = PR.fases.map(f => ({ ini: f.ini, fin: f.fin, tipo: '', n: f.n, x: f.x }));
+      const ks = X.variantes[0].frames.map((_, i) => kDe(i * X.paso));
+      X.grupos = t.tg.map(en => ({ en: [en], n: nombre(en), x: PR.modos[t.mode] || PR.modos.lig, tipo: X.fases.map(() => ''), lv: ks.map(k => Math.round(0.85 * k * 1000) / 1000) }));
+      if (ROT[post]) { const Rb = qAA(...ROT[post]);
+        X.variantes[0].raiz = X.variantes[0].raiz.map(r => { const q = qMul(Rb, [r[0], r[1], r[2], r[3]]), p = qRot(Rb, [r[4] - PIV[0], r[5] - PIV[1], r[6] - PIV[2]]).map((v, i) => v + PIV2[i]);
+          return [...q, ...p].map(v => Math.round(v * 1e5) / 1e5); }); }
+      out.push(X);
+    }
+    console.log('  pruebas: %d (%s)', out.length, Object.keys(PR.postura).map(p => p + ' ' + out.filter(x => x.postura === p).length).join(', ') + ', de pie ' + out.filter(x => x.postura === 'de_pie').length);
+    return out; };
   const hornearEjercicios = async () => { const lista = [];
     for (const e of EJ.ejercicios || []) { if (!FUENTES[e.fuente]) { console.log('  aviso: ejercicio %s con fuente desconocida «%s»', e.id, e.fuente); continue; } lista.push(await FUENTES[e.fuente](e)); }
+    lista.push(...await hornearPruebas());
     for (const l of ['fr', 'de']) if (ID.faltan[l].size) console.log('  ejercicios: %d textos sin %s (salen en inglés):\n    %s', ID.faltan[l].size, l, [...ID.faltan[l]].map(s => JSON.stringify(s)).join('\n    '));
-    return { ui: EJ.ui, lista }; };
+    return { ui: UI, lista }; };
   const jf0 = path.join(IMP, 'datos', 'movimiento.json');
   if (process.argv.includes('--solo-ejercicios')) {   // rápido: deja rangos, marcha y pesos como están y rehace solo los ejercicios
     const antes0 = JSON.parse(fs.readFileSync(jf0, 'utf8')); antes0.ejercicios = await hornearEjercicios();

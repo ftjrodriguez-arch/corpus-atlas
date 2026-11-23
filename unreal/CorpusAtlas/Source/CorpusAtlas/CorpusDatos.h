@@ -123,6 +123,8 @@ struct FCorpusVarianteEj
 struct FCorpusEjercicio
 {
 	FString Id; FCorpusTexto Nombre;
+	FString Clase, Region, Postura;     // pruebas ortopédicas (tools/unreal/pruebas.json): «prueba», región (rodilla…) y postura del paciente (supino…)
+	bool EsPrueba() const { return Clase == TEXT("prueba"); }
 	float Paso = 2.f, Duracion = 4.f;   // % del ciclo entre fotogramas y segundos por ciclo
 	int32 Vista = 2, Inicial = 0;
 	TArray<FCorpusFaseEj> Fases;

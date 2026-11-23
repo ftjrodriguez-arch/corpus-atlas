@@ -347,6 +347,7 @@ void UCorpusDatos::CargarMovimiento()
 				if (!O.IsValid()) { continue; }
 				FCorpusEjercicio& E = ListaEjercicios.AddDefaulted_GetRef();
 				E.Id = O->GetStringField(TEXT("id")); TextoDe(O, TEXT("n"), E.Nombre);
+				O->TryGetStringField(TEXT("clase"), E.Clase); O->TryGetStringField(TEXT("region"), E.Region); O->TryGetStringField(TEXT("postura"), E.Postura);
 				double N = 0;
 				if (O->TryGetNumberField(TEXT("paso"), N)) { E.Paso = FMath::Max(0.1f, (float)N); }
 				if (O->TryGetNumberField(TEXT("duracion"), N)) { E.Duracion = FMath::Max(0.5f, (float)N); }

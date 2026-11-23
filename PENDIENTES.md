@@ -114,7 +114,13 @@ riñones en BodyParts3D PART-OF (FMA7204 derecho, FMA7205 izquierdo); el enlace 
 - [x] 10 ejercicios nuevos con postura (zancada, peso muerto, sentarse y levantarse, abducción de cadera, curl, elevación lateral y frontal, press, remo, patada de glúteo), horneados el 2026-11-22 (capturas `ej_*`)
 - [x] Francés y alemán de los 30 textos de técnica, progresiones y precauciones de los ejercicios (`ejercicios.json → traducciones`;
       también aplicados al `movimiento.json` horneado). Pendientes de revisión de un nativo.
-- [ ] Pruebas ortopédicas con postura (las de paciente tumbado necesitan la raíz del cuerpo acostado)
+- [x] Pruebas ortopédicas con postura (2026-11-23): modo «Pruebas» con las 64 entradas de CTESTS de la web que no son
+      ejercicio funcional, agrupadas por región; 25 en supino, 5 en prono y 2 en decúbito lateral izquierdo (el cuerpo se
+      acuesta girando la raíz alrededor de la pelvis, a la altura de una camilla), el resto de pie como en la web.
+      Estructuras exploradas (tg) resaltadas según avanza la postura; textos «Qué explora / Cómo se hace / Positivo si».
+      Datos en `tools/unreal/pruebas.json`; horneado en `movimiento.js --solo-ejercicios`. Capturas `hoja_pruebas2.png`.
+      Pendiente: revisión del director y profesional de la postura asignada a cada prueba; las sentadas (Slump, Kleiger)
+      salen de pie; los dedos aún no se mueven (ULNT3, Froment, Finkelstein).
 - [ ] Dedos de mano y pie con movimiento (el rig solo tiene 27 articulaciones y 5 bits por hueco)
 - [ ] Cinta de suelo y gráficas de la marcha
 
