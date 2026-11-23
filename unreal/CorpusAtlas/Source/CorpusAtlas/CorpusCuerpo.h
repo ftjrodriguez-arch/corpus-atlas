@@ -181,6 +181,13 @@ private:
 	TMap<FString, int32> GruposEj;              // pieza → grupo muscular del ejercicio
 	void SubirPostura();
 	void AjustarLimites(UStaticMeshComponent* C) const;
+	// Sombras: todos los materiales llevan World Position Offset (la postura), y con él Unreal rehace la caché de las sombras
+	// virtuales en cada fotograma (8–13 ms de GPU de 12–17, medido el 2026-11-23 con stat gpu). Quieto 0,3 s, las piezas pasan
+	// a «sombra estática» y la caché se reutiliza; cualquier cambio de forma (postura, correctivo, corte) las devuelve a automático.
+	void AvisarCambioForma();
+	void PonerSombrasEstaticas(bool bSi);
+	double UltimoCambioForma = -1e9;
+	bool bSombrasEstaticas = false;
 	void PintarAgonistas(const TArray<FString>& En, const FString& Lado);
 	TArray<FVector4f> Postura;                        // ancho × 4: eje+ángulo, pivote, traslación (glTF, m)
 	int32 AnchoPostura = 32, AltoPostura = 4;

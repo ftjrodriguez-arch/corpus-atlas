@@ -131,6 +131,25 @@ void ACorpusCuerpo::SubirPostura()
 	FUpdateTextureRegion2D* Region = new FUpdateTextureRegion2D(0, 0, 0, 0, AnchoPostura, AltoPostura);
 	TexPostura->UpdateTextureRegions(0, 1, Region, Paso, sizeof(FVector4f), Copia,
 		[](uint8* Datos, const FUpdateTextureRegion2D* R) { FMemory::Free(Datos); delete R; });
+	AvisarCambioForma();
+}
+
+void ACorpusCuerpo::AvisarCambioForma()
+{
+	UltimoCambioForma = FPlatformTime::Seconds();
+	if (bSombrasEstaticas) { PonerSombrasEstaticas(false); }
+}
+
+void ACorpusCuerpo::PonerSombrasEstaticas(bool bSi)
+{
+	bSombrasEstaticas = bSi;
+	for (auto& Par : Piezas)
+	{
+		UStaticMeshComponent* C = Par.Value;
+		if (!C) { continue; }
+		C->ShadowCacheInvalidationBehavior = bSi ? EShadowCacheInvalidationBehavior::Static : EShadowCacheInvalidationBehavior::Auto;
+		C->MarkRenderStateDirty();   // proxy nuevo: las sombras se rehacen una vez con la forma final
+	}
 }
 
 // ───────── Correctivos elásticos del hombro (tools/unreal/correctivos.js) ─────────
@@ -163,6 +182,7 @@ void ACorpusCuerpo::SubirCorrectivo()
 	FUpdateTextureRegion2D* Region = new FUpdateTextureRegion2D(0, 0, 0, 0, AnchoCorr, Alto);
 	TexCorrectivo->UpdateTextureRegions(0, 1, Region, Paso, sizeof(FVector4f), Copia,
 		[](uint8* Datos, const FUpdateTextureRegion2D* R) { FMemory::Free(Datos); delete R; });
+	AvisarCambioForma();
 }
 
 void ACorpusCuerpo::PonerCorrectivo(const FString& Rom, int32 Mov, bool bIzq, int32 I0, int32 I1, float A)
@@ -585,6 +605,7 @@ void ACorpusCuerpo::PonerRango(int32 Rango, int32 Mov, bool bIzq, float Grados)
 void ACorpusCuerpo::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	if (!bSombrasEstaticas && FPlatformTime::Seconds() - UltimoCambioForma > 0.3) { PonerSombrasEstaticas(true); }
 	if (PatronActual >= 0 && bMarchaEnCurso)
 	{
 		// un ciclo cada 1,1 s (4,4 s a cámara lenta), como la web; los patrones patológicos llevan su propia velocidad
@@ -652,6 +673,7 @@ void ACorpusCuerpo::PonerCorte(int32 Eje, float Pos)
 	if (!bActivo) { bCorteInv = false; }
 	bCorteInvPintado = bCorteInv;
 	if (Inst) { Inst->SetScalarParameterValue(TEXT("Activo"), bActivo ? 1.f : 0.f); }
+	AvisarCambioForma();   // el corte recorta con la máscara de opacidad: la sombra también cambia
 	// mover la posición no rehace la interfaz (el deslizador se está arrastrando); cambiar de eje, invertir o apagar, sí
 	if (bCambia) { AlCambiarHerramientas.Broadcast(); }
 }
@@ -807,6 +829,7 @@ void ACorpusCuerpo::CargarCapa(const FString& Clave)
 		C->bDisallowNanite = bTrans;        // Nanite no dibuja materiales translúcidos: la capa usa la malla clásica
 		C->SetForceDisableNanite(bTrans);
 		C->SetupAttachment(Raiz);
+		C->ShadowCacheInvalidationBehavior = bSombrasEstaticas ? EShadowCacheInvalidationBehavior::Static : EShadowCacheInvalidationBehavior::Auto;
 		C->RegisterComponent();
 		C->SetCustomPrimitiveDataVector4(0, FVector4(0, 0, 0, 0));          // estado: color + fuerza
 		C->SetCustomPrimitiveDataFloat(4, OpacidadDeCapa(Clave));          // opacidad de la capa
