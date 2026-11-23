@@ -24,10 +24,16 @@ Cada bloque se cierra con: compilar · hornear lo que toque · capturas revisada
 - [x] Aponeurosis plantar modelada (`aponeurosis_plantar.js`, 2026-11-23): vértice de 18 mm en la apófisis medial del
       calcáneo, cinco bandas desde la mitad de los metatarsianos (la del dedo gordo más ancha) con dos lengüetas hasta el
       28 % de la falange proximal, banda lateral calcaneometatarsiana; cruza el arco tensa (no sube más de 8 mm sobre el
-      fondo de la malla original). En blanco como la palmar. Capturas `pl_v4.png`, `pl_pie_lado.png`. Solo el hombre: la
-      capa muscular de la mujer no tiene ningún músculo del pie (289 piezas). Pendiente de revisión profesional y del director.
-- [ ] Capa muscular de la mujer sin músculos del pie (ni aponeurosis plantar): traerlos del hombre como la mano
-- [ ] Cámara: la vista inferior con el cuerpo entero visible se mete dentro de la pierna al encuadrar el pie
+      fondo de la malla original). En blanco como la palmar. Capturas `pl_v4.png`, `pl_pie_lado.png`. La mujer usa los
+      músculos del pie del hombre (su GLB solo trae las piezas que cambian): comprobado en `mujer_planta.png`. Pendiente de revisión profesional y del director.
+- [x] Cámara de la vista inferior: no había fallo, `vista 4` es la superior y la inferior es `vista 5` (`pl_inferior.png`).
+      Desde abajo la planta queda en sombra (las tres luces vienen de arriba): valorar una luz de relleno inferior.
+- [x] Oído interno sustituido por NIH 3D 3DPX-002432 (CC BY; `oido_nih.js`, encaje medio 0,44 mm, hoja `hoja_oido_nih.png`).
+      Pendiente del director clínico y de revisión profesional.
+- [ ] Riñón: la superficie ya es de BodyParts3D (libre). Pelvis renal y vasos intrarrenales, posible origen Cowley (CC BY-NC),
+      sin fuente libre: modelarlos o dejarlos declarados (decide el usuario). HRA trae pirámides, papilas y columnas renales
+      (CC BY) que podrían añadirse como corte del riñón.
+- [ ] Capturas de piezas pequeñas: `acercar` se acumula y por debajo de 10 cm la cámara corta la pieza (plano cercano)
 - [x] Reglas de tendones de mano, pie y antebrazo revisadas (D) y añadidas a `tendones_reglas.json` (20 patrones nuevos:
       lumbricales, interóseos, tenar, hipotenar, oponentes, aductor del pulgar, flexor corto de los dedos, cuadrado plantar,
       abductores del pie, pedio, flexor cubital y extensor cubital del carpo, pronador redondo, braquiorradial, radiales,
@@ -123,12 +129,12 @@ Hizo Sprint 1 L2/N, Sprint 2 (músculos separados, 10 ejercicios), 59 traduccion
       lumbricales, dedos, cinta y gráficas) y en `unreal/PLAN_SPRINTS.md`.
 
 **Chat «?» (local, 20 nov.): correctivos elásticos del hombro y leyenda de la marcha** (hecho y subido)
-- [ ] Al elevar la escápula 40° se abre un hueco bajo la clavícula.
+- [x] Al elevar la escápula 40° se abre un hueco bajo la clavícula (resuelto en el bloque 2: pectoral anclado a la clavícula).
 - [ ] El dorsal hace un pliegue junto al ángulo inferior de la escápula en abducción de 150°.
-- [ ] Los músculos no chocan entre sí, solo con los huesos.
+- [x] Los músculos no chocan entre sí, solo con los huesos (resuelto en el bloque 2 con `correctivos_capas.json`; queda el trapecio).
 - [x] Correctivos de la mujer comprobados en capturas (abducción y flexión de 150°, `hoja_mujer_hombro.png`): hombro continuo
       y color normal.
-- [ ] Llevar los correctivos a la cadera (glúteo mayor en flexión > 90°; ver también el punto K del LEEME).
+- [x] Llevar los correctivos a la cadera (hecho en el bloque 2: `correctivos_cadera.js`).
 - [x] Piel del Visible Human algo anaranjada (corregida el 2026-11-23).
 - [ ] Post-procesos de la web sin pasar: `musPost`, `latHug`, `kneePush`.
 
@@ -138,7 +144,7 @@ Hizo Sprint 1 L2/N, Sprint 2 (músculos separados, 10 ejercicios), 59 traduccion
 - [x] Detalles menores del director clínico en la ficha: tipo y «Función estabilizadora» en ligamentos, bloque «Funktion und
       Biomechanik» en alemán, «Región» (13 regiones en 5 idiomas) y «Plano muscular», «Clinical» en inglés y columna de
       rótulos más ancha («Blutversorgung» se cortaba). Capturas `hoja_ficha_director.png`, `hoja_ficha_mujer.png`.
-- [x] Rótulo «Referencias» de la web corregido en la rama `web-correcciones-texto` (sin subir).
+- [x] Rótulo «Referencias» de la web corregido en la rama `web-correcciones-texto` (subida el 2026-11-23, sin fusionar).
 - [x] `data/hoja_rotulos.png` enviada a la papelera (2026-11-23).
 
 **Chat «Mejora general» (21 nov.)**: no es de Corpus (Grok, Codex, NVIDIA y el juego del robot). Ahí quedó

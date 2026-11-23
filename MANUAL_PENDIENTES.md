@@ -25,6 +25,8 @@ Desde `X:\corpus atlas` en PowerShell. Lo que no se toca no hace falta repetirlo
 | Pesos y posturas | `node tools/unreal/movimiento.js` (`--solo-ejercicios` para los ejercicios; servidor `py -m http.server 8765`) | cambios de movimiento |
 | Separar agrupados | `node tools/unreal/separar.js` | tras exportar |
 | Aponeurosis palmar | `node tools/unreal/aponeurosis_palmar.js hombre` y `mujer` | tras exportar o separar |
+| Aponeurosis plantar | `node --max-old-space-size=8000 tools/unreal/aponeurosis_plantar.js hombre` (la mujer usa la del hombre) | tras exportar o separar |
+| Oído interno de NIH 3D | `node --max-old-space-size=8000 tools/unreal/oido_nih.js hombre` y luego importar `hombre/nervioso_central` | tras exportar |
 | Tendones | `node --max-old-space-size=12000 tools/unreal/tendones.js <cuerpo> --restaurar` y `--aplicar` | tras cualquiera de los anteriores o al cambiar `tendones_reglas.json` |
 | Correctivos hombro | `node --max-old-space-size=14000 tools/unreal/correctivos.js hornear` (~6 min) | cambios de pesos, capas o ejercicios |
 | Correctivos cadera | `node --max-old-space-size=12000 tools/unreal/correctivos_cadera.js hornear hombre,mujer` (~1 min) | idem |
@@ -46,7 +48,7 @@ Sondas de medida: `tools/unreal/sonda_capas.js` (músculos que asoman, pliegues)
 | 1.2 | Material translúcido `M_CorpusTranslucido` no compila en SM6 | `corpus_importar.py` (rama `translucido`) | leer el error del compilador de materiales, corregir el nodo que falla, `ci.crear_materiales()` | sin aviso en el registro; capa translúcida con su material |
 | 1.3 | Interóseos palmares y lumbricales del pie | modelado propio (generador o Blender) | la malla de la web no los trae: modelarlos entre los metacarpianos / sobre los tendones del flexor largo, con anclajes a sus áreas | piezas en el catálogo y en la capa muscular, capturas |
 | 1.4 | Piel del Visible Human algo anaranjada | materiales de la capa `piel` del VH | ajustar color y dispersión con capturas comparadas | captura de frente con luz de estudio |
-| 1.5 | Sustituir riñón y oído interno no comerciales | BodyParts3D (CC BY 4.0) / NIH 3D 3DPX-002432 (CC BY) | **necesita permiso para descargar** | piezas nuevas con licencia libre, `ATTRIBUTION.md` |
+| 1.5 | Sustituir riñón y oído interno no comerciales | oído: **hecho** (NIH 3D, `oido_nih.js`); riñón: su superficie ya es de BodyParts3D | quedan pelvis renal y vasos intrarrenales (posible origen Cowley): no hay fuente libre; modelarlos o dejarlos declarados (decisión del usuario) | `ATTRIBUTION.md` al día |
 
 ### M2 · Biomecánica y correctivos
 | # | Pendiente | Dónde | Cómo | Terminado cuando |
