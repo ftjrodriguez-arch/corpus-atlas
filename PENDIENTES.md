@@ -1,6 +1,6 @@
 # Corpus Atlas · pendientes
 
-Índice corto. El detalle está en `unreal/LEEME.md` (estado técnico de la edición Unreal), `unreal/PLAN_SPRINTS.md`
+Índice corto. **Cómo cerrar cada pendiente (pasos, archivos, comandos y criterio): `MANUAL_PENDIENTES.md`.** El detalle está en `unreal/LEEME.md` (estado técnico de la edición Unreal), `unreal/PLAN_SPRINTS.md`
 (sprints) y `unreal/AUDITORIA_CADERA_RODILLA.md` (hallazgos clínicos). Trabajo en `X:\corpus atlas`, rama
 `ccr-2f1bf474-vuby5r`. La carpeta `C:\Users\Admin\Documents\Proyectos Claude\corpus-atlas` es una copia de `main`
 (web v168) y no tiene la edición Unreal: Graphify se construye desde ella.
@@ -18,9 +18,16 @@ Cada bloque se cierra con: compilar · hornear lo que toque · capturas revisada
       **En blanco** (usuario): el material ya no tiñe tendones y aponeurosis con la dispersión roja ni el albedo del
       músculo (también se aclaran el rombo lumbar y los demás tendones). Capturas `hoja_palma_nueva.png`, `hoja_palma_blanca.png`.
       Pendiente de revisión profesional; falta comprobarla con los dedos en movimiento.
-- [ ] `M_CorpusTranslucido` no compila en SM6 (aviso desde el 20 nov.; Unreal usa el material por defecto en la capa translúcida)
-- [ ] Aponeurosis plantar con el mismo criterio (S, D): falta captura desde abajo; especificación del director anotada
-      (5 bandas, el dedo gordo sí tiene; banda lateral calcaneometatarsiana)
+- [x] `M_CorpusTranslucido` (2026-11-23): el error real (variable `fuera` inexistente) ya no está en el código. En el juego la
+      capa translúcida usa su material, sin avisos (`tr_fantasma.png`, `tr_piel.png`). El editor aún escribe «Failed to
+      compile» mientras `crear_materiales()` rehace el grafo nodo a nodo (compilaciones intermedias con entradas sin unir); es ruido.
+- [x] Aponeurosis plantar modelada (`aponeurosis_plantar.js`, 2026-11-23): vértice de 18 mm en la apófisis medial del
+      calcáneo, cinco bandas desde la mitad de los metatarsianos (la del dedo gordo más ancha) con dos lengüetas hasta el
+      28 % de la falange proximal, banda lateral calcaneometatarsiana; cruza el arco tensa (no sube más de 8 mm sobre el
+      fondo de la malla original). En blanco como la palmar. Capturas `pl_v4.png`, `pl_pie_lado.png`. Solo el hombre: la
+      capa muscular de la mujer no tiene ningún músculo del pie (289 piezas). Pendiente de revisión profesional y del director.
+- [ ] Capa muscular de la mujer sin músculos del pie (ni aponeurosis plantar): traerlos del hombre como la mano
+- [ ] Cámara: la vista inferior con el cuerpo entero visible se mete dentro de la pierna al encuadrar el pie
 - [x] Reglas de tendones de mano, pie y antebrazo revisadas (D) y añadidas a `tendones_reglas.json` (20 patrones nuevos:
       lumbricales, interóseos, tenar, hipotenar, oponentes, aductor del pulgar, flexor corto de los dedos, cuadrado plantar,
       abductores del pie, pedio, flexor cubital y extensor cubital del carpo, pronador redondo, braquiorradial, radiales,
@@ -52,8 +59,9 @@ Cada bloque se cierra con: compilar · hornear lo que toque · capturas revisada
 **Bloque 3 · Módulos de aprendizaje**
 - [x] Revisión clínica de los textos de ejercicios en FR/DE (D): 32 correcciones aplicadas (Landmine, Trap-Bar, Hüft-TEP,
       lombo-radiculalgie…).
-- [ ] El texto español de la web dice «restricciones de abducción tras artroplastia de cadera»: lo clásico es la aducción
-      (vía posterior). Corregirlo en la web en rama aparte (con permiso) y luego sus traducciones.
+- [x] Web: «restricciones de abducción tras artroplastia de cadera» → aducción (es, en, pt) y rótulo «Referencias» de los
+      huesos → «Palpación e imagen» (con FR/DE). Rama `web-correcciones-texto` (carpeta `X:\corpus-web-correcciones`,
+      commit 8701b81, sobre `main` v168), pruebas en ✔. Sin subir ni fusionar: falta el permiso del usuario.
 - [x] Panel Estudiar revisado en capturas (S): la cámara se quedaba dentro del cuerpo en las entradas sin estructuras
       (kinesiología, lista del glosario); ahora vuelve al cuerpo entero (`hoja_estudiar2.png`).
 
@@ -62,8 +70,11 @@ Cada bloque se cierra con: compilar · hornear lo que toque · capturas revisada
 - [ ] Interóseos palmares y lumbricales del pie en Blender · post-procesos `musPost`, `latHug`, `kneePush` · piel del VH
 - [ ] Sprint 3 (fisiología con Niagara) · Sprint 4 (examen 3D, ECOE, ASIA) · Sprint 5 (empaquetado, instalador)
 
-**Con permiso del usuario:** instalar `graphify` (ruedas locales) · borrar `data/hoja_rotulos.png`, `X:\tmp\corr_ref.*`
-y `Importar/antes_correctivos_cuadro0/` · descargar riñón (BodyParts3D) y oído interno (NIH 3D).
+**Con permiso del usuario (dado el 2026-11-23):** graphify instalado en Python 3.12 (ruedas locales + dependencias de
+Windows de PyPI; el grafo vuelve a actualizarse) · copias sueltas enviadas a la papelera (`data/hoja_rotulos.png`,
+`X:\tmp\corr_ref.*`, `X:\tmp\muscular_*_antes_*.glb`, `Importar/antes_correctivos_cuadro0/`) · piel del VH: dispersión
+0,60 → 0,35 y color c2543a → b46a55 (`vh_opaca_antes.png` → `vh_opaca_despues.png`) · descargas en `X:\software\descargas`:
+riñones en BodyParts3D PART-OF (FMA7204 derecho, FMA7205 izquierdo); el enlace de NIH 3D del oído interno devuelve HTML.
 
 ## Sprint 1 (fémur, cadera y rodilla) — en curso
 - [x] Plano de corte, fantasma, pelar capas, panel plegable
@@ -72,7 +83,7 @@ y `Importar/antes_correctivos_cuadro0/` · descargar riñón (BodyParts3D) y oí
 - [x] Rodilla: rotación automática en los rangos; sentadilla en modo Ejercicio
 - [x] Tendones: origen carnoso frente a inserción tendinosa
 - [x] Trapecio inferior por encima del dorsal ancho; nombres de sus porciones corregidos en el catálogo
-- [ ] Glúteo mayor sin hincharse ni colgar en flexión de cadera y sentadilla
+- [x] Glúteo mayor sin hincharse ni colgar en flexión de cadera y sentadilla (correctivo propio, 2026-11-23; ver arriba)
 - [x] Muslo continuo en flexión de rodilla: campo común de peso de rodilla (huecos > 5 mm a 135°: 62 → 33; sentadilla 71 → 43). Pendiente de revisión visual del usuario
 - [x] Validador de datos (`tools/unreal/validar.js`): 0 errores
 - [x] Nombres en francés y alemán: 59 traducciones erróneas de claves en minúscula corregidas (p. ej. «rodilla» → «cadera» en alemán); avisos de mayúsculas 104 → 53, los que quedan son significados distintos
@@ -106,7 +117,7 @@ Hizo Sprint 1 L2/N, Sprint 2 (músculos separados, 10 ejercicios), 59 traduccion
       ejercicios); celdas atravesadas en el cuadro 0 del remo 451 → 30. Capturas `hoja_cuadro0.png`, `hoja_row0_cerca.png`.
 - [ ] Queda un punto pequeño del redondo mayor junto a la axila en el remo (8–13 mm): los músculos no chocan entre sí (ver abajo).
 - [x] `correctivos.js hornear-ejercicios` ya compacta el .bin (antes crecía en cada horneado); comprobado byte a byte.
-- [ ] Graphify no se actualiza: falta el paquete `graphify` en Python 3.12 (instalarlo desde `_graphify\wheels` con permiso).
+- [x] Graphify instalado en Python 3.12 (2026-11-23).
 - [x] `tendones.js --restaurar` ya funciona con los músculos separados (2026-11-23).
 - [ ] El resto de su lista ya está arriba en el Sprint 2 (FR/DE de ejercicios, pruebas ortopédicas, interóseos y
       lumbricales, dedos, cinta y gráficas) y en `unreal/PLAN_SPRINTS.md`.
@@ -118,7 +129,7 @@ Hizo Sprint 1 L2/N, Sprint 2 (músculos separados, 10 ejercicios), 59 traduccion
 - [x] Correctivos de la mujer comprobados en capturas (abducción y flexión de 150°, `hoja_mujer_hombro.png`): hombro continuo
       y color normal.
 - [ ] Llevar los correctivos a la cadera (glúteo mayor en flexión > 90°; ver también el punto K del LEEME).
-- [ ] Piel del Visible Human algo anaranjada.
+- [x] Piel del Visible Human algo anaranjada (corregida el 2026-11-23).
 - [ ] Post-procesos de la web sin pasar: `musPost`, `latHug`, `kneePush`.
 
 **Este chat (interfaz Slate, 21–22 nov., commits ced53f1…bdd71b0)** (fases 1–3 hechas y subidas)
@@ -127,8 +138,8 @@ Hizo Sprint 1 L2/N, Sprint 2 (músculos separados, 10 ejercicios), 59 traduccion
 - [x] Detalles menores del director clínico en la ficha: tipo y «Función estabilizadora» en ligamentos, bloque «Funktion und
       Biomechanik» en alemán, «Región» (13 regiones en 5 idiomas) y «Plano muscular», «Clinical» en inglés y columna de
       rótulos más ancha («Blutversorgung» se cortaba). Capturas `hoja_ficha_director.png`, `hoja_ficha_mujer.png`.
-- [ ] La web tiene el mismo rótulo erróneo «Referencias» en los huesos (Unreal ya dice «Palpación e imagen»): corregirlo en rama aparte.
-- [ ] `data/hoja_rotulos.png` es una copia suelta creada por error (la buena está en `unreal/capturas/`): borrarla con permiso del usuario.
+- [x] Rótulo «Referencias» de la web corregido en la rama `web-correcciones-texto` (sin subir).
+- [x] `data/hoja_rotulos.png` enviada a la papelera (2026-11-23).
 
 **Chat «Mejora general» (21 nov.)**: no es de Corpus (Grok, Codex, NVIDIA y el juego del robot). Ahí quedó
 pendiente guardar la clave `NVIDIA_API_KEY` y averiguar por qué Grok no termina las preguntas largas.

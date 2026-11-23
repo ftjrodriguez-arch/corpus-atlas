@@ -65,7 +65,8 @@ TEJIDOS = {
     "urinario":            dict(color="a65d4c", rug=0.32, esp=0.55, fibra=0.00, anis=0.0, sss=0.50, sss_color="7a2c1c", poro=0.05, esc=0.0),
     "reproductor":         dict(color="c48aa0", rug=0.35, esp=0.50, fibra=0.00, anis=0.0, sss=0.50, sss_color="a0506a", poro=0.05, esc=0.0),
     "endocrino":           dict(color="9a6bc2", rug=0.35, esp=0.50, fibra=0.00, anis=0.0, sss=0.45, sss_color="6a3c94", poro=0.10, esc=0.0),
-    "piel":                dict(color="d29f82", rug=0.50, esp=0.40, fibra=0.00, anis=0.0, sss=0.60, sss_color="c2543a", poro=0.20, esc=0.0),
+    # piel: con sss 0,60 y dispersión c2543a la piel opaca del Visible Human salía naranja (captura vh_opaca_antes, 2026-11-23)
+    "piel":                dict(color="d29f82", rug=0.50, esp=0.40, fibra=0.00, anis=0.0, sss=0.35, sss_color="b46a55", poro=0.20, esc=0.0),
 }
 # Multiplicador del color base tras el tinte del órgano: el hueso (tinte 242,236,220) quemaba la imagen con la exposición
 # del estudio. Comprobado en capturas (unreal/capturas).
