@@ -82,7 +82,7 @@ void ACorpusCamara::Desplazar(float DX, float DY)
 void ACorpusCamara::Acercar(float Factor)
 {
 	bEncuadreVivo = false;
-	Distancia = FMath::Clamp(Distancia * Factor, 6.f, 1500.f);
+	Distancia = FMath::Clamp(Distancia * Factor, 2.f, 1500.f);   // 2 cm: el oído interno mide unos 2 cm
 }
 
 void ACorpusCamara::Encuadrar(const FBox& Caja, bool bInmediato)
@@ -142,6 +142,9 @@ ACorpusJugador::ACorpusJugador()
 void ACorpusJugador::BeginPlay()
 {
 	Super::BeginPlay();
+	// plano de recorte cercano: 10 cm por defecto cortaba las piezas pequeñas (oído interno, huesecillos, músculos del ojo) al
+	// acercarse; con 0,5 cm se puede llegar a 2 cm de ellas (ACorpusCamara::Acercar)
+	GNearClippingPlane = 0.5f;
 	FInputModeGameAndUI Modo;
 	Modo.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	Modo.SetHideCursorDuringCapture(false);

@@ -813,7 +813,7 @@ def importar_mallas(solo=None):
 # Ahora el sol es la luz principal y da el relieve; relleno y contraluz quedan suaves.
 # 2026-11-21: la auditoría visual propuso que la luz principal marque el relieve (más sol, menos relleno y contraluz).
 # Probadas tres variantes en capturas: sol 500 aclaraba el cielo a azul vivo y oscurecía la espalda; esta es la intermedia.
-LUCES = dict(sol=300.0, relleno=1400.0, contra=3000.0, cielo=0.7)
+LUCES = dict(sol=300.0, relleno=1400.0, contra=3000.0, cielo=0.7, inferior=500.0)
 EXPOSICION = 2.0   # comprobado en capturas: 1 queda oscuro, 4 quema los tendones, 2.5 aún satura el hueso
 
 
@@ -835,7 +835,8 @@ def ajustar_luces(**cambios):
     """Cambia la intensidad de las luces del mapa abierto (claves de LUCES) y lo guarda. Ej.: ajustar_luces(sol=40, relleno=2000)."""
     LUCES.update(cambios)
     etiquetas = {"Luz principal": ("sol", unreal.DirectionalLightComponent), "Luz de relleno": ("relleno", unreal.RectLightComponent),
-                 "Contraluz": ("contra", unreal.RectLightComponent), "Luz de cielo": ("cielo", unreal.SkyLightComponent)}
+                 "Contraluz": ("contra", unreal.RectLightComponent), "Luz de cielo": ("cielo", unreal.SkyLightComponent),
+                 "Luz inferior": ("inferior", unreal.RectLightComponent)}
     actores = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     for a in actores.get_all_level_actors():
         e = etiquetas.get(a.get_actor_label())
@@ -867,6 +868,32 @@ def quitar_sol():
     return n
 
 
+def _luz_inferior(pon):
+    """Relleno suave desde abajo y sin sombras: con las tres luces de arriba, la planta del pie y el periné quedaban negros en
+    la vista inferior (capturas pl_inferior, 2026-11-23). Sin sombras no se nota en las demás vistas ni cuesta casi nada."""
+    luz = pon(unreal.RectLight, pos=(0, 120, -90), rot=(0, 60, -90), nombre="Luz inferior")
+    c = luz.get_component_by_class(unreal.RectLightComponent)
+    c.set_editor_property("intensity", float(LUCES["inferior"])); c.set_editor_property("source_width", 300.0); c.set_editor_property("source_height", 300.0)
+    c.set_editor_property("light_color", unreal.Color(230, 236, 255)); c.set_editor_property("attenuation_radius", 900.0)
+    c.set_editor_property("cast_shadows", False)
+    return luz
+
+
+def poner_luz_inferior():
+    """Añade la luz inferior al mapa ya creado (sin rehacerlo) y lo guarda; si ya está, solo ajusta su intensidad."""
+    niveles = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+    niveles.load_level(R_MAPA)
+    actores = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    if not any(a.get_actor_label() == "Luz inferior" for a in actores.get_all_level_actors()):
+        def pon(clase, pos=(0, 0, 0), rot=(0, 0, 0), nombre=None):
+            a = actores.spawn_actor_from_class(clase, unreal.Vector(*pos), unreal.Rotator(*rot))
+            if nombre:
+                a.set_actor_label(nombre)
+            return a
+        _luz_inferior(pon)
+    ajustar_luces()
+
+
 def crear_mapa():
     """Estudio oscuro con luz de tres puntos, cielo suave, niebla y post-proceso (exposición fija, oclusión, viñeta)."""
     niveles = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
@@ -896,6 +923,8 @@ def crear_mapa():
     k = contra.get_component_by_class(unreal.RectLightComponent)
     k.set_editor_property("intensity", float(LUCES["contra"])); k.set_editor_property("source_width", 200.0); k.set_editor_property("source_height", 200.0)
     k.set_editor_property("attenuation_radius", 1200.0)   # perfila el contorno de músculos y huesos
+
+    _luz_inferior(pon)
 
     cielo = pon(unreal.SkyLight, nombre="Luz de cielo")
     s = cielo.get_component_by_class(unreal.SkyLightComponent)
