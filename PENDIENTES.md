@@ -40,7 +40,14 @@ Cada bloque se cierra con: compilar · hornear lo que toque · capturas revisada
 - [ ] Riñón: la superficie ya es de BodyParts3D (libre). Pelvis renal y vasos intrarrenales, posible origen Cowley (CC BY-NC),
       sin fuente libre: modelarlos o dejarlos declarados (decide el usuario). HRA trae pirámides, papilas y columnas renales
       (CC BY) que podrían añadirse como corte del riñón.
-- [ ] Capturas de piezas pequeñas: `acercar` se acumula y por debajo de 10 cm la cámara corta la pieza (plano cercano)
+- [x] Capturas de piezas pequeñas: plano de recorte cercano 0,5 cm y zoom hasta 2 cm (2026-11-23). Luz inferior en el estudio.
+- [x] Marcha: gráficas de cadera, rodilla, tobillo y plano frontal (aducción de cadera y tronco) con la normal en gris
+      (`marcha_curvas.js`, `SCorpusGraficaMarcha`); explicaciones de los 7 patrones en en/pt/fr/de (`traducir_marcha.js`,
+      revisadas por el director; pendientes de un nativo).
+- [ ] Texto español de la marcha (web, `GAIT_P`): «Diplejía espástica (parálisis cerebral, lesión medular)» → «Diplejía
+      espástica (parálisis cerebral) o paraparesia espástica (lesión medular)»; steppage: el nervio peroneo común se lesiona
+      en el cuello del peroné («junto a la cabeza y el cuello del peroné»). Cambiar en la web (rama aparte) y en las 4 traducciones.
+- [ ] Cinta de suelo de la marcha: falta la velocidad del pie de apoyo en los datos (hornearla desde `GF.v` de la web).
 - [x] Reglas de tendones de mano, pie y antebrazo revisadas (D) y añadidas a `tendones_reglas.json` (20 patrones nuevos:
       lumbricales, interóseos, tenar, hipotenar, oponentes, aductor del pulgar, flexor corto de los dedos, cuadrado plantar,
       abductores del pie, pedio, flexor cubital y extensor cubital del carpo, pronador redondo, braquiorradial, radiales,
