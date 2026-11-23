@@ -747,6 +747,84 @@ public:
 	}
 };
 
+// ───────── Gráficas de la marcha ─────────
+// Cuatro filas (cadera, rodilla y tobillo en el plano sagital; aducción de cadera y tronco en el frontal) con la curva del
+// patrón puesto en ámbar, la marcha normal en gris para comparar, la raya del despegue (60 %) y el instante actual. Las curvas
+// salen de los datos (movimiento.json → marcha.patrones[i].curvas, tools/unreal/marcha_curvas.js); aquí solo se dibujan.
+class SCorpusGraficaMarcha : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SCorpusGraficaMarcha) {}
+	SLATE_END_ARGS()
+	void Construct(const FArguments&) { SetVisibility(EVisibility::HitTestInvisible); }
+	static constexpr float ALTO_FILA = 64.f, ANCHO_ROTULO = 4.f, ANCHO_VALOR = 44.f;   // el rótulo va encima de cada fila
+	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(440.0, ALTO_FILA * 4.0); }
+	TWeakObjectPtr<ACorpusCuerpo> Cuerpo;
+	TWeakObjectPtr<UCorpusDatos> Datos;
+
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& G, const FSlateRect& Recorte, FSlateWindowElementList& Fuera, int32 Capa, const FWidgetStyle& Estilo, bool bActivo) const override
+	{
+		const ACorpusCuerpo* Cu = Cuerpo.Get(); const UCorpusDatos* D = Datos.Get();
+		if (!Cu || !D || !D->PatronesMarcha().IsValidIndex(Cu->PatronMarcha())) { return Capa; }
+		const FCorpusPatronMarcha& P = D->PatronesMarcha()[Cu->PatronMarcha()];
+		const FCorpusPatronMarcha* N = D->PatronesMarcha().FindByPredicate([](const FCorpusPatronMarcha& X) { return X.Id == TEXT("normal"); });
+		if (N == &P) { N = nullptr; }
+		const float Ciclo = Cu->CicloDeMarcha();
+		const FLinearColor C_SEGUNDA(0.45f, 0.72f, 1.f);   // tronco, en la fila frontal
+		struct FFila { const TCHAR* Rotulo; const TCHAR* A; const TCHAR* B; float Min, Max; };
+		static const FFila Filas[] = {
+			{ TEXT("Cadera"), TEXT("cadera"), nullptr, -20.f, 50.f },
+			{ TEXT("Rodilla"), TEXT("rodilla"), nullptr, -10.f, 90.f },
+			{ TEXT("Tobillo"), TEXT("tobillo"), nullptr, -30.f, 20.f },
+			{ TEXT("Frontal: aducción de cadera · tronco"), TEXT("cadera_frontal"), TEXT("tronco"), -20.f, 20.f } };
+		const FVector2D Tam = G.GetLocalSize();
+		const float X0 = ANCHO_ROTULO, X1 = (float)Tam.X - ANCHO_VALOR;
+		const FSlateFontInfo Fuente = Letra(T_ETIQUETA, EPeso::Media), FuenteValor = Letra(T_SECUNDARIO, EPeso::Negrita);
+		const auto Texto = [&](const FString& S, const FVector2D& Pos, const FSlateFontInfo& F, const FLinearColor& Col, int32 L)
+		{
+			FSlateDrawElement::MakeText(Fuera, L, G.ToPaintGeometry(FVector2D(320.f, 16.f), FSlateLayoutTransform(Pos)), S, F, ESlateDrawEffect::None, Col);
+		};
+		const auto Valor = [](const TArray<float>& C, float Pct)   // interpolado y cíclico
+		{
+			if (C.Num() == 0) { return 0.f; }
+			const float X = Pct / 100.f * C.Num(); const int32 I0 = FMath::FloorToInt(X) % C.Num(), I1 = (I0 + 1) % C.Num();
+			return FMath::Lerp(C[I0], C[I1], X - FMath::FloorToFloat(X));
+		};
+		for (int32 f = 0; f < 4; ++f)
+		{
+			const FFila& R = Filas[f];
+			const float Y0 = f * ALTO_FILA + 18.f, Y1 = (f + 1) * ALTO_FILA - 4.f;
+			const auto Punto2 = [&](float Pct, float V) { return FVector2f(FMath::Lerp(X0, X1, Pct / 100.f), FMath::Lerp(Y1, Y0, (FMath::Clamp(V, R.Min, R.Max) - R.Min) / (R.Max - R.Min))); };
+			const auto Curva = [&](const TArray<float>* C, const FLinearColor& Col, float Grosor, int32 L)
+			{
+				if (!C || C->Num() < 2) { return; }
+				TArray<FVector2f> Pts;
+				for (int32 i = 0; i <= C->Num(); ++i) { Pts.Add(Punto2(100.f * i / C->Num(), (*C)[i % C->Num()])); }
+				FSlateDrawElement::MakeLines(Fuera, L, G.ToPaintGeometry(), Pts, ESlateDrawEffect::None, Col, true, Grosor);
+			};
+			const auto Linea = [&](FVector2f A, FVector2f B, const FLinearColor& Col, float Grosor, int32 L)
+			{
+				FSlateDrawElement::MakeLines(Fuera, L, G.ToPaintGeometry(), TArray<FVector2f>({ A, B }), ESlateDrawEffect::None, Col, true, Grosor);
+			};
+			Texto(D->T(R.Rotulo), FVector2D(0.0, f * ALTO_FILA + 2.0), Fuente, C_GRIS, Capa);
+			// marco: el cero y el despegue (60 %)
+			Linea(Punto2(0.f, 0.f), Punto2(100.f, 0.f), C_GONIO_FONDO, 1.f, Capa);
+			Linea(FVector2f(FMath::Lerp(X0, X1, 0.6f), Y0), FVector2f(FMath::Lerp(X0, X1, 0.6f), Y1), C_GONIO_ESCALA, 1.f, Capa);
+			Curva(N ? N->Curvas.Find(R.A) : nullptr, C_GONIO_ESCALA, 1.5f, Capa + 1);
+			Curva(P.Curvas.Find(R.A), C_AMBAR, 2.5f, Capa + 2);
+			if (R.B) { Curva(P.Curvas.Find(R.B), C_SEGUNDA, 2.f, Capa + 2); }
+			// instante actual: raya vertical y valor
+			Linea(FVector2f(FMath::Lerp(X0, X1, Ciclo / 100.f), Y0 - 2.f), FVector2f(FMath::Lerp(X0, X1, Ciclo / 100.f), Y1 + 2.f), C_TINTA, 1.5f, Capa + 3);
+			if (const TArray<float>* C = P.Curvas.Find(R.A))
+			{
+				Texto(FString::Printf(TEXT("%+.0f°"), Valor(*C, Ciclo)), FVector2D(X1 + 6.0, Y0 + 4.0), FuenteValor, C_AMBAR, Capa + 3);
+			}
+			if (R.B) { if (const TArray<float>* C = P.Curvas.Find(R.B)) { Texto(FString::Printf(TEXT("%+.0f°"), Valor(*C, Ciclo)), FVector2D(X1 + 6.0, Y0 + 20.0), FuenteValor, C_SEGUNDA, Capa + 3); } }
+		}
+		return Capa + 4;
+	}
+};
+
 // ───────── Degradado al pie de una lista desplazable ─────────
 // 24 px que funden el contenido en el panel cuando queda más lista por debajo (la visibilidad la decide quien lo usa).
 class SCorpusDegradado : public SLeafWidget
@@ -1833,6 +1911,14 @@ void SCorpusInterfaz::RehacerMovimiento()
 				C->EsMarchaLenta(), [WC]() { if (WC.IsValid()) { WC->MarchaLenta(!WC->EsMarchaLenta()); } },
 				[WC]() { if (WC.IsValid()) { WC->PonerMarcha(-1, 0.f); } })
 		];
+		// gráficas de ángulos del ciclo (sagital y frontal) con la marcha normal de referencia
+		if (Ps.IsValidIndex(Pi) && Ps[Pi].Curvas.Num() > 0)
+		{
+			TSharedRef<SCorpusGraficaMarcha> Graf = SNew(SCorpusGraficaMarcha);
+			Graf->Cuerpo = WC; Graf->Datos = WD;
+			CajaMov->AddSlot().AutoHeight().Padding(0, E_3, 0, 0)[ SNew(SBorder).BorderImage(Tarjeta()).Padding(FMargin(E_3, E_2))[ Graf ] ];
+			CajaMov->AddSlot().AutoHeight().Padding(0, E_1, 0, 0)[ Txt(D->T(TEXT("Ángulos del miembro derecho (°). Gris: marcha normal. Raya: despegue (60 %).")), T_SECUNDARIO, C_GRIS) ];
+		}
 		// leyenda: cada grupo muscular con su intensidad en este instante (barra) y el tipo de contracción (miembro derecho)
 		{
 			TSharedRef<SVerticalBox> Ley = SNew(SVerticalBox);

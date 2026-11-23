@@ -301,6 +301,15 @@ void UCorpusDatos::CargarMovimiento()
 				double Ve = 1; O->TryGetNumberField(TEXT("vel"), Ve); P.Velocidad = (float)Ve;
 				Cadenas(O, TEXT("debiles"), P.Debiles); Cadenas(O, TEXT("espasticos"), P.Espasticos);
 				Numeros(O, TEXT("frames"), P.Frames); Numeros(O, TEXT("raiz"), P.Raiz);
+				const TSharedPtr<FJsonObject>* Cur = nullptr;
+				if (O->TryGetObjectField(TEXT("curvas"), Cur) && Cur && Cur->IsValid())
+				{
+					for (const auto& K : (*Cur)->Values)
+					{
+						TArray<float>& Serie = P.Curvas.Add(FString(K.Key), TArray<float>());
+						for (const TSharedPtr<FJsonValue>& Num : K.Value->AsArray()) { Serie.Add((float)Num->AsNumber()); }
+					}
+				}
 			}
 		}
 	}
@@ -664,6 +673,11 @@ namespace
 		{TEXT("Excéntrica"), {TEXT("Eccentric"), TEXT("Excêntrica"), TEXT("Excentrique"), TEXT("Exzentrisch")}},
 		{TEXT("Concéntrica"), {TEXT("Concentric"), TEXT("Concêntrica"), TEXT("Concentrique"), TEXT("Konzentrisch")}},
 		{TEXT("Isométrica"), {TEXT("Isometric"), TEXT("Isométrica"), TEXT("Isométrique"), TEXT("Isometrisch")}},
+		{TEXT("Cadera"), {TEXT("Hip"), TEXT("Quadril"), TEXT("Hanche"), TEXT("Hüfte")}},
+		{TEXT("Rodilla"), {TEXT("Knee"), TEXT("Joelho"), TEXT("Genou"), TEXT("Knie")}},
+		{TEXT("Tobillo"), {TEXT("Ankle"), TEXT("Tornozelo"), TEXT("Cheville"), TEXT("Sprunggelenk")}},
+		{TEXT("Frontal: aducción de cadera · tronco"), {TEXT("Frontal: hip adduction · trunk"), TEXT("Frontal: adução do quadril · tronco"), TEXT("Frontal : adduction de hanche · tronc"), TEXT("Frontal: Hüftadduktion · Rumpf")}},
+		{TEXT("Ángulos del miembro derecho (°). Gris: marcha normal. Raya: despegue (60 %)."), {TEXT("Right limb angles (°). Grey: normal gait. Line: toe-off (60 %)."), TEXT("Ângulos do membro direito (°). Cinza: marcha normal. Traço: impulsão (60 %)."), TEXT("Angles du membre droit (°). Gris : marche normale. Trait : décollement des orteils (60 %)."), TEXT("Winkel des rechten Beins (°). Grau: normales Gangbild. Strich: Zehenablösung (60 %).")}},
 		{TEXT("Relaciones"), {TEXT("Relations"), TEXT("Relações"), TEXT("Rapports"), TEXT("Lagebeziehungen")}},
 		{TEXT("Accidentes óseos"), {TEXT("Bony landmarks"), TEXT("Acidentes ósseos"), TEXT("Reliefs osseux"), TEXT("Knochenpunkte")}},
 		{TEXT("Disección"), {TEXT("Dissection"), TEXT("Dissecção"), TEXT("Dissection"), TEXT("Präparation")}},

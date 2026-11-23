@@ -102,6 +102,7 @@ struct FCorpusPatronMarcha
 	TArray<FString> Debiles, Espasticos;
 	float Velocidad = 1.f;
 	TArray<TArray<float>> Frames, Raiz;   // por instante: giros (como los rangos) y raíz del cuerpo [cuaternión xyzw, posición xyz] en glTF
+	TMap<FString, TArray<float>> Curvas;  // grados por instante (tools/unreal/marcha_curvas.js): cadera, rodilla, tobillo, pelvis, cadera_frontal, tronco
 };
 
 /** Ejercicios (movimiento.json → ejercicios, de tools/unreal/ejercicios.json): fotogramas del ciclo con la raíz del cuerpo,

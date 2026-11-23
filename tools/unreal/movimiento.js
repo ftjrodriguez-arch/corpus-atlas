@@ -465,6 +465,7 @@ const PREPARA = `(async()=>{
     articulaciones: R.L.map((k, i) => ({ id: k, pivote: R.piv[i] })), rom, marcha, ejercicios, torax, abrazo, piezas: antes ? antes.piezas : {}, insercion: antes && antes.insercion ? antes.insercion : {} };
   if (antes && antes.cadera) salida.cadera = antes.cadera;      /* parámetros de cadera.js: los pesos que van con ellos no cambian */
   fs.mkdirSync(path.join(IMP, 'datos'), { recursive: true });
+  require('./marcha_curvas.js').añadir(salida);   // curvas de cadera, rodilla, tobillo, pelvis y tronco para las gráficas de la marcha
   fs.writeFileSync(jf, JSON.stringify(salida));
   console.log('Posturas: datos/movimiento.json');
   if (SIN_PESOS) { console.log('Pesos: sin tocar (--sin-pesos)'); await b.close(); return; }
