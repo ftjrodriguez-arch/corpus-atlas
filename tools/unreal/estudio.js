@@ -277,6 +277,15 @@ function generar(l) {
   // 8 y 9 · Glosario y patologías (las patologías salen del glosario, ordenadas por sistema y con imagen si la hay)
   {
     const G = J('glossary.json');
+    // diccionario ampliado por ramas (data/glosario/<rama>.json: {rama: {es,en,pt,fr,de}, entradas: [...]}), mismo formato de entrada
+    const RAMAS_G = {};
+    const DIRG = path.join(DATA, 'glosario');
+    if (fs.existsSync(DIRG)) for (const f of fs.readdirSync(DIRG).filter(x => x.endsWith('.json')).sort()) {
+      const s = J(path.join('glosario', f)); RAMAS_G[s.rama.es] = s.rama;
+      const ya = new Set(G.map(g => g.t.toLowerCase()));
+      for (const e of s.entradas) if (!ya.has(e.t.toLowerCase())) G.push(e);
+    }
+    const trRama = (n, l) => RAMAS_G[n] ? (RAMAS_G[n][l] || RAMAS_G[n].en || n) : tr(n, l);
     // EN/PT/FR/DE: campos propios del glosario (def_fr, etim_de…); FR/DE sin traducir caen en inglés
     const gl = (g, c) => l === 'es' ? g[c] : (g[c + '_' + l] || (l === 'pt' ? g[c] : (g[c + '_en'] || g[c])));
     const nombre = g => l === 'es' ? g.t : (g[l] || (l === 'pt' ? g.t : (g.en || g.t)));
@@ -290,7 +299,7 @@ function generar(l) {
       show: (g.ej || []).map(e => e.s).filter(Boolean),
     });
     const items = G.map(g => entrada(g, 'glo_'));
-    M('glosario', agrupar(items, it => it._g).map(([n, its]) => ({ n: tr(n, l), items: its })));
+    M('glosario', agrupar(items, it => it._g).map(([n, its]) => ({ n: trRama(n, l), items: its })));
 
     let atr = {};
     try { atr = JSON.parse(fs.readFileSync(path.join(PATO, 'atribuciones.json'), 'utf8')); } catch (e) {}
