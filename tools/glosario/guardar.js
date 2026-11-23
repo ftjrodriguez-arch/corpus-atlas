@@ -4,7 +4,7 @@
 //   node tools/glosario/guardar.js <salida del flujo (.output o .json)>
 //
 // · quita duplicados contra data/glossary.json y todas las ramas ya guardadas (por título, sin mayúsculas);
-// · comprueba que cada entrada traiga sus campos (es/en/pt) y descarta las incompletas;
+// · comprueba que cada entrada traiga sus campos (español e inglés) y descarta las incompletas;
 // · las estructuras del atlas (campo «s», nombre inglés del catálogo) pasan a ej: [{txt, s}] → «Ver en el modelo»;
 // · marca revision: 'pendiente' (contenido original, pendiente de revisión profesional).
 'use strict';
@@ -13,7 +13,8 @@ const RAIZ = path.resolve(__dirname, '..', '..');
 const DIR = path.join(RAIZ, 'data', 'glosario');
 const RAMAS = JSON.parse(fs.readFileSync(path.join(__dirname, 'ramas.json'), 'utf8')).ramas;
 const NOMBRES = JSON.parse(fs.readFileSync(path.join(__dirname, 'nombres_ramas.json'), 'utf8'));
-const CAMPOS = ['t', 'cat', 'rama', 'sub', 'def', 'etim', 'en', 'def_en', 'pt', 'def_pt'];
+// el diccionario se redacta en español e inglés (decisión del usuario, 2026-11-23); el portugués de las primeras tandas se conserva
+const CAMPOS = ['t', 'cat', 'rama', 'sub', 'def', 'etim', 'en', 'def_en'];
 
 const f = process.argv[2];
 if (!f) { console.log('uso: node tools/glosario/guardar.js <salida del flujo>'); process.exit(1); }
