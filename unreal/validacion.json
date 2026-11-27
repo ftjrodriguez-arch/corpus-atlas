@@ -1,16 +1,15 @@
 {
- "fecha": "2026-11-23T00:53:44.845Z",
+ "fecha": "2026-11-23T03:49:19.049Z",
  "resumen": {
   "errores": 0,
-  "avisos": 96,
+  "avisos": 95,
   "nombres_comprobados": 21050,
   "errores_por_tipo": {},
   "avisos_por_tipo": {
    "pares": 37,
    "sin_traducir": 4,
    "otro_idioma": 1,
-   "mayusculas": 53,
-   "copias": 1
+   "mayusculas": 53
   },
   "mayusculas_mismo_valor": 233
  },
@@ -586,12 +585,6 @@
    "archivo": "data/i18n_fr.json",
    "clave": "ui: «sagittal» / «Sagittal»",
    "msg": "«sagittal» → \"sagittale\" · «Sagittal» → \"Sagittal\""
-  },
-  {
-   "tipo": "copias",
-   "archivo": "unreal/CorpusAtlas/Content/Datos/correctivos.json",
-   "clave": "correctivos.json",
-   "msg": "distinto de Importar/datos/correctivos.json (falta copiar: ci.copiar_datos())"
   }
  ]
 }
