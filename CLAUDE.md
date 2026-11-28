@@ -1,7 +1,7 @@
 # Corpus Atlas — guía para Claude Code
 
 Atlas anatómico 3D libre (three.js r147, una sola página `index.html`). Web pública: https://ftjrodriguez-arch.github.io/corpus-atlas/
-(GitHub Pages desde `main`). Versión actual: **v168**.
+(GitHub Pages desde `main`). Versión actual: **v170**.
 
 Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decisiones) y `README.md` (historial por versión).
 
@@ -100,6 +100,25 @@ Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decis
 - Perfil de movilidad: `MOB`, `renderMob` (`#mobCard`), datos en `store 'mob'` ({cur,list:[{id,name,date,v:{'joint|move|S':grados}}]}), `mobPaint` colorea agonistas de los movimientos <80 %. `window.goniReading`.
 - Puente de glúteo: `CTESTS` id `bridge` con `lie:1` (el encuadre usa la caja en coordenadas del mundo).
 - Contador: las URL con `?qa`, `?prueba` o `?v=` no cuentan. Informe semanal de GoatCounter activado (cuenta ft.jrodriguez@gmail.com, panel en español).
+
+## v169 (HuBMAP HRA v1.4)
+- `data/hra14.glb` (Draco, mallas con el id del catálogo): ojo completo, cartílagos traqueales y tonsilas palatinas. `hra14Load()` se lanza al cargar `nervioso_central`, `respiratorio` o `linfatico`; `hra14Apply()` cambia la geometría de las piezas que existen (`HRGEO`, `HRA.ids`) y crea las nuevas (ids `h1`–`h27`).
+- Se regenera con `tools/hra14/construir.py` (necesita numpy, trimesh, fast-simplification y las mallas de `tools/unreal/exportar.js` como anclas) y `npx @gltf-transform/cli draco`; piezas en `piezas.json`, nombres y fichas en `fichas.py`, registro del ajuste en `registro.json`.
+- Descartado por ahora: carina, cartílagos bronquiales y segmentos pulmonares de HRA (el árbol bronquial de Corpus tiene otra forma y sus arterias segmentarias lo siguen), laringe (la de Corpus tiene más detalle).
+- Z-Anatomy declara dos modelos de origen con licencia no comercial (oído interno de Dundee, CC BY-NC-SA; riñón de L. Cowley, CC BY-NC); `ATTRIBUTION.md` lo recoge desde v169. Pendiente de decisión del usuario: sustituir esas piezas (HRA tiene riñón CC BY) o dejarlas declaradas.
+
+## v170 (embriología)
+- `micro/embrion.html` + `micro/embrion.glb` (Draco, mallas `cs12`…`cs23` normalizadas a longitud 1): seis embriones Carnegie de NIH 3D (CC BY). Parámetros `lang`, `s`, `embed`; postMessage `{embrion:'lang'|'stage'}`. Días, medidas y rasgos de cada estadio en la tabla `ST` y en `T` (5 idiomas) de la propia página.
+- En la app: `embrionShow()` (capa `#embFrame` sobre `#stage`, mismo estilo que `#acinoFrame`) y botón `.emblink` en Estudiar (`embLinkTxt`, se retitula en `retitleFolds`). Textos FR/DE en `content_fr/de.json`.
+- Los originales se bajan con `https://3d.nih.gov/api/files/<fileId>` (el enlace directo a S3 da 403). Solo forma externa; para órganos internos haría falta permiso del atlas de Ámsterdam (NC-ND) o modelado propio.
+
+## Fuentes abiertas comprobadas (2026-11-20, leídas en su página)
+- HuBMAP HRA 3D Reference Object Library: CC BY 4.0 (archivo LICENSE del repositorio). Usado en v161 y v169.
+- Embriones Carnegie de NIH 3D, estadios 12, 14, 16, 18, 20 y 23 (entradas 3DPX-016950 a 016955): CC-BY, con GLB y STL. Solo forma externa. Integrados en v170.
+- Brainder «Brain for Blender» (corteza por regiones y subcorticales en OBJ): CC BY-SA 3.0. Sin integrar.
+- Z-Anatomy: CC BY-SA 4.0, con dos modelos de origen no comerciales (ver v169).
+- Fab (licencia estándar): prohíbe redistribuir los modelos sueltos; no sirve para un repositorio público.
+- Sin poder abrir desde la nube: anatomytool.org (Open3DModel), zenodo.org y la licencia de Unreal Engine en unrealengine.com.
 
 ## Pendiente
 - Decisión del usuario: NUNCA servidor propio, cuentas ni base de datos. Todo debe funcionar en local y sin conexión (GitHub Pages solo sirve los archivos estáticos).
