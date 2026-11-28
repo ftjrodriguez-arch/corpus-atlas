@@ -1733,7 +1733,7 @@ const TINT=[
 const hexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const ART_TINT=[[/Nucleus pulposus/i,'#e6cf8e',1],[/fat pad/i,'#e8c77e',1],[/^Pubic symphysis$/i,'#d6e3ee',.8],[/Intervertebral disc|Interpubic disc|meniscus|labrum|Articular disc|symphysis|cartilage/i,'#4f9fd0',1],[/capsul|Synovial|Frenula/i,'#a9bfd6',.9],[/membrane|Oblique cord/i,'#b9c8d6',.8],[/ligament|retinacul|cord|tendon/i,'#c3d0de',1]];
 const LIGRX=/ligament|membrane|cord\b|capsul|frenula|retinacul/i;const fiberOK=m=>BS(m.userData.sys)==='articular'&&LIGRX.test(m.userData.c.en);
-function tintFor(c){if(!c||c.sys==='importado'||c.sys==='insercion')return null;
+const FIBRO=/^(Calcaneal tendon|Epicranial aponeurosis|Iliotibial tract|Inguinal ligament|Linea alba|Palmar aponeurosis|Plantar aponeurosis|Posterior layer of thoracolumbar fascia|Intermediate tendon of digastric muscle|Tendon of .+|Superficial transverse meta(carp|tars)al ligament|.*retinaculum( of .+)?)$/i;/* v172: piezas fibrosas que el catálogo guarda en el sistema muscular */ function tintFor(c){if(!c||c.sys==='importado'||c.sys==='insercion')return null;if(BS(c.sys)==='muscular'&&FIBRO.test(c.en))return [207,196,178,255];
   if(BS(c.sys)==='articular'){for(const [re,col,w] of ART_TINT)if(re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}}
   if(BS(c.sys)==='muscular'&&!/tendon/i.test(c.en)){// cada músculo con un matiz levemente distinto, como en el cadáver fresco
     let h=0;for(const ch of c.en)h=(h*31+ch.charCodeAt(0))|0;const f=0.88+((h>>>3)%100)/100*0.2,b=hexRGB(SYS.muscular.c);return [b[0]*f,b[1]*f*(0.97+((h>>>9)%7)/100),b[2]*f,255];}
@@ -10888,13 +10888,15 @@ function amMove(key,g){const [jid,n]=key.split('|');const j=ROM.find(x=>x.id===j
 function amSetMove(key,colour){const g=colour?(AM.mod.grupos[AM.grp]&&AM.mod.grupos[AM.grp].mv===key?AM.mod.grupos[AM.grp]:AM.mod.grupos.find(x=>x.mv===key)):null;const r=amMove(key,g);if(!r)return false;
   if(!colour){r.o.ag=[];r.o.ant=[];}AM.key=key;curJ=r.j;curM=r.o;amSec(colour&&g?g.sec:[]);return true;}
 /* los músculos accesorios se ven en amarillo pálido (primer nivel de la escala de activación) */
+/* si todos los motores del grupo son profundos, se empieza sin la capa superficial que los taparía */
+function amLayFor(key){const g=AM.mod.grupos.find(x=>x.mv===key);return g&&g.prim.every(x=>AM.mod.capas.prof.includes(x))?2:3;}
 function amSec(ens){const S=amSide();for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c,w=ens.includes(c.en)&&(!c.side||c.side===S)?.15:0;if((m.userData.lv||0)!==w){m.userData.lv=w;refreshState(m);}}}
 function amJoint(){return AM_V[AM.mod.id][0];}
 function amPivot(){const act=angle?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];return posedPivot(amJoint(),act);}
 /* k = parte recorrida del movimiento (0-1); si el usuario ha movido la cámara, el encuadre acompaña a la articulación sin recolocarla */
 function amPose(k){AM.k=k;angle=curM.rev?curM.max*(1-k):curM.max*k;amSync();}
 function amSync(){const r=$('#angle');if(r)r.value=Math.round(angle);updateReadout();applyPose();
-  const p=amPivot();if(p){if(AM.piv){const d=p.clone().sub(AM.piv);orb.T.tgt.add(d);orb.tgt.add(d);}AM.piv=p;}
+  const p=amPivot();if(p){if(AM.piv){const d=p.clone().sub(AM.piv);orb.T.tgt.add(d);orb.tgt.add(d);if(AM.fc){AM.fc.add(d);if(LAST_FIT&&LAST_FIT[3]===AM.fc)LAST_FIT[0].copy(AM.fc);}}AM.piv=p;}
   amPins();
   if(AM.cutOn&&typeof sectLocal==='function')sectLocal(AM.mod.cortes[AM.cut].pl,amCutC(),AM.cutD);
   const d=$('#amDeg');if(d)d.textContent=Math.round(angle)+(curM.u||'°');const s=$('#amK');if(s&&document.activeElement!==s)s.value=Math.round(AM.k*100);}
@@ -10904,13 +10906,19 @@ function amCutC(){const id=AM.mod.id,k=AM_CJ[id]||amJoint(),J=JOINTS[jname(k)],R
   const act=Object.entries(comps(angle)).map(([kk,cm])=>({k:kk,jn:jname(kk),q:qOf(jname(kk),cm)}));
   for(const pk of arcChain(k)){const a=act.find(x=>x.k===pk);if(a){const v=JOINTS[a.jn].pivot;p.sub(v).applyQuaternion(a.q).add(v);}}return p;}
 function amRest(){angle=0;AM.k=curM.rev?1:0;amSync();}
+function amCenter(c,h){AM.fc=c;fitSoon(c,h*.8,h);if(LAST_FIT)LAST_FIT[3]=c;}
 function amFit(th,ph){const V=AM_V[AM.mod.id],p=AM.piv||amPivot();if(!p)return;if(th!=null){if(AM.mod.id==='dedospie'){th=th<-1?-1.15:-.75;ph=th<-1?1.3:.85;}orb.T.th=romSide==='L'?-th:th;orb.T.ph=ph==null?1.4:ph;
     /* por el camino corto */const a=orb.T.th-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));}
-  const h=V[1]*(AM.sep?1.25:1),c=p.clone();if(AM.mod.id==='dedospie')c.add(new V3(romSide==='L'?.02:-.02,.01,-.03));fitSoon(c,h*.8,h);}
-function amView(m){if(AM.mod.id==='rodilla'&&m.pl==='tra')return [-2.2,1.4];/* con la rodilla flexionada, el giro de la pierna se ve desde detrás */return m.pl==='sag'?[-1.25,1.42]:m.pl==='fro'?[-.2,1.42]:[-.6,1.15];}
+  const h=V[1]*(AM.sep?1.25:1),c=p.clone();if(AM.mod.id==='dedospie')c.add(new V3(romSide==='L'?.02:-.02,.01,-.03));amCenter(c,h);}
+/* cámara del lado de los motores principales de cada movimiento (miembro derecho; en el izquierdo se refleja) */
+const AM_CAM={'hombro|Extensión':[-2,1.4],'hombro|Rotación externa':[-2.4,1.3],'hombro|Abducción horizontal':[-2.6,1.15],'escapula|Elevación':[-2.7,1.4],'escapula|Depresión':[-2.7,1.4],'escapula|Retracción':[-2.7,1.4],
+ 'codo|Extensión':[-1.95,1.42],'antebrazo|Pronación':[.75,.95],'antebrazo|Supinación':[-1.15,.8],'muneca|Extensión':[-2,1.4],'dedos|Extensión':[-2.1,1.4],'dedos|Abducción':[-2.8,1.42],'pulgar|Extensión':[-2.2,1.4],
+ 'cadera|Extensión':[-2.2,1.4],'cadera|Rotación externa':[-2.5,1.35],'cadera|Abducción':[-.8,1.42],'cadera|Aducción':[.2,1.42],'rodilla|Flexión':[-1.8,1.42],'rodilla|Rotación interna':[2.4,1.4],'rodilla|Rotación externa':[-2.2,1.4],
+ 'tobillo|Flexión plantar':[-2,1.42],'tobillo|Inversión':[.45,1.35],'tobillo|Eversión':[-1,1.35]};
+function amView(m){return (AM.key===curJ.id+'|'+m.n&&AM_CAM[AM.key])||(m.pl==='sag'?[-1.25,1.42]:m.pl==='fro'?[-.2,1.42]:[-.6,1.15]);}
 function amSetCut(on){AM.cutOn=!!on;if(!on){if(typeof sectLocalOff==='function')sectLocalOff();return;}const c=AM.mod.cortes[AM.cut];if(typeof sectLocal==='function')sectLocal(c.pl,amCutC(),AM.cutD);}
 /* el corte conserva el lado con menor coordenada: se mira desde el lado retirado, igual en los dos miembros */
-function amCutView(){const c=AM.mod.cortes[AM.cut],v={sag:[1.5,1.45],fro:[0,1.45],tra:[0,.28]}[c.pl];amFit();const a=v[0]-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=v[1];const p=amCutC(),h=AM_V[AM.mod.id][1];fitSoon(p.clone(),h*.8,h);}
+function amCutView(){const c=AM.mod.cortes[AM.cut],v={sag:[1.5,1.45],fro:[0,1.45],tra:[0,.28]}[c.pl];amFit();const a=v[0]-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=v[1];const p=amCutC(),h=AM_V[AM.mod.id][1];amCenter(p.clone(),h);}
 function amClear(){for(const m of AM.hl){m.userData.hint=false;refreshState(m);}AM.hl=[];for(const P of AM.pins){if(PINS.includes(P))removePin(P);delete P.m.userData.pinTxt;}AM.pins=[];clearLm();}
 function amMark(ens,b,hint){const S=amSide();let n=0;for(const en of ens){const L=meshes.filter(m=>m.userData.c.en===en&&BS(m.userData.sys)===b&&sexOk(m.userData.sys)&&(!m.userData.c.side||m.userData.c.side===S));
     for(const m of L)if(hint){m.userData.hint=true;refreshState(m);AM.hl.push(m);}
@@ -10938,8 +10946,8 @@ function amApply(){const M=AM.mod,S=amSide(),sx=romSide,up=AM_ORD.indexOf(M.id)<
   isoOnly=true;isoSet=ids;applySystems();}
 async function amLayer(i){if(i>3&&AM.on){const k=amKs('piel');if(k&&SYS[k].state!=='loaded'){const q=AM.seq;await loadSys(k);if(!AM.on||q!==AM.seq)return;}}if(i>0&&AM.sep){amSep(false);}AM.layer=i;amApply();if(AM.on)amSync();renderAM();}
 function amNoArc(){return AM.on&&!(AM.sec==='mov'||(AM.sec==='tipo'&&AM.play)||(AM.tr&&AM.tr.arc));}
-function amGo(sec){if(!AM.on)return;AM.sec=sec;AM.play=false;AM.sep&&amSep(false);amClear();amSetCut(false);const M=AM.mod;
-  AM.layer={tipo:0,huesos:0,lig:1,mus:3,mov:3,corte:3,rep:1}[sec];amApply();
+function amGo(sec){if(!AM.on)return;const g0=AM.mod.grupos[AM.grp]||AM.mod.grupos[0],lk=sec==='mov'&&AM.key&&amMoves().includes(AM.key)?AM.key:g0.mv;AM.sec=sec;AM.play=false;AM.sep&&amSep(false);amClear();amSetCut(false);const M=AM.mod;
+  AM.layer={tipo:0,huesos:0,lig:1,mus:amLayFor(lk),mov:amLayFor(lk),corte:3,rep:1}[sec];amApply();
   if(sec==='mus'){const g=M.grupos[AM.grp]||M.grupos[0];amSetMove(g.mv,true);amRest();amFit(...amView(curM));}
   else if(sec==='mov'){const g=M.grupos[AM.grp]||M.grupos[0];amSetMove(AM.key&&amMoves().includes(AM.key)?AM.key:g.mv,true);amRest();AM.t=0;AM.play=true;amFit(...amView(curM));}
   else if(sec==='tipo'){amArt(AM.art,true);}
@@ -10962,7 +10970,7 @@ async function amStart(id,trailer){let mods;try{mods=await amLoad();}catch(e){to
   /* si mientras cargaba se ha abierto otra actividad, manda esa */if(PHY.on||CT.on||gait.on||SQ.on)return;
   AM.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),curJ,curM,agOn,xray,hidden:[...hiddenIds],depth:[...DEPTH_OFF],flt:DIS_FLT,exc:DIS_EXC,T:{th:orb.T.th,ph:orb.T.ph,r:orb.T.r,tgt:orb.T.tgt.clone()}};
   agOn=true;if(xray)setXray(false);hiddenIds.clear();DEPTH_OFF.clear();DIS_FLT=DIS_EXC=null;spin=false;
-  Object.assign(AM,{on:true,mod:M,art:0,grp:0,key:'',cut:0,piv:null,ans:{},xr:false,sep:false,cutOn:false});document.body.classList.add('am-on');
+  Object.assign(AM,{on:true,fc:null,mod:M,art:0,grp:0,key:'',cut:0,piv:null,ans:{},xr:false,sep:false,cutOn:false});document.body.classList.add('am-on');
   if(isPhone())setSheet('half');amGo('tipo');const el=$('#artCard');if(el)el.scrollIntoView({block:'start'});if(trailer)amTrailer();}
 function amStop(){AM.seq++;if(!AM.on)return;amTrailerOff();amSetCut(false);amClear();amSep(false);amSec([]);const s=AM.saved;AM.on=false;AM.play=false;AM.saved=null;AM.piv=null;document.body.classList.remove('am-on');
   for(const k in s.sys)if(SYS[k]){SYS[k].on=s.sys[k].on;SYS[k].op=s.sys[k].op;}
@@ -10989,7 +10997,7 @@ function amTrScene(i){const T=AM.tr,M=AM.mod;if(!T)return;T.i=i;T.t=0;T.pause=fa
   const f=T.el.querySelector('.amfade');if(!amCalm()){f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
   amSep(false);amClear();amSetCut(false);const mv0=amMoves()[0];
   if(s.e==='tipo'){const A=M.arts.find(a=>a.mv.length)||M.arts[0];AM.layer=0;amApply();amSetMove(A.mv[0]||mv0,false);amRest();T.arc=true;T.anim=true;amFit(...amView(curM));}
-  else if(s.e==='mov'){AM.layer=3;amApply();AM.grp=Math.max(0,M.grupos.findIndex(g=>g.mv===s.mv));amSetMove(s.mv,true);amPose(0);T.anim=true;amFit(...amView(curM));}
+  else if(s.e==='mov'){AM.layer=amLayFor(s.mv);amApply();AM.grp=Math.max(0,M.grupos.findIndex(g=>g.mv===s.mv));amSetMove(s.mv,true);amPose(0);T.anim=true;amFit(...amView(curM));}
   else{T.anim=false;amSetMove(mv0,false);amRest();
     if(s.e==='huesos'){AM.layer=0;amApply();amSep(true);amFit(-.5,1.4);}
     else if(s.e==='lig'){AM.layer=1;amApply();amFit(-.9,1.4);}
@@ -11036,7 +11044,7 @@ function renderAM(){const el=$('#artCard');if(!el)return;
   on('[data-art]',b=>amArt(+b.dataset.art));on('[data-sep]',()=>{amClear();if(AM.layer)AM.layer=0;amApply();amSep(!AM.sep);amFit();renderAM();});
   on('[data-hue]',b=>{const h=M.huesos[+b.dataset.hue];amSep(false);amClear();amMark([h.en],'oseo',true);amLm(h.en);el.querySelectorAll('[data-hue]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
   on('[data-lig]',b=>{const l=M.lig[+b.dataset.lig];if(AM.layer!==1){AM.layer=1;amApply();el.querySelectorAll('[data-lay]').forEach((x,i)=>{x.setAttribute('aria-pressed',i===1);x.classList.toggle('in',i<=1);});}amClear();amMark([l.en],'articular',true);amSee(l.en,'articular');el.querySelectorAll('[data-lig]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
-  on('[data-grp]',b=>{AM.grp=+b.dataset.grp;amClear();amSetMove(M.grupos[AM.grp].mv,true);amRest();if(AM.sec==='mov'){AM.t=0;AM.play=true;}amFit(...amView(curM));mvLigSetup();applyAgonists();renderAM();});
+  on('[data-grp]',b=>{AM.grp=+b.dataset.grp;amClear();AM.layer=amLayFor(M.grupos[AM.grp].mv);amApply();amSetMove(M.grupos[AM.grp].mv,true);amRest();if(AM.sec==='mov'){AM.t=0;AM.play=true;}amFit(...amView(curM));mvLigSetup();applyAgonists();renderAM();});
   on('[data-see]',b=>{AM.key=b.dataset.see;amGo('mov');});on('[data-play]',()=>{AM.play=!AM.play;if(AM.play){const k=AM.k;AM.t=k>=.999?2.6:1.9*Math.acos(1-2*k)/Math.PI;}renderAM();});on('[data-slow]',b=>{AM.slow=!AM.slow;b.setAttribute('aria-pressed',AM.slow);});
   const kr=$('#amK');if(kr)kr.oninput=()=>{if(AM.play){AM.play=false;const b=el.querySelector('[data-play]');if(b)b.textContent='▶';}amPose(+kr.value/100);};
   const xr=$('#amXr');if(xr)xr.onchange=()=>{AM.xr=xr.checked;amApply();};
@@ -11049,7 +11057,7 @@ function amLm(en){const S=amSide(),r=Object.values(CAT).find(x=>x[1]===en&&x[4]=
   const L=EX.lm[r[0]].map(l=>[l,new V3(...l[2]).distanceTo(p)]).filter(x=>x[1]<R).sort((a,b)=>a[1]-b[1]).slice(0,isPhone()?6:12).map(x=>x[0]);if(L.length)showLm(L);amFit();}
 /* gira la cámara hacia el lado de la articulación en el que está la estructura */
 function amSee(en,b){const S=amSide(),m=meshes.find(x=>x.userData.c.en===en&&BS(x.userData.sys)===b&&sexOk(x.userData.sys)&&(!x.userData.c.side||x.userData.c.side===S));if(!m)return;m.geometry.computeBoundingBox();const c=m.geometry.boundingBox.getCenter(new V3()),p=AM.piv||amPivot();const dx=c.x-p.x,dz=c.z-p.z;
-  if(Math.hypot(dx,dz)>.006){const a=Math.atan2(dx,dz)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.4;}const h=AM_V[AM.mod.id][1];fitSoon(p.clone(),h*.8,h);}
+  if(Math.hypot(dx,dz)>.006){const a=Math.atan2(dx,dz)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.4;}const h=AM_V[AM.mod.id][1];amCenter(p.clone(),h);}
 setTimeout(()=>amLoad().then(()=>{renderAM();amLinkTxt();}).catch(()=>{const el=$('#artCard');if(el)el.hidden=true;}),0);
 function amLinkTxt(){const b=document.querySelector('.artlink');if(b)b.innerHTML=`🦴 ${esc(A5(['Módulos de articulaciones','Joint modules','Módulos de articulações','Modules des articulations','Gelenkmodule']))}<span>${AM.mods?AM.mods.length:''} →</span>`;}
 /* ◆ fin de los módulos de articulaciones */
