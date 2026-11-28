@@ -1,7 +1,7 @@
 # Corpus Atlas — guía para Claude Code
 
 Atlas anatómico 3D libre (three.js r147, una sola página `index.html`). Web pública: https://ftjrodriguez-arch.github.io/corpus-atlas/
-(GitHub Pages desde `main`). Versión actual: **v171**.
+(GitHub Pages desde `main`). Versión actual: **v172**.
 
 Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decisiones) y `README.md` (historial por versión).
 
@@ -118,6 +118,17 @@ Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decis
 - El glosario enlaza los relieves óseos por su nombre en inglés (`ej[].lm` = `extras.json` → `lm[id][n][1]`): si se renombra uno, hay que cambiar los dos archivos.
 - `trqAdj` separa los cartílagos traqueales (h27) de la pared al cargar `hra14.glb` (1,6 mm delante, 0 a los lados; en el ensayo, lo hundido en el frente, 0–20°, bajó del 36 % al 0 %).
 - Pendiente: volver a marcar la incisura acetabular en el coxal (retirada: su punto estaba a 24 mm del hueso) y revisar el papel y el lado de las áreas del serrato anterior, pectoral menor, pectoral mayor y escalenos; el serrato posterior solo tiene áreas en el lado derecho.
+
+## v172 (módulos de articulaciones, cortes y movimiento)
+- **Módulos (`AM`)**: datos en `data/artic.json` (`{mods:[…]}`; cada texto es `[es, en, pt, fr, de]` y se lee con `A5`). El código está entre las marcas `◆ módulos de articulaciones`, y los estilos, en `<style id="v158">`. Formato y validador: `tools/artic/FORMATO.md` y `node tools/artic/validar.js data/artic.json` (comprueba nombres del catálogo, claves `idROM|Movimiento` e idiomas). Ejecutarlo siempre al cambiar los datos o las tablas ROM.
+- Usan el simulador (`curJ`, `curM`, `angle`): `amMove` crea una copia del movimiento con los músculos del grupo. Con `rev`, la extensión del codo y de la rodilla va de la flexión máxima a 0°. Si un texto describe un grupo, tiene que corresponder a la postura del simulador (por ejemplo, las rotaciones de cadera están a 90° de flexión).
+- `AM.saved` guarda el estado y `amStop()` lo devuelve. Toda actividad nueva que mueva o aísle el cuerpo debe llamar a `amStop()` al empezar.
+- `AM_CAM` es la cámara de cada movimiento (miembro derecho; el izquierdo se refleja). Los cortes usan el **centro de `rig.json`** (`AM_C`, `amCutC`), no el pivote de giro: en la rodilla hay 23,5 mm de diferencia. En los cortes se muestran también nervios, vasos y bolsas, sin fascias ni vainas (rellenas, tapan los tendones).
+- **Tráiler** (`amTrailer`, `amTrScene`, `amTrTick`): escenas `tipo|huesos|lig|musculos|mov|corte|fin`. Respeta `prefers-reduced-motion`.
+- **Colores**: el grupo opuesto (`an`) tiene su propia variante del sombreado (`noTint==='a'`), porque el estilo Atlas sustituye el color del músculo. `FIBRO` da color de tendón a las piezas fibrosas del sistema muscular; al añadir una pieza de ese tipo, revisar que la expresión la incluya.
+- **Cortes**: `capUpdate` calcula con esténcil, en una imagen aparte, qué pieza ocupa cada punto; se ejecuta en `scene.onBeforeRender` (no asignar otro). `capInfo`/`capClose` separan las piezas cerradas de las láminas. `capShaft` y `CAP_SHAFT` dibujan el canal medular (fracciones didácticas, pendientes de revisión). `?nocap` vuelve a la tapa anterior; la vuelta automática tras un fallo no está probada. Quien cambie posiciones debe poner `needsUpdate=true`. `sectLocal(pl,centro,d,{inv})`, `sectLocalOff()` y `sectLocalOn()` cortan sin tocar las preferencias.
+- **Movimiento**: los pesos se calculan con la postura de reposo (`restSph`; nunca con `geometry.boundingSphere`, que cambia al deformar) y se descartan al cargar los huesos. `digF` mantiene rígidas las falanges y `DIG_C` fija sus centros; `FIBR`/`fibW` reparten las partes blandas entre dos huesos; `foreW`/`forePush` se ocupan de la pronación, y `PAT_K`/`kxInit`/`kxMap`, de la rótula y el cuádriceps. La tabla de la rótula y los ejes nuevos necesitan revisión profesional.
+- Pendiente: axila rota con el hombro cerca de 180° (ya estaba en v171); x22 (palmar corto) tiene forma de losa en la malla de origen; penetraciones en la inversión y la eversión del tobillo; el tríceps debería deslizarse como el cuádriceps; algunas mallas reúnen los ligamentos de varios dedos y se colorean todos a la vez; comprobar las fuentes citadas en `artic.json` y revisar las traducciones con hablantes nativos; contrastar cada texto de corte con lo que se ve; probar en un móvil real.
 
 ## Fuentes abiertas comprobadas (2026-11-20, leídas en su página)
 - HuBMAP HRA 3D Reference Object Library: CC BY 4.0 (archivo LICENSE del repositorio). Usado en v161 y v169.

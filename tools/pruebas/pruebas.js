@@ -53,6 +53,14 @@ const buscar=(p,t)=>p.evaluate(async t=>{const q=document.querySelector('#q');q.
  await p.evaluate(()=>document.querySelector('#b-m').click());await espera(5000);
  const vuelta=await p.evaluate(()=>['x35','x44'].filter(i=>{const m=__corpus.meshes.find(x=>x.userData.c.id===i);return m&&m.geometry!==m.userData.geoF;}).length);
  ok(vuelta===2,'Hombre otra vez: recuperan la geometría masculina',vuelta+'/2');
+ /* v172: módulos de articulaciones, desde la interfaz */
+ const am=await p.evaluate(async()=>{const z=ms=>new Promise(r=>setTimeout(r,ms)),$=s=>document.querySelector(s);__corpus.showTab('mov');await z(500);const n=document.querySelectorAll('#artCard [data-am]').length;
+   const est=()=>JSON.stringify(Object.keys(__corpus.SYS).map(k=>[__corpus.SYS[k].on,__corpus.SYS[k].op])),antes=est();$('#artCard [data-am=rodilla]').click();for(let i=0;i<40&&!$('#artCard .amart');i++)await z(500);const tipos=document.querySelectorAll('#artCard .amart').length;
+   $('#artCard [data-sec=mus]').click();await z(400);const prim=__corpus.meshes.filter(m=>m.userData.ag&&m.visible).length,op=__corpus.meshes.filter(m=>m.userData.an&&m.visible).length;
+   $('#artCard [data-sec=mov]').click();const s=$('#amK');s.value=100;s.dispatchEvent(new Event('input'));await z(400);const deg=$('#amDeg').textContent;
+   $('#artCard [data-sec=corte]').click();await z(1500);const cortes=document.querySelectorAll('#artCard [data-cut]').length;
+   $('#amTrB').click();await z(1200);const tr=!!$('#amTr p').textContent;$('#amTr [data-a=x]').click();await z(500);const fin=!$('#amTr');$('#amX').click();await z(800);return {n,tipos,prim,op,deg,cortes,tr,fin,igual:est()===antes,fuera:!document.body.classList.contains('am-on')};});
+ ok(am.n===9&&am.tipos>=2&&am.prim>0&&am.op>0&&am.deg==='135°'&&am.cortes>0&&am.tr&&am.fin&&am.igual&&am.fuera,'Módulos de articulaciones: tipo, músculos, movimiento, corte, tráiler y salida',JSON.stringify(am));
  ok(!errs.length,'Sin errores de JavaScript (escritorio)',errs.slice(0,2).join(' | '));ok(!bad.length,'Sin descargas fallidas',bad.slice(0,3).join(' | '));
  await p.close();
  /* ── teléfono ── */
