@@ -2475,13 +2475,14 @@ function sdfPush(F,b,cap){for(let k=0;k<2;k++){const x=KXO[0],y=KXO[1],z=KXO[2],
 function kxPush(K,i){if(K.F)sdfPush(K.F,K.B[i],1);}
 /* al pronar y supinar el radio barre el antebrazo: tras ese giro el punto está en el marco de reposo del cúbito y, deshaciendo el
    giro, en el del radio; si ha entrado en alguno de los dos huesos se saca por su superficie */
-function forePrep(m,opsM){const u=m.userData,S=u.c&&(u.c.side==='derecho'?'R':u.c.side==='izquierdo'?'L':'');if(!S||MUS_SKIP||BS(u.sys)!=='muscular')return null;const k=opsM.findIndex(o=>o.jn==='fore_'+S);if(k<0||!weightsFor(m,'elbow_'+S))return null;
+function forePrep(m,opsM){const u=m.userData,S=u.c&&(u.c.side==='derecho'?'R':u.c.side==='izquierdo'?'L':'');if(!S||BS(u.sys)!=='muscular')return null;const k=opsM.findIndex(o=>o.jn==='fore_'+S);if(k<0)return null;const E=weightsFor(m,'elbow_'+S);if(!E)return null;
   const FR=bsdf('Radius',S),FU=bsdf('Ulna',S);if(!FR||!FU)return null;
   if(!u.fpB||u.fpG!==m.geometry){const R=u.rest,n=R.length/3,f=F=>{const a=new Float32Array(n);for(let i=0;i<n;i++){const d=bsdfAt(F,R[i*3],R[i*3+1],R[i*3+2]);a[i]=d===null?0.0015:Math.min(d,0.0015);}return a;};u.fpG=m.geometry;u.fpB=[f(FR),f(FU)];}
-  return {k:k+1,o:opsM[k],FR,FU,B:u.fpB};}
-function forePush(K,i,x,y,z){const o=K.o;KXO[0]=x;KXO[1]=y;KXO[2]=z;if(bsdfAt(K.FU,x,y,z)!==null)sdfPush(K.FU,K.B[1][i],0.008);
-  _kx.set(KXO[0],KXO[1],KXO[2]).sub(o.p).applyAxisAngle(o.ax,-o.ang).add(o.p);const d=bsdfAt(K.FR,_kx.x,_kx.y,_kx.z);if(d===null||d>=K.B[0][i])return;
-  KXO[0]=_kx.x;KXO[1]=_kx.y;KXO[2]=_kx.z;sdfPush(K.FR,K.B[0][i],0.008);_kx.set(KXO[0],KXO[1],KXO[2]).sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);KXO[0]=_kx.x;KXO[1]=_kx.y;KXO[2]=_kx.z;}
+  const o=opsM[k],c=Math.cos(o.ang),s=Math.sin(o.ang),{x:a,y:b,z:d}=o.ax,q=1-c;/* matriz del giro: su traspuesta lo deshace */
+  return {k:k+1,o,FR,FU,E,B:u.fpB,M:[a*a*q+c,a*b*q-d*s,a*d*q+b*s,b*a*q+d*s,b*b*q+c,b*d*q-a*s,d*a*q-b*s,d*b*q+a*s,d*d*q+c]};}
+function forePush(K,i,x,y,z){KXO[0]=x;KXO[1]=y;KXO[2]=z;if(K.E[i]<0.002)return;sdfPush(K.FU,K.B[1][i],0.008);
+  const M=K.M,p=K.o.p,dx=KXO[0]-p.x,dy=KXO[1]-p.y,dz=KXO[2]-p.z,rx=M[0]*dx+M[3]*dy+M[6]*dz+p.x,ry=M[1]*dx+M[4]*dy+M[7]*dz+p.y,rz=M[2]*dx+M[5]*dy+M[8]*dz+p.z,d=bsdfAt(K.FR,rx,ry,rz);if(d===null||d>=K.B[0][i])return;
+  KXO[0]=rx;KXO[1]=ry;KXO[2]=rz;sdfPush(K.FR,K.B[0][i],0.008);const ex=KXO[0]-p.x,ey=KXO[1]-p.y,ez=KXO[2]-p.z;KXO[0]=M[0]*ex+M[1]*ey+M[2]*ez+p.x;KXO[1]=M[3]*ex+M[4]*ey+M[5]*ez+p.y;KXO[2]=M[6]*ex+M[7]*ey+M[8]*ez+p.z;}
 /* Músculos que cruzan el hombro o la cadera: el peso varía suavemente a lo largo del eje del músculo (de su extremo en el tronco a su extremo en el miembro), así se estira entero en lugar de desgarrarse */
 function axisT(pos,n){/* posición de cada punto (0 a 1) a lo largo del eje principal de la pieza */let cx=0,cy=0,cz=0;for(let i=0;i<n;i++){cx+=pos[i*3];cy+=pos[i*3+1];cz+=pos[i*3+2];}cx/=n;cy/=n;cz/=n;let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;
   for(let i=0;i<n;i++){const x=pos[i*3]-cx,y=pos[i*3+1]-cy,z=pos[i*3+2]-cz;xx+=x*x;xy+=x*y;xz+=x*z;yy+=y*y;yz+=y*z;zz+=z*z;}let v=[0.3,1,0.2];for(let k=0;k<40;k++){const w=[xx*v[0]+xy*v[1]+xz*v[2],xy*v[0]+yy*v[1]+yz*v[2],xz*v[0]+yz*v[1]+zz*v[2]],l=Math.hypot(...w)||1;v=w.map(t=>t/l);}
