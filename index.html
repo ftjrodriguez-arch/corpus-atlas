@@ -2607,9 +2607,12 @@ function buildRig(){
       ['iliac_'+S]:[off('hip_'+S,1.55,.11,-.02),off('hip_'+S,.45,.09,-.1)],['thigh_'+S]:[P('hip_'+S),P('knee_'+S)],['leg_'+S]:[P('knee_'+S),P('ankle_'+S)],['foot_'+S]:[P('ankle_'+S),P('toe_'+S)],['heel_'+S]:[P('ankle_'+S),P('heel_'+S)]});
     const up=(a,b)=>P(a).sub(P(b)).normalize();
     JOINTS['shoulder_'+S]={pivot:P('shoulder_'+S),child:['arm_','fore_','hand_'].map(x=>x+S),long:up('shoulder_'+S,'elbow_'+S),blend:.03};
-    JOINTS['elbow_'+S]={pivot:P('elbow_'+S),child:['fore_'+S,'hand_'+S],blend:.025};
-    JOINTS['fore_'+S]={pivot:P('elbow_'+S),child:['fore_'+S,'hand_'+S],long:up('elbow_'+S,'wrist_'+S),blend:.025,twist:P('wrist_'+S).distanceTo(P('elbow_'+S))};
-    JOINTS['wrist_'+S]={pivot:P('wrist_'+S),child:['hand_'+S],blend:.014};
+    /* codo: centro de la tróclea, ajustado a la malla para que el cúbito gire sin entrar en el húmero (con el pivote anterior entraba hasta 6 mm) */
+    JOINTS['elbow_'+S]={pivot:P('elbow_'+S).add(new V3(0,-0.0024,0.0038)),child:['fore_'+S,'hand_'+S],blend:.025};
+    /* pronación y supinación: el eje va de la cabeza del radio a la del cúbito; con el eje por el centro del antebrazo, el radio atravesaba el cúbito (hasta 5 mm) */
+    JOINTS['fore_'+S]={pivot:new V3(S==='R'?-0.2384:0.2384,1.0883,-0.0306),child:['fore_'+S,'hand_'+S],long:new V3(S==='R'?0.039:-0.039,0.980,-0.197).normalize(),blend:.025,twist:P('wrist_'+S).distanceTo(P('elbow_'+S))};
+    /* muñeca: centro hacia la cabeza del hueso grande (el escafoides y el trapecio entraban 6 mm en el radio al flexionar) */
+    JOINTS['wrist_'+S]={pivot:P('wrist_'+S).add(new V3(S==='R'?-0.003:0.003,-0.008,0.005)),child:['hand_'+S],blend:.014};
     JOINTS['hip_'+S]={pivot:P('hip_'+S),child:['thigh_','leg_','foot_','heel_'].map(x=>x+S),long:up('hip_'+S,'knee_'+S),blend:.04};
     /* eje de flexión de la rodilla: centro de los círculos de los cóndilos femorales posteriores (ajustado a la malla: 23,5 mm por encima de la interlínea); girando alrededor de la línea articular, la meseta tibial atravesaba los cóndilos en flexión profunda */JOINTS['knee_'+S]={pivot:P('knee_'+S).add(new V3(0,0.0235,-0.0007)),child:['leg_'+S,'foot_'+S,'heel_'+S],blend:.03};
     /* eje talocrural de Inman: pasa por el punto medio entre las puntas de los maléolos (medido en la malla: 10,5 mm por debajo y 2,7 mm por detrás del pivote anterior); con el pivote más alto, el astrágalo chocaba con la mortaja en flexión plantar */JOINTS['ankle_'+S]={pivot:P('ankle_'+S).add(new V3(0,-0.0105,-0.0027)),child:['foot_'+S,'heel_'+S],blend:.02};
@@ -2629,11 +2632,20 @@ function skPartOf(m){const c=m.userData.c||{},en=c.en||'',S=/izq/.test(c.side||'
   if(/^Clavicle$/.test(en))return 'clav_'+S;if(/^Scapula$/.test(en))return 'scap_'+S;if(/^Humerus$/.test(en))return 'hum_'+S;if(/^Ulna$/.test(en))return 'uln_'+S;if(/^Radius$/.test(en))return 'rad_'+S;
   if(/^(Scaphoid|Lunate|Triquetrum|Pisiform|Trapezium|Trapezoid|Capitate|Hamate) bone$|metacarpal bone$|phalanx of .* finger of hand$/.test(en))return 'hand_'+S;
   if(/^Femur$/.test(en))return 'fem_'+S;if(/^Patella$/.test(en))return 'pat_'+S;if(/^(Tibia|Fibula)$/.test(en))return 'leg_'+S;if(/^(Talus|Calcaneus|Navicular bone|Cuboid bone|\w+ cuneiform bone|Sesamoid bones of foot)$|metatarsal bone$|phalanx of .* finger of foot$/.test(en))return 'foot_'+S;return 'ax';}
+/* dedos de la mano y del pie: cada falange (y el primer metacarpiano) es rígida; gira entera con las articulaciones que tiene por
+   encima y con ninguna otra. Antes el peso salía de la distancia a los segmentos y las falanges se doblaban, y al mover el pulgar
+   se deformaban el radio y el escafoides */
+const DIG_J=/^(?:(mcp|pip|dip|mtp)([1-5])|(cmc|ip1))_([RL])$/,DIG_N={first:1,second:2,third:3,fourth:4,fifth:5};
+function digF(en,side,jn){const J=DIG_J.exec(jn);if(!J)return undefined;if(side!==(J[4]==='R'?'derecho':'izquierdo'))return 0;
+  if(en==='Sesamoid bones of foot')return jn.startsWith('mtp1_')?1:0;/* los sesamoideos van unidos a la falange por la placa plantar */
+  if(en==='First metacarpal bone')return J[3]==='cmc'?1:0;const r=/^(Proximal|Middle|Distal) phalanx of (\w+) finger of (hand|foot)$/.exec(en);if(!r)return 0;
+  const f=DIG_N[r[2]],lv={Proximal:1,Middle:2,Distal:3}[r[1]],hand=r[3]==='hand';
+  if(J[3]==='cmc')return hand&&f===1?1:0;if(J[3]==='ip1')return hand&&f===1&&lv===3?1:0;if(f!==+J[2]||hand===(J[1]==='mtp'))return 0;return lv>={mcp:1,mtp:1,pip:2,dip:3}[J[1]]?1:0;}
 function skF(part,node,S){if(part==='ax'||!part.endsWith('_'+S))return 0;const t=part.split('_')[0],ch=SK_CH[t];if(!ch||!ch.includes(node))return 0;return t==='pat'&&node==='knee'?0.65:1;}
 function skinW(m,node,S,jn){const u=m.userData;const pos=(u.rest||m.geometry.attributes.position.array),n=pos.length/3;
   if(BS(u.sys)==='oseo'){const pr=skPartOf(m);if(pr==='ax'||/_$/.test(pr))return null;const fv=skF(pr,node,S);return fv?new Float32Array(n).fill(fv):null;}
   /* la mano nunca sigue a la cadera ni el muslo al hombro, aunque estén juntos en reposo */
-  if(u.home===undefined){const c0=m.geometry.boundingSphere.center;let bk=null,bd=1e9;for(const k in SEGS){const d=segDist(c0.x,c0.y,c0.z,SEGS[k][0],SEGS[k][1]);if(d<bd){bd=d;bk=k;}}u.home=segLimb(bk);u.homeSeg=bk;}
+  if(u.home===undefined){const c0=restSph(m).center;let bk=null,bd=1e9;for(const k in SEGS){const d=segDist(c0.x,c0.y,c0.z,SEGS[k][0],SEGS[k][1]);if(d<bd){bd=d;bk=k;}}u.home=segLimb(bk);u.homeSeg=bk;}
   const lowJ=/^(hip|knee|ankle)$/.test(node);if((lowJ&&u.home==='U')||(!lowJ&&u.home==='L'))return null;
   /* pared abdominal y ligamento inguinal: se fijan a la pelvis (espina ilíaca, pubis), nunca siguen al muslo */
   if(lowJ&&ABDWALL.test(u.c.en))return null;
@@ -2700,8 +2712,10 @@ function weightsFor0(m,jn){
   {const r=shRig(m,jn);if(r!==undefined){u.W[jn]=r;return r;}}
   /* los huesos son piezas rígidas: cada uno sigue entero a su articulación o no se mueve (aunque falten los datos de contacto) */
   if(!SKIN&&BS(u.sys)==='oseo'){const MJ=jn.match(/^(sc|acr|shoulder|elbow|fore|wrist|hip|knee|ankle)_([RL])$/);if(MJ){const pr=skPartOf(m),fv=(pr==='ax'||/_$/.test(pr))?0:skF(pr,MJ[1],MJ[2]);u.W[jn]=fv?new Float32Array((u.rest||m.geometry.attributes.position.array).length/3).fill(fv):null;return u.W[jn];}}
+  if(BS(u.sys)==='oseo'){const fv=digF(u.c.en,u.c.side,jn);if(fv!==undefined){u.W[jn]=fv?new Float32Array((u.rest||m.geometry.attributes.position.array).length/3).fill(fv):null;return u.W[jn];}}
+  {const fw=fibW(m,jn);if(fw!==undefined){u.W[jn]=fw;return fw;}const fo=foreW(m,jn);if(fo!==undefined){u.W[jn]=fo;return fo;}}
   if(SKIN){const MJ=jn.match(/^(sc|acr|shoulder|elbow|fore|wrist|hip|knee|ankle)_([RL])$/);if(MJ){const r=skinW(m,MJ[1],MJ[2],jn);if(r!==undefined){u.W[jn]=r;return r;}}}if(J.force){const fv=J.force(u.c?u.c.en:'');if(fv===0){u.W[jn]=null;return null;}if(fv===1){const nn=(u.rest||m.geometry.attributes.position.array).length/3;u.W[jn]=new Float32Array(nn).fill(1);return u.W[jn];}}
-  if(u.home===undefined){const c0=m.geometry.boundingSphere.center;let bk=null,bd=1e9;for(const k in SEGS){const d=segDist(c0.x,c0.y,c0.z,SEGS[k][0],SEGS[k][1]);if(d<bd){bd=d;bk=k;}}u.home=segLimb(bk);u.homeSeg=bk;}
+  if(u.home===undefined){const c0=restSph(m).center;let bk=null,bd=1e9;for(const k in SEGS){const d=segDist(c0.x,c0.y,c0.z,SEGS[k][0],SEGS[k][1]);if(d<bd){bd=d;bk=k;}}u.home=segLimb(bk);u.homeSeg=bk;}
   if(J.limb===undefined){J.limb='T';for(const k of J.child){const l=segLimb(k);if(l!=='T'){J.limb=l;break;}}}
   if(u.home!=='T'&&J.limb!=='T'&&u.home!==J.limb){u.W[jn]=null;return null;}
   if(/^shoulder_/.test(jn)&&SCAPTHOR.test(u.c?u.c.en:'')){u.W[jn]=null;return null;}
@@ -2719,7 +2733,7 @@ function weightsFor0(m,jn){
       W[i]=w;if(w>0.001)any=true;}
     u.W[jn]=any?W:null;return u.W[jn];}
   const child=J.child.map(k=>SEGS[k]),other=Object.keys(SEGS).filter(k=>!J.child.includes(k)).map(k=>SEGS[k]);
-  const sph=m.geometry.boundingSphere,c=sph.center;
+  const sph=restSph(m),c=sph.center;
   let dc=Infinity,dp=Infinity;for(const s of child) dc=Math.min(dc,segDist(c.x,c.y,c.z,s[0],s[1]));for(const s of other) dp=Math.min(dp,segDist(c.x,c.y,c.z,s[0],s[1]));
   if(dc-dp>sph.radius*2+J.blend+.02){u.W[jn]=null;return null;}
   const pos=(u.rest||m.geometry.attributes.position.array),n=pos.length/3,W=new Float32Array(n);let any=false;
@@ -2728,11 +2742,111 @@ function weightsFor0(m,jn){
     for(const s of other){const d=segDist(x,y,z,s[0],s[1]);if(d<b)b=d;}
     let w=(b-a)/(2*J.blend)+.5;w=w<0?0:w>1?1:w*w*(3-2*w);
     if(J.twist&&w>0){const t=((x-J.pivot.x)*-J.long.x+(y-J.pivot.y)*-J.long.y+(z-J.pivot.z)*-J.long.z)/J.twist;w*=t<0?0:t>1?1:t;}
+    if(J.gate&&w>0){const t=(x-J.pivot.x)*-J.long.x+(y-J.pivot.y)*-J.long.y+(z-J.pivot.z)*-J.long.z;let q=(t+0.008)/0.016;q=q<0?0:q>1?1:q*q*(3-2*q);w*=q;}
     W[i]=w;if(w>0.001)any=true;}
   if(any&&BS(u.sys)==='muscular'&&/^(shoulder|hip|sc|acr)_/.test(jn)){const nm=u.c?u.c.en:'';const ht=/^shoulder_/.test(jn)?HUM_TAIL.find(x=>x[0].test(nm)):null;smoothAlong(pos,W,n,ht?ht[1]:0,ht?SEGS['arm_'+jn.split('_')[1]]:null);if(ht||/deltoid/i.test(nm)){u.lin=u.lin||{};u.lin[jn]=true;}}
   u.W[jn]=any?W:null;return u.W[jn];
 }
+/* ───── Partes blandas entre dos huesos concretos: reparto por fibra ─────
+   Cada punto toma la fracción t = dA/(dA+dB) según su distancia en reposo al hueso fijo (A) y al móvil (B): junto a cada hueso se
+   mueve exactamente con él y entre ambos se reparte. Con «lin» el punto queda en la recta entre sus dos posiciones (ligamentos);
+   sin él se reparte el giro (cápsulas y músculos que envuelven). Un número fija la pieza entera a un lado (meniscos con la tibia,
+   ligamento anular con el cúbito). Con 2, la fracción se mide a lo largo del cordón (cruzados y colaterales: dentro de la escotadura la
+   distancia a los huesos salta de un lado a otro); con dos alturas, el giro se reparte entre ellas. */
+const FIBR=[
+ [/^((Medial|Lateral) meniscus|(Anterior|Posterior) meniscotibial ligament.*|Transverse ligament of knee|Articular capsule of superior tibiofibular joint)$/,'knee',1],
+ [/^((Anterior|Posterior) cruciate ligament|Fibular collateral ligament|(Superficial|Deep) part of tibial collateral ligament)$/,'knee',/^Femur$/,/^(Tibia|Fibula)$/,2],
+ [/^Iliotibial tract$/,'knee',[0.04,-0.05]],
+ [/^(Calcaneal tendon|Soleus muscle|(Medial|Lateral) head of gastrocnemius|Plantaris muscle)$/,'ankle',[0.195,-0.0105],'ach'],/* tríceps sural: el desplazamiento de la inserción se reparte por el tendón y el vientre (ver ACH en deform) */
+ [/^((Oblique|Arcuate) popliteal ligament|Articular capsule of knee joint)$/,'knee',/^Femur$/,/^(Tibia|Fibula)$/,0],
+ [/^Articular capsule of elbow joint$/,'elbow',/^Humerus$/,/^(Ulna|Radius)$/,0],
+ [/^((Ulnar|Radial) collateral ligament)$/,'elbow',/^Humerus$/,/^(Ulna|Radius)$/,1],
+ [/^(Annular ligament of radius|Quadrate ligament|Oblique cord)$/,'elbow',1],
+ [/^(Articular capsule of elbow joint|(Ulnar|Radial) collateral ligament|Annular ligament of radius|Anconeus muscle|(Long|Lateral|Medial) head of triceps brachii|Brachialis muscle)$/,'fore',0],
+ [/^(Interosseous membrane of forearm|Oblique cord|Quadrate ligament|(Palmar|Dorsal) radio-ulnar ligament|Articular disc of distal radio-ulnar joint)$/,'fore',/^Ulna$/,/^Radius$/,1],
+ [/^(Supinator|Pronator quadratus|(Superficial|Deep) head of pronator teres)$/,'fore',/^(Ulna|Humerus)$/,/^Radius$/,0],
+ [/^(Transverse|Oblique) head of adductor pollicis$/,'cmc',/^((Second|Third) metacarpal|Capitate|Trapezoid) bone$/,/^(First metacarpal bone|(Proximal|Distal) phalanx of first finger of hand)$/,1]];
+function fibW(m,jn){const u=m.userData,J=/^(knee|elbow|fore|cmc|ankle)_([RL])$/.exec(jn);if(!J||!u.c||BS(u.sys)==='oseo')return undefined;const F=FIBR.find(x=>x[1]===J[1]&&x[0].test(u.c.en));if(!F)return undefined;
+  const sd=J[2]==='R'?'derecho':'izquierdo';if(u.c.side!==sd)return null;const R=u.rest||m.geometry.attributes.position.array,n=R.length/3;
+  if(typeof F[2]==='number')return F[2]?new Float32Array(n).fill(F[2]):null;
+  if(Array.isArray(F[2])){const W=new Float32Array(n),[a,b]=F[2],py=JOINTS[jn].pivot.y;for(let i=0;i<n;i++){const t=Math.max(0,Math.min(1,(R[i*3+1]-py-a)/(b-a)));W[i]=F[3]==='ach'?t:t*t*(3-2*t);}u.ach=u.ach||F[3]==='ach';return W;}
+  const set=re=>{const k='f'+re.source+J[2];if(BONEH[k])return BONEH[k];const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?BONEH[k]=boneHash(L):null;};
+  const A=set(F[2]),B=set(F[3]);if(!A||!B)return undefined;const W=new Float32Array(n);
+  if(F[4]===2){const T=axisT(R,n);let a0=0,b0=0,a1=0,b1=0;for(let i=0;i<n;i++){if(T[i]>0.15&&T[i]<0.85)continue;const p=[R[i*3],R[i*3+1],R[i*3+2]],d=A(p)-B(p);if(T[i]<0.5){a0+=d;b0++;}else{a1+=d;b1++;}}const inv=a0/(b0||1)>a1/(b1||1);
+    for(let i=0;i<n;i++){const t=((inv?1-T[i]:T[i])-0.12)/0.76;W[i]=t<0?0:t>1?1:t;}u.lin=u.lin||{};u.lin[jn]=true;return W;}
+  for(let i=0;i<n;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],mg=F[4]?0.0012:0,a=Math.max(0,A(p)-mg),b=Math.max(0,B(p)-mg);let t=a+b<1e-6?0.5:a/(a+b);t=(t-0.1)/0.8;t=t<0?0:t>1?1:t;W[i]=F[4]?t:t*t*(3-2*t);}
+  if(F[4]){u.lin=u.lin||{};u.lin[jn]=true;}return W;}
+/* pronación y supinación: el giro se reparte a lo largo del antebrazo. El tejido pegado al radio sigue al radio, el pegado al cúbito
+   se queda con él y el superficial gira de forma progresiva, de 0 en el codo a 1 en la muñeca (con el peso por cercanía, todo lo que
+   pasaba junto a la cabeza del radio giraba 170° de golpe). El bíceps conserva su reparto: se inserta en la tuberosidad del radio */
+function foreW(m,jn){const J=/^fore_([RL])$/.exec(jn),u=m.userData;if(!J||!SKIN||!u.c||/^(oseo|articular)$/.test(BS(u.sys))||/biceps brachii/.test(u.c.en))return undefined;
+  const S=J[1],E=weightsFor(m,'elbow_'+S),FR=bsdf('Radius',S),FU=bsdf('Ulna',S);if(!FR||!FU)return undefined;if(!E)return null;
+  const K=JOINTS[jn],R=u.rest||m.geometry.attributes.position.array,n=R.length/3,W=new Float32Array(n),ss=v=>v<0?0:v>1?1:v*v*(3-2*v),iw=(d,k)=>{d=Math.max(0.001,d===null?0.035:d);return k/(d*d);};let any=false;
+  /* los que nacen en el radio lo siguen desde su origen */const G=/^(Flexor pollicis longus|Radial head of flexor digitorum superficialis|Abductor pollicis longus|Extensor pollicis brevis)$/.test(u.c.en)?[0.06,0.16]:[0.25,0.55];
+  for(let i=0;i<n;i++){const e=E[i];if(e<0.002)continue;const x=R[i*3],y=R[i*3+1],z=R[i*3+2],t=((x-K.pivot.x)*-K.long.x+(y-K.pivot.y)*-K.long.y+(z-K.pivot.z)*-K.long.z)/0.2255;let w;
+    if(t<=0.02)w=0;else if(t>=1)w=1;else{const a=iw(bsdfAt(FR,x,y,z),ss((t-G[0])/G[1])),b=iw(bsdfAt(FU,x,y,z),1-ss((t-0.85)/0.15)),c=1/(0.004*0.004),/* la masa flexora queda lejos del eje, por el lado cubital: empieza a girar más abajo; si no, se balancea y cuelga bajo el antebrazo */t0=0.02+0.5*ss(((x-K.pivot.x+K.long.x*t*0.2255)*(S==='R'?1:-1)-0.008)/0.04);w=(a+c*ss((t-t0)/(0.92-t0)))/(a+b+c);}
+    W[i]=w*e;if(W[i]>0.002)any=true;}
+  return any?W:null;}
+/* ───── Aparato extensor de la rodilla ─────
+   PAT_K: [flexión, giro φ de la rótula alrededor del centro condíleo, acercamiento radial (mm), inclinación β]. Ajustado a las mallas
+   (los dos lados dan lo mismo): la rótula conserva su separación de la tróclea (~2,8 mm) y el tendón rotuliano, su longitud (100–103 %).
+   Con la rótula girando solo el 65 % de la flexión, se despegaba más de 12 mm y el tendón se alargaba al 190 % a 90°.
+   Las mallas del cuádriceps llegan hasta la tuberosidad: lo que cubre la rótula va pegado a ella, el tendón rotuliano va recto del
+   vértice a la tibia y, por encima, el músculo se desliza hacia abajo por el muslo y se enrolla en la tróclea como una correa. */
+const PAT_K=[[0,0,0,0],[15,15.1,-1.3,-3.9],[30,31,-3.8,-8.7],[45,47.2,-6,-13.7],[60,64.2,-9,-19.7],[75,81.1,-11.1,-25.1],[90,97,-12.1,-29.8],[105,112,-12,-32.8],[120,126.5,-11.1,-35.8],[135,141,-10,-37.7],[150,156,-8.4,-40.8]];
+function patRow(v,col){/* interpola la tabla por la columna «col» (0: flexión, 1: φ) */if(v<=0)return col?[v,v,0,0]:[v,v,0,0];const K=PAT_K;for(let i=1;i<K.length;i++)if(v<=K[i][col]||i===K.length-1){const a=K[i-1],b=K[i],f=(v-a[col])/(b[col]-a[col]);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f];}}
+const KX_RE=/^((Rectus femoris|Vastus (lateralis|medialis|intermedius)) muscle|(Lateral|Medial) patellar retinaculum)$/,KX_P=/^(Patella|Infrapatellar fat pad|Meniscopatellar ligament|Articular capsule of knee joint)$/;
+const KX_C=[-0.0127,0.042],KX_Y=[0.008,-0.032,-0.06];/* centro de la rótula, y alturas de su base, su vértice y la tuberosidad respecto al pivote */
+/* perfil sagital del muslo por encima de la rótula (mm): altura, cara anterior del fémur, superficie del tendón del cuádriceps */
+const KX_PR=[[8,33,46],[24,32,50],[36,32,54],[48,29,57],[60,27,61],[84,26,67],[120,26,74],[156,27,79],[240,27,79]];
+const KXP=[0,0];function kxPr(y){const v=y*1000,K=KX_PR;let a=K[0],b=a,f=0;if(v>a[0]){a=b=K[K.length-1];for(let i=1;i<K.length;i++)if(v<=K[i][0]){a=K[i-1];b=K[i];f=(v-a[0])/(b[0]-a[0]);break;}}KXP[0]=(a[1]+(b[1]-a[1])*f)/1000;KXP[1]=(a[2]+(b[2]-a[2])*f)/1000;}
+/* movimiento de la rótula en el plano sagital para un giro φ, un acercamiento d y una inclinación b */
+function patT(phi,d,b){const A=D(phi+b),f=D(phi),g=D(b),cf=Math.cos(f),sf=Math.sin(f),[cy,cz]=KX_C,ky=cy-(cy*Math.cos(g)-cz*Math.sin(g)),kz=cz-(cy*Math.sin(g)+cz*Math.cos(g)),l=Math.hypot(cy,cz),e=d/1000/l;
+  const ey=ky+cy*e,ez=kz+cz*e;return {A,c:Math.cos(A),s:Math.sin(A),ty:ey*cf-ez*sf,tz:ey*sf+ez*cf};}
+function kxInit(m,o){const u=m.userData,c=u.c,S=c&&/^knee_(R|L)$/.exec(o.jn);if(!S||c.side!==(S[1]==='R'?'derecho':'izquierdo'))return null;const pat=KX_P.test(c.en);if(!pat&&!KX_RE.test(c.en))return null;
+  let th=2*Math.atan2(o.ax.x*Math.sin(o.ang/2),Math.cos(o.ang/2));if(th>Math.PI)th-=2*Math.PI;th*=180/Math.PI;
+  const K={p:o.p,row:patRow(th,0),th,fl:S[1]==='R'?1:-1,mode:c.en==='Patella'?1:c.en==='Articular capsule of knee joint'?3:pat?2:0,o};K.T=patT(K.row[1],K.row[2],K.row[3]);
+  const r=K.row;K.Dl=Math.max(0,D(r[1])*(Math.hypot(KX_Y[0],0.046)+r[2]/1000*0.7));K.L=/^Rectus/.test(c.en)?0.36:0.2;
+  if(K.mode===2&&(!u.kxT||u.kxG!==m.geometry)){const sd=c.side,f=re=>{const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?boneHash(L):null;},a=f(/^Patella$/),b=f(/^Tibia$/),R=u.rest;if(!a||!b)return null;
+    u.kxG=m.geometry;u.kxT=new Float32Array(R.length/3);for(let i=0;i<u.kxT.length;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],x=a(p),y=b(p);u.kxT[i]=x/(x+y+1e-7);}}
+  K.t=u.kxT;
+  if(!K.mode){const F=bsdf('Femur',S[1]);K.F=F;if(F&&(!u.kxB||u.kxBG!==m.geometry)){const R=u.rest,n=R.length/3;u.kxBG=m.geometry;u.kxB=new Float32Array(n);for(let i=0;i<n;i++){const d=bsdfAt(F,R[i*3],R[i*3+1],R[i*3+2]);u.kxB[i]=d===null?0.002:Math.min(d,0.002);}}K.B=u.kxB;}
+  return K;}
+const KXO=new Float64Array(4);
+function kxPt(T,K,y,z){KXO[1]=K.p.y+y*T.c-z*T.s+T.ty;KXO[2]=K.p.z+y*T.s+z*T.c+T.tz;KXO[3]=T.A;}
+/* punto (x,y,z) del marco del fémur → KXO=[x,y,z,giro de la normal]. Devuelve falso si la pieza debe seguir el reparto habitual */
+function kxTib(K,t,x,y0,z0){/* mezcla recta entre la rótula y la tibia */const o=K.o,px=KXO[0],py=KXO[1],pz=KXO[2],v=_kx.set(x,y0,z0).sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);if(o.tr)v.add(o.tr);KXO[0]=px+(v.x-px)*t;KXO[1]=py+(v.y-py)*t;KXO[2]=pz+(v.z-pz)*t;KXO[3]+=(D(K.th)-KXO[3])*t;}
+const kxSS=v=>v<0?0:v>1?1:v*v*(3-2*v);
+function kxMap(K,i,x,y0,z0){const y=y0-K.p.y,z=z0-K.p.z;KXO[0]=x;if(K.mode===1){kxPt(K.T,K,y,z);return 1;}
+  if(K.mode===2){kxPt(K.T,K,y,z);kxTib(K,K.t[i],x,y0,z0);return 1;}
+  const s=Math.max(0,y-KX_Y[0]),ss=kxSS;if(s>=K.L){KXO[1]=y0;KXO[2]=z0;KXO[3]=0;return 2;}kxPr(y);const zb=KXP[0],zr=KXP[1];
+  let a=ss((z-zb+0.03)/0.025)*(1-ss((Math.abs(x-K.p.x+0.01*K.fl)-0.04-0.4*s)/0.03));
+  if(K.mode===3){const e=ss((z-0.012)/0.018)*ss((y-KX_Y[2])/(KX_Y[1]-KX_Y[2]));if(e<=0)return 0;kxPt(K.T,K,y,z);return e;}
+  if(a<=0||!K.row[1]){if(K.row[1]>=0||y>0){KXO[1]=y0;KXO[2]=z0;KXO[3]=0;if(y<KX_Y[1])kxTib(K,Math.min(1,(KX_Y[1]-y)/(KX_Y[1]-KX_Y[2])),x,y0,z0);return 1;}}
+  if(K.row[1]<0){/* hiperextensión: la rótula apenas cambia */kxPt(K.T,K,y,z);const f=1-ss(s/0.06);KXO[1]=y0+(KXO[1]-y0)*f;KXO[2]=z0+(KXO[2]-z0)*f;KXO[3]*=f;if(y<KX_Y[1])kxTib(K,Math.min(1,(KX_Y[1]-y)/(KX_Y[1]-KX_Y[2])),x,y0,z0);return 1;}
+  if(s<=0){if(a>0.999)kxPt(K.T,K,y,z);else{const w=patRow(K.row[1]*a,1);kxPt(patT(w[1],w[2],K.row[3]*a),K,y,z);}if(y<KX_Y[1])kxTib(K,Math.min(1,(KX_Y[1]-y)/(KX_Y[1]-KX_Y[2])),x,y0,z0);return 1;}
+  const Dl=K.Dl*a,cc=s*(1+Dl/K.L),y2=cc<Dl?KX_Y[0]:KX_Y[0]+cc-Dl;kxPr(y2);const zb2=KXP[0],zr2=KXP[1];/* la capa conserva su posición relativa entre el fémur y la superficie */
+  const z2=z>zb?zb2+(z-zb)*(zr2-zb2)/(zr-zb):zb2+(z-zb);
+  if(cc>=Dl){KXO[1]=K.p.y+y2;KXO[2]=K.p.z+z2;KXO[3]=0;return 1;}
+  const q=1-cc/Dl,w=patRow(K.row[1]*a*q,1);kxPt(patT(w[1],w[2],K.row[3]*a*q),K,y2,z2);return 1;}
+const _kx=new V3();
+/* saca del hueso (campo F, en su marco de reposo) el punto de KXO que haya entrado más de lo que estaba en reposo (b); como mucho «cap» metros */
+function sdfPush(F,b,cap){for(let k=0;k<2;k++){const x=KXO[0],y=KXO[1],z=KXO[2],d=bsdfAt(F,x,y,z);if(d===null||d>=b)return;const e=F.h*0.5,g=(a,c)=>(a??d)-(c??d),gx=g(bsdfAt(F,x+e,y,z),bsdfAt(F,x-e,y,z)),gy=g(bsdfAt(F,x,y+e,z),bsdfAt(F,x,y-e,z)),gz=g(bsdfAt(F,x,y,z+e),bsdfAt(F,x,y,z-e)),l=Math.hypot(gx,gy,gz);if(l<1e-9)return;const q=Math.min(b-d,cap)/l;KXO[0]+=gx*q;KXO[1]+=gy*q;KXO[2]+=gz*q;}}
+function kxPush(K,i){if(K.F)sdfPush(K.F,K.B[i],1);}
+/* al pronar y supinar el radio barre el antebrazo: tras ese giro el punto está en el marco de reposo del cúbito y, deshaciendo el
+   giro, en el del radio; si ha entrado en alguno de los dos huesos se saca por su superficie */
+function forePrep(m,opsM){const u=m.userData,S=u.c&&(u.c.side==='derecho'?'R':u.c.side==='izquierdo'?'L':'');if(!S||BS(u.sys)!=='muscular')return null;const k=opsM.findIndex(o=>o.jn==='fore_'+S);if(k<0)return null;const E=weightsFor(m,'elbow_'+S);if(!E)return null;
+  const FR=bsdf('Radius',S),FU=bsdf('Ulna',S);if(!FR||!FU)return null;
+  if(!u.fpB||u.fpG!==m.geometry){const R=u.rest,n=R.length/3,f=F=>{const a=new Float32Array(n);for(let i=0;i<n;i++){const d=bsdfAt(F,R[i*3],R[i*3+1],R[i*3+2]);a[i]=d===null?0.0015:Math.min(d,0.0015);}return a;};u.fpG=m.geometry;u.fpB=[f(FR),f(FU)];}
+  const o=opsM[k],c=Math.cos(o.ang),s=Math.sin(o.ang),{x:a,y:b,z:d}=o.ax,q=1-c;/* matriz del giro: su traspuesta lo deshace */
+  return {k:k+1,o,FR,FU,E,B:u.fpB,M:[a*a*q+c,a*b*q-d*s,a*d*q+b*s,b*a*q+d*s,b*b*q+c,b*d*q-a*s,d*a*q-b*s,d*b*q+a*s,d*d*q+c]};}
+function forePush(K,i,x,y,z){KXO[0]=x;KXO[1]=y;KXO[2]=z;if(K.E[i]<0.002)return;sdfPush(K.FU,K.B[1][i],0.008);
+  const M=K.M,p=K.o.p,dx=KXO[0]-p.x,dy=KXO[1]-p.y,dz=KXO[2]-p.z,rx=M[0]*dx+M[3]*dy+M[6]*dz+p.x,ry=M[1]*dx+M[4]*dy+M[7]*dz+p.y,rz=M[2]*dx+M[5]*dy+M[8]*dz+p.z,d=bsdfAt(K.FR,rx,ry,rz);if(d===null||d>=K.B[0][i])return;
+  KXO[0]=rx;KXO[1]=ry;KXO[2]=rz;sdfPush(K.FR,K.B[0][i],0.008);const ex=KXO[0]-p.x,ey=KXO[1]-p.y,ez=KXO[2]-p.z;KXO[0]=M[0]*ex+M[1]*ey+M[2]*ez+p.x;KXO[1]=M[3]*ex+M[4]*ey+M[5]*ez+p.y;KXO[2]=M[6]*ex+M[7]*ey+M[8]*ez+p.z;}
 /* Músculos que cruzan el hombro o la cadera: el peso varía suavemente a lo largo del eje del músculo (de su extremo en el tronco a su extremo en el miembro), así se estira entero en lugar de desgarrarse */
+function axisT(pos,n){/* posición de cada punto (0 a 1) a lo largo del eje principal de la pieza */let cx=0,cy=0,cz=0;for(let i=0;i<n;i++){cx+=pos[i*3];cy+=pos[i*3+1];cz+=pos[i*3+2];}cx/=n;cy/=n;cz/=n;let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;
+  for(let i=0;i<n;i++){const x=pos[i*3]-cx,y=pos[i*3+1]-cy,z=pos[i*3+2]-cz;xx+=x*x;xy+=x*y;xz+=x*z;yy+=y*y;yz+=y*z;zz+=z*z;}let v=[0.3,1,0.2];for(let k=0;k<40;k++){const w=[xx*v[0]+xy*v[1]+xz*v[2],xy*v[0]+yy*v[1]+yz*v[2],xz*v[0]+yz*v[1]+zz*v[2]],l=Math.hypot(...w)||1;v=w.map(t=>t/l);}
+  const T=new Float32Array(n);let lo=1e9,hi=-1e9;for(let i=0;i<n;i++){const t=T[i]=(pos[i*3]-cx)*v[0]+(pos[i*3+1]-cy)*v[1]+(pos[i*3+2]-cz)*v[2];if(t<lo)lo=t;if(t>hi)hi=t;}for(let i=0;i<n;i++)T[i]=(T[i]-lo)/((hi-lo)||1);return T;}
 function smoothAlong(pos,W,n,tail,arm){let cx=0,cy=0,cz=0;for(let i=0;i<n;i++){cx+=pos[i*3];cy+=pos[i*3+1];cz+=pos[i*3+2];}cx/=n;cy/=n;cz/=n;
   let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;const st=Math.max(1,n/3000|0);for(let i=0;i<n;i+=st){const x=pos[i*3]-cx,y=pos[i*3+1]-cy,z=pos[i*3+2]-cz;xx+=x*x;xy+=x*y;xz+=x*z;yy+=y*y;yz+=y*z;zz+=z*z;}
   let v=[0.3,1,0.2];for(let k=0;k<30;k++){const w=[xx*v[0]+xy*v[1]+xz*v[2],xy*v[0]+yy*v[1]+yz*v[2],xz*v[0]+yz*v[1]+zz*v[2]];const l=Math.hypot(...w)||1;v=w.map(t=>t/l);}
@@ -2745,6 +2859,11 @@ function smoothAlong(pos,W,n,tail,arm){let cx=0,cy=0,cz=0;for(let i=0;i<n;i++){c
   if(Math.abs(e1-e0)<0.45)return;
   if(false){const a=Math.min(e0,e1),b=Math.max(e0,e1,0.85),up=e1>=e0;for(let i=0;i<n;i++){let u=(t[i]-lo)/L;if(!up)u=1-u;u=(u-tail)/(0.97-tail);u=u<0?0:u>1?1:u*u*(3-2*u);W[i]=a+(b-a)*u;}return;}
   for(let i=0;i<n;i++){let u=(t[i]-lo)/L;u=u<0.08?0:u>0.92?1:(u-0.08)/0.84;u=u*u*(3-2*u);const sm=e0+(e1-e0)*u;W[i]=0.25*W[i]+0.75*sm;}}
+/* esfera envolvente EN REPOSO: la de la geometría se recalcula deformada en deform(), y un peso pedido por primera vez con otra
+   postura puesta (por ejemplo, al llegar la alta resolución con el brazo levantado) salía nulo: la pieza se quedaba en el sitio */
+function restSph(m){const u=m.userData,g=m.geometry;if(u.rsG===g)return u.rsS;const a=u.rest||g.attributes.position.array,n=a.length,s=new THREE.Sphere(),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+  for(let i=0;i<n;i+=3)for(let k=0;k<3;k++){const v=a[i+k];if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v;}s.center.set((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2);
+  const c=s.center;let r2=0;for(let i=0;i<n;i+=3){const d=(a[i]-c.x)**2+(a[i+1]-c.y)**2+(a[i+2]-c.z)**2;if(d>r2)r2=d;}s.radius=Math.sqrt(r2);u.rsG=g;return u.rsS=s;}
 function segLimb(k){if(!k)return 'T';if(/^(arm|fore|hand|clv|scap)_|^(mc|fp|fm|fd)\d_|^(tm|tp|td)_/.test(k))return 'U';if(/^(thigh|leg|foot|heel)_|^(mt|tp|tm|td)\d_/.test(k))return 'L';return 'T';}
 function prepWeights(){}
 const deformed=new Set();
@@ -2966,20 +3085,26 @@ function deform(active){
     /* músculos del hombro por fibra: cada punto se desplaza la fracción de su fibra del desplazamiento de la inserción (la fibra sigue recta del origen a la inserción); solo junto al tendón gira con el hueso */
     let FIB=null;if(u.arcm&&u.shS){FIB=[];const b=u.shS.bi;let Ix=R[b*3],Iy=R[b*3+1],Iz=R[b*3+2];for(let k=0;k<opsM.length;k++){if(!WsM[k]){FIB.push(null);continue;}const o=opsM[k],c=Math.cos(o.ang),s=Math.sin(o.ang),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=Ix-o.p.x,vy=Iy-o.p.y,vz=Iz-o.p.z,d=kx*vx+ky*vy+kz*vz;
       const rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c)+o.p.x,ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c)+o.p.y,rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c)+o.p.z;FIB.push([rx-Ix,ry-Iy,rz-Iz]);Ix=rx;Iy=ry;Iz=rz;}}
+    /* seno y coseno del giro completo, una vez por articulación: la mayoría de los puntos giran enteros con su hueso */const CS=new Float64Array(opsM.length*2);opsM.forEach((o,k)=>{CS[k*2]=Math.cos(o.ang);CS[k*2+1]=Math.sin(o.ang);});
+    const FP=forePrep(m,opsM);let KX=null,kxi=-1;if(u.c&&(KX_P.test(u.c.en)||KX_RE.test(u.c.en)))for(let k=0;k<opsM.length;k++)if((KX=kxInit(m,opsM[k]))){kxi=k;break;}
+    /* ACH: el tendón de Aquiles sigue recto hasta el calcáneo; cada punto toma la fracción de su altura del desplazamiento de la inserción y solo junto al hueso gira con él (antes hacía un escalón encima del talón) */
+    let ACH=false;if(!FIB&&u.ach){const S=/der/.test(u.c.side)?'R':'L';if(opsM.some(o=>o.jn==='ankle_'+S)){ACH=true;FIB=[];let I=new V3(RIG['heel_'+S][0],0.045,RIG['heel_'+S][2]+0.003);for(const o of opsM){if(o.jn!=='ankle_'+S){FIB.push(null);continue;}const q=I.clone().sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);FIB.push([q.x-I.x,q.y-I.y,q.z-I.z]);I=q;}}}
     for(let i=0;i<n;i++){let x=R[i*3],y=R[i*3+1],z=R[i*3+2],nx=RN[i*3],ny=RN[i*3+1],nz=RN[i*3+2];
-      for(let k=0;k<opsM.length;k++){const W=WsM[k];if(!W)continue;const w=W[i];if(w<0.001)continue;
+      for(let k=0;k<opsM.length;k++){const W=WsM[k];if(FP&&k===FP.k){forePush(FP,i,x,y,z);x=KXO[0];y=KXO[1];z=KXO[2];}
+        if(!W&&k!==kxi)continue;let KE=0,kx0=0,kx1=0,kx2=0;if(k===kxi){KE=kxMap(KX,i,x,y,z);if(KE){if(!KX.mode&&KE===1)kxPush(KX,i);kx0=KXO[0];kx1=KXO[1];kx2=KXO[2];if(KE>=0.999||!W){const c=Math.cos(KXO[3]),s=Math.sin(KXO[3]),t=ny;x=kx0;y=kx1;z=kx2;ny=t*c-nz*s;nz=t*s+nz*c;continue;}}}if(!W)continue;const w=W[i];if(w<0.001){if(KE){x+=(kx0-x)*KE;y+=(kx1-y)*KE;z+=(kx2-z)*KE;}continue;}
         if(FIB&&FIB[k]){const o=opsM[k],F=FIB[k],c=Math.cos(o.ang),s=Math.sin(o.ang),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z;let d=kx*vx+ky*vy+kz*vz;
-          const rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c)+o.p.x,ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c)+o.p.y,rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c)+o.p.z,q=w*w*w;
+          const rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c)+o.p.x,ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c)+o.p.y,rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c)+o.p.z,q=ACH?Math.pow(w,10):w*w*w;
           const tx=x+w*F[0],ty=y+w*F[1],tz=z+w*F[2];x=tx+(rx-tx)*q;y=ty+(ry-ty)*q;z=tz+(rz-tz)*q;
           const tn=o.ang*q,cn=Math.cos(tn),sn=Math.sin(tn);d=kx*nx+ky*ny+kz*nz;const ax2=nx*cn+(ky*nz-kz*ny)*sn+kx*d*(1-cn),ay2=ny*cn+(kz*nx-kx*nz)*sn+ky*d*(1-cn),az2=nz*cn+(kx*ny-ky*nx)*sn+kz*d*(1-cn);nx=ax2;ny=ay2;nz=az2;continue;}
-        const o=opsM[k],LIN=LINs[k]&&w<0.999,th=LIN?o.ang:o.ang*w,c=Math.cos(th),s=Math.sin(th),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z;
+        const o=opsM[k],LIN=LINs[k]&&w<0.999,FULL=LIN||w===1,th=o.ang*w,c=FULL?CS[k*2]:Math.cos(th),s=FULL?CS[k*2+1]:Math.sin(th),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z;
         let vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z;let d=kx*vx+ky*vy+kz*vz;
         let rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c),ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c),rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c);
-        if(LIN){x=x+(rx+o.p.x-x)*w;y=y+(ry+o.p.y-y)*w;z=z+(rz+o.p.z-z)*w;}else{x=rx+o.p.x;y=ry+o.p.y;z=rz+o.p.z;}if(o.tr){x+=o.tr.x*w;y+=o.tr.y*w;z+=o.tr.z*w;}
+        if(LIN){x=x+(rx+o.p.x-x)*w;y=y+(ry+o.p.y-y)*w;z=z+(rz+o.p.z-z)*w;}else{x=rx+o.p.x;y=ry+o.p.y;z=rz+o.p.z;}if(o.tr){x+=o.tr.x*w;y+=o.tr.y*w;z+=o.tr.z*w;}if(KE){x+=(kx0-x)*KE;y+=(kx1-y)*KE;z+=(kx2-z)*KE;}
         /* la normal gira según el peso (también en la interpolación lineal): si no, el tejido poco ponderado se sombrea como si hubiera girado entero */let cn=c,sn=s;if(LIN){const tn=o.ang*w;cn=Math.cos(tn);sn=Math.sin(tn);}d=kx*nx+ky*ny+kz*nz;rx=nx*cn+(ky*nz-kz*ny)*sn+kx*d*(1-cn);ry=ny*cn+(kz*nx-kx*nz)*sn+ky*d*(1-cn);rz=nz*cn+(kx*ny-ky*nx)*sn+kz*d*(1-cn);nx=rx;ny=ry;nz=rz;}
+      if(FP&&FP.k===opsM.length){forePush(FP,i,x,y,z);x=KXO[0];y=KXO[1];z=KXO[2];}
       P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z;N[i*3]=nx;N[i*3+1]=ny;N[i*3+2]=nz;}
     if(u.c&&SHM.test(u.c.en)){try{musPost(m,ops);}catch(e){}}
-    if(FIB){/* músculos por fibra: sombreado recalculado con la forma estirada (si no, la fibra estirada brilla pálida como si mirara a la luz) */g.computeVertexNormals();}
+    if(FIB&&!ACH){/* músculos por fibra: sombreado recalculado con la forma estirada (si no, la fibra estirada brilla pálida como si mirara a la luz) */g.computeVertexNormals();}
     pa.needsUpdate=true;na.needsUpdate=true;g.computeBoundingSphere();touched.add(m);
   }
   try{latHug(touched,ops);}catch(e){}
@@ -3043,7 +3168,7 @@ function buildRig2(){if(!RIG||!RIG.f21_R)return;const P=k=>new V3(...RIG[k]);
       JOINTS[`dip${f}_${S}`]={pivot:P(`f${f}3_${S}`),child:[`fd${f}_${S}`],blend:.004};}
     SEGS['tm_'+S]=[P('th0_'+S),P('th1_'+S)];SEGS['tp_'+S]=[P('th1_'+S),P('th2_'+S)];SEGS['td_'+S]=[P('th2_'+S),P('th3_'+S)];hs.push('tm_'+S,'tp_'+S,'td_'+S);
     const thl=P('th0_'+S).sub(P('th1_'+S)).normalize();
-    JOINTS['cmc_'+S]={pivot:P('th0_'+S),child:['tm_'+S,'tp_'+S,'td_'+S],long:thl,blend:.008};
+    JOINTS['cmc_'+S]={pivot:P('th0_'+S),child:['tm_'+S,'tp_'+S,'td_'+S],long:thl,blend:.008,gate:1};
     JOINTS['mcp1_'+S]={pivot:P('th1_'+S),child:['tp_'+S,'td_'+S],blend:.006};
     JOINTS['ip1_'+S]={pivot:P('th2_'+S),child:['td_'+S],blend:.005};
     SEGS['foot_'+S]=[P('ankle_'+S),P('t21_'+S)];
@@ -3061,6 +3186,16 @@ function buildRig2(){if(!RIG||!RIG.f21_R)return;const P=k=>new V3(...RIG[k]);
   const tm=P('tmj_R').lerp(P('tmj_L'),.5);SEGS.jaw=[tm,P('chin')];SEGS.maxilla=[new V3(0,1.6,0.035),new V3(0,1.556,0.074)];
   JOINTS.tmj={pivot:tm,child:['jaw'],blend:.012,force:en=>/^Mandible$|^Lower /.test(en)?1:/^(Maxilla|Upper |Zygomatic|Temporal bone|Sphenoid|Nasal bone|Palatine|Vomer|Frontal bone|Parietal|Occipital bone|Ethmoid|Lacrimal|Inferior nasal concha|Hyoid)/.test(en)?0:null};
   JOINTS.cervical.child=[...new Set([...JOINTS.cervical.child,'jaw','maxilla'])];JOINTS.trunk.child=[...new Set([...JOINTS.trunk.child,'jaw','maxilla'])];
+  /* centros de giro de los dedos (mm respecto a la interlínea, lado derecho; el izquierdo en espejo): centro de la cabeza del hueso
+     proximal, ajustado a las mallas para que la base de la falange ruede sobre ella con la holgura de reposo. Girando sobre la interlínea
+     las falanges se atravesaban de 2 a 5 mm. El eje de flexión de cada dedo es perpendicular a su propia dirección */
+  const DIG_C={mcp2:[1.75,6.65,-1.1],pip2:[.7,4,.4],dip2:[.2,1.2,-1.9],mcp3:[.85,6.6,-2.7],pip3:[.3,3.65,.25],dip3:[.3,1.5,-1.6],mcp4:[.2,5.1,-3.45],pip4:[.1,3.8,-.05],dip4:[.15,1.95,-1.6],mcp5:[-.65,5,-2.55],pip5:[-.5,2.75,-.8],dip5:[0,2.2,0],
+    cmc:[-2,-3.4,5],mcp1:[3.8,2.4,0],ip1:[-.5,3.3,0],mtp1:[2.1,4.2,-4.05],mtp2:[2.25,.7,-6.15],mtp3:[2,5,-6],mtp4:[2.05,.1,-3.85],mtp5:[2.9,2.9,-5.2]};
+  for(const S of ['R','L'])for(const k in DIG_C){const J=JOINTS[k+'_'+S],c=DIG_C[k];if(!J)continue;J.pivot.add(new V3(c[0]*(S==='R'?1:-1),c[1],c[2]).multiplyScalar(0.001));
+    const f=k.slice(-1),sg=SEGS[({mcp:'fp',pip:'fm',dip:'fd',mtp:'tp'}[k.slice(0,3)]||'')+f+'_'+S];if(sg&&k!=='mcp1'){const d=sg[1].clone().sub(sg[0]).normalize();J.xax=new V3(1,0,0).addScaledVector(d,-d.x).normalize();}}
+  /* el reparto de pesos de las partes blandas se centra en el mismo punto: los segmentos contiguos se unen en el centro de giro */
+  for(const S of ['R','L']){const jun=(k,a,b)=>{const J=JOINTS[k+'_'+S];if(!J||!SEGS[a+'_'+S]||!SEGS[b+'_'+S])return;SEGS[a+'_'+S][1]=J.pivot.clone();SEGS[b+'_'+S][0]=J.pivot.clone();};
+    for(const f of FING){jun('mcp'+f,'mc'+f,'fp'+f);jun('pip'+f,'fp'+f,'fm'+f);jun('dip'+f,'fm'+f,'fd'+f);}jun('mcp1','tm','tp');jun('ip1','tp','td');for(const f of TOES)jun('mtp'+f,'mt'+f,'tp'+f);}
   if(RIG.s1&&RIG.t12){const s1=P('s1').setZ(-0.025),t12=P('t12');SEGS.spineLow=[P('pelvis'),s1];SEGS.spineL=[s1,t12];SEGS.spineUp=[t12,P('c7')];
     JOINTS.trunk.child=[...new Set([...JOINTS.trunk.child,'spineL'])];
     JOINTS.lumb={pivot:s1.clone(),child:[...JOINTS.trunk.child],blend:.045,vert:[0,0.13]};JOINTS.thor={pivot:t12.clone(),child:JOINTS.trunk.child.filter(k=>k!=='spineL'),blend:.04,vert:[0,0.12]};
