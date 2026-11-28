@@ -11158,9 +11158,11 @@ const AM_CAM={'hombro|Extensión':[-2,1.4],'hombro|Rotación externa':[-2.4,1.3]
  'cadera|Extensión':[-2.2,1.4],'cadera|Rotación externa':[-2.5,1.35],'cadera|Abducción':[-.8,1.42],'cadera|Aducción':[.2,1.42],'rodilla|Flexión':[-1.8,1.42],'rodilla|Rotación interna':[2.4,1.4],'rodilla|Rotación externa':[-2.2,1.4],
  'tobillo|Flexión plantar':[-2,1.42],'tobillo|Inversión':[.45,1.35],'tobillo|Eversión':[-1,1.35]};
 function amView(m){return (AM.key===curJ.id+'|'+m.n&&AM_CAM[AM.key])||(m.pl==='sag'?[-1.25,1.42]:m.pl==='fro'?[-.2,1.42]:[-.6,1.15]);}
+/* carga en segundo plano los tejidos del corte y los añade al llegar */
+async function amCutLoad(){const q=AM.seq;for(const b of AM_CUT){const k=amKs(b);if(!k||SYS[k].state==='loaded')continue;try{await loadSys(k);}catch(e){}if(!AM.on||q!==AM.seq)return;if(AM.cutAll){amApply();amSync();}}}
 function amSetCut(on){AM.cutOn=!!on;if(!on){if(typeof sectLocalOff==='function')sectLocalOff();return;}const c=AM.mod.cortes[AM.cut];if(typeof sectLocal==='function')sectLocal(c.pl,amCutC(),AM.cutD);}
 /* el corte conserva el lado con menor coordenada: se mira desde el lado retirado, igual en los dos miembros */
-function amCutView(){const c=AM.mod.cortes[AM.cut],v={sag:[1.5,1.45],fro:[0,1.45],tra:[0,.28]}[c.pl];amFit();const a=v[0]-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=v[1];const p=amCutC(),h=AM_V[AM.mod.id][1];amCenter(p.clone(),h);}
+function amCutView(){const c=AM.mod.cortes[AM.cut],v={sag:[1.5,1.45],fro:[0,1.45],tra:[0,.28]}[c.pl];amFit();const a=v[0]-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=v[1];const p=amCutC(),h=AM_V[AM.mod.id][1]*(c.pl==='tra'?.55:.85);amCenter(p.clone(),h);}
 function amClear(){for(const m of AM.hl){m.userData.hint=false;refreshState(m);}AM.hl=[];for(const P of AM.pins){if(PINS.includes(P))removePin(P);delete P.m.userData.pinTxt;}AM.pins=[];clearLm();}
 function amMark(ens,b,hint){const S=amSide();let n=0;for(const en of ens){const L=meshes.filter(m=>m.userData.c.en===en&&BS(m.userData.sys)===b&&sexOk(m.userData.sys)&&(!m.userData.c.side||m.userData.c.side===S));
     for(const m of L)if(hint){m.userData.hint=true;refreshState(m);AM.hl.push(m);}
@@ -11176,20 +11178,22 @@ function amSep(on){if(on===AM.sep)return;AM.sep=on;for(const m of AM.seps)m.user
   for(const m of meshes){if(BS(m.userData.sys)!=='oseo'||m.userData.c.side!==S)continue;const pt=skPartOf(m);if(rx.test(m.userData.c.en)||rx.test(pt)){m.userData.offT=o.clone();AM.seps.push(m);}
     else if(id==='rodilla'&&/^pat_/.test(pt)){m.userData.offT=new V3(0,0,d);AM.seps.push(m);}}}
 /* capas: 0 hueso, 1 ligamentos, 2 músculos profundos, 3 superficiales, 4 piel; se ve solo el miembro de la articulación */
-function amApply(){const M=AM.mod,S=amSide(),sx=romSide,up=AM_ORD.indexOf(M.id)<5,ids=new Set(),L=AM.layer;
+const AM_CUT=['nervioso_periferico','bolsas','arterial','venoso'];/* en el corte se ven también los demás tejidos de la zona; sin fascias ni vainas sinoviales: son láminas cerradas que, rellenas, taparían los tendones y los espacios entre músculos */
+function amApply(){const CUT=AM.cutAll&&AM.layer>2,M=AM.mod,S=amSide(),sx=romSide,up=AM_ORD.indexOf(M.id)<5,ids=new Set(),L=AM.layer;
   const lig=new Set(M.lig.map(x=>x.en)),pr=new Set(M.capas.prof),su=new Set(M.capas.sup),own=new Set([...M.huesos.map(x=>x.en),...M.arts.flatMap(a=>a.huesos)]);
-  const limb=up?/^(clav|scap|hum|uln|rad|hand)_/:/^(fem|pat|leg|foot)_/,c0=L>3?JOINTS[jname(amJoint())].pivot:null,R=AM_V[M.id][1]*1.9,sp=c0?new THREE.Sphere(c0,R):null;
+  const limb=up?/^(clav|scap|hum|uln|rad|hand)_/:/^(fem|pat|leg|foot)_/,c0=L>3||CUT?JOINTS[jname(amJoint())].pivot:null,R=AM_V[M.id][1]*(L>3?1.9:1.25),x0={hombro:.09,codo:.165,muneca:.165,dedos:.165,pulgar:.165}[M.id]||.015,x1=up?9:.2,y1=M.id==='cadera'?1.06:9,sp=c0?new THREE.Sphere(c0,R):null,near=m=>{const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const x=g.boundingSphere.center.x*(sx==='R'?-1:1);if(x<x0||x>x1||g.boundingSphere.center.y>y1||/sheath|fascia/i.test(m.userData.c.en)||!sp.intersectsSphere(g.boundingSphere))return false;/* alguna parte de la pieza cae de verdad cerca de la articulación (no basta con que la esfera de una pieza larga pase por ahí) */const A=m.userData.rest||g.attributes.position.array,st=3*Math.max(1,A.length/3/400|0),r2=R*R;for(let i=0;i<A.length;i+=st){const dx=A[i]-c0.x,dy=A[i+1]-c0.y,dz=A[i+2]-c0.z;if(dx*dx+dy*dy+dz*dz<r2)return true;}return false;};
   for(const m of meshes){const u=m.userData,c=u.c,b=BS(u.sys);if(!sexOk(u.sys)||(u.fonly&&BODY!=='f'))continue;const ok=!c.side||c.side===S;
     if(b==='oseo'){const pt=skPartOf(m);if((limb.test(pt)&&pt.endsWith('_'+sx))||(ok&&own.has(c.en))||(!up&&ok&&/^Hip bone$/.test(c.en))||(M.id==='cadera'&&/^(Hip bone|Sacrum|Vertebra (L\d|T12))$/.test(c.en))||(M.id==='hombro'&&/ rib$|^Rib|sternum|^Vertebra [CT]\d|^(Atlas|Axis) \(|^Occipital bone$/i.test(c.en)))ids.add(c.id);}
-    else if(b==='articular'){if(L>0&&ok&&lig.has(c.en))ids.add(c.id);}
-    else if(b==='muscular'){if(ok&&((L>1&&pr.has(c.en))||(L>2&&su.has(c.en))))ids.add(c.id);}
+    else if(b==='articular'){if(L>0&&ok&&(lig.has(c.en)||(CUT&&near(m))))ids.add(c.id);}
+    else if(b==='muscular'){if(ok&&((L>1&&pr.has(c.en))||(L>2&&su.has(c.en))||(CUT&&near(m))))ids.add(c.id);}
+    else if(CUT&&AM_CUT.includes(b)){if(ok&&near(m))ids.add(c.id);}
     else if(b==='piel'&&sp){if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();if(sp.intersectsSphere(m.geometry.boundingSphere)&&m.geometry.boundingSphere.center.x*(sx==='R'?-1:1)>-.02)ids.add(c.id);}}
-  for(const k in SYS){const b=BS(k);SYS[k].on=sexOk(k)&&(b==='oseo'||(b==='articular'&&L>0)||(b==='muscular'&&L>1)||(b==='piel'&&L>3));if(b==='muscular')SYS[k].op=AM.xr?.3:1;else if(b==='oseo'||b==='articular')SYS[k].op=1;else if(b==='piel')SYS[k].op=.6;}
+  for(const k in SYS){const b=BS(k);SYS[k].on=sexOk(k)&&(b==='oseo'||(b==='articular'&&L>0)||(b==='muscular'&&L>1)||(b==='piel'&&L>3)||(CUT&&AM_CUT.includes(b)));if(CUT&&AM_CUT.includes(b))SYS[k].op=1;if(b==='muscular')SYS[k].op=AM.xr?.3:1;else if(b==='oseo'||b==='articular')SYS[k].op=1;else if(b==='piel')SYS[k].op=.6;}
   isoOnly=true;isoSet=ids;applySystems();}
 async function amLayer(i){if(i>3&&AM.on){const k=amKs('piel');if(k&&SYS[k].state!=='loaded'){const q=AM.seq;await loadSys(k);if(!AM.on||q!==AM.seq)return;}}if(i>0&&AM.sep){amSep(false);}AM.layer=i;amApply();if(AM.on)amSync();renderAM();}
 function amNoArc(){return AM.on&&!(AM.sec==='mov'||(AM.sec==='tipo'&&AM.play)||(AM.tr&&AM.tr.arc));}
 function amGo(sec){if(!AM.on)return;const g0=AM.mod.grupos[AM.grp]||AM.mod.grupos[0],lk=sec==='mov'&&AM.key&&amMoves().includes(AM.key)?AM.key:g0.mv;AM.sec=sec;AM.play=false;AM.sep&&amSep(false);amClear();amSetCut(false);const M=AM.mod;
-  AM.layer={tipo:0,huesos:0,lig:1,mus:amLayFor(lk),mov:amLayFor(lk),corte:3,rep:1}[sec];amApply();
+  AM.cutAll=sec==='corte';if(AM.cutAll)amCutLoad();AM.layer={tipo:0,huesos:0,lig:1,mus:amLayFor(lk),mov:amLayFor(lk),corte:3,rep:1}[sec];amApply();
   if(sec==='mus'){const g=M.grupos[AM.grp]||M.grupos[0];amSetMove(g.mv,true);amRest();amFit(...amView(curM));}
   else if(sec==='mov'){const g=M.grupos[AM.grp]||M.grupos[0];amSetMove(AM.key&&amMoves().includes(AM.key)?AM.key:g.mv,true);amRest();AM.t=0;AM.play=true;amFit(...amView(curM));}
   else if(sec==='tipo'){amArt(AM.art,true);}
@@ -11212,7 +11216,7 @@ async function amStart(id,trailer){let mods;try{mods=await amLoad();}catch(e){to
   /* si mientras cargaba se ha abierto otra actividad, manda esa */if(PHY.on||CT.on||gait.on||SQ.on)return;
   AM.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),curJ,curM,agOn,xray,hidden:[...hiddenIds],depth:[...DEPTH_OFF],flt:DIS_FLT,exc:DIS_EXC,T:{th:orb.T.th,ph:orb.T.ph,r:orb.T.r,tgt:orb.T.tgt.clone()}};
   agOn=true;if(xray)setXray(false);hiddenIds.clear();DEPTH_OFF.clear();DIS_FLT=DIS_EXC=null;spin=false;
-  Object.assign(AM,{on:true,fc:null,mod:M,art:0,grp:0,key:'',cut:0,piv:null,ans:{},xr:false,sep:false,cutOn:false});document.body.classList.add('am-on');
+  Object.assign(AM,{on:true,fc:null,cutAll:false,mod:M,art:0,grp:0,key:'',cut:0,piv:null,ans:{},xr:false,sep:false,cutOn:false});document.body.classList.add('am-on');
   if(isPhone())setSheet('half');amGo('tipo');const el=$('#artCard');if(el)el.scrollIntoView({block:'start'});if(trailer)amTrailer();}
 function amStop(){AM.seq++;if(!AM.on)return;amTrailerOff();amSetCut(false);amClear();amSep(false);amSec([]);const s=AM.saved;AM.on=false;AM.play=false;AM.saved=null;AM.piv=null;document.body.classList.remove('am-on');
   for(const k in s.sys)if(SYS[k]){SYS[k].on=s.sys[k].on;SYS[k].op=s.sys[k].op;}
@@ -11235,7 +11239,7 @@ function amTrailer(){if(!AM.on)return;amTrailerOff();const M=AM.mod,d=document.c
   const k=amKs('piel');if(k&&SYS[k].state!=='loaded')loadSys(k).catch(()=>{});amTrScene(0);}
 function amTrPause(){const T=AM.tr,b=T&&T.el.querySelector('[data-a=pause]');if(!b)return;b.textContent=T.pause?'▶':'❚❚';b.setAttribute('aria-label',T.pause?A5(['Continuar','Resume','Continuar','Reprendre','Fortsetzen']):A5(['Pausa','Pause','Pausa','Pause','Pause']));}
 function amTrSay(){const T=AM.tr;if(AM.vox&&T&&!T.pause)voxSay(A5(AM.mod.trailer[T.i].t));}
-function amTrScene(i){const T=AM.tr,M=AM.mod;if(!T)return;T.i=i;T.t=0;T.pause=false;T.arc=false;T.swp=null;T.ly=-1;const s=M.trailer[i],txt=A5(s.t);T.dur=Math.max(s.e==='mov'?6.4:4.6,txt.length/(AM.vox?13:17)+1);T.end=false;amTrPause();
+function amTrScene(i){const T=AM.tr,M=AM.mod;if(!T)return;const s0=M.trailer[i].e;T.i=i;T.t=0;T.pause=false;T.arc=false;T.swp=null;T.ly=-1;AM.cutAll=s0==='corte';if(AM.cutAll)amCutLoad();const s=M.trailer[i],txt=A5(s.t);T.dur=Math.max(s.e==='mov'?6.4:4.6,txt.length/(AM.vox?13:17)+1);T.end=false;amTrPause();
   const f=T.el.querySelector('.amfade');if(!amCalm()){f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
   amSep(false);amClear();amSetCut(false);const mv0=amMoves()[0];
   if(s.e==='tipo'){const A=M.arts.find(a=>a.mv.length)||M.arts[0];AM.layer=0;amApply();amSetMove(A.mv[0]||mv0,false);amRest();T.arc=true;T.anim=true;amFit(...amView(curM));}
@@ -11255,7 +11259,7 @@ function amTrTick(dt){const T=AM.tr,s=AM.mod.trailer[T.i];if(T.pause)return;if(T
   if(x>=1){const talk=AM.vox&&'speechSynthesis' in window&&speechSynthesis.speaking&&T.t<T.dur+8;if(talk)return;
     if(T.i+1<AM.mod.trailer.length)amTrScene(T.i+1);else{T.end=true;const e=T.el.querySelector('.amend');e.hidden=false;e.querySelector('button').focus({preventScroll:true});}}}
 function amTrailerOff(){const T=AM.tr;if(!T)return;AM.tr=null;voxStop();document.removeEventListener('keydown',T.esc,true);T.el.remove();document.body.classList.remove('amtr');}
-function amTrailerEnd(){if(!AM.tr)return;amTrailerOff();if(isPhone())setSheet('half');AM.cut=0;AM.art=0;AM.grp=0;AM.key='';amGo('tipo');const b=$('#amTrB');if(b)b.focus({preventScroll:true});}
+function amTrailerEnd(){if(!AM.tr)return;AM.cutAll=false;amTrailerOff();if(isPhone())setSheet('half');AM.cut=0;AM.art=0;AM.grp=0;AM.key='';amGo('tipo');const b=$('#amTrB');if(b)b.focus({preventScroll:true});}
 /* ── panel ── */
 const amT=s=>esc(A5(s));
 function amMusRow(en,cls){const r=Object.values(CAT).find(x=>x[1]===en&&x[4]==='muscular');const inf=r&&infoFor(entry(r[0])),d=inf&&inf.kind==='mus'?inf.d:null;const li=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';
