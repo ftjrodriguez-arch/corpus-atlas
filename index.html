@@ -947,6 +947,53 @@ html[data-theme="light"] .seg .btn.pri{background:var(--accent)!important;color:
 </style>
 <style id="v168">.mobt{width:100%;border-collapse:collapse;margin:6px 0;font-size:.86em}.mobt th,.mobt td{padding:3px 4px;border-bottom:1px solid rgba(127,127,127,.2);text-align:left}.mobin{width:4.2em;padding:3px 4px;border-radius:6px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit}.mobin.ok{border-color:#3fb97a}.mobin.mid{border-color:#f5a524;background:rgba(245,165,36,.12)}.mobin.low{border-color:#e5484d;background:rgba(229,72,77,.14)}.mobg{background:none;border:0;cursor:pointer;padding:2px;font-size:.9em}.moblim{margin:0 0 6px;padding-left:0;list-style:none}.moblim li{margin:3px 0}.mobdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.mobdot.mid{background:#f5a524}.mobdot.low{background:#e5484d}.btn.mini{padding:1px 8px;font-size:.85em;margin-left:4px}.actleg{margin:8px 0 2px}.actbar{height:8px;border-radius:4px;margin:4px 0 2px;background:linear-gradient(90deg,#ffe680,#ffc533,#ff8f1f,#f2559a,#d42ac0)}.gm .lvb{display:inline-block;width:34px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle;background:linear-gradient(90deg,#f2559a var(--v),rgba(127,127,127,.25) var(--v))}</style>
 <style id="v158">
+/* ◆ estilos de los módulos de articulaciones */
+/* v172: módulos de articulaciones */
+#artCard .amgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#artCard .amgrid>div{display:flex;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow:hidden;min-width:0}
+#artCard .amgrid button{background:none;border:0;color:var(--ink);cursor:pointer;text-align:left;padding:10px;min-height:52px}
+#artCard .amgrid [data-am]{flex:1;min-width:0}#artCard .amgrid b{display:block;font-size:15px;line-height:1.2}
+#artCard .amgrid small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
+#artCard .amgrid .amplay{flex:none;width:44px;padding:0;text-align:center;color:var(--accent);border-left:1px solid var(--line);font-size:15px}
+#artCard .amgrid button:hover,#artCard .amrow:hover,#artCard .amart:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#artCard button:focus-visible,#amTr button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+body.am-on #tab-mov>*:not(#artCard){display:none!important}
+html body.am-on #stage #qbar,body.am-on #actbar{display:none!important}
+#artCard .amhead{display:flex;justify-content:space-between;align-items:center;gap:10px}#artCard .amhead h2{margin:0;min-width:0}#artCard #amTrB{flex:none}
+#artCard .amtabs{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+#artCard .amtabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);flex:none;padding:8px 0;min-height:36px;font-size:13.5px;font-weight:600;cursor:pointer}
+#artCard .amtabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent)}
+#artCard .amlay{display:flex;gap:3px}
+#artCard .amlay button{flex:1 1 auto;border:0;border-top:4px solid var(--line);background:none;color:var(--muted);font-size:11px;line-height:1.2;padding:5px 1px;min-height:38px;cursor:pointer;white-space:nowrap}
+#artCard .amlay button.in{border-top-color:var(--accent)}#artCard .amlay button[aria-pressed=true]{color:var(--ink);font-weight:700}
+#artCard .ambody{display:flex;flex-direction:column;gap:8px}#artCard .ambody p{margin:0}
+#artCard .amart,#artCard .amrow{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);cursor:pointer}
+#artCard .amart[aria-pressed=true],#artCard .amrow[aria-pressed=true]{border-color:var(--accent)}
+#artCard .amart em{font-style:normal;color:var(--accent);font-size:13.5px}#artCard .amart .amgl,#artCard .amart small,#artCard .amrow span{font-size:12.5px;line-height:1.4;color:var(--muted)}
+#artCard .amart small b{color:var(--ink)}
+#artCard .ammus{border-bottom:1px solid var(--line)}#artCard .ammus summary{cursor:pointer;padding:8px 0;min-height:24px;font-size:13.5px}
+#artCard .ammus i,#artCard .amkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 6px 0 2px}
+#artCard .amkey{display:flex;flex-wrap:wrap;gap:4px 10px}#artCard .amkey span{white-space:nowrap}
+#artCard i.p{background:#f26f3c}#artCard i.s{background:#e3a84a}#artCard i.a{background:#4f8df5}#artCard i.l{background:#ff4d2e}
+#artCard .amctl{display:flex;align-items:center;gap:10px}#artCard .amctl input{flex:1;min-width:0}#artCard .amctl b{min-width:48px;text-align:right}
+#artCard label input[type=range]{width:100%;display:block}#artCard ul{margin:0;padding-left:18px;display:grid;gap:6px}
+#artCard .amq{display:flex;flex-direction:column;gap:5px}#artCard .amq .opt.ok{border-color:var(--ok);color:var(--ok)}#artCard .amq .opt.bad{border-color:var(--bad);color:var(--bad)}
+/* tráiler: franjas de cine sobre el visor */
+#amTr{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;color:#f4f1ea}
+#amTr .ambar{pointer-events:auto;background:#000;padding:12px 18px}
+#amTr .top{display:flex;justify-content:space-between;align-items:center;gap:10px}#amTr .top b{font-size:17px}
+#amTr .top span{display:flex;gap:6px}#amTr .top button{background:none;border:0;color:#f4f1ea;min-width:40px;min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer;font-size:14px}
+#amTr .top button[aria-pressed=true]{background:#f4f1ea;color:#000}
+#amTr .bot{display:flex;flex-direction:column;gap:12px;min-height:104px}
+#amTr .bot p{margin:0 auto;max-width:46ch;text-align:center;font-size:clamp(16px,2.1vw,22px);line-height:1.35;text-wrap:balance}
+#amTr .amend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#amTr .amend[hidden]{display:none}
+#amTr .amprog{display:flex;gap:4px;margin-top:auto}#amTr .amprog i{flex:1;height:3px;background:#444;overflow:hidden}#amTr .amprog u{display:block;height:100%;width:0;background:#f4f1ea}
+#amTr .amfade{position:absolute;inset:0;background:#000;opacity:0}#amTr .amfade.go{animation:amfade .6s ease-out}@keyframes amfade{from{opacity:1}to{opacity:0}}
+html body.amtr #stage :is(#qbar,.tools,#actbar,.hovtip),body.amtr #legend,body.amtr #hintTxt{display:none!important}
+@media (min-width:880px){body.amtr main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}body.amtr .panel{display:none}}
+@media (max-width:879px){body.am-on .panel .search{display:none}body.amtr .panel,body.amtr nav.mnav,body.amtr #mnav{visibility:hidden!important}#amTr{position:fixed;z-index:9000}#amTr .ambar{padding:10px 12px}#amTr .bot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){#amTr .amfade.go{animation:none}}
+/* ◆ fin de los estilos de los módulos */
 /* v158 · Recorridos visibles en la barra (computadora y tableta) */
 header .tools #phyBtn{width:auto!important;padding:0 11px 0 9px!important;gap:6px!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;border-radius:999px}
 header .tools #phyBtn svg{width:17px!important;height:17px!important;flex:0 0 auto}
@@ -1215,6 +1262,7 @@ header .tools #phyBtn span{display:inline!important;font:600 12.5px var(--f-ui);
 
       <div class="view" id="tab-mov" hidden>
         <p class="femonly card">El Visible Human Female no tiene esqueleto articulado ni musculatura de los miembros. <button class="btn" onclick="setBody('f')">Ver el modelo femenino completo</button></p>
+        <div class="card" id="artCard"></div>
         <div class="card" id="animCard">
           <h3>Fisiología animada</h3>
           <p class="muted small">El modelo se mueve para mostrar la función: el ciclo cardiaco con la apertura y el cierre de las válvulas, y la mecánica de la respiración.</p>
@@ -1472,20 +1520,20 @@ function baseMat(kk,variant,noTint){
   else if(RICH){m.sheen=0.35;m.sheenRoughness=0.6;m.sheenColor=lin('#ffd8c6');}
   const kind=k==='oseo'?'bone':k==='muscular'?'muscle':(k==='piel'||(SYS[k]&&SYS[k].base==='piel'))?'skin':k==='arterial'?'artery':k==='venoso'?'vein':k==='nervioso_periferico'?'nerve':BS(k)==='articular'?'lig':['digestivo','urinario','respiratorio','reproductor','endocrino'].includes(k)?'visc':'soft';
   if(kind==='skin'){m.roughness=0.58;}
-  if(k!=='importado'){m.extensions={derivatives:true};const gk=GRAYK[k]||GRAYK[kind]||GRAYK.soft;m.onBeforeCompile=sh=>corpusShader(sh,kind,noTint,gk);m.customProgramCacheKey=()=>'ck4_'+kind+(noTint?'_n':'')+gk.join('_');}
+  if(k!=='importado'){m.extensions={derivatives:true};const gk=GRAYK[k]||GRAYK[kind]||GRAYK.soft;m.onBeforeCompile=sh=>corpusShader(sh,kind,noTint,gk);m.customProgramCacheKey=()=>'ck4_'+kind+(noTint==='a'?'_a':noTint?'_n':'')+gk.join('_');}
   m.userData.baseSide=m.side;return m;
 }
 function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
   if(MAT[key]) return MAT[key];
-  const m=baseMat(k,ins==='origen'?'o':'e',state==='ag'||state==='sq'||/^lv/.test(state||''));
+  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||/^lv/.test(state||''));
   if(state==='sel'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.5;}
   if(state==='ag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}
   if(state==='sq'){m.color=lin('#e23fbf');m.emissive=lin('#ff1fb4');m.emissiveIntensity=.45;}/* sentadilla: músculos activos en magenta */
   if(state==='hint'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.6;}
   /* v168: escala continua (activación muscular o limitación de movilidad), de amarillo pálido a rojo */
   if(/^lv[1-5]$/.test(state||'')){const i=+state[2]-1,C=['#ffe680','#ffc533','#ff8f1f','#f2559a','#d42ac0'],E=['#ffd000','#ffa000','#ff6a00','#ff2a80','#ff1fb4'];m.color=lin(C[i]);m.emissive=lin(E[i]);m.emissiveIntensity=.3+.05*i;}
-  if(state==='an'){m.color=lin('#b8ccf2');m.emissive=lin('#1d4ed8');m.emissiveIntensity=.2;}
+  if(state==='an'){m.color=lin('#4f8df5');m.emissive=lin('#1457ff');m.emissiveIntensity=.12;}
   if(state==='memb'){m.userData.memb=true;}
   if(state==='semi'){m.userData.semi=true;}
   if(state==='ghost'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.25;m.userData.ghost=true;}
@@ -1837,7 +1885,7 @@ function corpusShader(sh,kind,noTint,gk){
       ${kind==='bone'?'diffuseColor.rgb*=mix(vec3(0.90,0.88,0.83),vec3(1.03,1.02,1.0),ckN(vObj*22.0));':''}${kind==='skin'?'diffuseColor.rgb*=mix(vec3(0.95,0.93,0.94),vec3(1.03,1.0,0.97),ckN(vObj*14.0));diffuseColor.rgb*=mix(vec3(1.0),vec3(1.04,0.96,0.95),ckN(vObj*5.0)*0.6);':''}
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.80,0.76,0.66)*mix(0.95,1.04,H),ckTen);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.66,0.76,0.84)*mix(0.97,1.03,H),ckCart*0.85);
-      ${ATLAS_COL[kind]||''}`)
+      ${noTint==='a'&&kind==='muscle'?ATLAS_COL.muscle.replace('vec3(0.30,0.040,0.026)','diffuse*0.8').replace('if(vTn.a>0.6)','if(false)'):(ATLAS_COL[kind]||'')}`)
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(P.r?`roughnessFactor=clamp(roughnessFactor+(0.5-H)*${P.r.toFixed(2)},0.15,1.0);`:'')+`roughnessFactor=mix(roughnessFactor,0.30,ckTen);roughnessFactor=mix(roughnessFactor,0.22,ckCart);roughnessFactor=mix(roughnessFactor,${kind==='muscle'?'mix(0.52,0.3,ckTen)':kind==='bone'?'0.6':'roughnessFactor'},ckAtlas);`)
     .replace('#include <aomap_fragment>',`#include <aomap_fragment>
       reflectedLight.indirectDiffuse*=ckAO;reflectedLight.indirectSpecular*=ckAO*ckAO;
@@ -1883,7 +1931,7 @@ function applySystems(){
     m.visible=v;}
   $('#unhide').hidden=hiddenIds.size===0&&!isoSet&&!DIS_EXC;
   $('#legend').hidden=!(SYS.insercion.on&&SYS.insercion.state==='loaded');
-  store.set('sys',Object.fromEntries(Object.entries(SYS).map(([k,v])=>{let on=v.on,op=v.op;try{const sv=(PHY.on&&PHY.saved&&PHY.saved.sys[k])||(CT.saved&&CT.saved[k]);if(sv){on=sv.on;op=sv.op;}if(JV&&JV.op!=null&&BS(k)==='oseo')op=JV.op;}catch(e){}return [k,{on,op}];})));
+  store.set('sys',Object.fromEntries(Object.entries(SYS).map(([k,v])=>{let on=v.on,op=v.op;try{const sv=(PHY.on&&PHY.saved&&PHY.saved.sys[k])||(CT.saved&&CT.saved[k])||(AM.saved&&AM.saved.sys[k]);if(sv){on=sv.on;op=sv.op;}if(JV&&JV.op!=null&&BS(k)==='oseo')op=JV.op;}catch(e){}return [k,{on,op}];})));
   if(typeof SQ!=='undefined'&&RIG&&currentTab==='mov'&&(SQ.on||gait.on||angle)){clearTimeout(applySystems.t);applySystems.t=setTimeout(()=>{try{applyPose();}catch(e){}},0);}
 }
 let isoSet=null;let DIS_FLT=null,DIS_EXC=null;
@@ -1909,7 +1957,7 @@ $('#autoHR').checked=autoHR;$('#autoHR').onchange=e=>{autoHR=e.target.checked;st
 $('#unhide').onclick=()=>{hiddenIds.clear();DIS_EXC=null;isoSet=null;patchFocus=null;if(selected){selected.m.userData.ghost=false;refreshState(selected.m);}applySystems();};
 
 /* ───────── Cuerpo: hombre (Z-Anatomy) o mujer (Visible Human Female) ───────── */
-function setBody(b){if(b!==BODY){select(null);stopTools&&stopTools();STC=null;STC_C.clear();try{for(const o of [BSDF,HUMHEAD,BONEH])for(const k in o)delete o[k];for(const m of meshes){delete m.userData.mp;delete m.userData.mf;}}catch(e){}}BODY=b;store.set('body',b);document.body.classList.toggle('body-f',b==='vh');document.body.classList.toggle('body-w',b==='f');
+function setBody(b){if(b!==BODY){try{amStop();}catch(e){}select(null);stopTools&&stopTools();STC=null;STC_C.clear();try{for(const o of [BSDF,HUMHEAD,BONEH])for(const k in o)delete o[k];for(const m of meshes){delete m.userData.mp;delete m.userData.mf;}}catch(e){}}BODY=b;store.set('body',b);document.body.classList.toggle('body-f',b==='vh');document.body.classList.toggle('body-w',b==='f');
   $('#b-m').setAttribute('aria-pressed',b==='m');$('#b-f').setAttribute('aria-pressed',b!=='m');
   isoSet=null;patchFocus=null;DIS_FLT=null;DIS_EXC=null;disStage=-1;hiddenIds.clear();
   if(b==='f'&&currentTab==='mov'){playing=false;}
@@ -1940,7 +1988,7 @@ const DISL=()=>BODY==='vh'?DIS_F:DIS;
 let disStage=-1;const FADE={};let fading=[];
 function fadeMat(k){if(!FADE[k]){FADE[k]=baseMat(k,'e');FADE[k].transparent=true;FADE[k].depthWrite=false;}return FADE[k];}
 function visNow(m){return m.visible&&m.parent&&m.parent.visible;}
-function setDissection(i){const D=DISL();i=Math.max(0,Math.min(D.length-1,i));const st=D[i];
+function setDissection(i){if(typeof AM!=='undefined'&&AM.on)amStop();const D=DISL();i=Math.max(0,Math.min(D.length-1,i));const st=D[i];
   const before=meshes.filter(visNow);
   const onK=new Set(Object.keys(st.on).map(SEXKEY).filter(Boolean));if(BODY==='f'&&i<=1)onK.add('mama');
   for(const k in SYS){if(k==='importado'||!sexOk(k))continue;const want=onK.has(k);SYS[k].on=want;SYS[k].rx=false;
@@ -2155,7 +2203,7 @@ $('#q').addEventListener('input',e=>{
   out.hidden=false;
 });
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search'))$('#results').hidden=true;});
-async function goTo(id){
+async function goTo(id){if(AM.on)amStop();
   let c=entry(id);if(!c)return;
   const side=romSide==='L'?'izquierdo':'derecho';
   if(c.side&&c.side!==side){const alt=Object.values(CAT).find(r=>r[1]===c.en&&r[5]===side&&r[4]===c.sys&&r[6]===c.ins);if(alt)c=entry(alt[0]);}
@@ -2799,7 +2847,7 @@ function mvLigReset(){for(const x of LIGT){if(x.P){removePin(x.P);x.P=null;}appl
 function mvLigSetup(){mvLigReset();if(currentTab!=='mov'||gait.on||!curM.lig||!curM.lig.length)return;const sideName=romSide==='R'?'derecho':'izquierdo';
   for(const m of meshes){if(BS(m.userData.sys)!=='articular'||!curM.lig.includes(m.userData.c.en))continue;if(curJ.sided&&m.userData.c.side&&m.userData.c.side!==sideName)continue;if(LIGT.some(x=>x.m.userData.c.en===m.userData.c.en&&x.m.userData.c.side===m.userData.c.side))continue;
     const dup=LIGT.some(x=>x.L&&x.m.userData.c.en===m.userData.c.en);LIGT.push({m,L:!dup,P:null});}}
-function mvLigTick(){if(!LIGT.length)return;const f=Math.max(0,Math.min(1,angle/curM.max));const k=f<0.35?0:Math.min(1,(f-0.35)/0.6);const a=[0xc3,0xd0,0xde],b=[0xff,0x4d,0x2e];const col=a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+function mvLigTick(){if(!LIGT.length)return;const f0=Math.max(0,Math.min(1,angle/curM.max)),f=curM.rev?1-f0:f0;const k=f<0.35?0:Math.min(1,(f-0.35)/0.6);const a=[0xc3,0xd0,0xde],b=[0xff,0x4d,0x2e];const col=a.map((v,i)=>Math.round(v+(b[i]-v)*k));
   for(const x of LIGT){x.tinted=true;const t=x.m.geometry.attributes.vtint;if(t){const arr=t.array;for(let i=0;i<arr.length;i+=4){arr[i]=col[0];arr[i+1]=col[1];arr[i+2]=col[2];arr[i+3]=255;}t.needsUpdate=true;}
     if(x.L){const want=k>0.5&&visibleDeep(x.m)&&currentTab==='mov';if(want&&!x.P){x.m.userData.pinTxt=x.m.userData.c.es+' · '+TL('se tensa','tightens','se tensiona');const n0=PINS.length;x.m.geometry.computeBoundingBox();addPin(x.m,x.m.geometry.boundingBox.getCenter(new V3()));x.P=PINS.length>n0?PINS[PINS.length-1]:null;}else if(!want&&x.P){removePin(x.P);x.P=null;}if(x.P){x.m.geometry.computeBoundingBox();x.P.local.copy(x.m.geometry.boundingBox.getCenter(new V3()));}}}}
 function setMvView(v){mvView=v;store.set('mvView',v);document.querySelectorAll('#mvView [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
@@ -3356,7 +3404,7 @@ function arcChain(k){const P=PROX[k]||[];if(k==='shoulder')return ['acr','sc',..
 function posedPivot(k,active){const J=JOINTS[jname(k)];if(!J)return null;const p=J.pivot.clone();for(const pk of arcChain(k)){const a=active.find(x=>x.k===pk);if(!a)continue;const pv=JOINTS[a.jn].pivot;p.sub(pv).applyQuaternion(a.q).add(pv);}return p;}
 const GON_REF={shoulder:'hip',elbow:'shoulder',wrist:'elbow',hip:'shoulder',knee:'hip',ankle:'knee'};for(const f of [2,3,4,5]){GON_REF['mcp'+f]='wrist';GON_REF['pip'+f]='mcp'+f;GON_REF['dip'+f]='pip'+f;}
 function updateArc(active){
-  if((currentTab!=='mov'&&!contraction)||!RIG||gait.on||SQ.on||(typeof PHY!=='undefined'&&PHY.on)){[arcLine,arcFan,arcRays,axisLine].forEach(o=>o.visible=false);if(axisLbl)axisLbl.on=false;gonHide();for(const x of LIGT){if(x.P){removePin(x.P);x.P=null;}if(x.tinted){applyTint(x.m);x.tinted=false;}}return;}
+  if((currentTab!=='mov'&&!contraction)||!RIG||gait.on||SQ.on||amNoArc()||(typeof PHY!=='undefined'&&PHY.on)){[arcLine,arcFan,arcRays,axisLine].forEach(o=>o.visible=false);if(axisLbl)axisLbl.on=false;gonHide();for(const x of LIGT){if(x.P){removePin(x.P);x.P=null;}if(x.tinted){applyTint(x.m);x.tinted=false;}}return;}
   const k=curM.mainNode||curJ.node,J=JOINTS[jname(k)];if(!J){[arcLine,arcFan,arcRays,axisLine].forEach(o=>o.visible=false);gonHide();return;}
   const proxK=arcChain(k).filter(p=>active.find(a=>a.k===p));
   // pivot: apply proximal rotations (distal→proximal); parent rotation: product proximal-first
@@ -3381,8 +3429,8 @@ function updateArc(active){
 }
 const enEs=en=>{const r=Object.values(CAT).find(x=>x[1]===en&&x[4]==='muscular');return r?nameL(r):(LEN()?en:(INFO.mus[en]?.es||en));};
 function renderROM(){
-  $('#jointChips').innerHTML='';ROM.forEach(j=>{const b=document.createElement('button');b.textContent=j.n;b.setAttribute('aria-pressed',j===curJ);b.onclick=()=>{if(CT.on)ctStop();if(gait.on)setGait(false);if(PHY.on)phyStop();curJ=j;curM=j.moves[0];angle=0;stopPlay();renderROM();};$('#jointChips').appendChild(b);});
-  $('#moveChips').innerHTML='';curJ.moves.forEach(mv=>{const b=document.createElement('button');b.textContent=mv.n;b.setAttribute('aria-pressed',mv===curM);b.onclick=()=>{if(CT.on)ctStop();if(gait.on)setGait(false);curM=mv;angle=0;stopPlay();renderROM();};$('#moveChips').appendChild(b);});
+  $('#jointChips').innerHTML='';ROM.forEach(j=>{const b=document.createElement('button');b.textContent=j.n;b.setAttribute('aria-pressed',j===curJ);b.onclick=()=>{amStop();if(CT.on)ctStop();if(gait.on)setGait(false);if(PHY.on)phyStop();curJ=j;curM=j.moves[0];angle=0;stopPlay();renderROM();};$('#jointChips').appendChild(b);});
+  $('#moveChips').innerHTML='';curJ.moves.forEach(mv=>{const b=document.createElement('button');b.textContent=mv.n;b.setAttribute('aria-pressed',mv===curM);b.onclick=()=>{amStop();if(CT.on)ctStop();if(gait.on)setGait(false);curM=mv;angle=0;stopPlay();renderROM();};$('#moveChips').appendChild(b);});
   const sideTxt=curJ.sided?(romSide==='R'?'derecho':'izquierdo'):(curM.ax==='x'?'':romSide==='R'?'hacia la derecha':'hacia la izquierda');
   $('#angle').max=Math.round(curM.max);$('#angle').value=angle;
   const ag=curM.ag.filter(en=>Object.values(CAT).some(r=>r[1]===en));
@@ -3408,7 +3456,7 @@ $('#angle').addEventListener('input',e=>{stopPlay();angle=+e.target.value;update
 $('#zero').onclick=()=>{stopPlay();angle=0;$('#angle').value=0;updateReadout();applyPose();};
 function stopPlay(){playing=false;$('#play').textContent='Animar rango';}
 /* al entrar en un módulo (recorrido, prueba, marcha o caso) se detiene lo anterior y el cuerpo vuelve a la posición anatómica */
-function resetActivity(keep){try{if(keep!=='ct'&&typeof CT!=='undefined'&&CT.on)ctStop();}catch(e){}try{if(keep!=='phy'&&typeof PHY!=='undefined'&&PHY.on)phyStop();}catch(e){}try{if(keep!=='gait'&&gait.on)setGait(false);}catch(e){}try{if(keep!=='sq'&&SQ.on)setSq(false);}catch(e){}stopPlay();if(angle!==0){angle=0;try{const r=$('#angle');if(r)r.value=0;renderROM();}catch(e){}}applyPose();}
+function resetActivity(keep){if(keep!=='am')try{amStop();}catch(e){}try{if(keep!=='ct'&&typeof CT!=='undefined'&&CT.on)ctStop();}catch(e){}try{if(keep!=='phy'&&typeof PHY!=='undefined'&&PHY.on)phyStop();}catch(e){}try{if(keep!=='gait'&&gait.on)setGait(false);}catch(e){}try{if(keep!=='sq'&&SQ.on)setSq(false);}catch(e){}stopPlay();if(angle!==0){angle=0;try{const r=$('#angle');if(r)r.value=0;renderROM();}catch(e){}}applyPose();}
 $('#play').onclick=()=>{if(CT.on)ctStop();if(gait.on)setGait(false);playing=!playing;playT=0;$('#play').textContent=playing?'Detener':'Animar rango';};
 $('#focusJ').onclick=()=>{if(!RIG)return;const J=JOINTS[jname(curM.mainNode||curJ.node)];focusOn(J.pivot.clone(),Math.max(curJ.R<0.1?0.28:0.7,curJ.R*6));setView({sag:romSide==='R'?'latd':'lati',fro:'ant',tra:'ant'}[curM.pl]);};
 function setSide(s){romSide=s;store.set('side',s);$('#side-R').setAttribute('aria-pressed',s==='R');$('#side-L').setAttribute('aria-pressed',s==='L');renderROM();}
@@ -3554,7 +3602,7 @@ function gaitAgonists(){const ensR=new Set(),ensL=new Set();if(gait.on){gActive(
     if(m.userData.lv){m.userData.lv=0;refreshState(m);}
     if(!!m.userData.ag!==want){m.userData.ag=want;refreshState(m);}}}
 const GAIT_GI=new Map();GAIT_M.forEach((g,i)=>g[0].forEach(e=>GAIT_GI.set(e,i)));
-function setGait(on){if(on){try{if(CT.on)ctStop();if(PHY.on)phyStop();if(SQ.on)setSq(false);}catch(e){}stopPlay();angle=0;}gait.on=on;$('#gaitBtn').setAttribute('aria-pressed',on);$('#gaitBtn').textContent=on?'Salir de la marcha':'Ver marcha';$('#gaitBody').hidden=!on;$('#gaitIntro').hidden=on;
+function setGait(on){if(on){try{amStop();if(CT.on)ctStop();if(PHY.on)phyStop();if(SQ.on)setSq(false);}catch(e){}stopPlay();angle=0;}gait.on=on;$('#gaitBtn').setAttribute('aria-pressed',on);$('#gaitBtn').textContent=on?'Salir de la marcha':'Ver marcha';$('#gaitBody').hidden=!on;$('#gaitIntro').hidden=on;
   if(on){stopPlay();gait.play=true;$('#gaitPlay').textContent='Pausa';if(!SYS.muscular.on)setOn('muscular',true);
     renderGaitBar();renderGaitPats();setGaitPattern(gait.pat);renderGait();{const lg=$('#gaitLeg'),rl=()=>{lg.innerHTML=actLegend();actLegendWire(()=>{rl();gaitAgonists();renderGait();});};if(lg)rl();}}
   applyPose();if(!on)gaitRootOff();gait.on?gaitAgonists():(gaitAgonists(),applyAgonists());}
@@ -3602,7 +3650,7 @@ $('#logClear').onclick=()=>{const p=$('#patId').value.trim();
 
 /* ───────── Pestañas y modo ───────── */
 let currentTab='sistemas';
-function showTab(t){if(t!=='mov'&&typeof CT!=='undefined'&&CT.on)ctStop();currentTab=t;$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['sistemas','planos','mov','estr','lec','glo'].forEach(x=>$('#tab-'+x).hidden=x!==t);if(t==='glo')gloLoad();if(t==='lec'&&typeof renderProg==='function')renderProg();if(t==='lec'&&typeof renderBio==='function')renderBio();if(t==='lec'&&typeof renderRC==='function')renderRC();if(t==='lec'&&typeof renderRoute==='function')renderRoute();if(t==='lec'&&typeof renderVars==='function')renderVars();if(t==='mov'&&typeof mvLigSetup==='function')mvLigSetup();
+function showTab(t){if(t!=='mov'&&typeof AM!=='undefined'&&AM.on)amStop();if(t!=='mov'&&typeof CT!=='undefined'&&CT.on)ctStop();currentTab=t;$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));['sistemas','planos','mov','estr','lec','glo'].forEach(x=>$('#tab-'+x).hidden=x!==t);if(t==='glo')gloLoad();if(t==='lec'&&typeof renderProg==='function')renderProg();if(t==='lec'&&typeof renderBio==='function')renderBio();if(t==='lec'&&typeof renderRC==='function')renderRC();if(t==='lec'&&typeof renderRoute==='function')renderRoute();if(t==='lec'&&typeof renderVars==='function')renderVars();if(t==='mov'&&typeof mvLigSetup==='function')mvLigSetup();
   applyPose();applyAgonists();store.set('tab',t);}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function setMode(m){document.body.classList.toggle('mode-pro',m==='pro');document.body.classList.toggle('mode-stu',m!=='pro');$('#m-stu').setAttribute('aria-pressed',m!=='pro');$('#m-pro').setAttribute('aria-pressed',m==='pro');store.set('mode',m);if(m==='pro'&&quiz.on)stopQuiz();}
@@ -3721,7 +3769,7 @@ const _c=new THREE.Box3(),_v=new V3();
 function centerOf(ms){const b=new THREE.Box3();for(const m of ms){m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox);}return b.getCenter(new V3());}
 function animReset(){for(const o of ANIM.ms){o.m.scale.set(1,1,1);o.m.position.set(0,0,0);}ANIM.ms=[];ANIM.HF=null;try{thxReset();}catch(e){}}
 function xf(m,c,sx,sy,sz,off){m.scale.set(sx,sy,sz);m.position.set(c.x*(1-sx)+(off?off.x:0),c.y*(1-sy)+(off?off.y:0),c.z*(1-sz)+(off?off.z:0));}
-async function startAnim(mode){if(ANIM.mode===mode){stopAnim();return;}stopAnim();select(null);if(gait.on)setGait(false);
+async function startAnim(mode){amStop();if(ANIM.mode===mode){stopAnim();return;}stopAnim();select(null);if(gait.on)setGait(false);
   if(BODY==='vh')setBody('m');
   const need=mode==='heart'?['arterial','venoso']:['respiratorio','muscular','oseo'];
   for(const k of need){SYS[k].on=true;if(SYS[k].op<.3)SYS[k].op=1;}renderSysList();$('#animTxt').textContent='Cargando modelos…';
@@ -4051,7 +4099,7 @@ function stopTools(){$('#hintTxt').hidden=true;if(JV)jointOff();if(isoOnly){isoO
 /* ───────── Ver la articulación: huesos + todas sus partes (ligamentos, cartílagos, cápsula) etiquetadas ───────── */
 let JV=null;
 function jointOff(){if(!JV)return;if(JV.op!=null){const ko=Object.keys(SYS).find(x=>BS(x)==='oseo'&&sexOk(x));if(ko){SYS[ko].op=JV.op;syncAllMats();}}for(const P of JV.pins)removePin(P);isoOnly=false;isoSet=null;spin=false;$('#jointLeg').hidden=true;JV=null;applySystems();renderActbar();}
-async function jointView(m){if(JV){jointOff();return;}
+async function jointView(m){if(JV){jointOff();return;}amStop();
   for(const k of ['oseo','articular']){const kk=Object.keys(SYS).find(x=>BS(x)===k&&sexOk(x));if(kk){SYS[kk].on=true;if(SYS[kk].state!=='loaded')await loadSys(kk);}}renderSysList();
   const box=new THREE.Box3();m.geometry.computeBoundingBox();box.copy(m.geometry.boundingBox);
   const sz=box.getSize(new V3());const isBone=BS(m.userData.sys)==='oseo';const pad=isBone?0.012:Math.max(0.02,Math.min(0.04,sz.length()*0.35));box.expandByScalar(pad);
@@ -4088,7 +4136,7 @@ const JOINTS_IDX=[
  {n:['Sacroilíaca','Sacroiliac','Sacroilíaca'],t:['Sinovial muy firme','Very stable synovial','Sinovial muito firme'],rx:/^Anterior sacro-iliac ligament$/},
  {n:['Sínfisis del pubis','Pubic symphysis','Sínfise púbica'],t:['Cartilaginosa (anfiartrosis)','Cartilaginous','Cartilagínea (anfiartrose)'],rx:/^Pubic symphysis$/},
  {n:['Temporomandibular','Temporomandibular','Temporomandibular'],t:['Bicondílea con disco','Bicondylar with disc','Bicondilar com disco'],rx:/^Articular disc of temporomandibular joint$/}];
-async function openJoint(j){if(PHY.on)phyStop();if(JV)jointOff();const ka=Object.keys(SYS).find(x=>BS(x)==='articular'&&sexOk(x));if(ka&&SYS[ka].state!=='loaded'){toast(TL('Cargando articulaciones…','Loading joints…','Carregando articulações…'));await loadSys(ka);}
+async function openJoint(j){amStop();if(PHY.on)phyStop();if(JV)jointOff();const ka=Object.keys(SYS).find(x=>BS(x)==='articular'&&sexOk(x));if(ka&&SYS[ka].state!=='loaded'){toast(TL('Cargando articulaciones…','Loading joints…','Carregando articulações…'));await loadSys(ka);}
   const ms=meshes.filter(m=>j.rx.test(m.userData.c.en)&&sexOk(m.userData.sys)&&!(m.userData.fonly&&BODY!=='f'));const m=ms.find(m=>m.userData.c.side==='derecho')||ms[0];if(!m){toast(TL('No disponible en este modelo','Not available in this model','Não disponível neste modelo'));return;}
   if(isPhone())setSheet('peek');select(m,null);await jointView(m);}
 
@@ -4906,7 +4954,7 @@ function phyPlace(){const card=$('.phycard');if(!card)return;const dock=!isPhone
 window.addEventListener('resize',()=>{if(PHY.on)phyPlace();});
 function phyFocus(c,r){fitSoon(c.clone(),0.26*r,0.26*r,isPhone()?r*1.7:r);}
 const pick2=(rx,need)=>meshes.filter(m=>rx.test(m.userData.c.en)&&(!need||need.includes(BS(m.userData.sys)))&&!m.userData.c.ins);
-async function phyStart(a,b){let tour='heart',step=0;if(typeof a==='string'){tour=a;step=b||0;}else step=a||0;try{if(!step&&window.goatcounter&&window.goatcounter.count&&TOURS[tour])window.goatcounter.count({path:'recorrido-'+tour,title:TOURS[tour].n&&TOURS[tour].n.es||tour,event:true});}catch(e){}
+async function phyStart(a,b){amStop();let tour='heart',step=0;if(typeof a==='string'){tour=a;step=b||0;}else step=a||0;try{if(!step&&window.goatcounter&&window.goatcounter.count&&TOURS[tour])window.goatcounter.count({path:'recorrido-'+tour,title:TOURS[tour].n&&TOURS[tour].n.es||tour,event:true});}catch(e){}
   if(PHY.on&&PHY_TOUR===tour){phyGo(step);return;}if(PHY.on)phyStop();PHY_TOUR=tour;PHY.ready=false;PHY.pend=null;const T=curTour();
   if(typeof stopAnim==='function')stopAnim();select(null);clearLm();resetActivity('phy');{const wb=T.body==='any'?(BODY==='vh'?'m':null):T.body||(BODY==='vh'?'m':(BODY==='f'&&tour!=='heart')?'m':null);if(wb&&BODY!==wb)setBody(wb);}
   PHY.orb={th:orb.T.th,ph:orb.T.ph,r:orb.T.r,tgt:orb.T.tgt.clone()};
@@ -8969,7 +9017,7 @@ function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* l
   camLight.position.copy(camera.position);
   if(spin) orb.T.th+=dt*0.5;
   for(const m of meshes){const t=m.userData.offT;if(t){m.position.lerp(t,1-Math.pow(0.002,dt));if(m.position.distanceTo(t)<1e-4){m.position.copy(t);if(t.lengthSq()===0)m.userData.offT=null;}}}
-  tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);if(typeof ctTick==='function')ctTick(dt);
+  tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);if(typeof ctTick==='function')ctTick(dt);amTick(dt);
   if(playing&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));$('#angle').value=Math.round(angle);updateReadout();applyPose();}
   axisGroup.visible=showAxes;
   const DRW=needDraw(now);if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function')try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}}
@@ -9057,7 +9105,7 @@ function fitUsable(){const r=stage.getBoundingClientRect(),W=r.width,H=r.height,
   const t=document.querySelector('.tools');if(vis(t)){const b=t.getBoundingClientRect();if(b.height>0.4*H)x1=Math.min(x1,b.left-r.left-4);}
   const c=document.querySelector('.phy .phycard');if(PHY.on&&vis(c)){const b=c.getBoundingClientRect();if(b.top-r.top>H*0.3)y1=Math.min(y1,b.top-r.top-6);}
   if(ph){const sh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheet'))||SHEET.peek;y1=Math.min(y1,innerHeight-sh-r.top-6);}
-  const ins=$('#phyInset');if(PHY.on&&vis(ins)){const b=ins.getBoundingClientRect();if(b.width>0.5*W&&b.bottom-r.top<H*0.45)y0=Math.max(y0,b.bottom-r.top+4);}
+  const at=$('#amTr');if(at){const bt=at.querySelector('.top').getBoundingClientRect(),bb=at.querySelector('.bot').getBoundingClientRect();y0=Math.max(y0,bt.bottom-r.top);y1=Math.min(y1,bb.top-r.top);}const ins=$('#phyInset');if(PHY.on&&vis(ins)){const b=ins.getBoundingClientRect();if(b.width>0.5*W&&b.bottom-r.top<H*0.45)y0=Math.max(y0,b.bottom-r.top+4);}
   return {W,H,x0,x1,y0,y1};}
 function fitNow(c,hx,hy){const U=fitUsable();const sh=isPhone()?parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheet'))||SHEET.peek:0;const off=sh>0?Math.min(U.H*0.36,sh/2):0;
   const f=(U.H/2)/Math.tan(camera.fov*Math.PI/360),uw=Math.max(90,U.x1-U.x0),uh=Math.max(90,U.y1-U.y0);
@@ -9274,7 +9322,7 @@ async function bgStart(){if(BG.run||BG.fin||!BG.on||!window.caches||!window.__CC
  const TT={cases:['Casos clínicos','Clinical cases','Casos clínicos'],lec:['Lecciones guiadas','Guided lessons','Lições guiadas'],route:['Ruta de estudio','Study route','Rota de estudo'],bio:['Kinesiología y biomecánica','Kinesiology & biomechanics','Cinesiologia e biomecânica'],rc:['Razonamiento clínico','Clinical reasoning','Raciocínio clínico'],rev:['Revisión experta','Expert review','Revisão especializada'],exam:['Modo examen','Exam mode','Modo exame'],srs:['Repaso espaciado','Spaced review','Revisão espaçada'],practice:['Práctica de identificación','Identification practice','Prática de identificação'],phy:['Fisiología en acción','Physiology in action','Fisiologia em ação'],gait:['Ciclo de la marcha','Gait cycle','Ciclo da marcha'],ct:['Pruebas clínicas y movimientos funcionales','Clinical tests & functional movements','Testes clínicos e movimentos funcionais'],ptbl:['Tabla de planos, ejes y movimientos','Planes, axes and movements table','Tabela de planos, eixos e movimentos']};
  window.openKin=function(){showTab('lec');const d=$('#tab-lec details.fsec[data-k="bio"]');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start'}),60);}};
  window.kinLinkTxt=function(){const k=document.querySelector('.kinlink');if(k)k.innerHTML=`🦴 ${esc(TL('Kinesiología y biomecánica','Kinesiology & biomechanics','Cinesiologia e biomecânica'))}<span>${typeof BIO_Q!=='undefined'&&BIO_Q?BIO_Q.length+' '+esc(TL('preguntas','questions','perguntas')):''} →</span>`;};
- window.retitleFolds=function(){try{kinLinkTxt();}catch(e){}try{embLinkTxt();}catch(e){}document.querySelectorAll('details.tabfold').forEach(d=>{const t=TT[d.dataset.k],sm=d.querySelector(':scope > summary');if(t&&sm&&sm.firstChild)sm.firstChild.textContent=TL(...t);});
+ window.retitleFolds=function(){try{kinLinkTxt();}catch(e){}try{embLinkTxt();amLinkTxt();renderAM();}catch(e){}document.querySelectorAll('details.tabfold').forEach(d=>{const t=TT[d.dataset.k],sm=d.querySelector(':scope > summary');if(t&&sm&&sm.firstChild)sm.firstChild.textContent=TL(...t);});
   try{toursSum();}catch(e){}
   const rh=document.querySelector('#romBox > .rhd');if(rh)rh.textContent=TL('Rango articular','Range of motion','Amplitude articular');};
  /* si algo del programa desplaza la vista hacia un bloque plegado, se abre primero */
@@ -9286,7 +9334,7 @@ async function bgStart(){if(BG.run||BG.fin||!BG.on||!window.caches||!window.__CC
      b.onclick=()=>{showTab('mov');const d=$('#tab-mov details.fsec[data-k="phy"]');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}};/* v158: los recorridos se ven aquí mismo, en un apartado abierto (antes había que ir a Movimiento y desplegarlo) */
       const td=document.createElement('details');td.className='fsec toursec';td.dataset.k='tours';td.open=true;const ts=document.createElement('summary');td.append(ts);L.prepend(td);td.append(ph);toursSum();/* primero en Estudiar */
       const kb=document.createElement('button');kb.className='phylink kinlink';kb.onclick=()=>window.openKin&&openKin();td.after(kb);setTimeout(()=>{try{kinLinkTxt();}catch(e){}},0);
-      const eb=document.createElement('button');eb.className='phylink emblink';eb.onclick=()=>embrionShow();kb.after(eb);setTimeout(()=>{try{embLinkTxt();}catch(e){}},0);}
+      const eb=document.createElement('button');eb.className='phylink emblink';eb.onclick=()=>embrionShow();kb.after(eb);const ab=document.createElement('button');ab.className='phylink artlink';ab.onclick=()=>{showTab('mov');const c=$('#artCard');if(c)c.scrollIntoView({block:'start'});};kb.after(ab);setTimeout(()=>{try{embLinkTxt();amLinkTxt();}catch(e){}},0);}
    const T=[['#caseBox',TL('Casos clínicos','Clinical cases','Casos clínicos'),'cases'],['#routeCard',TL('Ruta de estudio','Study route','Rota de estudo'),'route'],['#bioCard',TL('Kinesiología y biomecánica','Kinesiology & biomechanics','Cinesiologia e biomecânica'),'bio'],['#rcCard',TL('Razonamiento clínico','Clinical reasoning','Raciocínio clínico'),'rc'],['#revCard',TL('Revisión experta','Expert review','Revisão especializada'),'rev'],['#examCard',TL('Modo examen','Exam mode','Modo exame'),'exam'],['#srsCard',TL('Repaso espaciado','Spaced review','Revisão espaçada'),'srs']];
    const lh=[...L.children].find(x=>x.matches('h3.sect')&&/Lecciones|Lessons|Lições/.test(x.textContent)),lb=$('#lecBox');
    if(lh&&lb){const w=document.createElement('div');lh.parentNode.insertBefore(w,lh);w.append(lh,lb);fold(w,lh.textContent.trim(),'lec');}
@@ -9296,7 +9344,7 @@ async function bgStart(){if(BG.run||BG.fin||!BG.on||!window.caches||!window.__CC
   /* Movimiento: rango articular arriba */
   const M=$('#tab-mov');if(M&&!M.dataset.fold){const jc=$('#jointChips');if(jc){M.dataset.fold=1;const start=jc.previousElementSibling&&jc.previousElementSibling.matches('.row')?jc.previousElementSibling:jc;
     const box=document.createElement('div');box.id='romBox';box.innerHTML=`<div class="rhd">${esc(TL('Rango articular','Range of motion','Amplitude articular'))}</div>`;
-    const nodes=[];let n=start;while(n){nodes.push(n);n=n.nextElementSibling;}M.insertBefore(box,M.firstChild);nodes.forEach(x=>box.appendChild(x));
+    const nodes=[];let n=start;while(n){nodes.push(n);n=n.nextElementSibling;}M.insertBefore(box,M.firstChild);{const ac=$('#artCard');if(ac)M.insertBefore(ac,box);}nodes.forEach(x=>box.appendChild(x));
     const an=$('#animCard');if(an)fold(an,TL('Fisiología en acción','Physiology in action','Fisiologia em ação'),'phy');
     const g=$('#gaitCard');if(g)fold(g,TL('Ciclo de la marcha','Gait cycle','Ciclo da marcha'),'gait');const ct=$('#ctCard');if(ct)fold(ct,TL('Pruebas clínicas y movimientos funcionales','Clinical tests & functional movements','Testes clínicos e movimentos funcionais'),'ct');}}
   /* Planos: tabla plegada y explicaciones como información emergente */
@@ -10400,7 +10448,7 @@ function renderSq(){if(!SQ.on||!$('#sqPhase'))return;const A=SQ.cur||sqAngles(SQ
   const act=sqMuscles(SQ.p);
   $('#sqMus').innerHTML=`<h4 class="small" style="margin:8px 0 2px">${TL('Músculos activos','Active muscles','Músculos ativos')}</h4>`+(act.map(({m,ty})=>`<div class="gm"><span>${ACT_LV?`<i class="lvb" style="--v:${Math.round(sqLevel(SQ_M.indexOf(m),SQ.p)*100)}%"></i>`:''}${sqT(m[1])}<br><small style="text-align:left;display:block">${sqT(m[2])}</small></span><span class="ty ${ty}">${TL(TY[ty],{exc:'eccentric',con:'concentric',iso:'isometric'}[ty],{exc:'excêntrica',con:'concêntrica',iso:'isométrica'}[ty])}</span></div>`).join('')||`<p class="muted small">${TL('De pie: solo la actividad postural mínima.','Standing: only minimal postural activity.','Em pé: apenas atividade postural mínima.')}</p>`);}
 function sqUpdate(){applyPose();renderSq();sqAgonists();}
-function setSq(on){if(on){try{if(CT.on)ctStop();if(PHY.on)phyStop();if(gait.on)setGait(false);}catch(e){}stopPlay();angle=0;SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=null;SQ.base=null;SQ.st=null;SQ.lv=null;SQ.lastPitch=0;SQ.p=0;SQ.play=true;if(!SYS.muscular.on)setOn('muscular',true);}
+function setSq(on){if(on){try{amStop();if(CT.on)ctStop();if(PHY.on)phyStop();if(gait.on)setGait(false);}catch(e){}stopPlay();angle=0;SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=null;SQ.base=null;SQ.st=null;SQ.lv=null;SQ.lastPitch=0;SQ.p=0;SQ.play=true;if(!SYS.muscular.on)setOn('muscular',true);}
   SQ.on=on;renderSqCard();applyPose();if(on){renderSq();sqAgonists();focusOn(new V3(0,0.75,0),2.9);setView('latd');}else{sqAgonists();applyAgonists();}}
 /* el intervalo entre posturas se adapta a lo que tarda cada una, para que la página siga respondiendo en equipos lentos */
 function sqTick(dt){if(!SQ.on||!SQ.play||currentTab!=='mov')return;SQ.p=(SQ.p+dt*100/(SQ.slow?16:4))%100;SQ.last+=dt;if(SQ.last>Math.max(SQ.slow?0.03:0.045,(SQ.cost||0)*1.5/1000)){SQ.last=0;const t0=performance.now();MUS_SKIP=true;try{sqUpdate();}finally{MUS_SKIP=false;}SQ.cost=performance.now()-t0;}}
@@ -10815,6 +10863,196 @@ function renderProt(){const el=$('#protCard');if(!el)return;loadProt().then(P=>{
   el.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{const [k,j]=b.dataset.pe.split(':').map(Number);const t=CTESTS.find(c=>c.id===P[PROT_I].phases[k].ej[j].ct);if(!t)return;
     if(currentTab!=='mov')showTab('mov');if(isPhone())setSheet('peek');Promise.resolve(ctStart(t)).then(()=>{});});});}
 renderProt();
+/* ◆ módulos de articulaciones */
+/* ───── v172 · Módulos de articulaciones (data/artic.json): tipo, huesos, ligamentos, músculos por capas, movimiento, corte, repaso y tráiler.
+   El movimiento es el del simulador (curJ, curM y angle): aquí no hay otra biomecánica. Todo lo que se cambia se guarda en AM.saved y se
+   devuelve al salir. Textos en 5 idiomas en el orden [es, en, pt, fr, de] (A5). ───── */
+const AM={on:false,mods:null,mod:null,sec:'tipo',layer:0,xr:false,grp:0,art:0,key:'',play:false,slow:false,t:0,k:0,sep:false,cut:0,cutD:0,piv:null,hl:[],pins:[],seps:[],saved:null,tr:null,ans:{},vox:false,seq:0};
+const A5=a=>Array.isArray(a)?(a[{es:0,en:1,pt:2,fr:3,de:4}[LANG]||0]||a[0]):'';
+const AM_ORD=['hombro','codo','muneca','dedos','pulgar','cadera','rodilla','tobillo','dedospie'];
+/* articulación de referencia, media altura del encuadre (m) y piezas que se apartan al separar las superficies */
+const AM_V={hombro:['shoulder',.17,/^(hum|uln|rad|hand)_/],codo:['elbow',.13,/^(uln|rad|hand)_/],muneca:['wrist',.085,/^hand_/],dedos:['mcp3',.085,/phalanx of (second|third|fourth|fifth) finger of hand$/],pulgar:['cmc',.07,/^First metacarpal bone$|phalanx of first finger of hand$/],
+ cadera:['hip',.17,/^(fem|pat|leg|foot)_/],rodilla:['knee',.14,/^(leg|foot)_/],tobillo:['ankle',.1,/^foot_/],dedospie:['mtp1',.075,/phalanx of \w+ finger of foot$/]};
+const AM_SEC=[['tipo',['Tipo','Type','Tipo','Type','Typ']],['huesos',['Huesos','Bones','Ossos','Os','Knochen']],['lig',['Ligamentos','Ligaments','Ligamentos','Ligaments','Bänder']],['mus',['Músculos','Muscles','Músculos','Muscles','Muskeln']],['mov',['Movimiento','Movement','Movimento','Mouvement','Bewegung']],['corte',['Corte','Section','Corte','Coupe','Schnitt']],['rep',['Repaso','Review','Revisão','Révision','Wiederholung']]];
+const AM_LAY=[['Hueso','Bone','Osso','Os','Knochen'],['Ligamentos','Ligaments','Ligamentos','Ligaments','Bänder'],['Profundos','Deep','Profundos','Profonds','Tief'],['Superficiales','Superficial','Superficiais','Superficiels','Oberflächlich'],['Piel','Skin','Pele','Peau','Haut']];
+const amSide=()=>romSide==='L'?'izquierdo':'derecho';
+const amKs=b=>Object.keys(SYS).find(x=>BS(x)===b&&sexOk(x));
+const amName=(en,b)=>{const r=Object.values(CAT).find(x=>x[1]===en&&x[4]===b);return r?nameL(r):en;};
+function amLoad(){if(AM.mods)return Promise.resolve(AM.mods);return fetch('data/artic.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>AM.mods=AM_ORD.map(id=>d.mods.find(m=>m.id===id)).filter(Boolean));}
+/* movimiento del simulador con los músculos del grupo; la extensión del codo y de la rodilla se enseña desde la flexión completa */
+function amMove(key,g){const [jid,n]=key.split('|');const j=ROM.find(x=>x.id===jid);const m=j&&j.moves.find(x=>x.n===n);if(!m)return null;let base=m,rev=false;
+  if(n==='Extensión'&&(jid==='codo'||jid==='rodilla')){base=j.moves.find(x=>x.n==='Flexión')||m;rev=base!==m;}
+  const o=Object.assign({},base,{n:m.n,lig:m.lig,gon:m.gon,pos:m.pos,ef:m.ef,rev});
+  if(g){const og=AM.mod.grupos.find(x=>x.mv===jid+'|'+OPP_MV[n]);o.ag=g.prim;o.ant=(og?og.prim:m.ant||[]).filter(x=>!g.prim.includes(x)&&!g.sec.includes(x));}else{o.ag=m.ag;o.ant=m.ant||[];}
+  return {j,o};}
+function amSetMove(key,colour){const g=colour?(AM.mod.grupos[AM.grp]&&AM.mod.grupos[AM.grp].mv===key?AM.mod.grupos[AM.grp]:AM.mod.grupos.find(x=>x.mv===key)):null;const r=amMove(key,g);if(!r)return false;
+  if(!colour){r.o.ag=[];r.o.ant=[];}AM.key=key;curJ=r.j;curM=r.o;amSec(colour&&g?g.sec:[]);return true;}
+/* los músculos accesorios se ven en amarillo pálido (primer nivel de la escala de activación) */
+function amSec(ens){const S=amSide();for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c,w=ens.includes(c.en)&&(!c.side||c.side===S)?.15:0;if((m.userData.lv||0)!==w){m.userData.lv=w;refreshState(m);}}}
+function amJoint(){return AM_V[AM.mod.id][0];}
+function amPivot(){const act=angle?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];return posedPivot(amJoint(),act);}
+/* k = parte recorrida del movimiento (0-1); si el usuario ha movido la cámara, el encuadre acompaña a la articulación sin recolocarla */
+function amPose(k){AM.k=k;angle=curM.rev?curM.max*(1-k):curM.max*k;amSync();}
+function amSync(){const r=$('#angle');if(r)r.value=Math.round(angle);updateReadout();applyPose();
+  const p=amPivot();if(p){if(AM.piv){const d=p.clone().sub(AM.piv);orb.T.tgt.add(d);orb.tgt.add(d);}AM.piv=p;}
+  amPins();
+  if(AM.cutOn&&typeof sectLocal==='function')sectLocal(AM.mod.cortes[AM.cut].pl,amCutC(),AM.cutD);
+  const d=$('#amDeg');if(d)d.textContent=Math.round(angle)+(curM.u||'°');const s=$('#amK');if(s&&document.activeElement!==s)s.value=Math.round(AM.k*100);}
+/* los cortes se miden desde el centro anatómico de data/rig.json (interlínea, entre maléolos…), que no siempre es el eje de giro */
+const AM_C={hombro:'shoulder',codo:'elbow',muneca:'wrist',dedos:'f31',pulgar:'th1',cadera:'hip',rodilla:'knee',tobillo:'ankle',dedospie:'t11'},AM_CJ={pulgar:'mcp1'};
+function amCutC(){const id=AM.mod.id,k=AM_CJ[id]||amJoint(),J=JOINTS[jname(k)],R=RIG[AM_C[id]+'_'+romSide];if(!R||!J)return AM.piv;const p=new V3(...R);if(!angle)return p;
+  const act=Object.entries(comps(angle)).map(([kk,cm])=>({k:kk,jn:jname(kk),q:qOf(jname(kk),cm)}));
+  for(const pk of arcChain(k)){const a=act.find(x=>x.k===pk);if(a){const v=JOINTS[a.jn].pivot;p.sub(v).applyQuaternion(a.q).add(v);}}return p;}
+function amRest(){angle=0;AM.k=curM.rev?1:0;amSync();}
+function amFit(th,ph){const V=AM_V[AM.mod.id],p=AM.piv||amPivot();if(!p)return;if(th!=null){if(AM.mod.id==='dedospie'){th=th<-1?-1.15:-.75;ph=th<-1?1.3:.85;}orb.T.th=romSide==='L'?-th:th;orb.T.ph=ph==null?1.4:ph;
+    /* por el camino corto */const a=orb.T.th-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));}
+  const h=V[1]*(AM.sep?1.25:1),c=p.clone();if(AM.mod.id==='dedospie')c.add(new V3(romSide==='L'?.02:-.02,.01,-.03));fitSoon(c,h*.8,h);}
+function amView(m){return m.pl==='sag'?[-1.25,1.42]:m.pl==='fro'?[-.2,1.42]:[-.6,1.15];}
+function amSetCut(on){AM.cutOn=!!on;if(!on){if(typeof sectLocalOff==='function')sectLocalOff();return;}const c=AM.mod.cortes[AM.cut];if(typeof sectLocal==='function')sectLocal(c.pl,amCutC(),AM.cutD);}
+/* el corte conserva el lado con menor coordenada: se mira desde el lado retirado, igual en los dos miembros */
+function amCutView(){const c=AM.mod.cortes[AM.cut],v={sag:[1.5,1.45],fro:[0,1.45],tra:[0,.28]}[c.pl];amFit();const a=v[0]-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=v[1];const p=amCutC(),h=AM_V[AM.mod.id][1];fitSoon(p.clone(),h*.8,h);}
+function amClear(){for(const m of AM.hl){m.userData.hint=false;refreshState(m);}AM.hl=[];for(const P of AM.pins){if(PINS.includes(P))removePin(P);delete P.m.userData.pinTxt;}AM.pins=[];clearLm();}
+function amMark(ens,b,hint){const S=amSide();let n=0;for(const en of ens){const L=meshes.filter(m=>m.userData.c.en===en&&BS(m.userData.sys)===b&&sexOk(m.userData.sys)&&(!m.userData.c.side||m.userData.c.side===S));
+    for(const m of L)if(hint){m.userData.hint=true;refreshState(m);AM.hl.push(m);}
+    const m=L.find(x=>x.visible)||L[0];if(m&&n<(isPhone()?4:7)&&!PINS.some(P=>P.m===m)){n++;m.userData.pinTxt=m.userData.c.es;m.userData.pinShort=true;const a=PINS.length,i=amAnchor(m,b);addPin(m,new V3().fromBufferAttribute(m.geometry.attributes.position,i));if(PINS.length>a){const P=PINS[PINS.length-1];P.amI=i;P.amB=b;P.amG=m.geometry;P.amN=m.geometry.attributes.position.count;AM.pins.push(P);}}}}
+/* la etiqueta se apoya en un vértice de la propia pieza, que la acompaña al moverse; en los huesos, cerca de la articulación */
+function amAnchor(m,b){const P=m.geometry.attributes.position,n=P.count,st=Math.max(1,n/1500|0),v=new V3(),c=new V3();m.geometry.computeBoundingBox();m.geometry.boundingBox.getCenter(c);
+  if(b==='oseo'){const p=AM.piv||amPivot(),R=AM_V[AM.mod.id][1]*.45;if(p&&c.distanceTo(p)>R)c.sub(p).setLength(R).add(p);}
+  let bi=0,bd=1e9;for(let i=0;i<n;i+=st){const d=v.fromBufferAttribute(P,i).distanceToSquared(c);if(d<bd){bd=d;bi=i;}}return bi;}
+/* si llega la alta resolución cambia la malla y hay que buscar otro vértice */
+function amPins(){for(const P of AM.pins){const G=P.m.geometry;if(P.amG!==G||P.amN!==G.attributes.position.count){P.amI=amAnchor(P.m,P.amB);P.amG=G;P.amN=G.attributes.position.count;}P.local.fromBufferAttribute(G.attributes.position,P.amI);}}
+function amSep(on){if(on===AM.sep)return;AM.sep=on;for(const m of AM.seps)m.userData.offT=new V3();AM.seps=[];if(!on)return;const id=AM.mod.id,rx=AM_V[id][2],sx=romSide==='L'?1:-1,d=.035,S=amSide();
+  const o=id==='hombro'||id==='cadera'?new V3(sx*d*1.4,-d*.4,0):id==='dedospie'?new V3(0,0,d*.6):id==='pulgar'?new V3(sx*d*.5,-d*.5,0):new V3(0,-d*(id==='dedos'?.5:1),0);
+  for(const m of meshes){if(BS(m.userData.sys)!=='oseo'||m.userData.c.side!==S)continue;const pt=skPartOf(m);if(rx.test(m.userData.c.en)||rx.test(pt)){m.userData.offT=o.clone();AM.seps.push(m);}
+    else if(id==='rodilla'&&/^pat_/.test(pt)){m.userData.offT=new V3(0,0,d);AM.seps.push(m);}}}
+/* capas: 0 hueso, 1 ligamentos, 2 músculos profundos, 3 superficiales, 4 piel; se ve solo el miembro de la articulación */
+function amApply(){const M=AM.mod,S=amSide(),sx=romSide,up=AM_ORD.indexOf(M.id)<5,ids=new Set(),L=AM.layer;
+  const lig=new Set(M.lig.map(x=>x.en)),pr=new Set(M.capas.prof),su=new Set(M.capas.sup),own=new Set([...M.huesos.map(x=>x.en),...M.arts.flatMap(a=>a.huesos)]);
+  const limb=up?/^(clav|scap|hum|uln|rad|hand)_/:/^(fem|pat|leg|foot)_/,c0=L>3?JOINTS[jname(amJoint())].pivot:null,R=AM_V[M.id][1]*1.9,sp=c0?new THREE.Sphere(c0,R):null;
+  for(const m of meshes){const u=m.userData,c=u.c,b=BS(u.sys);if(!sexOk(u.sys)||(u.fonly&&BODY!=='f'))continue;const ok=!c.side||c.side===S;
+    if(b==='oseo'){const pt=skPartOf(m);if((limb.test(pt)&&pt.endsWith('_'+sx))||(ok&&own.has(c.en))||(!up&&ok&&/^Hip bone$/.test(c.en))||(M.id==='cadera'&&/^(Hip bone|Sacrum|Vertebra (L\d|T12))$/.test(c.en))||(M.id==='hombro'&&/ rib$|^Rib|sternum|^Vertebra [CT]\d|^(Atlas|Axis) \(|^Occipital bone$/i.test(c.en)))ids.add(c.id);}
+    else if(b==='articular'){if(L>0&&ok&&lig.has(c.en))ids.add(c.id);}
+    else if(b==='muscular'){if(ok&&((L>1&&pr.has(c.en))||(L>2&&su.has(c.en))))ids.add(c.id);}
+    else if(b==='piel'&&sp){if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();if(sp.intersectsSphere(m.geometry.boundingSphere)&&m.geometry.boundingSphere.center.x*(sx==='R'?-1:1)>-.02)ids.add(c.id);}}
+  for(const k in SYS){const b=BS(k);SYS[k].on=sexOk(k)&&(b==='oseo'||(b==='articular'&&L>0)||(b==='muscular'&&L>1)||(b==='piel'&&L>3));if(b==='muscular')SYS[k].op=AM.xr?.3:1;else if(b==='oseo'||b==='articular')SYS[k].op=1;else if(b==='piel')SYS[k].op=.6;}
+  isoOnly=true;isoSet=ids;applySystems();}
+async function amLayer(i){if(i>3&&AM.on){const k=amKs('piel');if(k&&SYS[k].state!=='loaded'){const q=AM.seq;await loadSys(k);if(!AM.on||q!==AM.seq)return;}}if(i>0&&AM.sep){amSep(false);}AM.layer=i;amApply();if(AM.on)amSync();renderAM();}
+function amNoArc(){return AM.on&&!(AM.sec==='mov'||(AM.sec==='tipo'&&AM.play)||(AM.tr&&AM.tr.arc));}
+function amGo(sec){if(!AM.on)return;AM.sec=sec;AM.play=false;AM.sep&&amSep(false);amClear();amSetCut(false);const M=AM.mod;
+  AM.layer={tipo:0,huesos:0,lig:1,mus:3,mov:3,corte:3,rep:1}[sec];amApply();
+  if(sec==='mus'){const g=M.grupos[AM.grp]||M.grupos[0];amSetMove(g.mv,true);amRest();amFit(...amView(curM));}
+  else if(sec==='mov'){const g=M.grupos[AM.grp]||M.grupos[0];amSetMove(AM.key&&amMoves().includes(AM.key)?AM.key:g.mv,true);amRest();AM.t=0;AM.play=true;amFit(...amView(curM));}
+  else if(sec==='tipo'){amArt(AM.art,true);}
+  else{amSetMove(amMoves()[0],false);amRest();
+    if(sec==='lig'){amMark(M.lig.map(x=>x.en),'articular',false);amFit(-.7,1.4);}
+    else if(sec==='corte'){AM.cutD=M.cortes[AM.cut].d;amSetCut(true);amCutView();}
+    else amFit(-.5,1.4);}
+  applyAgonists();renderAM();}
+function amMoves(){return [...new Set([...AM.mod.arts.flatMap(a=>a.mv),...AM.mod.grupos.map(g=>g.mv)])];}
+function amArt(i,quiet){const A=AM.mod.arts[i]||AM.mod.arts[0];AM.art=AM.mod.arts.indexOf(A);amClear();AM.sep&&amSep(false);if(A.mv.length){amSetMove(A.mv[0],false);amRest();AM.t=0;AM.play=true;amFit(...amView(curM));}
+  else{AM.play=false;amSetMove(amMoves()[0],false);amRest();amFit(-.5,1.4);}
+  amMark(A.huesos,'oseo',false);applyAgonists();if(!quiet)renderAM();}
+/* ── abrir y cerrar ── */
+async function amStart(id,trailer){let mods;try{mods=await amLoad();}catch(e){toast(A5(['No se pudieron cargar los módulos de articulaciones','The joint modules could not be loaded','Não foi possível carregar os módulos de articulações','Impossible de charger les modules des articulations','Die Gelenkmodule konnten nicht geladen werden']));return;}
+  const M=mods.find(m=>m.id===id);if(!M||!RIG)return;amStop();const seq=++AM.seq;if(BODY==='vh')setBody('f');
+  resetActivity('am');stopTools();select(null);if(currentTab!=='mov')showTab('mov');
+  toast(A5(['Preparando la articulación…','Preparing the joint…','Preparando a articulação…','Préparation de l’articulation…','Gelenk wird vorbereitet…']));
+  for(const b of ['oseo','articular','muscular']){const k=amKs(b);if(k&&SYS[k].state!=='loaded')await loadSys(k);}
+  if(seq!==AM.seq||currentTab!=='mov')return;
+  /* si mientras cargaba se ha abierto otra actividad, manda esa */if(PHY.on||CT.on||gait.on||SQ.on)return;
+  AM.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),curJ,curM,agOn,xray,hidden:[...hiddenIds],depth:[...DEPTH_OFF],flt:DIS_FLT,exc:DIS_EXC,T:{th:orb.T.th,ph:orb.T.ph,r:orb.T.r,tgt:orb.T.tgt.clone()}};
+  agOn=true;if(xray)setXray(false);hiddenIds.clear();DEPTH_OFF.clear();DIS_FLT=DIS_EXC=null;spin=false;
+  Object.assign(AM,{on:true,mod:M,art:0,grp:0,key:'',cut:0,piv:null,ans:{},xr:false,sep:false,cutOn:false});document.body.classList.add('am-on');
+  if(isPhone())setSheet('half');amGo('tipo');const el=$('#artCard');if(el)el.scrollIntoView({block:'start'});if(trailer)amTrailer();}
+function amStop(){AM.seq++;if(!AM.on)return;amTrailerOff();amSetCut(false);amClear();amSep(false);amSec([]);const s=AM.saved;AM.on=false;AM.play=false;AM.saved=null;AM.piv=null;document.body.classList.remove('am-on');
+  for(const k in s.sys)if(SYS[k]){SYS[k].on=s.sys[k].on;SYS[k].op=s.sys[k].op;}
+  curJ=s.curJ;curM=s.curM;agOn=s.agOn;angle=0;hiddenIds.clear();s.hidden.forEach(x=>hiddenIds.add(x));DEPTH_OFF.clear();s.depth.forEach(x=>DEPTH_OFF.add(x));DIS_FLT=s.flt;DIS_EXC=s.exc;
+  isoOnly=false;isoSet=null;if(xray!==s.xray)setXray(s.xray);applySystems();renderSysList();renderROM();
+  Object.assign(orb.T,{th:s.T.th,ph:s.T.ph,r:s.T.r});orb.T.tgt.copy(s.T.tgt);FIT_ID++;LAST_FIT=null;renderAM();}
+/* ── reloj ── */
+/* si colocar una postura cuesta más de 30 ms (hombro, teléfonos), se deja tiempo libre entre posturas para que la página responda */
+function amStep(k,force){const n=performance.now();if(!force&&n<(AM.next||0))return;amPose(k);const c=performance.now()-n;AM.next=c>30?n+c*1.6:0;}
+function amTick(dt){if(!AM.on||currentTab!=='mov')return;if(AM.tr){amTrTick(dt);return;}if(!AM.play){amPins();return;}AM.t+=dt*(AM.slow?.35:1);const T=5,t=AM.t%T;amStep(t<1.9?.5-.5*Math.cos(Math.PI*t/1.9):t<2.6?1:t<4.5?.5+.5*Math.cos(Math.PI*(t-2.6)/1.9):0);}
+/* ── tráiler: el propio modelo, escena a escena, con rótulos y voz opcional ── */
+const amCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function amTrailer(){if(!AM.on)return;amTrailerOff();const M=AM.mod,d=document.createElement('div');d.id='amTr';d.setAttribute('role','dialog');d.setAttribute('aria-label',A5(['Tráiler','Trailer','Trailer','Bande-annonce','Trailer'])+': '+A5(M.n));
+  d.innerHTML=`<div class="amfade"></div><div class="ambar top"><b>${esc(A5(M.n))}</b><span><button data-a="vox" aria-pressed="${AM.vox}">${A5(['Voz','Voice','Voz','Voix','Stimme'])}</button><button data-a="pause">❚❚</button><button data-a="x" aria-label="${A5(['Cerrar el tráiler','Close the trailer','Fechar o trailer','Fermer la bande-annonce','Trailer schließen'])}">✕</button></span></div>
+   <div class="ambar bot"><p aria-live="polite"></p><div class="amend" hidden><button class="btn pri" data-a="open">${A5(['Explorar el módulo','Explore the module','Explorar o módulo','Explorer le module','Modul erkunden'])}</button><button class="btn" data-a="again">${A5(['Repetir','Replay','Repetir','Revoir','Wiederholen'])}</button></div><div class="amprog">${M.trailer.map(()=>'<i><u></u></i>').join('')}</div></div>`;
+  (isPhone()?document.body:stage).appendChild(d);document.body.classList.add('amtr');AM.play=false;if(isPhone())setSheet('peek');
+  d.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'||k==='open')amTrailerEnd();else if(k==='again')amTrScene(0);else if(k==='vox'){AM.vox=!AM.vox;a.setAttribute('aria-pressed',AM.vox);if(AM.vox)amTrSay();else voxStop();}
+    else if(k==='pause'&&AM.tr){AM.tr.pause=!AM.tr.pause;amTrPause();if(AM.tr.pause)voxStop();}};
+  AM.tr={i:0,t:0,dur:5,pause:false,el:d,arc:false,esc:e=>{if(e.key==='Escape'){e.stopPropagation();amTrailerEnd();}}};document.addEventListener('keydown',AM.tr.esc,true);d.querySelector('[data-a=x]').focus({preventScroll:true});
+  const k=amKs('piel');if(k&&SYS[k].state!=='loaded')loadSys(k).catch(()=>{});amTrScene(0);}
+function amTrPause(){const T=AM.tr,b=T&&T.el.querySelector('[data-a=pause]');if(!b)return;b.textContent=T.pause?'▶':'❚❚';b.setAttribute('aria-label',T.pause?A5(['Continuar','Resume','Continuar','Reprendre','Fortsetzen']):A5(['Pausa','Pause','Pausa','Pause','Pause']));}
+function amTrSay(){const T=AM.tr;if(AM.vox&&T&&!T.pause)voxSay(A5(AM.mod.trailer[T.i].t));}
+function amTrScene(i){const T=AM.tr,M=AM.mod;if(!T)return;T.i=i;T.t=0;T.pause=false;T.arc=false;T.swp=null;T.ly=-1;const s=M.trailer[i],txt=A5(s.t);T.dur=Math.max(s.e==='mov'?6.4:4.6,txt.length/(AM.vox?13:17)+1);T.end=false;amTrPause();
+  const f=T.el.querySelector('.amfade');if(!amCalm()){f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
+  amSep(false);amClear();amSetCut(false);const mv0=amMoves()[0];
+  if(s.e==='tipo'){const A=M.arts.find(a=>a.mv.length)||M.arts[0];AM.layer=0;amApply();amSetMove(A.mv[0]||mv0,false);amRest();T.arc=true;T.anim=true;amFit(...amView(curM));}
+  else if(s.e==='mov'){AM.layer=3;amApply();AM.grp=Math.max(0,M.grupos.findIndex(g=>g.mv===s.mv));amSetMove(s.mv,true);amPose(0);T.anim=true;amFit(...amView(curM));}
+  else{T.anim=false;amSetMove(mv0,false);amRest();
+    if(s.e==='huesos'){AM.layer=0;amApply();amSep(true);amFit(-.5,1.4);}
+    else if(s.e==='lig'){AM.layer=1;amApply();amFit(-.9,1.4);}
+    else if(s.e==='musculos'){T.ly=1;AM.layer=1;amApply();amFit(-.7,1.4);}
+    else if(s.e==='corte'){AM.layer=3;amApply();const n=M.trailer.slice(0,i).filter(x=>x.e==='corte').length;AM.cut=n%M.cortes.length;T.swp=[M.cortes[AM.cut].d+AM_V[M.id][1]*.7,M.cortes[AM.cut].d];AM.cutD=T.swp[0];amSetCut(true);amCutView();}
+    else{const k=amKs('piel');AM.layer=k&&SYS[k].state==='loaded'?4:3;amApply();amFit(-.6,1.4);}}
+  applyAgonists();T.el.querySelector('p').textContent=txt;T.el.querySelector('.amend').hidden=true;[...T.el.querySelectorAll('.amprog u')].forEach((u,j)=>u.style.width=j<i?'100%':'0');amTrSay();}
+function amTrTick(dt){const T=AM.tr,s=AM.mod.trailer[T.i];if(T.pause)return;if(T.end)return;T.t+=dt;const x=Math.min(1,T.t/T.dur);if(!amCalm())orb.T.th+=dt*(s.e==='corte'?.03:.1)*(romSide==='L'?-1:1);
+  if(T.anim){const y=Math.max(0,Math.min(1,(x-.08)/.84));amStep(s.e==='tipo'?.5-.5*Math.cos(2*Math.PI*y):y<.62?.5-.5*Math.cos(Math.PI*y/.62):1,x>=1);}
+  if(T.ly>0){const l=x<.3?1:x<.6?2:3;if(l!==AM.layer){AM.layer=l;amApply();amSync();}}
+  if(T.swp){const y=Math.min(1,x/.7),e=.5-.5*Math.cos(Math.PI*y);AM.cutD=T.swp[0]+(T.swp[1]-T.swp[0])*e;amSetCut(true);}
+  const u=T.el.querySelectorAll('.amprog u')[T.i];if(u)u.style.width=(x*100)+'%';
+  if(x>=1){const talk=AM.vox&&'speechSynthesis' in window&&speechSynthesis.speaking&&T.t<T.dur+8;if(talk)return;
+    if(T.i+1<AM.mod.trailer.length)amTrScene(T.i+1);else{T.end=true;const e=T.el.querySelector('.amend');e.hidden=false;e.querySelector('button').focus({preventScroll:true});}}}
+function amTrailerOff(){const T=AM.tr;if(!T)return;AM.tr=null;voxStop();document.removeEventListener('keydown',T.esc,true);T.el.remove();document.body.classList.remove('amtr');}
+function amTrailerEnd(){if(!AM.tr)return;amTrailerOff();if(isPhone())setSheet('half');AM.cut=0;AM.art=0;AM.grp=0;AM.key='';amGo('tipo');const b=$('#amTrB');if(b)b.focus({preventScroll:true});}
+/* ── panel ── */
+const amT=s=>esc(A5(s));
+function amMusRow(en,cls){const r=Object.values(CAT).find(x=>x[1]===en&&x[4]==='muscular');const inf=r&&infoFor(entry(r[0])),d=inf&&inf.kind==='mus'?inf.d:null;const li=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';
+  return `<details class="ammus" data-mus="${esc(en)}"><summary><i class="${cls}"></i>${esc(amName(en,'muscular'))}</summary>${d?`<dl class="kv">${li(A5(['Origen','Origin','Origem','Origine','Ursprung']),d.origen)}${li(A5(['Inserción','Insertion','Inserção','Terminaison','Ansatz']),d.insercion)}${li(A5(['Inervación','Innervation','Inervação','Innervation','Innervation']),d.inervacion)}${li(A5(['Acción','Action','Ação','Action','Funktion']),d.accion)}</dl>`:''}</details>`;}
+function amBody(){const M=AM.mod,s=AM.sec;
+  if(s==='tipo')return M.arts.map((a,i)=>`<button class="amart" data-art="${i}" aria-pressed="${i===AM.art}"><b>${amT(a.n)}</b><em>${amT(a.tipo)}</em><span class="amgl">${a.gl?a.gl+' '+(a.gl===1?A5(['grado de libertad','degree of freedom','grau de liberdade','degré de liberté','Freiheitsgrad']):A5(['grados de libertad','degrees of freedom','graus de liberdade','degrés de liberté','Freiheitsgrade'])):A5(['Solo juego articular','Joint play only','Apenas jogo articular','Jeu articulaire seulement','Nur Gelenkspiel'])}</span>${i===AM.art?`<small><b>${A5(['Superficies','Surfaces','Superfícies','Surfaces','Gelenkflächen'])}:</b> ${amT(a.sup)}</small><small><b>${A5(['Ejes','Axes','Eixos','Axes','Achsen'])}:</b> ${amT(a.ejes)}</small>`:''}</button>`).join('')+`<div class="note"><h3>${A5(['Relevancia clínica','Clinical relevance','Relevância clínica','Intérêt clinique','Klinische Bedeutung'])}</h3><p>${amT(M.clin)}</p></div>`;
+  if(s==='huesos')return `<div class="row"><button class="btn" data-sep aria-pressed="${AM.sep}">${AM.sep?A5(['Juntar los huesos','Bring bones together','Juntar os ossos','Rapprocher les os','Knochen zusammenführen']):A5(['Separar las superficies','Separate the surfaces','Separar as superfícies','Écarter les surfaces','Gelenkflächen trennen'])}</button></div>`+M.huesos.map((h,i)=>`<button class="amrow" data-hue="${i}"><b>${esc(amName(h.en,'oseo'))}</b><span>${amT(h.t)}</span></button>`).join('');
+  if(s==='lig')return M.lig.map((l,i)=>`<button class="amrow" data-lig="${i}"><b>${esc(amName(l.en,'articular'))}</b><span>${amT(l.f)}</span></button>`).join('');
+  const gr=()=>`<div class="chips">${M.grupos.map((g,i)=>`<button data-grp="${i}" aria-pressed="${s==='mov'?g.mv===AM.key:i===AM.grp}">${amT(g.n)}</button>`).join('')}</div>`;
+  if(s==='mus'){const g=M.grupos[AM.grp];return gr()+`<p class="small">${amT(g.t)}</p><label class="chk"><input type="checkbox" id="amXr" ${AM.xr?'checked':''}> ${A5(['Músculos translúcidos','See-through muscles','Músculos translúcidos','Muscles translucides','Muskeln durchscheinend'])}</label><h3>${A5(['Motores principales','Prime movers','Motores principais','Muscles principaux','Hauptmuskeln'])}</h3>${g.prim.map(x=>amMusRow(x,'p')).join('')}${g.sec.length?`<h3>${A5(['Accesorios','Assistants','Acessórios','Accessoires','Hilfsmuskeln'])}</h3>${g.sec.map(x=>amMusRow(x,'s')).join('')}`:''}<button class="btn pri" data-see="${esc(g.mv)}">▶ ${A5(['Ver el movimiento','Watch the movement','Ver o movimento','Voir le mouvement','Bewegung ansehen'])}</button>`;}
+  if(s==='mov'){const L=(curM.lig||[]);return gr()+`<div class="amctl"><button class="btn" data-play aria-label="${AM.play?A5(['Pausa','Pause','Pausa','Pause','Pause']):A5(['Reproducir','Play','Reproduzir','Lire','Abspielen'])}">${AM.play?'❚❚':'▶'}</button><input type="range" id="amK" min="0" max="100" value="${Math.round(AM.k*100)}" aria-label="${A5(['Recorrido del movimiento','Movement progress','Percurso do movimento','Progression du mouvement','Bewegungsverlauf'])}"><b id="amDeg" class="mono">${Math.round(angle)}${curM.u||'°'}</b></div><div class="row"><button class="btn" data-slow aria-pressed="${AM.slow}">${A5(['Cámara lenta','Slow motion','Câmera lenta','Ralenti','Zeitlupe'])}</button></div>
+    <p class="small amkey"><span><i class="p"></i>${A5(['Motores principales','Prime movers','Motores principais','Muscles principaux','Hauptmuskeln'])}</span> <span><i class="s"></i>${A5(['Accesorios','Assistants','Acessórios','Accessoires','Hilfsmuskeln'])}</span> <span><i class="a"></i>${A5(['Grupo opuesto','Opposing group','Grupo oposto','Groupe opposé','Gegengruppe'])}</span>${L.length?` <span><i class="l"></i>${A5(['Ligamento que se tensa','Ligament tightening','Ligamento que se tensiona','Ligament qui se tend','Band, das sich spannt'])}</span>`:''}</p>${L.length?`<p class="small"><b>${A5(['Se tensan al final','Tighten at end range','Tensionam no final','Se tendent en fin d’amplitude','Spannen sich am Bewegungsende'])}:</b> ${L.map(x=>esc(amName(x,'articular'))).join(', ')}</p>`:''}<h3>${A5(['Biomecánica','Biomechanics','Biomecânica','Biomécanique','Biomechanik'])}</h3><ul class="small">${M.bio.map(b=>`<li>${amT(b)}</li>`).join('')}</ul>`;}
+  if(s==='corte'){const PN={sag:['Sagital','Sagittal','Sagital','Sagittale','Sagittal'],fro:['Frontal','Frontal','Frontal','Frontale','Frontal'],tra:['Transversal','Transverse','Transversal','Transversale','Transversal']},c=M.cortes[AM.cut],h=AM_V[M.id][1];
+    return `<div class="chips">${M.cortes.map((x,i)=>`<button data-cut="${i}" aria-pressed="${i===AM.cut}">${amT(PN[x.pl])}${M.cortes.filter(y=>y.pl===x.pl).length>1?' '+(M.cortes.slice(0,i).filter(y=>y.pl===x.pl).length+1):''}</button>`).join('')}</div><p class="small">${amT(c.ver)}</p><label class="small">${A5(['Mover el corte','Move the section','Mover o corte','Déplacer la coupe','Schnitt verschieben'])}<input type="range" id="amCd" min="${-h}" max="${h}" step="0.001" value="${AM.cutD}"></label><label class="small">${A5(['Doblar la articulación','Bend the joint','Dobrar a articulação','Mobiliser l’articulation','Gelenk bewegen'])}<input type="range" id="amCk" min="0" max="100" value="${Math.round((curM.rev?1-AM.k:AM.k)*100)}"></label><button class="btn" data-cutv>${A5(['Mirar el corte de frente','Look straight at the section','Ver o corte de frente','Voir la coupe de face','Schnitt frontal ansehen'])}</button>`;}
+  return M.preg.map((p,i)=>{const a=AM.ans[i];return `<div class="amq"><b>${i+1}. ${amT(p.q)}</b>${p.o.map((o,j)=>`<button class="opt ${a==null?'':j===p.ok?'ok':j===a?'bad':''}" data-q="${i}:${j}" ${a==null?'':'disabled'}>${amT(o)}</button>`).join('')}${a==null?'':`<p class="small">${a===p.ok?'✓':'✗'} ${amT(p.x)}</p>`}</div>`;}).join('')+`<p class="muted small">${A5(['Fuentes','Sources','Fontes','Sources','Quellen'])}: ${M.fuentes.map(esc).join(' · ')}</p>`;}
+function renderAM(){const el=$('#artCard');if(!el)return;
+  if(!AM.on){el.innerHTML=`<h3>${A5(['Módulos de articulaciones','Joint modules','Módulos de articulações','Modules des articulations','Gelenkmodule'])}</h3><p class="muted small">${A5(['Tipo de articulación, huesos, ligamentos, músculos por capas, movimiento y cortes sobre el modelo real. Cada módulo tiene su tráiler.','Joint type, bones, ligaments, muscles by layer, movement and sections on the real model. Each module has its own trailer.','Tipo de articulação, ossos, ligamentos, músculos por camadas, movimento e cortes no modelo real. Cada módulo tem seu trailer.','Type d’articulation, os, ligaments, muscles par couches, mouvement et coupes sur le modèle réel. Chaque module a sa bande-annonce.','Gelenktyp, Knochen, Bänder, Muskelschichten, Bewegung und Schnitte am echten Modell. Jedes Modul hat einen eigenen Trailer.'])}</p><div class="amgrid">${(AM.mods||[]).map(m=>`<div><button data-am="${m.id}"><b>${amT(m.n)}</b><small>${amT(m.arts[0].tipo)}</small></button><button class="amplay" data-amt="${m.id}" aria-label="${A5(['Ver el tráiler','Watch the trailer','Ver o trailer','Voir la bande-annonce','Trailer ansehen'])}: ${amT(m.n)}">▶</button></div>`).join('')}</div>`;
+    el.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>amStart(b.dataset.am));el.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>amStart(b.dataset.amt,true));return;}
+  const M=AM.mod,openM=[...el.querySelectorAll('.ammus[open]')].map(x=>x.dataset.mus);
+  el.innerHTML=`<div class="amhead"><button class="btn" id="amX">← ${A5(['Módulos','Modules','Módulos','Modules','Module'])}</button><div class="seg" role="group" aria-label="${A5(['Lado','Side','Lado','Côté','Seite'])}"><button data-sd="R" aria-pressed="${romSide==='R'}">${A5(['Derecho','Right','Direito','Droit','Rechts'])}</button><button data-sd="L" aria-pressed="${romSide==='L'}">${A5(['Izquierdo','Left','Esquerdo','Gauche','Links'])}</button></div></div>
+   <div class="amhead"><h2>${amT(M.n)}</h2><button class="btn pri" id="amTrB">▶ ${A5(['Tráiler','Trailer','Trailer','Bande-annonce','Trailer'])}</button></div>${AM.sec==='tipo'?`<p class="small">${amT(M.lead)}</p>`:''}
+   <div class="amtabs" role="group" aria-label="${amT(M.n)}">${AM_SEC.map(([k,n])=>`<button data-sec="${k}" aria-pressed="${k===AM.sec}">${amT(n)}</button>`).join('')}</div>
+   <div class="amlay" role="group" aria-label="${A5(['Capas','Layers','Camadas','Couches','Schichten'])}">${AM_LAY.map((n,i)=>`<button data-lay="${i}" aria-pressed="${i===AM.layer}" class="${i<=AM.layer?'in':''}">${amT(n)}</button>`).join('')}</div>
+   <div class="ambody">${amBody()}</div><p class="muted small">${A5(['Contenido educativo, pendiente de revisión profesional. No sustituye la valoración clínica.','Educational content, pending professional review. It does not replace clinical assessment.','Conteúdo educativo, aguardando revisão profissional. Não substitui a avaliação clínica.','Contenu éducatif, en attente de révision professionnelle. Il ne remplace pas l’évaluation clinique.','Lerninhalt, fachliche Prüfung steht noch aus. Ersetzt keine klinische Beurteilung.'])}</p>`;
+  const on=(q,f)=>el.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
+  openM.forEach(n=>{const d=[...el.querySelectorAll('.ammus')].find(x=>x.dataset.mus===n);if(d)d.open=true;});
+  $('#amX').onclick=amStop;$('#amTrB').onclick=amTrailer;on('[data-sec]',b=>amGo(b.dataset.sec));on('[data-lay]',b=>amLayer(+b.dataset.lay));on('[data-sd]',b=>{if(b.dataset.sd===romSide)return;const s=AM.sec;amSep(false);amClear();amSetCut(false);amSec([]);angle=0;AM.piv=null;setSide(b.dataset.sd);amGo(s);});
+  on('[data-art]',b=>amArt(+b.dataset.art));on('[data-sep]',()=>{amClear();if(AM.layer)AM.layer=0;amApply();amSep(!AM.sep);amFit();renderAM();});
+  on('[data-hue]',b=>{const h=M.huesos[+b.dataset.hue];amSep(false);amClear();amMark([h.en],'oseo',true);amLm(h.en);el.querySelectorAll('[data-hue]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+  on('[data-lig]',b=>{const l=M.lig[+b.dataset.lig];if(AM.layer!==1){AM.layer=1;amApply();el.querySelectorAll('[data-lay]').forEach((x,i)=>{x.setAttribute('aria-pressed',i===1);x.classList.toggle('in',i<=1);});}amClear();amMark([l.en],'articular',true);amSee(l.en,'articular');el.querySelectorAll('[data-lig]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+  on('[data-grp]',b=>{AM.grp=+b.dataset.grp;amClear();amSetMove(M.grupos[AM.grp].mv,true);amRest();if(AM.sec==='mov'){AM.t=0;AM.play=true;}amFit(...amView(curM));mvLigSetup();applyAgonists();renderAM();});
+  on('[data-see]',b=>{AM.key=b.dataset.see;amGo('mov');});on('[data-play]',()=>{AM.play=!AM.play;if(AM.play){const k=AM.k;AM.t=k>=.999?2.6:1.9*Math.acos(1-2*k)/Math.PI;}renderAM();});on('[data-slow]',b=>{AM.slow=!AM.slow;b.setAttribute('aria-pressed',AM.slow);});
+  const kr=$('#amK');if(kr)kr.oninput=()=>{if(AM.play){AM.play=false;const b=el.querySelector('[data-play]');if(b)b.textContent='▶';}amPose(+kr.value/100);};
+  const xr=$('#amXr');if(xr)xr.onchange=()=>{AM.xr=xr.checked;amApply();};
+  el.querySelectorAll('.ammus').forEach(d=>d.ontoggle=()=>{amClear();const o=[...el.querySelectorAll('.ammus[open]')].map(x=>x.dataset.mus);if(o.length)amMark(o,'muscular',false);});
+  on('[data-cut]',b=>{AM.cut=+b.dataset.cut;AM.cutD=M.cortes[AM.cut].d;amSetCut(true);amCutView();renderAM();});on('[data-cutv]',amCutView);
+  const cd=$('#amCd');if(cd)cd.oninput=()=>{AM.cutD=+cd.value;amSetCut(true);};const ck=$('#amCk');if(ck)ck.oninput=()=>amPose(curM.rev?1-ck.value/100:ck.value/100);
+  on('[data-q]',b=>{const [i,j]=b.dataset.q.split(':').map(Number);AM.ans[i]=j;renderAM();});}
+/* relieves del hueso cercanos a la articulación (data/extras.json), con el miembro en reposo */
+function amLm(en){const S=amSide(),r=Object.values(CAT).find(x=>x[1]===en&&x[4]==='oseo'&&(!x[5]||x[5]===S)&&EX.lm[x[0]]);if(!r)return;amRest();const p=JOINTS[jname(amJoint())].pivot,R=AM_V[AM.mod.id][1]*1.35;
+  const L=EX.lm[r[0]].map(l=>[l,new V3(...l[2]).distanceTo(p)]).filter(x=>x[1]<R).sort((a,b)=>a[1]-b[1]).slice(0,isPhone()?6:12).map(x=>x[0]);if(L.length)showLm(L);amFit();}
+/* gira la cámara hacia el lado de la articulación en el que está la estructura */
+function amSee(en,b){const S=amSide(),m=meshes.find(x=>x.userData.c.en===en&&BS(x.userData.sys)===b&&sexOk(x.userData.sys)&&(!x.userData.c.side||x.userData.c.side===S));if(!m)return;m.geometry.computeBoundingBox();const c=m.geometry.boundingBox.getCenter(new V3()),p=AM.piv||amPivot();const dx=c.x-p.x,dz=c.z-p.z;
+  if(Math.hypot(dx,dz)>.006){const a=Math.atan2(dx,dz)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.4;}const h=AM_V[AM.mod.id][1];fitSoon(p.clone(),h*.8,h);}
+setTimeout(()=>amLoad().then(()=>{renderAM();amLinkTxt();}).catch(()=>{const el=$('#artCard');if(el)el.hidden=true;}),0);
+function amLinkTxt(){const b=document.querySelector('.artlink');if(b)b.innerHTML=`🦴 ${esc(A5(['Módulos de articulaciones','Joint modules','Módulos de articulações','Modules des articulations','Gelenkmodule']))}<span>${AM.mods?AM.mods.length:''} →</span>`;}
+/* ◆ fin de los módulos de articulaciones */
 /* ───── Precalentado en tiempo libre: el mapa costillas-escápula y el estilo de las pestañas se calculan cuando nadie toca la pantalla,
    así abrir Movimiento o Estudiar la primera vez no se nota ───── */
 (()=>{const warm=()=>{try{if(typeof stcInit==='function')stcInit();}catch(e){}
