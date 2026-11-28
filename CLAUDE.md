@@ -1,7 +1,7 @@
 # Corpus Atlas — guía para Claude Code
 
 Atlas anatómico 3D libre (three.js r147, una sola página `index.html`). Web pública: https://ftjrodriguez-arch.github.io/corpus-atlas/
-(GitHub Pages desde `main`). Versión actual: **v170**.
+(GitHub Pages desde `main`). Versión actual: **v171**.
 
 Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decisiones) y `README.md` (historial por versión).
 
@@ -111,6 +111,13 @@ Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decis
 - `micro/embrion.html` + `micro/embrion.glb` (Draco, mallas `cs12`…`cs23` normalizadas a longitud 1): seis embriones Carnegie de NIH 3D (CC BY). Parámetros `lang`, `s`, `embed`; postMessage `{embrion:'lang'|'stage'}`. Días, medidas y rasgos de cada estadio en la tabla `ST` y en `T` (5 idiomas) de la propia página.
 - En la app: `embrionShow()` (capa `#embFrame` sobre `#stage`, mismo estilo que `#acinoFrame`) y botón `.emblink` en Estudiar (`embLinkTxt`, se retitula en `retitleFolds`). Textos FR/DE en `content_fr/de.json`.
 - Los originales se bajan con `https://3d.nih.gov/api/files/<fileId>` (el enlace directo a S3 da 403). Solo forma externa; para órganos internos haría falta permiso del atlas de Ámsterdam (NC-ND) o modelado propio.
+
+## v171 (datos y textos clínicos)
+- Reúne v169, v170, las correcciones de `web-correcciones-texto` y las de datos de la rama `ccr-2f1bf474-vuby5r`, sin la edición Unreal ni el diccionario médico.
+- El traductor de la web busca **cada nodo de texto**: en `GAIT_P`, los fragmentos a ambos lados de `<b>` son claves separadas. Al cambiar uno, hay que cambiar la misma clave en `i18n.json` (en, pt) y en `i18n_fr/de.json`. Los textos de los recorridos van en `content_fr/de.json`.
+- El glosario enlaza los relieves óseos por su nombre en inglés (`ej[].lm` = `extras.json` → `lm[id][n][1]`): si se renombra uno, hay que cambiar los dos archivos.
+- `trqAdj` separa los cartílagos traqueales (h27) de la pared al cargar `hra14.glb` (1,6 mm delante, 0 a los lados; en el ensayo, lo hundido en el frente, 0–20°, bajó del 36 % al 0 %).
+- Pendiente: volver a marcar la incisura acetabular en el coxal (retirada: su punto estaba a 24 mm del hueso) y revisar el papel y el lado de las áreas del serrato anterior, pectoral menor, pectoral mayor y escalenos; el serrato posterior solo tiene áreas en el lado derecho.
 
 ## Fuentes abiertas comprobadas (2026-11-20, leídas en su página)
 - HuBMAP HRA 3D Reference Object Library: CC BY 4.0 (archivo LICENSE del repositorio). Usado en v161 y v169.
