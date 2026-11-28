@@ -1662,7 +1662,7 @@ function loadSys(k){
         if(q.f){const gf=nuevosGeo(q.f);m.userData.geoF=gf;if(BS(k)==='muscular'){const t=m.geometry;m.geometry=gf;addFiberDir(m);m.geometry=t;}}
         grp.add(m);meshes.push(m);byId[c.id]=m;});
       if(NUEVOS&&NUEVOS[k]&&BODY==='f'&&typeof applyFemGeo==='function')try{applyFemGeo();}catch(e){}
-      s.group=grp;s.count=grp.children.length;body.add(grp);s.state='loaded';
+      s.group=grp;s.count=grp.children.length;body.add(grp);s.state='loaded';if(BS(k)==='oseo')for(const m of meshes){const u=m.userData;u.W={};u.lin={};}/* v172: el reparto por fibra, el del antebrazo y el de la rodilla necesitan los huesos */
       delete loadQueue.parts[k];showLoad();
       if(BODY==='f'&&FEM_OVR.includes(k))loadFemOvr(k);
       applySystems();renderSysList();
