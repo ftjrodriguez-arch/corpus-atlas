@@ -2294,8 +2294,10 @@ function capInfo(g){const pa=g.attributes.position,I=g.index;let r=CAP.info.get(
     const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,cx=p[a]-x0+(ux+vx)/3,cy=p[a+1]-y0+(uy+vy)/3,cz=p[a+2]-z0+(uz+vz)/3;ax+=nx;ay+=ny;az+=nz;A+=Math.sqrt(nx*nx+ny*ny+nz*nz);
     M[0]+=cx*nx;M[1]+=cx*ny;M[2]+=cx*nz;M[3]+=cy*nx;M[4]+=cy*ny;M[5]+=cy*nz;M[6]+=cz*nx;M[7]+=cz*ny;M[8]+=cz*nz;}
   if(!(A>0))return r;const V=(M[0]+M[4]+M[8])/3;let e=0;for(let i=0;i<9;i++)e=Math.max(e,Math.abs(M[i]-(i%4===0?V:0)));
-  r.V=Math.abs(V)/2;r.ok=Math.sqrt(ax*ax+ay*ay+az*az)<.004*A&&e<.02*Math.abs(V);
-  if(!r.ok&&Math.sqrt(ax*ax+ay*ay+az*az)<.2*A){const ng=capClose(g,A);if(ng){r.geo=ng;r.ok=true;}}
+  r.V=Math.abs(V)/2;/* medido en todas las mallas: cerradas, error ≤ 1e-13; con grietas (huesos de la mujer, algunos del cráneo), ≥ 5e-6. Las
+     agrietadas también se cierran: si no, cada grieta proyecta astillas de la pieza sobre el corte */
+  const fl=Math.sqrt(ax*ax+ay*ay+az*az)/A,fe=e/Math.abs(V);r.ok=fl<.004&&fe<.02;
+  if(fl<.2&&!(fl<1e-8&&fe<1e-6)){const ng=capClose(g,A);if(ng){r.geo=ng;r.ok=true;}}
   if(!r.ok)return r;
   const n=pa.count,st=Math.max(1,n/1500|0);let mx=0,my=0,mz=0,k=0;for(let i=0;i<n;i+=st){mx+=p[i*3];my+=p[i*3+1];mz+=p[i*3+2];k++;}mx/=k;my/=k;mz/=k;
   /* v0 y v1: los dos puntos más alejados (aproximado, en dos pasadas); v2: el más separado de la recta que los une */
@@ -2323,6 +2325,56 @@ function capProf(g,f){const a=g.attributes.position,va=g.attributes.vattr;let r=
   const t=r.t,c=r.c,p=a.array;t.fill(0);c.fill(0);if(!va||!va.array)return t;const ex=p[f[1]]-p[f[0]],ey=p[f[1]+1]-p[f[0]+1],ez=p[f[1]+2]-p[f[0]+2],l=ex*ex+ey*ey+ez*ez||1,n=a.count,st=Math.max(1,n/600|0),w=va.array,k=va.itemSize;
   for(let i=0;i<n;i+=st){let u=((p[i*3]-p[f[0]])*ex+(p[i*3+1]-p[f[0]+1])*ey+(p[i*3+2]-p[f[0]+2])*ez)/l;u=Math.min(15,Math.max(0,Math.floor(u*16)));let q=Math.min(1,Math.max(0,(w[i*k+1]/255-.15)/.6));t[u]+=q*q*(3-2*q);c[u]++;}
   let lv=-1;for(let i=0;i<16;i++){if(c[i]){t[i]/=c[i];lv=t[i];}else if(lv>=0)t[i]=lv;else t[i]=-1;}for(let i=15;i>=0;i--){if(t[i]<0)t[i]=i<15?t[i+1]:0;}return t;}
+/* Diáfisis de los huesos largos: cortical gruesa y canal con médula. APROXIMACIÓN DIDÁCTICA (el modelo solo trae la
+   superficie externa del hueso; pendiente de revisión profesional). Único lugar con los valores:
+   [patrón del nombre, fracción cortical a media diáfisis = grosor de una pared / radio externo, que equivale a las dos
+   paredes / diámetro; tramo de los extremos sin canal y tramo donde el canal ya es completo, en fracción de la longitud].
+   Fuera quedan las falanges distales (casi sin canal) y la clavícula: su canal está ocupado por trabéculas en toda su
+   longitud, así que no tiene una cavidad medular libre bien definida. */
+const CAP_SHAFT=[[/^Femur$/,.50,.10,.28],[/^Tibia$/,.50,.10,.28],[/^Fibula$/,.55,.10,.24],[/^Humerus$/,.40,.10,.28],[/^(Radius|Ulna)$/,.48,.10,.26],
+  [/^(First|Second|Third|Fourth|Fifth) metacarpal bone$/,.50,.16,.34],[/^(First|Second|Third|Fourth|Fifth) metatarsal bone$/,.48,.16,.34],[/^(Proximal|Middle) phalanx of /,.48,.20,.38]];
+const SH_N=32,SH_A=16,SH_W=SH_N*5,SH_H=256;/* tramos a lo largo, ángulos y tamaño de la tabla: por tramo, [centro y, centro z, médula 0–1, diáfisis 0–1] y 16 radios del canal */
+CAP.shD=null;CAP.shT=null;CAP.shFree=[];CAP.shNext=1;
+/* Perfil de un hueso largo, calculado una sola vez por geometría en sus ejes propios (los de la textura, que lo acompañan
+   al moverse): se corta la superficie en 32 tramos, se halla el centro de cada sección y la distancia real (m) del centro
+   a la superficie en 16 direcciones. El canal es un volumen 3D dentro del hueso, no una banda de pantalla: por eso sale
+   bien en cortes transversales, longitudinales y rasantes y no depende de la cámara. Devuelve la fila de la tabla o 0. */
+function capShaft(g,I,name){const C=CAP_SHAFT.find(q=>q[0].test(name));if(!C||!I.f)return 0;
+  const p=g.attributes.position.array,ix=g.index.array,f=I.f,n=g.attributes.position.count;
+  let x=p[f[1]]-p[f[0]],y=p[f[1]+1]-p[f[0]+1],z=p[f[1]+2]-p[f[0]+2];const L=Math.hypot(x,y,z);x/=L;y/=L;z/=L;
+  let X=p[f[2]]-p[f[0]],Y=p[f[2]+1]-p[f[0]+1],Z=p[f[2]+2]-p[f[0]+2];const t=X*x+Y*y+Z*z;X-=t*x;Y-=t*y;Z-=t*z;const l=Math.hypot(X,Y,Z);if(l<1e-6)return 0;X/=l;Y/=l;Z/=l;
+  const U=y*Z-z*Y,V=z*X-x*Z,W=x*Y-y*X,q=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const a=p[i*3]-p[f[0]],b=p[i*3+1]-p[f[0]+1],c=p[i*3+2]-p[f[0]+2];q[i*3]=a*x+b*y+c*z;q[i*3+1]=a*X+b*Y+c*Z;q[i*3+2]=a*U+b*V+c*W;}
+  const S=Array.from({length:SH_N},()=>[]),st=L/(SH_N-1);
+  for(let i=0;i<ix.length;i+=3){const T=[ix[i]*3,ix[i+1]*3,ix[i+2]*3],lo=Math.min(q[T[0]],q[T[1]],q[T[2]]),hi=Math.max(q[T[0]],q[T[1]],q[T[2]]);
+    for(let k=Math.max(1,Math.ceil(lo/st));k<=Math.min(SH_N-2,Math.floor(hi/st));k++){const xs=k*st+1e-7,e=[];
+      for(let j=0;j<3;j++){const a=T[j],b=T[(j+1)%3],da=q[a]-xs,db=q[b]-xs;if((da<0)===(db<0))continue;const w=da/(da-db),yy=q[a+1]+w*(q[b+1]-q[a+1]),zz=q[a+2]+w*(q[b+2]-q[a+2]);if(da<0)e.unshift(yy,zz);else e.push(yy,zz);}
+      if(e.length===4)S[k].push(e);}}/* segmentos con sentido: el contorno se recorre siempre igual */
+  const cy=new Float32Array(SH_N),cz=new Float32Array(SH_N),R=[],rm=new Float32Array(SH_N);
+  for(let k=0;k<SH_N;k++){R[k]=null;if(S[k].length<6)continue;let A=0,my=0,mz=0;const oy=S[k][0][0],oz=S[k][0][1];
+    for(const e of S[k]){const a=e[0]-oy,b=e[1]-oz,c=e[2]-oy,d=e[3]-oz,w=a*d-b*c;A+=w;my+=(a+c)*w;mz+=(b+d)*w;}
+    if(Math.abs(A)<1e-9)continue;cy[k]=oy+my/(3*A);cz[k]=oz+mz/(3*A);const r=new Float32Array(SH_A);let ok=true;
+    for(let a=0;a<SH_A;a++){const dy=Math.cos(a*2*Math.PI/SH_A),dz=Math.sin(a*2*Math.PI/SH_A);let m=1e9;
+      for(const e of S[k]){const ay=e[0]-cy[k],az=e[1]-cz[k],by=e[2]-cy[k],bz=e[3]-cz[k],ca=dy*az-dz*ay,cb=dy*bz-dz*by;if((ca<0)===(cb<0))continue;const w=ca/(ca-cb),h=dy*(ay+w*(by-ay))+dz*(az+w*(bz-az));if(h>1e-5&&h<m)m=h;}
+      if(m>1)ok=false;r[a]=m;}
+    if(!ok)continue;R[k]=r;rm[k]=r.reduce((a,b)=>a+b)/SH_A;}
+  /* radio de referencia: mediana del tercio central */
+  const mid=[];for(let k=Math.round(SH_N*.36);k<=Math.round(SH_N*.64);k++)if(R[k])mid.push(rm[k]);if(mid.length<5)return 0;mid.sort((a,b)=>a-b);
+  const R0=mid[mid.length>>1],wall=C[1]*R0,thin=Math.min(.0011,.12*R0),ss=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v);};
+  if(!CAP.shT){CAP.shD=new Float32Array(SH_W*SH_H*4);CAP.shT=new THREE.DataTexture(CAP.shD,SH_W,SH_H,THREE.RGBAFormat,THREE.FloatType);if(CAP.V)CAP.V.tS.value=CAP.shT;}
+  const row=CAP.shFree.length?CAP.shFree.pop():CAP.shNext<SH_H?CAP.shNext++:0;if(!row)return 0;
+  const D=CAP.shD;for(let k=0;k<SH_N;k++){const o=(row*SH_W+k*5)*4;D.fill(0,o,o+20);}
+  /* la diáfisis acaba donde la sección se ensancha respecto a la zona media; desde el centro hacia cada extremo, sin volver a empezar */
+  const dia=new Float32Array(SH_N),c0=SH_N>>1;for(const d of [1,-1]){let w=1;for(let k=d>0?c0:c0-1;k>=0&&k<SH_N;k+=d){const u=k/(SH_N-1),en=Math.min(u,1-u);w=R[k]?Math.min(w,1-ss(1.18,1.75,rm[k]/R0)):0;dia[k]=w*ss(C[2],C[3],en);}}
+  for(let k=0;k<SH_N;k++){const r=R[k],d=dia[k];if(!r||d<=0)continue;const o=(row*SH_W+k*5)*4,u=k/(SH_N-1);
+    /* el canal es más redondeado que el contorno (las crestas, como la anterior de la tibia, son de cortical más gruesa) */
+    let b=r;for(let i=0;i<3;i++){const c=new Float32Array(SH_A);for(let a=0;a<SH_A;a++)c[a]=.25*b[(a+SH_A-1)%SH_A]+.5*b[a]+.25*b[(a+1)%SH_A];b=c;}
+    /* pared más gruesa en el centro y más fina hacia las metáfisis; nunca deja menos de la mitad del radio local en un hueso más fino */
+    const w=Math.min(thin+(wall-thin)*Math.pow(d,1.7)*(1-2.4*(u-.5)*(u-.5)),C[1]*1.15*rm[k]);
+    D[o]=cy[k];D[o+1]=cz[k];D[o+2]=ss(.35,.95,d);D[o+3]=d;for(let a=0;a<SH_A;a++)D[o+4+a]=Math.max(0,Math.min(b[a],r[a])-w);}
+  /* los tramos sin datos copian el vecino con peso 0: al interpolar, el canal se apaga sin desplazarse */
+  for(const d of [1,-1]){let last=-1;for(let k=c0;k>=0&&k<SH_N;k+=d){const o=(row*SH_W+k*5)*4;if(D[o+3]>0){last=o;continue;}if(last<0)continue;for(let j=0;j<20;j++)D[o+j]=D[last+j];D[o+2]=D[o+3]=0;}}
+  CAP.shT.needsUpdate=true;g.addEventListener('dispose',()=>{if(I.sh===row){I.sh=0;CAP.shFree.push(row);}});return row;}
 const CAP_VS='varying vec3 vW;\nvoid main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w.xyz,1.0);}';
 function capInit(){if(CAP.scn)return;const S=CAP.scn=new THREE.Scene();S.matrixWorldAutoUpdate=false;S.matrixAutoUpdate=false;
   const U=CAP.U={pl:{value:new THREE.Vector4()},o0:{value:new THREE.Vector4()},o1:{value:new THREE.Vector4()}};
@@ -2337,20 +2389,28 @@ function capInit(){if(CAP.scn)return;const S=CAP.scn=new THREE.Scene();S.matrixW
   CAP.gQ=new THREE.BufferGeometry();CAP.gQ.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,1,0,0,1,1,0,0,1,0],3));CAP.gQ.setIndex([0,1,2,0,2,3]);
   CAP.data=new Float32Array(CAP.W*CAP.H*4);CAP.tex=new THREE.DataTexture(CAP.data,CAP.W,CAP.H,THREE.RGBAFormat,THREE.FloatType);CAP.tex.needsUpdate=true;
   CAP.rt=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:true,stencilBuffer:true});CAP.rt.texture.generateMipmaps=false;
-  CAP.V={tI:{value:CAP.rt.texture},tP:{value:CAP.tex},res:{value:new THREE.Vector2(4,4)},px:{value:1},ckImg:IMG_U,ckLite:LITE_U};
+  if(!CAP.shT){CAP.shD=new Float32Array(SH_W*SH_H*4);CAP.shT=new THREE.DataTexture(CAP.shD,SH_W,SH_H,THREE.RGBAFormat,THREE.FloatType);CAP.shT.needsUpdate=true;}
+  CAP.V={tI:{value:CAP.rt.texture},tP:{value:CAP.tex},tS:{value:CAP.shT},res:{value:new THREE.Vector2(4,4)},px:{value:1},ckImg:IMG_U,ckLite:LITE_U};
   for(let i=0;i<3;i++){const m=new THREE.Mesh(CAP.gQ,new THREE.ShaderMaterial({uniforms:Object.assign({uN:{value:new THREE.Vector3()},uA:{value:new THREE.Vector3()},uB:{value:new THREE.Vector3()},uK:{value:i+1}},CAP.V),
       vertexShader:CAP_VS,fragmentShader:CAP_FS,side:THREE.DoubleSide,transparent:true,depthWrite:true,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4,extensions:{derivatives:true}}));
     m.frustumCulled=false;m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false;m.raycast=()=>{};m.renderOrder=-.5;m.visible=false;m.userData.cap=true;scene.add(m);CAP.quads.push(m);}}
 const CAP_FS=NOISE_GLSL+`
-uniform sampler2D tI;uniform sampler2D tP;uniform vec2 res;uniform float px;uniform float ckImg;uniform float ckLite;uniform vec3 uN;uniform vec3 uA;uniform vec3 uB;uniform float uK;
+uniform sampler2D tI;uniform sampler2D tP;uniform sampler2D tS;uniform vec2 res;uniform float px;uniform float ckImg;uniform float ckLite;uniform vec3 uN;uniform vec3 uA;uniform vec3 uB;uniform float uK;
 uniform mat4 projectionMatrix;
 varying vec3 vW;
+/* La superficie se adelanta hacia la cámara unos píxeles (en metros, 2 cm como máximo). Las paredes muy inclinadas de las
+   piezas que cruzan el plano (un músculo que entra en el hueso) quedaban un poco por delante en las muestras del borde del
+   píxel y dibujaban su contorno con puntitos sobre el hueso. Los objetos sin cortar que estén más cerca siguen delante. */
+void frente(){float z=(viewMatrix*vec4(vW,1.0)).z;z=min(z+min(0.02,0.0005+12.0*length(fwidth(vW))),0.5*z);gl_FragDepth=clamp(0.5*(projectionMatrix[2][2]*z+projectionMatrix[3][2])/(-z)+0.5,0.0,1.0);}
 vec4 row(float i,float k){return texture2D(tP,vec2((k+0.5)/12.0,(i+0.5)/1024.0));}
 float idAt(vec2 uv){vec4 t=texture2D(tI,uv);return abs(t.b*255.0-uK)<0.5?floor(t.r*255.0+0.5)+256.0*floor(t.g*255.0+0.5):0.0;}
 float ridge(vec3 p){return 1.0-abs(2.0*ckN(p)-1.0);}
+/* perfil de la diáfisis (ver capShaft): fila r, tramo s, texel k; rad = radio del canal en un ángulo (0–16) */
+vec4 shT(float r,float s,float k){return texture2D(tS,vec2((s*5.0+k+0.5)/160.0,(r+0.5)/256.0));}
+float shR(float r,float s,float a){vec4 v=shT(r,s,1.0+floor(a/4.0));float c=mod(a,4.0);return c<0.5?v.x:c<1.5?v.y:c<2.5?v.z:v.w;}
 /* celdas (fascículos): x = distancia al borde entre celdas, y = valor propio de la celda */
 vec2 cells(vec2 p){vec2 b=floor(p),f=p-b;float d1=9.0,d2=9.0,v=0.0;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=vec2(float(i),float(j));vec3 k=vec3(b+c,3.0);vec2 o=c+vec2(ckH(k),ckH(k+17.0))-f;float d=dot(o,o);if(d<d1){d2=d1;d1=d;v=ckH(k+41.0);}else if(d<d2)d2=d;}return vec2(sqrt(d2)-sqrt(d1),v);}
-void main(){vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
+void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
   /* borde: vecinos a un píxel y medio de pantalla con otra pieza */
   vec2 e=px/res;float no=0.0,nz=0.0,nb=0.0;
   for(int i=0;i<8;i++){float a=float(i)*0.785398;float q=idAt(uv+vec2(cos(a),sin(a))*e*1.25);if(abs(q-id)>0.5)no+=1.0;if(q<0.5)nz+=1.0;else nb=q;}
@@ -2370,9 +2430,17 @@ void main(){vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
   #define LOD(f) (1.0-smoothstep(0.25,0.9,fw*(f)))
   if(kind<0.5){/* hueso: cortical compacta y esponjosa con trabéculas */
     float a1=LOD(1100.0),a2=LOD(420.0);float r1=ridge(q*1100.0),r2=ridge(q*1500.0+7.3);float tr=mix(0.62,smoothstep(0.55,0.92,max(r1,0.9*r2)),a1);float big=mix(0.5,ckN(q*90.0),a2);
+    /* diáfisis: dc = cortical compacta, mw = médula amarilla sin trabéculas (gradual hacia las metáfisis y junto a la pared) */
+    float dc=0.0,mw=0.0,en=0.0;
+    if(c6.y>0.5){float us=clamp(q.x/max(c6.x,1e-5),0.0,1.0)*31.0,s0=min(floor(us),30.0),s1=s0+1.0,sf=us-s0;vec4 m0=shT(c6.y,s0,0.0),m1=shT(c6.y,s1,0.0);float dw=mix(m0.w,m1.w,sf);
+      if(dw>0.001){vec2 dv=q.yz-mix(m0.xy,m1.xy,sf);float rr=length(dv),an=mod(atan(dv.y,dv.x)*2.546479+16.0,16.0),a0=mod(floor(an),16.0),an1=mod(a0+1.0,16.0),af=fract(an);
+        float rc=mix(mix(shR(c6.y,s0,a0),shR(c6.y,s0,an1),af),mix(shR(c6.y,s1,a0),shR(c6.y,s1,an1),af),sf);
+        float di=rr-rc+(ckN(q*500.0)-0.5)*min(0.0007,0.10*rc),aa=max(fw,0.00012),on=smoothstep(0.02,0.30,dw);
+        dc=smoothstep(-aa,aa,di)*on;mw=mix(m0.z,m1.z,sf)*smoothstep(0.02,0.28,-di/max(rc,1e-5));en=(1.0-smoothstep(0.0,max(0.00035,fw),abs(di)))*on*LOD(1200.0);}}
     vec3 mar=vec3(0.46,0.22,0.14)*mix(0.85,1.15,big),bo=vec3(0.80,0.67,0.45);vec3 sp=mix(mar,bo,mix(0.45,1.0,tr));
-    vec3 co=vec3(0.86,0.79,0.62)*mix(0.95,1.04,ckN(q*260.0));col=mix(sp,co,band)*mix(vec3(1.0),c0.rgb/max(0.2,max(c0.r,max(c0.g,c0.b))),0.25);
-    if(ckImg>1.5)g=mix(mix(0.50,0.62,tr),0.10,band);else if(ckImg>0.5)g=mix(mix(0.62,0.80,tr),0.97,band);}
+    float lo=mix(0.5,ckN(q*650.0),LOD(650.0));sp=mix(sp,vec3(0.60,0.31,0.055)*mix(0.84,1.14,lo)*mix(0.93,1.07,big),smoothstep(0.0,1.0,mw+mw*(1.0-mw)*(0.5-tr)*1.6));
+    float cb=max(band,dc);vec3 co=vec3(0.86,0.79,0.62)*mix(0.95,1.04,ckN(q*260.0))*mix(1.0,mix(0.94,1.04,ckN(vec3(q.x*0.06,q.yz)*1500.0)),dc*LOD(1500.0));col=mix(sp,co,cb)*mix(1.0,0.86,en)*mix(vec3(1.0),c0.rgb/max(0.2,max(c0.r,max(c0.g,c0.b))),0.25);
+    if(ckImg>1.5)g=mix(mix(mix(0.50,0.62,tr),0.80,mw),0.08,cb);else if(ckImg>0.5)g=mix(mix(mix(0.62,0.80,tr),0.24,mw),0.97,cb);}
   else if(kind<1.5){/* músculo: fascículos (se alargan en la dirección de las fibras) y tendón */
     float L=c6.x,u=clamp(q.x/max(L,1e-5),0.0,0.9999)*16.0-0.5,u0=clamp(floor(u),0.0,15.0),u1=min(15.0,u0+1.0);
     vec4 p0=row(id,7.0+floor(u0/4.0)),p1=row(id,7.0+floor(u1/4.0));float k0=mod(u0,4.0),k1=mod(u1,4.0);
@@ -2426,6 +2494,8 @@ function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.va
       /* las piezas que aún no se han analizado esperan al fotograma siguiente si se agota el tiempo */
       if(!CAP.info.has(g)&&performance.now()-T0>CAP.budget){CAP.pend=true;continue;}
       const I=capInfo(g);if(!I.ok)continue;const b=BS(u.sys);
+      /* perfil de la diáfisis: solo huesos largos completos (el cuerpo Visible Human trae huesos parciales) */
+      if(b==='oseo'&&I.sh===undefined){if(u.sys!=='oseo')I.sh=0;else if(performance.now()-T0>CAP.budget)CAP.pend=true;else I.sh=capShaft(g,I,u.c.en);}
       L.push({m,I,b,op:mt.transparent?mt.opacity:1,x0:_cB.min.x,y0:_cB.min.y,z0:_cB.min.z,x1:_cB.max.x,y1:_cB.max.y,z1:_cB.max.z,p:(mt.transparent?0:100)+(CAP_PRI[b]===undefined?5:CAP_PRI[b])});}
     if(!L.length)continue;L.sort((a,b)=>a.p-b.p||b.I.V-a.I.V);const over=id+L.length-(CAP.H-1);if(over>0)L.splice(0,over);
     const C=CAP.scn.children;C.length=0;let n=0;
@@ -2453,7 +2523,7 @@ function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u
     if(kind===1&&at){const tv=(r+gg+b)/(k*765);_cC.setRGB(.30,.040,.026).multiplyScalar(.8+.38*tv+.12);}
     else if(w>0){const f=x=>Math.pow(x/(k*255),2.2);_cC.r+=(f(r)-_cC.r)*w;_cC.g+=(f(gg)-_cC.g)*w;_cC.b+=(f(b)-_cC.b)*w;}}
   if(at){if(kind===3){_cC.r*=.82;_cC.g*=.62;_cC.b*=.62;}else if(kind===4){_cC.r+=(.03-_cC.r)*.75;_cC.g+=(.13-_cC.g)*.75;_cC.b+=(.30-_cC.b)*.75;}else if(kind===5){_cC.r+=(.82-_cC.r)*.78;_cC.g+=(.58-_cC.g)*.78;_cC.b+=(.12-_cC.b)*.78;}}
-  let lum=0,thk=kind===0?Math.min(.002,Math.max(.0005,.028*Math.cbrt(I.V))):kind===1?.0005:kind===3?.0007:kind===4?.0004:kind===5?.0003:0;
+  let lum=0,thk=kind===0?Math.min(I.sh?.0011:.002,Math.max(.0005,.028*Math.cbrt(I.V))):kind===1?.0005:kind===3?.0007:kind===4?.0004:kind===5?.0003:0;
   if(kind===6){for(const q of CAP_LUMEN)if(q[0].test(c)){thk=q[1];lum=q[2];break;}}
   const em=mt.emissive,ei=em&&!T?(mt.emissiveIntensity||0)*.5:0,gk=GRAYK[it.b]||GRAYK.soft;
   D[o]=_cC.r;D[o+1]=_cC.g;D[o+2]=_cC.b;D[o+3]=kind;D[o+4]=em?em.r*ei:0;D[o+5]=em?em.g*ei:0;D[o+6]=em?em.b*ei:0;D[o+7]=thk;
@@ -2461,7 +2531,7 @@ function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u
   const a=w(f[0]),b=w(f[1]),d=w(f[2]);let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];const L=Math.hypot(x,y,z)||1e-6;x/=L;y/=L;z/=L;
   let X=d[0]-a[0],Y=d[1]-a[1],Z=d[2]-a[2];const t=X*x+Y*y+Z*z;X-=t*x;Y-=t*y;Z-=t*z;let l=Math.hypot(X,Y,Z);if(l<1e-7){X=-y;Y=x;Z=0;l=Math.hypot(X,Y)||1;}X/=l;Y/=l;Z/=l;
   const R=[x,y,z,X,Y,Z,y*Z-z*Y,z*X-x*Z,x*Y-y*X];for(let j=0;j<3;j++){const q=o+8+j*4;D[q]=R[j*3];D[q+1]=R[j*3+1];D[q+2]=R[j*3+2];D[q+3]=-(R[j*3]*a[0]+R[j*3+1]*a[1]+R[j*3+2]*a[2]);}
-  D[o+20]=it.op;D[o+21]=lum;D[o+22]=gk[0];D[o+23]=gk[1];D[o+24]=L;
+  D[o+20]=it.op;D[o+21]=lum;D[o+22]=gk[0];D[o+23]=gk[1];D[o+24]=L;D[o+25]=I.sh||0;
   if(kind===1)D.set(capProf(g,f),o+28);}
 scene.onBeforeRender=(r,s,cam,rt)=>{if(s.overrideMaterial)return;if(rt||!cam.isPerspectiveCamera){if(CAP_U.value||CAP.shown)capOff();return;}
   try{capUpdate(cam);}catch(e){CAP.on=false;try{capOff();}catch(_){}console.warn('corte',e);}};
