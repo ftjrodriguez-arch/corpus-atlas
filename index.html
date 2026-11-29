@@ -3874,7 +3874,7 @@ function deform(active){if(BONEV!==BONEV0)boneReset();
   try{boneContact(touched,ops);}catch(e){}
   for(const m of deformed){if(!touched.has(m)){const u=m.userData,g=m.geometry;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}}
   deformed.clear();touched.forEach(m=>deformed.add(m));
-  GXL=null;shpEnd();
+  if(!deformed.size)GXLP=null;/* en reposo no hay nada provisional a la vista */GXL=null;shpEnd();
 }
 
 /* ───────── Rango articular ───────── */
