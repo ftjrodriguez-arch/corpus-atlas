@@ -984,7 +984,7 @@ html body.am-on #stage #qbar,body.am-on #actbar{display:none!important}
 #amTr .ambar{pointer-events:auto;background:#000;padding:12px 18px}
 #amTr .top{display:flex;justify-content:space-between;align-items:center;gap:10px}#amTr .top b{font-size:17px}
 #amTr .top span{display:flex;gap:6px}#amTr .top button{background:none;border:0;color:#f4f1ea;min-width:40px;min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer;font-size:14px}
-#amTr .top button[aria-pressed=true]{background:#f4f1ea;color:#000}
+#amTr .top button[aria-pressed=true]{background:#f4f1ea;color:#000}#amTr .top button[hidden]{display:none}#amTr .top button:disabled{opacity:.4}
 #amTr .bot{display:flex;flex-direction:column;gap:12px;min-height:104px}
 #amTr .bot p{margin:0 auto;max-width:46ch;text-align:center;font-size:clamp(16px,2.1vw,22px);line-height:1.35;text-wrap:balance}
 #amTr .amend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#amTr .amend[hidden]{display:none}
@@ -9533,7 +9533,7 @@ function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* l
   tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);if(typeof ctTick==='function')ctTick(dt);amTick(dt);
   if(playing&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));$('#angle').value=Math.round(angle);updateReadout();applyPose();}
   axisGroup.visible=showAxes;
-  const DRW=needDraw(now);if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function')try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}}
+  const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function')try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
   if(DRW||now-(frame0.lt||0)>120){frame0.lt=now;/* v155: en reposo las etiquetas se recolocan cada 120 ms (antes, en cada fotograma) */
   const r=cv.getBoundingClientRect();
   for(const L of labels){let p=null,show=false;
@@ -11380,7 +11380,7 @@ renderProt();
 /* ───── v172 · Módulos de articulaciones (data/artic.json): tipo, huesos, ligamentos, músculos por capas, movimiento, corte, repaso y tráiler.
    El movimiento es el del simulador (curJ, curM y angle): aquí no hay otra biomecánica. Todo lo que se cambia se guarda en AM.saved y se
    devuelve al salir. Textos en 5 idiomas en el orden [es, en, pt, fr, de] (A5). ───── */
-const AM={on:false,mods:null,mod:null,sec:'tipo',layer:0,xr:false,grp:0,art:0,key:'',play:false,slow:false,t:0,k:0,sep:false,cut:0,cutD:0,piv:null,hl:[],pins:[],seps:[],saved:null,tr:null,ans:{},vox:false,seq:0};
+const AM={on:false,mods:null,mod:null,sec:'tipo',layer:0,xr:false,grp:0,art:0,key:'',play:false,slow:false,t:0,k:0,sep:false,cut:0,cutD:0,piv:null,hl:[],pins:[],seps:[],saved:null,tr:null,rec:null,ans:{},vox:false,seq:0};
 const A5=a=>Array.isArray(a)?(a[{es:0,en:1,pt:2,fr:3,de:4}[LANG]||0]||a[0]):'';
 const AM_UP=['hombro','codo','muneca','dedos','pulgar'],AM_ORD=[...AM_UP,'cadera','rodilla','tobillo','dedospie','cervical','torax','lumbar','pelvis','atm'];
 /* v173: módulos centrales: [centro fijo del encuadre (la ATM usa su articulación), huesos que se ven, separación de los huesos por eje] */
@@ -11514,11 +11514,11 @@ function amTick(dt){if(!AM.on||currentTab!=='mov')return;if(AM.tr){amTrTick(dt);
 /* ── tráiler: el propio modelo, escena a escena, con rótulos y voz opcional ── */
 const amCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function amTrailer(){if(!AM.on)return;amTrailerOff();const M=AM.mod,d=document.createElement('div');d.id='amTr';d.setAttribute('role','dialog');d.setAttribute('aria-label',A5(['Tráiler','Trailer','Trailer','Bande-annonce','Trailer'])+': '+A5(M.n));
-  d.innerHTML=`<div class="amfade"></div><div class="ambar top"><b>${esc(A5(M.n))}</b><span><button data-a="vox" aria-pressed="${AM.vox}">${A5(['Voz','Voice','Voz','Voix','Stimme'])}</button><button data-a="pause">❚❚</button><button data-a="x" aria-label="${A5(['Cerrar el tráiler','Close the trailer','Fechar o trailer','Fermer la bande-annonce','Trailer schließen'])}">✕</button></span></div>
+  d.innerHTML=`<div class="amfade"></div><div class="ambar top"><b>${esc(A5(M.n))}</b><span><button data-a="vox" aria-pressed="${AM.vox}">${A5(['Voz','Voice','Voz','Voix','Stimme'])}</button><button data-a="rec" ${amRecOk()?'':'hidden'} title="${A5(['Vuelve a reproducir el tráiler y lo guarda en tus descargas, sin voz','Plays the trailer again and saves it to your downloads, without voice','Reproduz o trailer de novo e o salva nos downloads, sem voz','Relit la bande-annonce et l’enregistre dans vos téléchargements, sans voix','Spielt den Trailer erneut ab und speichert ihn ohne Stimme in den Downloads'])}">${A5(['Guardar vídeo','Save video','Salvar vídeo','Enregistrer','Video speichern'])}</button><button data-a="pause">❚❚</button><button data-a="x" aria-label="${A5(['Cerrar el tráiler','Close the trailer','Fechar o trailer','Fermer la bande-annonce','Trailer schließen'])}">✕</button></span></div>
    <div class="ambar bot"><p aria-live="polite"></p><div class="amend" hidden><button class="btn pri" data-a="open">${A5(['Explorar el módulo','Explore the module','Explorar o módulo','Explorer le module','Modul erkunden'])}</button><button class="btn" data-a="again">${A5(['Repetir','Replay','Repetir','Revoir','Wiederholen'])}</button></div><div class="amprog">${M.trailer.map(()=>'<i><u></u></i>').join('')}</div></div>`;
   (isPhone()?document.body:stage).appendChild(d);document.body.classList.add('amtr');AM.play=false;if(isPhone())setSheet('peek');
-  d.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'||k==='open')amTrailerEnd();else if(k==='again')amTrScene(0);else if(k==='vox'){AM.vox=!AM.vox;a.setAttribute('aria-pressed',AM.vox);if(AM.vox)amTrSay();else voxStop();}
-    else if(k==='pause'&&AM.tr){AM.tr.pause=!AM.tr.pause;amTrPause();if(AM.tr.pause)voxStop();}};
+  d.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'||k==='open')amTrailerEnd();else if(k==='again')amTrScene(0);else if(k==='rec'){if(AM.rec)amRecStop(false);else amRecStart();}else if(k==='vox'){AM.vox=!AM.vox;a.setAttribute('aria-pressed',AM.vox);if(AM.vox)amTrSay();else voxStop();}
+    else if(k==='pause'&&AM.tr){AM.tr.pause=!AM.tr.pause;amTrPause();if(AM.tr.pause)voxStop();if(AM.rec)try{AM.tr.pause?AM.rec.mr.pause():AM.rec.mr.resume();}catch(x){}}};
   AM.tr={i:0,t:0,dur:5,pause:false,el:d,arc:false,esc:e=>{if(e.key==='Escape'){e.stopPropagation();amTrailerEnd();}}};document.addEventListener('keydown',AM.tr.esc,true);d.querySelector('[data-a=x]').focus({preventScroll:true});
   const k=amKs('piel');if(k&&SYS[k].state!=='loaded')loadSys(k).catch(()=>{});amTrScene(0);}
 function amTrPause(){const T=AM.tr,b=T&&T.el.querySelector('[data-a=pause]');if(!b)return;b.textContent=T.pause?'▶':'❚❚';b.setAttribute('aria-label',T.pause?A5(['Continuar','Resume','Continuar','Reprendre','Fortsetzen']):A5(['Pausa','Pause','Pausa','Pause','Pause']));}
@@ -11541,9 +11541,36 @@ function amTrTick(dt){const T=AM.tr,s=AM.mod.trailer[T.i];if(T.pause)return;if(T
   if(T.swp){const y=Math.min(1,x/.7),e=.5-.5*Math.cos(Math.PI*y);AM.cutD=T.swp[0]+(T.swp[1]-T.swp[0])*e;amSetCut(true);}
   const u=T.el.querySelectorAll('.amprog u')[T.i];if(u)u.style.width=(x*100)+'%';
   if(x>=1){const talk=AM.vox&&'speechSynthesis' in window&&speechSynthesis.speaking&&T.t<T.dur+8;if(talk)return;
-    if(T.i+1<AM.mod.trailer.length)amTrScene(T.i+1);else{T.end=true;const e=T.el.querySelector('.amend');e.hidden=false;e.querySelector('button').focus({preventScroll:true});}}}
-function amTrailerOff(){const T=AM.tr;if(!T)return;AM.tr=null;voxStop();document.removeEventListener('keydown',T.esc,true);T.el.remove();document.body.classList.remove('amtr');}
+    if(T.i+1<AM.mod.trailer.length)amTrScene(T.i+1);else{T.end=true;if(AM.rec)setTimeout(()=>amRecStop(true),700);const e=T.el.querySelector('.amend');e.hidden=false;e.querySelector('button').focus({preventScroll:true});}}}
+function amTrailerOff(){const T=AM.tr;if(!T)return;if(AM.rec)amRecStop(false);AM.tr=null;voxStop();document.removeEventListener('keydown',T.esc,true);T.el.remove();document.body.classList.remove('amtr');}
 function amTrailerEnd(){if(!AM.tr)return;AM.cutAll=false;amTrailerOff();if(isPhone())setSheet('half');AM.cut=0;AM.art=0;AM.grp=0;AM.key='';amGo('tipo');const b=$('#amTrB');if(b)b.focus({preventScroll:true});}
+/* ── vídeo del tráiler: se compone en un lienzo aparte (modelo, rótulos y atribución) y lo graba el propio navegador; no sale del dispositivo.
+   La voz no se puede grabar: el sintetizador no entrega su sonido. Con la página oculta, la grabación se detiene y sigue al volver. ── */
+const amRecOk=()=>typeof MediaRecorder==='function'&&!!HTMLCanvasElement.prototype.captureStream&&!!amRecType();
+function amRecType(){return ['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||'';}
+function amRecStart(){const T=AM.tr;if(!T||AM.rec)return;if(!amRecOk()){toast(A5(['Este navegador no puede grabar vídeo','This browser cannot record video','Este navegador não consegue gravar vídeo','Ce navigateur ne peut pas enregistrer de vidéo','Dieser Browser kann kein Video aufnehmen']));return;}
+  const alto=cv.clientHeight>cv.clientWidth,c=document.createElement('canvas');c.width=alto?720:1280;c.height=alto?1280:720;const type=amRecType(),R={c,g:c.getContext('2d'),type,chunks:[],ok:false,id:AM.mod.id,vox:AM.vox,n:0};
+  try{R.mr=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});}catch(e){toast(A5(['No se pudo iniciar la grabación','The recording could not start','Não foi possível iniciar a gravação','L’enregistrement n’a pas pu démarrer','Die Aufnahme konnte nicht gestartet werden']));return;}
+  R.mr.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data);};
+  R.mr.onerror=()=>{R.ok=false;amRecStop(false);toast(A5(['La grabación ha fallado','The recording failed','A gravação falhou','L’enregistrement a échoué','Die Aufnahme ist fehlgeschlagen']));};
+  R.mr.onstop=()=>{document.removeEventListener('visibilitychange',R.vis);if(!R.ok||!R.chunks.length)return;const u=URL.createObjectURL(new Blob(R.chunks,{type:type.split(';')[0]})),a=document.createElement('a');a.href=u;a.download=`corpus-atlas-${R.id}-${LANG}.${/mp4/.test(type)?'mp4':'webm'}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    toast(A5(['Vídeo guardado en tus descargas','Video saved to your downloads','Vídeo salvo nos seus downloads','Vidéo enregistrée dans vos téléchargements','Video in deinen Downloads gespeichert']));};
+  R.vis=()=>{try{if(document.hidden&&R.mr.state==='recording')R.mr.pause();else if(!document.hidden&&R.mr.state==='paused')R.mr.resume();}catch(e){}};document.addEventListener('visibilitychange',R.vis);
+  AM.rec=R;if(AM.vox){AM.vox=false;voxStop();const v=T.el.querySelector('[data-a=vox]');if(v)v.setAttribute('aria-pressed','false');}amRecBtn();amTrScene(0);amRecFrame();R.mr.start(1000);}
+/* guardar=true descarga el vídeo; false lo descarta */
+function amRecStop(guardar){const R=AM.rec;if(!R)return;AM.rec=null;R.ok=!!guardar;AM.vox=R.vox;try{if(R.mr.state!=='inactive')R.mr.stop();}catch(e){}amRecBtn();}
+function amRecBtn(){const T=AM.tr;if(!T)return;const v=T.el.querySelector('[data-a=vox]');if(v){v.disabled=!!AM.rec;v.setAttribute('aria-pressed',AM.vox);}const b=T.el.querySelector('[data-a=rec]');if(b){b.setAttribute('aria-pressed',!!AM.rec);b.textContent=AM.rec?A5(['● Cancelar','● Cancel','● Cancelar','● Annuler','● Abbrechen']):A5(['Guardar vídeo','Save video','Salvar vídeo','Enregistrer','Video speichern']);}}
+/* se llama justo después de dibujar la escena, cuando el lienzo 3D aún tiene la imagen */
+function amRecFrame(){const R=AM.rec,T=AM.tr;if(!R||!T)return;const {c,g}=R,W=c.width,H=c.height,k=W/1280>.9?1:.72,bt=Math.round(56*k),bb=Math.round((W>H?118:170)*k),h=H-bt-bb,sw=cv.width,sh=cv.height;if(!sw||!sh)return;
+  g.fillStyle='#000';g.fillRect(0,0,W,H);
+  /* el modelo se centra en la zona libre entre las franjas de la pantalla */
+  const r=cv.getBoundingClientRect(),qy=sh/Math.max(1,r.height),y0=Math.max(0,(T.el.querySelector('.top').getBoundingClientRect().bottom-r.top)*qy),y1=Math.min(sh,(T.el.querySelector('.bot').getBoundingClientRect().top-r.top)*qy),vh=Math.max(1,y1-y0),e=Math.max(W/sw,h/vh),cw=W/e,ch=h/e;
+  g.drawImage(cv,(sw-cw)/2,y0+(vh-ch)/2,cw,ch,0,bt,W,h);
+  if(!amCalm()&&T.t<.6&&!T.end){g.fillStyle=`rgba(0,0,0,${(1-T.t/.6).toFixed(3)})`;g.fillRect(0,bt,W,h);}
+  const F='"Public Sans",system-ui,sans-serif';g.fillStyle='#f4f1ea';g.textBaseline='middle';g.textAlign='left';g.font=`700 ${Math.round(24*k)}px ${F}`;g.fillText(A5(AM.mod.n),24*k,bt/2,W-48*k);
+  g.textAlign='center';g.font=`500 ${Math.round(27*k)}px ${F}`;const words=A5(AM.mod.trailer[T.i].t).split(' '),L=[''];for(const w of words){const t=L[L.length-1]?L[L.length-1]+' '+w:w;if(g.measureText(t).width>W-80*k&&L[L.length-1])L.push(w);else L[L.length-1]=t;}
+  const lh=34*k,yt=H-bb+18*k+lh/2;L.forEach((t,i)=>g.fillText(t,W/2,yt+i*lh));
+  g.globalAlpha=.75;g.font=`400 ${Math.round(14*k)}px ${F}`;g.fillText('Corpus Atlas · ftjrodriguez-arch.github.io/corpus-atlas · CC BY-SA 4.0 · Z-Anatomy, BodyParts3D',W/2,H-13*k,W-30*k);g.globalAlpha=1;R.n++;}
 /* ── panel ── */
 const amT=s=>esc(A5(s));
 function amMusRow(en,cls){const r=Object.values(CAT).find(x=>x[1]===en&&x[4]==='muscular');const inf=r&&infoFor(entry(r[0])),d=inf&&inf.kind==='mus'?inf.d:null;const li=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';

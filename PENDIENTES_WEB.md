@@ -67,5 +67,5 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | N.º | Mejora | Estado | Prueba o motivo |
 |---|---|---|---|
 | 7.1 | Módulos de columna, pelvis y mandíbula (ATM) | ⬜ | |
-| 7.2 | Guardar los tráileres como vídeo, sin servidor | ⬜ | |
+| 7.2 | Guardar los tráileres como vídeo, sin servidor | ✅ | El tráiler se guarda en el propio dispositivo (MP4 o WebM según el navegador), con rótulos y atribución CC BY-SA. Probado y abierto en Chrome: 1280×720 (57 s) y vertical 720×1280 (64 s). Cancelar o cerrar no descarga nada. No incluye voz: el navegador no la entrega. Falta Safari y un móvil real (5.5). |
 | 7.3 | Dividir `index.html` sin romper el uso sin conexión | ⬜ | |
