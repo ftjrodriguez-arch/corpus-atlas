@@ -37,6 +37,8 @@ Marca ✔, ✘ o «no se puede probar».
 13. Empieza otra grabación y cancélala: no debe guardarse ningún archivo.
 
 ### 5. Rendimiento
+**Lo más importante de la v173.** Abre la app, entra enseguida en **Movimiento** y pulsa **Ver sentadilla**. Anota cuántos segundos tarda en aparecer, si se queda bloqueada, cuánto tiempo se ve mal el dorsal (la forma provisional) y si la app se cierra o se recarga. Repítelo con la marcha y, después, con la alta resolución. La v173 usa más memoria que la v172.
+
 14. Usa la app 15 minutos seguidos. Anota si se cierra, se recarga sola, se calienta mucho o se vuelve lenta, y cuánta batería gasta.
 15. Cambia a otra app durante un minuto y vuelve. Bloquea y desbloquea la pantalla. El modelo debe seguir visible.
 
