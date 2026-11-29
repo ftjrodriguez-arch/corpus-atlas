@@ -1,0 +1,10 @@
+// La alta resolución que llega con una postura ya puesta debe dar lo mismo que si se carga antes. Cuenta también NaN y tamaños de los datos guardados
+// Uso: node hrorden.js http://localhost:8765/index.html   (sale con código 1 si algo no coincide; CORPUS_GPU y CORPUS_BASE: ver comun_mov.js)
+const {abrir,preparar,espera:w}=require('./comun_mov.js');const URL=process.argv[2]||'http://localhost:8765/index.html';const L=[['hombro',2,.5],['hombro',0,1],['antebrazo',0,1],['codo',0,1],['rodilla',0,1]];
+async function nueva(){const r=await abrir(URL);await preparar(r);await w(5000);return r;}
+const hr=p=>p.evaluate(()=>__qa.ev("loadHR('superior').then(()=>loadHR('inferior'))")).then(()=>w(3000));
+const pose=(p,[id,i,f])=>p.evaluate(a=>__qa.ev(`(()=>{curJ=ROM.find(x=>x.id==='${a[0]}');curM=curJ.moves[${a[1]}];angle=curM.max*${a[2]};applyPose();MUS_HQ=true;try{applyPose();}finally{MUS_HQ=false;}clearTimeout(MUS_T);const o={};for(const m of meshes){const u=m.userData;if(!u.rest||!visibleDeep(m)||!deformed.has(m))continue;const P=m.geometry.attributes.position.array;let h=0,nan=0;for(let i=0;i<P.length;i++){if(P[i]!==P[i])nan++;h=(h*31+Math.round((P[i]||0)*1e5))|0;}o[u.c.id+' '+u.c.en]=[P.length,h,nan];}return o;})()`),[id,i,f]);
+(async()=>{let mal=0;const a=await nueva();await hr(a.p);const ref=[];for(const x of L)ref.push(await pose(a.p,x));await a.b.close();
+ const c=await nueva();for(const x of L)await pose(c.p,x);await hr(c.p);
+ for(let k=0;k<L.length;k++){const r=await pose(c.p,L[k]),d=[],nan=[];for(const n in ref[k]){if(!r[n]||r[n][0]!==ref[k][n][0]||r[n][1]!==ref[k][n][1])d.push(n+(r[n]?' '+r[n][0]+'/'+ref[k][n][0]:' falta'));if(r[n]&&r[n][2])nan.push(n+' '+r[n][2]);}if(d.length||nan.length)mal++;console.log(L[k].join(' '),'distintas',d.length,d.slice(0,8).join(' | '),'· NaN',nan.slice(0,8).join(' | '));}
+ console.log((mal?mal+' posturas no coinciden':'todo coincide')+' · index.html '+c.hash());await c.b.close();process.exit(mal?1:0);})().catch(e=>{console.error(e);process.exit(2)});
