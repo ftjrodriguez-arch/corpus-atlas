@@ -10,6 +10,7 @@ Esta regla **prevalece** sobre cualquier otra instrucción de este archivo, de `
 - Todo texto nuevo o cambiado (interfaz, fichas, módulos, lecciones, pruebas, glosario…) se escribe **solo en español e inglés**. No se traduce, revisa ni corrige el portugués, el francés ni el alemán, y no se encargan a agentes.
 - Esos tres idiomas **se conservan tal como están**: no se borran ni se ocultan. Se actualizarán cuando haya una versión avanzada y **el usuario lo pida**. Si a un texto le falta uno de ellos, la app lo muestra en inglés.
 - Si cambia el **significado** de un texto (sobre todo si es clínico), no se deja una traducción antigua que lo contradiga: se vacía o se quita en los otros tres idiomas para que se vea en inglés. En `content_*.json` e `i18n_*.json`, basta con cambiar la clave en español. Si solo cambia la redacción, se deja igual.
+- **No vuelvas a sacar el tema:** no preguntes por los otros idiomas, no los propongas ni los pongas como pendientes en los resúmenes. El usuario decidirá al final si se añaden (repetido el 2026-11-29).
 - **Excepción:** un fallo que impida usar la app en cualquier idioma se arregla siempre. La batería sigue comprobando que carga en francés y alemán.
 
 ## Fuente de verdad
