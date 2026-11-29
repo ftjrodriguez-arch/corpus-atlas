@@ -32,6 +32,7 @@ Quien revise debe indicar su titulación, la fecha y la versión de la app (la v
 7. **Ligamentos.** Iliolumbar contrario en la inclinación, y los colores de tensión por dedo.
 8. **Pruebas clínicas con el codo extendido:** Mill, golfista, Speed, O'Brien, Jobe, ULNT1 y ULNT2b.
 9. **Parámetros de la sentadilla.**
+10. **Textos dudosos de las pruebas.** Posición de la mano en hornblower; músculos que trabajan en hipabd; zona del golpe en cajón posterior; qué demuestra una prueba de Ober positiva; límites de la prueba de Thessaly; y consejo de la zancada con dolor de cintura pélvica en el embarazo.
 
 ## C. Cortes
 1. **Cartílago articular:** los grosores son didácticos y varios no tienen una fuente propia. La superficie 3D del cartílago no coincide con la del corte.
@@ -51,4 +52,6 @@ Cada idioma lo debe revisar una persona nativa que conozca la terminología sani
 2. Los 343 nombres de relieves en francés y alemán.
 3. Las fichas de x65–x88 y las que han cambiado desde la v172: ligamentos carpometacarpianos dorsales y palmares, interfalángicos plantares, colateral tibial (parte profunda), sacroilíaco posterior, esfenomandibular y supraespinoso; cabeza cubital del flexor cubital del carpo, y retináculo fibular superior.
 4. Los nombres de las regiones y del lado que aparecen en las fichas.
-5. En todos los textos: lados, negaciones y cifras, que deben coincidir con el español. En portugués, usar siempre el de Brasil (patela, quadril, controle).
+5. Las 440 traducciones de pruebas y ejercicios en francés y alemán. En francés: «externe/interne» o «latérale/médiale», y «fascia plantaire» o «aponévrose plantaire». En alemán: «Torpfosten-Haltung», «Hornbläserhaltung», «Reparatur» o «Naht/Rekonstruktion», y la mezcla de nombres latinos y alemanes.
+6. Textos en los que el español y el inglés no dicen lo mismo: `throw.prog`, `sitstand.prog`, `curl.pos`, `curl.contra`, `kick.contra` y `painarc.pos`.
+7. En todos los textos: lados, negaciones y cifras, que deben coincidir con el español. En portugués, usar siempre el de Brasil (patela, quadril, controle).
