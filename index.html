@@ -1592,7 +1592,12 @@ const PRE_SEEN=[];
 /* Soldadura de costuras: los cascarones musculares abiertos (oblicuos, transverso, retináculos…) dejaban rendijas de 3-9 mm
    por las que se veía su cara interior. data/seam.json lleva, por archivo y malla, el desplazamiento (1e-5 m) que lleva cada borde
    bajo la superficie muscular vecina. Se aplica al decodificar, antes de normales, fibras y pose. */
-let SEAM=null;const SEAM_P=fetch('data/seam.json').then(r=>r.ok?r.json():null).then(j=>{SEAM=j;}).catch(()=>{});
+let SEAM=null;const SEAM_P=Promise.all([fetch('data/seam.json').then(r=>r.ok?r.json():null).then(j=>{SEAM=j;}).catch(()=>{}),fetch('data/tendones.json').then(r=>r.ok?r.json():null).then(j=>{TENF=j&&j.t;}).catch(()=>{})]);
+/* v173: proporción de tendón corregida por vértice (tools/tendones/generar.js compara la sección local con la del vientre).
+   Cada entrada vale solo para la malla con ese número de vértices; si la malla cambia, no se aplica. «d» sube valores y
+   «r» baja las marcas antiguas que no eran tendón. */
+let TENF=null;function tenFix(id,geo){const L=TENF&&TENF[id],va=geo.attributes.vattr;if(!L||!va)return;const q=L.find(x=>x.n===va.count);if(!q)return;
+  const a=va.array;for(const t of ['r','d']){if(!q[t])continue;const b=new Uint8Array(b64buf(q[t]));let v=0;for(let i=0;i<b.length;){let k=0,s=0,c;do{c=b[i++];k+=(c&127)*2**s;s+=7;}while(c&128);v+=k;const w=b[i++];if(v<va.count&&(t==='r'||a[v*3+1]<w))a[v*3+1]=w;}}}
 /* Músculos modelados aparte (no existen en Z-Anatomy): malla en enteros de 1e-5 m, coordenadas del atlas, por capa */
 let NUEVOS=null;const NUEVOS_P=fetch('data/nuevos.json').then(r=>r.ok?r.json():null).then(j=>{NUEVOS=j;}).catch(()=>{});
 function b64buf(t){const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}
@@ -1644,7 +1649,7 @@ function loadSys(k){
         seamFix('m2/'+k,o.name,pos);
         const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
         const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
-        setVattr(geo,o.geometry.attributes.color);
+        setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo);
         geo.computeVertexNormals();geo.computeBoundingSphere();
         const c=entry(o.name)||{id:o.name,en:o.name,es:o.name,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,MEMB.test(c.en)?'memb':SEMI.test(c.en)?'semi':''));m.userData={c,sys:k,state:''};
@@ -1654,12 +1659,12 @@ function loadSys(k){
         o.geometry.dispose();
         if(performance.now()-T0>12){await new Promise(z=>setTimeout(z,0));T0=performance.now();}}
       for(const [m,id] of MADE){meshes.push(m);(byId[id]=m);/* la alta resolución pudo cargarse o descargarse mientras tanto */if(HRA.hide.has(id)&&!HRGEO[id])hraHideGeo(m,id);const hg=HRGEO[id];if(hg){if(m.geometry!==hg)swapGeo(m,hg);}else if(m.userData.lrGeo)unswapGeo(m);}
-      if(NUEVOS&&NUEVOS[k])NUEVOS[k].forEach(q=>{if(byId[q.id])return;const geo=nuevosGeo(q);
+      if(NUEVOS&&NUEVOS[k])NUEVOS[k].forEach(q=>{if(byId[q.id])return;const geo=nuevosGeo(q);tenFix(q.id,geo);
         const c=entry(q.id)||{id:q.id,en:q.id,es:q.id,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,''));m.userData={c,sys:k,state:'',nuevo:true};
         applyTint(m);if(BS(k)==='muscular')addFiberDir(m);
         /* geometría femenina propia (campo «f»): se intercambia al pasar al cuerpo de mujer */
-        if(q.f){const gf=nuevosGeo(q.f);m.userData.geoF=gf;if(BS(k)==='muscular'){const t=m.geometry;m.geometry=gf;addFiberDir(m);m.geometry=t;}}
+        if(q.f){const gf=nuevosGeo(q.f);tenFix(q.id,gf);m.userData.geoF=gf;if(BS(k)==='muscular'){const t=m.geometry;m.geometry=gf;addFiberDir(m);m.geometry=t;}}
         grp.add(m);meshes.push(m);byId[c.id]=m;});
       if(NUEVOS&&NUEVOS[k]&&BODY==='f'&&typeof applyFemGeo==='function')try{applyFemGeo();}catch(e){}
       s.group=grp;s.count=grp.children.length;body.add(grp);s.state='loaded';if(BS(k)==='oseo')for(const m of meshes){const u=m.userData;u.W={};u.lin={};}/* v172: el reparto por fibra, el del antebrazo y el de la rodilla necesitan los huesos */
@@ -1686,7 +1691,7 @@ function gltfMeshes(g,cb,file){g.scene.updateMatrixWorld(true);g.scene.traverse(
   if(file)seamFix(file,o.name,pos);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
-  setVattr(geo,o.geometry.attributes.color);geo.computeVertexNormals();geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
+  setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo);geo.computeVertexNormals();geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
 function loadFemOvr(k){if(FOVR[k])return FOVR[k];
   FOVR[k]=fetchB64('m2/'+k+'__f.txt',()=>{}).then(buf=>SEAM_P.then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).then(g=>{
     const grp=SYS[k].group;
@@ -1803,7 +1808,7 @@ function loadHR(r){const h=HR[r];if(h.state==='loaded'||h.state==='loading')retu
     return fetchB64('hr/'+r+'_'+lv+'.txt',l=>{if(loadQueue.parts[key]){loadQueue.parts[key].l=l/1.333;loadQueue.parts[key].t=h.mb*1e6/2;showLoad();}})
       .then(buf=>SEAM_P.then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
       .then(async g=>{const L=[];g.scene.traverse(o=>{if(o.isMesh&&o.geometry.index)L.push(o);});let t0=performance.now();
-          for(const o of L){const geo=o.geometry;seamFix('hr/'+r+'_'+lv,o.name,geo.attributes.position.array);setVattr(geo,geo.attributes.color);geo.computeVertexNormals();geo.computeBoundingSphere();
+          for(const o of L){const geo=o.geometry;seamFix('hr/'+r+'_'+lv,o.name,geo.attributes.position.array);setVattr(geo,geo.attributes.color);tenFix(o.name,geo);geo.computeVertexNormals();geo.computeBoundingSphere();
           geo.userData.hr=true;if(HRA.ids.has(o.name))continue;HRGEO[o.name]=geo;h.ids.push(o.name);const m=byId[o.name];if(m)swapGeo(m,geo);
           if(performance.now()-t0>12){if(currentTab==='mov'&&performance.now()-(loadHR.pt||0)>250){loadHR.pt=performance.now();try{applyPose();}catch(e){}}await new Promise(z=>setTimeout(z,0));t0=performance.now();}}})/* v154: por tandas de ~12 ms */
       .finally(()=>{delete loadQueue.parts[key];showLoad();});}))
@@ -1863,12 +1868,12 @@ const GRAYK={bone:[0.97,0.16],oseo:[0.97,0.16],muscle:[0.46,0.33],muscular:[0.46
   skin:[0.42,0.62],piel:[0.42,0.62],mama:[0.4,0.7],artery:[0.82,0.06],arterial:[0.82,0.06],vein:[0.66,0.12],venoso:[0.66,0.12],nerve:[0.44,0.5],nervioso_periferico:[0.44,0.5],
   nervioso_central:[0.47,0.58],respiratorio:[0.05,0.04],digestivo:[0.5,0.44],urinario:[0.52,0.38],reproductor:[0.53,0.46],endocrino:[0.55,0.5],linfatico:[0.5,0.45],soft:[0.5,0.45]};
 /* estilo atlas: colores de tejido fresco, fibras finas, tendones nacarados, hueso marfil */
-const ATLAS_COL={
+const ATLAS_COL={/* v173: el matiz propio de cada músculo no tapa su tendón (antes lo cubría al 90 %); las piezas fibrosas (tinte claro) siguen igual */
  muscle:`if(ckAtlas>0.5){vec3 af=normalize(vFd+1e-5);vec3 q=(vObj-af*dot(vObj,af))+af*dot(vObj,af)*0.007;float fw=length(fwidth(q))*ckFq;float f0=1.0-smoothstep(0.2,0.7,fw*1.3),f1=1.0-smoothstep(0.2,0.7,fw*3.4),f2=1.0-smoothstep(0.2,0.7,fw*9.0);
    float s0=ckN(q*ckFq*1.3),s1=ckN(q*ckFq*3.4),s2=ckN(q*ckFq*9.0);
    float st=0.5+0.32*(s0-0.5)*f0+0.26*(s1-0.5)*f1+0.2*(s2-0.5)*f2;float fa=max(f0,0.0);ckSt=st;ckFa=fa;
    float tv=dot(vTn.rgb,vec3(0.33));vec3 red=vec3(0.30,0.040,0.026)*mix(0.80,1.18,tv)*mix(0.42,1.24,st)*mix(0.92,1.06,H);
-   vec3 ten=vec3(0.56,0.47,0.37)*mix(0.86,1.06,st);diffuseColor.rgb=mix(red,ten,ckTen);if(vTn.a>0.6)diffuseColor.rgb=mix(diffuseColor.rgb,pow(vTn.rgb,vec3(2.2))*mix(0.5,1.15,st),clamp((vTn.a-0.6)*3.0,0.0,0.9));if(!gl_FrontFacing&&ckCut<0.5)diffuseColor.rgb*=0.5;}`,
+   vec3 ten=vec3(0.56,0.47,0.37)*mix(0.86,1.06,st);diffuseColor.rgb=mix(red,ten,ckTen);if(vTn.a>0.6)diffuseColor.rgb=mix(diffuseColor.rgb,pow(vTn.rgb,vec3(2.2))*mix(0.5,1.15,st),clamp((vTn.a-0.6)*3.0,0.0,0.9)*(1.0-ckTen*step(vTn.g,0.6)));if(!gl_FrontFacing&&ckCut<0.5)diffuseColor.rgb*=0.5;}`,
  bone:`if(ckAtlas>0.5){float po=ckN(vObj*190.0),po2=ckN(vObj*48.0);diffuseColor.rgb=mix(vec3(0.66,0.56,0.40),vec3(0.88,0.80,0.62),0.75*po2+0.25*po)*mix(0.78,1.0,ckAO)*mix(1.0,0.82,ckCart*0.0);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.58,0.66,0.74),ckCart*0.8);}`,
  artery:`if(ckAtlas>0.5){diffuseColor.rgb*=vec3(0.82,0.62,0.62);}`,
@@ -2329,6 +2334,25 @@ function capClose(g,A){const p=g.attributes.position.array,n=g.attributes.positi
   const ng=new THREE.BufferGeometry(),arr=new ix.constructor(ix.length+ex.length);arr.set(ix);arr.set(ex,ix.length);ng.setAttribute('position',g.attributes.position);ng.setIndex(new THREE.BufferAttribute(arr,1));
   g.addEventListener('dispose',()=>ng.dispose());return ng;}
 function capBox(g){const a=g.attributes.position;let r=CAP.box.get(g);if(r&&r.v===a.version&&r.a===a)return r.b;if(!r){r={b:new THREE.Box3()};CAP.box.set(g,r);}r.v=a.version;r.a=a;r.b.setFromBufferAttribute(a);return r.b;}
+/* Porción tendinosa de un músculo (v173): las caras marcadas como tendón en la superficie, cerradas con un abanico donde se
+   unen al vientre. Se dibuja como una pieza más, por encima del vientre: así cada tendón sale nacarado aunque el plano corte
+   a la vez el vientre del mismo músculo. Comparte los vértices con él. Las manchas superficiales (aponeurosis sobre el
+   vientre) no encierran un cordón y no cuentan: su tapa sería tan grande como ellas. null = sin cordón tendinoso; entonces
+   se usa el perfil de capProf. */
+function capTen(g,I){const va=g.attributes.vattr,p=g.attributes.position.array,ix=I.geo.index.array,nv=g.attributes.position.count;if(!va||!va.array)return null;const w=va.array,k=va.itemSize;
+  let c=0;for(let i=0;i<nv;i++)if(w[i*k+1]>112)c++;if(c<6||c>.97*nv)return null;
+  const id=new Int32Array(nv),H=new Map();for(let i=0;i<nv;i++){const h=((Math.round(p[i*3]*5e4)+65536)*131072+(Math.round(p[i*3+1]*5e4)+16384))*131072+(Math.round(p[i*3+2]*5e4)+65536),v=H.get(h);if(v===undefined){H.set(h,i);id[i]=i;}else id[i]=v;}
+  const par=new Map(),find=a=>{let r=a;while(par.get(r)!==r)r=par.get(r);while(par.get(a)!==r){const t=par.get(a);par.set(a,r);a=t;}return r;},T=[],E=new Map();
+  const ar=(a,b,c)=>{a*=3;b*=3;c*=3;const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];return Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx);};
+  for(let i=0;i<ix.length;i+=3){if((w[ix[i]*k+1]>112)+(w[ix[i+1]*k+1]>112)+(w[ix[i+2]*k+1]>112)<2)continue;T.push(i);
+    for(let j=0;j<3;j++){const a=id[ix[i+j]],b=id[ix[i+(j+1)%3]];if(!par.has(a))par.set(a,a);if(!par.has(b))par.set(b,b);if(a===b)continue;par.set(find(a),find(b));const s=a<b?1:-1,q=a<b?a*nv+b:b*nv+a,t=(E.get(q)||0)+s;if(t)E.set(q,t);else E.delete(q);}}
+  if(!T.length)return null;const C=new Map();for(const i of T){const r=find(id[ix[i]]);let q=C.get(r);if(!q)C.set(r,q={A:0,S:0,f:[]});q.A+=ar(ix[i],ix[i+1],ix[i+2]);}
+  /* contornos abiertos: cada uno es la unión con el vientre */
+  const bp=new Map(),bf=a=>{let r=a;while(bp.get(r)!==r)r=bp.get(r);return r;},ed=[];for(const [q,t] of E){const a=Math.floor(q/nv),b=q-a*nv;for(const v of [a,b])if(!bp.has(v))bp.set(v,v);bp.set(bf(a),bf(b));for(let n=Math.abs(t);n>0;n--)ed.push(t>0?[b,a]:[a,b]);}
+  for(const [a,b] of ed){const r=bf(a);if(a===r||b===r)continue;const q=C.get(find(a));q.S+=ar(a,b,r);q.f.push(a,b,r);}
+  const ok=q=>q.A>4e-5&&q.S<.3*q.A,out=[];for(const i of T)if(ok(C.get(find(id[ix[i]]))))out.push(ix[i],ix[i+1],ix[i+2]);if(!out.length)return null;for(const q of C.values())if(ok(q))for(const v of q.f)out.push(v);
+  const ng=new THREE.BufferGeometry();ng.setAttribute('position',g.attributes.position);ng.setIndex(new THREE.BufferAttribute(new ix.constructor(out),1));ng.userData.v=[...new Set(out)];g.addEventListener('dispose',()=>ng.dispose());return ng;}
+function capTenBox(ng){const a=ng.attributes.position;let r=CAP.box.get(ng);if(r&&r.v===a.version&&r.a===a)return r.b;if(!r){r={b:new THREE.Box3()};CAP.box.set(ng,r);}r.v=a.version;r.a=a;r.b.makeEmpty();const p=a.array,v=new V3();for(const i of ng.userData.v)r.b.expandByPoint(v.set(p[i*3],p[i*3+1],p[i*3+2]));return r.b;}
 /* Proporción de tendón a lo largo del músculo (16 tramos entre sus extremos), leída del atributo horneado «vattr». */
 function capProf(g,f){const a=g.attributes.position,va=g.attributes.vattr;let r=CAP.prof.get(g);if(r&&r.v===a.version&&r.a===a)return r.t;if(!r){r={t:new Float32Array(16),c:new Float32Array(16)};CAP.prof.set(g,r);}r.v=a.version;r.a=a;
   const t=r.t,c=r.c,p=a.array;t.fill(0);c.fill(0);if(!va||!va.array)return t;const ex=p[f[1]]-p[f[0]],ey=p[f[1]+1]-p[f[0]+1],ez=p[f[1]+2]-p[f[0]+2],l=ex*ex+ey*ey+ez*ez||1,n=a.count,st=Math.max(1,n/600|0),w=va.array,k=va.itemSize;
@@ -2444,7 +2468,7 @@ varying vec3 vW;
    píxel y dibujaban su contorno con puntitos sobre el hueso. Los objetos sin cortar que estén más cerca siguen delante. */
 void frente(){float z=(viewMatrix*vec4(vW,1.0)).z;z=min(z+min(0.02,0.0005+12.0*length(fwidth(vW))),0.5*z);gl_FragDepth=clamp(0.5*(projectionMatrix[2][2]*z+projectionMatrix[3][2])/(-z)+0.5,0.0,1.0);}
 vec4 row(float i,float k){return texture2D(tP,vec2((k+0.5)/12.0,(i+0.5)/1024.0));}
-float idAt(vec2 uv){vec4 t=texture2D(tI,uv);return abs(t.b*255.0-uK)<0.5?floor(t.r*255.0+0.5)+256.0*floor(t.g*255.0+0.5):0.0;}
+float idAt(vec2 uv){vec4 t=texture2DLodEXT(tI,uv,0.0);/* sin derivadas: se lee dentro de bucles y ramas */return abs(t.b*255.0-uK)<0.5?floor(t.r*255.0+0.5)+256.0*floor(t.g*255.0+0.5):0.0;}
 float ridge(vec3 p){return 1.0-abs(2.0*ckN(p)-1.0);}
 /* perfil de la diáfisis (ver capShaft): fila r, tramo s, texel k; rad = radio del canal en un ángulo (0–16) */
 vec4 shT(float r,float s,float k){return texture2D(tS,vec2((s*5.0+k+0.5)/160.0,(r+0.5)/256.0));}
@@ -2452,11 +2476,13 @@ float shR(float r,float s,float a){vec4 v=shT(r,s,1.0+floor(a/4.0));float c=mod(
 /* celdas (fascículos): x = distancia al borde entre celdas, y = valor propio de la celda */
 vec2 cells(vec2 p){vec2 b=floor(p),f=p-b;float d1=9.0,d2=9.0,v=0.0;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=vec2(float(i),float(j));vec3 k=vec3(b+c,3.0);vec2 o=c+vec2(ckH(k),ckH(k+17.0))-f;float d=dot(o,o);if(d<d1){d2=d1;d1=d;v=ckH(k+41.0);}else if(d<d2)d2=d;}return vec2(sqrt(d2)-sqrt(d1),v);}
 void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
+  /* par: la otra parte del mismo músculo (vientre o tendón); entre ellas no hay borde */
+  vec4 c6=row(id,6.0);float par=id>0.5&&abs(c6.w)>0.5?abs(c6.w):-9.0;
   /* borde: vecinos a un píxel y medio de pantalla con otra pieza */
   vec2 e=px/res;float no=0.0,nz=0.0,nb=0.0,nd=0.0;
-  for(int i=0;i<8;i++){float a=float(i)*0.785398;float q=idAt(uv+vec2(cos(a),sin(a))*e*1.25);if(abs(q-id)>0.5){no+=1.0;nd=max(nd,q);}if(q<0.5)nz+=1.0;else nb=q;}
+  for(int i=0;i<8;i++){float a=float(i)*0.785398;float q=idAt(uv+vec2(cos(a),sin(a))*e*1.25);if(abs(q-id)>0.5&&abs(q-par)>0.5){no+=1.0;nd=max(nd,q);}if(q<0.5)nz+=1.0;else nb=q;}
   if(id<0.5){if(no<2.5)discard;float ka=row(nb,0.0).a;if(ka>7.5&&ka<8.5)discard;gl_FragColor=vec4(ckImg>0.5?vec3(0.05):vec3(0.16,0.09,0.07),min(0.75,(no-2.0)*0.22)*row(nb,5.0).x);return;}
-  vec4 c0=row(id,0.0),c1=row(id,1.0),c5=row(id,5.0),c6=row(id,6.0);float kind=c0.a,thk=c1.a,alpha=c5.x,lum=c5.y;
+  vec4 c0=row(id,0.0),c1=row(id,1.0),c5=row(id,5.0);float kind=c0.a,thk=c1.a,alpha=c5.x,lum=c5.y;
   vec3 q=vec3(dot(row(id,2.0),vec4(vW,1.0)),dot(row(id,3.0),vec4(vW,1.0)),dot(row(id,4.0),vec4(vW,1.0)));
   float fw=length(fwidth(vW))*0.7;
   /* pantalla ↔ metros sobre el plano: así el grosor de las bandas es el mismo desde cualquier ángulo */
@@ -2465,7 +2491,7 @@ void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
   float t=thk*(kind<0.5?mix(0.7,1.3,ckN(q*700.0)):1.0),ppm=max(length(ju*res),length(jv*res));
   float band=0.0,mid=0.0;
   if(thk>0.0&&t*ppm>0.7*px){float n=0.0,n2=0.0;for(int i=0;i<12;i++){if(ckLite>0.5&&(i==1||i==3||i==5||i==7||i==9||i==11))continue;float a=float(i)*0.523599+0.2;vec2 o=(ju*cos(a)+jv*sin(a));
-      if(abs(idAt(uv+o*t)-id)>0.5)n+=1.0;if(abs(idAt(uv+o*t*0.5)-id)>0.5)n2+=1.0;}
+      float i1=idAt(uv+o*t),i2=idAt(uv+o*t*0.5);if(abs(i1-id)>0.5&&abs(i1-par)>0.5)n+=1.0;if(abs(i2-id)>0.5&&abs(i2-par)>0.5)n2+=1.0;}
     band=clamp(n*0.6,0.0,1.0);mid=clamp(n2*0.6,0.0,1.0);band=max(band,mid);band*=smoothstep(0.7,1.8,t*ppm/px);}
   /* el borde entre el hueso y su cartílago es suave: la banda es fina y un trazo oscuro a cada lado la taparía */
   float edge=clamp(no/5.0,0.0,1.0)*(1.0-0.7*max(c6.z,nd>0.5?row(nd,6.0).z:0.0));vec3 col=c0.rgb;float g=ckImg>1.5?c5.a:c5.z;
@@ -2488,6 +2514,11 @@ void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
     vec4 p0=row(id,7.0+floor(u0/4.0)),p1=row(id,7.0+floor(u1/4.0));float k0=mod(u0,4.0),k1=mod(u1,4.0);
     float t0=k0<0.5?p0.x:k0<1.5?p0.y:k0<2.5?p0.z:p0.w,t1=k1<0.5?p1.x:k1<1.5?p1.y:k1<2.5?p1.z:p1.w;
     float ten=smoothstep(0.5,0.85,mix(t0,t1,clamp(u-u0,0.0,1.0))+0.18*(ckN(q*vec3(120.0,500.0,500.0))-0.5));
+    /* con cordón tendinoso propio: la unión se busca a lo largo de las fibras (hasta 8 mm a cada lado) y se dibuja con los
+       fascículos de una parte entre los de la otra; sd va de -1 (tendón) a 1 (vientre) */
+    if(par>0.0){float sd=c6.w>0.0?1.0:-1.0;vec3 fx=row(id,2.0).xyz;vec2 fp=vec2(dot(fx,uA),dot(fx,uB))*clamp(L*0.03,0.002,0.008);
+      if(par<3999.0&&length(fp)*ppm>1.5*px){float f=0.0;for(int i=1;i<=8;i++){vec2 o=(ju*fp.x+jv*fp.y)*(float(i)*0.125);f+=(abs(idAt(uv+o)-par)<0.5?1.0:0.0)+(abs(idAt(uv-o)-par)<0.5?1.0:0.0);}sd*=1.0-min(1.0,f/8.0);}
+      float st=mix(0.5,ckN(vec3(q.x*18.0,q.yz*650.0)),LOD(650.0))*0.6+ckN(vec3(q.x*12.0,q.yz*190.0))*0.4;ten=1.0-smoothstep(-0.3,0.3,sd+(st-0.5)*1.3);}
     vec3 s=vec3(q.x*0.06,q.yz);vec2 wb=vec2(ckN(vec3(q.x*25.0,q.yz*140.0)),ckN(vec3(q.x*25.0,q.yz*140.0)+9.0))-0.5;vec2 fz=q.yz+wb*0.004;
     vec2 c1a=cells(fz*vec2(400.0,470.0)),c2a=cells(fz*1500.0+5.0);float a1=LOD(420.0),a2=LOD(1500.0);
     float sep=(1.0-smoothstep(0.02,0.17,c1a.x))*a1,sep2=(1.0-smoothstep(0.02,0.22,c2a.x))*a2;float bl=mix(0.5,c1a.y,a1),fi=mix(0.5,ckN(s*2100.0),LOD(2100.0));
@@ -2542,15 +2573,20 @@ function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.va
       /* cartílago articular: por debajo de huesos, meniscos y ligamentos; solo si se llega a ver */
       if(u.sys==='oseo'&&I.ct===undefined){if(!CART.j)cartLoad();else if(performance.now()-T0>CAP.budget)CAP.pend=true;else I.ct=capCart(m);}
       if(I.ct&&.0012*mpp>_cB.distanceToPoint(_cV))L.push({m,I,b,ct:I.ct,op:mt.transparent?mt.opacity:1,x0:_cB.min.x-(ax===0?0:.004),y0:_cB.min.y-(ax===1?0:.004),z0:_cB.min.z-(ax===2?0:.004),x1:_cB.max.x+(ax===0?0:.004),y1:_cB.max.y+(ax===1?0:.004),z1:_cB.max.z+(ax===2?0:.004),p:(mt.transparent?0:100)+10.5});
-      L.push({m,I,b,op:mt.transparent?mt.opacity:1,x0:_cB.min.x,y0:_cB.min.y,z0:_cB.min.z,x1:_cB.max.x,y1:_cB.max.y,z1:_cB.max.z,p:(mt.transparent?0:100)+(CAP_PRI[b]===undefined?5:CAP_PRI[b])});}
+      L.push({m,I,b,op:mt.transparent?mt.opacity:1,x0:_cB.min.x,y0:_cB.min.y,z0:_cB.min.z,x1:_cB.max.x,y1:_cB.max.y,z1:_cB.max.z,p:(mt.transparent?0:100)+(CAP_PRI[b]===undefined?5:CAP_PRI[b])});
+      /* porción tendinosa: por encima de los vientres musculares y por debajo de lo demás */
+      if(b==='muscular'&&(I.tn===undefined||I.tv!==g.attributes.vattr)){if(performance.now()-T0>CAP.budget)CAP.pend=true;else{I.tn=capTen(g,I);I.tv=g.attributes.vattr;}}
+      if(I.tn){const o=L[L.length-1];_cB.copy(capTenBox(I.tn));if(!batchIdent(m.matrixWorld.elements))_cB.applyMatrix4(m.matrixWorld);
+        if((ax===0?_cB.min.x<at&&_cB.max.x>at:ax===1?_cB.min.y<at&&_cB.max.y>at:_cB.min.z<at&&_cB.max.z>at))L.push(Object.assign({},o,{tn:I.tn,bl:o,p:o.p+.5,x0:ax===0?at:_cB.min.x,y0:ax===1?at:_cB.min.y,z0:ax===2?at:_cB.min.z,x1:ax===0?at:_cB.max.x,y1:ax===1?at:_cB.max.y,z1:ax===2?at:_cB.max.z}));}}
     if(!L.length)continue;L.sort((a,b)=>a.p-b.p||b.I.V-a.I.V);const over=id+L.length-(CAP.H-1);if(over>0)L.splice(0,over);
     const C=CAP.scn.children;C.length=0;let n=0;
-    let nc=0;for(const o of L){id++;CAP.list[id]=o.m;const m=o.m,q=capMesh(CAP.Q,n,CAP.mQ);
+    let nc=0;for(const o of L){id++;o.id=id;CAP.list[id]=o.m;const m=o.m,q=capMesh(CAP.Q,n,CAP.mQ);
       if(o.ct){for(let k=0;k<4;k++){const t=capMesh(CAP.C[k],nc,CAP.mC[k]);t.geometry=o.ct;t.matrixWorld.copy(m.matrixWorld);C.push(t);}nc++;}
-      else{const a=capMesh(CAP.A,n,CAP.mA),b=capMesh(CAP.B,n,CAP.mB);a.geometry=b.geometry=o.I.geo;a.matrixWorld.copy(m.matrixWorld);b.matrixWorld.copy(m.matrixWorld);C.push(a,b);}n++;
+      else{const a=capMesh(CAP.A,n,CAP.mA),b=capMesh(CAP.B,n,CAP.mB);a.geometry=b.geometry=o.tn||o.I.geo;a.matrixWorld.copy(m.matrixWorld);b.matrixWorld.copy(m.matrixWorld);C.push(a,b);}n++;
       const e=q.matrixWorld.elements;e.fill(0);e[15]=1;e[12]=o.x0;e[13]=o.y0;e[14]=o.z0;e[3]=id;e[7]=pi+1;
       if(ax===0){e[1]=o.y1-o.y0;e[6]=o.z1-o.z0;}else if(ax===1){e[0]=o.x1-o.x0;e[6]=o.z1-o.z0;}else{e[0]=o.x1-o.x0;e[5]=o.y1-o.y0;}
-      C.push(q);capRow(D,id*W*4,o);}
+      C.push(q);capRow(D,id*W*4,o);
+      if(o.tn&&o.bl.id){D[id*W*4+27]=-o.bl.id;D[o.bl.id*W*4+27]=id;}}
     renderer.clearStencil();renderer.render(CAP.scn,cam);any=true;
     const M=Z.material.uniforms;M.uN.value.set(nx,ny,nz);M.uA.value.set(ax===0?0:1,ax===0?1:0,0);M.uB.value.set(0,ax===2?1:0,ax===2?0:1);
     /* rectángulo que cubre todo lo cortado en este plano */
@@ -2580,7 +2616,7 @@ function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u
   const a=w(f[0]),b=w(f[1]),d=w(f[2]);let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];const L=Math.hypot(x,y,z)||1e-6;x/=L;y/=L;z/=L;
   let X=d[0]-a[0],Y=d[1]-a[1],Z=d[2]-a[2];const t=X*x+Y*y+Z*z;X-=t*x;Y-=t*y;Z-=t*z;let l=Math.hypot(X,Y,Z);if(l<1e-7){X=-y;Y=x;Z=0;l=Math.hypot(X,Y)||1;}X/=l;Y/=l;Z/=l;
   const R=[x,y,z,X,Y,Z,y*Z-z*Y,z*X-x*Z,x*Y-y*X];for(let j=0;j<3;j++){const q=o+8+j*4;D[q]=R[j*3];D[q+1]=R[j*3+1];D[q+2]=R[j*3+2];D[q+3]=-(R[j*3]*a[0]+R[j*3+1]*a[1]+R[j*3+2]*a[2]);}
-  D[o+20]=it.op;D[o+21]=lum;D[o+22]=gk[0];D[o+23]=gk[1];D[o+24]=L;D[o+25]=I.sh||0;D[o+26]=it.ct?1:0;
+  D[o+20]=it.op;D[o+21]=lum;D[o+22]=gk[0];D[o+23]=gk[1];D[o+24]=L;D[o+25]=I.sh||0;D[o+26]=it.ct?1:0;D[o+27]=it.tn?-4000:I.tn?4000:0;/* c6.w: 0 sin tendón propio; > 0 vientre y < 0 tendón, con el número de la otra parte */
   if(kind===1)D.set(capProf(g,f),o+28);}
 scene.onBeforeRender=(r,s,cam,rt)=>{if(s.overrideMaterial)return;if(rt||!cam.isPerspectiveCamera){if(CAP_U.value||CAP.shown)capOff();return;}
   try{capUpdate(cam);}catch(e){CAP.on=false;try{capOff();}catch(_){}console.warn('corte',e);}};
