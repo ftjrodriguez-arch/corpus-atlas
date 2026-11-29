@@ -24,6 +24,7 @@ const CL = /^(troclear|trocoide|esferoidea|condilea|silla|plana|bicondilea|sinde
 for (const m of D.mods) {
   const p = m.id;
   for (const k of ['n', 'lead', 'clin']) t5(m[k], p + '.' + k);
+  if (m.aviso !== undefined) t5(m.aviso, p + '.aviso');
   (m.bio || []).forEach((b, i) => t5(b, p + '.bio' + i));
   if ((m.bio || []).length < 2) bad(p, 'faltan ideas de biomecánica');
   m.arts.forEach((x, i) => {

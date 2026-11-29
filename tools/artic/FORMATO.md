@@ -9,7 +9,8 @@ Archivo: {"mods":[MOD,...]}
 MOD = {
  "id": "codo", "rom": ["codo","antebrazo"],      // ids de ROM que cubre
  "central": true,                                 // solo en columna, pelvis y ATM: sin lado; se ven las dos mitades
- "n": T5, "lead": T5,                             // nombre y 1-2 frases de presentación
+ "aviso": T5,                                     // opcional: qué simplifica el simulador en este módulo; se ve en «Movimiento»
+"n": T5, "lead": T5,                             // nombre y 1-2 frases de presentación
  "arts": [ {                                      // TODAS las articulaciones del complejo
     "n": T5, "tipo": T5,                          // p. ej. Humerocubital / «Sinovial troclear (gínglimo, bisagra)»
     "clase": "troclear|trocoide|esferoidea|condilea|silla|plana|bicondilea|sindesmosis|sinfisis|compuesta|funcional",
