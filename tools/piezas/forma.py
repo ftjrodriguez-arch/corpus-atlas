@@ -90,3 +90,47 @@ def secciones(X, D, W, T, k, exp=.8):
     q = lambda v: np.sign(v) * np.abs(v) ** exp
     return tan, (X[:, None] + B[:, None] * (W / 2)[:, None, None] * q(np.cos(an))[None, :, None]
                  + D[:, None] * (T / 2)[:, None, None] * q(np.sin(an))[None, :, None])
+
+
+def majorante(x, h):
+    """Menor función cóncava que queda por encima de h(x): el perfil de una banda tensa apoyada en los relieves."""
+    k = [i for i in range(len(x)) if np.isfinite(h[i])]
+    P = []
+    for i in k:
+        while len(P) >= 2 and (h[P[-1]] - h[P[-2]]) * (x[i] - x[P[-2]]) <= (h[i] - h[P[-2]]) * (x[P[-1]] - x[P[-2]]):
+            P.pop()
+        P.append(i)
+    return np.interp(x, x[P], h[P])
+
+
+def banda(t, P0, P1, d, w0, w1, NU, NV, grosor, hueco=.0001, medio=1.0, lejos=.04, filos=.35, ondas=0.0):
+    """Banda tensa de P0 a P1 apoyada por fuera (dirección d) sobre lo que contiene el árbol t. w0, w1: anchos en los extremos;
+    medio: factor del ancho en el centro. Devuelve una malla cerrada con los bordes más finos."""
+    P0, P1, d = np.asarray(P0, float), np.asarray(P1, float), unit(d)
+    e = P1 - P0
+    L = np.linalg.norm(e - e @ d * d)
+    e1 = unit(e - e @ d * d)
+    e2 = np.cross(d, e1)
+    U = np.linspace(0, 1, NU)
+    Vv = np.linspace(-.5, .5, NV)
+    H = np.full((NU, NV), np.nan)
+    Q = np.zeros((NU, NV, 3))
+    base = P0 - P0 @ d * d
+    for i, u in enumerate(U):
+        w = (w0 + (w1 - w0) * u) * (1 + (medio - 1) * 4 * u * (1 - u))
+        for j, v in enumerate(Vv):
+            q = base + e1 * (L * u) + e2 * (w * v) + e1 * (ondas * np.sin(7 * v + 2) * (1 if u > .5 else -1) * abs(2 * u - 1) ** 2)
+            Q[i, j] = q
+            top = q + d * (max(P0 @ d, P1 @ d) + lejos)
+            h = rayo(t, top, -d, 2 * lejos)
+            if h:
+                H[i, j] = h[0] @ d
+    S = np.stack([majorante(U, H[:, j]) for j in range(NV)], 1)
+    for _ in range(12):
+        A = suavizar_rejilla(S[..., None], 1)[..., 0]
+        S = np.where(np.isfinite(H), np.maximum(A, H), A)
+    g = grosor * (filos + (1 - filos) * np.minimum(1, (0.5 - np.abs(Vv)) * 6))[None, :] * np.ones((NU, 1))
+    g = g * (1 - .45 * np.abs(2 * U - 1) ** 6)[:, None]
+    B = Q + d * (S + hueco)[..., None]
+    T = Q + d * (S + hueco + g)[..., None]
+    return lamina(T, B)
