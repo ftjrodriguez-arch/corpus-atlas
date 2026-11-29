@@ -26,8 +26,10 @@ contacto con los huesos, carga de mallas o posturas de `CTESTS`). Con el servido
   inverso) y posturas del lado izquierdo con páginas recién abiertas, y comprueba la vuelta exacta al reposo.
   Segundo argumento opcional: ids de `CTESTS` separados por comas.
 - `hrorden.js`: si la alta resolución llega con una postura ya puesta, el resultado es el mismo que si se carga antes.
-- `preparacion.js`: si se mueve antes de que termine la preparación (forma provisional), la postura acaba igual que si se espera.
-  También empieza el campo de distancias de cada hueso en reposo, mueve el hueso a medias y comprueba que el resultado no cambia.
+- `preparacion.js`: la preparación por partes no cambia el resultado. Compara los bytes de posiciones y normales, sin redondear, con
+  páginas donde se ha esperado: campos de distancia con el hueso movido a medias; estado de la sentadilla y la marcha al preparar su
+  ciclo; posturas, sentadilla y marcha pedidas antes de tiempo (hombre y mujer); y salir, cambiar de actividad, de lado o de cuerpo
+  o cargar la alta resolución a mitad. Tarda unos 6 minutos. Se puede acotar: `node preparacion.js URL m campos,posturas,casos`.
 - `picos.js`: busca picos aislados y valores NaN o Infinity al 80, 90 y 100 % de cada movimiento con lado: hombre y mujer, malla
   normal y alta resolución, derecha e izquierda. Se puede acotar: `node picos.js URL m normal R 1 codo,rodilla`.
   `PICO_MM` (6) y `PICO_VEC` (4) son los límites, y `PICO_TOP=n` enseña los puntos más apartados. Quedan picos pequeños

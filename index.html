@@ -3767,7 +3767,7 @@ function gxRun(want){if(GXW){if(want.length)GXW.want=want;return;}const W=GXW={w
   next();}
 /* ───── Transición entre dos formas de la misma postura ─────
    Al pasar de la forma rápida o provisional a la completa, los puntos saltaban. La diferencia entre lo que se veía y la forma nueva se suma
-   a esta y baja a cero en SHP_T ms, también si la postura sigue cambiando. Al terminar queda exactamente la forma calculada.
+   a esta y baja a cero en SHP_T ms (o en 8 fotogramas, si tardan más), también si la postura sigue cambiando. Al terminar queda exactamente la forma calculada.
    Si se pide el cálculo completo desde fuera (MUS_HQ), la transición se anula */
 let SHP=null,SHP_HQ=false,SHP_IN=false;const SHP_T=260;
 function shpBegin(A){if(SHP&&(!A.length||MUS_HQ&&!SHP_IN))SHP=null;if(SHP)for(const e of SHP.l.values())e.P=null;}
@@ -3775,13 +3775,14 @@ function shpHQ(A){SHP_IN=true;MUS_HQ=true;try{return deform(A);}finally{MUS_HQ=f
 function shpSwap(A,hq){const V=new Map();for(const m of deformed){const u=m.userData;if(BS(u.sys)!=='oseo'&&u.sys!=='insercion'&&visibleDeep(m)){const G=m.geometry.attributes;V.set(m,[G.position.array.slice(),G.normal.array.slice()]);}}
   SHP=null;SHP_IN=true;MUS_HQ=hq;try{deform(A);}finally{MUS_HQ=false;SHP_IN=false;}
   const l=new Map();for(const [m,[P0,N0]] of V){if(!deformed.has(m))continue;const G=m.geometry.attributes,P=G.position.array,N=G.normal.array;if(P.length!==P0.length)continue;let d=0;for(let i=0;i<P.length;i++){P0[i]-=P[i];N0[i]-=N[i];const e=Math.abs(P0[i]);if(e>d)d=e;}if(d>5e-5)l.set(m,{g:m.geometry,D:P0,E:N0,P:null,N:null});}
-  if(l.size){SHP={l,t:performance.now()};shpPut(1);}}
+  if(l.size){SHP={l,t:performance.now(),a:0};shpPut(1);}}
 /* suma la diferencia que queda a la forma recién calculada (que se guarda, para poder terminar en ella) */
 function shpPut(k){for(const [m,e] of SHP.l){if(m.geometry!==e.g||!deformed.has(m)){SHP.l.delete(m);continue;}const G=m.geometry.attributes,P=G.position.array,N=G.normal.array;if(!e.P){e.P=P.slice();e.N=N.slice();}
     if(k>0)for(let i=0;i<P.length;i++){P[i]=e.P[i]+k*e.D[i];N[i]=e.N[i]+k*e.E[i];}else{P.set(e.P);N.set(e.N);}G.position.needsUpdate=G.normal.needsUpdate=true;m.geometry.computeBoundingSphere();}}
-const shpK=now=>{const t=Math.max(0,Math.min(1,(now-SHP.t)/SHP_T));return 1-t*t*(3-2*t);};
-function shpEnd(){if(!SHP||SHP_IN&&!MUS_HQ)return;const k=shpK(performance.now());if(k>0)shpPut(k);else SHP=null;}
-function shpTick(){if(!SHP)return;const k=shpK(performance.now());shpPut(k);if(k<=0)SHP=null;DRAW.force=true;}
+/* avanza con el reloj, pero como mucho 1/8 por fotograma: en un equipo lento dura más y sigue siendo continua */
+const shpK=()=>{const t=SHP.a;return 1-t*t*(3-2*t);};
+function shpEnd(){if(!SHP||SHP_IN&&!MUS_HQ)return;const k=shpK();if(k>0)shpPut(k);else SHP=null;}
+function shpTick(){if(!SHP)return;const n=performance.now();SHP.a=Math.min(1,SHP.a+Math.min(0.125,(n-SHP.t)/SHP_T));SHP.t=n;const k=shpK();shpPut(k);if(k<=0)SHP=null;DRAW.force=true;}
 /* articulaciones de una postura, con el eje, el giro y el desplazamiento que usa deform */
 function poseOps(active){
   active=active.map(a=>{if(a.tr||!/^(knee|cmc)_/.test(a.jn))return a;if(a.jn[0]==='c'){const t=cmcTr(a.q,a.jn);return t?Object.assign({},a,{tr:t}):a;}const t=kneeTr(a.q,a.jn);return t?Object.assign({},a,{tr:t}):a;});
