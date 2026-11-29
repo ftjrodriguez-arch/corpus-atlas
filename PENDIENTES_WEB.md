@@ -66,6 +66,6 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 ## 7. Mejoras
 | N.º | Mejora | Estado | Prueba o motivo |
 |---|---|---|---|
-| 7.1 | Módulos de columna, pelvis y mandíbula (ATM) | 🔧 | Motor listo (dos mitades, músculos por lado y pelvis sin movimiento), contenido revisado (90 de 90 lados correctos) y mandíbula corregida: 9,9 mm de lateralidad sin que retroceda ningún cóndilo. Faltan las correcciones de texto. |
+| 7.1 | Módulos de columna, pelvis y mandíbula (ATM) | ✅ | Cinco módulos nuevos (cervical, torácica y costillas, lumbar, pelvis y ATM) con 15 cortes; revisión clínica aplicada (90 de 90 lados correctos). 31 movimientos y direcciones comprobados: cada músculo se colorea en su lado. Los otros nueve módulos no cambian (90 estados idénticos). Pendiente de revisión profesional. |
 | 7.2 | Guardar los tráileres como vídeo, sin servidor | ✅ | El tráiler se guarda en el propio dispositivo (MP4 o WebM según el navegador), con rótulos y atribución CC BY-SA. Probado y abierto en Chrome: 1280×720 (57 s) y vertical 720×1280 (64 s). Cancelar o cerrar no descarga nada. No incluye voz: el navegador no la entrega. Falta Safari y un móvil real (5.5). |
 | 7.3 | Dividir `index.html` sin romper el uso sin conexión | ⬜ | |

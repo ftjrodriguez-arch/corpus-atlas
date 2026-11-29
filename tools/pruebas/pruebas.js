@@ -64,7 +64,7 @@ const buscar=(p,t)=>p.evaluate(async t=>{const q=document.querySelector('#q');q.
    $('#artCard [data-sec=mov]').click();const s=$('#amK');s.value=100;s.dispatchEvent(new Event('input'));await z(400);const deg=$('#amDeg').textContent;
    $('#artCard [data-sec=corte]').click();await z(1500);const cortes=document.querySelectorAll('#artCard [data-cut]').length;
    $('#amTrB').click();await z(1200);const tr=!!$('#amTr p').textContent;$('#amTr [data-a=x]').click();await z(500);const fin=!$('#amTr');$('#amX').click();await z(800);return {n,tipos,prim,op,deg,cortes,tr,fin,igual:est()===antes,fuera:!document.body.classList.contains('am-on')};});
- ok(am.n===9&&am.tipos>=2&&am.prim>0&&am.op>0&&am.deg==='135°'&&am.cortes>0&&am.tr&&am.fin&&am.igual&&am.fuera,'Módulos de articulaciones: tipo, músculos, movimiento, corte, tráiler y salida',JSON.stringify(am));
+ ok(am.n===14&&am.tipos>=2&&am.prim>0&&am.op>0&&am.deg==='135°'&&am.cortes>0&&am.tr&&am.fin&&am.igual&&am.fuera,'Módulos de articulaciones: tipo, músculos, movimiento, corte, tráiler y salida',JSON.stringify(am));
  ok(!errs.length,'Sin errores de JavaScript (escritorio)',errs.slice(0,2).join(' | '));ok(!bad.length,'Sin descargas fallidas',bad.slice(0,3).join(' | '));
  await p.close();
  /* ── teléfono ── */
