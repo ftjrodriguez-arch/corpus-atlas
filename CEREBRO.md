@@ -98,6 +98,9 @@ Pendiente de revisión clínica: el 27 %, el 38° de dorsiflexión en carga y la
 - 2026-11-14 · Etiquetas en reposo cada 120 ms (v155): cuando no se dibuja, `frame0` recoloca etiquetas y pines a ~8 Hz; cuando se dibuja, en cada fotograma.
 - 2026-11-28 · Módulos de articulaciones sobre el simulador existente (v172) · Motivo: una sola biomecánica para el rango articular, los módulos y el tráiler · Descartado: animaciones o vídeos grabados aparte (no se pueden girar, pesan y envejecen).
 - 2026-11-28 · Superficie del corte calculada por píxel con esténcil (v172) · Motivo: la tapa por caras traseras enseñaba la pared lejana y mezclaba las piezas que se solapan · Descartado: cortar la geometría con operaciones booleanas en cada fotograma (muy costoso, y muchas mallas son láminas abiertas).
+- 2026-11-29 · Músculos con grafo elástico (v173) · Motivo: los pesos por cercanía desgarraban el hombro y dependían del orden de carga; con unas decenas de nodos por músculo, los extremos van fijos a su hueso y el resto busca la forma menos deformada, en contacto con el hueso. Son ajustes geométricos, no una simulación fisiológica · Descartado: más correcciones por pieza, y el grafo en flexores del codo e isquiotibiales (abría huecos u ondulaba los tendones).
+- 2026-11-29 · Cartílago de la superficie y del corte con los mismos datos (v173) · Motivo: `vattr.b` marcaba alvéolos y la sindesmosis y casi no marcaba los cóndilos · Descartado: pintar cartílago donde el modelo no permite delimitarlo.
+- 2026-11-29 · Código en partes (`src/`), pero un único `index.html` publicado (v173) · Motivo: con varios archivos, el service worker podría mezclar una página nueva con código antiguo, y todo el código comparte un ámbito que depende del orden · Descartado: módulos ES cargados por separado.
 
 ## Registro de verificación
 (fecha · elemento · iteraciones · defectos corregidos · pendientes)

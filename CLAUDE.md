@@ -15,7 +15,7 @@ Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decis
 1. Sube `const V='corpus-vNNN'` en `sw.js` **y** `const APP_V='corpus-vNNN'` en `index.html` (deben coincidir: el aviso de actualización los compara).
    `MV` solo cambia si cambian las mallas (m2/, hr/, draco/).
 2. Añade un párrafo «En vNNN …» al README.
-3. Pruebas: `python -m http.server 8765` y `node tools/pruebas/pruebas.js http://localhost:8765/index.html` (todas en ✔).
+3. Pruebas: `python -m http.server 8765` y `node tools/pruebas/pruebas.js http://localhost:8765/index.html` (todas en ✔). Comprueba también `node tools/fuente.js comprobar` y `node tools/artic/validar.js data/artic.json`; si cambia el movimiento, ejecuta las pruebas de `tools/pruebas/LEEME.md`.
 4. Verificación visual de cualquier cambio de movimiento: `qa/visual/` (`?qa` activa `window.__qa` con `ev` y `render`).
 5. Commit en español («vNNN: …»), push a `main`, comprueba en la web que `sw.js` sirve la versión nueva, y actualiza Graphify.
 
@@ -129,7 +129,22 @@ Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decis
 - **Cortes**: `capUpdate` calcula con esténcil, en una imagen aparte, qué pieza ocupa cada punto; se ejecuta en `scene.onBeforeRender` (no asignar otro). `capInfo`/`capClose` separan las piezas cerradas de las láminas. `capShaft` y `CAP_SHAFT` dibujan el canal medular (fracciones didácticas, pendientes de revisión). `?nocap` vuelve a la tapa anterior; la vuelta automática tras un fallo no está probada. Quien cambie posiciones debe poner `needsUpdate=true`. `sectLocal(pl,centro,d,{inv})`, `sectLocalOff()` y `sectLocalOn()` cortan sin tocar las preferencias.
 - **Movimiento**: los pesos se calculan con la postura de reposo (`restSph`; nunca con `geometry.boundingSphere`, que cambia al deformar) y se descartan al cargar los huesos. `digF` mantiene rígidas las falanges y `DIG_C` fija sus centros; `FIBR`/`fibW` reparten las partes blandas entre dos huesos; `foreW`/`forePush` se ocupan de la pronación, y `PAT_K`/`kxInit`/`kxMap`, de la rótula y el cuádriceps. La tabla de la rótula y los ejes nuevos necesitan revisión profesional.
 - **Lista de trabajo con el estado de cada punto: `PENDIENTES_WEB.md`.** Se actualiza al cerrar cada uno.
-- Pendiente: axila rota con el hombro cerca de 180° (ya estaba en v171); jirones en pronación del flexor largo del pulgar (n1719) y de la cabeza radial del flexor superficial (n1717) (probar foreRelax vigilando que no entren más en el hueso: en n1718 aumentaba); x22 (palmar corto) tiene forma de losa en la malla de origen; penetraciones en la inversión y la eversión del tobillo; el tríceps debería deslizarse como el cuádriceps; algunas mallas reúnen los ligamentos de varios dedos y se colorean todos a la vez; comprobar las fuentes citadas en `artic.json` y revisar las traducciones con hablantes nativos; contrastar cada texto de corte con lo que se ve; probar en un móvil real.
+- Pendiente en v172 (estado actual en `PENDIENTES_WEB.md`): axila rota con el hombro cerca de 180° (ya estaba en v171); jirones en pronación del flexor largo del pulgar (n1719) y de la cabeza radial del flexor superficial (n1717) (probar foreRelax vigilando que no entren más en el hueso: en n1718 aumentaba); x22 (palmar corto) tiene forma de losa en la malla de origen; penetraciones en la inversión y la eversión del tobillo; el tríceps debería deslizarse como el cuádriceps; algunas mallas reúnen los ligamentos de varios dedos y se colorean todos a la vez; comprobar las fuentes citadas en `artic.json` y revisar las traducciones con hablantes nativos; contrastar cada texto de corte con lo que se ve; probar en un móvil real.
+
+## v173 (módulos centrales, movimiento con grafo elástico, cartílago e idiomas)
+- **Código por partes:** `index.html` sigue siendo el único archivo que se publica, para no mezclar versiones en la caché. `src/` contiene el mismo código en partes y `tools/fuente.js` lo gestiona: `montar` (src → index.html), `dividir` (index.html → src) y `comprobar`. Después de unir ramas o cambiar `index.html`, ejecuta `node tools/fuente.js dividir`. Las secciones que sirven de marca no se pueden renombrar sin cambiar la lista `PARTES`. **No uses `--forzar` sin comparar antes los dos lados.**
+- **Módulos centrales** (`cervical`, `torax`, `lumbar`, `pelvis`, `atm`): `central:true`, `amCen`, `amOwn`, `amLado`, `AM_CEN` (encuadre), `AM_CENC` (centro de los cortes), `AM_CENX` (huesos de inserción; no se usan en los cortes) y `grupos[].lados` (`ipsi` o `contra`). El campo opcional `aviso` se muestra en Movimiento.
+- **Vídeo del tráiler:** `amRecStart`, `amRecStop` y `amRecFrame` (`MediaRecorder`). No sale nada del dispositivo. La voz no se puede grabar.
+- **Movimiento:** `GX_REG` y `GX_T` definen los grafos; `gxBuild`, `gxSolve`, `gxBind` y `gxSkin` los calculan, y `gxKnots`/`gxBlend` guardan posturas fijas (no en el rango articular del hombro). `boneContact` es el contacto con los huesos. Son ajustes geométricos: **no los presentes como fisiología** (`avisoMov`). Al cambiar una malla, `softReset` y `boneReset` borran sus datos guardados: cualquier carga de mallas nueva debe pasar por `geoChanged`. El cálculo de `bsdf` en tandas usa una copia de las posiciones del hueso, nunca las actuales.
+- **Valores sin fuente, pendientes de revisión:** rotación interna del húmero por encima de 90° de flexión (`physio`), `ankleSplit` (0,36), `kxDx` (rótula, 40 %) y `cmcTr` (1 mm). No los cambies sin una revisión clínica. Si cambian los huesos, regenera el cartílago.
+- **Codo:** el valor de las posturas no es el ángulo clínico: `13` es la extensión completa, `3` son unos 10° de flexión, `-82` son 90° y `-133` son 140°. En los ejercicios no sumes `sc z` a la elevación del brazo, porque `physio` ya mueve la clavícula. El lado izquierdo lleva el signo contrario.
+- **Cartílago:** `data/cartilago.json` sale de `tools/cartilago/generar.js` (repetible). `cartFix` lo pasa a cada malla: de ahí salen el color (`vattr.b`) y el volumen del corte (`CAP_CART`, grosor didáctico). **Tendones:** `data/tendones.json`, de `tools/tendones/generar.js`, con `tenFix`. Repítelo si cambian las mallas de los músculos.
+- **Piezas retiradas:** `OCULTAS`. `sinId` deja las piezas sin identificar fuera de las preguntas. `sumGeo` une los interóseos palmares.
+- **Idiomas:** al arrancar, `I18N` todavía es `null`: compruébalo antes de usarlo (por no hacerlo, la app no cargaba en francés ni en alemán). Una palabra corta puede significar cosas distintas («VI», «Frontal», «Piramidal»): usa un texto español más preciso en vez de cambiar su traducción. El registro de mediciones guarda siempre `Activo` o `Pasivo`.
+- **Unir JSON** en mitad de un `git merge` con conflictos: `py -X utf8 tools/unir_json.py`. Antes de guardar una unión, comprueba que no queden conflictos (`git diff --name-only --diff-filter=U`) ni marcas.
+- **Pruebas del movimiento** (aparte de la batería): `regresion.js`, `hrorden.js`, `preparacion.js` y `picos.js`, en `tools/pruebas/` (ver `LEEME.md`).
+- **No vuelvas a ejecutar `tools/extras.py`:** borraría los nombres en francés y alemán y las correcciones de `extras.json`.
+- **Guías:** `docs/REVISION_PROFESIONAL.md`, `docs/PRUEBA_MOVIL.md` y `docs/DECISIONES.md`.
 
 ## Fuentes abiertas comprobadas (2026-11-20, leídas en su página)
 - HuBMAP HRA 3D Reference Object Library: CC BY 4.0 (archivo LICENSE del repositorio). Usado en v161 y v169.
@@ -144,7 +159,6 @@ Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decis
 - Interfaz móvil nueva programada en v147–v148 (barra inferior, capas en fila, hoja de estructura tocada): recoger opiniones y pulir.
 - Al fusionar el artefacto con la web, los bloques nuevos al principio o al final del archivo se pierden: ponerlos en mitad (p. ej. antes de `<header>`).
 - Revisión por un fisioterapeuta de los parámetros de la sentadilla.
-- Dividir `index.html` en módulos sin romper el modo sin conexión.
 - Ideas: perfil de movilidad desde las mediciones del paciente; puente de glúteo; activación muscular continua.
 
 ## Atribución de commits
