@@ -20,7 +20,7 @@ const bad = (p, m) => { n++; console.log('✘', p, m); };
 const t5 = (x, p) => { if (!Array.isArray(x) || x.length !== 5 || x.some(s => typeof s !== 'string' || !s.trim())) bad(p, 'no es T5'); };
 const en = (s, k, p) => { if (!E[k].has(s)) bad(p, `no existe en ${k}: ${s}`); };
 const mv = (k, p) => { if (!K.has(k)) bad(p, 'movimiento desconocido: ' + k); };
-const CL = /^(troclear|trocoide|esferoidea|condilea|silla|plana|bicondilea|sindesmosis|compuesta|funcional)$/;
+const CL = /^(troclear|trocoide|esferoidea|condilea|silla|plana|bicondilea|sindesmosis|compuesta|funcional|sinfisis)$/;
 for (const m of D.mods) {
   const p = m.id;
   for (const k of ['n', 'lead', 'clin']) t5(m[k], p + '.' + k);

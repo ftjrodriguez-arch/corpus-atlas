@@ -12,7 +12,7 @@ MOD = {
  "n": T5, "lead": T5,                             // nombre y 1-2 frases de presentación
  "arts": [ {                                      // TODAS las articulaciones del complejo
     "n": T5, "tipo": T5,                          // p. ej. Humerocubital / «Sinovial troclear (gínglimo, bisagra)»
-    "clase": "troclear|trocoide|esferoidea|condilea|silla|plana|bicondilea|sindesmosis|compuesta|funcional",
+    "clase": "troclear|trocoide|esferoidea|condilea|silla|plana|bicondilea|sindesmosis|sinfisis|compuesta|funcional",
     "gl": 1,                                      // grados de libertad fisiológicos (0 si solo hay juego articular)
     "ejes": T5, "sup": T5,                        // ejes y planos; superficies articulares (qué encaja con qué)
     "mv": ["codo|Flexión","codo|Extensión"],      // [] si no hay movimiento simulado
