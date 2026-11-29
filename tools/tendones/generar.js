@@ -19,7 +19,7 @@
 const {chromium}=require('playwright');const fs=require('fs');
 const [,,URL_='http://localhost:8765/index.html',OUT='data/tendones.json',SOLO]=process.argv;
 /* Excepciones tras mirar cada resultado: aquí no hay tendón diferenciado o la meseta es fibra muscular */
-const NO=/^(Rotatores|Platysma|Diaphragm|.*intercostal.*|Levatores .*|Multifidus .*|Interspinales .*|.*intertransversarii.*|Intertransversarii.*|.*orbicularis.*|.*aponeurosis|.*retinacul.*|.*fascia.*|.*ligament|Linea alba|Iliotibial tract|Cremaster muscle|.*muscle of tongue|Auricularis .*|.*trapezius.*|Rhomboid .*|Serratus .*|Transversus .*|.*abdominal oblique.*|Latissimus dorsi muscle|Gluteus .*|Subcostales.*|Tendinous .*|Psoas major|Quadratus lumborum muscle|Pubococcygeus muscle|Mylohyoid muscle|Inferior oblique muscle|Depressor anguli oris|Temporalis muscle|Scalenus .*|Longus .*|Semispinalis capitis muscle|Supinator)$/i;
+const NO=/^(Rotatores|Platysma|Diaphragm|.*intercostal.*|Levatores .*|Multifidus .*|Interspinales .*|.*intertransversarii.*|Intertransversarii.*|.*orbicularis.*|.*aponeurosis|.*retinacul.*|.*fascia.*|.*ligament|Linea alba|Iliotibial tract|Cremaster muscle|.*muscle of tongue|Auricularis .*|.*trapezius.*|Rhomboid .*|Serratus .*|Transversus .*|.*abdominal oblique.*|Latissimus dorsi muscle|Gluteus .*|Subcostales.*|Tendinous .*|Quadratus lumborum muscle|Pubococcygeus muscle|Mylohyoid muscle|Inferior oblique muscle|Depressor anguli oris|Temporalis muscle|Scalenus .*|Longus .*|Semispinalis capitis muscle|Supinator)$/i;
 /* En los dos del pie el tendón distal es casi tan grueso como el vientre, que es delgado, y la sección no los separa; en el
    palmar largo la malla incluye el abanico de la aponeurosis palmar (tendón y abanico son fibrosos). Se fija la
    distancia por la superficie desde la punta distal, en m: [tendón completo, empieza el vientre], con la unión a la altura
@@ -27,13 +27,32 @@ const NO=/^(Rotatores|Platysma|Diaphragm|.*intercostal.*|Levatores .*|Multifidus
 const FIJO={'Extensor hallucis longus':[.145,.175],'Fibularis tertius muscle':[.045,.07],'Palmaris longus muscle':[.2,.23]};
 /* Marcas antiguas que no son tendón: el criterio de grosor también blanqueaba los bordes finos y carnosos. 1 = se quitan
    todas; [eje, a, b] = se conservan al pasar de a a b en la altura («y») o en la distancia al plano medio («x») dentro del
-   músculo, de 0 a 1 (por ejemplo, en el subescapular solo queda la mitad lateral, que lleva el tendón). */
+   músculo, de 0 a 1 (por ejemplo, en el subescapular solo queda la mitad lateral, que lleva el tendón). En el recto posterior mayor se conserva el origen:
+   las marcas están pegadas al axis y dentro de su área de origen (n326). En el geniogloso no: ninguna llega a menos de 2 mm
+   de la mandíbula y no hay área de origen, así que la malla no permite localizar su origen tendinoso (límite declarado). */
 const LIMPIA={'Levator anguli oris':1,'Ary-epiglottic part of oblique arytenoid muscle':1,'Rectus lateralis capitis muscle':1,'Genioglossus muscle':1,'Medial pterygoid muscle':1,'Obliquus inferior capitis muscle':1,
- 'Rectus posterior major capitis muscle':1,'Dorsal parts of lateral intertransversarii lumborum muscles':1,'Ventral parts of lateral intertransversarii lumborum muscles':1,'Quadratus femoris muscle':1,'Pronator quadratus':1,'Quadratus lumborum muscle':1,
- 'Subscapularis muscle':['x',.5,.75],'Infraspinatus muscle':['x',.5,.75],'Supraspinatus muscle':['x',.5,.7],'Teres minor muscle':['x',.5,.7],'Clavicular head of pectoralis major muscle':['x',.6,.8],'Iliacus muscle':['y',.4,.25],'Brachialis muscle':['y',.5,.35]};
-const CODIGO=`(async(SOLO,NO,FIJO,LIMPIA)=>{const ST=.003,out={},rep=[];const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
- for(const m of meshes){const u=m.userData;if(BS(u.sys)!=='muscular'||FIBRO.test(u.c.en)||(SOLO&&!SOLO.test(u.c.en)))continue;const no=NO.test(u.c.en);
+ 'Dorsal parts of lateral intertransversarii lumborum muscles':1,'Ventral parts of lateral intertransversarii lumborum muscles':1,'Quadratus femoris muscle':1,'Pronator quadratus':1,'Quadratus lumborum muscle':1,
+ 'Subscapularis muscle':['x',.5,.75],'Infraspinatus muscle':['x',.5,.75],'Supraspinatus muscle':['x',.5,.7],'Teres minor muscle':['x',.5,.7],'Clavicular head of pectoralis major muscle':['x',.6,.8],'Iliacus muscle':['y',.4,.25],'Brachialis muscle':['y',.5,.35],
+ 'Rectus posterior major capitis muscle':['y',.3,.15]};
+/* Psoas mayor: solo el tendón distal (la parte alta no es tendón). El inicio sale de la geometría, con los pasos 2 y 4 desde el
+   trocánter menor: en la alta resolución derecha, meseta de 136 mm² y 138 mm por la superficie. Acaba a 887 mm de altura
+   y la unión con el vientre es gradual hasta 2,6 veces esa sección (908 mm). Es una medida del modelo, no un dato
+   anatómico; pendiente de revisión profesional. */
+const DISTAL=/^Psoas major$/;
+/* Un solo resultado para las tres mallas y los dos lados: el de la alta resolución derecha, trasladado por cercanía (reflejado
+   en el izquierdo). Sin esto, la meseta del braquial quedaba justo en el umbral: salía en el lado derecho y no en el izquierdo.
+   La malla de la mujer tiene los mismos vértices que la normal, solo que deformados, y comparte su entrada. */
+const IGUAL=/^(Psoas major|Brachialis muscle|Obturator internus|Levator scapulae)$/;
+const CODIGO=`(async(SOLO,NO,FIJO,LIMPIA,DISTAL,IGUAL,modo)=>{const ST=.003,out={},rep=[];const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
+ for(const m of meshes){const u=m.userData;if(BS(u.sys)!=='muscular'||FIBRO.test(u.c.en)||(SOLO&&!SOLO.test(u.c.en)))continue;const igu=IGUAL.test(u.c.en);if(modo==='ref'&&!(igu&&u.c.side==='derecho'))continue;if(modo==='mujer'&&igu){rep.push(u.c.en+' | '+u.c.id+' | '+m.geometry.attributes.position.count+' | comparte la malla normal');(out[u.c.id]=out[u.c.id]||[]).push({n:m.geometry.attributes.position.count,comp:1});continue;}const no=NO.test(u.c.en);
   const g=m.geometry,p=u.rest&&u.rest.length===g.attributes.position.array.length?u.rest:g.attributes.position.array,n=p.length/3,ix=g.index.array,va=g.attributes.vattr.array;await new Promise(z=>setTimeout(z,0));
+  if(igu&&modo!=='ref'){const Q=window.__REF[u.c.en],sx=u.c.side==='izquierdo'?-1:1,d=[],r=[];let ld=0,lr=0,t0=0,t1=0,far=0;
+   const pon=(L,k,v)=>{do{L.push(k>127?(k&127)|128:k);k>>=7;}while(k);L.push(v);};
+   for(let i=0;i<n;i++){const x=p[i*3]*sx,y=p[i*3+1],z=p[i*3+2],B=[];for(let k=0;k<Q.g.length;k++){const e=(Q.p[k*3]-x)**2+(Q.p[k*3+1]-y)**2+(Q.p[k*3+2]-z)**2;if(B.length<4||e<B[3][0]){B.push([e,k]);B.sort((a,b)=>a[0]-b[0]);if(B.length>4)B.pop();}}
+     let s=0,w=0;for(const [e,k] of B){const q=1/(1e-10+e);w+=q;s+=q*Q.g[k];}far=Math.max(far,B[0][0]);const v=Math.round(s/w),o=va[i*3+1];if(o>112)t0++;if(v>112)t1++;
+     if(v>o+3&&ss(.15,.75,v/255)>ss(.15,.75,o/255)+.02){pon(d,i-ld,v);ld=i;}else if(v<o-3&&o>=38){pon(r,i-lr,v<=39?0:v);lr=i;}}
+   const b64=L=>{let s='';for(const x of L)s+=String.fromCharCode(x);return btoa(s);},E={n};if(d.length)E.d=b64(d);if(r.length)E.r=b64(r);(out[u.c.id]=out[u.c.id]||[]).push(E);
+   rep.push([u.c.en,u.c.id,u.c.side,n,'antes '+Math.round(t0/n*100)+' %','ahora '+Math.round(t1/n*100)+' %','de la referencia (vértice más lejano a '+(Math.sqrt(far)*1e3).toFixed(1)+' mm)'].join(' | '));continue;}
   const id=new Int32Array(n),H=new Map();for(let i=0;i<n;i++){const k=Math.round(p[i*3]*2e4)+'_'+Math.round(p[i*3+1]*2e4)+'_'+Math.round(p[i*3+2]*2e4),j=H.get(k);if(j===undefined){H.set(k,i);id[i]=i;}else id[i]=j;}
   const NB=new Map(),add=(a,b)=>{let l=NB.get(a);if(!l)NB.set(a,l=new Set());l.add(b);};for(let i=0;i<ix.length;i+=3)for(let j=0;j<3;j++){const a=id[ix[i+j]],b=id[ix[i+(j+1)%3]];if(a!==b){add(a,b);add(b,a);}}
   const D=(a,b)=>Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2]);
@@ -42,6 +61,7 @@ const CODIGO=`(async(SOLO,NO,FIJO,LIMPIA)=>{const ST=.003,out={},rep=[];const ss
    d[s]=0;push(0,s);while(h.length){const [k,v]=pop();if(k>d[v])continue;for(const q of NB.get(v)){const e=k+D(v,q);if(e<d[q]){d[q]=e;push(e,q);}}}return d;};
   const comp=new Int32Array(n).fill(-1),CS=[];for(const v of NB.keys()){if(comp[v]>=0)continue;const s=[v],l=[];comp[v]=CS.length;while(s.length){const a=s.pop();l.push(a);for(const b of NB.get(a))if(comp[b]<0){comp[b]=CS.length;s.push(b);}}CS.push(l);}
   const TV=new Float32Array(n);let info=[];
+  let yM=0;if(DISTAL.test(u.c.en)){let a=9,b=-9;for(let i=0;i<n;i++){a=Math.min(a,p[i*3+1]);b=Math.max(b,p[i*3+1]);}yM=(a+b)/2;}else yM=9;
   if(!no)CS.forEach((l,ci)=>{if(l.length<24)return;const d0=dij(l[0]);let a=l[0];for(const v of l)if(d0[v]>d0[a])a=v;const d=dij(a);let Lg=0;for(const v of l)Lg=Math.max(Lg,d[v]);const N=Math.floor(Lg/ST);if(N<8)return;
    const lev=k=>(k+.5)*ST+1e-7;/* cortes k=0…N-1; la banda k va del corte k-1 al k (0…N) */
    const TR=[];for(let i=0;i<ix.length;i+=3){const T=[id[ix[i]],id[ix[i+1]],id[ix[i+2]]];if(comp[T[0]]===ci&&T[0]!==T[1]&&T[1]!==T[2]&&T[0]!==T[2])TR.push(T);}
@@ -57,7 +77,7 @@ const CODIGO=`(async(SOLO,NO,FIJO,LIMPIA)=>{const ST=.003,out={},rep=[];const ss
    const nd=[];seg.forEach((S,k)=>{const P=new Map(),F=x=>{while(P.get(x)!==x)x=P.get(x);return x;};for(const e of S){for(const q of [e[0],e[1]])if(!P.has(q[0]))P.set(q[0],q[0]);P.set(F(e[0][0]),F(e[1][0]));}
     const G=new Map();for(const e of S){const r=F(e[0][0]);let q=G.get(r);if(!q)G.set(r,q=[]);q.push(e);}
     for(const q of G.values()){const o=q[0][0];let ax=0,ay=0,az=0,w=0;for(const e of q){const ux=e[0][1]-o[1],uy=e[0][2]-o[2],uz=e[0][3]-o[3],vx=e[1][1]-o[1],vy=e[1][2]-o[2],vz=e[1][3]-o[3];ax+=uy*vz-uz*vy;ay+=uz*vx-ux*vz;az+=ux*vy-uy*vx;w+=Math.hypot(e[0][1]-e[1][1],e[0][2]-e[1][2],e[0][3]-e[1][3]);}
-     const x={k,A:Math.hypot(ax,ay,az)/2*1e6,P:w*1e3,nb:new Set(),B:[],t:0,ref:0,ch:[]},ii=nd.length;nd.push(x);const sb=new Set();for(const e of q)for(const b of [k,k+1])sb.add(f(el('t'+e[2]+'_'+b)));for(const r of sb){if(!band.has(r))continue;band.get(r).N.push(ii);x.B.push(r);}}});
+     const x={y:q.reduce((s,e)=>s+e[0][2],0)/q.length,k,A:Math.hypot(ax,ay,az)/2*1e6,P:w*1e3,nb:new Set(),B:[],t:0,ref:0,ch:[]},ii=nd.length;nd.push(x);const sb=new Set();for(const e of q)for(const b of [k,k+1])sb.add(f(el('t'+e[2]+'_'+b)));for(const r of sb){if(!band.has(r))continue;band.get(r).N.push(ii);x.B.push(r);}}});
    for(const b of band.values())for(const i of b.N)for(const j of b.N)if(i!==j&&nd[i].k!==nd[j].k)nd[i].nb.add(j);
    if(nd.length<6)return;let root=0;for(let i=0;i<nd.length;i++)if(nd[i].A>nd[root].A)root=i;const sA=nd.map(x=>x.A).sort((x,y)=>x-y),AB=sA[Math.floor(sA.length*.95)];
    /* árbol desde el vientre */
@@ -65,7 +85,7 @@ const CODIGO=`(async(SOLO,NO,FIJO,LIMPIA)=>{const ST=.003,out={},rep=[];const ss
    for(let h=ord.length-1;h>=0;h--){const x=nd[ord[h]];x.h=1+Math.max(0,...x.ch.map(j=>nd[j].h));x.mx=Math.max(x.A,...x.ch.map(j=>nd[j].mx));x.mc=Math.max(x.P**2>10*4*Math.PI*x.A?0:x.A,...x.ch.map(j=>nd[j].mc));}/* mc: sin contar los abanicos planos (aponeurosis palmar) */
    const med=L=>{const s=L.slice().sort((x,y)=>x-y);return s[s.length>>1];};
    /* 2. meseta desde cada punta (las ramitas de menos de 9 mm no cuentan como punta propia) */
-   for(const i0 of ord){if(nd[i0].ch.length||i0===root)continue;const ch=[];let i=i0;while(i>=0){ch.push(i);i=nd[i].p;}
+   for(const i0 of ord){if(nd[i0].ch.length||i0===root||nd[i0].y>yM)continue;const ch=[];let i=i0;while(i>=0){ch.push(i);i=nd[i].p;}
     let stop=ch.findIndex((j,q)=>q>0&&nd[j].ch.filter(c=>nd[c].h>=3).length>1);if(stop<0)stop=ch.length;
     /* la punta suele ser más fina: se prueba a empezar la meseta hasta 24 mm más arriba y se queda la más larga */
     let L=[],ref=0,e=0;for(let s0=0;s0<=8&&s0<stop;s0++){if(s0&&Math.max(...ch.slice(0,s0).map(j=>nd[j].A))>1.7*nd[ch[s0]].A)break;let M=[],f=s0;for(let q=s0;q<stop;q++){const A=nd[ch[q]].A;if(M.length>=2&&A>1.7*med(M))break;M.push(A);f=q;}
@@ -75,12 +95,12 @@ const CODIGO=`(async(SOLO,NO,FIJO,LIMPIA)=>{const ST=.003,out={},rep=[];const ss
     if(ref>.16*AB||cm>10||len<Math.max(junta?6:10,(junta?1.5:3)*di))continue;
     for(let q=0;q<=e;q++){const x=nd[ch[q]];if(ref>x.ref){x.ref=ref;x.t=1;}}
     if(!junta)for(let q=e+1;q<stop;q++){const x=nd[ch[q]],t=1-ss(1.5,2.6,x.A/ref);if(t<=0)break;x.t=Math.max(x.t,t);}
-    info.push([ref.toFixed(0)+'mm²',len.toFixed(0)+'mm'].join('×'));}
+    info.push([ref.toFixed(0)+'mm²',len.toFixed(0)+'mm'].join('×')+(yM<9?' (fin de la meseta a '+(nd[ch[Math.min(ch.length-1,e+1)]].y*1e3).toFixed(0)+' mm de altura; 2,6 veces su sección a '+(nd[ch[Math.max(0,ch.findIndex((j,q)=>q>e&&nd[j].A>2.6*ref))]].y*1e3).toFixed(0)+')':''));}
    /* 3a. uniones de tendones: la sección admitida es la suma */
    for(let h=ord.length-1;h>=0;h--){const x=nd[ord[h]],c=x.ch.map(j=>nd[j]).filter(y=>y.t>.6&&y.ref);if(x.ref||!c.length||!x.ch.filter(j=>nd[j].h>=3).every(j=>nd[j].t>.6))continue;if(c.length<2&&!c[0].sum)continue;
     const r=c.reduce((s,y)=>s+y.ref,0);if(r>.2*AB)continue;const t=1-ss(1.5,2.6,x.A/r);if(t>x.t)x.t=t;if(t>.6){x.ref=r;x.sum=true;}}
    /* 3b. cintura: se ensancha hacia la inserción y vuelve a estrecharse */
-   for(const i of ord){const x=nd[i];if(x.t>.6||x.A>.16*AB||i===root||x.h*ST*1e3<10||x.h*ST*1e3>120||x.mx<1.6*x.A||x.mc>.25*AB)continue;const pA=nd[x.p].A;if(pA<x.A*.98)continue;
+   for(const i of ord){const x=nd[i];if(x.y>yM||x.t>.6||x.A>.16*AB||i===root||x.h*ST*1e3<10||x.h*ST*1e3>120||x.mx<1.6*x.A||x.mc>.25*AB)continue;const pA=nd[x.p].A;if(pA<x.A*.98)continue;
     /* tiene que ser un mínimo claro: más adelante (hacia la punta) todo el tronco es igual o mayor */
     const near=x.ch.filter(j=>nd[j].h>=3);if(!near.length||near.reduce((s,j)=>s+nd[j].A,0)<.9*x.A)continue;const cm=x.P**2/(4*Math.PI*Math.max(x.A,1e-3));if(cm>10)continue;
     const st=[i];while(st.length){const j=st.pop();nd[j].t=1;st.push(...nd[j].ch);}x.ref=x.A;let k=x.p,L=[x.A],tr=0;while(k>=0&&nd[k].ch.filter(c=>nd[c].h>=3).length<2){const A=nd[k].A;const r=Math.min(med(L),1.5*x.A),t=1-ss(1.5,2.6,A/r);if(t<=0)break;nd[k].t=Math.max(nd[k].t,t);if(A<=1.5*r){L.push(A);tr++;}k=nd[k].p;}
@@ -101,6 +121,8 @@ const CODIGO=`(async(SOLO,NO,FIJO,LIMPIA)=>{const ST=.003,out={},rep=[];const ss
   const rb=[];let rl=0,rc=0;for(let i=0;i<n;i++){const o=va[i*3+1];if(o<38||K[i]>.99)continue;const v=Math.max(Math.round(o*K[i]),Math.round((.15+.6*TV[id[i]])*255));if(v>=o-3)continue;let k=i-rl;rl=i;do{rb.push(k>127?(k&127)|128:k);k>>=7;}while(k);rb.push(v<=39?0:v);rc++;}
   /* solo lo que cambia el color: el sombreador usa smoothstep(.15,.75,g) */
   const b=[];let last=0,c=0,old=0,nu=0;for(let i=0;i<n;i++){const t=TV[id[i]],o=va[i*3+1]/255,v=.15+.6*t;if(ss(.15,.75,o)>.5)old++;if(t<.02||ss(0,1,t)<=ss(.15,.75,o)+.02)continue;if(ss(0,1,t)>.5&&ss(.15,.75,o)<=.5)nu++;let k=i-last;last=i;do{b.push(k>127?(k&127)|128:k);k>>=7;}while(k);b.push(Math.min(255,Math.round(v*255)+(t>.98?40:0)));c++;}
+  if(modo==='ref'){const G=Array.from({length:n},(_,i)=>{let o=va[i*3+1];if(o>=38&&K[i]<=.99){const v=Math.max(Math.round(o*K[i]),Math.round((.15+.6*TV[id[i]])*255));if(v<o-3)o=v<=39?0:v;}return Math.max(o,TV[id[i]]>=.02?Math.min(255,Math.round((.15+.6*TV[id[i]])*255)+(TV[id[i]]>.98?40:0)):0);});
+   (window.__REF=window.__REF||{})[u.c.en]={p:Array.from(p),g:G};rep.push([u.c.en,u.c.id,n,...info].join(' | '));continue;}
   if(nu<4&&!rc)continue;const b64=L=>{let s='';for(const x of L)s+=String.fromCharCode(x);return btoa(s);};const E={n};if(nu>=4)E.d=b64(b);if(rc)E.r=b64(rb);(out[u.c.id]=out[u.c.id]||[]).push(E);
   if(u.c.side!=='izquierdo')rep.push([u.c.en,u.c.id,n,'antes '+Math.round(old/n*100)+' %','nuevos '+Math.round(nu/n*100)+' %','quitados '+Math.round(rc/n*100)+' %',info.join(' ')].join(' | '));}
  return {out,rep};})`;
@@ -108,7 +130,12 @@ const CODIGO=`(async(SOLO,NO,FIJO,LIMPIA)=>{const ST=.003,out={},rep=[];const ss
  await p.route(/tendones\.json/,r=>r.fulfill({status:404,body:''}));/* siempre desde el dato original */
  await p.goto(URL_+(URL_.includes('?')?'&':'?')+'qa');await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});const ev=s=>p.evaluate(s=>__qa.ev(s),s);
  await ev("(async()=>{document.querySelector('#welcome').hidden=true;autoHR=false;for(const k of ['oseo','muscular'])await loadSys(k);})()");await p.waitForTimeout(3000);
- const T={},une=r=>{for(const k in r.out)for(const q of r.out[k]){const l=T[k]=T[k]||[];if(!l.some(x=>x.n===q.n))l.push(q);}};const run=async t=>{const r=await ev(CODIGO+`(${SOLO?'/'+SOLO+'/':'null'},${NO},${JSON.stringify(FIJO)},${JSON.stringify(LIMPIA)})`);console.log('== '+t+': '+r.rep.length+' músculos (lado derecho o medios)\n'+r.rep.join('\n'));une(r);};
- await run('malla normal');await ev("Promise.all(Object.keys(HR).map(loadHR)).then(()=>1)");await p.waitForTimeout(3000);await run('alta resolución');
- await ev("Object.keys(HR).forEach(unloadHR);setBody('f');1");await p.waitForFunction(()=>__qa.ev("BODY==='f'&&meshes.some(m=>m.userData.sys==='muscular'&&m.userData.geoF&&m.geometry===m.userData.geoF)"),null,{timeout:60000});await p.waitForTimeout(5000);await run('mujer');
- fs.writeFileSync(OUT,JSON.stringify({v:1,t:T}));console.log(OUT,fs.statSync(OUT).size,'bytes',Object.keys(T).length,'piezas');await b.close();})().catch(e=>{console.error(e);process.exit(1);});
+ const T={},une=r=>{for(const k in r.out)for(const q of r.out[k]){const l=T[k]=T[k]||[];if(!l.some(x=>x.n===q.n)){if(q.comp)throw new Error(k+': la malla de la mujer no coincide con la normal');l.push(q);}}};
+ const run=async (t,modo)=>{const r=await ev(CODIGO+`(${SOLO?'/'+SOLO+'/':'null'},${NO},${JSON.stringify(FIJO)},${JSON.stringify(LIMPIA)},${DISTAL},${IGUAL},'${modo}')`);console.log('== '+t+': '+r.rep.length+' músculos\n'+r.rep.join('\n'));une(r);};
+ const HRon=async()=>{await ev("Promise.all(Object.keys(HR).map(loadHR)).then(()=>1)");await p.waitForTimeout(3000);};
+ await HRon();await run('referencia (alta resolución derecha)','ref');await ev("Object.keys(HR).forEach(unloadHR);1");await p.waitForTimeout(1500);
+ await run('malla normal','normal');await HRon();await run('alta resolución','alta');
+ await ev("Object.keys(HR).forEach(unloadHR);setBody('f');1");await p.waitForFunction(()=>__qa.ev("BODY==='f'&&meshes.some(m=>m.userData.sys==='muscular'&&m.userData.geoF&&m.geometry===m.userData.geoF)"),null,{timeout:60000});await p.waitForTimeout(5000);await run('mujer','mujer');
+ /* siempre en el mismo orden: el de las mallas depende de qué capa termina antes de cargar */
+ const O={};for(const k of Object.keys(T).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a.slice(1)-b.slice(1)))O[k]=T[k].sort((a,b)=>a.n-b.n);
+ fs.writeFileSync(OUT,JSON.stringify({v:1,t:O}));console.log(OUT,fs.statSync(OUT).size,'bytes',Object.keys(T).length,'piezas');await b.close();})().catch(e=>{console.error(e);process.exit(1);});

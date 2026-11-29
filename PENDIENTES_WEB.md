@@ -25,7 +25,7 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | 2.4 | Ligamentos de varios dedos en una sola malla: se colorean todos a la vez | ✅ | Cada componente se asigna a su dedo y solo se colorea el que se mueve (hombre, mujer, baja y alta resolución). |
 | 2.5 | Piezas que faltan: poleas anulares, placas palmares MCF, ligamento anterolateral y femoropatelar medial | 🟡 | 22 piezas nuevas (x67–x88). Roces en el puño y en la rotación de la rodilla: pasan al punto 1.6. |
 | 2.6 | Ventrículos cerebrales rojos en la superficie 3D | ✅ | 273 colores corregidos; los ventrículos y el resto toman el color de su sistema. |
-| 2.7 | Cortes: cartílago articular como capa y tendones que siguen rojos | 🟡 | Cartílago con grosor didáctico y tendones en 248 músculos. Revisados en 25 vistas regionales de hombre y mujer, sin manchas. Varios grosores no tienen fuente propia y la superficie 3D no coincide con el corte. Pendiente de revisión clínica. |
+| 2.7 | Cortes: cartílago articular como capa y tendones que siguen rojos | 🟡 | Cartílago con «grosor objetivo» didáctico (sin fuente) y datos de tendón para 248 piezas. La superficie 3D y el corte usan las mismas carillas. Corregidos rótula, cúbito, glenoides, seno del tarso, mano, pie y psoas; braquial, obturador interno y elevador, iguales en las tres mallas y los dos lados. Límites: falta la cara distal del cúbito; los ligamentos interóseos del carpo no se separan; cuboides-cuña lateral y el origen del geniogloso no se han podido situar; a 45° el cartílago de la rótula y el del fémur se tocan o solapan un poco en el borde. Falta la revisión profesional. |
 
 ## 3. Datos anatómicos
 | N.º | Problema | Estado | Prueba o motivo |
@@ -45,7 +45,7 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | 4.2 | Comprobar que cada texto de corte coincide con las piezas que cruza su plano (27 cortes, dos lados) | ✅ | Los 27 cortes comprobados por cálculo en los dos lados (212 estructuras, 0 discrepancias) y dos textos corregidos. |
 | 4.3 | Nombres de relieves en francés y alemán: faltan 316 de 341 | 🟡 | 343 nombres en francés y alemán, visibles en la ficha, las etiquetas 3D y el glosario. Falta la revisión nativa. |
 | 4.4 | Revisión de anatomista o fisioterapeuta, y de hablantes nativos | 👤 | Guía preparada, con los puntos concretos y una tabla de respuestas: `docs/REVISION_PROFESIONAL.md`. Falta que la usen un anatomista o fisioterapeuta y hablantes nativos. |
-| 4.5 | Pruebas clínicas y ejercicios en inglés al elegir francés o alemán | 🔧 | Encontrado al revisar: 281 de los 368 textos de `CTESTS` revisados no tienen traducción en ninguno de los dos idiomas. |
+| 4.5 | Pruebas clínicas y ejercicios en inglés al elegir francés o alemán | 🔧 | Los 440 textos de pruebas y ejercicios ya están en francés y alemán (faltaban 348 por idioma). Comprobados en 91 fichas por idioma, en escritorio y móvil simulado; la sentadilla se probó aparte. Al revisar toda la app aparecieron más huecos: preguntas de los recorridos, módulo de la sentadilla, exploración neurológica y botones. Están en curso. Falta la revisión nativa y profesional. |
 
 ## 5. Pruebas y rendimiento
 | N.º | Problema | Estado | Prueba o motivo |
@@ -69,4 +69,4 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 |---|---|---|---|
 | 7.1 | Módulos de columna, pelvis y mandíbula (ATM) | ✅ | Cinco módulos nuevos (cervical, torácica y costillas, lumbar, pelvis y ATM) con 15 cortes. Revisión clínica aplicada (90 de 90 lados) y textos que faltaban, también revisados. Los músculos ya llegan a sus huesos y todas las pestañas caben (medido en el ordenador). Vistos en móvil simulado, hombre y mujer, y probados en cinco idiomas, sin errores de JavaScript. Faltan la revisión profesional y un móvil real. |
 | 7.2 | Guardar los tráileres como vídeo, sin servidor | ✅ | El tráiler se guarda en el propio dispositivo (MP4 o WebM según el navegador), con rótulos y atribución CC BY-SA. Probado y abierto en Chrome: 1280×720 (57 s) y vertical 720×1280 (64 s). Cancelar o cerrar no descarga nada. No incluye voz: el navegador no la entrega. Falta Safari y un móvil real (5.5). |
-| 7.3 | Dividir `index.html` sin romper el uso sin conexión | ⬜ | |
+| 7.3 | Dividir `index.html` sin romper el uso sin conexión | 🔧 | La web seguirá siendo un solo `index.html`, para que una actualización no mezcle una página nueva con código antiguo de la caché. El código se editará en 45 partes en `src/`. `tools/fuente.js` ya está probada en una copia: las partes unidas dan la misma página y no pisa cambios. Falta crear `src/` cuando esté todo unido. |

@@ -32,10 +32,15 @@ Quien revise debe indicar su titulación, la fecha y la versión de la app (la v
 7. **Ligamentos.** Iliolumbar contrario en la inclinación, y los colores de tensión por dedo.
 8. **Pruebas clínicas con el codo extendido:** Mill, golfista, Speed, O'Brien, Jobe, ULNT1 y ULNT2b.
 9. **Parámetros de la sentadilla.**
+10. **Textos dudosos de las pruebas.** Posición de la mano en hornblower; músculos que trabajan en hipabd; zona del golpe en cajón posterior; qué demuestra una prueba de Ober positiva; límites de la prueba de Thessaly; y consejo de la zancada con dolor de cintura pélvica en el embarazo.
 
 ## C. Cortes
-1. **Cartílago articular:** los grosores son didácticos y varios no tienen una fuente propia. La superficie 3D del cartílago no coincide con la del corte.
-2. **Tendones:** límite entre el tendón y el vientre en 248 músculos.
+1. **Cartílago articular:** el «grosor objetivo» de cada carilla es didáctico y no tiene fuente. Revisar también la extensión de las carillas, sobre todo:
+   - Cabeza del cúbito: falta la cara distal, frente al disco, y el arco lateral es prudente. En la mujer, la carilla casi no se ve.
+   - Carpo: las carillas incluyen la zona de los ligamentos interóseos.
+   - Faltan la articulación entre el cuboides y la cuña lateral, la columna y las demás que excluye `tools/cartilago/generar.js`.
+   - Glenoides: en los polos, el cartílago aún se dobla un poco sobre el reborde. Escotadura troclear: revisar si debe ser continua.
+2. **Tendones:** límite entre el tendón y el vientre (datos para 248 piezas), sobre todo el inicio del tendón del psoas. Revisar también el redondo mayor y el temporal, sin tendón visible; el extremo distal pálido del supinador; el dorsal ancho, los glúteos y el origen del aductor largo. Falta el origen tendinoso del geniogloso.
 3. **Canal medular:** 10 de los 16 grupos de huesos siguen sin fuente (tabla `CAP_SHAFT` de `index.html`).
 4. **Niveles** de los cortes de la columna: T5, T7 y L3–L4.
 
@@ -51,4 +56,6 @@ Cada idioma lo debe revisar una persona nativa que conozca la terminología sani
 2. Los 343 nombres de relieves en francés y alemán.
 3. Las fichas de x65–x88 y las que han cambiado desde la v172: ligamentos carpometacarpianos dorsales y palmares, interfalángicos plantares, colateral tibial (parte profunda), sacroilíaco posterior, esfenomandibular y supraespinoso; cabeza cubital del flexor cubital del carpo, y retináculo fibular superior.
 4. Los nombres de las regiones y del lado que aparecen en las fichas.
-5. En todos los textos: lados, negaciones y cifras, que deben coincidir con el español. En portugués, usar siempre el de Brasil (patela, quadril, controle).
+5. Las 440 traducciones de pruebas y ejercicios en francés y alemán. En francés: «externe/interne» o «latérale/médiale», y «fascia plantaire» o «aponévrose plantaire». En alemán: «Torpfosten-Haltung», «Hornbläserhaltung», «Reparatur» o «Naht/Rekonstruktion», y la mezcla de nombres latinos y alemanes.
+6. Textos en los que el español y el inglés no dicen lo mismo: `throw.prog`, `sitstand.prog`, `curl.pos`, `curl.contra`, `kick.contra` y `painarc.pos`.
+7. En todos los textos: lados, negaciones y cifras, que deben coincidir con el español. En portugués, usar siempre el de Brasil (patela, quadril, controle).
