@@ -25,7 +25,7 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | 2.4 | Ligamentos de varios dedos en una sola malla: se colorean todos a la vez | ✅ | Cada componente se asigna a su dedo y solo se colorea el que se mueve (hombre, mujer, baja y alta resolución). |
 | 2.5 | Piezas que faltan: poleas anulares, placas palmares MCF, ligamento anterolateral y femoropatelar medial | 🟡 | 22 piezas nuevas (x67–x88). Roces en el puño y en la rotación de la rodilla: pasan al punto 1.6. |
 | 2.6 | Ventrículos cerebrales rojos en la superficie 3D | ✅ | 273 colores corregidos; los ventrículos y el resto toman el color de su sistema. |
-| 2.7 | Cortes: cartílago articular como capa y tendones que siguen rojos | 🟡 | Cartílago con grosor didáctico y tendones en 248 músculos. Revisados en 25 vistas regionales de hombre y mujer, sin manchas. Varios grosores no tienen fuente propia y la superficie 3D no coincide con el corte. Pendiente de revisión clínica. |
+| 2.7 | Cortes: cartílago articular como capa y tendones que siguen rojos | 🔧 | Cartílago con grosor didáctico y tendones en 248 músculos, revisados en 25 vistas regionales. La revisión clínica pide correcciones: superficie 3D, rótula, cabeza del cúbito, glenoides, carpo y pie, psoas y diferencias entre mallas. Están en curso. |
 
 ## 3. Datos anatómicos
 | N.º | Problema | Estado | Prueba o motivo |
@@ -69,4 +69,4 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 |---|---|---|---|
 | 7.1 | Módulos de columna, pelvis y mandíbula (ATM) | ✅ | Cinco módulos nuevos (cervical, torácica y costillas, lumbar, pelvis y ATM) con 15 cortes. Revisión clínica aplicada (90 de 90 lados) y textos que faltaban, también revisados. Los músculos ya llegan a sus huesos y todas las pestañas caben (medido en el ordenador). Vistos en móvil simulado, hombre y mujer, y probados en cinco idiomas, sin errores de JavaScript. Faltan la revisión profesional y un móvil real. |
 | 7.2 | Guardar los tráileres como vídeo, sin servidor | ✅ | El tráiler se guarda en el propio dispositivo (MP4 o WebM según el navegador), con rótulos y atribución CC BY-SA. Probado y abierto en Chrome: 1280×720 (57 s) y vertical 720×1280 (64 s). Cancelar o cerrar no descarga nada. No incluye voz: el navegador no la entrega. Falta Safari y un móvil real (5.5). |
-| 7.3 | Dividir `index.html` sin romper el uso sin conexión | ⬜ | |
+| 7.3 | Dividir `index.html` sin romper el uso sin conexión | 🔧 | La web seguirá siendo un solo `index.html`, para que una actualización no mezcle una página nueva con código antiguo de la caché. El código se editará en 45 partes en `src/`. `tools/fuente.js` ya está probada en una copia: las partes unidas dan la misma página y no pisa cambios. Falta crear `src/` cuando esté todo unido. |
