@@ -134,6 +134,8 @@ const CODIGO=`(async(P,LIG,soloF)=>{
    const dil=(v)=>{const o=W.slice();for(let i=0;i<n;i++)if(id[i]===i&&!!o[i]!==v)for(const q of NB[i])if(!!o[q]===v){W[i]=v?1:0;break;}};
    dil(true);dil(true);dil(false);dil(false);comp(false,k==='femur_cabeza'?25:60);
    let lq=0;/* después de rellenar los huecos, para que no se vuelvan a cerrar */if(k==='tarso')for(const i of toca(en))if(W[id[i]]){W[id[i]]=0;lq+=va[id[i]];}
+   /* glenoides: sin borde afinado, el grosor doblaría el reborde hacia el cuello; se quita lo inclinado más de 45° respecto a la cavidad */
+   if(k==='glenoides'){const m=[0,0,0],N=g.rn;for(let i=0;i<n;i++)if(id[i]===i&&W[i])for(let j=0;j<3;j++)m[j]+=N[i*3+j]*va[i];const l=Math.hypot(...m);for(let i=0;i<n;i++)if(id[i]===i&&(N[i*3]*m[0]+N[i*3+1]*m[1]+N[i*3+2]*m[2])/l<.707)W[i]=0;}
    const is=comp(true,minA(k));
    let a=0;for(let i=0;i<n;i++)if(id[i]===i&&W[i])a+=va[i];if(!a)continue;if(lq)rep.push(en+' | '+k+' | inserción del ligamento interóseo: -'+lq.toFixed(0)+' mm²');
    let S=W.slice();for(let t=0;t<3;t++){const o=S.slice();for(let i=0;i<n;i++)if(id[i]===i){let s=0;for(const q of NB[i])s+=o[q];S[i]=.5*o[i]+.5*s/Math.max(1,NB[i].size);}}
