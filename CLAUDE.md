@@ -5,6 +5,13 @@ Atlas anatómico 3D libre (three.js r147, una sola página `index.html`). Web p�
 
 Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decisiones) y `README.md` (historial por versión).
 
+## Idiomas: solo español e inglés (regla del usuario, 2026-11-29)
+Esta regla **prevalece** sobre cualquier otra instrucción de este archivo, de `CEREBRO.md` o de las guías que pida más idiomas.
+- Todo texto nuevo o cambiado (interfaz, fichas, módulos, lecciones, pruebas, glosario…) se escribe **solo en español e inglés**. No se traduce, revisa ni corrige el portugués, el francés ni el alemán, y no se encargan a agentes.
+- Esos tres idiomas **se conservan tal como están**: no se borran ni se ocultan. Se actualizarán cuando haya una versión avanzada y **el usuario lo pida**. Si a un texto le falta uno de ellos, la app lo muestra en inglés.
+- Si cambia el **significado** de un texto (sobre todo si es clínico), no se deja una traducción antigua que lo contradiga: se vacía o se quita en los otros tres idiomas para que se vea en inglés. En `content_*.json` e `i18n_*.json`, basta con cambiar la clave en español. Si solo cambia la redacción, se deja igual.
+- **Excepción:** un fallo que impida usar la app en cualquier idioma se arregla siempre. La batería sigue comprobando que carga en francés y alemán.
+
 ## Fuente de verdad
 - Desde el 2026-11-04 se trabaja **directamente en este repositorio**. El artefacto de claude.ai (versión 217) era una copia
   con three.js desde CDN; no hace falta mantenerlo salvo que el usuario lo pida.
@@ -69,7 +76,7 @@ Lee primero `CEREBRO.md` (visión, arquitectura del movimiento, criterios, decis
 
 ## v160 (francés y alemán)
 - `data/content_fr.json` / `content_de.json`: texto en español → traducción; `setLang` los mezcla en `I18N.ui[l]` (no pisa la interfaz). `TL` busca primero el texto y, si lleva cifras, la plantilla `#…{n}…` (`TLX`). Casos clínicos en `cases_fr.json` / `cases_de.json` (si falta, inglés). Variantes y distractores del ECOE pasan por `TL`.
-- Al añadir textos nuevos a bio/rc/protocols/variants/cases, añade también su traducción FR/DE (si no, se ve en inglés).
+- Textos nuevos de bio/rc/protocols/variants/cases: solo español e inglés (ver «Idiomas»); en los demás idiomas se ven en inglés.
 
 ## v161 (serie narrada más real)
 - Corazón HRA: `data/heart_hra.glb` (Draco, 32 mallas con el nombre exacto de la pieza del atlas) + `data/heart_hra_hide.json` (piezas que quedan sin dibujar). `hraLoad()` se lanza al cargar arterial/venoso, pone la geometría en `HRGEO[id]` (la alta resolución no la pisa: `HRA.ids`) y oculta con `drawRange 0` (`hraHideGeo`). GLTFLoader cambia espacios por «_» en los nombres. Fuente y registro en el flujo de Claude (/home/claude/heart_build: reg.json, v2.py).

@@ -56,7 +56,9 @@ Quien revise debe indicar su titulación, la fecha y la versión de la app (la v
 - Quedan 104 datos sin confirmar, sobre todo recuentos y grados de libertad. Hay que consultarlos en los libros citados.
 - Revisar el título de Mercer y Bogduk (1999).
 
-## E. Idiomas (portugués de Brasil, francés y alemán)
+## E. Idiomas (portugués de Brasil, francés y alemán) — APLAZADO
+**Regla del usuario (2026-11-29): por ahora, solo español e inglés.** No hay que hacer esta parte hasta que el usuario lo pida. Mientras tanto, solo se revisan el español y el inglés. La lista se conserva para más adelante.
+
 Cada idioma lo debe revisar una persona nativa que conozca la terminología sanitaria.
 1. Los 14 módulos: textos, preguntas y tráileres.
 2. Los 343 nombres de relieves en francés y alemán.
