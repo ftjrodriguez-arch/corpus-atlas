@@ -11457,7 +11457,7 @@ function amApply(){const CUT=AM.cutAll&&AM.layer>2,M=AM.mod,S=amSide(),sx=romSid
     else if(b==='articular'){if(L>0&&ok&&(lig.has(c.en)||(CUT&&near(m))))ids.add(c.id);}
     else if(b==='muscular'){if(ok&&((L>1&&pr.has(c.en))||(L>2&&su.has(c.en))||(CUT&&near(m))))ids.add(c.id);}
     else if(CUT&&AM_CUT.includes(b)){if(ok&&near(m))ids.add(c.id);}
-    else if(b==='piel'&&sp){if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();if(sp.intersectsSphere(m.geometry.boundingSphere)&&m.geometry.boundingSphere.center.x*(sx==='R'?-1:1)>-.02)ids.add(c.id);}}
+    else if(b==='piel'&&sp){if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();if(sp.intersectsSphere(m.geometry.boundingSphere)&&(q=>M.id==='hombro'?q>-.02:q>(!up?-.02:M.id==='codo'?x0:.2)&&q<(up?9:.21))(m.geometry.boundingSphere.center.x*(sx==='R'?-1:1)))ids.add(c.id);}/* v173: sin la piel del miembro vecino */}
   for(const k in SYS){const b=BS(k);SYS[k].on=sexOk(k)&&(b==='oseo'||(b==='articular'&&L>0)||(b==='muscular'&&L>1)||(b==='piel'&&L>3)||(CUT&&AM_CUT.includes(b)));if(CUT&&AM_CUT.includes(b))SYS[k].op=1;if(b==='muscular')SYS[k].op=AM.xr?.3:1;else if(b==='oseo'||b==='articular')SYS[k].op=1;else if(b==='piel')SYS[k].op=.6;}
   isoOnly=true;isoSet=ids;applySystems();}
 async function amLayer(i){if(i>3&&AM.on){const k=amKs('piel');if(k&&SYS[k].state!=='loaded'){const q=AM.seq;await loadSys(k);if(!AM.on||q!==AM.seq)return;}}if(i>0&&AM.sep){amSep(false);}AM.layer=i;amApply();if(AM.on)amSync();renderAM();}

@@ -36,6 +36,7 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | 3.4 | Fichas con correcciones propuestas (ligamentos CMC, interfalángicos plantares, colateral tibial profundo, cubital anterior) | ⬜ | |
 | 3.5 | Ángulo del codo (unos 13° de flexión en reposo) y extensión de cadera de 30° | ⬜ | |
 | 3.6 | Embriones: qué longitud se muestra (vértex-cóccix o máxima) | ⬜ | |
+| 3.7 | Lados del catálogo: 41 piezas con la malla en el lado contrario y otras sin lado (n1195 flotaba en la muñeca izquierda) | 🔧 | |
 
 ## 4. Textos, fuentes y traducciones
 | N.º | Problema | Estado | Prueba o motivo |
@@ -49,8 +50,8 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
 | 5.1 | Hombro a unas 25 imágenes por segundo, primera sentadilla lenta y CPU de un móvil simulada | ⬜ | |
-| 5.2 | Ver enteros los seis tráileres que faltan y comprobar la voz | 🔧 | |
-| 5.3 | Actualizar desde una versión antigua instalada (de la v171 a la nueva) | 🔧 | |
+| 5.2 | Ver enteros los seis tráileres que faltan y comprobar la voz | 🟡 | Los nueve tráileres se han reproducido enteros sin errores (46–66 s los seis últimos). Voz con un sintetizador simulado en los cinco idiomas (tobillo): idioma correcto, 9 de 9 escenas y se detiene al cerrar. Falta oírla con una voz real. De paso: la capa de piel ya no enseña el miembro vecino. |
+| 5.3 | Actualizar desde una versión antigua instalada (de la v171 a la nueva) | ✅ | De la v171 instalada a la nueva: aparece el aviso, se actualiza con un toque, conserva los datos, se borra la caché antigua y los nueve módulos funcionan sin conexión. Se repetirá con la versión final. |
 | 5.4 | Cortes: vuelta al sistema anterior tras un fallo, enlaces con el lado elegido, Visible Human y cuerpo de mujer | ⬜ | |
 | 5.5 | Prueba en un móvil real | 👤 | |
 
