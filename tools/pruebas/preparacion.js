@@ -1,7 +1,15 @@
 // Una postura pedida antes de que termine la preparación (forma provisional) debe acabar exactamente igual que si se pide después
+// Además, cada campo de distancias empezado en reposo y terminado con su hueso ya movido debe ser igual que el calculado de una vez
 // Uso: node preparacion.js http://localhost:8765/index.html   (sale con código 1 si algo no coincide; CORPUS_GPU y CORPUS_BASE: ver comun_mov.js)
 const {abrir,espera}=require('./comun_mov.js');const URL=process.argv[2]||'http://localhost:8765/index.html';
-(async()=>{let mal=0,hash='';const R=[];for(const ya of [true,false]){const S=await abrir(URL);
+(async()=>{let mal=0,hash='';const R=[];
+ {const S=await abrir(URL);await S.ev("autoHR=false;(async()=>{for(const k of ['oseo','articular','muscular'])await loadSys(k);})()");for(let k=0;k<60&&!(await S.ev("!!SKIN&&!!RIG"));k++)await espera(500);
+  const r=await S.ev(`(()=>{const o=[],eq=(a,b)=>{let n=0,d=0;for(let i=0;i<a.length;i++){const e=Math.abs(a[i]-b[i]);if(e){n++;d=Math.max(d,e);}}return [n,d];};
+   for(const S of ['R','L'])for(const [b,j] of [['Humerus','shoulder'],['Scapula','acr'],['Clavicle','sc'],['Ulna','elbow'],['Radius','fore'],['Femur','hip'],['Tibia','knee'],['Fibula','knee'],['Talus','ankle'],['Calcaneus','ankle']]){const jn=j+'_'+S,k=b+S,m=meshes.find(x=>x.userData.c.en===b&&x.userData.c.side===(S==='R'?'derecho':'izquierdo')&&BS(x.userData.sys)==='oseo'&&sexOk(x.userData.sys));
+    deform([]);delete m.userData.rest;delete m.userData.restN;deformed.delete(m);delete BSDF[k];const g=bsdfGen(b,S);for(let i=0;i<3;i++)g.next();
+    const v=m.visible;m.visible=true;MUS_HQ=true;try{deform([{k:j,jn,q:new Q().setFromAxisAngle(new V3(1,0,0),0.8)}]);}finally{MUS_HQ=false;}clearTimeout(MUS_T);const movido=deformed.has(m);delete BSDF[k];/* deform puede haberlo calculado entero: se quita para comprobar el que va por partes */let x;do x=g.next();while(!x.done);const A=x.value.D;
+    deform([]);delete BSDF[k];const B=bsdf(b,S).D,[n,d]=eq(A,B);m.visible=v;o.push([k,movido,n,d]);}return o;})()`);
+  for(const [k,movido,n,d] of r){const bien=movido&&!n;if(!bien)mal++;console.log((bien?'✔ ':'✘ ')+'campo '+k+(movido?'':' (el hueso no se movió: no se ha probado)')+(n?' · '+n+' celdas distintas, hasta '+(d*1e3).toFixed(1)+' mm':''));}await S.b.close();}for(const ya of [true,false]){const S=await abrir(URL);
  await S.ev("autoHR=false;(async()=>{for(const k of ['oseo','articular','muscular'])await loadSys(k);})()");for(let k=0;k<60&&!(await S.ev("!!SKIN&&!!RIG"));k++)await espera(500);await espera(1500);
  await S.ev("showTab('mov');setSide('R');setMvView('both');for(const k of ['oseo','articular','muscular'])SYS[k].on=true;applySystems();0");if(!ya)await espera(12000);
  const o=[];for(const [id,i,a] of [['hombro',0,110],['codo',0,140],['antebrazo',0,70],['rodilla',0,120]]){const g=await S.ev(`(()=>{curJ=ROM.find(x=>x.id==='${id}');curM=curJ.moves[${i}];angle=${a};applyPose();return GXW&&GXW.re?'provisional':'completa';})()`);let n=0;while(await S.ev("!!(GXW&&GXW.re)")&&n++<100)await espera(100);await espera(600);

@@ -3200,7 +3200,7 @@ function triD2(A,a,b,c,x,y,z){const ax=A[a],ay=A[a+1],az=A[a+2],abx=A[b]-ax,aby=
 function bsdf(name,S){const key=name+S;if(BSDF[key])return BSDF[key];const g=bsdfGen(name,S);let r;do r=g.next();while(!r.done);return r.value;}
 function* bsdfGen(name,S){const key=name+S,sd=S==='R'?'derecho':'izquierdo';
   const m=meshes.find(x=>x.userData.c&&x.userData.c.en===name&&x.userData.c.side===sd&&BS(x.userData.sys)==='oseo'&&sexOk(x.userData.sys));if(!m||!m.geometry.index)return null;
-  const A=m.userData.rest||m.geometry.attributes.position.array,I0=m.geometry.index.array,nt=I0.length/3,I=new Int32Array(I0.length);for(let t=0;t<I.length;t++)I[t]=I0[t]*3;
+  const A=m.userData.rest||m.geometry.attributes.position.array.slice()/* copia: si el hueso aún no se ha movido, esas posiciones son las vivas y pueden cambiar entre dos tandas */,I0=m.geometry.index.array,nt=I0.length/3,I=new Int32Array(I0.length);for(let t=0;t<I.length;t++)I[t]=I0[t]*3;
   const h=0.004,M=0.035;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=0;i<A.length;i+=3){x0=Math.min(x0,A[i]);x1=Math.max(x1,A[i]);y0=Math.min(y0,A[i+1]);y1=Math.max(y1,A[i+1]);z0=Math.min(z0,A[i+2]);z1=Math.max(z1,A[i+2]);}
   x0-=M;y0-=M;z0-=M;const NX=Math.ceil((x1+M-x0)/h)+1,NY=Math.ceil((y1+M-y0)/h)+1,NZ=Math.ceil((z1+M-z0)/h)+1,NXY=NX*NY,NC=NXY*NZ,near=new Int32Array(NC).fill(-1),dd=new Float32Array(NC).fill(1e9),vt=new Uint8Array(NC),ab=new Uint8Array(NC);
   const N=[NX,NY,NZ],O=[x0,y0,z0],ST=[1,NX,NXY];
