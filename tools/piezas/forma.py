@@ -1,0 +1,92 @@
+"""Herramientas de forma para modelar_*.py (dentro de Blender): curvas, marcos de los huesos y separación de los vecinos."""
+from bl import *
+
+unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
+
+
+def vecinos(V, F):
+    N = [set() for _ in V]
+    for a, b, c in F:
+        N[a] |= {b, c}
+        N[b] |= {a, c}
+        N[c] |= {a, b}
+    return [np.array(sorted(n), int) for n in N]
+
+
+def partes(P):
+    """Componentes de una malla como mallas independientes (para probar si un punto está dentro de cada una)."""
+    V, F = P
+    c, k = componentes(V, F)
+    return [(V, F[c[F[:, 0]] == i]) for i in range(k)]
+
+
+def separar(V, F, obst, hueco=0.00015, it=30, fijo=None, suave=2, margen=0.004):
+    """Aparta la malla de los obstáculos (lista de (V, F) cerrados): cada vértice que entra en uno o queda a menos de
+    «hueco» se desplaza hacia fuera, y el desplazamiento se reparte entre sus vecinos."""
+    lo, hi = V.min(0) - margen, V.max(0) + margen
+    T = [arbol(o) for o in obst if len(o[1]) and not ((o[0][o[1].ravel()].max(0) < lo).any() or (o[0][o[1].ravel()].min(0) > hi).any())]
+    N = vecinos(V, F)
+    V = V.copy()
+    mal = 0
+    for _ in range(it):
+        D = np.zeros_like(V)
+        mal = 0
+        for i, p in enumerate(V):
+            for t in T:
+                co, no, _k, d = t.find_nearest(Vector(p))
+                if d > hueco + 0.004:
+                    continue
+                den = dentro(t, p)
+                if den or d < hueco * .98:
+                    u = (np.array(co) - p) if den else (p - np.array(co))
+                    L = np.linalg.norm(u)
+                    u = u / L if L > 1e-9 else np.array(no)
+                    D[i] += u * ((d + hueco) if den else (hueco - d))
+                    mal += 1
+        if not mal:
+            break
+        if fijo is not None:
+            D[fijo] = 0
+        S = D.copy()
+        for _k in range(suave):
+            S = np.array([0.5 * S[i] + 0.5 * S[n].mean(0) for i, n in enumerate(N)])
+        V += np.where(np.linalg.norm(D, axis=1, keepdims=True) > 0, D, S)
+    print('separar: contactos en la última pasada', mal)
+    return V
+
+
+def marco_hueso(V, distal=(0, -1, 0)):
+    """Centro, eje hacia distal y extremos (mínimo y máximo a lo largo del eje) de un hueso largo."""
+    c = V.mean(0)
+    ax = np.linalg.svd(V - c, full_matrices=False)[2][0]
+    ax = ax * np.sign(ax @ np.array(distal, float))
+    t = (V - c) @ ax
+    return c, ax, t.min(), t.max()
+
+
+def curva(P, n):
+    """Remuestrea a n puntos una polilínea con Catmull-Rom, con paso uniforme en longitud (las columnas extra se interpolan igual)."""
+    P = np.asarray(P, float)
+    Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+    out = []
+    for k in range(1, len(Q) - 2):
+        a, b, c, d = Q[k - 1:k + 3]
+        for u in np.linspace(0, 1, 24, endpoint=False):
+            out.append(0.5 * ((2 * b) + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - 3 * c + d - a) * u ** 3))
+    out = np.array(out + [P[-1]])
+    L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(out[:, :3], axis=0), axis=1))]
+    x = np.linspace(0, L[-1], n)
+    return np.stack([np.interp(x, L, out[:, j]) for j in range(out.shape[1])], 1)
+
+
+def secciones(X, D, W, T, k, exp=.8):
+    """Contornos ovalados: X centros, D dirección del grosor, W ancho y T grosor por sección. Devuelve tangentes y contornos."""
+    tan = np.gradient(X, axis=0)
+    tan /= np.linalg.norm(tan, axis=1, keepdims=True)
+    D = D - (D * tan).sum(1, keepdims=True) * tan
+    D /= np.linalg.norm(D, axis=1, keepdims=True)
+    B = np.cross(tan, D)
+    an = np.linspace(0, 2 * np.pi, k, endpoint=False)
+    q = lambda v: np.sign(v) * np.abs(v) ** exp
+    return tan, (X[:, None] + B[:, None] * (W / 2)[:, None, None] * q(np.cos(an))[None, :, None]
+                 + D[:, None] * (T / 2)[:, None, None] * q(np.sin(an))[None, :, None])

@@ -1605,6 +1605,11 @@ function nuevosGeo(q){let pos,idx;
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   geo.setIndex(new THREE.BufferAttribute(pos.length/3<65536?new Uint16Array(q.i):new Uint32Array(q.i),1));
   setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();return geo;}
+/* v173: partes que faltan en una pieza del atlas (clave «sum» de nuevos.json, con el id de la pieza): se unen a su malla, en baja y en
+   alta resolución, para que siga siendo una sola pieza al seleccionarla, buscarla o moverla. Hoy, los interóseos palmares 1.º y 2.º */
+function sumGeo(id,g){const q=NUEVOS&&NUEVOS.sum&&NUEVOS.sum.find(x=>x.id===id);if(!q)return;const e=nuevosGeo(q),a=g.attributes.position,b=e.attributes.position,n=a.count,N=n+b.count,P=new Float32Array(N*3),V=new Uint8Array(N*3),ia=g.index.array,ib=e.index.array,I=new Uint32Array(ia.length+ib.length);
+  for(let i=0;i<n;i++){P[i*3]=a.getX(i);P[i*3+1]=a.getY(i);P[i*3+2]=a.getZ(i);}P.set(b.array,n*3);V.set(g.attributes.vattr.array);for(let i=n;i<N;i++)V[i*3]=110;I.set(ia);for(let k=0;k<ib.length;k++)I[ia.length+k]=ib[k]+n;
+  for(const k in g.attributes)g.deleteAttribute(k);g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(N<65536?new Uint16Array(I):I,1));g.setAttribute('vattr',new THREE.BufferAttribute(V,3,true));g.setAttribute('vtint',new THREE.BufferAttribute(new Uint8Array(N*4),4,true));e.dispose();}
 function seamFix(file,name,arr){const f=SEAM&&SEAM[file],p=f&&f[name];if(!p||arr.length!==p.n*3)return;const D=p.d,DI=p.di,I=p.i;let v=0;
   for(let k=0,K=(DI||I).length;k<K;k++){v=DI?v+DI[k]:I[k];const j=v*3,q=k*3;arr[j]+=D[q]*1e-5;arr[j+1]+=D[q+1]*1e-5;arr[j+2]+=D[q+2]*1e-5;}}
 async function fetchB64(url,onProg){
@@ -1644,7 +1649,7 @@ function loadSys(k){
         seamFix('m2/'+k,o.name,pos);
         const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
         const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
-        setVattr(geo,o.geometry.attributes.color);
+        setVattr(geo,o.geometry.attributes.color);sumGeo(o.name,geo);
         geo.computeVertexNormals();geo.computeBoundingSphere();
         const c=entry(o.name)||{id:o.name,en:o.name,es:o.name,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,MEMB.test(c.en)?'memb':SEMI.test(c.en)?'semi':''));m.userData={c,sys:k,state:''};
@@ -1792,9 +1797,9 @@ function loadHR(r){const h=HR[r];if(h.state==='loaded'||h.state==='loading')retu
   const parts=['loc','nv'];
   h.promise=Promise.all(parts.map(lv=>{const key='hr_'+r+'_'+lv;loadQueue.parts[key]={l:0,t:0,name:h.n,hr:1};showLoad();
     return fetchB64('hr/'+r+'_'+lv+'.txt',l=>{if(loadQueue.parts[key]){loadQueue.parts[key].l=l/1.333;loadQueue.parts[key].t=h.mb*1e6/2;showLoad();}})
-      .then(buf=>SEAM_P.then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
+      .then(buf=>Promise.all([SEAM_P,NUEVOS_P]).then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
       .then(async g=>{const L=[];g.scene.traverse(o=>{if(o.isMesh&&o.geometry.index)L.push(o);});let t0=performance.now();
-          for(const o of L){const geo=o.geometry;seamFix('hr/'+r+'_'+lv,o.name,geo.attributes.position.array);setVattr(geo,geo.attributes.color);geo.computeVertexNormals();geo.computeBoundingSphere();
+          for(const o of L){const geo=o.geometry;seamFix('hr/'+r+'_'+lv,o.name,geo.attributes.position.array);setVattr(geo,geo.attributes.color);sumGeo(o.name,geo);geo.computeVertexNormals();geo.computeBoundingSphere();
           geo.userData.hr=true;if(HRA.ids.has(o.name))continue;HRGEO[o.name]=geo;h.ids.push(o.name);const m=byId[o.name];if(m)swapGeo(m,geo);
           if(performance.now()-t0>12){if(currentTab==='mov'&&performance.now()-(loadHR.pt||0)>250){loadHR.pt=performance.now();try{applyPose();}catch(e){}}await new Promise(z=>setTimeout(z,0));t0=performance.now();}}})/* v154: por tandas de ~12 ms */
       .finally(()=>{delete loadQueue.parts[key];showLoad();});}))
@@ -2127,7 +2132,7 @@ function renderInfo(){
     ${c.la?`<p class="latin">${esc(c.la)}</p>`:''}
     ${LANG!=='es'&&!(inf&&inf.tr)?(INFO_READY?'<p class="muted small">Ficha disponible por ahora solo en español.</p>':'<p class="muted small">Cargando la ficha…</p>'):''}
     ${body}
-    ${RECON.includes(c.id)?`<p class="muted small">${TL('Forma modelada para Corpus, con medidas aproximadas. Pendiente de revisión profesional.','Shape modelled for Corpus, with approximate measurements. Pending professional review.','Forma modelada para o Corpus, com medidas aproximadas. Pendente de revisão profissional.')}</p>`:''}
+    ${RECON.includes(c.id)?`<p class="muted small">${TL('Forma modelada, en todo o en parte, para Corpus y con medidas aproximadas. Pendiente de revisión profesional.','Shape modelled, wholly or partly, for Corpus with approximate measurements. Pending professional review.','Forma modelada, no todo ou em parte, para o Corpus e com medidas aproximadas. Pendente de revisão profissional.')}</p>`:''}
     <div class="row">${patches.length?`<button class="btn pri" id="iPatch">Ver origen e inserción</button>`:''}<button class="btn" id="iFocus">Centrar</button><button class="btn" id="iIso">Aislar</button><button class="btn" id="iHide">Ocultar</button></div>
     ${extra}
     ${refsFor(inf,c)}
@@ -4322,7 +4327,7 @@ function animTick(dt){if(!ANIM.mode)return;ANIM.t+=dt*($('#animSlow').checked?0.
 $('#animHeart').onclick=()=>startAnim('heart');$('#animBreath').onclick=()=>startAnim('breath');
 
 /* ───────── Revisión experta ───────── */
-const RECON=['gLMd','gLmd','gPrep','gGlans','gBody','gCrusd','gBulbd','gBartd','gVest','gUreth','gIscd','gBspd','gSTPd','gPB','xMVa','xTVa','xLVpa','xRect','xAnal','x21','x22'];
+const RECON=['gLMd','gLmd','gPrep','gGlans','gBody','gCrusd','gBulbd','gBartd','gVest','gUreth','gIscd','gBspd','gSTPd','gPB','xMVa','xTVa','xLVpa','xRect','xAnal','x21','x22','n1766','n1774'];
 const REV_PROF=['Anatomista','Médico/a','Fisioterapeuta','Enfermero/a','Docente','Estudiante','Otro'];
 let REVDB=null,REVUSER=null;
 (async()=>{try{if(window.claude&&claude.use){REVDB=await claude.use('db');REVUSER=await claude.use('user');renderReviewCard();}}catch(e){}})();
@@ -9721,7 +9726,7 @@ renderQbar=function(){_renderQbar0();const el=$('#qbar');if(!el)return;
   el.querySelector('[data-x="all"]').onclick=()=>{if(SOLO||SOLO_SAVE)soloExit();else setView('reset');};};
 
 /* ───── Descarga en segundo plano: tras la carga visible baja todas las capas (hombre y mujer), la alta resolución y los textos a la caché local, de uno en uno y cediendo el paso a lo que pida el usuario ───── */
-const BG_FILES=[["data/info.json",1019516],["data/bio.json",1139828],["data/rc.json",419302],["data/nuevos.json",1399452],["data/glossary.json",1447366],["m2/oseo.txt",2136288],["m2/muscular.txt",4011184],["m2/piel.txt",437568],["m2/arterial.txt",1426728],["m2/venoso.txt",677148],["m2/nervioso_periferico.txt",758908],["m2/nervioso_central.txt",1060188],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1137072],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",36636],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",383432],["m2/muscular__f.txt",2058812],["m2/arterial__f.txt",300268],["m2/venoso__f.txt",282600],["m2/nervioso_periferico__f.txt",223356],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",115072],["m2/articular__f.txt",273036],["m2/insercion__f.txt",196480],["m2/fascia__f.txt",189068],["m2/urinario__f.txt",36584],["m2/linfatico__f.txt",126104],["m2/bolsas__f.txt",48432],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1038832],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4678972],["hr/tronco_nv.txt",2894376],["hr/superior_loc.txt",4379048],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4063968],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4806344]];
+const BG_FILES=[["data/info.json",1019516],["data/bio.json",1139828],["data/rc.json",419302],["data/nuevos.json",1420377],["data/glossary.json",1447366],["m2/oseo.txt",2136288],["m2/muscular.txt",4011184],["m2/piel.txt",437568],["m2/arterial.txt",1426728],["m2/venoso.txt",677148],["m2/nervioso_periferico.txt",758908],["m2/nervioso_central.txt",1060188],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1137072],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",36636],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",383432],["m2/muscular__f.txt",2058812],["m2/arterial__f.txt",300268],["m2/venoso__f.txt",282600],["m2/nervioso_periferico__f.txt",223356],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",115072],["m2/articular__f.txt",273036],["m2/insercion__f.txt",196480],["m2/fascia__f.txt",189068],["m2/urinario__f.txt",36584],["m2/linfatico__f.txt",126104],["m2/bolsas__f.txt",48432],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1038832],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4678972],["hr/tronco_nv.txt",2894376],["hr/superior_loc.txt",4379048],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4063968],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4806344]];
 const BG={on:store.get('bgdl',!(navigator.connection&&(navigator.connection.saveData||/(^|-)(2g|3g)$/.test(navigator.connection.effectiveType||'')))),i:0,done:0,bytes:0,total:BG_FILES.reduce((a,f)=>a+f[1],0),run:false,fin:false,err:0};
 function bgUI(){const el=$('#bgdlRow');if(!el)return;const mb=x=>(x/1e6).toFixed(0);
   el.querySelector('.sw').setAttribute('aria-checked',BG.on);
