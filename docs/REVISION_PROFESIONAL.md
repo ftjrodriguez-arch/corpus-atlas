@@ -32,7 +32,13 @@ Quien revise debe indicar su titulación, la fecha y la versión de la app (la v
 7. **Ligamentos.** Iliolumbar contrario en la inclinación, y los colores de tensión por dedo.
 8. **Pruebas clínicas con el codo extendido:** Mill, golfista, Speed, O'Brien, Jobe, ULNT1 y ULNT2b.
 9. **Parámetros de la sentadilla.**
-10. **Textos dudosos de las pruebas.** Posición de la mano en hornblower; músculos que trabajan en hipabd; zona del golpe en cajón posterior; qué demuestra una prueba de Ober positiva; límites de la prueba de Thessaly; y consejo de la zancada con dolor de cintura pélvica en el embarazo.
+10. **Valores ajustados al modelo, sin fuente contrastada** (la app lo avisa):
+    - **Hombro:** por encima de 90° de flexión se añade rotación interna del húmero, la mitad de los grados que pasan de 90° (hasta 45°). En Neer suma 75° en total.
+    - **Pie:** eje subastragalino de 38,5° y 28,6°, con 0,36 del ángulo frontal. El resto va a Chopart; según el cálculo, la calcaneocuboidea recorre unos 40°. En la sentadilla, el pie va en bloque.
+    - **Rodilla:** la rótula acompaña el 40 % del desplazamiento de la tuberosidad al rotar la tibia.
+    - **Pulgar:** centro, ejes y desplazamiento de hasta 1 mm en la trapeciometacarpiana (extensión y oposición).
+    - **Clavícula y escápula:** solo queda el movimiento automático en la elevación lateral y la frontal, al alcanzar por encima de la cabeza, al trabajar con los brazos en alto y al peinarse. La clavícula sube entre 2,9° y 4,6°, menos que en otras referencias, y no se modela su rotación posterior. Confirmar si hace falta más elevación.
+11. **Textos dudosos de las pruebas.** Posición de la mano en hornblower; músculos que trabajan en hipabd; zona del golpe en cajón posterior; qué demuestra una prueba de Ober positiva; límites de la prueba de Thessaly; y consejo de la zancada con dolor de cintura pélvica en el embarazo.
 
 ## C. Cortes
 1. **Cartílago articular:** el «grosor objetivo» de cada carilla es didáctico y no tiene fuente. Revisar también la extensión de las carillas, sobre todo:

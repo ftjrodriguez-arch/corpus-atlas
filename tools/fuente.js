@@ -34,7 +34,7 @@ const PARTES = [
   ['20-deformacion.js', '/* ───────── Rig y deformación de mallas reales ───────── */'],
   ['21-rango-articular.js', '/* ───────── Rango articular ───────── */'],
   ['22-pruebas-clinicas.js', '/* ───────── Pruebas clínicas animadas ───────── */'],
-  ['23-reglas-del-movimiento.js', '/* ───────── Regla fisiológica'],
+  ['23-reglas-del-movimiento.js', '/* ───────── Reglas cinemáticas y ajustes del modelo'],
   ['24-marcha.js', '/* ───────── Ciclo de la marcha ───────── */'],
   ['30-practica-y-examen.js', '/* ───────── Registro de mediciones ───────── */'],
   ['31-idiomas-e-interfaz.js', '/* ───────── Idiomas'],
@@ -104,10 +104,13 @@ if (orden === 'dividir') {
   const t = lee(HTML), P = cortar(t);
   if (P.map(p => p[1]).join('') !== t) fin('las partes unidas no dan index.html');
   if (fs.existsSync(SRC) && !forzar) {
-    const s = unir();
+    /* aquí no se exigen las marcas: si han cambiado, las partes antiguas aún siguen las anteriores */
+    const s = fs.readdirSync(SRC).filter(f => /\.(js|html)$/.test(f)).sort().map(f => lee(path.join(SRC, f))).join('');
     if (s !== t && hash(s) !== huella()) fin('src/ también ha cambiado: compara los dos y usa --forzar solo si quieres perder los cambios de src/');
   }
   fs.mkdirSync(SRC, { recursive: true });
+  /* partes que ya no están en la lista: su contenido ha pasado a otras, así que se retiran */
+  for (const f of fs.readdirSync(SRC)) if (/\.(js|html)$/.test(f) && !PARTES.some(p => p[0] === f)) { fs.unlinkSync(path.join(SRC, f)); console.log('retirada de src/:', f); }
   for (const [f, x] of P) fs.writeFileSync(path.join(SRC, f), x);
   anota(t);
   console.log(`✔ ${P.length} partes en src/ (la mayor, ${Math.round(Math.max(...P.map(p => Buffer.byteLength(p[1]))) / 1024)} KB)`);
