@@ -2838,7 +2838,7 @@ function weightsFor(m,jn){if(m.userData.sys==='insercion'&&!(m.userData.W&&jn in
   if(u.shS&&u.shS.pin&&/^(shoulder|acr|sc)_/.test(jn)&&u.shS.S===jn.split('_')[1]){const s=u.shS.s,n=s.length,V=W||new Float32Array(n);for(let i=0;i<n;i++){let t=(s[i]-0.8)/0.15;t=t<0?0:t>1?1:t*t*(3-2*t);if(t>V[i])V[i]=t;}u.W[jn]=V;u.lin=u.lin||{};u.lin[jn]=true;return V;}
   return W;}
 function weightsFor0(m,jn){
-  const u=m.userData;u.W=u.W||{};if(jn in u.W) return u.W[jn];
+  const u=m.userData;u.W=u.W||{};if(jn in u.W) return u.W[jn];if(/^(subt|mdt)_/.test(jn))return u.W[jn]=footW(m,jn);
   const J=JOINTS[jn];
   if(/^(sc|acr|shoulder)_/.test(jn)){/* la pared del tronco y la musculatura de la columna no siguen a la cintura escapular (las costillas tampoco se mueven); el rodete va entero con la glenoides */
     const en=u.c?u.c.en:'';if(TRNK_W.test(en)||ABDWALL.test(en)||(en==='Glenoid labrum'&&jn[1]==='h')){u.W[jn]=null;return null;}
@@ -3095,8 +3095,8 @@ function qOf(jn,comp){if(comp&&comp.q)return comp.q.clone();const J=JOINTS[jn];c
    la distancia al húmero. En cada postura el punto se coloca en la mezcla (1−t)·[hueso de origen] + t·[húmero]: el
    estiramiento se reparte a lo largo de toda la fibra, como en un músculo real, en lugar de concentrarse en un pliegue. */
 const MUS_ORG=[[/^Clavicular (part of deltoid|head of pectoralis major) muscle$/,'clv'],[/^((Acromial|Scapular spinal) part of deltoid|Supraspinatus|Infraspinatus|Teres minor|Teres major|Subscapularis|Coracobrachialis) muscle$/,'scap'],[/^(Latissimus dorsi|(Sternocostal head|Abdominal part) of pectoralis major) muscle$/,'thx']];
-function boneHash(list){const cs=0.01,H=new Map();for(const m of list){const a=m.userData.rest||m.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){const k=Math.floor(a[i]/cs)+','+Math.floor(a[i+1]/cs)+','+Math.floor(a[i+2]/cs);let b=H.get(k);if(!b)H.set(k,b=[]);b.push(a[i],a[i+1],a[i+2]);}}
-  return p=>{const fx=Math.floor(p[0]/cs),fy=Math.floor(p[1]/cs),fz=Math.floor(p[2]/cs);let best=1e9;for(let r=1;r<=12;r++){for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(let c=-r;c<=r;c++){if(Math.max(Math.abs(a),Math.abs(b),Math.abs(c))!==r)continue;const L=H.get((fx+a)+','+(fy+b)+','+(fz+c));if(!L)continue;for(let t=0;t<L.length;t+=3){const d=(L[t]-p[0])**2+(L[t+1]-p[1])**2+(L[t+2]-p[2])**2;if(d<best)best=d;}}if(best<1e9&&Math.sqrt(best)<(r-1)*cs)break;}return Math.sqrt(best);};}
+function boneHash(list){const cs=0.01,H=new Map();for(const m of list){const a=m.userData.rest||m.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){const k=((Math.floor(a[i]/cs)+512)*1024+Math.floor(a[i+1]/cs)+512)*1024+Math.floor(a[i+2]/cs)+512;let b=H.get(k);if(!b)H.set(k,b=[]);b.push(a[i],a[i+1],a[i+2]);}}
+  return p=>{const fx=Math.floor(p[0]/cs),fy=Math.floor(p[1]/cs),fz=Math.floor(p[2]/cs);let best=1e9;for(let r=0;r<=12;r++)/* también la celda del propio punto: sin ella, los puntos pegados al hueso daban hasta 1 cm de distancia */{for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(let c=-r;c<=r;c++){if(Math.max(Math.abs(a),Math.abs(b),Math.abs(c))!==r)continue;const L=H.get(((fx+a+512)*1024+fy+b+512)*1024+fz+c+512);if(!L)continue;for(let t=0;t<L.length;t+=3){const d=(L[t]-p[0])**2+(L[t+1]-p[1])**2+(L[t+2]-p[2])**2;if(d<best)best=d;}}if(best<1e9&&Math.sqrt(best)<(r-1)*cs)break;}return Math.sqrt(best);};}
 const BONEH={};
 function boneSet(kind,S){const k=kind+S;if(BONEH[k])return BONEH[k];const sd=S==='R'?'derecho':'izquierdo';
   const re=kind==='hum'?/^Humerus$/:kind==='scap'?/^Scapula$/:kind==='clv'?/^Clavicle$/:/^(.* rib|Body of sternum|Manubrium of sternum|Xiphoid process|Vertebra [TL]\d+|Hip bone)$/;
@@ -3220,15 +3220,34 @@ let KNEE_TR=[[0,0,0]];
 function kneeTr(q,jn){const J=JOINTS[jn];if(!J)return null;const ax=J.xax||new V3(1,0,0);let ang=2*Math.acos(Math.min(1,Math.abs(q.w)))*180/Math.PI;const s=Math.sqrt(Math.max(0,1-q.w*q.w));if(s>1e-6){const d=(q.x*ax.x+q.y*ax.y+q.z*ax.z)/s*(q.w<0?-1:1);ang*=Math.abs(d);}
   const T=(typeof window!=='undefined'&&window.__kneeTrOv)?window.__kneeTrOv(ang):(()=>{const K=KNEE_TR;if(ang<=K[0][0])return [K[0][1],K[0][2]];for(let i=1;i<K.length;i++){if(ang<=K[i][0]){const f=(ang-K[i-1][0])/(K[i][0]-K[i-1][0]);return [K[i-1][1]+(K[i][1]-K[i-1][1])*f,K[i-1][2]+(K[i][2]-K[i-1][2])*f];}}const L=K[K.length-1];return [L[1],L[2]];})();
   if(!T||(!T[0]&&!T[1]))return null;return new V3(0,T[0]/1000,T[1]/1000);}
-/* tobillo: el giro se separa en su parte talocrural (alrededor del eje transversal, en la mortaja) y el resto
-   (inversión-eversión), que ocurre en la articulación subastragalina, por debajo del astrágalo */
-let STJ_OFF=[0.006,-0.018,0],STJ_OB=0;
-function ankleSplit(o){const J=JOINTS[o.jn],a=J.xax||new V3(1,0,0),q=new Q().setFromAxisAngle(o.ax,o.ang),pr=q.x*a.x+q.y*a.y+q.z*a.z,tw=new Q(a.x*pr,a.y*pr,a.z*pr,q.w).normalize(),sw=tw.clone().invert().multiply(q);/* q = talocrural · subastragalina: primero gira el pie bajo el astrágalo y luego todo en la mortaja */
-  const toOp=(qq,p)=>{const an=2*Math.acos(Math.min(1,Math.abs(qq.w))),s=Math.sqrt(Math.max(0,1-qq.w*qq.w));let ax=s>1e-6?new V3(qq.x/s,qq.y/s,qq.z/s):new V3(1,0,0);if(qq.w<0)ax.negate();return Object.assign({},o,{ang:an,ax,p,tr:null});};
-  const off=(typeof window!=='undefined'&&window.__stjOff)||STJ_OFF,fl=/_L$/.test(o.jn)?-1:1,ps=J.pivot.clone().add(new V3(off[0]*fl,off[1],off[2]));
-  const T=toOp(tw,J.pivot);T.tr=o.tr;const S=toOp(sw,ps);
-  /* eje subastragalino oblicuo (Inman): unos 42° sobre la horizontal y 23° hacia medial; la inversión medida en el plano frontal es la componente de ese giro alrededor del eje anteroposterior */
-  const OB=(typeof window!=='undefined'&&window.__stjOb!==undefined)?window.__stjOb:STJ_OB;if(OB&&S.ang>1e-4){const d=new V3(0.29*fl,0.67,0.68).normalize(),sg=Math.sign(S.ax.z)||1;S.ax=d.multiplyScalar(sg);S.ang=S.ang/0.68;}/* la subastragalina gira con el pie ya colocado por la talocrural */S.p=ps;return {tw:T,sw:S};}
+/* tobillo: el giro se separa en tres. La parte talocrural (alrededor del eje transversal, en la mortaja) mueve todo el pie. El resto
+   (inversión-eversión) se reparte entre la subastragalina, de eje oblicuo (38° sobre la horizontal y 29° hacia medial; Inman: 42° y 23°),
+   y la mediotarsiana (Chopart), alrededor de la cabeza del astrágalo. El calcáneo gira la fracción STJ_K; el navicular, el cuboides y el
+   antepié llegan a la orientación pedida, que es la que se mide. Centros (mm desde el pivote, pie derecho), eje y fracción ajustados a las
+   mallas (pendientes de revisión profesional): con todo el pie girando en bloque, el calcáneo y el navicular entraban hasta 4,6 mm en el astrágalo */
+const STJ_P=[8.4,-6,-7],STJ_D=[0.375,0.6225,0.687],STJ_K=0.36,MTJ_P=[-11.3,-9.7,28.1];
+/* con el pie en carga (cl: sentadilla), el talón y el antepié están apoyados y no giran uno respecto al otro: todo el pie va en bloque
+   bajo el astrágalo, alrededor de este punto (con el reparto anterior, el talón deslizaba 14 mm) */
+const STJ_CL=[6,-18,0];
+function ankleSplit(o){const J=JOINTS[o.jn],a=J.xax||new V3(1,0,0),q=new Q().setFromAxisAngle(o.ax,o.ang),pr=q.x*a.x+q.y*a.y+q.z*a.z,tw=new Q(a.x*pr,a.y*pr,a.z*pr,q.w).normalize(),sw=tw.clone().invert().multiply(q);/* q = talocrural · subastragalina · mediotarsiana */
+  const S=o.jn.slice(-1),fl=S==='L'?-1:1,pt=v=>J.pivot.clone().add(new V3(v[0]*fl,v[1],v[2]).multiplyScalar(0.001));
+  const toOp=(qq,p,jn)=>{const an=2*Math.acos(Math.min(1,Math.abs(qq.w))),s=Math.sqrt(Math.max(0,1-qq.w*qq.w));let ax=s>1e-6?new V3(qq.x/s,qq.y/s,qq.z/s):new V3(1,0,0);if(qq.w<0)ax.negate();return Object.assign({},o,{jn,ang:an,ax,p,tr:null});};
+  if(o.cl){const T=toOp(tw,J.pivot,o.jn);T.tr=o.tr;return {tw:T,sw:toOp(sw,pt(STJ_CL),'subt_'+S),md:toOp(new Q(),J.pivot,'mdt_'+S)};}
+  let an=2*Math.atan2(sw.z,sw.w);if(an>Math.PI)an-=2*Math.PI;if(an<-Math.PI)an+=2*Math.PI;
+  const q1=new Q().setFromAxisAngle(new V3(STJ_D[0]*fl,STJ_D[1],STJ_D[2]).normalize(),an*STJ_K),T=toOp(tw,J.pivot,o.jn);T.tr=o.tr;
+  return {tw:T,sw:toOp(q1,pt(STJ_P),'subt_'+S),md:toOp(q1.clone().invert().multiply(sw),pt(MTJ_P),'mdt_'+S)};}
+/* peso de cada pieza en la subastragalina (subt) y en la mediotarsiana (mdt): el del tobillo por la fracción entre los huesos de cada lado */
+const FT_FORE=/^(Navicular bone|Cuboid bone|.* cuneiform bone|.* metatarsal bone|Sesamoid bones of foot|.* phalanx of .* finger of foot)$/;
+function footW(m,jn){const u=m.userData,S=jn.slice(-1),mid=jn[0]==='m',A=weightsFor(m,'ankle_'+S);if(!A)return null;const en=u.c.en;
+  if(BS(u.sys)==='oseo')return (mid?FT_FORE.test(en):en!=='Talus')?A:null;if(u.ach)return mid?null:A;
+  const sd=S==='R'?'derecho':'izquierdo',set=re=>{const k='f'+re.source+S;if(BONEH[k])return BONEH[k];const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?BONEH[k]=boneHash(L):null;};
+  const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,W=new Float32Array(n),T=bsdf('Talus',S),C=bsdf('Calcaneus',S),D=set(mid?FT_FORE:/^Calcaneus$/),N=mid?null:set(FT_FORE),pz=JOINTS['ankle_'+S].pivot.z;if(!T||!C||!D||!N&&!mid)return A;let any=false;
+  for(let i=0;i<n;i++){if(A[i]<0.002)continue;const x=R[i*3],y=R[i*3+1],z=R[i*3+2],d=bsdfAt(T,x,y,z),c=mid?bsdfAt(C,x,y,z):null;let a=Math.max(0,d===null?0.035:d),t;if(mid)a=Math.min(a,Math.max(0,c===null?0.035:c));
+    /* la distancia al otro lado solo se busca cerca de la articulación: desde los dedos, la búsqueda tardaba decenas de segundos en total */
+    if(a>(mid?0.03:0.016)||(mid&&z<pz-0.005))t=mid&&z<pz?0:1;else{const p=[x,y,z],b=N?Math.min(D(p),N(p)):D(p);t=(a/(a+b+1e-6)-0.15)/0.7;t=t<0?0:t>1?1:t*t*(3-2*t);
+      if(!mid){/* lejos del astrágalo, el tejido sigue al pie */let f=(a-0.004)/0.012;f=f<0?0:f>1?1:f;t+=(1-t)*f;}}
+    W[i]=A[i]*t;if(W[i]>0.002)any=true;}
+  return any?W:null;}
 /* flexión profunda de rodilla (sentadilla, cuclillas): los gemelos, el plantar, el poplíteo y los isquiotibiales
    mediales se pliegan contra los cóndilos y la tibia; los puntos que quedan dentro del hueso se sacan por su normal */
 const KP_BONE=/^(Femur|Tibia|Patella|Fibula)$/,KP_MUS=/gastrocnemius|^Plantaris|^Popliteus|^Semimembranosus|^Semitendinosus/;
@@ -3518,7 +3537,7 @@ function deform(active){if(BONEV!==BONEV0)boneReset();
      se toma de una tabla calculada para que los cóndilos no atraviesen la tibia en ningún ángulo (ver KNEE_TR) */
   active=active.map(a=>{if(a.tr||!/^knee_/.test(a.jn))return a;const t=kneeTr(a.q,a.jn);return t?Object.assign({},a,{tr:t}):a;});
   const ops=active.map(a=>{const q=a.q;let ang=2*Math.acos(Math.min(1,Math.abs(q.w)));const s=Math.sqrt(Math.max(0,1-q.w*q.w));
-    let ax=s>1e-6?new V3(q.x/s,q.y/s,q.z/s):new V3(1,0,0);if(q.w<0){ax.negate();}return {jn:a.jn,ang,ax,p:JOINTS[a.jn].pivot,tr:a.tr?a.tr.clone().applyQuaternion(a.q):null};}).filter(o=>o.ang>1e-4||o.tr);
+    let ax=s>1e-6?new V3(q.x/s,q.y/s,q.z/s):new V3(1,0,0);if(q.w<0){ax.negate();}return {jn:a.jn,ang,ax,p:JOINTS[a.jn].pivot,cl:a.cl,tr:a.tr?a.tr.clone().applyQuaternion(a.q):null};}).filter(o=>o.ang>1e-4||o.tr);
   const touched=new Set();
   for(const m of meshes){
     if(!ops.length) break;
@@ -3526,7 +3545,7 @@ function deform(active){if(BONEV!==BONEV0)boneReset();
     if(!visibleDeep(m)) continue;
     const GG=gxAll(m,ops),Ws=ops.map((o,k)=>GG&&GG[k]?null:weightsFor(m,o.jn));m.userData.gxOn=!!GG;if(!GG&&Ws.every(w=>!w)) continue;
     /* el astrágalo queda en la mortaja: solo sigue la flexión dorsal/plantar (giro alrededor del eje talocrural); la inversión y la eversión ocurren por debajo, en la subastragalina */
-    const IB=m.userData.sys==='insercion'?insBones(m):null,PAT=IB&&IB.uno&&IB.uno.userData.c.en==='Patella',TAL=m.userData.c&&(m.userData.c.en==='Talus'||(IB&&IB.uno&&IB.uno.userData.c.en==='Talus'));const opsM=!GG&&ops.some(o=>/^ankle_/.test(o.jn))?ops.flatMap(o=>{if(!/^ankle_/.test(o.jn))return [o];const sp=ankleSplit(o);return TAL?[sp.tw]:[sp.sw,sp.tw];}):ops;
+    const IB=m.userData.sys==='insercion'?insBones(m):null,PAT=IB&&IB.uno&&IB.uno.userData.c.en==='Patella',TAL=m.userData.c&&(m.userData.c.en==='Talus'||(IB&&IB.uno&&IB.uno.userData.c.en==='Talus'));const opsM=!GG&&ops.some(o=>/^ankle_/.test(o.jn))?ops.flatMap(o=>{if(!/^ankle_/.test(o.jn))return [o];const sp=ankleSplit(o);return TAL?[sp.tw]:[sp.md,sp.sw,sp.tw].filter(x=>x.ang>1e-6||x===sp.tw);}):ops;
     const WsM=opsM===ops?Ws:opsM.map(o=>weightsFor(m,o.jn));
     const u=m.userData,g=m.geometry,pa=g.attributes.position,na=g.attributes.normal;const ARC=!u.arcm&&/pectoralis major/i.test(u.c.en);/* el pectoral mayor gira en arco alrededor del hombro: la interpolación lineal lo aplastaba contra el tórax en la elevación máxima */const LINs=opsM.map(o=>!!(u.lin&&u.lin[o.jn])&&!(ARC&&/^shoulder/.test(o.jn)));
     if(!u.rest){u.rest=pa.array.slice();u.restN=na.array.slice();}
@@ -3537,7 +3556,7 @@ function deform(active){if(BONEV!==BONEV0)boneReset();
     /* seno y coseno del giro completo, una vez por articulación: la mayoría de los puntos giran enteros con su hueso */const CS=new Float64Array(opsM.length*2);opsM.forEach((o,k)=>{CS[k*2]=Math.cos(o.ang);CS[k*2+1]=Math.sin(o.ang);});
     const FP=GG&&GG.some((g,k)=>g&&opsM[k].jn[0]==='f')?null:forePrep(m,opsM);let KX=null,kxi=-1;if(u.c&&(PAT||(u.sys!=='insercion'&&(KX_P.test(u.c.en)||KX_RE.test(u.c.en)))))for(let k=0;k<opsM.length;k++)if((KX=kxInit(m,opsM[k]))){kxi=k;break;}
     /* ACH: el tendón de Aquiles sigue recto hasta el calcáneo; cada punto toma la fracción de su altura del desplazamiento de la inserción y solo junto al hueso gira con él (antes hacía un escalón encima del talón) */
-    let ACH=false;if(!FIB&&u.ach){const S=/der/.test(u.c.side)?'R':'L';if(opsM.some(o=>o.jn==='ankle_'+S)){ACH=true;FIB=[];let I=new V3(RIG['heel_'+S][0],0.045,RIG['heel_'+S][2]+0.003);for(const o of opsM){if(o.jn!=='ankle_'+S){FIB.push(null);continue;}const q=I.clone().sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);FIB.push([q.x-I.x,q.y-I.y,q.z-I.z]);I=q;}}}
+    let ACH=false;if(!FIB&&u.ach){const S=/der/.test(u.c.side)?'R':'L';if(opsM.some(o=>o.jn==='ankle_'+S)){ACH=true;FIB=[];let I=new V3(RIG['heel_'+S][0],0.045,RIG['heel_'+S][2]+0.003);for(const o of opsM){if(o.jn!=='ankle_'+S&&o.jn!=='subt_'+S){FIB.push(null);continue;}const q=I.clone().sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);FIB.push([q.x-I.x,q.y-I.y,q.z-I.z]);I=q;}}}
     const RX=FP&&FRX.test(u.c.en)?foreRelax(m,FP,opsM,WsM):null,RP=RX?u.frx.rep:null;
     for(let i=0;i<n;i++){let x=R[i*3],y=R[i*3+1],z=R[i*3+2],nx=RN[i*3],ny=RN[i*3+1],nz=RN[i*3+2];if(RX){const q=RP[i]*3;x=RX[q];y=RX[q+1];z=RX[q+2];}
       for(let k=RX?FP.k:0;k<opsM.length;k++){const gk=GG&&GG[k];if(gk){if(k===gk.k0){gxM(gk.bd,gk.G.M,i);const M=KXM,A=gk.bd.A,r=gk.bd.tp.rep[i]*3,a=x,b=y,c=z,p=nx,q=ny,e=nz;x=M[0]*a+M[1]*b+M[2]*c+M[9]+A[r];y=M[3]*a+M[4]*b+M[5]*c+M[10]+A[r+1];z=M[6]*a+M[7]*b+M[8]*c+M[11]+A[r+2];
@@ -11239,7 +11258,7 @@ function sqLegQ0(S,A,v){const sg=S==='R'?1:-1;return {hip:qOf('hip_'+S,{x:-A.H,y
    y la rodilla añade el deslizamiento de la tibia (KNEE_TR); así las marcas del pie caen donde caen las mallas */
 function sqOps(k,S,q){const jn=k+'_'+S,J=JOINTS[jn];
   if(k==='ankle'){const ang=2*Math.acos(Math.min(1,Math.abs(q.w))),s=Math.sqrt(Math.max(0,1-q.w*q.w));let ax=s>1e-6?new V3(q.x/s,q.y/s,q.z/s):new V3(1,0,0);if(q.w<0)ax.negate();
-    if(ang<1e-6)return [];const sp=ankleSplit({jn,ang,ax,p:J.pivot,tr:null});return [sp.sw,sp.tw].filter(o=>o.ang>1e-6).map(o=>({p:o.p,q:new Q().setFromAxisAngle(o.ax,o.ang),tr:null}));}
+    if(ang<1e-6)return [];const sp=ankleSplit({jn,ang,ax,p:J.pivot,cl:1,tr:null});return [sp.md,sp.sw,sp.tw].filter(o=>o.ang>1e-6).map(o=>({p:o.p,q:new Q().setFromAxisAngle(o.ax,o.ang),tr:null}));}
   if(k==='knee'){const t=kneeTr(q,jn);return [{p:J.pivot,q,tr:t?t.clone().applyQuaternion(q):null}];}
   return [{p:J.pivot,q,tr:null}];}
 function sqChain(p,S,Pq,from){p=p.clone();const ks=from==='knee'?['hip']:from==='ankle'?['knee','hip']:['ankle','knee','hip'];
@@ -11301,7 +11320,7 @@ function sqRootNoBase(A){let pitch=0,qs={},rq=new Q();for(let pass=0;pass<3;pass
   /* altura: la de los mismos puntos en reposo, para que la planta quede sobre el suelo */
   mid.y=['R','L'].reduce((a,S)=>a+0.25*(RIG['heel_'+S][1]+RIG['toe_'+S][1]),0);return {mid};}
 function sqActive(){const A=sqAngles(SQ.p);SQ.cur=A;const R=sqRoot(A),out=[];SQ.root=R;
-  for(const S of ['R','L']){const sg=S==='R'?1:-1;for(const k of ['hip','knee','ankle'])out.push({k,jn:k+'_'+S,q:R.qs[S][k]});
+  for(const S of ['R','L']){const sg=S==='R'?1:-1;for(const k of ['hip','knee','ankle'])out.push({k,jn:k+'_'+S,q:R.qs[S][k],cl:k==='ankle'});
     out.push({k:'shoulder',jn:'shoulder_'+S,q:qOf('shoulder_'+S,{x:-A.F*Math.min(1,0.25+A.f*1.6),y:0,z:0,w:10*sg})});
     out.push({k:'fore',jn:'fore_'+S,q:qOf('fore_'+S,{x:0,y:90*sg,z:0})});}
   if(A.L>2)out.push({k:'trunk',jn:'trunk',q:qOf('trunk',{x:A.L,y:0,z:0})});
