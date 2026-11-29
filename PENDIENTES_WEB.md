@@ -41,7 +41,7 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 ## 4. Textos, fuentes y traducciones
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
-| 4.1 | Fuentes citadas en `artic.json` sin contrastar (Inman 1976, entre otras) | 🔧 | |
+| 4.1 | Fuentes citadas en `artic.json` sin contrastar (Inman 1976, entre otras) | 🟡 | Las 20 obras existen (falta el año de Kapandji 1). Corregidas 6 medidas, quitada la cifra de rotación final de la rodilla, 2 citas completadas y 13 añadidas; canal del 1.er metatarsiano 0,48 → 0,25. Quedan 104 datos (recuentos y grados de libertad, sobre todo) que exigen consultar los libros: X:\tmp\corpus-v173\fuentes\informe.md. |
 | 4.2 | Comprobar que cada texto de corte coincide con las piezas que cruza su plano (27 cortes, dos lados) | ⬜ | |
 | 4.3 | Nombres de relieves en francés y alemán: faltan 316 de 341 | ⬜ | |
 | 4.4 | Revisión de anatomista o fisioterapeuta, y de hablantes nativos | 👤 | |
