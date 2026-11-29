@@ -1,6 +1,6 @@
 # Formato de los módulos articulares (data/artic.json)
 
-Texto = siempre un array de 5 cadenas en este orden: [es, en, pt (Brasil), fr, de]. Aquí se anota como T5. Terminología: Terminologia Anatomica.
+Texto = array en este orden: [es, en, pt (Brasil), fr, de]; aquí se anota como T5. **Los textos nuevos solo llevan [es, en]** (regla del 2026-11-29): si falta otro idioma o su cadena está vacía (""), la app usa el inglés. Si cambia el significado de un texto, vacía sus versiones antiguas en pt, fr y de. Terminología: Terminologia Anatomica.
 Los nombres de estructura («en») son EXACTAMENTE el campo [1] de data/catalog.json, y del sistema indicado (campo [4]).
 Las claves de movimiento son "idROM|Nombre", p. ej. "codo|Flexión" (lista completa: `node tools/artic/validar.js data/artic.json -k`).
 Archivo: {"mods":[MOD,...]}

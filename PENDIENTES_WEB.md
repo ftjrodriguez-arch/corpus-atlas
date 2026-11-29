@@ -2,6 +2,8 @@
 
 Lista pedida por el usuario el 2026-11-28, con la instrucción de seguir el orden y no parar hasta terminarla. Los puntos se cierran en este orden, aunque algunos se preparen en paralelo.
 
+**Idiomas (regla del usuario, 2026-11-29):** por ahora, solo español e inglés. El portugués, el francés y el alemán se conservan, pero no se amplían ni se revisan hasta que el usuario lo pida. ⏸️ = aplazado por esta regla.
+
 **Estados:** ⬜ pendiente · 🔧 en curso · ✅ resuelto y comprobado (con la prueba) · 🟡 mejorado, con un límite explicado · 👤 depende de una persona o de una decisión del usuario (queda preparado).
 
 Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se publica ni se borra sin permiso del usuario.
@@ -43,9 +45,9 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 |---|---|---|---|
 | 4.1 | Fuentes citadas en `artic.json` sin contrastar (Inman 1976, entre otras) | 🟡 | Las 20 obras existen (falta el año de Kapandji 1). Corregidas 6 medidas, quitada la cifra de rotación final de la rodilla, 2 citas completadas y 13 añadidas; canal del 1.er metatarsiano 0,48 → 0,25. Quedan 104 datos (recuentos y grados de libertad, sobre todo) que exigen consultar los libros: X:\tmp\corpus-v173\fuentes\informe.md. |
 | 4.2 | Comprobar que cada texto de corte coincide con las piezas que cruza su plano (27 cortes, dos lados) | ✅ | Los 27 cortes comprobados por cálculo en los dos lados (212 estructuras, 0 discrepancias) y dos textos corregidos. |
-| 4.3 | Nombres de relieves en francés y alemán: faltan 316 de 341 | 🟡 | 343 nombres en francés y alemán, visibles en la ficha, las etiquetas 3D y el glosario. Falta la revisión nativa. |
-| 4.4 | Revisión de anatomista o fisioterapeuta, y de hablantes nativos | 👤 | Guía preparada, con los puntos concretos y una tabla de respuestas: `docs/REVISION_PROFESIONAL.md`. Falta que la usen un anatomista o fisioterapeuta y hablantes nativos. |
-| 4.5 | Pruebas clínicas y ejercicios en inglés al elegir francés o alemán | 🟡 | Traducidos los textos de pruebas, ejercicios, exámenes, sentadilla, ASIA, disección, botones y bibliografía de protocolos (faltaban unos 950 por idioma). Corregidas las traducciones con otro significado que se encontraron; por ejemplo, la opción «VI» salía como «VG» y «LV». **Encontrado y arreglado: con el navegador en francés o alemán no cargaba ninguna pieza, tampoco en la v171 publicada.** Ahora cargan 859 en los cinco idiomas, y la batería lo comprueba en francés y alemán. Queda el glosario (1503 definiciones y 1277 términos por idioma, en inglés) y la revisión nativa y profesional. |
+| 4.3 | Nombres de relieves en francés y alemán: faltan 316 de 341 | ⏸️ | 343 nombres en francés y alemán, visibles en la ficha, las etiquetas 3D y el glosario. Revisión nativa aplazada. |
+| 4.4 | Revisión de anatomista o fisioterapeuta, y de los textos en español e inglés | 👤 | Guía preparada, con los puntos concretos y una tabla de respuestas: `docs/REVISION_PROFESIONAL.md`. Falta que la usen un anatomista o fisioterapeuta y que se revisen el español y el inglés. Los otros idiomas, aplazados. |
+| 4.5 | Pruebas clínicas y ejercicios en inglés al elegir francés o alemán | ⏸️ | Traducidos los textos de pruebas, ejercicios, exámenes, sentadilla, ASIA, disección, botones y bibliografía de protocolos (faltaban unos 950 por idioma). Corregidas las traducciones con otro significado que se encontraron; por ejemplo, la opción «VI» salía como «VG» y «LV». **Encontrado y arreglado: con el navegador en francés o alemán no cargaba ninguna pieza, tampoco en la v171 publicada.** Ahora cargan 859 en los cinco idiomas, y la batería lo comprueba en francés y alemán. Glosario en francés y alemán (1503 definiciones y 1277 términos por idioma) y revisión nativa: aplazados. |
 
 ## 5. Pruebas y rendimiento
 | N.º | Problema | Estado | Prueba o motivo |
@@ -62,7 +64,7 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | 6.1 | Oído interno y riñón de origen no comercial (Z-Anatomy): sustituirlos o dejarlos declarados | 👤 | Opciones y recomendación en `docs/DECISIONES.md`. No se ha cambiado nada. |
 | 6.2 | `dev/index.html`, copia antigua publicada: retirarla o dejarla | 👤 | Opciones en `docs/DECISIONES.md`. `dev/musq.js` debe quedarse. No se ha retirado nada. |
 | 6.3 | Copia de seguridad en GitHub de los 26 commits de Unreal y del diccionario | 👤 | «Ahora no» el 2026-11-28. Alternativas en `docs/DECISIONES.md` (el repositorio es público). |
-| 6.4 | Publicar la nueva versión | 👤 | Estado y pasos en `docs/DECISIONES.md`. No se ha publicado nada. |
+| 6.4 | Publicar la nueva versión | 👤 | Publicada la **v171-1** el 2026-11-29 con permiso del usuario (arregla la carga en francés y alemán; comprobada en la web). La v173 necesita otra aprobación. Pasos en `docs/DECISIONES.md`. |
 
 ## 7. Mejoras
 | N.º | Mejora | Estado | Prueba o motivo |

@@ -1,6 +1,6 @@
 # Decisiones pendientes
 
-Puntos 6.1–6.4 de `PENDIENTES_WEB.md`. Datos comprobados el 2026-11-29. **No se ha hecho nada de esto.** Cada acción necesita un sí propio: aprobar una no aprueba las demás.
+Puntos 6.1–6.4 de `PENDIENTES_WEB.md`. Datos comprobados el 2026-11-29. **Solo se ha publicado la v171-1 (6.4); de lo demás no se ha hecho nada.** Cada acción necesita un sí propio: aprobar una no aprueba las demás.
 
 ## 6.1 Oído interno y riñón de origen no comercial
 Z-Anatomy dice que incluyó o adaptó dos modelos con licencia no comercial: el oído interno de la Universidad de Dundee (CC BY-NC-SA 4.0) y el riñón de Lissie Cowley (CC BY-NC 4.0). **No dice qué mallas proceden de cada uno.** Las candidatas en Corpus son la cóclea (n3285/n3286) y los riñones (n3551/n3552), pero no está confirmado. Podría haber más. `ATTRIBUTION.md` avisa de esto, mientras que `LICENSE-DATA.md` permite el uso comercial de todo el material.
@@ -29,7 +29,7 @@ La rama local `ccr-2f1bf474-vuby5r` tiene **26 commits que no están en GitHub**
 En los tres casos hay que tener en cuenta que los archivos sin guardar en un commit no entran en la copia de la rama.
 
 ## 6.4 Publicar la versión nueva
-- La web publicada es la **v171** (`main` = `9407409`).
+- La web publicada es la **v171-1** (`main` = `7e2150c`). El usuario aprobó publicarla el 2026-11-29, y en la web se comprobó que carga en los cinco idiomas. Esa aprobación **no** incluye la v173.
 - La **v172** está terminada en la rama local `web-v172` (`6746d0a`).
 - La **v173** sigue en preparación en `web-v173` e incluye la v172. Por ahora puede publicarse como avance directo desde `main`, sin reescribir el historial. Hay que volver a comprobarlo en el momento de publicar.
 
