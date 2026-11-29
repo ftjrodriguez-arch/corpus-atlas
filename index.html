@@ -2775,6 +2775,7 @@ function fibW(m,jn){const u=m.userData,J=/^(knee|elbow|fore|cmc|ankle)_([RL])$/.
   if(F[4]===2){const T=axisT(R,n);let a0=0,b0=0,a1=0,b1=0;for(let i=0;i<n;i++){if(T[i]>0.15&&T[i]<0.85)continue;const p=[R[i*3],R[i*3+1],R[i*3+2]],d=A(p)-B(p);if(T[i]<0.5){a0+=d;b0++;}else{a1+=d;b1++;}}const inv=a0/(b0||1)>a1/(b1||1);
     for(let i=0;i<n;i++){const t=((inv?1-T[i]:T[i])-0.12)/0.76;W[i]=t<0?0:t>1?1:t;}u.lin=u.lin||{};u.lin[jn]=true;return W;}
   for(let i=0;i<n;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],mg=F[4]?0.0012:0,a=Math.max(0,A(p)-mg),b=Math.max(0,B(p)-mg);let t=a+b<1e-6?0.5:a/(a+b);t=(t-0.1)/0.8;t=t<0?0:t>1?1:t;W[i]=F[4]?t:t*t*(3-2*t);}
+  if(u.c.en==='Supinator')frxSmooth(m,W,0.008);
   if(F[4]){u.lin=u.lin||{};u.lin[jn]=true;}return W;}
 /* pronación y supinación: el giro se reparte a lo largo del antebrazo. El tejido pegado al radio sigue al radio, el pegado al cúbito
    se queda con él y el superficial gira de forma progresiva, de 0 en el codo a 1 en la muñeca (con el peso por cercanía, todo lo que
@@ -2786,6 +2787,7 @@ function foreW(m,jn){const J=/^fore_([RL])$/.exec(jn),u=m.userData;if(!J||!SKIN|
   for(let i=0;i<n;i++){const e=E[i];if(e<0.002)continue;const x=R[i*3],y=R[i*3+1],z=R[i*3+2],t=((x-K.pivot.x)*-K.long.x+(y-K.pivot.y)*-K.long.y+(z-K.pivot.z)*-K.long.z)/0.2255;let w;
     if(t<=0.02)w=0;else if(t>=1)w=1;else{const a=iw(bsdfAt(FR,x,y,z),ss((t-G[0])/G[1])),b=iw(bsdfAt(FU,x,y,z),1-ss((t-0.85)/0.15)),c=1/(0.004*0.004),/* la masa flexora queda lejos del eje, por el lado cubital: empieza a girar más abajo; si no, se balancea y cuelga bajo el antebrazo */t0=0.02+0.5*ss(((x-K.pivot.x+K.long.x*t*0.2255)*(S==='R'?1:-1)-0.008)/0.04);w=(a+c*ss((t-t0)/(0.92-t0)))/(a+b+c);}
     W[i]=w*e;if(W[i]>0.002)any=true;}
+  if(any&&u.c.en==='Abductor pollicis longus')frxSmooth(m,W,0.01);
   return any?W:null;}
 /* ───── Aparato extensor de la rodilla ─────
    PAT_K: [flexión, giro φ de la rótula alrededor del centro condíleo, acercamiento radial (mm), inclinación β]. Ajustado a las mallas
@@ -2800,13 +2802,28 @@ const KX_C=[-0.0127,0.042],KX_Y=[0.008,-0.032,-0.06];/* centro de la rótula, y 
 /* perfil sagital del muslo por encima de la rótula (mm): altura, cara anterior del fémur, superficie del tendón del cuádriceps */
 const KX_PR=[[8,33,46],[24,32,50],[36,32,54],[48,29,57],[60,27,61],[84,26,67],[120,26,74],[156,27,79],[240,27,79]];
 const KXP=[0,0];function kxPr(y){const v=y*1000,K=KX_PR;let a=K[0],b=a,f=0;if(v>a[0]){a=b=K[K.length-1];for(let i=1;i<K.length;i++)if(v<=K[i][0]){a=K[i-1];b=K[i];f=(v-a[0])/(b[0]-a[0]);break;}}KXP[0]=(a[1]+(b[1]-a[1])*f)/1000;KXP[1]=(a[2]+(b[2]-a[2])*f)/1000;}
+/* anchura lateral del cuádriceps (mm desde el centro de la rótula) según la altura: al deslizarse hacia abajo el vasto lateral se
+   estrecha con el muslo; si conservaba la anchura de donde venía, atravesaba el tracto iliotibial (hasta 17 mm) */
+const KX_LX=[[8,30],[24,36],[36,40],[48,43],[60,47],[84,55],[120,64],[156,68],[240,70]];
+function kxLx(y){const v=y*1000,K=KX_LX;if(v<=K[0][0])return K[0][1]/1000;for(let i=1;i<K.length;i++)if(v<=K[i][0])return (K[i-1][1]+(K[i][1]-K[i-1][1])*(v-K[i-1][0])/(K[i][0]-K[i-1][0]))/1000;return K[K.length-1][1]/1000;}
+/* cara interna del tracto iliotibial en reposo: distancia lateral mínima en una rejilla (altura, anteroposterior) de 2 mm, desde el pivote */
+const ITB_G={};
+function itbGrid(S){const sd=S==='R'?'derecho':'izquierdo',m=meshes.find(x=>x.userData.c&&x.userData.c.en==='Iliotibial tract'&&x.userData.c.side===sd&&sexOk(x.userData.sys));if(!m||!m.geometry.index)return null;
+  const g=ITB_G[S];if(g&&g.g===m.geometry)return g;const R=m.userData.rest||m.geometry.attributes.position.array,I=m.geometry.index.array,p=JOINTS['knee_'+S].pivot,f=S==='R'?-1:1,h=0.002,NY=155,NZ=70,y0=-0.01,z0=-0.06,L=new Float32Array(NY*NZ).fill(9);
+  const v=k=>[(R[k*3+1]-p.y-y0)/h,(R[k*3+2]-p.z-z0)/h,(R[k*3]-p.x)*f];
+  for(let t=0;t<I.length;t+=3){const a=v(I[t]),b=v(I[t+1]),c=v(I[t+2]),D=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(D)<1e-9)continue;
+    for(let i=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0])));i<=Math.min(NY-1,Math.max(a[0],b[0],c[0]));i++)for(let j=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1])));j<=Math.min(NZ-1,Math.max(a[1],b[1],c[1]));j++){
+      const u=((b[1]-c[1])*(i-c[0])+(c[0]-b[0])*(j-c[1]))/D,w=((c[1]-a[1])*(i-c[0])+(a[0]-c[0])*(j-c[1]))/D,q=1-u-w;if(u<0||w<0||q<0)continue;const x=u*a[2]+w*b[2]+q*c[2],k=i*NZ+j;if(x<L[k])L[k]=x;}}
+  return ITB_G[S]={g:m.geometry,h,NY,NZ,y0,z0,L};}
+function itbAt(G,y,z){const a=(y-G.y0)/G.h,b=(z-G.z0)/G.h,i=Math.floor(a),j=Math.floor(b);if(i<0||j<0||i>=G.NY-1||j>=G.NZ-1)return 9;const k=i*G.NZ+j,L=G.L,u=a-i,v=b-j;if(L[k]>1||L[k+1]>1||L[k+G.NZ]>1||L[k+G.NZ+1]>1)return Math.min(L[k],L[k+1],L[k+G.NZ],L[k+G.NZ+1]);
+  return (L[k]*(1-v)+L[k+1]*v)*(1-u)+(L[k+G.NZ]*(1-v)+L[k+G.NZ+1]*v)*u;}
 /* movimiento de la rótula en el plano sagital para un giro φ, un acercamiento d y una inclinación b */
 function patT(phi,d,b){const A=D(phi+b),f=D(phi),g=D(b),cf=Math.cos(f),sf=Math.sin(f),[cy,cz]=KX_C,ky=cy-(cy*Math.cos(g)-cz*Math.sin(g)),kz=cz-(cy*Math.sin(g)+cz*Math.cos(g)),l=Math.hypot(cy,cz),e=d/1000/l;
   const ey=ky+cy*e,ez=kz+cz*e;return {A,c:Math.cos(A),s:Math.sin(A),ty:ey*cf-ez*sf,tz:ey*sf+ez*cf};}
 function kxInit(m,o){const u=m.userData,c=u.c,S=c&&/^knee_(R|L)$/.exec(o.jn);if(!S||c.side!==(S[1]==='R'?'derecho':'izquierdo'))return null;const pat=KX_P.test(c.en);if(!pat&&!KX_RE.test(c.en))return null;
   let th=2*Math.atan2(o.ax.x*Math.sin(o.ang/2),Math.cos(o.ang/2));if(th>Math.PI)th-=2*Math.PI;th*=180/Math.PI;
   const K={p:o.p,row:patRow(th,0),th,fl:S[1]==='R'?1:-1,mode:c.en==='Patella'?1:c.en==='Articular capsule of knee joint'?3:pat?2:0,o};K.T=patT(K.row[1],K.row[2],K.row[3]);
-  const r=K.row;K.Dl=Math.max(0,D(r[1])*(Math.hypot(KX_Y[0],0.046)+r[2]/1000*0.7));K.L=/^Rectus/.test(c.en)?0.36:0.2;
+  const r=K.row;K.Dl=Math.max(0,D(r[1])*(Math.hypot(KX_Y[0],0.046)+r[2]/1000*0.7));K.L=/^Rectus/.test(c.en)?0.36:0.2;K.G=K.mode||th<=0?null:itbGrid(S[1]);
   if(K.mode===2&&(!u.kxT||u.kxG!==m.geometry)){const sd=c.side,f=re=>{const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?boneHash(L):null;},a=f(/^Patella$/),b=f(/^Tibia$/),R=u.rest;if(!a||!b)return null;
     u.kxG=m.geometry;u.kxT=new Float32Array(R.length/3);for(let i=0;i<u.kxT.length;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],x=a(p),y=b(p);u.kxT[i]=x/(x+y+1e-7);}}
   K.t=u.kxT;
@@ -2827,6 +2844,9 @@ function kxMap(K,i,x,y0,z0){const y=y0-K.p.y,z=z0-K.p.z;KXO[0]=x;if(K.mode===1){
   if(s<=0){if(a>0.999)kxPt(K.T,K,y,z);else{const w=patRow(K.row[1]*a,1);kxPt(patT(w[1],w[2],K.row[3]*a),K,y,z);}if(y<KX_Y[1])kxTib(K,Math.min(1,(KX_Y[1]-y)/(KX_Y[1]-KX_Y[2])),x,y0,z0);return 1;}
   const Dl=K.Dl*a,cc=s*(1+Dl/K.L),y2=cc<Dl?KX_Y[0]:KX_Y[0]+cc-Dl;kxPr(y2);const zb2=KXP[0],zr2=KXP[1];/* la capa conserva su posición relativa entre el fémur y la superficie */
   const z2=z>zb?zb2+(z-zb)*(zr2-zb2)/(zr-zb):zb2+(z-zb);
+  /* en el lado externo: se estrecha con el muslo y queda siempre por dentro del tracto iliotibial (con la holgura que tenía, hasta 1 mm) */
+  const lc=0.01,l=(x-K.p.x)*-K.fl-lc;if(l>0.015){const w1=kxLx(y),w2=kxLx(y2);let l2=w2<w1?0.015+(l-0.015)*(w2-0.015)/(w1-0.015):l;
+    if(K.G){const lim=itbAt(K.G,y2,z2);if(lim<1){const c=Math.max(0,Math.min(0.001,itbAt(K.G,y,z)-l-lc)),e=lim-c-lc;if(l2>e&&e>0.005)l2=e;}}KXO[0]=K.p.x-K.fl*(l2+lc);}
   if(cc>=Dl){KXO[1]=K.p.y+y2;KXO[2]=K.p.z+z2;KXO[3]=0;return 1;}
   const q=1-cc/Dl,w=patRow(K.row[1]*a*q,1);kxPt(patT(w[1],w[2],K.row[3]*a*q),K,y2,z2);return 1;}
 const _kx=new V3();
@@ -2843,6 +2863,50 @@ function forePrep(m,opsM){const u=m.userData,S=u.c&&(u.c.side==='derecho'?'R':u.
 function forePush(K,i,x,y,z){KXO[0]=x;KXO[1]=y;KXO[2]=z;if(K.E[i]<0.002)return;sdfPush(K.FU,K.B[1][i],0.008);
   const M=K.M,p=K.o.p,dx=KXO[0]-p.x,dy=KXO[1]-p.y,dz=KXO[2]-p.z,rx=M[0]*dx+M[3]*dy+M[6]*dz+p.x,ry=M[1]*dx+M[4]*dy+M[7]*dz+p.y,rz=M[2]*dx+M[5]*dy+M[8]*dz+p.z,d=bsdfAt(K.FR,rx,ry,rz);if(d===null||d>=K.B[0][i])return;
   KXO[0]=rx;KXO[1]=ry;KXO[2]=rz;sdfPush(K.FR,K.B[0][i],0.008);const ex=KXO[0]-p.x,ey=KXO[1]-p.y,ez=KXO[2]-p.z;KXO[0]=M[0]*ex+M[1]*ey+M[2]*ez+p.x;KXO[1]=M[3]*ex+M[4]*ey+M[5]*ez+p.y;KXO[2]=M[6]*ex+M[7]*ey+M[8]*ez+p.z;}
+/* ───── Músculos cortos entre los dos huesos del antebrazo ─────
+   Pronador redondo: girado por fracciones alrededor de un eje lejano atravesaba el cúbito y el empuje punto a punto lo rasgaba. Aquí su
+   línea central va recta del origen a la inserción y solo gira la sección (no se aplasta). Supinador y abductor largo del pulgar: el peso
+   se suaviza sobre la propia malla. En todos, la tensión se reparte entre vecinos a la vez que se sacan del hueso. */
+const FRX=/^((Superficial|Deep) head of pronator teres|Supinator|Abductor pollicis longus)$/,FRX_C=/pronator teres$/;
+/* malla soldada (los vértices repetidos en las costuras se mueven juntos): representante, vecinos y longitudes de reposo */
+function frxTopo(m){const u=m.userData;if(u.frx&&u.frx.g===m.geometry)return u.frx;const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,I=m.geometry.index.array,M=new Map(),rep=new Int32Array(n),ids=[];
+  for(let i=0;i<n;i++){const k=Math.round(R[i*3]*2e5)+','+Math.round(R[i*3+1]*2e5)+','+Math.round(R[i*3+2]*2e5);let q=M.get(k);if(q===undefined){M.set(k,q=i);ids.push(i);}rep[i]=q;}
+  const nb=new Map(ids.map(i=>[i,new Set()]));for(let t=0;t<I.length;t+=3){const a=rep[I[t]],b=rep[I[t+1]],c=rep[I[t+2]];if(a!==b){nb.get(a).add(b);nb.get(b).add(a);}if(b!==c){nb.get(b).add(c);nb.get(c).add(b);}if(c!==a){nb.get(c).add(a);nb.get(a).add(c);}}
+  let se=0,ne=0;const NB=ids.map(i=>Int32Array.from(nb.get(i))),L0=ids.map((i,k)=>Float32Array.from(NB[k],j=>{const d=Math.hypot(R[i*3]-R[j*3],R[i*3+1]-R[j*3+1],R[i*3+2]-R[j*3+2]);se+=d;ne++;return Math.max(d,1e-5);}));
+  const T={g:m.geometry,rep,ids,NB,L0,e:se/Math.max(1,ne)};
+  if(FRX_C.test(u.c.en)){const S=u.c.side==='derecho'?'R':'L',t=axisT(R,n),F=bsdf('Radius',S);let a0=0,n0=0,a1=0,n1=0;for(let i=0;i<n;i++){const d=F&&bsdfAt(F,R[i*3],R[i*3+1],R[i*3+2]);const v=d===null||!F?0.04:d;if(t[i]<0.12){a0+=v;n0++;}else if(t[i]>0.88){a1+=v;n1++;}}
+    if(a0/(n0||1)<a1/(n1||1))for(let i=0;i<n;i++)t[i]=1-t[i];/* 0 = origen, 1 = inserción en el radio */
+    const N=16,C=new Float64Array((N+1)*4);for(let i=0;i<n;i++){const k=Math.round(t[i]*N)*4;C[k]+=R[i*3];C[k+1]+=R[i*3+1];C[k+2]+=R[i*3+2];C[k+3]++;}
+    for(let k=0;k<=N;k++)if(C[k*4+3])for(let q=0;q<3;q++)C[k*4+q]/=C[k*4+3];else for(let q=0;q<3;q++)C[k*4+q]=C[Math.max(0,k-1)*4+q];
+    for(let it=0;it<3;it++){const D=C.slice();for(let k=1;k<N;k++)for(let q=0;q<3;q++)C[k*4+q]=(D[(k-1)*4+q]+2*D[k*4+q]+D[(k+1)*4+q])/4;}
+    T.t=t;T.C=C;T.N=N;}
+  return u.frx=T;}
+/* suaviza un peso por vértice sobre la malla hasta una longitud «len» */
+function frxSmooth(m,W,len){const T=frxTopo(m),it=Math.min(400,Math.ceil(2*(len/T.e)**2));let A=Float32Array.from(W),B=A.slice();
+  for(let k=0;k<it;k++){for(let q=0;q<T.ids.length;q++){const i=T.ids[q],l=T.NB[q];if(!l.length)continue;let s=0;for(let j=0;j<l.length;j++)s+=A[l[j]];B[i]=0.4*A[i]+0.6*s/l.length;}const t=A;A=B;B=t;}
+  for(let i=0;i<W.length;i++)W[i]=A[T.rep[i]];return W;}
+/* posiciones tras el giro del antebrazo (marco de reposo del cúbito), ya relajadas y fuera de los huesos */
+const _fx=new V3();
+function foreRelax(m,FP,opsM,WsM){const u=m.userData,T=frxTopo(m),R=u.rest,n=R.length/3,Q=u.frxQ&&u.frxQ.length===n*3?u.frxQ:(u.frxQ=new Float32Array(n*3)),o=FP.o,ids=T.ids,ss=v=>v<0?0:v>1?1:v*v*(3-2*v);
+  /* línea central = cuerda origen–inserción + curvatura; al girar los extremos se acercan y la curvatura (lo que rodeaba al radio) se pierde */
+  let DI=null,CH=null,be=1;if(T.t){const N4=T.N*4;CH=[T.C[N4]-T.C[0],T.C[N4+1]-T.C[1],T.C[N4+2]-T.C[2]];CH.push(CH[0]**2+CH[1]**2+CH[2]**2);be=Math.max(0,1-0.9*Math.min(1,o.ang/1.6));
+    _fx.set(T.C[T.N*4],T.C[T.N*4+1],T.C[T.N*4+2]).sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);DI=[_fx.x-T.C[T.N*4],_fx.y-T.C[T.N*4+1],_fx.z-T.C[T.N*4+2]];}
+  for(let q=0;q<ids.length;q++){const i=ids[q];_fx.set(R[i*3],R[i*3+1],R[i*3+2]);
+    for(let k=0;k<FP.k-1;k++){const w=WsM[k]?WsM[k][i]:0;if(w>0.001){const p=opsM[k];_fx.sub(p.p).applyAxisAngle(p.ax,p.ang*w).add(p.p);}}
+    if(DI){const t=T.t[i],f=t*T.N,k=Math.min(T.N-1,f|0),v=f-k,c=T.C,cx=c[k*4]*(1-v)+c[k*4+4]*v,cy=c[k*4+1]*(1-v)+c[k*4+5]*v,cz=c[k*4+2]*(1-v)+c[k*4+6]*v,g=ss((t-0.75)/0.2);
+      const ox=_fx.x-cx,oy=_fx.y-cy,oz=_fx.z-cz;_fx.set(cx,cy,cz).sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);const hx=cx-c[0],hy=cy-c[1],hz=cz-c[2],s=(hx*CH[0]+hy*CH[1]+hz*CH[2])/CH[3],bt=1-(1-be)*ss((t-0)/0.9)/* junto al origen rodea el epicóndilo como en reposo */,px=c[0]+s*(CH[0]+DI[0])+bt*(hx-s*CH[0]),py=c[1]+s*(CH[1]+DI[1])+bt*(hy-s*CH[1]),pz=c[2]+s*(CH[2]+DI[2])+bt*(hz-s*CH[2]),qx=px+(_fx.x-px)*g,qy=py+(_fx.y-py)*g,qz=pz+(_fx.z-pz)*g;
+      _fx.set(ox,oy,oz).applyAxisAngle(o.ax,o.ang*ss((t-0.45)/0.5));_fx.x+=qx;_fx.y+=qy;_fx.z+=qz;}
+    else{const w=WsM[FP.k-1]?WsM[FP.k-1][i]:0;if(w>0.001)_fx.sub(o.p).applyAxisAngle(o.ax,o.ang*w).add(o.p);}
+    Q[i*3]=_fx.x;Q[i*3+1]=_fx.y;Q[i*3+2]=_fx.z;}
+  const X={k:10,hi:1.6,lo:0.5},push=()=>{for(let q=0;q<ids.length;q++){const i=ids[q]*3;forePush(FP,ids[q],Q[i],Q[i+1],Q[i+2]);Q[i]=KXO[0];Q[i+1]=KXO[1];Q[i+2]=KXO[2];}};
+  const Q0=Q.slice();push();for(let it=0;it<X.k;it++){let any=false;
+    for(let q=0;q<ids.length;q++){const a=ids[q]*3,l=T.NB[q],L=T.L0[q];for(let j=0;j<l.length;j++){if(l[j]<=ids[q])continue;const b=l[j]*3,dx=Q[b]-Q[a],dy=Q[b+1]-Q[a+1],dz=Q[b+2]-Q[a+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-9,hi=L[j]*X.hi,lo=L[j]*X.lo,g=d>hi?hi:d<lo?lo:0;if(!g)continue;any=true;const c=(d-g)/d*0.5;Q[a]+=dx*c;Q[a+1]+=dy*c;Q[a+2]+=dz*c;Q[b]-=dx*c;Q[b+1]-=dy*c;Q[b+2]-=dz*c;}}
+    if(!any)break;if(it%3===2||it===X.k-1)push();}
+  /* lo que han movido el empuje y la relajación se reparte entre vecinos: así ningún punto salta solo al cambiar el giro */
+  let A=new Float32Array(Q.length),B=new Float32Array(Q.length);for(let i=0;i<A.length;i++)A[i]=Q[i]-Q0[i];
+  for(let it=0;it<10;it++){for(let q=0;q<ids.length;q++){const i=ids[q]*3,l=T.NB[q],n1=l.length;if(!n1)continue;let x=0,y=0,z=0;for(let j=0;j<n1;j++){const b=l[j]*3;x+=A[b];y+=A[b+1];z+=A[b+2];}B[i]=0.3*A[i]+0.7*x/n1;B[i+1]=0.3*A[i+1]+0.7*y/n1;B[i+2]=0.3*A[i+2]+0.7*z/n1;}const t=A;A=B;B=t;}
+  for(let q=0;q<ids.length;q++){const i=ids[q]*3;Q[i]=Q0[i]+A[i];Q[i+1]=Q0[i+1]+A[i+1];Q[i+2]=Q0[i+2]+A[i+2];}
+  return Q;}
 /* Músculos que cruzan el hombro o la cadera: el peso varía suavemente a lo largo del eje del músculo (de su extremo en el tronco a su extremo en el miembro), así se estira entero en lugar de desgarrarse */
 function axisT(pos,n){/* posición de cada punto (0 a 1) a lo largo del eje principal de la pieza */let cx=0,cy=0,cz=0;for(let i=0;i<n;i++){cx+=pos[i*3];cy+=pos[i*3+1];cz+=pos[i*3+2];}cx/=n;cy/=n;cz/=n;let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;
   for(let i=0;i<n;i++){const x=pos[i*3]-cx,y=pos[i*3+1]-cy,z=pos[i*3+2]-cz;xx+=x*x;xy+=x*y;xz+=x*z;yy+=y*y;yz+=y*z;zz+=z*z;}let v=[0.3,1,0.2];for(let k=0;k<40;k++){const w=[xx*v[0]+xy*v[1]+xz*v[2],xy*v[0]+yy*v[1]+yz*v[2],xz*v[0]+yz*v[1]+zz*v[2]],l=Math.hypot(...w)||1;v=w.map(t=>t/l);}
@@ -3089,8 +3153,9 @@ function deform(active){
     const FP=forePrep(m,opsM);let KX=null,kxi=-1;if(u.c&&(KX_P.test(u.c.en)||KX_RE.test(u.c.en)))for(let k=0;k<opsM.length;k++)if((KX=kxInit(m,opsM[k]))){kxi=k;break;}
     /* ACH: el tendón de Aquiles sigue recto hasta el calcáneo; cada punto toma la fracción de su altura del desplazamiento de la inserción y solo junto al hueso gira con él (antes hacía un escalón encima del talón) */
     let ACH=false;if(!FIB&&u.ach){const S=/der/.test(u.c.side)?'R':'L';if(opsM.some(o=>o.jn==='ankle_'+S)){ACH=true;FIB=[];let I=new V3(RIG['heel_'+S][0],0.045,RIG['heel_'+S][2]+0.003);for(const o of opsM){if(o.jn!=='ankle_'+S){FIB.push(null);continue;}const q=I.clone().sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);FIB.push([q.x-I.x,q.y-I.y,q.z-I.z]);I=q;}}}
-    for(let i=0;i<n;i++){let x=R[i*3],y=R[i*3+1],z=R[i*3+2],nx=RN[i*3],ny=RN[i*3+1],nz=RN[i*3+2];
-      for(let k=0;k<opsM.length;k++){const W=WsM[k];if(FP&&k===FP.k){forePush(FP,i,x,y,z);x=KXO[0];y=KXO[1];z=KXO[2];}
+    const RX=FP&&FRX.test(u.c.en)?foreRelax(m,FP,opsM,WsM):null,RP=RX?u.frx.rep:null;
+    for(let i=0;i<n;i++){let x=R[i*3],y=R[i*3+1],z=R[i*3+2],nx=RN[i*3],ny=RN[i*3+1],nz=RN[i*3+2];if(RX){const q=RP[i]*3;x=RX[q];y=RX[q+1];z=RX[q+2];}
+      for(let k=RX?FP.k:0;k<opsM.length;k++){const W=WsM[k];if(FP&&!RX&&k===FP.k){forePush(FP,i,x,y,z);x=KXO[0];y=KXO[1];z=KXO[2];}
         if(!W&&k!==kxi)continue;let KE=0,kx0=0,kx1=0,kx2=0;if(k===kxi){KE=kxMap(KX,i,x,y,z);if(KE){if(!KX.mode&&KE===1)kxPush(KX,i);kx0=KXO[0];kx1=KXO[1];kx2=KXO[2];if(KE>=0.999||!W){const c=Math.cos(KXO[3]),s=Math.sin(KXO[3]),t=ny;x=kx0;y=kx1;z=kx2;ny=t*c-nz*s;nz=t*s+nz*c;continue;}}}if(!W)continue;const w=W[i];if(w<0.001){if(KE){x+=(kx0-x)*KE;y+=(kx1-y)*KE;z+=(kx2-z)*KE;}continue;}
         if(FIB&&FIB[k]){const o=opsM[k],F=FIB[k],c=Math.cos(o.ang),s=Math.sin(o.ang),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z;let d=kx*vx+ky*vy+kz*vz;
           const rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c)+o.p.x,ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c)+o.p.y,rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c)+o.p.z,q=ACH?Math.pow(w,10):w*w*w;
@@ -3101,10 +3166,10 @@ function deform(active){
         let rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c),ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c),rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c);
         if(LIN){x=x+(rx+o.p.x-x)*w;y=y+(ry+o.p.y-y)*w;z=z+(rz+o.p.z-z)*w;}else{x=rx+o.p.x;y=ry+o.p.y;z=rz+o.p.z;}if(o.tr){x+=o.tr.x*w;y+=o.tr.y*w;z+=o.tr.z*w;}if(KE){x+=(kx0-x)*KE;y+=(kx1-y)*KE;z+=(kx2-z)*KE;}
         /* la normal gira según el peso (también en la interpolación lineal): si no, el tejido poco ponderado se sombrea como si hubiera girado entero */let cn=c,sn=s;if(LIN){const tn=o.ang*w;cn=Math.cos(tn);sn=Math.sin(tn);}d=kx*nx+ky*ny+kz*nz;rx=nx*cn+(ky*nz-kz*ny)*sn+kx*d*(1-cn);ry=ny*cn+(kz*nx-kx*nz)*sn+ky*d*(1-cn);rz=nz*cn+(kx*ny-ky*nx)*sn+kz*d*(1-cn);nx=rx;ny=ry;nz=rz;}
-      if(FP&&FP.k===opsM.length){forePush(FP,i,x,y,z);x=KXO[0];y=KXO[1];z=KXO[2];}
+      if(FP&&!RX&&FP.k===opsM.length){forePush(FP,i,x,y,z);x=KXO[0];y=KXO[1];z=KXO[2];}
       P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z;N[i*3]=nx;N[i*3+1]=ny;N[i*3+2]=nz;}
     if(u.c&&SHM.test(u.c.en)){try{musPost(m,ops);}catch(e){}}
-    if(FIB&&!ACH){/* músculos por fibra: sombreado recalculado con la forma estirada (si no, la fibra estirada brilla pálida como si mirara a la luz) */g.computeVertexNormals();}
+    if((FIB&&!ACH)||RX){/* músculos por fibra: sombreado recalculado con la forma estirada (si no, la fibra estirada brilla pálida como si mirara a la luz) */g.computeVertexNormals();}
     pa.needsUpdate=true;na.needsUpdate=true;g.computeBoundingSphere();touched.add(m);
   }
   try{latHug(touched,ops);}catch(e){}
