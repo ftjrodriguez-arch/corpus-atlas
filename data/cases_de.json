@@ -2,7 +2,7 @@
 {
 "id": "radial-canal-torsion",
 "titulo": "Läsion des N. radialis im Sulcus nervi radialis (Fallhand)",
-"region": "upper limb",
+"region": "obere Extremität",
 "side": "derecho",
 "presentacion": "34-jähriger Mann mit Humerusschaftfraktur rechts nach einem Motorradsturz. Bei der Untersuchung kann er Handgelenk und Finger nicht strecken und berichtet über Kribbeln am Handrücken im Bereich der ersten Kommissur.",
 "anatomia": "Der N. radialis umschlingt die Rückseite des Humerusschafts im Sulcus nervi radialis in direktem Knochenkontakt und wird daher bei Frakturen des mittleren Drittels geschädigt. Die Äste zum M. triceps gehen meist vor dem Sulcus ab, sodass die Ellenbogenstreckung fast immer erhalten bleibt. Distal davon sind die Extensoren von Handgelenk, Fingern und Daumen, der M. brachioradialis und der M. supinator denerviert. Der sensible R. superficialis erklärt die Hypästhesie am Handrücken im Bereich der ersten Kommissur.",
@@ -48,7 +48,7 @@
 {
 "id": "tunel-carpiano",
 "titulo": "Karpaltunnelsyndrom",
-"region": "upper limb",
+"region": "obere Extremität",
 "side": "derecho",
 "presentacion": "52-jährige Büroangestellte mit nächtlichen Parästhesien in Daumen, Zeige- und Mittelfinger der rechten Hand, die sich durch Ausschütteln der Hand bessern. In den letzten Monaten fallen ihr Gegenstände aus der Hand, und sie bemerkt, dass der Daumenballen flacher geworden ist.",
 "anatomia": "Der Karpaltunnel wird von den Handwurzelknochen und dem Retinaculum flexorum gebildet; durch ihn verlaufen der N. medianus und die Sehnen der langen Finger- und Daumenbeuger. Jede Druckerhöhung im Tunnel (Tenosynovitis, Ödem, Schwangerschaft, Hypothyreose) komprimiert den Nerv. Der R. palmaris n. mediani verläuft oberhalb des Retinaculums, sodass die Sensibilität der zentralen Hohlhand erhalten bleibt – ein Befund, der die Lokalisation der Läsion erleichtert. Der motorische R. recurrens innerviert die laterale Thenarmuskulatur (M. abductor pollicis brevis, M. opponens pollicis und Caput superficiale des M. flexor pollicis brevis); die ersten beiden Mm. lumbricales erhalten Nn. digitales palmares des N. medianus.",
@@ -87,7 +87,7 @@
 {
 "id": "cubital-codo",
 "titulo": "Läsion des N. ulnaris am Ellenbogen (Krallenhand)",
-"region": "upper limb",
+"region": "obere Extremität",
 "side": "derecho",
 "presentacion": "45-jähriger Mann, der den Ellenbogen gewohnheitsmäßig auf das Autofenster stützt. Er berichtet über Kribbeln im Kleinfinger und in der ulnaren Hälfte des Ringfingers, Ungeschicklichkeit beim Zuknöpfen und Muskelschwund zwischen erstem und zweitem Mittelhandknochen.",
 "anatomia": "Der N. ulnaris verläuft hinter dem Epicondylus medialis humeri im Sulcus nervi ulnaris und tritt durch den Kubitaltunnel zwischen den beiden Köpfen des M. flexor carpi ulnaris in den Unterarm ein. Dort liegt er oberflächlich und ist bei anhaltender Ellenbogenflexion Druck und Dehnung ausgesetzt. Er innerviert den M. flexor carpi ulnaris, die mediale Hälfte des M. flexor digitorum profundus und fast die gesamte intrinsische Handmuskulatur. Die ulnare Krallenstellung (Hyperextension der Metakarpophalangeal- und Flexion der Interphalangealgelenke des 4. und 5. Fingers) entsteht durch die Lähmung des 3. und 4. M. lumbricalis und der Mm. interossei; bei der hohen Läsion ist die Kralle weniger ausgeprägt als bei der distalen, weil auch der M. flexor digitorum profundus geschwächt ist (ulnares Paradoxon).",
@@ -134,7 +134,7 @@
 {
 "id": "axilar-cuello-quirurgico",
 "titulo": "Läsion des N. axillaris (Fraktur des Collum chirurgicum humeri)",
-"region": "upper limb",
+"region": "obere Extremität",
 "side": "derecho",
 "presentacion": "68-jährige Frau mit Fraktur des Collum chirurgicum des rechten Humerus nach einem Sturz auf den Arm. Wochen später kann sie den Arm nicht vom Rumpf abspreizen, die Schulterkontur ist abgeflacht, und an der Außenseite des Oberarms besteht ein anästhetisches Areal.",
 "anatomia": "Der N. axillaris verlässt die Achselhöhle zusammen mit der A. circumflexa humeri posterior durch die laterale Achsellücke und umschlingt das Collum chirurgicum humeri von dorsal, dem Knochen anliegend. Deshalb wird er bei Frakturen in diesem Bereich und bei vorderen Schulterluxationen geschädigt. Er innerviert den M. deltoideus und den M. teres minor sowie über den N. cutaneus brachii lateralis superior die Haut an der Außenseite der Schulter („Epaulettenareal“). Die Abduktion über die ersten Grade hinaus ist stark eingeschränkt, auch wenn der M. supraspinatus sie einleiten kann.",
@@ -172,7 +172,7 @@
 {
 "id": "toracico-largo-escapula-alada",
 "titulo": "Läsion des N. thoracicus longus (Scapula alata)",
-"region": "trunk",
+"region": "Rumpf",
 "side": "derecho",
 "presentacion": "28-jähriger Mann, der nach mehreren Wochen mit einem schweren Rucksack bemerkt, dass der mediale Rand des rechten Schulterblatts beim Drücken gegen eine Wand absteht. Er hat Schwierigkeiten, den Arm über den Kopf zu heben, und gibt kein sensibles Defizit an.",
 "anatomia": "Der N. thoracicus longus entspringt aus den Wurzeln C5–C7, durchbohrt den M. scalenus medius und zieht an der seitlichen Thoraxwand auf dem M. serratus anterior oberflächlich und mit langem Verlauf nach unten. Er ist anfällig für Kompression (Rucksäcke), Dehnung und Operationen (Mastektomie mit Axilladissektion). Der M. serratus anterior hält das Schulterblatt am Thorax und rotiert es zusammen mit dem M. trapezius nach oben. Ohne ihn heben sich der mediale Rand und der Angulus inferior von der Thoraxwand ab. Es ist ein rein motorischer Nerv, daher bestehen keine Sensibilitätsstörungen.",
@@ -207,7 +207,7 @@
 {
 "id": "peroneo-comun-pie-caido",
 "titulo": "Läsion des N. fibularis (peroneus) communis am Fibulaköpfchen (Fallfuß)",
-"region": "lower limb",
+"region": "untere Extremität",
 "side": "derecho",
 "presentacion": "40-jähriger Mann, dem ein schlecht gepolsterter Oberschenkelgips abgenommen wird. Er kann die rechte Fußspitze nicht anheben, schleift beim Gehen die Zehen nach und hat eine Hypästhesie am Fußrücken.",
 "anatomia": "Der N. fibularis communis (N. peroneus communis) umschlingt lateral das Collum fibulae direkt unterhalb des Fibulaköpfchens in sehr oberflächlicher, am Knochen fixierter Lage. Deshalb wird er durch Gipsverbände, Übereinanderschlagen der Beine, Frakturen des Fibulahalses oder Varustraumen des Knies geschädigt. Dort teilt er sich in den N. fibularis profundus (Muskeln der Extensorenloge und M. extensor digitorum brevis) und den N. fibularis superficialis (Mm. fibulares longus und brevis sowie Haut des Fußrückens). Seine Schädigung führt zu einem Defizit der Dorsalextension und Eversion bei erhaltener Inversion (M. tibialis posterior, innerviert vom N. tibialis).",
@@ -250,7 +250,7 @@
 {
 "id": "nervio-femoral",
 "titulo": "Läsion des N. femoralis",
-"region": "lower limb",
+"region": "untere Extremität",
 "side": "derecho",
 "presentacion": "60-jährige antikoagulierte Patientin, die ein retroperitoneales Hämatom im M. iliopsoas entwickelt. Sie hat Leistenschmerzen, ihr rechtes Knie knickt beim Treppensteigen ein, und sie bemerkt eine Hypästhesie an der anteromedialen Seite von Oberschenkel und Unterschenkel.",
 "anatomia": "Der N. femoralis (L2–L4) zieht zwischen M. psoas und M. iliacus nach unten und tritt unter dem Leistenband lateral der A. femoralis in den Oberschenkel ein. Er kann in der Fossa iliaca komprimiert werden (Iliopsoashämatom, Becken- oder Hüftchirurgie). Er innerviert den M. iliacus, den M. sartorius, den M. pectineus und den M. quadriceps; sein sensibler Endast ist der N. saphenus. Der Ausfall des M. quadriceps verhindert das Verriegeln des Knies in Streckung während der Standphase, und der Ausfall des M. iliacus schwächt die Hüftflexion (der M. psoas, der von direkten Plexusästen innerviert wird, bleibt teilweise erhalten).",
@@ -293,7 +293,7 @@
 {
 "id": "ciatica",
 "titulo": "Ischialgie / Schädigung des N. ischiadicus",
-"region": "lower limb",
+"region": "untere Extremität",
 "side": "derecho",
 "presentacion": "42-jähriger Mann mit Kreuzschmerzen, die über die Rückseite des Oberschenkels und die Außenseite des rechten Unterschenkels bis in den Fuß ausstrahlen und sich im Sitzen und beim Husten verstärken. Er berichtet über Kribbeln am Fußrücken und eine gewisse Schwäche beim Fersengang.",
 "anatomia": "Der N. ischiadicus wird aus den Wurzeln L4–S3 gebildet und verlässt das Becken durch das Foramen ischiadicum majus, meist unterhalb des M. piriformis. Er zieht an der Rückseite des Oberschenkels nach unten, wo er die ischiokrurale Muskulatur und den ischiokruralen Anteil des M. adductor magnus innerviert, und teilt sich in der Fossa poplitea in den N. tibialis und den N. fibularis communis. Die häufigste Ursache der Ischialgie ist ein Bandscheibenvorfall L4–L5 oder L5–S1, der die Wurzel L5 oder S1 komprimiert; seltener wird der Nerv auf Glutealhöhe eingeklemmt (Piriformis-Syndrom) oder bei einer Hüftoperation oder -luxation verletzt. Das Ausfallmuster hängt von der Höhe ab: radikulär (Dermatom und Myotom) oder peripher-trunkulär (alles distal der Läsion).",
@@ -342,7 +342,7 @@
 {
 "id": "manguito-supraespinoso",
 "titulo": "Ruptur der Rotatorenmanschette (M. supraspinatus) und subakromiales Impingement",
-"region": "upper limb",
+"region": "obere Extremität",
 "side": "derecho",
 "presentacion": "58-jähriger Maler mit Schmerzen an der Außenseite der rechten Schulter, die sich beim Anheben des Arms und nachts beim Liegen auf dieser Seite verstärken. Er hat einen schmerzhaften Bogen zwischen 60° und 120° Abduktion und kann den Arm nur mit Mühe oben halten.",
 "anatomia": "Die Sehne des M. supraspinatus verläuft im Subakromialraum zwischen Humeruskopf und korakoakromialem Bogen (Akromion und Lig. coracoacromiale), von diesem durch die Bursa subacromialis-subdeltoidea getrennt. Bei Abduktion und Flexion verengt sich dieser Raum, und die Akromionform, akromioklavikuläre Osteophyten oder eine skapuläre Dyskinesie begünstigen das Impingement. Die Degeneration der Sehne in ihrer kritischen Zone nahe dem Ansatz am Tuberculum majus führt zu Partial- oder Komplettrupturen, die sich mitunter auf den M. infraspinatus ausdehnen. Ohne die humeruskopfdepressorische Wirkung der Manschette zieht der M. deltoideus den Humeruskopf nach oben und verstärkt das Impingement.",
@@ -382,7 +382,7 @@
 {
 "id": "epicondilalgia-lateral",
 "titulo": "Laterale Epikondylalgie (Tennisellenbogen)",
-"region": "upper limb",
+"region": "obere Extremität",
 "side": "derecho",
 "presentacion": "45-jährige Frau, die mit der Computermaus arbeitet und Padel spielt, mit seit drei Monaten bestehenden Schmerzen an der Außenseite des rechten Ellenbogens. Der Schmerz tritt beim Greifen von Gegenständen, beim Drehen eines Türknaufs und beim Anheben einer Tasse mit gestrecktem Arm auf.",
 "anatomia": "Die Hand- und Fingerextensoren entspringen über die gemeinsame Extensorensehne am Epicondylus lateralis humeri. Der M. extensor carpi radialis brevis im tiefen Anteil dieses Ursprungs ist stark belastet, da er beim Greifen das Handgelenk in Extension stabilisiert. Wiederholte Überlastung führt zu einer degenerativen (angiofibroblastischen) Tendinopathie, nicht zu einer akuten Entzündung. Sie ist abzugrenzen von der Einklemmung des N. interosseus posterior im M. supinator (Radialtunnelsyndrom) und von Erkrankungen des Humeroradialgelenks.",
@@ -422,7 +422,7 @@
 {
 "id": "lca-triada",
 "titulo": "Ruptur des vorderen Kreuzbandes (mit Unhappy Triad als Variante)",
-"region": "lower limb",
+"region": "untere Extremität",
 "side": "derecho",
 "presentacion": "22-jährige Fußballspielerin, die bei einer Drehbewegung mit fixiertem Fuß ein Knacken im rechten Knie spürt und nicht weiterspielen kann. Innerhalb weniger Stunden schwillt das Knie stark an (Hämarthros), danach hat sie ein Instabilitätsgefühl, als ob das Knie „wegknickt“.",
 "anatomia": "Das vordere Kreuzband (VKB) zieht von der Innenseite des lateralen Femurkondylus zur Area intercondylaris anterior der Tibia. Es verhindert die Vorwärtstranslation der Tibia gegenüber dem Femur und kontrolliert die Innenrotation. Typischerweise reißt es bei kontaktlosen Abbrems- und Drehmechanismen mit Valgus und Rotation des Knies bei fixiertem Fuß. Bei der „Unhappy Triad“ (O'Donoghue) verletzt ein Valgus-Außenrotations-Trauma zusätzlich das tibiale Kollateralband und den mit ihm verbundenen Innenmeniskus; bei akuten Verletzungen ist jedoch häufiger der Außenmeniskus betroffen. Der Verlust des Bandes geht mit einer Hemmung des M. quadriceps einher, und die ischiokrurale Muskulatur wirkt als dynamischer Stabilisator.",
@@ -465,7 +465,7 @@
 {
 "id": "esguince-tobillo-lateral",
 "titulo": "Laterale Sprunggelenkdistorsion (Lig. talofibulare anterius)",
-"region": "lower limb",
+"region": "untere Extremität",
 "side": "derecho",
 "presentacion": "19-jähriger Basketballspieler, der auf dem Fuß eines Gegenspielers landet und mit dem rechten Sprunggelenk nach innen umknickt. Er hat Schmerzen und eine Schwellung vor und unterhalb des Außenknöchels mit Hämatom und kann den Fuß nur mit Mühe belasten.",
 "anatomia": "Der laterale Bandkomplex des Sprunggelenks besteht aus dem Lig. talofibulare anterius, dem Lig. calcaneofibulare und dem Lig. talofibulare posterius. Der typische Mechanismus ist die Inversion mit Plantarflexion; in dieser Stellung ist das Lig. talofibulare anterius gespannt und senkrecht ausgerichtet und reißt als erstes (und oft als einziges). Wirkt die Kraft weiter, wird das Lig. calcaneofibulare verletzt, selten das Lig. talofibulare posterius. Die Mm. fibulares sind dynamische Stabilisatoren gegen die Inversion; ihre verzögerte Aktivierung zusammen mit dem propriozeptiven Defizit erklärt die chronische Instabilität.",
@@ -504,7 +504,7 @@
 {
 "id": "tendon-calcaneo",
 "titulo": "Achillestendinopathie / Ruptur der Achillessehne",
-"region": "lower limb",
+"region": "untere Extremität",
 "side": "derecho",
 "presentacion": "44-jähriger Hobbyläufer mit seit Monaten bestehenden Schmerzen und Morgensteifigkeit der rechten Achillessehne. Während eines Padel-Spiels spürt er einen „Schlag“ in der Wade und kann sich seitdem auf diesem Fuß nicht mehr auf die Zehenspitzen stellen.",
 "anatomia": "Die Achillessehne (Tendo calcaneus) ist der gemeinsame Ansatz der Mm. gastrocnemii und des M. soleus (M. triceps surae) am Tuber calcanei. Ihr mittlerer Abschnitt, 2 bis 6 cm oberhalb des Ansatzes, ist schlecht durchblutet; hier konzentrieren sich die Tendinopathie und die meisten Rupturen. Rupturen entstehen durch eine plötzliche exzentrische Belastung (Sprung, Antritt) einer degenerierten Sehne, häufig bei Männern mittleren Alters mit unregelmäßiger sportlicher Aktivität. Die Insertionstendinopathie geht oft mit einer Bursitis retrocalcanea einher. Die übrigen Plantarflexoren (M. tibialis posterior, lange Zehen- und Großzehenbeuger sowie Mm. fibulares) können eine schwache Plantarflexion aufrechterhalten, was die Diagnose verzögern kann.",
@@ -543,7 +543,7 @@
 {
 "id": "gluteo-medio-trendelenburg",
 "titulo": "Schwäche des M. gluteus medius (Trendelenburg-Zeichen)",
-"region": "lower limb",
+"region": "untere Extremität",
 "side": "derecho",
 "presentacion": "63-jährige Frau nach Implantation einer Hüftprothese rechts über einen lateralen Zugang. Beim Gehen sinkt das Becken bei jedem Auftreten auf dem rechten Bein zur linken Seite ab, und sie neigt den Rumpf nach rechts; außerdem berichtet sie über Schmerzen an der Außenseite der Hüfte.",
 "anatomia": "M. gluteus medius und M. gluteus minimus entspringen an der Außenfläche des Os ilium und setzen am Trochanter major an. Sie sind die wichtigsten Hüftabduktoren und verhindern im Einbeinstand, dass das Becken zur Seite des Schwungbeins absinkt. Sie werden vom N. gluteus superior (L4–S1) innerviert, der oberhalb des M. piriformis mit den Vasa glutea superiora austritt und auch den M. tensor fasciae latae versorgt. Die Schwäche kann auf einer Nervenläsion (falsch platzierte intramuskuläre Injektion, lateraler operativer Zugang), einer glutealen Tendinopathie oder Ruptur oder einer Veränderung des Hebelarms (Coxa vara, Luxation) beruhen. Beim Trendelenburg-Zeichen sinkt das Becken zur Gegenseite der schwachen Hüfte ab; das Zeichen gilt auf der Standbeinseite (der schwachen Seite) als positiv.",
@@ -580,7 +580,7 @@
 {
 "id": "mama-axila",
 "titulo": "Brustkrebs und axilläre Lymphdrainage",
-"region": "breast · female",
+"region": "Brust · Frau",
 "side": "izquierdo",
 "body": "f",
 "presentacion": "52-jährige Frau mit einem harten, schmerzlosen Knoten im oberen äußeren Quadranten der linken Brust und einem tastbaren Lymphknoten in der gleichseitigen Achselhöhle.",
@@ -626,7 +626,7 @@
 {
 "id": "prolapso",
 "titulo": "Beckenorganprolaps nach mehreren Geburten",
-"region": "pelvis · female",
+"region": "Becken · Frau",
 "side": "derecho",
 "body": "f",
 "presentacion": "58-jährige Frau mit drei vaginalen Geburten, die am Ende des Tages eine Vorwölbung in der Scheide, ein Schweregefühl und Urinverlust beim Husten bemerkt.",
@@ -676,7 +676,7 @@
 {
 "id": "endometriosis",
 "titulo": "Tief infiltrierende Endometriose mit Beckenschmerz",
-"region": "pelvis · female",
+"region": "Becken · Frau",
 "side": "derecho",
 "body": "f",
 "presentacion": "29-jährige Frau mit seit Jahren bestehender starker Dysmenorrhoe, Schmerzen beim tiefen Geschlechtsverkehr und Schmerzen bei der Defäkation während der Menstruation.",
@@ -723,7 +723,7 @@
 {
 "id": "cintura-pelvica",
 "titulo": "Beckengürtelschmerz und Rektusdiastase in der Schwangerschaft",
-"region": "pelvis and abdomen · female",
+"region": "Becken und Abdomen · Frau",
 "side": "derecho",
 "body": "f",
 "presentacion": "33-jährige Frau in der 30. Schwangerschaftswoche mit Schmerzen über der Schambeinfuge und im Gesäß beim Gehen, Treppensteigen oder Umdrehen im Bett. Nach der Geburt bemerkt sie beim Aufrichten eine Vorwölbung in der Mittellinie des Bauches.",
@@ -761,7 +761,7 @@
 {
 "id": "desgarro-perineal",
 "titulo": "Dammriss dritten Grades und anale Inkontinenz",
-"region": "perineum · female",
+"region": "Damm · Frau",
 "side": "derecho",
 "body": "f",
 "presentacion": "Eine 31-jährige Frau berichtet sechs Wochen nach einer Zangengeburt über Windabgang und imperativen Stuhldrang. Bei der Geburt wurde ein Dammriss dritten Grades versorgt.",
@@ -799,7 +799,7 @@
 {
 "id": "pudendo",
 "titulo": "Pudendusneuralgie (Radfahrer)",
-"region": "perineum · female",
+"region": "Damm · Frau",
 "side": "derecho",
 "body": "f",
 "presentacion": "Eine 45-jährige Radfahrerin mit brennenden Schmerzen an Vulva und Damm, die sich im Sitzen verstärken, im Stehen bessern und sie nachts nicht wecken.",
@@ -838,7 +838,7 @@
 {
 "id": "bell",
 "titulo": "Periphere Fazialisparese (Bell-Parese)",
-"region": "head",
+"region": "Kopf",
 "side": "derecho",
 "presentacion": "Eine 38-jährige Frau kann beim Aufwachen das rechte Auge nicht schließen, der Mundwinkel hängt herab und sie bemerkt, dass sich Speisereste in der Wange ansammeln. Weitere Ausfälle bestehen nicht.",
 "anatomia": "Der N. facialis (VII) tritt im Kleinhirnbrückenwinkel aus dem Hirnstamm aus, verläuft durch den Canalis facialis des Os temporale, wo er sich bei der Bell-Parese entzündet und komprimiert wird, und verlässt den Schädel durch das Foramen stylomastoideum, um sich in der Glandula parotidea in seine Äste für die mimische Muskulatur aufzuteilen. Die periphere Läsion lähmt die gesamte Gesichtshälfte einschließlich der Stirn; bei der zentralen Läsion (Schlaganfall) bleibt die Stirn ausgespart, weil der Teil des Nucleus nervi facialis, der sie innerviert, kortikonukleäre Fasern aus beiden Hemisphären erhält.",
@@ -873,7 +873,7 @@
 {
 "id": "tercer-par",
 "titulo": "Okulomotoriusparese (III) durch Aneurysma der A. communicans posterior",
-"region": "head",
+"region": "Kopf",
 "side": "derecho",
 "presentacion": "Ein 55-jähriger Mann mit Hypertonie hat plötzlich einsetzende heftige Kopfschmerzen, ein herabhängendes rechtes Oberlid und Doppelbilder. Die rechte Pupille ist weit und reagiert nicht auf Licht.",
 "anatomia": "Der N. oculomotorius (III) tritt zwischen A. cerebri posterior und A. superior cerebelli aus dem Mesencephalon aus und verläuft entlang der A. communicans posterior. Seine parasympathischen Fasern für die Pupille liegen an der Oberfläche des Nervs; deshalb erweitert eine Kompression von außen (Aneurysma, Unkusherniation) die Pupille, während die diabetische Ischämie sie meist ausspart. Er innerviert die Mm. recti superior, inferior und medialis, den M. obliquus inferior und den M. levator palpebrae superioris.",
@@ -906,7 +906,7 @@
 {
 "id": "hernia-inguinal",
 "titulo": "Indirekte Leistenhernie",
-"region": "abdomen",
+"region": "Abdomen",
 "side": "derecho",
 "presentacion": "Ein 28-jähriger Mann bemerkt beim Tragen schwerer Lasten eine Schwellung in der rechten Leiste, die in Richtung Skrotum absteigt und im Liegen verschwindet.",
 "anatomia": "Der Leistenkanal durchzieht die Bauchwand schräg oberhalb des Lig. inguinale, vom inneren Leistenring (lateral der Vasa epigastrica inferiora) bis zum äußeren Leistenring. Die indirekte Hernie tritt lateral der epigastrischen Gefäße durch den inneren Leistenring entlang des Samenstrangs ein; die direkte Hernie wölbt den Boden des Kanals (Hesselbach-Dreieck) medial dieser Gefäße vor. M. obliquus internus abdominis und M. transversus abdominis bilden das Dach, und die Falx inguinalis (Tendo conjunctivus) verstärkt die Hinterwand.",
@@ -939,7 +939,7 @@
 {
 "id": "ictus-acm",
 "titulo": "Schlaganfall im Versorgungsgebiet der linken A. cerebri media",
-"region": "brain",
+"region": "Gehirn",
 "side": "izquierdo",
 "presentacion": "Ein 67-jähriger Mann mit Vorhofflimmern kann plötzlich den rechten Arm und die rechte Gesichtshälfte nicht mehr bewegen und nicht flüssig sprechen, versteht aber, was man ihm sagt.",
 "anatomia": "Die A. cerebri media versorgt die laterale Hemisphärenfläche: den motorischen und sensiblen Kortex für Gesicht und obere Extremität (Gyrus praecentralis und postcentralis), das Broca-Areal in der dominanten Hemisphäre und über ihre tiefen lentikulostriatären Äste die Capsula interna. Ihr Verschluss in der linken Hemisphäre verursacht eine brachiofazial betonte Hemiparese und Hemihypästhesie rechts sowie eine Aphasie; das Bein ist weniger betroffen, weil sein Kortexareal von der A. cerebri anterior versorgt wird.",
@@ -977,7 +977,7 @@
 {
 "id": "fascitis-plantar",
 "titulo": "Plantarfasziitis",
-"region": "foot",
+"region": "Fuß",
 "side": "derecho",
 "presentacion": "Eine 45-jährige Frau, die bei der Arbeit viele Stunden geht, hat stechende Schmerzen in der rechten Ferse bei den ersten Schritten am Morgen, die sich beim Gehen bessern und gegen Ende des Tages zunehmen.",
 "anatomia": "Die Aponeurosis plantaris entspringt am Processus medialis tuberis calcanei und zieht bis zu den Grundphalangen. Beim Abstoßen spannt die Extension der Zehen sie an und hebt das Gewölbe an (Windlass-Mechanismus). Wiederholte Belastungen, eine Verkürzung des M. triceps surae sowie Platt- oder Hohlfuß führen zu einer Degeneration (Fasziose) an ihrem Ursprung.",
@@ -1011,7 +1011,7 @@
 {
 "id": "radiculopatia-l5",
 "titulo": "Bandscheibenvorfall L4–L5 mit Radikulopathie L5",
-"region": "lumbar spine",
+"region": "Lendenwirbelsäule",
 "side": "izquierdo",
 "presentacion": "Ein 38-jähriger Mann hat nach dem Anheben einer schweren Kiste Kreuzschmerzen, die an der Außenseite des linken Beins bis zum Fußrücken ausstrahlen, mit Kribbeln in der Großzehe.",
 "anatomia": "Der Nucleus pulposus der Bandscheibe L4–L5 prolabiert nach posterolateral, wo das Lig. longitudinale posterius am schwächsten ist, und komprimiert die Wurzel L5 im Recessus lateralis. L5 versorgt den M. extensor hallucis longus, den M. tibialis anterior (zusammen mit L4), den M. gluteus medius und die Sensibilität des Fußrückens.",
@@ -1054,7 +1054,7 @@
 {
 "id": "radiculopatia-c6",
 "titulo": "Bandscheibenvorfall C5–C6 mit Radikulopathie C6",
-"region": "cervical spine",
+"region": "Halswirbelsäule",
 "side": "derecho",
 "presentacion": "Eine 47-jährige Frau hat Nackenschmerzen, die in den rechten Arm bis zu Daumen und Zeigefinger ausstrahlen, mit Kribbeln, verstärkt durch Rotation und Seitneigung des Kopfes zu dieser Seite.",
 "anatomia": "In der Halswirbelsäule tritt jede Wurzel oberhalb des gleichnamigen Wirbels aus: Der Vorfall C5–C6 komprimiert die Wurzel C6. Diese versorgt den M. biceps brachii und den M. brachioradialis (zusammen mit C5) sowie die Mm. extensores carpi radiales und die Sensibilität des radialen Unterarmrands, des Daumens und des Zeigefingers.",
@@ -1096,7 +1096,7 @@
 {
 "id": "de-quervain",
 "titulo": "Tendovaginitis de Quervain",
-"region": "wrist",
+"region": "Handgelenk",
 "side": "derecho",
 "presentacion": "Eine 32-jährige Frau mit einem drei Monate alten Baby hat Schmerzen am radialen Rand des rechten Handgelenks beim Hochheben des Kindes und beim Drehen der Hand.",
 "anatomia": "Der M. abductor pollicis longus und der M. extensor pollicis brevis verlaufen gemeinsam durch das erste Strecksehnenfach unter dem Retinaculum musculorum extensorum über dem Processus styloideus radii. Die Verdickung der Sehnenscheide und des Retinakulums durch wiederholten Gebrauch mit abduziertem Daumen und abgewinkeltem Handgelenk verursacht Schmerzen beim Gleiten der Sehnen.",
@@ -1128,7 +1128,7 @@
 {
 "id": "piramidal",
 "titulo": "Piriformis-Syndrom (M. piriformis)",
-"region": "gluteal",
+"region": "Gesäßregion",
 "side": "derecho",
 "presentacion": "Ein 41-jähriger Läufer hat tiefe Gesäßschmerzen rechts, die bei längerem Sitzen an der Rückseite des Oberschenkels ausstrahlen, ohne Kreuzschmerzen.",
 "anatomia": "Der N. ischiadicus verlässt das Becken durch das Foramen ischiadicum majus, gewöhnlich unterhalb des M. piriformis; bei manchen Menschen durchbohrt er ihn oder einer seiner Anteile verläuft oberhalb. Hypertrophie oder Spasmus des M. piriformis und der tiefen Außenrotatoren können ihn im subglutealen Raum reizen (Deep-Gluteal-Syndrom).",
@@ -1161,7 +1161,7 @@
 {
 "id": "menisco-medial",
 "titulo": "Innenmeniskusriss",
-"region": "knee",
+"region": "Knie",
 "side": "derecho",
 "presentacion": "Ein 29-jähriger Mann verspürte beim Fußballspielen während einer Drehbewegung mit fixiertem Fuß Schmerzen an der Innenseite des rechten Knies; seitdem hat er Blockaden, und das Knie schwillt am Tag nach dem Sport an.",
 "anatomia": "Der C-förmige Innenmeniskus ist mit der Gelenkkapsel und dem Lig. collaterale tibiale verwachsen; daher ist er weniger beweglich als der Außenmeniskus und wird bei Drehbewegungen des gebeugten, belasteten Knies häufiger verletzt. Sein äußeres Drittel ist vaskularisiert (rote Zone) und kann heilen, das innere nicht.",
@@ -1196,7 +1196,7 @@
 {
 "id": "femoropatelar",
 "titulo": "Patellofemorales Schmerzsyndrom",
-"region": "knee",
+"region": "Knie",
 "side": "derecho",
 "presentacion": "Eine 19-jährige Läuferin hat diffuse Schmerzen um die rechte Patella beim Treppabgehen, beim Hocken und bei längerem Sitzen mit gebeugten Knien.",
 "anatomia": "Die Patella gleitet in der Trochlea femoris, geführt vom M. quadriceps femoris (mit dem M. vastus medialis obliquus), den Retinacula patellae und dem Tractus iliotibialis. Übermäßige Belastungen, eine Schwäche der Abduktoren und Außenrotatoren der Hüfte sowie ein dynamischer Valgus erhöhen den Druck im Femoropatellargelenk.",
@@ -1232,7 +1232,7 @@
 {
 "id": "capsulitis",
 "titulo": "Adhäsive Kapsulitis (Frozen Shoulder)",
-"region": "shoulder",
+"region": "Schulter",
 "side": "izquierdo",
 "presentacion": "Eine 54-jährige Diabetikerin hat seit vier Monaten zunehmende Schmerzen in der linken Schulter und große Schwierigkeiten, sich zu kämmen und den BH zu schließen; die Außenrotation ist stark eingeschränkt.",
 "anatomia": "Die Kapsel des Glenohumeralgelenks mit dem Lig. coracohumerale und dem Rotatorenintervall entzündet sich, fibrosiert und verliert an Volumen. Der Bewegungsverlust folgt dem Kapselmuster: Außenrotation stärker als Abduktion stärker als Innenrotation, sowohl aktiv als auch passiv.",
