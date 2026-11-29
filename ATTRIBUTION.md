@@ -16,7 +16,7 @@
 
 ## Embriones · Embryos
 - **NIH 3D**, *Carnegie Human Embryo Stage 12, 14, 16, 18, 20 y 23* (entradas 3DPX-016955, 016954, 016953, 016952, 016951 y 016950), Kristen Browne, a partir de la segmentación de los embriones del *Virtual Human Embryo Project*; licencia CC BY. https://3d.nih.gov
-  Cambios: reducción de triángulos, orientación común de perfil, tamaño normalizado (la app los escala a la longitud vértex-cóccix media de cada estadio) y compresión Draco (`micro/embrion.glb`).
+  Cambios: reducción de triángulos, orientación común de perfil, tamaño normalizado (la app los escala a la longitud máxima media de cada estadio) y compresión Draco (`micro/embrion.glb`).
 
 ## Adaptaciones realizadas por Corpus · Adaptations
 - Extracción de las mallas del archivo `Startup.blend` de Z-Anatomy con un lector propio (sin Blender), aplicación de modificadores espejo y gancho.
