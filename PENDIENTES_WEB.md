@@ -45,7 +45,7 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | 4.2 | Comprobar que cada texto de corte coincide con las piezas que cruza su plano (27 cortes, dos lados) | ✅ | Los 27 cortes comprobados por cálculo en los dos lados (212 estructuras, 0 discrepancias) y dos textos corregidos. |
 | 4.3 | Nombres de relieves en francés y alemán: faltan 316 de 341 | 🟡 | 343 nombres en francés y alemán, visibles en la ficha, las etiquetas 3D y el glosario. Falta la revisión nativa. |
 | 4.4 | Revisión de anatomista o fisioterapeuta, y de hablantes nativos | 👤 | Guía preparada, con los puntos concretos y una tabla de respuestas: `docs/REVISION_PROFESIONAL.md`. Falta que la usen un anatomista o fisioterapeuta y hablantes nativos. |
-| 4.5 | Pruebas clínicas y ejercicios en inglés al elegir francés o alemán | 🔧 | Encontrado al revisar: 281 de los 368 textos de `CTESTS` revisados no tienen traducción en ninguno de los dos idiomas. |
+| 4.5 | Pruebas clínicas y ejercicios en inglés al elegir francés o alemán | 🔧 | Los 440 textos de pruebas y ejercicios ya están en francés y alemán (faltaban 348 por idioma). Comprobados en 91 fichas por idioma, en escritorio y móvil simulado; la sentadilla se probó aparte. Al revisar toda la app aparecieron más huecos: preguntas de los recorridos, módulo de la sentadilla, exploración neurológica y botones. Están en curso. Falta la revisión nativa y profesional. |
 
 ## 5. Pruebas y rendimiento
 | N.º | Problema | Estado | Prueba o motivo |
