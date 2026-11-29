@@ -35,8 +35,12 @@ Quien revise debe indicar su titulación, la fecha y la versión de la app (la v
 10. **Textos dudosos de las pruebas.** Posición de la mano en hornblower; músculos que trabajan en hipabd; zona del golpe en cajón posterior; qué demuestra una prueba de Ober positiva; límites de la prueba de Thessaly; y consejo de la zancada con dolor de cintura pélvica en el embarazo.
 
 ## C. Cortes
-1. **Cartílago articular:** los grosores son didácticos y varios no tienen una fuente propia. La superficie 3D del cartílago no coincide con la del corte.
-2. **Tendones:** límite entre el tendón y el vientre en 248 músculos.
+1. **Cartílago articular:** el «grosor objetivo» de cada carilla es didáctico y no tiene fuente. Revisar también la extensión de las carillas, sobre todo:
+   - Cabeza del cúbito: falta la cara distal, frente al disco, y el arco lateral es prudente. En la mujer, la carilla casi no se ve.
+   - Carpo: las carillas incluyen la zona de los ligamentos interóseos.
+   - Faltan la articulación entre el cuboides y la cuña lateral, la columna y las demás que excluye `tools/cartilago/generar.js`.
+   - Glenoides: en los polos, el cartílago aún se dobla un poco sobre el reborde. Escotadura troclear: revisar si debe ser continua.
+2. **Tendones:** límite entre el tendón y el vientre (datos para 248 piezas), sobre todo el inicio del tendón del psoas. Revisar también el redondo mayor y el temporal, sin tendón visible; el extremo distal pálido del supinador; el dorsal ancho, los glúteos y el origen del aductor largo. Falta el origen tendinoso del geniogloso.
 3. **Canal medular:** 10 de los 16 grupos de huesos siguen sin fuente (tabla `CAP_SHAFT` de `index.html`).
 4. **Niveles** de los cortes de la columna: T5, T7 y L3–L4.
 
