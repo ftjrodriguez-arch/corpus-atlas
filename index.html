@@ -3317,21 +3317,34 @@ function footW(m,jn){const u=m.userData,S=jn.slice(-1),mid=jn[0]==='m',A=weights
       if(!mid){/* lejos del astrágalo, el tejido sigue al pie */let f=(a-0.004)/0.012;f=f<0?0:f>1?1:f;t+=(1-t)*f;}}
     W[i]=A[i]*t;if(W[i]>0.002)any=true;}
   return any?W:null;}
-/* isquiotibiales mediales y demás músculos de detrás de la rodilla que no van por el grafo: al flexionar se pliegan contra los cóndilos
-   y la tibia. Los puntos que quedan más cerca del hueso que en reposo (como mucho 0,8 mm) salen por su distancia con signo, y lo que se
-   mueven se reparte entre sus vecinos. Actúa desde el primer grado: antes empezaba de golpe a los 80° y tomaba la normal del vértice
-   de hueso más cercano, así que los puntos saltaban hasta 18 mm de un grado a otro y salían picos */
-const KP_MUS=/gastrocnemius|^Plantaris|^Popliteus|^Semimembranosus|^Semitendinosus/;
-function kneePush(touched,ops){for(const S of ['R','L']){if(!ops.some(o=>o.jn==='knee_'+S))continue;const F=['Femur','Tibia','Fibula'].map(b=>bsdf(b,S));if(!F[0]||!F[1])continue;let FR=null;
-    for(const m of touched){const u=m.userData,c=u.c;if(!c||c.side!==(S==='R'?'derecho':'izquierdo')||u.gxOn||BS(u.sys)!=='muscular'||!KP_MUS.test(c.en)||!m.geometry.index)continue;
-      const R=u.rest,n=R.length/3,tp=frxTopo(m);let K=u.kp;if(!K||K.g!==m.geometry||K.F0!==F[0]){const o=F.map(f=>{const a=new Float32Array(n);for(let i=0;i<n;i++){const d=f&&bsdfAt(f,R[i*3],R[i*3+1],R[i*3+2]);a[i]=d==null?0.0008:Math.min(d,0.0008);}return a;});
-        K=u.kp={g:m.geometry,F0:F[0],cl:{F,o,fr:[1,2,2],T:null},L:Int32Array.from(tp.ids.filter(i=>F.some(f=>f&&bsdfAt(f,R[i*3],R[i*3+1],R[i*3+2])!==null)))};}
-      if(!FR){const pr=ops.filter(o=>!/_(R|L)$/.test(o.jn)).map(o=>o.jn).concat('hip_'+S),fm=set=>{const t=chainXf(ops,set,0,0,0),x=chainXf(ops,set,1,0,0).sub(t),y=chainXf(ops,set,0,1,0).sub(t),z=chainXf(ops,set,0,0,1).sub(t);return [x.x,y.x,z.x,x.y,y.y,z.y,x.z,y.z,z.z,t.x,t.y,t.z];};FR=[null,fm(new Set(pr)),fm(new Set(pr.concat('knee_'+S)))];}
-      const pa=m.geometry.attributes.position,P=pa.array,Y=Float64Array.from(P),Q=Y.slice();let A=new Float64Array(n*3),B=new Float64Array(n*3),any=false;
-      for(let r=0;r<4;r++){gxPush(Q,K.L,K.L.length,K.cl,FR,1);for(const i of K.L)for(let a=i*3;a<i*3+3;a++){A[a]=Q[a]-Y[a];if(A[a])any=true;}if(!any)break;
-        for(let it=0;it<(r<3?3:1);it++){for(let k=0;k<tp.ids.length;k++){const i=tp.ids[k]*3,l=tp.NB[k];let x=0,y=0,z=0;for(let j=0;j<l.length;j++){const b=l[j]*3;x+=A[b];y+=A[b+1];z+=A[b+2];}const f=0.7/(l.length||1);B[i]=0.3*A[i]+f*x;B[i+1]=0.3*A[i+1]+f*y;B[i+2]=0.3*A[i+2]+f*z;}const t=A;A=B;B=t;}
-        for(const i of tp.ids)for(let a=i*3;a<i*3+3;a++)Q[a]=Y[a]+A[a];}
-      if(any){for(let i=0;i<n;i++){const q=tp.rep[i]*3;for(let a=0;a<3;a++)P[i*3+a]=Q[q+a];}pa.needsUpdate=true;m.geometry.computeBoundingSphere();}}}}
+/* ───── Contacto final con los huesos (rodilla, codo y antebrazo) ─────
+   En la postura ya colocada, los puntos que quedan más cerca del hueso que en reposo (como mucho, la holgura de la tabla, en m) salen por su distancia con
+   signo, y lo que se mueven se reparte entre sus vecinos; los que el grafo fija a un hueso no se mueven. Los que
+   están a más de 3 mm de profundidad (hasta 6), o cerca del centro de un hueso fino, salen cada vez menos: ahí no está claro por qué lado salir y
+   saltaban de un lado a otro. Actúa desde el primer grado. En la
+   rodilla, antes empezaba de golpe a los 80° y tomaba la normal del vértice de hueso más cercano: los isquiotibiales saltaban hasta 18 mm
+   de un grado a otro y salían picos. [articulaciones, huesos con las articulaciones que los mueven, piezas, holgura] */
+const BP_A=[['Humerus',['sc','acr','shoulder']],['Ulna',['sc','acr','shoulder','elbow']],['Radius',['sc','acr','shoulder','elbow','fore']]],BP_T=[[['knee'],[['Femur',['hip']],['Tibia',['hip','knee']],['Fibula',['hip','knee']]],/^(Semimembranosus|Semitendinosus) muscle$/,0.0008],
+ [['elbow','fore'],BP_A,/^Anconeus muscle$/,0.004],/* sus triángulos son grandes: con menos holgura, el cóndilo los atravesaba */
+ [['elbow','fore'],BP_A,
+  /^(Brachioradialis muscle|Brachialis muscle|(Long|Short) head of biceps brachii|(Superficial|Deep) head of pronator teres|(Long|Lateral|Medial) head of triceps brachii|Supinator|Pronator quadratus|(Humeral|Ulnar) head of extensor carpi ulnaris|(Humero-ulnar|Radial) head of flexor digitorum superficialis|Flexor digitorum profundus)$/,0.0008]];
+function bonePushW(Q,K,FR,first){const {F,o}=K.cl,L=K.L;for(let b=0;b<F.length;b++){const f=F[b],c=o[b],m=FR[b+1],w=K.w[b];for(let q=0;q<L.length;q++){const i=L[q];if(!first&&!w[i])continue;const k=i*3,dx=Q[k]-m[9],dy=Q[k+1]-m[10],dz=Q[k+2]-m[11],x=m[0]*dx+m[3]*dy+m[6]*dz,y=m[1]*dx+m[4]*dy+m[7]*dz,z=m[2]*dx+m[5]*dy+m[8]*dz,d=bsdfAt(f,x,y,z);
+      if(first){let t=d===null?1:(d-Math.min(0,c[i])+0.006)/0.003;t=t<=0?0:t>=1?1:t*t*(3-2*t);if(t&&d!==null&&d<c[i]){const e=f.h*0.5,g=(p,r)=>(p??d)-(r??d),l=Math.hypot(g(bsdfAt(f,x+e,y,z),bsdfAt(f,x-e,y,z)),g(bsdfAt(f,x,y+e,z),bsdfAt(f,x,y-e,z)),g(bsdfAt(f,x,y,z+e),bsdfAt(f,x,y,z-e)))/(2*e);let v=(l-0.35)/0.5;t*=v<=0?0:v>=1?1:v*v*(3-2*v);}w[i]=t;}if(d===null||d>=c[i]||!w[i])continue;KXO[0]=x;KXO[1]=y;KXO[2]=z;gxOut(f,c[i]);const ex=(KXO[0]-x)*w[i],ey=(KXO[1]-y)*w[i],ez=(KXO[2]-z)*w[i];Q[k]+=m[0]*ex+m[1]*ey+m[2]*ez;Q[k+1]+=m[3]*ex+m[4]*ey+m[5]*ez;Q[k+2]+=m[6]*ex+m[7]*ey+m[8]*ez;}}}
+function boneContact(touched,ops){const pr=ops.filter(o=>!/_(R|L)$/.test(o.jn)).map(o=>o.jn);for(const [J,BN,RE,hg] of BP_T)for(const S of ['R','L']){if(!ops.some(o=>J.some(j=>o.jn===j+'_'+S)))continue;const F=BN.map(b=>bsdf(b[0],S));if(F.some(f=>!f))continue;let FR=null;
+    for(const m of touched){const u=m.userData,c=u.c;if(!c||c.side!==(S==='R'?'derecho':'izquierdo')||BS(u.sys)!=='muscular'||!RE.test(c.en)||!m.geometry.index)continue;
+      const R=u.rest,n=R.length/3,tp=frxTopo(m),pins=u.gxL||[];let K=u.bp;if(!K||K.g!==m.geometry||K.F0!==F[0]){const o=F.map(f=>{const a=new Float32Array(n);for(let i=0;i<n;i++){const d=f&&bsdfAt(f,R[i*3],R[i*3+1],R[i*3+2]);a[i]=d==null?hg:Math.min(d,hg);}return a;});
+        K=u.bp={g:m.geometry,F0:F[0],cl:{F,o,fr:F.map((f,k)=>k+1),T:null},w:F.map(()=>new Float32Array(n))};}
+      const ks=pins.map(b=>b.k0).join();if(K.ks!==ks){K.ks=ks;K.fx=new Uint8Array(n);for(const {bd} of pins)for(let i=0;i<n;i++)if(bd.pin[i])K.fx[i]=1;K.q=Int32Array.from(tp.ids.map((i,k)=>k).filter(k=>!K.fx[tp.ids[k]]));K.L=Int32Array.from(K.q,k=>tp.ids[k]);}
+      if(!FR)FR=[null].concat(BN.map(b=>{const set=new Set(pr.concat(b[1].map(j=>j+'_'+S))),t=chainXf(ops,set,0,0,0),x=chainXf(ops,set,1,0,0).sub(t),y=chainXf(ops,set,0,1,0).sub(t),z=chainXf(ops,set,0,0,1).sub(t);return [x.x,y.x,z.x,x.y,y.y,z.y,x.z,y.z,z.z,t.x,t.y,t.z];}));
+      const pa=m.geometry.attributes.position,P=pa.array;if(BPQ.length<n*3){BPQ=new Float64Array(n*3);BPA=new Float64Array(n*3);BPB=new Float64Array(n*3);}const Q=BPQ;for(const i of tp.ids){const o=i*3;Q[o]=P[o];Q[o+1]=P[o+1];Q[o+2]=P[o+2];}
+      let A=BPA,B=BPB,any=false;bonePushW(Q,K,FR,true);for(const i of K.L){const o=i*3;if(Q[o]!==P[o]||Q[o+1]!==P[o+1]||Q[o+2]!==P[o+2]){any=true;break;}}if(!any)continue;
+      A.fill(0,0,n*3);B.fill(0,0,n*3);
+      for(let r=0;r<4;r++){if(r)bonePushW(Q,K,FR,false);for(const i of K.L)for(let a=i*3;a<i*3+3;a++)A[a]=Q[a]-P[a];
+        for(let it=0;it<(r<3?3:1);it++){for(let q=0;q<K.q.length;q++){const i=K.L[q]*3,l=tp.NB[K.q[q]];let x=0,y=0,z=0;for(let j=0;j<l.length;j++){const b=l[j]*3;x+=A[b];y+=A[b+1];z+=A[b+2];}const f=0.7/(l.length||1);B[i]=0.3*A[i]+f*x;B[i+1]=0.3*A[i+1]+f*y;B[i+2]=0.3*A[i+2]+f*z;}const t=A;A=B;B=t;}
+        for(const i of K.L)for(let a=i*3;a<i*3+3;a++)Q[a]=P[a]+A[a];}
+      for(let i=0;i<n;i++){const q=tp.rep[i];if(q!==i){const o=q*3;P[i*3]=Q[o];P[i*3+1]=Q[o+1];P[i*3+2]=Q[o+2];}}for(const i of tp.ids){const o=i*3;P[o]=Q[o];P[o+1]=Q[o+1];P[o+2]=Q[o+2];}
+      pa.needsUpdate=true;m.geometry.computeBoundingSphere();}}}
+let BPQ=new Float64Array(0),BPA=BPQ,BPB=BPQ;
 /* dorsal ancho y redondo mayor con el brazo elevado: el vientre no puede despegarse del tórax como una cortina.
    Cada punto guarda su distancia de reposo a la parrilla costal (costillas, esternón, hueso coxal); al deformar, la
    holgura permitida crece solo cerca del húmero (pliegue axilar posterior) y el resto se devuelve contra el tronco. */
@@ -3693,7 +3706,7 @@ function deform(active){if(BONEV!==BONEV0)boneReset();
     if(!ops.length) break;
     /* rendimiento: las mallas ocultas (sistemas apagados, piezas escondidas) no se deforman; al mostrarlas se vuelve a colocar la postura */
     if(!visibleDeep(m)) continue;
-    const GG=gxAll(m,ops),Ws=ops.map((o,k)=>GG&&GG[k]?null:weightsFor(m,o.jn));m.userData.gxOn=!!GG;if(!GG&&Ws.every(w=>!w)) continue;
+    const GG=gxAll(m,ops),Ws=ops.map((o,k)=>GG&&GG[k]?null:weightsFor(m,o.jn));m.userData.gxOn=!!GG;m.userData.gxL=GG?GG.filter((g,k)=>g&&g.k0===k):null;if(!GG&&Ws.every(w=>!w)) continue;
     /* el astrágalo queda en la mortaja: solo sigue la flexión dorsal/plantar (giro alrededor del eje talocrural); la inversión y la eversión ocurren por debajo, repartidas entre la subastragalina y la mediotarsiana (ankleSplit) */
     const IB=m.userData.sys==='insercion'?insBones(m):null,PAT=IB&&IB.uno&&IB.uno.userData.c.en==='Patella',TAL=m.userData.c&&(m.userData.c.en==='Talus'||(IB&&IB.uno&&IB.uno.userData.c.en==='Talus'));const opsM=!GG&&ops.some(o=>/^ankle_/.test(o.jn))?ops.flatMap(o=>{if(!/^ankle_/.test(o.jn))return [o];const sp=ankleSplit(o);return TAL?[sp.tw]:[sp.md,sp.sw,sp.tw].filter(x=>x.ang>1e-6||x===sp.tw);}):ops;
     const WsM=opsM===ops?Ws:opsM.map(o=>weightsFor(m,o.jn));
@@ -3731,7 +3744,7 @@ function deform(active){if(BONEV!==BONEV0)boneReset();
     pa.needsUpdate=true;na.needsUpdate=true;g.computeBoundingSphere();touched.add(m);
   }
   try{latHug(touched,ops);}catch(e){}
-  try{kneePush(touched,ops);}catch(e){}
+  try{boneContact(touched,ops);}catch(e){}
   for(const m of deformed){if(!touched.has(m)){const u=m.userData,g=m.geometry;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}}
   deformed.clear();touched.forEach(m=>deformed.add(m));
 }
