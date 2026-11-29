@@ -25,7 +25,7 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | 2.4 | Ligamentos de varios dedos en una sola malla: se colorean todos a la vez | ✅ | Cada componente se asigna a su dedo y solo se colorea el que se mueve (hombre, mujer, baja y alta resolución). |
 | 2.5 | Piezas que faltan: poleas anulares, placas palmares MCF, ligamento anterolateral y femoropatelar medial | 🟡 | 22 piezas nuevas (x67–x88). Roces en el puño y en la rotación de la rodilla: pasan al punto 1.6. |
 | 2.6 | Ventrículos cerebrales rojos en la superficie 3D | ✅ | 273 colores corregidos; los ventrículos y el resto toman el color de su sistema. |
-| 2.7 | Cortes: cartílago articular como capa y tendones que siguen rojos | 🟡 | Cartílago con grosor didáctico y tendones en 248 músculos. Revisados en 25 vistas regionales de hombre y mujer, sin manchas. Varios grosores no tienen fuente propia y la superficie 3D no coincide con el corte. Pendiente de revisión clínica. |
+| 2.7 | Cortes: cartílago articular como capa y tendones que siguen rojos | 🟡 | Cartílago con «grosor objetivo» didáctico (sin fuente) y datos de tendón para 248 piezas. La superficie 3D y el corte usan las mismas carillas. Corregidos rótula, cúbito, glenoides, seno del tarso, mano, pie y psoas; braquial, obturador interno y elevador, iguales en las tres mallas y los dos lados. Límites en los generadores. Falta la revisión profesional. |
 
 ## 3. Datos anatómicos
 | N.º | Problema | Estado | Prueba o motivo |
