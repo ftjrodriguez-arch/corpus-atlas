@@ -20,6 +20,8 @@
    - la tibiofibular proximal (los huesos casi se tocan y la carilla saldría mayor que la real);
    - la cara distal de la cabeza del cúbito, que sí tiene cartílago frente al disco: en el modelo el disco está desplazado
      hacia el radio y solo cubre parte de esa cara, y la fóvea no tiene relieve, así que no se puede delimitar.
+   Los pares del tobillo solo usan flexión dorsal y plantar: el reparto de la inversión y la eversión entre la subastragalina
+   y la mediotarsiana (ankleSplit, v173) no cambia sus carillas.
    En el carpo, los pares incluyen la zona donde se insertan los ligamentos interóseos (ver LIG): su carilla sale mayor que
    la real. Todo está pendiente de revisión profesional.
 
