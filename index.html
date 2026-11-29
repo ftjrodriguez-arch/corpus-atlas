@@ -1706,38 +1706,47 @@ function setVattr(geo,src){const n=geo.attributes.position.count;let a;
   else{a=new Uint8Array(n*3);for(let i=0;i<n;i++)a[i*3]=235;}
   geo.setAttribute('vattr',new THREE.BufferAttribute(a,3,true));if(geo.attributes.color)geo.deleteAttribute('color');
   geo.setAttribute('vtint',new THREE.BufferAttribute(new Uint8Array(n*4),4,true));}
-/* Color propio de cada órgano o tejido (sRGB, peso de mezcla con el color de la capa) */
+/* Color propio de cada órgano o tejido (sRGB, peso de mezcla con el color de la capa, 1 = solo en las capas femeninas, ámbito).
+   v173: cada regla vale solo en su ámbito, porque los nombres se repiten entre sistemas (ventrículo cerebral y cardíaco, úvula
+   del vermis y del paladar, arteria o ganglio «del pulmón»…). Ámbitos: v víscera (si no se indica), o ojo, n encéfalo y médula,
+   c corazón, V vasos, l órganos linfáticos, h cartílagos y dientes, p piel. TDOM dice cuáles admite cada capa; las que no están
+   (fascias, bolsas…) conservan su color. Al añadir una regla, indicar su ámbito. */
+const TDOM={nervioso_central:'on',nervioso_periferico:'n',arterial:'cV',venoso:'V',linfatico:'l',oseo:'h',piel:'p',respiratorio:'vh',digestivo:'vhl',urinario:'v',endocrino:'vn',reproductor:'Vvp'};
+/* espacios con líquido cefalorraquídeo (también los usa la superficie de los cortes) */
+const LCR=/\b(lateral|third|fourth) ventricle\b|^Aqueduct of midbrain|^Cerebral aqueduct|^Central canal/i;
 const TINT=[
- [/^Macula lutea|^Fovea/i,'#c9a24a',1],[/^Optic disc/i,'#e7c9a8',1],[/^Ciliary (muscle|processes)/i,'#6b3a30',1],[/^Zonular/i,'#e6e2d6',1],[/^Trabecular meshwork|^Schlemm/i,'#b9a89a',1],[/^Limbus/i,'#d9d4c8',1],[/^Bulbar conjunctiva/i,'#e9c9c2',1],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
- [/^(Sclera)/,'#f3efe6',1],[/^Iris/,'#5a3a1f',1],[/^Lens/,'#e6dcae',.9],[/^Cornea/,'#e9eef0',.6],[/^Retina|eyeball/i,'#efe7dd',.8],
- [/tooth|incisor|canine|premolar|molar|dental/i,'#f2ecdc',1],[/costal cartilage|cartilage of|thyroid cartilage|cricoid|arytenoid|epiglott|nasal cartilage|septal cartilage|alar cartilage/i,'#c9d7dd',.9],
- [/^Nipple|^Areola|areolar/i,'#9a5a48',1],[/mammary lob|lactiferous|mammary gland|lobule of mammary/i,'#e6b9a2',1],[/^Fat\b|adipose|fat of breast|subcutaneous fat/i,'#e8c77e',1],
- [/uterine tube|fallopian|fimbria|infundibulum|ampulla of uterine|isthmus of uterine/i,'#d39a8f',1],[/vagina|cervix|cervical canal|ostium of uterus/i,'#c9827f',1],[/round ligament|broad ligament|uterosacral|cardinal ligament|suspensory ligament of ovary|ovarian ligament|mesovarium|mesosalpinx|pouch/i,'#d8c3b0',.9],
- [/bronchopulmonary segment|lobe of (left|right)? ?lung|hilum of lung/i,'#c98a8a',1],[/^Pupil/i,'#111111',1],[/choroid|ciliary body/i,'#5a2a26',1],[/retina|ora serrata/i,'#c96f5e',.8],
+ [/^Macula lutea|^Fovea/i,'#c9a24a',1,0,'o'],[/^Optic disc/i,'#e7c9a8',1,0,'o'],[/^Ciliary (muscle|processes)/i,'#6b3a30',1,0,'o'],[/^Zonular/i,'#e6e2d6',1,0,'o'],[/^Trabecular meshwork|^Schlemm|^Scleral venous sinus/i,'#b9a89a',1,0,'o'],[/^Limbus/i,'#d9d4c8',1,0,'o'],[/^Bulbar conjunctiva/i,'#e9c9c2',1,0,'o'],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
+ [/^(Sclera)$/,'#f3efe6',1,0,'o'],[/^Iris/,'#5a3a1f',1,0,'o'],[/^Lens/,'#e6dcae',.9,0,'o'],[/^Cornea/,'#e9eef0',.6,0,'o'],[/^Retina|eyeball/i,'#efe7dd',.8,0,'o'],
+ [/tooth|incisor|canine|premolar|molar|dental/i,'#f2ecdc',1,0,'h'],[/costal cartilage|cartilage of|thyroid cartilage|cricoid|arytenoid|corniculate|epiglott|nasal cartilage|septal cartilage|alar cartilage/i,'#c9d7dd',.9,0,'h'],
+ [/^Nipple|^Areola|areolar/i,'#9a5a48',1,0,'p'],[/mammary lob|lactiferous|mammary gland|lobule of mammary/i,'#e6b9a2',1],[/^Fat\b|adipose|fat of breast|subcutaneous fat/i,'#e8c77e',1],
+ [/uterine tube|fallopian|fimbria|infundibulum|ampulla of uterine|isthmus of uterine/i,'#d39a8f',1],[/vagina|cervix|cervical canal|ostium of uterus/i,'#c9827f',1],[/round ligament|broad ligament|uterosacral|cardinal ligament|suspensory ligament of ovary|ligament of ovary|mesovarium|mesosalpinx|pouch|(falciform|coronary|triangular) ligament of liver/i,'#d8c3b0',.9],
+ [/bronchopulmonary segment|lobe of (left|right)? ?lung|hilum of lung/i,'#c98a8a',1],[/^Pupil/i,'#111111',1,0,'o'],[/choroid|ciliary body/i,'#5a2a26',1,0,'o'],[/retina|ora serrata/i,'#c96f5e',.8,0,'o'],
  [/Labium minus|Vestibule of vagina|Vaginal orifice|Vaginal canal/i,'#c98380',1],[/Glans of clitoris|Prepuce of clitoris/i,'#c06a70',1],[/Body of clitoris|Crus of clitoris/i,'#a3485a',1],[/Bulb of vestibule/i,'#8e3446',1],[/Greater vestibular gland/i,'#e0c4a2',1],[/Female urethra|urethral orifice/i,'#d2a089',1],[/Perineal body/i,'#e8e0d0',1],
  [/taenia/i,'#d9b9a2',.9],[/gingiva|palate|uvula/i,'#d58d8c',.9],
- [/omentum|mesenter|appendices epiploicae|fat body|adipose/i,'#e2c07c',.9],
- [/^(?!.*(duct|artery|vein)).*(liver|hepat(ic)? lobe|caudate lobe|quadrate lobe|porta hepatis)/i,'#7a2d22',1],[/gallbladder|cystic duct|bile duct/i,'#56703c',1],[/^spleen/i,'#6c2a3a',1],
+ [/omentum|mesenter|mesocolon|meso-appendix|hepatoduodenal ligament|appendices epiploicae|fat body|adipose/i,'#e2c07c',.9],
+ [/^(?!.*(duct|artery|vein)).*(liver|hepat(ic)? lobe|caudate lobe|quadrate lobe|porta hepatis)/i,'#7a2d22',1],[/gallbladder|cystic duct|bile duct/i,'#56703c',1],[/\bspleen$|^Splenic hilum/i,'#6c2a3a',1,0,'vl'],
  [/pancrea/i,'#d8ae86',1],[/stomach|pylor|cardia|fundus of stomach/i,'#cf8778',1],[/duoden|jejun|ileum|small intestine/i,'#d79583',1],
- [/colon|cecum|caecum|rectum|appendix|anal canal|large intestine|sigmoid/i,'#c47f6a',1],[/esophag|oesophag|pharyn/i,'#c57e74',1],
- [/tongue|lingual/i,'#c2656b',.9],[/parotid|submandibular gland|sublingual gland/i,'#d6a98a',1],
- [/kidney|renal (cortex|medulla|pyramid|column|papilla)/i,'#8a3a2e',1],[/ureter|urinary bladder|urethra/i,'#d2a089',1],[/suprarenal|adrenal/i,'#c98e34',1],
- [/thyroid gland|parathyroid/i,'#8c3c33',1],[/thymus/i,'#d9b6a0',1],[/pituitar|hypophys|pineal/i,'#c99a8a',1],
+ [/colon|colic flexure|ileoc(a)?ecal valve|cecum|caecum|rectum|appendix|anal canal|large intestine|sigmoid/i,'#c47f6a',1],[/esophag|oesophag|pharyn/i,'#c57e74',1],
+ [/parotid|submandibular (gland|duct)|sublingual gland/i,'#d6a98a',1],[/tongue|lingual/i,'#c2656b',.9],
+ [/kidney|renal (cortex|medulla|pyramid|column|papilla)/i,'#8a3a2e',1],[/ureter|urinary bladder|trigone of bladder|urethra/i,'#d2a089',1],[/suprarenal|adrenal/i,'#c98e34',1],
+ [/thyroid gland|parathyroid/i,'#8c3c33',1],[/thymus/i,'#d9b6a0',1,0,'vl'],[/pituitar|hypophys|pineal/i,'#c99a8a',1,0,'vn'],
  [/lung|lobe of (left|right) lung|pulmon/i,'#c98a8a',1],[/trache|bronch|laryn/i,'#d8cfc0',.9],
- [/leaflet|chordae/i,'#e3cdb8',1],
- [/atrium|ventricle|heart|myocard|auricle of|papillary muscle|interventricular septum|valve/i,'#8d2e29',1],
- [/cerebell/i,'#c79f96',1],[/gyrus|lobe of cerebrum|cerebral cortex|cerebrum|frontal lobe|parietal lobe|temporal lobe|occipital lobe|insula|cortex/i,'#d6b4ab',1],
- [/thalamus|nucleus|caudate|putamen|globus|claustrum|amygdal|hippocamp/i,'#cfa49b',.8],[/spinal cord|medulla oblongata|pons|midbrain|brainstem|corpus callosum|white matter|tract/i,'#e6dacb',1],
- [/testis|epididym/i,'#d9b9a6',1],[/ovary/i,'#d8b49e',1],[/uterus|uterine/i,'#c78a85',1],[/prostat/i,'#c58f78',1],[/penis|corpus cavernosum|corpus spongiosum|glans/i,'#c88d80',1]
- ,[/\bvein|venous|vena|sinus\b/i,'#3f62ad',1,1],[/artery|arterial|aorta|trunk$/i,'#c53a2f',1,1]];
+ [/leaflet|chordae|\bvalve$/i,'#e3cdb8',1,0,'c'],
+ [/^(?!.*\b(artery|arteries|veins?|branch|branches)\b).*(atrium|ventricle|heart|myocard|auricle of|papillary muscle|interventricular septum)/i,'#8d2e29',1,0,'c'],
+ [LCR,'#8fb4c9',1,0,'n'],[/^Choroid plexus/i,'#b8605a',1,0,'n'],[/^(Tentorium cerebelli|Falx cerebri|Spinal dura|Dura mater)$/i,'#d9cbb8',1,0,'n'],
+ [/peduncle|\btract$|hippocampal commissure/i,'#e6dacb',1,0,'n'],[/^(Anterior|Posterior) horn of spinal cord/i,'#cfa49b',.8,0,'n'],
+ [/cerebell|vermis|flocculus|^(Declive|Culmen)$|(semilunar|quadrangular|gracile|biventral|central) lobule/i,'#c79f96',1,0,'n'],[/gyr(us|i)\b|sulc(us|i)\b|lobule|cuneus|operculum|(temporal|occipital|frontal) pole|planum (temporale|polare)|^Temporal plane|^Lat_Fis|lobe of cerebrum|cerebral cortex|cerebrum|frontal lobe|parietal lobe|temporal lobe|occipital lobe|insula|cortex/i,'#d6b4ab',1,0,'n'],
+ [/thalamus|nucleus|nuclei|caudate|putamen|globus|claustrum|amygdal|hippocamp/i,'#cfa49b',.8,0,'n'],[/spinal cord|medulla oblongata|pons|midbrain|brainstem|corpus callosum|white matter|tract/i,'#e6dacb',1,0,'n'],
+ [/testis|epididym/i,'#d9b9a6',1],[/ovary/i,'#d8b49e',1],[/^(?!.*\b(artery|vein)$).*(uterus|uterine)/i,'#c78a85',1],[/prostat/i,'#c58f78',1],[/penis|corpus cavernosum|corpus spongiosum|glans/i,'#c88d80',1]
+ ,[/\bvein|venous|vena|sinus\b/i,'#3f62ad',1,1,'V'],[/artery|arterial|aorta|trunk$/i,'#c53a2f',1,1,'V']];
 const hexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-const ART_TINT=[[/Nucleus pulposus/i,'#e6cf8e',1],[/fat pad/i,'#e8c77e',1],[/^Pubic symphysis$/i,'#d6e3ee',.8],[/Intervertebral disc|Interpubic disc|meniscus|labrum|Articular disc|symphysis|cartilage/i,'#4f9fd0',1],[/capsul|Synovial|Frenula/i,'#a9bfd6',.9],[/membrane|Oblique cord/i,'#b9c8d6',.8],[/ligament|retinacul|cord|tendon/i,'#c3d0de',1]];
+const ART_TINT=[[/Nucleus pulposus/i,'#e6cf8e',1],[/fat pad/i,'#e8c77e',1],[/^Pubic symphysis$/i,'#d6e3ee',.8],[/Intervertebral disc|Interpubic disc|^(?!.*ligament).*menisc(us|i)\b|labrum|Articular disc|symphysis|cartilage/i,'#4f9fd0',1],[/capsul|Synovial|Frenula/i,'#a9bfd6',.9],[/membrane|Oblique cord/i,'#b9c8d6',.8],[/ligament|retinacul|cord|tendon/i,'#c3d0de',1]];
 const LIGRX=/ligament|membrane|cord\b|capsul|frenula|retinacul/i;const fiberOK=m=>BS(m.userData.sys)==='articular'&&LIGRX.test(m.userData.c.en);
-const FIBRO=/^(Calcaneal tendon|Epicranial aponeurosis|Iliotibial tract|Inguinal ligament|Linea alba|Palmar aponeurosis|Plantar aponeurosis|Posterior layer of thoracolumbar fascia|Intermediate tendon of digastric muscle|Tendon of .+|Superficial transverse meta(carp|tars)al ligament|.*retinaculum( of .+)?)$/i;/* v172: piezas fibrosas que el catálogo guarda en el sistema muscular */ function tintFor(c){if(!c||c.sys==='importado'||c.sys==='insercion')return null;if(BS(c.sys)==='muscular'&&FIBRO.test(c.en))return [207,196,178,255];
+const FIBRO=/^(Common tendinous ring|(Superior|Inferior) tarsus|Trochlea of superior oblique muscle|Tendinous arch of levator ani|Tendinous intersection of rectus abdominis|Quadriceps tendon|Calcaneal tendon|Epicranial aponeurosis|Iliotibial tract|Inguinal ligament|Linea alba|Palmar aponeurosis|Plantar aponeurosis|Posterior layer of thoracolumbar fascia|Intermediate tendon of digastric muscle|Tendon of .+|Superficial transverse meta(carp|tars)al ligament|.*retinaculum( of .+)?)$/i;/* v172: piezas fibrosas que el catálogo guarda en el sistema muscular */ function tintFor(c){if(!c||c.sys==='importado'||c.sys==='insercion')return null;if(BS(c.sys)==='muscular'&&FIBRO.test(c.en))return [207,196,178,255];
   if(BS(c.sys)==='articular'){for(const [re,col,w] of ART_TINT)if(re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}}
   if(BS(c.sys)==='muscular'&&!/tendon/i.test(c.en)){// cada músculo con un matiz levemente distinto, como en el cadáver fresco
     let h=0;for(const ch of c.en)h=(h*31+ch.charCodeAt(0))|0;const f=0.88+((h>>>3)%100)/100*0.2,b=hexRGB(SYS.muscular.c);return [b[0]*f,b[1]*f*(0.97+((h>>>9)%7)/100),b[2]*f,255];}
-  for(const [re,col,w,fo] of TINT)if((!fo||isFemLayer(c.sys))&&re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}
+  const D=TDOM[BS(c.sys)]||'';for(const [re,col,w,fo,d] of TINT)if((!fo||isFemLayer(c.sys))&&[...(d||'v')].some(x=>D.includes(x))&&re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}
   return null;}
 function applyTint(m){const g=m.geometry,t=g.attributes.vtint;if(!t)return;const v=tintFor(m.userData.c);if(!v)return;const a=t.array,n=a.length/4;
   for(let i=0;i<n;i++){a[i*4]=v[0];a[i*4+1]=v[1];a[i*4+2]=v[2];a[i*4+3]=v[3];}t.needsUpdate=true;}
@@ -2516,7 +2525,7 @@ function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.va
 /* fila de la tabla de una pieza: color y clase, brillo propio y grosor de banda, ejes propios, opacidad, luz, grises y perfil de tendón */
 function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u.c.en,I=it.I,at=ATLAS_U.value>.5;let kind=CAP_KIND[it.b];if(kind===undefined)kind=7;
   if(it.b==='oseo'){if(/^Sinus of/i.test(c))kind=10;else if(/cartilage/i.test(c))kind=9;else if(/tooth|incisor|canine|premolar|molar/i.test(c))kind=7;}
-  else if(it.b==='nervioso_central'&&/^(Lateral|Third|Fourth) ventricle|^Aqueduct of midbrain|^Central canal/i.test(c))kind=11;
+  else if(it.b==='nervioso_central'&&LCR.test(c))kind=11;
   else if(it.b==='arterial'&&/atrium|ventric|auricle|leaflet|valve|papillary|septum|chordae|heart|myocard|pericard/i.test(c))kind=7;
   const T=/^(ag|sq|lv)/.test(u.state||''),vt=g.attributes.vtint;_cC.copy(mt.color);
   if(vt&&vt.array&&!T){const a=vt.array,n=vt.count,st=Math.max(1,n/12|0);let r=0,gg=0,b=0,w=0,k=0;for(let i=0;i<n;i+=st){r+=a[i*4];gg+=a[i*4+1];b+=a[i*4+2];w+=a[i*4+3];k++;}w/=k*255;
