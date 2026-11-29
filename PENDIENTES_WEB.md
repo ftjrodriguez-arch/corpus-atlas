@@ -45,12 +45,13 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | 4.2 | Comprobar que cada texto de corte coincide con las piezas que cruza su plano (27 cortes, dos lados) | ✅ | Los 27 cortes comprobados por cálculo en los dos lados (212 estructuras, 0 discrepancias) y dos textos corregidos. |
 | 4.3 | Nombres de relieves en francés y alemán: faltan 316 de 341 | 🟡 | 343 nombres en francés y alemán, visibles en la ficha, las etiquetas 3D y el glosario. Falta la revisión nativa. |
 | 4.4 | Revisión de anatomista o fisioterapeuta, y de hablantes nativos | 👤 | Guía preparada, con los puntos concretos y una tabla de respuestas: `docs/REVISION_PROFESIONAL.md`. Falta que la usen un anatomista o fisioterapeuta y hablantes nativos. |
+| 4.5 | Pruebas clínicas y ejercicios en inglés al elegir francés o alemán | 🔧 | Encontrado al revisar: 281 de los 368 textos de `CTESTS` revisados no tienen traducción en ninguno de los dos idiomas. |
 
 ## 5. Pruebas y rendimiento
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
 | 5.1 | Hombro a unas 25 imágenes por segundo, primera sentadilla lenta y CPU de un móvil simulada | ⬜ | |
-| 5.2 | Ver enteros los seis tráileres que faltan y comprobar la voz | 🟡 | Los nueve tráileres se han reproducido enteros sin errores (46–66 s los seis últimos). Voz con un sintetizador simulado en los cinco idiomas (tobillo): idioma correcto, 9 de 9 escenas y se detiene al cerrar. Falta oírla con una voz real. De paso: la capa de piel ya no enseña el miembro vecino. |
+| 5.2 | Ver enteros los seis tráileres que faltan y comprobar la voz | 🟡 | Los 14 tráileres se han reproducido enteros sin errores (40–66 s los que se han cronometrado). Los cinco nuevos se han mirado escena a escena. Voz con un sintetizador simulado en los cinco idiomas (tobillo). Falta oírla con una voz real (5.5). |
 | 5.3 | Actualizar desde una versión antigua instalada (de la v171 a la nueva) | ✅ | De la v171 instalada a la nueva: aparece el aviso, se actualiza con un toque, conserva los datos, se borra la caché antigua y los nueve módulos funcionan sin conexión. Se repetirá con la versión final. |
 | 5.4 | Cortes: vuelta al sistema anterior tras un fallo, enlaces con el lado elegido, Visible Human y cuerpo de mujer | ✅ | Comprobados la vuelta a la tapa anterior, la pérdida del contexto, los enlaces con lado, Visible Human y la mujer. Hay que repetirlo con la versión final. |
 | 5.5 | Prueba en un móvil real | 👤 | Pasos preparados: `docs/PRUEBA_MOVIL.md`. Falta hacerlos en un móvil real. |
@@ -66,6 +67,6 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 ## 7. Mejoras
 | N.º | Mejora | Estado | Prueba o motivo |
 |---|---|---|---|
-| 7.1 | Módulos de columna, pelvis y mandíbula (ATM) | ✅ | Cinco módulos nuevos (cervical, torácica y costillas, lumbar, pelvis y ATM) con 15 cortes; revisión clínica aplicada (90 de 90 lados correctos). 31 movimientos y direcciones comprobados: cada músculo se colorea en su lado. Los otros nueve módulos no cambian (90 estados idénticos). Pendiente de revisión profesional. |
+| 7.1 | Módulos de columna, pelvis y mandíbula (ATM) | ✅ | Cinco módulos nuevos (cervical, torácica y costillas, lumbar, pelvis y ATM) con 15 cortes. Revisión clínica aplicada (90 de 90 lados) y textos que faltaban, también revisados. Los músculos ya llegan a sus huesos y todas las pestañas caben (medido en el ordenador). Vistos en móvil simulado, hombre y mujer, y probados en cinco idiomas, sin errores de JavaScript. Faltan la revisión profesional y un móvil real. |
 | 7.2 | Guardar los tráileres como vídeo, sin servidor | ✅ | El tráiler se guarda en el propio dispositivo (MP4 o WebM según el navegador), con rótulos y atribución CC BY-SA. Probado y abierto en Chrome: 1280×720 (57 s) y vertical 720×1280 (64 s). Cancelar o cerrar no descarga nada. No incluye voz: el navegador no la entrega. Falta Safari y un móvil real (5.5). |
 | 7.3 | Dividir `index.html` sin romper el uso sin conexión | ⬜ | |
