@@ -1593,7 +1593,12 @@ const PRE_SEEN=[];
 /* Soldadura de costuras: los cascarones musculares abiertos (oblicuos, transverso, retináculos…) dejaban rendijas de 3-9 mm
    por las que se veía su cara interior. data/seam.json lleva, por archivo y malla, el desplazamiento (1e-5 m) que lleva cada borde
    bajo la superficie muscular vecina. Se aplica al decodificar, antes de normales, fibras y pose. */
-let SEAM=null;const SEAM_P=fetch('data/seam.json').then(r=>r.ok?r.json():null).then(j=>{SEAM=j;}).catch(()=>{});
+let SEAM=null;const SEAM_P=Promise.all([fetch('data/seam.json').then(r=>r.ok?r.json():null).then(j=>{SEAM=j;}).catch(()=>{}),fetch('data/tendones.json').then(r=>r.ok?r.json():null).then(j=>{TENF=j&&j.t;}).catch(()=>{})]);
+/* v173: proporción de tendón corregida por vértice (tools/tendones/generar.js compara la sección local con la del vientre).
+   Cada entrada vale solo para la malla con ese número de vértices; si la malla cambia, no se aplica. «d» sube valores y
+   «r» baja las marcas antiguas que no eran tendón. */
+let TENF=null;function tenFix(id,geo){const L=TENF&&TENF[id],va=geo.attributes.vattr;if(!L||!va)return;const q=L.find(x=>x.n===va.count);if(!q)return;
+  const a=va.array;for(const t of ['r','d']){if(!q[t])continue;const b=new Uint8Array(b64buf(q[t]));let v=0;for(let i=0;i<b.length;){let k=0,s=0,c;do{c=b[i++];k+=(c&127)*2**s;s+=7;}while(c&128);v+=k;const w=b[i++];if(v<va.count&&(t==='r'||a[v*3+1]<w))a[v*3+1]=w;}}}
 /* Músculos modelados aparte (no existen en Z-Anatomy): malla en enteros de 1e-5 m, coordenadas del atlas, por capa */
 let NUEVOS=null;const NUEVOS_P=fetch('data/nuevos.json').then(r=>r.ok?r.json():null).then(j=>{NUEVOS=j;}).catch(()=>{});
 function b64buf(t){const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}
@@ -1650,7 +1655,7 @@ function loadSys(k){
         seamFix('m2/'+k,o.name,pos);
         const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
         const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
-        setVattr(geo,o.geometry.attributes.color);sumGeo(o.name,geo);
+        setVattr(geo,o.geometry.attributes.color);sumGeo(o.name,geo);tenFix(o.name,geo);
         geo.computeVertexNormals();geo.computeBoundingSphere();
         const c=entry(o.name)||{id:o.name,en:o.name,es:o.name,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,MEMB.test(c.en)?'memb':SEMI.test(c.en)?'semi':''));m.userData={c,sys:k,state:''};
@@ -1660,12 +1665,12 @@ function loadSys(k){
         o.geometry.dispose();
         if(performance.now()-T0>12){await new Promise(z=>setTimeout(z,0));T0=performance.now();}}
       for(const [m,id] of MADE){meshes.push(m);(byId[id]=m);/* la alta resolución pudo cargarse o descargarse mientras tanto */if(HRA.hide.has(id)&&!HRGEO[id])hraHideGeo(m,id);const hg=HRGEO[id];if(hg){if(m.geometry!==hg)swapGeo(m,hg);}else if(m.userData.lrGeo)unswapGeo(m);}
-      if(NUEVOS&&NUEVOS[k])NUEVOS[k].forEach(q=>{if(byId[q.id])return;const geo=nuevosGeo(q);
+      if(NUEVOS&&NUEVOS[k])NUEVOS[k].forEach(q=>{if(byId[q.id])return;const geo=nuevosGeo(q);tenFix(q.id,geo);
         const c=entry(q.id)||{id:q.id,en:q.id,es:q.id,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,''));m.userData={c,sys:k,state:'',nuevo:true};
         applyTint(m);if(BS(k)==='muscular'||fiberOK(m))addFiberDir(m);
         /* geometría femenina propia (campo «f»): se intercambia al pasar al cuerpo de mujer */
-        if(q.f){const gf=nuevosGeo(q.f);m.userData.geoF=gf;if(BS(k)==='muscular'){const t=m.geometry;m.geometry=gf;addFiberDir(m);m.geometry=t;}}
+        if(q.f){const gf=nuevosGeo(q.f);tenFix(q.id,gf);m.userData.geoF=gf;if(BS(k)==='muscular'){const t=m.geometry;m.geometry=gf;addFiberDir(m);m.geometry=t;}}
         grp.add(m);meshes.push(m);byId[c.id]=m;});
       if(NUEVOS&&NUEVOS[k]&&BODY==='f'&&typeof applyFemGeo==='function')try{applyFemGeo();}catch(e){}
       s.group=grp;s.count=grp.children.length;body.add(grp);s.state='loaded';if(BS(k)==='oseo')for(const m of meshes){const u=m.userData;u.W={};u.lin={};}/* v172: el reparto por fibra, el del antebrazo y el de la rodilla necesitan los huesos */
@@ -1692,7 +1697,7 @@ function gltfMeshes(g,cb,file){g.scene.updateMatrixWorld(true);g.scene.traverse(
   if(file)seamFix(file,o.name,pos);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
-  setVattr(geo,o.geometry.attributes.color);geo.computeVertexNormals();geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
+  setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo);geo.computeVertexNormals();geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
 function loadFemOvr(k){if(FOVR[k])return FOVR[k];
   FOVR[k]=fetchB64('m2/'+k+'__f.txt',()=>{}).then(buf=>SEAM_P.then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).then(g=>{
     const grp=SYS[k].group;
@@ -1712,38 +1717,47 @@ function setVattr(geo,src){const n=geo.attributes.position.count;let a;
   else{a=new Uint8Array(n*3);for(let i=0;i<n;i++)a[i*3]=235;}
   geo.setAttribute('vattr',new THREE.BufferAttribute(a,3,true));if(geo.attributes.color)geo.deleteAttribute('color');
   geo.setAttribute('vtint',new THREE.BufferAttribute(new Uint8Array(n*4),4,true));}
-/* Color propio de cada órgano o tejido (sRGB, peso de mezcla con el color de la capa) */
+/* Color propio de cada órgano o tejido (sRGB, peso de mezcla con el color de la capa, 1 = solo en las capas femeninas, ámbito).
+   v173: cada regla vale solo en su ámbito, porque los nombres se repiten entre sistemas (ventrículo cerebral y cardíaco, úvula
+   del vermis y del paladar, arteria o ganglio «del pulmón»…). Ámbitos: v víscera (si no se indica), o ojo, n encéfalo y médula,
+   c corazón, V vasos, l órganos linfáticos, h cartílagos y dientes, p piel. TDOM dice cuáles admite cada capa; las que no están
+   (fascias, bolsas…) conservan su color. Al añadir una regla, indicar su ámbito. */
+const TDOM={nervioso_central:'on',nervioso_periferico:'n',arterial:'cV',venoso:'V',linfatico:'l',oseo:'h',piel:'p',respiratorio:'vh',digestivo:'vhl',urinario:'v',endocrino:'vn',reproductor:'Vvp'};
+/* espacios con líquido cefalorraquídeo (también los usa la superficie de los cortes) */
+const LCR=/\b(lateral|third|fourth) ventricle\b|^Aqueduct of midbrain|^Cerebral aqueduct|^Central canal/i;
 const TINT=[
- [/^Macula lutea|^Fovea/i,'#c9a24a',1],[/^Optic disc/i,'#e7c9a8',1],[/^Ciliary (muscle|processes)/i,'#6b3a30',1],[/^Zonular/i,'#e6e2d6',1],[/^Trabecular meshwork|^Schlemm/i,'#b9a89a',1],[/^Limbus/i,'#d9d4c8',1],[/^Bulbar conjunctiva/i,'#e9c9c2',1],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
- [/^(Sclera)/,'#f3efe6',1],[/^Iris/,'#5a3a1f',1],[/^Lens/,'#e6dcae',.9],[/^Cornea/,'#e9eef0',.6],[/^Retina|eyeball/i,'#efe7dd',.8],
- [/tooth|incisor|canine|premolar|molar|dental/i,'#f2ecdc',1],[/costal cartilage|cartilage of|thyroid cartilage|cricoid|arytenoid|epiglott|nasal cartilage|septal cartilage|alar cartilage/i,'#c9d7dd',.9],
- [/^Nipple|^Areola|areolar/i,'#9a5a48',1],[/mammary lob|lactiferous|mammary gland|lobule of mammary/i,'#e6b9a2',1],[/^Fat\b|adipose|fat of breast|subcutaneous fat/i,'#e8c77e',1],
- [/uterine tube|fallopian|fimbria|infundibulum|ampulla of uterine|isthmus of uterine/i,'#d39a8f',1],[/vagina|cervix|cervical canal|ostium of uterus/i,'#c9827f',1],[/round ligament|broad ligament|uterosacral|cardinal ligament|suspensory ligament of ovary|ovarian ligament|mesovarium|mesosalpinx|pouch/i,'#d8c3b0',.9],
- [/bronchopulmonary segment|lobe of (left|right)? ?lung|hilum of lung/i,'#c98a8a',1],[/^Pupil/i,'#111111',1],[/choroid|ciliary body/i,'#5a2a26',1],[/retina|ora serrata/i,'#c96f5e',.8],
+ [/^Macula lutea|^Fovea/i,'#c9a24a',1,0,'o'],[/^Optic disc/i,'#e7c9a8',1,0,'o'],[/^Ciliary (muscle|processes)/i,'#6b3a30',1,0,'o'],[/^Zonular/i,'#e6e2d6',1,0,'o'],[/^Trabecular meshwork|^Schlemm|^Scleral venous sinus/i,'#b9a89a',1,0,'o'],[/^Limbus/i,'#d9d4c8',1,0,'o'],[/^Bulbar conjunctiva/i,'#e9c9c2',1,0,'o'],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
+ [/^(Sclera)$/,'#f3efe6',1,0,'o'],[/^Iris/,'#5a3a1f',1,0,'o'],[/^Lens/,'#e6dcae',.9,0,'o'],[/^Cornea/,'#e9eef0',.6,0,'o'],[/^Retina|eyeball/i,'#efe7dd',.8,0,'o'],
+ [/tooth|incisor|canine|premolar|molar|dental/i,'#f2ecdc',1,0,'h'],[/costal cartilage|cartilage of|thyroid cartilage|cricoid|arytenoid|corniculate|epiglott|nasal cartilage|septal cartilage|alar cartilage/i,'#c9d7dd',.9,0,'h'],
+ [/^Nipple|^Areola|areolar/i,'#9a5a48',1,0,'p'],[/mammary lob|lactiferous|mammary gland|lobule of mammary/i,'#e6b9a2',1],[/^Fat\b|adipose|fat of breast|subcutaneous fat/i,'#e8c77e',1],
+ [/uterine tube|fallopian|fimbria|infundibulum|ampulla of uterine|isthmus of uterine/i,'#d39a8f',1],[/vagina|cervix|cervical canal|ostium of uterus/i,'#c9827f',1],[/round ligament|broad ligament|uterosacral|cardinal ligament|suspensory ligament of ovary|ligament of ovary|mesovarium|mesosalpinx|pouch|(falciform|coronary|triangular) ligament of liver/i,'#d8c3b0',.9],
+ [/bronchopulmonary segment|lobe of (left|right)? ?lung|hilum of lung/i,'#c98a8a',1],[/^Pupil/i,'#111111',1,0,'o'],[/choroid|ciliary body/i,'#5a2a26',1,0,'o'],[/retina|ora serrata/i,'#c96f5e',.8,0,'o'],
  [/Labium minus|Vestibule of vagina|Vaginal orifice|Vaginal canal/i,'#c98380',1],[/Glans of clitoris|Prepuce of clitoris/i,'#c06a70',1],[/Body of clitoris|Crus of clitoris/i,'#a3485a',1],[/Bulb of vestibule/i,'#8e3446',1],[/Greater vestibular gland/i,'#e0c4a2',1],[/Female urethra|urethral orifice/i,'#d2a089',1],[/Perineal body/i,'#e8e0d0',1],
  [/taenia/i,'#d9b9a2',.9],[/gingiva|palate|uvula/i,'#d58d8c',.9],
- [/omentum|mesenter|appendices epiploicae|fat body|adipose/i,'#e2c07c',.9],
- [/^(?!.*(duct|artery|vein)).*(liver|hepat(ic)? lobe|caudate lobe|quadrate lobe|porta hepatis)/i,'#7a2d22',1],[/gallbladder|cystic duct|bile duct/i,'#56703c',1],[/^spleen/i,'#6c2a3a',1],
+ [/omentum|mesenter|mesocolon|meso-appendix|hepatoduodenal ligament|appendices epiploicae|fat body|adipose/i,'#e2c07c',.9],
+ [/^(?!.*(duct|artery|vein)).*(liver|hepat(ic)? lobe|caudate lobe|quadrate lobe|porta hepatis)/i,'#7a2d22',1],[/gallbladder|cystic duct|bile duct/i,'#56703c',1],[/\bspleen$|^Splenic hilum/i,'#6c2a3a',1,0,'vl'],
  [/pancrea/i,'#d8ae86',1],[/stomach|pylor|cardia|fundus of stomach/i,'#cf8778',1],[/duoden|jejun|ileum|small intestine/i,'#d79583',1],
- [/colon|cecum|caecum|rectum|appendix|anal canal|large intestine|sigmoid/i,'#c47f6a',1],[/esophag|oesophag|pharyn/i,'#c57e74',1],
- [/tongue|lingual/i,'#c2656b',.9],[/parotid|submandibular gland|sublingual gland/i,'#d6a98a',1],
- [/kidney|renal (cortex|medulla|pyramid|column|papilla)/i,'#8a3a2e',1],[/ureter|urinary bladder|urethra/i,'#d2a089',1],[/suprarenal|adrenal/i,'#c98e34',1],
- [/thyroid gland|parathyroid/i,'#8c3c33',1],[/thymus/i,'#d9b6a0',1],[/pituitar|hypophys|pineal/i,'#c99a8a',1],
+ [/colon|colic flexure|ileoc(a)?ecal valve|cecum|caecum|rectum|appendix|anal canal|large intestine|sigmoid/i,'#c47f6a',1],[/esophag|oesophag|pharyn/i,'#c57e74',1],
+ [/parotid|submandibular (gland|duct)|sublingual gland/i,'#d6a98a',1],[/tongue|lingual/i,'#c2656b',.9],
+ [/kidney|renal (cortex|medulla|pyramid|column|papilla)/i,'#8a3a2e',1],[/ureter|urinary bladder|trigone of bladder|urethra/i,'#d2a089',1],[/suprarenal|adrenal/i,'#c98e34',1],
+ [/thyroid gland|parathyroid/i,'#8c3c33',1],[/thymus/i,'#d9b6a0',1,0,'vl'],[/pituitar|hypophys|pineal/i,'#c99a8a',1,0,'vn'],
  [/lung|lobe of (left|right) lung|pulmon/i,'#c98a8a',1],[/trache|bronch|laryn/i,'#d8cfc0',.9],
- [/leaflet|chordae/i,'#e3cdb8',1],
- [/atrium|ventricle|heart|myocard|auricle of|papillary muscle|interventricular septum|valve/i,'#8d2e29',1],
- [/cerebell/i,'#c79f96',1],[/gyrus|lobe of cerebrum|cerebral cortex|cerebrum|frontal lobe|parietal lobe|temporal lobe|occipital lobe|insula|cortex/i,'#d6b4ab',1],
- [/thalamus|nucleus|caudate|putamen|globus|claustrum|amygdal|hippocamp/i,'#cfa49b',.8],[/spinal cord|medulla oblongata|pons|midbrain|brainstem|corpus callosum|white matter|tract/i,'#e6dacb',1],
- [/testis|epididym/i,'#d9b9a6',1],[/ovary/i,'#d8b49e',1],[/uterus|uterine/i,'#c78a85',1],[/prostat/i,'#c58f78',1],[/penis|corpus cavernosum|corpus spongiosum|glans/i,'#c88d80',1]
- ,[/\bvein|venous|vena|sinus\b/i,'#3f62ad',1,1],[/artery|arterial|aorta|trunk$/i,'#c53a2f',1,1]];
+ [/leaflet|chordae|\bvalve$/i,'#e3cdb8',1,0,'c'],
+ [/^(?!.*\b(artery|arteries|veins?|branch|branches)\b).*(atrium|ventricle|heart|myocard|auricle of|papillary muscle|interventricular septum)/i,'#8d2e29',1,0,'c'],
+ [LCR,'#8fb4c9',1,0,'n'],[/^Choroid plexus/i,'#b8605a',1,0,'n'],[/^(Tentorium cerebelli|Falx cerebri|Spinal dura|Dura mater)$/i,'#d9cbb8',1,0,'n'],
+ [/peduncle|\btract$|hippocampal commissure/i,'#e6dacb',1,0,'n'],[/^(Anterior|Posterior) horn of spinal cord/i,'#cfa49b',.8,0,'n'],
+ [/cerebell|vermis|flocculus|^(Declive|Culmen)$|(semilunar|quadrangular|gracile|biventral|central) lobule/i,'#c79f96',1,0,'n'],[/gyr(us|i)\b|sulc(us|i)\b|lobule|cuneus|operculum|(temporal|occipital|frontal) pole|planum (temporale|polare)|^Temporal plane|^Lat_Fis|lobe of cerebrum|cerebral cortex|cerebrum|frontal lobe|parietal lobe|temporal lobe|occipital lobe|insula|cortex/i,'#d6b4ab',1,0,'n'],
+ [/thalamus|nucleus|nuclei|caudate|putamen|globus|claustrum|amygdal|hippocamp/i,'#cfa49b',.8,0,'n'],[/spinal cord|medulla oblongata|pons|midbrain|brainstem|corpus callosum|white matter|tract/i,'#e6dacb',1,0,'n'],
+ [/testis|epididym/i,'#d9b9a6',1],[/ovary/i,'#d8b49e',1],[/^(?!.*\b(artery|vein)$).*(uterus|uterine)/i,'#c78a85',1],[/prostat/i,'#c58f78',1],[/penis|corpus cavernosum|corpus spongiosum|glans/i,'#c88d80',1]
+ ,[/\bvein|venous|vena|sinus\b/i,'#3f62ad',1,1,'V'],[/artery|arterial|aorta|trunk$/i,'#c53a2f',1,1,'V']];
 const hexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-const ART_TINT=[[/Nucleus pulposus/i,'#e6cf8e',1],[/fat pad/i,'#e8c77e',1],[/^Pubic symphysis$/i,'#d6e3ee',.8],[/Intervertebral disc|Interpubic disc|meniscus|labrum|Articular disc|symphysis|cartilage/i,'#4f9fd0',1],[/capsul|Synovial|Frenula/i,'#a9bfd6',.9],[/membrane|Oblique cord/i,'#b9c8d6',.8],[/ligament|retinacul|cord|tendon/i,'#c3d0de',1]];
+const ART_TINT=[[/Nucleus pulposus/i,'#e6cf8e',1],[/fat pad/i,'#e8c77e',1],[/^Pubic symphysis$/i,'#d6e3ee',.8],[/Intervertebral disc|Interpubic disc|^(?!.*ligament).*menisc(us|i)\b|labrum|Articular disc|symphysis|cartilage/i,'#4f9fd0',1],[/capsul|Synovial|Frenula/i,'#a9bfd6',.9],[/membrane|Oblique cord/i,'#b9c8d6',.8],[/ligament|retinacul|cord|tendon/i,'#c3d0de',1]];
 const LIGRX=/ligament|membrane|cord\b|capsul|frenula|retinacul/i;const fiberOK=m=>BS(m.userData.sys)==='articular'&&LIGRX.test(m.userData.c.en);
-const FIBRO=/^(Calcaneal tendon|Epicranial aponeurosis|Iliotibial tract|Inguinal ligament|Linea alba|Palmar aponeurosis|Plantar aponeurosis|Posterior layer of thoracolumbar fascia|Intermediate tendon of digastric muscle|Tendon of .+|Superficial transverse meta(carp|tars)al ligament|.*retinaculum( of .+)?)$/i;/* v172: piezas fibrosas que el catálogo guarda en el sistema muscular */ function tintFor(c){if(!c||c.sys==='importado'||c.sys==='insercion')return null;if(BS(c.sys)==='muscular'&&FIBRO.test(c.en))return [207,196,178,255];
+const FIBRO=/^(Common tendinous ring|(Superior|Inferior) tarsus|Trochlea of superior oblique muscle|Tendinous arch of levator ani|Tendinous intersection of rectus abdominis|Quadriceps tendon|Calcaneal tendon|Epicranial aponeurosis|Iliotibial tract|Inguinal ligament|Linea alba|Palmar aponeurosis|Plantar aponeurosis|Posterior layer of thoracolumbar fascia|Intermediate tendon of digastric muscle|Tendon of .+|Superficial transverse meta(carp|tars)al ligament|.*retinaculum( of .+)?)$/i;/* v172: piezas fibrosas que el catálogo guarda en el sistema muscular */ function tintFor(c){if(!c||c.sys==='importado'||c.sys==='insercion')return null;if(BS(c.sys)==='muscular'&&FIBRO.test(c.en))return [207,196,178,255];
   if(BS(c.sys)==='articular'){for(const [re,col,w] of ART_TINT)if(re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}}
   if(BS(c.sys)==='muscular'&&!/tendon/i.test(c.en)){// cada músculo con un matiz levemente distinto, como en el cadáver fresco
     let h=0;for(const ch of c.en)h=(h*31+ch.charCodeAt(0))|0;const f=0.88+((h>>>3)%100)/100*0.2,b=hexRGB(SYS.muscular.c);return [b[0]*f,b[1]*f*(0.97+((h>>>9)%7)/100),b[2]*f,255];}
-  for(const [re,col,w,fo] of TINT)if((!fo||isFemLayer(c.sys))&&re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}
+  const D=TDOM[BS(c.sys)]||'';for(const [re,col,w,fo,d] of TINT)if((!fo||isFemLayer(c.sys))&&[...(d||'v')].some(x=>D.includes(x))&&re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}
   return null;}
 function applyTint(m){const g=m.geometry,t=g.attributes.vtint;if(!t)return;const v=tintFor(m.userData.c);if(!v)return;const a=t.array,n=a.length/4;
   for(let i=0;i<n;i++){a[i*4]=v[0];a[i*4+1]=v[1];a[i*4+2]=v[2];a[i*4+3]=v[3];}t.needsUpdate=true;}
@@ -1800,7 +1814,7 @@ function loadHR(r){const h=HR[r];if(h.state==='loaded'||h.state==='loading')retu
     return fetchB64('hr/'+r+'_'+lv+'.txt',l=>{if(loadQueue.parts[key]){loadQueue.parts[key].l=l/1.333;loadQueue.parts[key].t=h.mb*1e6/2;showLoad();}})
       .then(buf=>Promise.all([SEAM_P,NUEVOS_P]).then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
       .then(async g=>{const L=[];g.scene.traverse(o=>{if(o.isMesh&&o.geometry.index)L.push(o);});let t0=performance.now();
-          for(const o of L){const geo=o.geometry;seamFix('hr/'+r+'_'+lv,o.name,geo.attributes.position.array);setVattr(geo,geo.attributes.color);sumGeo(o.name,geo);geo.computeVertexNormals();geo.computeBoundingSphere();
+          for(const o of L){const geo=o.geometry;seamFix('hr/'+r+'_'+lv,o.name,geo.attributes.position.array);setVattr(geo,geo.attributes.color);sumGeo(o.name,geo);tenFix(o.name,geo);geo.computeVertexNormals();geo.computeBoundingSphere();
           geo.userData.hr=true;if(HRA.ids.has(o.name))continue;HRGEO[o.name]=geo;h.ids.push(o.name);const m=byId[o.name];if(m)swapGeo(m,geo);
           if(performance.now()-t0>12){if(currentTab==='mov'&&performance.now()-(loadHR.pt||0)>250){loadHR.pt=performance.now();try{applyPose();}catch(e){}}await new Promise(z=>setTimeout(z,0));t0=performance.now();}}})/* v154: por tandas de ~12 ms */
       .finally(()=>{delete loadQueue.parts[key];showLoad();});}))
@@ -1860,12 +1874,12 @@ const GRAYK={bone:[0.97,0.16],oseo:[0.97,0.16],muscle:[0.46,0.33],muscular:[0.46
   skin:[0.42,0.62],piel:[0.42,0.62],mama:[0.4,0.7],artery:[0.82,0.06],arterial:[0.82,0.06],vein:[0.66,0.12],venoso:[0.66,0.12],nerve:[0.44,0.5],nervioso_periferico:[0.44,0.5],
   nervioso_central:[0.47,0.58],respiratorio:[0.05,0.04],digestivo:[0.5,0.44],urinario:[0.52,0.38],reproductor:[0.53,0.46],endocrino:[0.55,0.5],linfatico:[0.5,0.45],soft:[0.5,0.45]};
 /* estilo atlas: colores de tejido fresco, fibras finas, tendones nacarados, hueso marfil */
-const ATLAS_COL={
+const ATLAS_COL={/* v173: el matiz propio de cada músculo no tapa su tendón (antes lo cubría al 90 %); las piezas fibrosas (tinte claro) siguen igual */
  muscle:`if(ckAtlas>0.5){vec3 af=normalize(vFd+1e-5);vec3 q=(vObj-af*dot(vObj,af))+af*dot(vObj,af)*0.007;float fw=length(fwidth(q))*ckFq;float f0=1.0-smoothstep(0.2,0.7,fw*1.3),f1=1.0-smoothstep(0.2,0.7,fw*3.4),f2=1.0-smoothstep(0.2,0.7,fw*9.0);
    float s0=ckN(q*ckFq*1.3),s1=ckN(q*ckFq*3.4),s2=ckN(q*ckFq*9.0);
    float st=0.5+0.32*(s0-0.5)*f0+0.26*(s1-0.5)*f1+0.2*(s2-0.5)*f2;float fa=max(f0,0.0);ckSt=st;ckFa=fa;
    float tv=dot(vTn.rgb,vec3(0.33));vec3 red=vec3(0.30,0.040,0.026)*mix(0.80,1.18,tv)*mix(0.42,1.24,st)*mix(0.92,1.06,H);
-   vec3 ten=vec3(0.56,0.47,0.37)*mix(0.86,1.06,st);diffuseColor.rgb=mix(red,ten,ckTen);if(vTn.a>0.6)diffuseColor.rgb=mix(diffuseColor.rgb,pow(vTn.rgb,vec3(2.2))*mix(0.5,1.15,st),clamp((vTn.a-0.6)*3.0,0.0,0.9));if(!gl_FrontFacing&&ckCut<0.5)diffuseColor.rgb*=0.5;}`,
+   vec3 ten=vec3(0.56,0.47,0.37)*mix(0.86,1.06,st);diffuseColor.rgb=mix(red,ten,ckTen);if(vTn.a>0.6)diffuseColor.rgb=mix(diffuseColor.rgb,pow(vTn.rgb,vec3(2.2))*mix(0.5,1.15,st),clamp((vTn.a-0.6)*3.0,0.0,0.9)*(1.0-ckTen*step(vTn.g,0.6)));if(!gl_FrontFacing&&ckCut<0.5)diffuseColor.rgb*=0.5;}`,
  bone:`if(ckAtlas>0.5){float po=ckN(vObj*190.0),po2=ckN(vObj*48.0);diffuseColor.rgb=mix(vec3(0.66,0.56,0.40),vec3(0.88,0.80,0.62),0.75*po2+0.25*po)*mix(0.78,1.0,ckAO)*mix(1.0,0.82,ckCart*0.0);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.58,0.66,0.74),ckCart*0.8);}`,
  artery:`if(ckAtlas>0.5){diffuseColor.rgb*=vec3(0.82,0.62,0.62);}`,
@@ -2255,6 +2269,9 @@ function sectLocalOff(){if(!LOC.on)return;LOC.on=false;planesApply();DRAW.force=
 function sectLocalOn(){return LOC.on;}
 /* Lado invertido: solo cuenta en los cortes que coloca el usuario, no en los de lecciones, casos, recorridos o animaciones. */
 function planeInv(p){if(!p.inv)return false;try{return !(PHY.on||lesson||caseOn||ANIM.mode);}catch(e){return true;}}
+/* v173: al abrir o cerrar una lección, un caso o una animación sin corte propio nadie recalculaba los planos y el corte
+   seguía invertido; se comprueba en cada vuelta del bucle (solo si hay algún corte invertido). */
+function planeInvSync(){for(const k in PLANES){const p=PLANES[k];if(!p.inv||!p.cut||LOC.on)continue;const n=p.clip.normal;if((n.x+n.y+n.z>0)!==planeInv(p)){planesApply();DRAW.force=true;return;}}}
 const savedP=store.get('planes',null);if(savedP) for(const k in savedP) if(PLANES[k]) Object.assign(PLANES[k],{pos:savedP[k].pos,show:savedP[k].show,cut:savedP[k].cut,inv:!!savedP[k].inv});
 const axisObjs=[];const axisGroup=new THREE.Group();scene.add(axisGroup);
 function axis(dir,len,cv_,lbl){const mat=new THREE.MeshBasicMaterial({depthTest:false,transparent:true});const g=new THREE.Group();
@@ -2284,7 +2301,7 @@ function updatePlanes(){planesApply();try{DRAW.force=true;}catch(e){}
    Las mallas abiertas (fascias, retináculos, muchos ligamentos) no encierran volumen: se ven como láminas cortadas. Los
    tubos con los extremos abiertos se cierran solo para este cálculo. Las piezas fuera de los planos no se tocan y sin
    corte no se hace nada. ?nocap lo desactiva (vuelve la tapa anterior); con ?qa, window.__cap. ───── */
-const CAP={on:true,W:12,H:1024,rt:null,tex:null,scn:null,A:[],B:[],Q:[],quads:[],info:new WeakMap(),box:new WeakMap(),prof:new WeakMap(),list:[],shown:false,pend:false,budget:30,stats:{pieces:0,ms:0}};
+const CAP={on:true,okP:new WeakSet(),W:12,H:1024,rt:null,tex:null,scn:null,A:[],B:[],Q:[],quads:[],info:new WeakMap(),box:new WeakMap(),prof:new WeakMap(),list:[],shown:false,pend:false,budget:30,stats:{pieces:0,ms:0}};
 try{const q=new URLSearchParams(location.search);if(q.has('nocap')||!renderer.capabilities.isWebGL2)CAP.on=false;if(q.has('qa'))window.__cap=CAP;}catch(e){}
 /* clase de tejido para el sombreado: 0 hueso, 1 músculo, 2 ligamento, 3 arteria, 4 vena, 5 nervio, 6 víscera, 7 blando, 8 piel, 9 cartílago, 10 cavidad con aire, 11 líquido cefalorraquídeo */
 const CAP_KIND={oseo:0,muscular:1,articular:2,arterial:3,venoso:4,nervioso_periferico:5,digestivo:6,urinario:6,respiratorio:6,reproductor:6,endocrino:6,piel:8};
@@ -2327,6 +2344,25 @@ function capClose(g,A){const p=g.attributes.position.array,n=g.attributes.positi
   const ng=new THREE.BufferGeometry(),arr=new ix.constructor(ix.length+ex.length);arr.set(ix);arr.set(ex,ix.length);ng.setAttribute('position',g.attributes.position);ng.setIndex(new THREE.BufferAttribute(arr,1));
   g.addEventListener('dispose',()=>ng.dispose());return ng;}
 function capBox(g){const a=g.attributes.position;let r=CAP.box.get(g);if(r&&r.v===a.version&&r.a===a)return r.b;if(!r){r={b:new THREE.Box3()};CAP.box.set(g,r);}r.v=a.version;r.a=a;r.b.setFromBufferAttribute(a);return r.b;}
+/* Porción tendinosa de un músculo (v173): las caras marcadas como tendón en la superficie, cerradas con un abanico donde se
+   unen al vientre. Se dibuja como una pieza más, por encima del vientre: así cada tendón sale nacarado aunque el plano corte
+   a la vez el vientre del mismo músculo. Comparte los vértices con él. Las manchas superficiales (aponeurosis sobre el
+   vientre) no encierran un cordón y no cuentan: su tapa sería tan grande como ellas. null = sin cordón tendinoso; entonces
+   se usa el perfil de capProf. */
+function capTen(g,I){const va=g.attributes.vattr,p=g.attributes.position.array,ix=I.geo.index.array,nv=g.attributes.position.count;if(!va||!va.array)return null;const w=va.array,k=va.itemSize;
+  let c=0;for(let i=0;i<nv;i++)if(w[i*k+1]>112)c++;if(c<6||c>.97*nv)return null;
+  const id=new Int32Array(nv),H=new Map();for(let i=0;i<nv;i++){const h=((Math.round(p[i*3]*5e4)+65536)*131072+(Math.round(p[i*3+1]*5e4)+16384))*131072+(Math.round(p[i*3+2]*5e4)+65536),v=H.get(h);if(v===undefined){H.set(h,i);id[i]=i;}else id[i]=v;}
+  const par=new Map(),find=a=>{let r=a;while(par.get(r)!==r)r=par.get(r);while(par.get(a)!==r){const t=par.get(a);par.set(a,r);a=t;}return r;},T=[],E=new Map();
+  const ar=(a,b,c)=>{a*=3;b*=3;c*=3;const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];return Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx);};
+  for(let i=0;i<ix.length;i+=3){if((w[ix[i]*k+1]>112)+(w[ix[i+1]*k+1]>112)+(w[ix[i+2]*k+1]>112)<2)continue;T.push(i);
+    for(let j=0;j<3;j++){const a=id[ix[i+j]],b=id[ix[i+(j+1)%3]];if(!par.has(a))par.set(a,a);if(!par.has(b))par.set(b,b);if(a===b)continue;par.set(find(a),find(b));const s=a<b?1:-1,q=a<b?a*nv+b:b*nv+a,t=(E.get(q)||0)+s;if(t)E.set(q,t);else E.delete(q);}}
+  if(!T.length)return null;const C=new Map();for(const i of T){const r=find(id[ix[i]]);let q=C.get(r);if(!q)C.set(r,q={A:0,S:0,f:[]});q.A+=ar(ix[i],ix[i+1],ix[i+2]);}
+  /* contornos abiertos: cada uno es la unión con el vientre */
+  const bp=new Map(),bf=a=>{let r=a;while(bp.get(r)!==r)r=bp.get(r);return r;},ed=[];for(const [q,t] of E){const a=Math.floor(q/nv),b=q-a*nv;for(const v of [a,b])if(!bp.has(v))bp.set(v,v);bp.set(bf(a),bf(b));for(let n=Math.abs(t);n>0;n--)ed.push(t>0?[b,a]:[a,b]);}
+  for(const [a,b] of ed){const r=bf(a);if(a===r||b===r)continue;const q=C.get(find(a));q.S+=ar(a,b,r);q.f.push(a,b,r);}
+  const ok=q=>q.A>4e-5&&q.S<.3*q.A,out=[];for(const i of T)if(ok(C.get(find(id[ix[i]]))))out.push(ix[i],ix[i+1],ix[i+2]);if(!out.length)return null;for(const q of C.values())if(ok(q))for(const v of q.f)out.push(v);
+  const ng=new THREE.BufferGeometry();ng.setAttribute('position',g.attributes.position);ng.setIndex(new THREE.BufferAttribute(new ix.constructor(out),1));ng.userData.v=[...new Set(out)];g.addEventListener('dispose',()=>ng.dispose());return ng;}
+function capTenBox(ng){const a=ng.attributes.position;let r=CAP.box.get(ng);if(r&&r.v===a.version&&r.a===a)return r.b;if(!r){r={b:new THREE.Box3()};CAP.box.set(ng,r);}r.v=a.version;r.a=a;r.b.makeEmpty();const p=a.array,v=new V3();for(const i of ng.userData.v)r.b.expandByPoint(v.set(p[i*3],p[i*3+1],p[i*3+2]));return r.b;}
 /* Proporción de tendón a lo largo del músculo (16 tramos entre sus extremos), leída del atributo horneado «vattr». */
 function capProf(g,f){const a=g.attributes.position,va=g.attributes.vattr;let r=CAP.prof.get(g);if(r&&r.v===a.version&&r.a===a)return r.t;if(!r){r={t:new Float32Array(16),c:new Float32Array(16)};CAP.prof.set(g,r);}r.v=a.version;r.a=a;
   const t=r.t,c=r.c,p=a.array;t.fill(0);c.fill(0);if(!va||!va.array)return t;const ex=p[f[1]]-p[f[0]],ey=p[f[1]+1]-p[f[0]+1],ez=p[f[1]+2]-p[f[0]+2],l=ex*ex+ey*ey+ez*ez||1,n=a.count,st=Math.max(1,n/600|0),w=va.array,k=va.itemSize;
@@ -2382,12 +2418,46 @@ function capShaft(g,I,name){const C=CAP_SHAFT.find(q=>q[0].test(name));if(!C||!I
   /* los tramos sin datos copian el vecino con peso 0: al interpolar, el canal se apaga sin desplazarse */
   for(const d of [1,-1]){let last=-1;for(let k=c0;k>=0&&k<SH_N;k+=d){const o=(row*SH_W+k*5)*4;if(D[o+3]>0){last=o;continue;}if(last<0)continue;for(let j=0;j<20;j++)D[o+j]=D[last+j];D[o+2]=D[o+3]=0;}}
   CAP.shT.needsUpdate=true;g.addEventListener('dispose',()=>{if(I.sh===row){I.sh=0;CAP.shFree.push(row);}});return row;}
+/* Cartílago articular (v173). APROXIMACIÓN DIDÁCTICA, pendiente de revisión profesional: el modelo solo trae la superficie
+   del hueso (subcondral) y, en medio, el espacio que ocupan los dos cartílagos. La extensión de cada carilla sale de
+   data/cartilago.json (tools/cartilago/generar.js: lo que se enfrenta al otro hueso en el recorrido de la articulación); no
+   se usa vattr.b, que solo mide la cercanía entre huesos en reposo. Aquí, y solo aquí, el grosor medio de cada carilla en
+   mm. Órdenes de magnitud publicados: rodilla 1,9 de media (la más gruesa; tibia y rótula por encima del fémur), cadera 1,3
+   y tobillo 1,0; cabeza humeral 1,2–1,8 y glenoides 1,7–2,6; codo 0,9 (ulna) a 1,4 (capítulo); base de la falange media 0,4,
+   primer metacarpiano 0,3–0,5 y ganchoso 0,7. Rótula, muñeca, mediopié y dedos del pie son estimaciones de ese orden.
+   Nunca pasa de la mitad del espacio entre los huesos en reposo, y se afina hacia el borde de la carilla. */
+const CAP_CART={femur_cabeza:1.3,acetabulo:1.3,femur_condilos:2,femur_troclea:2.2,tibia_meseta:2.1,rotula:2.8,tobillo:1.1,tarso:1,tarsometatarsiana:.8,metatarsofalangica:.8,interfalangica_pie:.4,
+  humero_cabeza:1.4,glenoides:1.9,humero_distal:1.2,ulna:.9,radio_cabeza:1,radiocubital:.8,radiocarpiana:.8,carpo:.7,carpometacarpiana:.5,metacarpofalangica:.6,interfalangica:.4};
+const CART={j:null,p:null,P:{}};
+function cartLoad(){if(!CART.p)CART.p=fetch('data/cartilago.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{CART.j=j;DRAW.force=true;}).catch(()=>{});}
+/* se pide con antelación para que ya esté en el primer corte */
+setTimeout(()=>{if(CAP.on)cartLoad();},3000);
+function cartPts(k,en){const key=k+en;if(CART.P[key]!==undefined)return CART.P[key];const q=CART.j[k]&&CART.j[k][en];if(!q)return CART.P[key]=null;
+  const b=new Uint8Array(b64buf(q.d)),n=q.n,P=new Float32Array(n*5),H=new Map();
+  for(let i=0;i<n;i++){const o=i*9,v=j=>b[o+j]+256*b[o+j+1],x=q.o[0]+v(0)*5e-5,y=q.o[1]+v(2)*5e-5,z=q.o[2]+v(4)*5e-5,c=b[o+8];P[i*5]=x;P[i*5+1]=y;P[i*5+2]=z;P[i*5+3]=b[o+7]/255;
+    P[i*5+4]=Math.min((CAP_CART[q.k[b[o+6]]]||0)*1e-3,c===255?1:c*2e-5);
+    const h=(Math.floor(x/.0025)+1024)*4194304+(Math.floor(y/.0025)+256)*2048+Math.floor(z/.0025)+1024;let l=H.get(h);if(!l)H.set(h,l=[]);l.push(i*5);}
+  return CART.P[key]={P,H};}
+/* Volumen del cartílago de un hueso: los triángulos de sus carillas con el grosor de cada vértice. Comparte posición y normal
+   con el hueso, así que lo acompaña al moverse; el sombreador desplaza los vértices. Se calcula una vez por geometría, con
+   la postura de reposo. Los datos son del lado derecho: el izquierdo se busca reflejado. null = sin carillas. */
+function capCart(m){const u=m.userData,g=m.geometry,D=cartPts(BODY==='f'&&g===u.geoF?'f':'b',u.c.en);if(!D||!g.attributes.normal||!g.index)return null;
+  const p=u.rest&&u.rest.length===g.attributes.position.array.length?u.rest:g.attributes.position.array,n=g.attributes.position.count,sx=u.c.side==='izquierdo'?-1:1,T=new Float32Array(n),P=D.P,R=.0024;let any=false;
+  for(let i=0;i<n;i++){const x=p[i*3]*sx,y=p[i*3+1],z=p[i*3+2],X=Math.floor(x/.0025)+1024,Y=Math.floor(y/.0025)+256,Z=Math.floor(z/.0025)+1024;let d0=R,s=0,t=0,w=0;
+    for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let c=-1;c<2;c++){const l=D.H.get((X+a)*4194304+(Y+b)*2048+Z+c);if(!l)continue;for(const k of l){const d=Math.hypot(P[k]-x,P[k+1]-y,P[k+2]-z);if(d>=R)continue;if(d<d0)d0=d;const q=1/(1e-9+d*d*d);w+=q;s+=q*P[k+3];t+=q*P[k+4];}}
+    if(w){let f=Math.min(1,Math.max(0,(R-d0)/(R-.0012)));f=f*f*(3-2*f);T[i]=s/w*t/w*f;if(T[i]<2e-5)T[i]=0;else any=true;}}
+  if(!any)return null;const ix=g.index.array,o=[];for(let i=0;i<ix.length;i+=3)if(T[ix[i]]||T[ix[i+1]]||T[ix[i+2]])o.push(ix[i],ix[i+1],ix[i+2]);
+  const ng=new THREE.BufferGeometry();ng.setAttribute('position',g.attributes.position);ng.setAttribute('normal',g.attributes.normal);ng.setAttribute('ckT',new THREE.BufferAttribute(T,1));ng.setIndex(new THREE.BufferAttribute(new ix.constructor(o),1));
+  g.addEventListener('dispose',()=>ng.dispose());return ng;}
 const CAP_VS='varying vec3 vW;\nvoid main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w.xyz,1.0);}';
 function capInit(){if(CAP.scn)return;const S=CAP.scn=new THREE.Scene();S.matrixWorldAutoUpdate=false;S.matrixAutoUpdate=false;
   const U=CAP.U={pl:{value:new THREE.Vector4()},o0:{value:new THREE.Vector4()},o1:{value:new THREE.Vector4()}};
   const fs='uniform vec4 pl;varying vec3 vW;\nvoid main(){if(dot(pl.xyz,vW)+pl.w<0.0)discard;gl_FragColor=vec4(1.0);}';
   const st=(side,op)=>new THREE.ShaderMaterial({uniforms:U,vertexShader:CAP_VS,fragmentShader:fs,side,depthTest:false,depthWrite:false,colorWrite:false,toneMapped:false,stencilWrite:true,stencilFunc:THREE.AlwaysStencilFunc,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.KeepStencilOp,stencilZPass:op});
   CAP.mA=st(THREE.BackSide,THREE.IncrementWrapStencilOp);CAP.mB=st(THREE.FrontSide,THREE.DecrementWrapStencilOp);
+  /* cartílago: cara externa (desplazada) y cara del hueso, vista del revés; juntas encierran el volumen */
+  CAP.mC=[[THREE.BackSide,1],[THREE.FrontSide,1],[THREE.FrontSide,0],[THREE.BackSide,0]].map(([side,k],i)=>{const m=st(side,i%2?THREE.DecrementWrapStencilOp:THREE.IncrementWrapStencilOp);m.uniforms=Object.assign({uT:{value:k}},U);
+    m.vertexShader='attribute float ckT;uniform float uT;\n'+CAP_VS.replace('vec4(position,1.0)','vec4(position+normal*(ckT*uT),1.0)');return m;});CAP.C=[[],[],[],[]];
   /* el número de pieza y el del plano viajan en la fila libre de la matriz (no hace falta un uniforme por pieza) */
   CAP.mQ=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,depthTest:false,depthWrite:false,toneMapped:false,
     stencilWrite:true,stencilFunc:THREE.NotEqualStencilFunc,stencilRef:0,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.ZeroStencilOp,stencilZPass:THREE.ZeroStencilOp,
@@ -2410,7 +2480,7 @@ varying vec3 vW;
    píxel y dibujaban su contorno con puntitos sobre el hueso. Los objetos sin cortar que estén más cerca siguen delante. */
 void frente(){float z=(viewMatrix*vec4(vW,1.0)).z;z=min(z+min(0.02,0.0005+12.0*length(fwidth(vW))),0.5*z);gl_FragDepth=clamp(0.5*(projectionMatrix[2][2]*z+projectionMatrix[3][2])/(-z)+0.5,0.0,1.0);}
 vec4 row(float i,float k){return texture2D(tP,vec2((k+0.5)/12.0,(i+0.5)/1024.0));}
-float idAt(vec2 uv){vec4 t=texture2D(tI,uv);return abs(t.b*255.0-uK)<0.5?floor(t.r*255.0+0.5)+256.0*floor(t.g*255.0+0.5):0.0;}
+float idAt(vec2 uv){vec4 t=texture2DLodEXT(tI,uv,0.0);/* sin derivadas: se lee dentro de bucles y ramas */return abs(t.b*255.0-uK)<0.5?floor(t.r*255.0+0.5)+256.0*floor(t.g*255.0+0.5):0.0;}
 float ridge(vec3 p){return 1.0-abs(2.0*ckN(p)-1.0);}
 /* perfil de la diáfisis (ver capShaft): fila r, tramo s, texel k; rad = radio del canal en un ángulo (0–16) */
 vec4 shT(float r,float s,float k){return texture2D(tS,vec2((s*5.0+k+0.5)/160.0,(r+0.5)/256.0));}
@@ -2418,11 +2488,13 @@ float shR(float r,float s,float a){vec4 v=shT(r,s,1.0+floor(a/4.0));float c=mod(
 /* celdas (fascículos): x = distancia al borde entre celdas, y = valor propio de la celda */
 vec2 cells(vec2 p){vec2 b=floor(p),f=p-b;float d1=9.0,d2=9.0,v=0.0;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=vec2(float(i),float(j));vec3 k=vec3(b+c,3.0);vec2 o=c+vec2(ckH(k),ckH(k+17.0))-f;float d=dot(o,o);if(d<d1){d2=d1;d1=d;v=ckH(k+41.0);}else if(d<d2)d2=d;}return vec2(sqrt(d2)-sqrt(d1),v);}
 void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
+  /* par: la otra parte del mismo músculo (vientre o tendón); entre ellas no hay borde */
+  vec4 c6=row(id,6.0);float par=id>0.5&&abs(c6.w)>0.5?abs(c6.w):-9.0;
   /* borde: vecinos a un píxel y medio de pantalla con otra pieza */
-  vec2 e=px/res;float no=0.0,nz=0.0,nb=0.0;
-  for(int i=0;i<8;i++){float a=float(i)*0.785398;float q=idAt(uv+vec2(cos(a),sin(a))*e*1.25);if(abs(q-id)>0.5)no+=1.0;if(q<0.5)nz+=1.0;else nb=q;}
+  vec2 e=px/res;float no=0.0,nz=0.0,nb=0.0,nd=0.0;
+  for(int i=0;i<8;i++){float a=float(i)*0.785398;float q=idAt(uv+vec2(cos(a),sin(a))*e*1.25);if(abs(q-id)>0.5&&abs(q-par)>0.5){no+=1.0;nd=max(nd,q);}if(q<0.5)nz+=1.0;else nb=q;}
   if(id<0.5){if(no<2.5)discard;float ka=row(nb,0.0).a;if(ka>7.5&&ka<8.5)discard;gl_FragColor=vec4(ckImg>0.5?vec3(0.05):vec3(0.16,0.09,0.07),min(0.75,(no-2.0)*0.22)*row(nb,5.0).x);return;}
-  vec4 c0=row(id,0.0),c1=row(id,1.0),c5=row(id,5.0),c6=row(id,6.0);float kind=c0.a,thk=c1.a,alpha=c5.x,lum=c5.y;
+  vec4 c0=row(id,0.0),c1=row(id,1.0),c5=row(id,5.0);float kind=c0.a,thk=c1.a,alpha=c5.x,lum=c5.y;
   vec3 q=vec3(dot(row(id,2.0),vec4(vW,1.0)),dot(row(id,3.0),vec4(vW,1.0)),dot(row(id,4.0),vec4(vW,1.0)));
   float fw=length(fwidth(vW))*0.7;
   /* pantalla ↔ metros sobre el plano: así el grosor de las bandas es el mismo desde cualquier ángulo */
@@ -2431,9 +2503,10 @@ void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
   float t=thk*(kind<0.5?mix(0.7,1.3,ckN(q*700.0)):1.0),ppm=max(length(ju*res),length(jv*res));
   float band=0.0,mid=0.0;
   if(thk>0.0&&t*ppm>0.7*px){float n=0.0,n2=0.0;for(int i=0;i<12;i++){if(ckLite>0.5&&(i==1||i==3||i==5||i==7||i==9||i==11))continue;float a=float(i)*0.523599+0.2;vec2 o=(ju*cos(a)+jv*sin(a));
-      if(abs(idAt(uv+o*t)-id)>0.5)n+=1.0;if(abs(idAt(uv+o*t*0.5)-id)>0.5)n2+=1.0;}
+      float i1=idAt(uv+o*t),i2=idAt(uv+o*t*0.5);if(abs(i1-id)>0.5&&abs(i1-par)>0.5)n+=1.0;if(abs(i2-id)>0.5&&abs(i2-par)>0.5)n2+=1.0;}
     band=clamp(n*0.6,0.0,1.0);mid=clamp(n2*0.6,0.0,1.0);band=max(band,mid);band*=smoothstep(0.7,1.8,t*ppm/px);}
-  float edge=clamp(no/5.0,0.0,1.0);vec3 col=c0.rgb;float g=ckImg>1.5?c5.a:c5.z;
+  /* el borde entre el hueso y su cartílago es suave: la banda es fina y un trazo oscuro a cada lado la taparía */
+  float edge=clamp(no/5.0,0.0,1.0)*(1.0-0.7*max(c6.z,nd>0.5?row(nd,6.0).z:0.0));vec3 col=c0.rgb;float g=ckImg>1.5?c5.a:c5.z;
   #define LOD(f) (1.0-smoothstep(0.25,0.9,fw*(f)))
   if(kind<0.5){/* hueso: cortical compacta y esponjosa con trabéculas */
     float a1=LOD(1100.0),a2=LOD(420.0);float r1=ridge(q*1100.0),r2=ridge(q*1500.0+7.3);float tr=mix(0.62,smoothstep(0.55,0.92,max(r1,0.9*r2)),a1);float big=mix(0.5,ckN(q*90.0),a2);
@@ -2453,6 +2526,11 @@ void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
     vec4 p0=row(id,7.0+floor(u0/4.0)),p1=row(id,7.0+floor(u1/4.0));float k0=mod(u0,4.0),k1=mod(u1,4.0);
     float t0=k0<0.5?p0.x:k0<1.5?p0.y:k0<2.5?p0.z:p0.w,t1=k1<0.5?p1.x:k1<1.5?p1.y:k1<2.5?p1.z:p1.w;
     float ten=smoothstep(0.5,0.85,mix(t0,t1,clamp(u-u0,0.0,1.0))+0.18*(ckN(q*vec3(120.0,500.0,500.0))-0.5));
+    /* con cordón tendinoso propio: la unión se busca a lo largo de las fibras (hasta 8 mm a cada lado) y se dibuja con los
+       fascículos de una parte entre los de la otra; sd va de -1 (tendón) a 1 (vientre) */
+    if(par>0.0){float sd=c6.w>0.0?1.0:-1.0;vec3 fx=row(id,2.0).xyz;vec2 fp=vec2(dot(fx,uA),dot(fx,uB))*clamp(L*0.03,0.002,0.008);
+      if(par<3999.0&&length(fp)*ppm>1.5*px){float f=0.0;for(int i=1;i<=8;i++){vec2 o=(ju*fp.x+jv*fp.y)*(float(i)*0.125);f+=(abs(idAt(uv+o)-par)<0.5?1.0:0.0)+(abs(idAt(uv-o)-par)<0.5?1.0:0.0);}sd*=1.0-min(1.0,f/8.0);}
+      float st=mix(0.5,ckN(vec3(q.x*18.0,q.yz*650.0)),LOD(650.0))*0.6+ckN(vec3(q.x*12.0,q.yz*190.0))*0.4;ten=1.0-smoothstep(-0.3,0.3,sd+(st-0.5)*1.3);}
     vec3 s=vec3(q.x*0.06,q.yz);vec2 wb=vec2(ckN(vec3(q.x*25.0,q.yz*140.0)),ckN(vec3(q.x*25.0,q.yz*140.0)+9.0))-0.5;vec2 fz=q.yz+wb*0.004;
     vec2 c1a=cells(fz*vec2(400.0,470.0)),c2a=cells(fz*1500.0+5.0);float a1=LOD(420.0),a2=LOD(1500.0);
     float sep=(1.0-smoothstep(0.02,0.17,c1a.x))*a1,sep2=(1.0-smoothstep(0.02,0.22,c2a.x))*a2;float bl=mix(0.5,c1a.y,a1),fi=mix(0.5,ckN(s*2100.0),LOD(2100.0));
@@ -2476,12 +2554,19 @@ void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
   else{o=pow(max(col*li,vec3(0.0)),vec3(0.4545));o=mix(o,o*vec3(0.50,0.42,0.40),edge*0.8);}
   gl_FragColor=vec4(o,alpha);}`;
 const _cV=new V3(),_cF=new THREE.Frustum(),_cM=new THREE.Matrix4(),_cB=new THREE.Box3(),_cC=new THREE.Color(),_cHid=new Set(),_cG=new Map();
+/* Un sombreador que no compila no lanza ninguna excepción: solo deja avisos en cada fotograma y el corte sin superficie. Cada
+   programa se comprueba una vez; si falla, se vuelve a la tapa anterior (los del rectángulo final se compilan en el dibujo
+   principal, así que se comprueban en el fotograma siguiente, que se pide aquí). */
+function capCheck(L){const gl=renderer.getContext();for(const m of L){const q=renderer.properties.get(m).currentProgram;if(!q||CAP.okP.has(q))continue;
+  if(gl.getProgramParameter(q.program,gl.LINK_STATUS)===false&&!gl.isContextLost())throw new Error('sombreador del corte sin compilar');CAP.okP.add(q);DRAW.force=true;}}
 function capOff(){CAP_U.value=0;if(CAP.shown){for(const q of CAP.quads)q.visible=false;CAP.shown=false;}CAP.list.length=0;}
 function capMesh(P,i,mat){let m=P[i];if(!m){m=new THREE.Mesh(CAP.gQ,mat);m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false;m.frustumCulled=false;P.push(m);}return m;}
 function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.value||CAP.shown)capOff();return;}
-  capInit();const T0=performance.now(),D=CAP.data,W=CAP.W;CAP.pend=false;CAP_U.value=1;let id=0,any=false;
+  if(renderer.getContext().isContextLost()){capOff();return;}
+  capInit();capCheck(CAP.quads.map(q=>q.material));const T0=performance.now(),D=CAP.data,W=CAP.W;CAP.pend=false;CAP_U.value=1;let id=0,any=false;
   const prev=renderer.getRenderTarget(),ac=renderer.autoClear,so=renderer.sortObjects,ca=renderer.getClearAlpha();
   renderer.getDrawingBufferSize(CAP.V.res.value);const rw=CAP.V.res.value.x,rh=CAP.V.res.value.y;if(CAP.rt.width!==rw||CAP.rt.height!==rh)CAP.rt.setSize(rw,rh);CAP.V.px.value=Math.max(1,renderer.getPixelRatio());
+  const mpp=rh*cam.projectionMatrix.elements[5]/2;/* píxeles de 1 m a 1 m de la cámara */
   _cV.setFromMatrixPosition(cam.matrixWorld);_cF.setFromProjectionMatrix(_cM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   _cHid.clear();for(const m of BATCH.hidden)_cHid.add(m);_cG.clear();CAP.list.length=0;
   try{renderer.autoClear=false;renderer.sortObjects=false;renderer.setClearAlpha(0);renderer.setRenderTarget(CAP.rt);renderer.clear();
@@ -2503,13 +2588,23 @@ function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.va
       const I=capInfo(g);if(!I.ok)continue;const b=BS(u.sys);
       /* perfil de la diáfisis: solo huesos largos completos (el cuerpo Visible Human trae huesos parciales) */
       if(b==='oseo'&&I.sh===undefined){if(u.sys!=='oseo')I.sh=0;else if(performance.now()-T0>CAP.budget)CAP.pend=true;else I.sh=capShaft(g,I,u.c.en);}
-      L.push({m,I,b,op:mt.transparent?mt.opacity:1,x0:_cB.min.x,y0:_cB.min.y,z0:_cB.min.z,x1:_cB.max.x,y1:_cB.max.y,z1:_cB.max.z,p:(mt.transparent?0:100)+(CAP_PRI[b]===undefined?5:CAP_PRI[b])});}
+      /* cartílago articular: por debajo de huesos, meniscos y ligamentos; solo si se llega a ver */
+      if(u.sys==='oseo'&&I.ct===undefined){if(!CART.j)cartLoad();else if(performance.now()-T0>CAP.budget)CAP.pend=true;else I.ct=capCart(m);}
+      if(I.ct&&.0012*mpp>_cB.distanceToPoint(_cV))L.push({m,I,b,ct:I.ct,op:mt.transparent?mt.opacity:1,x0:_cB.min.x-(ax===0?0:.004),y0:_cB.min.y-(ax===1?0:.004),z0:_cB.min.z-(ax===2?0:.004),x1:_cB.max.x+(ax===0?0:.004),y1:_cB.max.y+(ax===1?0:.004),z1:_cB.max.z+(ax===2?0:.004),p:(mt.transparent?0:100)+10.5});
+      L.push({m,I,b,op:mt.transparent?mt.opacity:1,x0:_cB.min.x,y0:_cB.min.y,z0:_cB.min.z,x1:_cB.max.x,y1:_cB.max.y,z1:_cB.max.z,p:(mt.transparent?0:100)+(CAP_PRI[b]===undefined?5:CAP_PRI[b])});
+      /* porción tendinosa: por encima de los vientres musculares y por debajo de lo demás */
+      if(b==='muscular'&&(I.tn===undefined||I.tv!==g.attributes.vattr)){if(performance.now()-T0>CAP.budget)CAP.pend=true;else{I.tn=capTen(g,I);I.tv=g.attributes.vattr;}}
+      if(I.tn){const o=L[L.length-1];_cB.copy(capTenBox(I.tn));if(!batchIdent(m.matrixWorld.elements))_cB.applyMatrix4(m.matrixWorld);
+        if((ax===0?_cB.min.x<at&&_cB.max.x>at:ax===1?_cB.min.y<at&&_cB.max.y>at:_cB.min.z<at&&_cB.max.z>at))L.push(Object.assign({},o,{tn:I.tn,bl:o,p:o.p+.5,x0:ax===0?at:_cB.min.x,y0:ax===1?at:_cB.min.y,z0:ax===2?at:_cB.min.z,x1:ax===0?at:_cB.max.x,y1:ax===1?at:_cB.max.y,z1:ax===2?at:_cB.max.z}));}}
     if(!L.length)continue;L.sort((a,b)=>a.p-b.p||b.I.V-a.I.V);const over=id+L.length-(CAP.H-1);if(over>0)L.splice(0,over);
     const C=CAP.scn.children;C.length=0;let n=0;
-    for(const o of L){id++;CAP.list[id]=o.m;const m=o.m,a=capMesh(CAP.A,n,CAP.mA),b=capMesh(CAP.B,n,CAP.mB),q=capMesh(CAP.Q,n,CAP.mQ);n++;a.geometry=b.geometry=o.I.geo;a.matrixWorld.copy(m.matrixWorld);b.matrixWorld.copy(m.matrixWorld);
+    let nc=0;for(const o of L){id++;o.id=id;CAP.list[id]=o.m;const m=o.m,q=capMesh(CAP.Q,n,CAP.mQ);
+      if(o.ct){for(let k=0;k<4;k++){const t=capMesh(CAP.C[k],nc,CAP.mC[k]);t.geometry=o.ct;t.matrixWorld.copy(m.matrixWorld);C.push(t);}nc++;}
+      else{const a=capMesh(CAP.A,n,CAP.mA),b=capMesh(CAP.B,n,CAP.mB);a.geometry=b.geometry=o.tn||o.I.geo;a.matrixWorld.copy(m.matrixWorld);b.matrixWorld.copy(m.matrixWorld);C.push(a,b);}n++;
       const e=q.matrixWorld.elements;e.fill(0);e[15]=1;e[12]=o.x0;e[13]=o.y0;e[14]=o.z0;e[3]=id;e[7]=pi+1;
       if(ax===0){e[1]=o.y1-o.y0;e[6]=o.z1-o.z0;}else if(ax===1){e[0]=o.x1-o.x0;e[6]=o.z1-o.z0;}else{e[0]=o.x1-o.x0;e[5]=o.y1-o.y0;}
-      C.push(a,b,q);capRow(D,id*W*4,o);}
+      C.push(q);capRow(D,id*W*4,o);
+      if(o.tn&&o.bl.id){D[id*W*4+27]=-o.bl.id;D[o.bl.id*W*4+27]=id;}}
     renderer.clearStencil();renderer.render(CAP.scn,cam);any=true;
     const M=Z.material.uniforms;M.uN.value.set(nx,ny,nz);M.uA.value.set(ax===0?0:1,ax===0?1:0,0);M.uB.value.set(0,ax===2?1:0,ax===2?0:1);
     /* rectángulo que cubre todo lo cortado en este plano */
@@ -2517,31 +2612,34 @@ function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.va
     const mg=.01*Math.max(.2,_cV.distanceTo(orb.tgt));a0-=mg;a1+=mg;b0-=mg;b1+=mg;
     const e=Z.matrixWorld.elements;e.fill(0);e[15]=1;if(ax===0){e[1]=a1-a0;e[6]=b1-b0;e[12]=at;e[13]=a0;e[14]=b0;}else if(ax===1){e[0]=a1-a0;e[6]=b1-b0;e[12]=a0;e[13]=at;e[14]=b0;}else{e[0]=a1-a0;e[5]=b1-b0;e[12]=a0;e[13]=b0;e[14]=at;}
     Z.visible=true;CAP.shown=true;}
-  if(any)CAP.tex.needsUpdate=true;
+  if(any){CAP.tex.needsUpdate=true;capCheck([CAP.mA,CAP.mB,CAP.mQ,...CAP.mC]);if(CAP.quads.some(q=>q.visible&&!CAP.okP.has(renderer.properties.get(q.material).currentProgram)))DRAW.force=true;}
   }finally{CAP.scn.children.length=0;renderer.setRenderTarget(prev);renderer.autoClear=ac;renderer.sortObjects=so;renderer.setClearAlpha(ca);}
   if(CAP.pend)DRAW.force=true;CAP.stats.pieces=id;CAP.stats.ms=performance.now()-T0;}
 /* fila de la tabla de una pieza: color y clase, brillo propio y grosor de banda, ejes propios, opacidad, luz, grises y perfil de tendón */
-function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u.c.en,I=it.I,at=ATLAS_U.value>.5;let kind=CAP_KIND[it.b];if(kind===undefined)kind=7;
+function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u.c.en,I=it.I,at=ATLAS_U.value>.5;let kind=CAP_KIND[it.b];if(kind===undefined)kind=7;if(it.ct)kind=9;else
   if(it.b==='oseo'){if(/^Sinus of/i.test(c))kind=10;else if(/cartilage/i.test(c))kind=9;else if(/tooth|incisor|canine|premolar|molar/i.test(c))kind=7;}
-  else if(it.b==='nervioso_central'&&/^(Lateral|Third|Fourth) ventricle|^Aqueduct of midbrain|^Central canal/i.test(c))kind=11;
+  else if(it.b==='nervioso_central'&&LCR.test(c))kind=11;
   else if(it.b==='arterial'&&/atrium|ventric|auricle|leaflet|valve|papillary|septum|chordae|heart|myocard|pericard/i.test(c))kind=7;
   const T=/^(ag|sq|lv)/.test(u.state||''),vt=g.attributes.vtint;_cC.copy(mt.color);
   if(vt&&vt.array&&!T){const a=vt.array,n=vt.count,st=Math.max(1,n/12|0);let r=0,gg=0,b=0,w=0,k=0;for(let i=0;i<n;i+=st){r+=a[i*4];gg+=a[i*4+1];b+=a[i*4+2];w+=a[i*4+3];k++;}w/=k*255;
     if(kind===1&&at){const tv=(r+gg+b)/(k*765);_cC.setRGB(.30,.040,.026).multiplyScalar(.8+.38*tv+.12);}
     else if(w>0){const f=x=>Math.pow(x/(k*255),2.2);_cC.r+=(f(r)-_cC.r)*w;_cC.g+=(f(gg)-_cC.g)*w;_cC.b+=(f(b)-_cC.b)*w;}}
   if(at){if(kind===3){_cC.r*=.82;_cC.g*=.62;_cC.b*=.62;}else if(kind===4){_cC.r+=(.03-_cC.r)*.75;_cC.g+=(.13-_cC.g)*.75;_cC.b+=(.30-_cC.b)*.75;}else if(kind===5){_cC.r+=(.82-_cC.r)*.78;_cC.g+=(.58-_cC.g)*.78;_cC.b+=(.12-_cC.b)*.78;}}
+  if(it.ct)_cC.setRGB(.56,.68,.77);
   let lum=0,thk=kind===0?Math.min(I.sh?.0011:.002,Math.max(.0005,.028*Math.cbrt(I.V))):kind===1?.0005:kind===3?.0007:kind===4?.0004:kind===5?.0003:0;
   if(kind===6){for(const q of CAP_LUMEN)if(q[0].test(c)){thk=q[1];lum=q[2];break;}}
-  const em=mt.emissive,ei=em&&!T?(mt.emissiveIntensity||0)*.5:0,gk=GRAYK[it.b]||GRAYK.soft;
+  const em=mt.emissive,ei=em&&!T?(mt.emissiveIntensity||0)*.5:0,gk=it.ct?[.52,.46]:GRAYK[it.b]||GRAYK.soft;
   D[o]=_cC.r;D[o+1]=_cC.g;D[o+2]=_cC.b;D[o+3]=kind;D[o+4]=em?em.r*ei:0;D[o+5]=em?em.g*ei:0;D[o+6]=em?em.b*ei:0;D[o+7]=thk;
   const p=g.attributes.position.array,f=I.f,E=m.matrixWorld.elements,w=j=>{const x=p[j],y=p[j+1],z=p[j+2];return [E[0]*x+E[4]*y+E[8]*z+E[12],E[1]*x+E[5]*y+E[9]*z+E[13],E[2]*x+E[6]*y+E[10]*z+E[14]];};
   const a=w(f[0]),b=w(f[1]),d=w(f[2]);let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];const L=Math.hypot(x,y,z)||1e-6;x/=L;y/=L;z/=L;
   let X=d[0]-a[0],Y=d[1]-a[1],Z=d[2]-a[2];const t=X*x+Y*y+Z*z;X-=t*x;Y-=t*y;Z-=t*z;let l=Math.hypot(X,Y,Z);if(l<1e-7){X=-y;Y=x;Z=0;l=Math.hypot(X,Y)||1;}X/=l;Y/=l;Z/=l;
   const R=[x,y,z,X,Y,Z,y*Z-z*Y,z*X-x*Z,x*Y-y*X];for(let j=0;j<3;j++){const q=o+8+j*4;D[q]=R[j*3];D[q+1]=R[j*3+1];D[q+2]=R[j*3+2];D[q+3]=-(R[j*3]*a[0]+R[j*3+1]*a[1]+R[j*3+2]*a[2]);}
-  D[o+20]=it.op;D[o+21]=lum;D[o+22]=gk[0];D[o+23]=gk[1];D[o+24]=L;D[o+25]=I.sh||0;
+  D[o+20]=it.op;D[o+21]=lum;D[o+22]=gk[0];D[o+23]=gk[1];D[o+24]=L;D[o+25]=I.sh||0;D[o+26]=it.ct?1:0;D[o+27]=it.tn?-4000:I.tn?4000:0;/* c6.w: 0 sin tendón propio; > 0 vientre y < 0 tendón, con el número de la otra parte */
   if(kind===1)D.set(capProf(g,f),o+28);}
 scene.onBeforeRender=(r,s,cam,rt)=>{if(s.overrideMaterial)return;if(rt||!cam.isPerspectiveCamera){if(CAP_U.value||CAP.shown)capOff();return;}
-  try{capUpdate(cam);}catch(e){CAP.on=false;try{capOff();}catch(_){}console.warn('corte',e);}};
+  try{capUpdate(cam);}catch(e){try{capOff();}catch(_){}if(r.getContext().isContextLost())return;/* al perder el contexto no se desactiva: vuelve al recuperarlo */
+   CAP.on=false;DRAW.force=true;console.warn('corte',e);}};
+renderer.domElement.addEventListener('webglcontextrestored',()=>{CAP.okP=new WeakSet();if(CAP.shT)CAP.shT.needsUpdate=true;if(CAP.tex)CAP.tex.needsUpdate=true;DRAW.force=true;});
 /* Pieza que se ve en un punto de la superficie del corte (null si ahí no hay superficie cortada). ndc: −1…1 */
 const _cPx=new Uint8Array(4);
 function capHit(ndc){if(!CAP.on||!CAP.shown||!CAP.rt)return null;const w=CAP.rt.width,h=CAP.rt.height,x=Math.floor((ndc.x+1)/2*w),y=Math.floor((ndc.y+1)/2*h);if(x<0||y<0||x>=w||y>=h)return null;
@@ -2562,7 +2660,8 @@ function renderSect(){const el=$('#sectCard');if(!el)return;
    <div class="seg" role="group" aria-label="Aspecto del corte">${[['Color real',0],['TC',1],['RM T1',2]].map(([t,v])=>`<button class="btn${SECT.img===v?' pri':''}" data-img="${v}">${t}</button>`).join('')}</div>
    <label class="chk"><input type="checkbox" id="slabChk" ${SECT.slab?'checked':''}> Solo la lámina del corte (como un tomograma)</label>
    <div class="row"><button class="btn" id="sectView">Mirar el corte de frente</button><button class="btn" id="sectAx">Corte axial en la pelvis</button></div>
-   <p class="muted small">Los grises son una aproximación didáctica según el tipo de tejido, no una imagen real: en TC el hueso es blanco y el aire negro; en RM T1 la grasa es brillante y el hueso cortical y la sangre en movimiento, oscuros.</p>`;
+   <p class="muted small">Los grises son una aproximación didáctica según el tipo de tejido, no una imagen real: en TC el hueso es blanco y el aire negro; en RM T1 la grasa es brillante y el hueso cortical y la sangre en movimiento, oscuros.</p>
+   <p class="muted small">${{fr:"L'épaisseur du cartilage articulaire et de l'os cortical est une approximation pédagogique : ce ne sont pas des mesures de ce corps. Le cartilage n'est dessiné que dans les articulations des membres où le modèle le permet.",de:'Die Dicke des Gelenkknorpels und der Knochenrinde ist eine didaktische Näherung, keine Messung dieses Körpers. Knorpel wird nur in den Gelenken der Gliedmaßen gezeichnet, bei denen das Modell es zulässt.'}[LANG]||TL('El grosor del cartílago articular y de la cortical del hueso es una aproximación didáctica, no una medida de este cuerpo. El cartílago solo se dibuja en las articulaciones de los miembros en las que el modelo lo permite.','The thickness of articular cartilage and cortical bone is a teaching approximation, not a measurement of this body. Cartilage is drawn only in the limb joints where the model allows it.','A espessura da cartilagem articular e do osso cortical é uma aproximação didática, não uma medida deste corpo. A cartilagem só é desenhada nas articulações dos membros em que o modelo permite.')}</p>`;
   el.querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>{SECT.img=+b.dataset.img;store.set('sect',SECT);renderSect();updatePlanes();});
   $('#slabChk').onchange=e=>{SECT.slab=e.target.checked?6:0;store.set('sect',SECT);updatePlanes();};
   $('#sectView').onclick=sectView;
@@ -9566,6 +9665,7 @@ function fixCounts(){try{toursSum();const n=Object.keys(TOURS).length,b=document
 setTimeout(fixCounts,0);setTimeout(fixCounts,1500);window.addEventListener('load',()=>setTimeout(fixCounts,0));/* v159: el número de recorridos se cuenta cuando ya están todos definidos (la app arranca después de «load») */
 let FRAME_ERR=0;function frame(now){requestAnimationFrame(frame);try{frame0(now);}catch(e){if(FRAME_ERR++<3)console.error('frame',e);}}
 function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* lienzo oculto o sin tamaño: no se dibuja (evita búferes de tamaño cero) */const raw=(now-last)/1000;const dt=Math.min(0.05,raw);last=now;dprTick(raw);if(typeof shadowsTick==='function')try{shadowsTick(dt);}catch(_){}const k=1-Math.pow(0.0008,dt);
+  planeInvSync();
   orb.th+=(orb.T.th-orb.th)*k;orb.ph+=(orb.T.ph-orb.ph)*k;orb.r+=(orb.T.r-orb.r)*k;orb.tgt.lerp(orb.T.tgt,k);
   camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.tgt.y+orb.r*Math.cos(orb.ph),orb.tgt.z+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));camera.lookAt(orb.tgt);
   camLight.position.copy(camera.position);
