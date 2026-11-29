@@ -1,0 +1,96 @@
+/* ◆ estilos de los módulos de articulaciones */
+/* v172: módulos de articulaciones */
+#artCard .amgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#artCard .amgrid h4{grid-column:1/-1;margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+#artCard .amgrid>div{display:flex;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow:hidden;min-width:0}
+#artCard .amgrid button{background:none;border:0;color:var(--ink);cursor:pointer;text-align:left;padding:10px;min-height:52px}
+#artCard .amgrid [data-am]{flex:1;min-width:0}#artCard .amgrid b{display:block;font-size:15px;line-height:1.2}
+#artCard .amgrid small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
+#artCard .amgrid .amplay{flex:none;width:44px;padding:0;text-align:center;color:var(--accent);border-left:1px solid var(--line);font-size:15px}
+#artCard .amgrid button:hover,#artCard .amrow:hover,#artCard .amart:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#artCard button:focus-visible,#amTr button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+body.am-on #tab-mov>*:not(#artCard){display:none!important}
+html body.am-on #stage #qbar,body.am-on #actbar{display:none!important}
+#artCard .amhead{display:flex;justify-content:space-between;align-items:center;gap:10px}#artCard .amhead h2{margin:0;min-width:0}#artCard #amTrB{flex:none}
+#artCard .amtabs{display:flex;flex-wrap:wrap;gap:0 14px;border-bottom:1px solid var(--line)}
+#artCard .amtabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);flex:none;padding:8px 0;min-height:36px;font-size:13.5px;font-weight:600;cursor:pointer}
+#artCard .amtabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--accent)}
+#artCard .amlay{display:flex;gap:3px}
+#artCard .amlay button{flex:1 1 auto;border:0;border-top:4px solid var(--line);background:none;color:var(--muted);font-size:11px;line-height:1.2;padding:5px 1px;min-height:38px;cursor:pointer;white-space:nowrap}
+#artCard .amlay button.in{border-top-color:var(--accent)}#artCard .amlay button[aria-pressed=true]{color:var(--ink);font-weight:700}
+#artCard .ambody{display:flex;flex-direction:column;gap:8px}#artCard .ambody p{margin:0}
+#artCard .amart,#artCard .amrow{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);cursor:pointer}
+#artCard .amart[aria-pressed=true],#artCard .amrow[aria-pressed=true]{border-color:var(--accent)}
+#artCard .amart em{font-style:normal;color:var(--accent);font-size:13.5px}#artCard .amart .amgl,#artCard .amart small,#artCard .amrow span{font-size:12.5px;line-height:1.4;color:var(--muted)}
+#artCard .amart small b{color:var(--ink)}
+#artCard .ammus{border-bottom:1px solid var(--line)}#artCard .ammus summary{cursor:pointer;padding:8px 0;min-height:24px;font-size:13.5px}
+#artCard .ammus i,#artCard .amkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 6px 0 2px}
+#artCard .amkey{display:flex;flex-wrap:wrap;gap:4px 10px}#artCard .amkey span{white-space:nowrap}
+#artCard i.p{background:#f26f3c}#artCard i.s{background:#e3a84a}#artCard i.a{background:#4f8df5}#artCard i.l{background:#ff4d2e}
+#artCard .amctl{display:flex;align-items:center;gap:10px}#artCard .amctl input{flex:1;min-width:0}#artCard .amctl b{min-width:48px;text-align:right}
+#artCard label input[type=range]{width:100%;display:block}#artCard ul{margin:0;padding-left:18px;display:grid;gap:6px}
+#artCard .amq{display:flex;flex-direction:column;gap:5px}#artCard .amq .opt.ok{border-color:var(--ok);color:var(--ok)}#artCard .amq .opt.bad{border-color:var(--bad);color:var(--bad)}
+/* tráiler: franjas de cine sobre el visor */
+#amTr{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;color:#f4f1ea}
+#amTr .ambar{pointer-events:auto;background:#000;padding:12px 18px}
+#amTr .top{display:flex;justify-content:space-between;align-items:center;gap:10px}#amTr .top b{font-size:17px}
+#amTr .top span{display:flex;gap:6px}#amTr .top button{background:none;border:0;color:#f4f1ea;min-width:40px;min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer;font-size:14px}
+#amTr .top button[aria-pressed=true]{background:#f4f1ea;color:#000}#amTr .top button[hidden]{display:none}#amTr .top button:disabled{opacity:.4}
+#amTr .bot{display:flex;flex-direction:column;gap:12px;min-height:104px}
+#amTr .bot p{margin:0 auto;max-width:46ch;text-align:center;font-size:clamp(16px,2.1vw,22px);line-height:1.35;text-wrap:balance}
+#amTr .amend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#amTr .amend[hidden]{display:none}
+#amTr .amprog{display:flex;gap:4px;margin-top:auto}#amTr .amprog i{flex:1;height:3px;background:#444;overflow:hidden}#amTr .amprog u{display:block;height:100%;width:0;background:#f4f1ea}
+#amTr .amfade{position:absolute;inset:0;background:#000;opacity:0}#amTr .amfade.go{animation:amfade .6s ease-out}@keyframes amfade{from{opacity:1}to{opacity:0}}
+html body.amtr #stage :is(#qbar,.tools,#actbar,.hovtip),body.amtr #legend,body.amtr #hintTxt{display:none!important}
+@media (min-width:880px){body.amtr main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}body.amtr .panel{display:none}}
+@media (max-width:879px){body.am-on .panel .search{display:none}body.amtr .panel,body.amtr nav.mnav,body.amtr #mnav{visibility:hidden!important}#amTr{position:fixed;z-index:9000}#amTr .ambar{padding:10px 12px}#amTr .bot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){#amTr .amfade.go{animation:none}}
+/* ◆ fin de los estilos de los módulos */
+/* v158 · Recorridos visibles en la barra (computadora y tableta) */
+header .tools #phyBtn{width:auto!important;padding:0 11px 0 9px!important;gap:6px!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;border-radius:999px}
+header .tools #phyBtn svg{width:17px!important;height:17px!important;flex:0 0 auto}
+header .tools #phyBtn span{display:inline!important;font:600 12.5px var(--f-ui);color:inherit}
+#tab-lec details.toursec > summary{font-weight:700}
+/* v158 · Teléfono más limpio */
+@media (max-width:879px){
+  #stage #actbar{padding:6px 8px!important;gap:5px!important;border-color:rgba(127,127,127,.28)!important;border-radius:14px!important}
+  #stage #actbar #actName{font-size:15px!important;line-height:1.25!important;display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%}
+  #stage #actbar #actLat{display:none!important}
+  #stage #actbar .actbtns button{min-height:34px!important;height:auto!important;padding:4px 8px!important;font-size:12.5px!important;line-height:1.15!important}
+  .chips.presets{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips.presets::-webkit-scrollbar{display:none}
+  .chips.presets > *{flex:0 0 auto}
+  /* v159 · teléfono: menos ruido */
+  html body.mnav #stage #qbar.qbar button{min-width:44px!important;min-height:44px!important;padding:0 10px!important;justify-content:center}
+  html body.mnav #stage #qbar.qbar button span{display:none!important}
+  html body.mnav #stage #qbar.qbar button[aria-pressed="true"] span{display:inline!important}
+  body.mnav.phy-on #qbar{display:none!important}
+  body.mnav:has(#actbar:not([hidden])) .lbl.tag{display:none!important}
+  .info-sys{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px}
+  #welcome .wstats{flex-wrap:wrap!important;white-space:normal!important;row-gap:2px}
+  /* v162 · teléfono: aviso de gestos bajo la fila de capas y resultados de búsqueda con fondo opaco */
+  html body.mnav #stage .hint{top:104px!important}
+  html body.mnav #results{background:var(--panel)!important}
+  /* v162 · teléfono: menú «⋯» con icono (la fuente no tiene el carácter) */
+  #stage #actbar #aMoreBtn svg{width:18px;height:18px;display:block;margin:auto}
+}
+/* v164 · acino 3D sobre el escenario */
+#acinoFrame{position:absolute;inset:8px;z-index:30;pointer-events:none}
+#acinoFrame iframe{position:absolute;left:0;right:0;top:0;bottom:48px;width:100%;height:calc(100% - 48px);border:0;display:block;border-radius:14px;background:#0b1120;border:1px solid rgba(127,127,127,.28);box-shadow:0 10px 40px rgba(0,0,0,.45);pointer-events:auto}
+#acinoFrame .acx{position:absolute;right:0;bottom:4px;pointer-events:auto}
+#acinoFrame.min{inset:auto;right:10px;bottom:10px;width:auto;height:auto}
+#acinoFrame.min iframe{display:none}
+#acinoFrame.min .acx{position:static}
+@media (max-width:879px){html body.mnav #stage #acinoFrame:not(.min){top:58px;bottom:calc(var(--mnav-h,64px) + 40px)}}
+#embFrame{position:absolute;inset:8px;z-index:30;pointer-events:none}
+#embFrame iframe{position:absolute;left:0;right:0;top:0;bottom:48px;width:100%;height:calc(100% - 48px);border:0;display:block;border-radius:14px;background:#0b1120;border:1px solid rgba(127,127,127,.28);box-shadow:0 10px 40px rgba(0,0,0,.45);pointer-events:auto}
+#embFrame .acx{position:absolute;right:0;bottom:4px;pointer-events:auto}
+@media (max-width:879px){html body.mnav #stage #embFrame{top:58px;bottom:calc(var(--mnav-h,64px) + 40px)}}
+/* v162 · tableta en vertical: mismo diseño que el teléfono, aprovechando el ancho */
+@media (min-width:600px) and (max-width:879px){
+  html body.mnav #stage #qbar.qbar{justify-content:center!important;gap:10px!important}
+  html body.mnav #stage #qbar.qbar button span{display:inline!important}
+  html body.mnav #stage #actbar{max-width:560px;left:50%!important;right:auto!important;transform:translateX(-50%);width:calc(100% - 24px)!important}
+  html body.mnav #stage #actbar #actLat{display:inline!important;font-size:12.5px;opacity:.75}
+}
+</style>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Atlas anatómico 3D libre y gratuito en español: 4.700 estructuras del cuerpo humano masculino y femenino, disección por capas, orígenes e inserciones, rangos articulares, ciclo de la marcha y fichas clínicas.">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Corpus">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Corpus">
+<meta property="og:title" content="Corpus · Atlas de anatomía 3D libre y gratuito">
+<meta property="og:description" content="84 recorridos narrados, 20 vistas al microscopio, 4.719 estructuras y 56 pruebas clínicas animadas. En español, inglés y portugués, en el teléfono y sin instalar nada.">
+<meta property="og:image" content="https://ftjrodriguez-arch.github.io/corpus-atlas/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ftjrodriguez-arch.github.io/corpus-atlas/">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Corpus · Atlas de anatomía 3D libre y gratuito">
+<meta name="twitter:description" content="84 recorridos narrados, 20 vistas al microscopio y 4.719 estructuras del cuerpo humano, gratis en el navegador.">
+<meta name="twitter:image" content="https://ftjrodriguez-arch.github.io/corpus-atlas/icons/og.png">
+<title>Corpus Atlas</title>
+<script>/* Caché local de modelos y datos: cada petición de m2/, hr/, data/ y draco/ se sirve desde el almacenamiento del navegador si ya se descargó; lo nuevo se guarda. La caché lleva la versión publicada en el nombre y las versiones viejas se borran. */
+/* Modelos (m2/, hr/, draco/) en una caché estable que sobrevive a las actualizaciones (subir MODELOS_V si cambian las mallas); textos y datos (data/) en una caché por versión. */
+/* Si la página la controla un service worker (sitio publicado en GitHub), él ya guarda todo con su propia versión: esta capa no actúa, para que las dos cachés no se borren entre sí. Los datos (data/) se piden primero a la red y la caché solo se usa sin conexión, para que una actualización llegue siempre. */
+(function(){try{if(!window.caches||!/^https?:$/.test(location.protocol))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller){caches.keys().then(ks=>ks.forEach(k=>{if(k.indexOf('corpus-modelos:')===0||k.indexOf('corpus-datos:')===0)caches.delete(k);})).catch(()=>{});return;}const MODELOS_V=1,CM='corpus-modelos:'+MODELOS_V,CD='corpus-datos:'+location.pathname,OK=/^(m2|hr|data|draco)\//,of=window.fetch.bind(window);
+const cn=u=>/^data\//.test(u)?CD:CM;window.__CC=cn;
+caches.keys().then(ks=>ks.forEach(k=>{if((k.indexOf('corpus-modelos:')===0||k.indexOf('corpus-datos:')===0)&&k!==CM&&k!==CD)caches.delete(k);})).catch(()=>{});
+window.fetch=function(u,o){if(typeof u!=='string'||!OK.test(u)||(o&&o.method&&o.method!=='GET'))return of(u,o);
+  if(/^data\//.test(u))return of(u,o).then(r=>{if(r.ok&&r.status===200)caches.open(CD).then(c=>c.put(u,r.clone())).catch(()=>{});return r;}).catch(e=>caches.open(CD).then(c=>c.match(u)).then(h=>h||Promise.reject(e)));
+  return caches.open(cn(u)).then(c=>c.match(u).then(h=>h||of(u,o).then(r=>{if(r.ok&&r.status===200)c.put(u,r.clone()).catch(()=>{});return r;}))).catch(()=>of(u,o));};
+}catch(e){}})();</script><script>/* Una sola descarga por sesión de cada archivo de datos (data/*.json): las peticiones repetidas reutilizan la primera respuesta. */
+(function(){try{const of=window.fetch.bind(window),M=new Map();window.fetch=function(u,o){if(typeof u==='string'&&/^data\/[^?]+\.json$/.test(u)&&!(o&&o.method&&o.method!=='GET')){let p=M.get(u);if(!p){p=of(u,o).then(r=>{if(!r.ok)M.delete(u);return r;},e=>{M.delete(u);throw e;});M.set(u,p);}return p.then(r=>r.clone());}return of(u,o);};}catch(e){}})();</script>
+<script>/* Carga rápida: pide ya los modelos que se usaron la última vez (o los de inicio), en paralelo con el resto de la página */
+(function(){try{if(!/^https?:$/.test(location.protocol))return;let l=null;try{l=JSON.parse(localStorage.getItem("corpus.pre")||"null");}catch(e){}if(!Array.isArray(l)||!l.length)l=["m2/oseo.txt","m2/muscular.txt"];const P=window.__PRE={};l=l.filter(u=>/^m2\/(?!importado)[\w.-]+\.txt$/.test(u)).slice(0,4);l.forEach((u,i)=>{P[u]=fetch(u,{priority:i?"low":"high"}).catch(()=>null);});for(const d of ["draco/draco_wasm_wrapper.js","draco/draco_decoder.wasm"])document.head.insertAdjacentHTML("beforeend",'<link rel="preload" as="fetch" crossorigin="anonymous" href="'+d+'">');}catch(e){}})();</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- tipografías incluidas en la app (SIL OFL 1.1, ver fonts/LICENSE-*.txt): funcionan sin conexión y sin pedir nada a terceros -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>

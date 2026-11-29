@@ -1,0 +1,173 @@
+/* ───────── Reglas cinemáticas y ajustes del modelo: límites articulares, ritmo escapulohumeral y rotaciones acopladas ─────────
+   Toda postura (rango articular, pruebas clínicas y movimientos funcionales) pasa por aquí antes de deformar el modelo.
+   Valores en la convención del lado derecho (grados). */
+const LIM={shoulder:{x:[-180,60],z:[-180,45],y:[-90,110],w:[-45,125]},sc:{z:[-30,10],y:[-15,15]},acr:{z:[-45,5],x:[-30,30],y:[-30,30]},elbow:{x:[-150,13]},wrist:{x:[-80,70],z:[-25,35]},
+ hip:{x:[-125,30],z:[-45,30],y:[-45,45]},knee:{x:[-10,140],y:[-40,30],z:[-10,10]},ankle:{x:[-25,50],z:[-15,35]},
+ cervical:{x:[-50,50],z:[-45,45],y:[-60,60]},ao:{x:[-25,15]},aa:{y:[-45,45]},trunk:{x:[-30,85],z:[-35,35],y:[-45,45]},lumb:{x:[-25,55],z:[-20,20],y:[-6,6]},thor:{x:[-25,40],z:[-30,30],y:[-40,40]},
+ tmj:{x:[0,35],y:[-12,12]},cmc:{x:[-70,10],z:[-20,20],y:[-10,50]},mcp1:{z:[-10,60]},ip1:{z:[-20,80]}};
+for(const f of [2,3,4,5]){LIM['mcp'+f]={x:[-90,45],z:[-25,25]};LIM['pip'+f]={x:[-110,0]};LIM['dip'+f]={x:[-90,10]};}for(const f of [1,2,3,4,5])LIM['mtp'+f]={x:[-70,45]};
+/* ───── Articulación escapulotorácica ─────
+   El contorno real del tórax se guarda como un mapa de radios (por altura y ángulo alrededor del eje del tórax),
+   construido con las costillas 1.ª a 10.ª y rellenando los espacios intercostales. La escápula debe deslizarse sobre
+   ese contorno: en cada postura se busca la menor corrección de su báscula (x) y de su rotación interna-externa (y)
+   que la deja apoyada con la misma separación que en reposo (serrato anterior y subescapular), sin atravesar nunca
+   las costillas ni separarse de ellas (escápula alada). */
+let STC=null;const STC_DY=0.01,STC_DT=2,STC_C=new Map();
+function stcInit(){if(BONEV!==BONEV0)boneReset();if(STC&&STC.ok)return STC;
+  const ribs=meshes.filter(m=>m.userData.c&&sexOk(m.userData.sys)&&/^(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth) rib$/.test(m.userData.c.en));
+  const scs={R:null,L:null};for(const m of meshes){const c=m.userData.c;if(c&&c.en==='Scapula'&&sexOk(m.userData.sys)){if(c.side==='derecho')scs.R=m;else if(c.side==='izquierdo')scs.L=m;}}
+  if(ribs.length<16||!scs.R)return null;
+  let zc=0,n0=0,y0=1e9,y1=-1e9;const P=[];for(const m of ribs){const a=m.userData.rest||m.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){P.push(a[i],a[i+1],a[i+2]);zc+=a[i+2];n0++;if(a[i+1]<y0)y0=a[i+1];if(a[i+1]>y1)y1=a[i+1];}}zc/=n0;
+  const NY=Math.ceil((y1-y0)/STC_DY)+1,NT=360/STC_DT,R=new Float32Array(NY*NT).fill(-1);
+  for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2]-zc,r=Math.hypot(x,z);const iy=Math.round((y-y0)/STC_DY),it=((Math.round(Math.atan2(x,z)*180/Math.PI/STC_DT)%NT)+NT)%NT,q=iy*NT+it;if(r>R[q])R[q]=r;}
+  /* espacios intercostales: se rellenan por interpolación vertical entre costillas, y luego se suaviza en ángulo */
+  for(let it=0;it<NT;it++){let last=-1;for(let iy=0;iy<NY;iy++){const q=iy*NT+it;if(R[q]<0)continue;if(last>=0&&iy-last>1){const a=R[last*NT+it],b=R[q];for(let k=last+1;k<iy;k++)R[k*NT+it]=a+(b-a)*(k-last)/(iy-last);}last=iy;}}
+  const R2=new Float32Array(R);for(let iy=0;iy<NY;iy++)for(let it=0;it<NT;it++){let m=R[iy*NT+it];for(const d of [-1,1]){const v=R[iy*NT+((it+d+NT)%NT)];if(v>m)m=v;}R2[iy*NT+it]=m;}
+  const map={y0,NY,NT,zc,R:R2};
+  const side={};for(const s of ['R','L']){const m=scs[s];if(!m)continue;const a=m.userData.rest||m.geometry.attributes.position.array,n=a.length/3,st=Math.max(1,(n/500)|0),pts=[];
+    for(let i=0;i<n;i+=st)pts.push(new V3(a[i*3],a[i*3+1],a[i*3+2]));
+    let g0=1e9;const gs=pts.map(p=>{const g=stcG(map,p);if(g<g0)g0=g;return g;});
+    /* solo cuentan los puntos de la cara costal: los que en reposo están a menos de 3 cm del tórax */
+    const near=pts.filter((p,i)=>gs[i]<g0+0.03);side[s]={pts:near,g0};}
+  STC={ok:true,map,side};return STC;}
+/* separación de un punto al contorno torácico (positiva fuera, negativa dentro); fuera del mapa no limita */
+function stcG(M,p){const iy=Math.round((p.y-M.y0)/STC_DY);if(iy<0||iy>=M.NY)return 1;const z=p.z-M.zc,it=((Math.round(Math.atan2(p.x,z)*180/Math.PI/STC_DT)%M.NT)+M.NT)%M.NT,R=M.R[iy*M.NT+it];if(R<0)return 1;return Math.sqrt(p.x*p.x+z*z)-R;}
+const _stq=new V3();
+const _stm=new THREE.Matrix4(),_stn=new Q(),_stt=new V3();
+function stcMin(T,S,qa,pa,qs,ps){let mn=1e9;/* los dos giros, en una matriz */const e=_stm.makeRotationFromQuaternion(_stn.copy(qs).multiply(qa)).elements,t=_stt.copy(pa).sub(ps).applyQuaternion(qs).add(ps);for(const p of T.side[S].pts){const x=p.x-pa.x,y=p.y-pa.y,z=p.z-pa.z;_stq.set(e[0]*x+e[4]*y+e[8]*z+t.x,e[1]*x+e[5]*y+e[9]*z+t.y,e[2]*x+e[6]*y+e[10]*z+t.z);const g=stcG(T.map,_stq);if(g<mn)mn=g;}return mn;}
+function stcApply(c,side){const T=stcInit();if(!T)return;
+  for(const k of Object.keys(c)){const [node,sx]=k.split('_');if(node!=='acr')continue;const S=sx||side;if(!T.side[S])continue;
+    const ja=JOINTS['acr_'+S],js=JOINTS['sc_'+S];if(!ja||!js)continue;const ks='sc'+(sx?'_'+sx:'');
+    const ca=c[k],rq=v=>({x:Math.round(v.x*2)/2,y:Math.round(v.y*2)/2,z:Math.round(v.z*2)/2,w:Math.round((v.w||0)*2)/2}),c0=rq(ca),cs=rq(c[ks]||{x:0,y:0,z:0,w:0}),qs=qOf('sc_'+S,cs),g0=T.side[S].g0,tol=0.003;/* la búsqueda usa los ángulos redondeados de su clave: si usaba los de la primera postura que la pedía, el resultado dependía de por dónde se había pasado antes */
+    const ck=S+[ca.x,ca.y,ca.z,ca.w||0,cs.x,cs.y,cs.z,cs.w||0].map(v=>Math.round(v*2)).join(',');const hit=STC_C.get(ck);if(hit){ca.x+=hit[0];ca.y+=hit[1];continue;}
+    const ev=(dx,dy)=>stcMin(T,S,qOf('acr_'+S,{x:c0.x+dx,y:c0.y+dy,z:c0.z,w:c0.w}),ja.pivot,qs,js.pivot);
+    const m0=ev(0,0);if(m0>=g0-tol&&m0<=g0+0.012){STC_C.set(ck,[0,0]);continue;}
+    /* corrección mínima que la deja apoyada: búsqueda gruesa (4°) y fina (1°) */
+    const cost=(dx,dy,m)=>{const d=m-g0;return (d<-tol?1e3*(-d-tol):0)+(d>0.012?30*(d-0.012):0)+0.0003*(dx*dx+dy*dy);};
+    let best={dx:0,dy:0,v:cost(0,0,m0)};
+    for(let dx=-32;dx<=32;dx+=4)for(let dy=-32;dy<=32;dy+=4){const v=cost(dx,dy,ev(dx,dy));if(v<best.v)best={dx,dy,v};}
+    const b0=best;for(let dx=b0.dx-3;dx<=b0.dx+3;dx++)for(let dy=b0.dy-3;dy<=b0.dy+3;dy++){const v=cost(dx,dy,ev(dx,dy));if(v<best.v)best={dx,dy,v};}
+    if(STC_C.size>4000)STC_C.clear();STC_C.set(ck,[best.dx,best.dy]);ca.x+=best.dx;ca.y+=best.dy;}}
+
+let TILT=-0.8,WRAP=0.15,SCY=0.8;
+/* ───── Complejo del hombro según la ISB (Wu 2005) ─────
+   Los valores del hombro que recibe physio son la posición del húmero respecto al TÓRAX (plano de elevación, elevación
+   y rotación axial), que es lo que mide el goniómetro. A partir de la elevación real del húmero se colocan la clavícula
+   y la escápula con datos medidos in vivo con agujas óseas (Ludewig et al. 2009; Borstad y Ludewig 2002), la escápula
+   se apoya sobre el contorno de las costillas (stcApply) y por último se calcula la glenohumeral que falta para que el
+   húmero quede exactamente donde se pidió: GH = (clavícula·escápula)⁻¹ · húmero-tórax. */
+/* rotación superior escapulotorácica añadida a la de reposo (°) según la elevación húmero-torácica (°) */
+const ST_UR=[[0,0],[20,3],[40,11],[60,17],[80,24],[100,30],[120,35],[150,42],[180,47]];
+function stInterp(T,e){if(e<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++){if(e<=T[i][0]){const [a,va]=T[i-1],[b,vb]=T[i];return va+(vb-va)*(e-a)/(b-a);}}return T[T.length-1][1];}
+const _cl=(v,a,b)=>v<a?a:v>b?b:v,_ss=t=>{t=_cl(t,0,1);return t*t*(3-2*t);};
+function physio(c,side){
+  for(const k of Object.keys(c)){const [node,sx]=k.split('_');const S=sx||side,fl=S==='L'?-1:1,v=c[k];
+    if(node==='shoulder'){const ab=-(v.z*fl);
+      if(ab>90)v.y-=(ab-90)*0.5*fl;/* rotación externa glenohumeral necesaria para que el troquíter pase bajo el acromion */
+      if(-v.x>90)v.y+=(-v.x-90)*0.5*fl;/* al flexionar por encima de la horizontal el húmero rota hacia dentro (acoplamiento simétrico al de la abducción; la cantidad es orientativa y está pendiente de contrastar y de revisión profesional). Sin esa rotación, el giro calculado del húmero sobre su eje largo respecto a la escápula era tan grande que las mallas del redondo mayor y el dorsal ancho tenían que rodear el hueso */
+      const hz=(v.w||0)*fl;if(hz>20){const kc='sc'+(sx?'_'+sx:'');c[kc]=c[kc]||{x:0,y:0,z:0,w:0};c[kc].y+=Math.min(15,(hz-20)*0.16)*fl;}}}
+  for(const k of Object.keys(c)){const [node,sx]=k.split('_');const S=sx||side,fl=S==='L'?-1:1,v=c[k],L=LIM[node];if(!L)continue;
+    for(const ax of ['x','y','z','w']){if(!L[ax]||!v[ax])continue;const f=ax==='x'?1:fl;let r=v[ax]*f;let [lo,hi]=L[ax];
+      if(node==='knee'&&ax==='y'){const g=Math.max(0,Math.min(1,(v.x||0)/60));lo*=g;hi*=g;}
+      r=Math.max(lo,Math.min(hi,r));v[ax]=r*f;}}
+  /* clavícula y escápula a partir de la posición real del húmero */
+  const HT=[];
+  for(const k of Object.keys(c)){const [node,sx]=k.split('_');if(node!=='shoulder')continue;const S=sx||side,fl=S==='L'?-1:1,v=c[k],J=JOINTS['shoulder_'+S],JA=JOINTS['acr_'+S];if(!J||!JA)continue;
+    const qHT=qOf('shoulder_'+S,{x:v.x||0,y:v.y||0,z:v.z||0,w:v.w||0});const d0=J.long.clone().negate(),d=d0.clone().applyQuaternion(qHT);
+    const E=Math.acos(_cl(d.dot(d0),-1,1))*180/Math.PI,az=Math.atan2(d.z,-d.x*fl)*180/Math.PI;
+    /* con el brazo por detrás del plano frontal (extensión) la escápula apenas rota hacia arriba */
+    const hm=Math.hypot(d.x,d.z),wa=_ss((az+45)/35),wgt=wa+(1-wa)*(1-_ss((hm-0.2)/0.35)),e=E*wgt;/* cerca de la vertical el plano no está definido: se cuenta toda la elevación */if(e<0.5)continue;
+    const kc='sc'+(sx?'_'+sx:''),ka='acr'+(sx?'_'+sx:'');c[kc]=c[kc]||{x:0,y:0,z:0,w:0};c[ka]=c[ka]||{x:0,y:0,z:0,w:0};
+    if(JA.zax0){JA.zax=JA.zax0.clone();JA.xax=JA.xax0.clone();}/* ejes propios de la escápula: rotación superior en su plano y báscula sobre su espina */
+    c[kc].z-=6*_cl(e/150,0,1)*fl;            /* elevación esternoclavicular: unos 6° (Ludewig 2009) */
+    c[kc].y-=16*_ss((e-20)/140)*fl;          /* retracción esternoclavicular: unos 16° */
+    c[ka].z-=stInterp(ST_UR,e)*fl;           /* rotación superior escapulotorácica */
+    c[ka].x-=21*_ss((e-20)/150);             /* báscula posterior: unos 21° */
+    HT.push([k,S,kc,ka,qHT]);}
+  try{stcApply(c,side);}catch(e){}
+  for(const [k,S,kc,ka,qHT] of HT){const qs=qOf('sc_'+S,c[kc]),qa=qOf('acr_'+S,c[ka]);c[k].q=qs.multiply(qa).invert().multiply(qHT);}
+  return c;}
+function comps(t){const c={};const add=(k,ax,deg)=>{c[k]=c[k]||{x:0,y:0,z:0,w:0};c[k][ax]+=deg;};
+  const flip=ax=>(ax==='x'?1:sideSign());const help=curM.helpFn?curM.helpFn(angle):(curM.help||{});
+  for(const k in help){const [ax,d]=help[k];add(k,ax,d*flip(ax));}
+  add(curM.mainNode||curJ.node,curM.ax,(curM.sg*t+(curM.off||0))*flip(curM.ax));return physio(c,romSide);}
+/* v173: en la lateralidad, la mandíbula gira cerca del cóndilo del lado al que va la barbilla y el contrario avanza (girando sobre el punto medio,
+   ese cóndilo retrocedía unos 8 mm hacia el conducto auditivo). Aproximación: no reproduce el descenso del cóndilo que avanza */
+function tmjSide(a){const y=a.q.y;if(Math.abs(y)<1e-5||!RIG.tmj_R)return;const W=new V3(...RIG[y<0?'tmj_R':'tmj_L']).sub(JOINTS.tmj.pivot),d=W.clone().sub(W.clone().applyQuaternion(a.q));a.tr=d.applyQuaternion(a.q.clone().invert());}
+function applyPose(){clearTimeout(GXA);/* si estaba pendiente colocarla, ya no hace falta */
+  if(!RIG) return;if(typeof CT!=='undefined'&&CT.on&&currentTab==='mov')return;
+  const q0=body.quaternion.clone(),p0=body.position.clone(),lp=SQ.lastPitch,lv=SQ.lv&&{...SQ.lv},sqOn=SQ.on&&currentTab==='mov';const active=(gait.on&&currentTab==='mov')?gaitActive():sqOn?sqActive():(currentTab==='mov'||contraction)?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];
+  for(const a of active)if(a.k==='tmj')tmjSide(a);
+  active.sort((a,b)=>(DEPTH[b.k.split('_')[0]]||0)-(DEPTH[a.k.split('_')[0]]||0));
+  if(gxHold(active)){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);return;}
+  if(!MUS_HQ&&active.length&&gxCambio()){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);shpSwap(MUS_LAST,false);clearTimeout(GXA);GXA=setTimeout(applyPose,0);return;}
+  const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);deform(active);if(gOn)gaitFloor();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}
+}
+/* var: applyPose puede ejecutarse antes de llegar a esta línea */
+var GXT=0,GXA=0;
+/* cadena proximal real: el húmero cuelga de la escápula (acromioclavicular y esternoclavicular), no solo del tronco */
+function arcChain(k){const P=PROX[k]||[];if(k==='shoulder')return ['acr','sc',...P];return P.flatMap(p=>p==='shoulder'?['shoulder','acr','sc']:[p]);}
+function posedPivot(k,active){const J=JOINTS[jname(k)];if(!J)return null;const p=J.pivot.clone();for(const pk of arcChain(k)){const a=active.find(x=>x.k===pk);if(!a)continue;const pv=JOINTS[a.jn].pivot;p.sub(pv).applyQuaternion(a.q).add(pv);}return p;}
+const GON_REF={shoulder:'hip',elbow:'shoulder',wrist:'elbow',hip:'shoulder',knee:'hip',ankle:'knee'};for(const f of [2,3,4,5]){GON_REF['mcp'+f]='wrist';GON_REF['pip'+f]='mcp'+f;GON_REF['dip'+f]='pip'+f;}
+function updateArc(active){
+  if((currentTab!=='mov'&&!contraction)||!RIG||gait.on||SQ.on||amNoArc()||(typeof PHY!=='undefined'&&PHY.on)){[arcLine,arcFan,arcRays,axisLine].forEach(o=>o.visible=false);if(axisLbl)axisLbl.on=false;gonHide();for(const x of LIGT){if(x.P){removePin(x.P);x.P=null;}if(x.tinted){applyTint(x.m);x.tinted=false;}}return;}
+  const k=curM.mainNode||curJ.node,J=JOINTS[jname(k)];if(!J){[arcLine,arcFan,arcRays,axisLine].forEach(o=>o.visible=false);gonHide();return;}
+  const proxK=arcChain(k).filter(p=>active.find(a=>a.k===p));
+  // pivot: apply proximal rotations (distal→proximal); parent rotation: product proximal-first
+  const piv=J.pivot.clone();
+  for(const pk of proxK){const a=active.find(x=>x.k===pk);const pv=JOINTS[a.jn].pivot;piv.sub(pv).applyQuaternion(a.q).add(pv);}
+  const pq=new Q();[...proxK].reverse().forEach(pk=>pq.multiply(active.find(x=>x.k===pk).q));
+  const base=comps(0)[k],full=comps(angle)[k];
+  /* el arco va del 0 real (sin el giro de la escápula) a la posición final del hueso, que sí lo incluye: así mide el movimiento total, como el goniómetro */
+  const pq0=new Q();[...proxK].filter(p=>p!=='acr'&&p!=='sc').reverse().forEach(pk=>pq0.multiply(active.find(x=>x.k===pk).q));
+  const N=40,pts=[],dir=new V3(...curM.dir),R=curJ.R;
+  for(let i=0;i<=N;i++){const f=i/N;const cm={x:base.x+(full.x-base.x)*f,y:base.y+(full.y-base.y)*f,z:base.z+(full.z-base.z)*f,w:base.w+(full.w-base.w)*f};
+    const q=(k==='shoulder'?pq0.clone():pq0.clone().slerp(pq,f)).multiply(qOf(jname(k),cm));/* en el hombro los valores ya son húmero-tórax (ISB) */pts.push(piv.clone().add(dir.clone().applyQuaternion(q).multiplyScalar(R)));}
+  arcLine.geometry.setFromPoints(pts);
+  const fan=[];for(let i=0;i<N;i++) fan.push(piv.x,piv.y,piv.z,pts[i].x,pts[i].y,pts[i].z,pts[i+1].x,pts[i+1].y,pts[i+1].z);
+  arcFan.geometry.setAttribute('position',new THREE.Float32BufferAttribute(fan,3));arcFan.geometry.computeBoundingSphere();
+  arcRays.geometry.setFromPoints([piv,piv.clone().add(pts[0].clone().sub(piv).multiplyScalar(1.25)),piv,piv.clone().add(pts[N].clone().sub(piv).multiplyScalar(1.25))]);
+  const col=new THREE.Color(cssVar(angle>curM.max?'--warn':'--ok'));
+  [arcLine,arcFan,arcRays].forEach(o=>{o.material.color.copy(col);o.visible=true;});mvAxis(k,piv,pq,R);mvLigTick();
+  {const u0=pts[0].clone().sub(piv).normalize(),u1=pts[N].clone().sub(piv).normalize();const hc=comps(Math.max(curM.max*0.5,10))[k];const uh=hc?dir.clone().applyQuaternion(pq.clone().multiply(qOf(jname(k),hc))).normalize():null;let n=uh?new V3().crossVectors(u0,uh):null;n=n&&n.lengthSq()>1e-6?n.normalize():null;
+    let uf=u0;const rk=GON_REF[k];if(rk&&curM.pl!=='tra'&&!(curM.pl==='fro'&&(k==='hip'||k==='ankle'))){const rp=posedPivot(rk,active);if(rp){const d=rp.sub(piv);if(d.lengthSq()>1e-8)uf=d.normalize();}}
+    gonUpdate(piv,uf,u1,n,R,col);}
+}
+const enEs=en=>{const r=Object.values(CAT).find(x=>x[1]===en&&x[4]==='muscular');return r?nameL(r):(LEN()?en:(INFO.mus[en]?.es||en));};
+/* v173: la lectura del codo es el giro desde la postura de reposo (unos 13° de flexión), no una medida clínica */
+function codoAviso(){return TL("En la postura de reposo del modelo, el codo no está completamente extendido. El simulador muestra el giro desde esa postura, que no equivale a una medida clínica. En goniometría, 0° corresponde al codo completamente extendido; se usan como referencias el epicóndilo lateral, el acromion y la estiloides radial.","In the model's resting posture, the elbow is not fully extended. The simulator shows rotation from that posture, which is not equivalent to a clinical measurement. In goniometry, 0° is full elbow extension; the lateral epicondyle, acromion and radial styloid process are used as landmarks.","Na postura de repouso do modelo, o cotovelo não está completamente estendido. O simulador mostra a rotação a partir dessa postura, que não equivale a uma medida clínica. Na goniometria, 0° corresponde ao cotovelo completamente estendido; são usados como referências o epicôndilo lateral, o acrômio e o processo estiloide do rádio.");}
+function renderROM(){
+  $('#jointChips').innerHTML='';ROM.forEach(j=>{const b=document.createElement('button');b.textContent=j.n;b.setAttribute('aria-pressed',j===curJ);b.onclick=()=>{amStop();if(CT.on)ctStop();if(gait.on)setGait(false);if(PHY.on)phyStop();curJ=j;curM=j.moves[0];angle=0;stopPlay();renderROM();};$('#jointChips').appendChild(b);});
+  $('#moveChips').innerHTML='';curJ.moves.forEach(mv=>{const b=document.createElement('button');b.textContent=mv.n;b.setAttribute('aria-pressed',mv===curM);b.onclick=()=>{amStop();if(CT.on)ctStop();if(gait.on)setGait(false);curM=mv;angle=0;stopPlay();renderROM();};$('#moveChips').appendChild(b);});
+  const sideTxt=curJ.sided?(romSide==='R'?'derecho':'izquierdo'):(curM.ax==='x'?'':romSide==='R'?'hacia la derecha':'hacia la izquierda');
+  $('#angle').max=Math.round(curM.max);$('#angle').value=angle;
+  const ag=curM.ag.filter(en=>Object.values(CAT).some(r=>r[1]===en));
+  $('#moveInfo').innerHTML=`<dt>Plano</dt><dd><b style="color:var(${planeCols[curM.pl]})">${PL_N[curM.pl]}</b></dd><dt>Eje</dt><dd>${AX_N[curM.pl]}</dd><dt>Rango</dt><dd style="font-family:var(--f-mono)">0–${curM.max}${curM.u||'°'}</dd>${curJ.id==='codo'?`<dd class="small muted" style="grid-column:1/-1">${esc(codoAviso())}</dd>`:''}${sideTxt?`<dt>Lado</dt><dd>${sideTxt}</dd>`:''}<dt>Agonistas</dt><dd>${ag.map(en=>`<button class="link" data-agon="${esc(en)}">${esc(enEs(en))}</button>`).join(', ')||'—'}</dd><dt>${TL('Se estiran','Stretched','Se alongam')}</dt><dd class="cAg" style="color:#8fb8ff">${(curM.ant||[]).filter(en=>Object.values(CAT).some(r=>r[1]===en)).map(en=>esc(enEs(en))).join(', ')||'—'}</dd><dt>${TL('Ligamentos que se tensan','Ligaments that tighten','Ligamentos que se tensionam')}</dt><dd class="cAn" style="color:#ff8a6b">${(curM.lig||[]).map(en=>{const r=Object.values(CAT).find(x=>x[1]===en);return esc(r?nameL(r):en);}).join(', ')||'—'}</dd>`;
+  $('#moveInfo').querySelectorAll('[data-agon]').forEach(b=>b.onclick=()=>{const side=curJ.sided?(romSide==='R'?'derecho':'izquierdo'):'derecho';const r=Object.values(CAT).find(x=>x[1]===b.dataset.agon&&x[4]==='muscular'&&(!x[5]||x[5]===side));if(r)goTo(r[0]);});
+  const pair={sag:'flexión y extensión',fro:'abducción, aducción e inclinaciones',tra:'rotaciones'}[curM.pl];
+  $('#moveTip').innerHTML=`<h3>Cómo razonarlo</h3><p>${TL(`La ${curM.n.toLowerCase()} ocurre en el plano ${PL_N[curM.pl].toLowerCase()} alrededor del eje ${AX_N[curM.pl].split(' ')[0].toLowerCase()}, perpendicular a ese plano. Movimientos de este plano: ${pair}.`,`${trW(curM.n)} takes place in the ${{sag:'sagittal',fro:'frontal',tra:'transverse'}[curM.pl]} plane, around the ${{sag:'frontal',fro:'sagittal',tra:'longitudinal'}[curM.pl]} axis, which is perpendicular to that plane. Movements in this plane: ${{sag:'flexion and extension',fro:'abduction, adduction and lateral flexion',tra:'rotations'}[curM.pl]}.`,`${trW(curM.n)} ocorre no plano ${{sag:'sagital',fro:'frontal',tra:'transversal'}[curM.pl]}, em torno do eixo ${{sag:'frontal',fro:'sagital',tra:'longitudinal'}[curM.pl]}, perpendicular a esse plano. Movimentos neste plano: ${{sag:'flexão e extensão',fro:'abdução, adução e inclinações',tra:'rotações'}[curM.pl]}.`)}</p>`;
+  const g=curM.gon;
+  $('#moveGon').innerHTML=`<h3>Goniometría</h3><dl class="kv" style="margin-top:4px"><dt>Posición</dt><dd>${curM.pos}</dd><dt>${g[1]?TL('Fulcro','Fulcrum','Fulcro'):'Método'}</dt><dd>${g[0]}</dd>${g[1]?`<dt>Brazo fijo</dt><dd>${g[1]}</dd><dt>Brazo móvil</dt><dd>${g[2]}</dd>`:''}<dt>Sensación final</dt><dd>${curM.ef}</dd></dl>`;
+  mvLigSetup();updateReadout();applyPose();applyAgonists();applyAntagonists();renderLog();if(typeof renderCT==='function')renderCT();if(window.goniRefresh)goniRefresh();
+}
+function applyAgonists(){if(gait.on){gaitAgonists();return;}if(SQ.on){sqAgonists();return;}
+  const ens=(currentTab==='mov'&&agOn)?curM.ag:[];const sideName=romSide==='R'?'derecho':'izquierdo';
+  for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c;
+    const want=ens.includes(c.en)&&(!curJ.sided||!c.side||c.side===sideName)&&(!curM.lados||amLado(curM,c));if(!!m.userData.ag!==want){m.userData.ag=want;refreshState(m);}}
+  applyAntagonists();
+}
+function updateReadout(){const over=angle>curM.max;const U=curM.u||'°';$('#deg').innerHTML=`${Math.round(angle)}${U}<small> / ${curM.max}${U}</small>`;
+  const st=$('#status');st.textContent=over?'Por encima de la referencia':angle===0?'Posición de partida':curM.sim?(angle>=curM.max?'Extensión completa':''):'Dentro del rango de referencia';st.style.color=over?'var(--warn)':angle===0?'var(--muted)':'var(--ok)';
+  const mx=curM.max*1.25;$('#scaleOk').style.width=(curM.max/mx*100)+'%';$('#scaleMk').style.left=`calc(${Math.min(100,angle/mx*100)}% - 1.5px)`;}
+let poseRaf=0;function schedulePose(){if(poseRaf)return;poseRaf=requestAnimationFrame(()=>{poseRaf=0;applyPose();});}
+$('#angle').addEventListener('input',e=>{stopPlay();angle=+e.target.value;updateReadout();schedulePose();});
+$('#zero').onclick=()=>{stopPlay();angle=0;$('#angle').value=0;updateReadout();applyPose();};
+function stopPlay(){playing=false;$('#play').textContent='Animar rango';}
+/* al entrar en un módulo (recorrido, prueba, marcha o caso) se detiene lo anterior y el cuerpo vuelve a la posición anatómica */
+function resetActivity(keep){if(keep!=='am')try{amStop();}catch(e){}try{if(keep!=='ct'&&typeof CT!=='undefined'&&CT.on)ctStop();}catch(e){}try{if(keep!=='phy'&&typeof PHY!=='undefined'&&PHY.on)phyStop();}catch(e){}try{if(keep!=='gait'&&gait.on)setGait(false);}catch(e){}try{if(keep!=='sq'&&SQ.on)setSq(false);}catch(e){}stopPlay();if(angle!==0){angle=0;try{const r=$('#angle');if(r)r.value=0;renderROM();}catch(e){}}applyPose();}
+$('#play').onclick=()=>{if(CT.on)ctStop();if(gait.on)setGait(false);playing=!playing;playT=0;$('#play').textContent=playing?'Detener':'Animar rango';};
+$('#focusJ').onclick=()=>{if(!RIG)return;const J=JOINTS[jname(curM.mainNode||curJ.node)];focusOn(J.pivot.clone(),Math.max(curJ.R<0.1?0.28:0.7,curJ.R*6));setView({sag:romSide==='R'?'latd':'lati',fro:'ant',tra:'ant'}[curM.pl]);};
+function setSide(s){romSide=s;store.set('side',s);$('#side-R').setAttribute('aria-pressed',s==='R');$('#side-L').setAttribute('aria-pressed',s==='L');renderROM();}
+$('#side-R').onclick=()=>setSide('R');$('#side-L').onclick=()=>setSide('L');
+document.querySelectorAll('#mvView [data-v]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===mvView);b.onclick=()=>setMvView(b.dataset.v);});$('#agChk').checked=agOn;$('#agChk').onchange=e=>{agOn=e.target.checked;store.set('agon',agOn);applyAgonists();};
+

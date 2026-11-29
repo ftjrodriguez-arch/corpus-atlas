@@ -1,0 +1,368 @@
+<header>
+  <div class="brand"><b>Corpus</b><span>Atlas anatómico 3D</span></div>
+  <div class="seg" role="group" aria-label="Cuerpo">
+    <button id="b-m" aria-pressed="true">Hombre</button>
+    <button id="b-f" aria-pressed="false">Mujer</button>
+  </div>
+  <div class="hdr-r">
+    <button class="icon-btn" id="setBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="pop setpop" id="setPop" role="dialog" aria-label="Ajustes" hidden>
+    <div class="card" id="pwaHint" style="padding:9px 10px;gap:4px"><b style="font-size:13px">Instalar como app (sin conexión)</b><span class="muted small">Abre la versión instalable en Chrome, Edge o Safari, pulsa «Instalar app» y luego «Descargar todo». Funciona sin internet en Android, iPhone, tablet y ordenador.</span><a class="btn" href="https://ftjrodriguez-arch.github.io/corpus-atlas/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Abrir versión instalable</a></div>
+    <div class="poprow"><span>Idioma</span><div class="seg" role="group" aria-label="Idioma" id="langSeg">
+    <button data-lang="es" aria-pressed="true" title="Español">ES</button>
+    <button data-lang="en" aria-pressed="false" title="English">EN</button>
+    <button data-lang="pt" aria-pressed="false" title="Português">PT</button>
+    <button data-lang="fr" aria-pressed="false" title="Français">FR</button>
+    <button data-lang="de" aria-pressed="false" title="Deutsch">DE</button>
+  </div></div>
+    <div class="poprow"><span>Tema</span><div class="seg" role="group" aria-label="Tema de color" id="themeSeg"><button data-theme-set="dark" aria-pressed="true">Oscuro</button><button data-theme-set="light" aria-pressed="false">Claro</button><button data-theme-set="auto" aria-pressed="false">Auto</button></div></div>
+    <div class="poprow"><span>Modo</span><div class="seg" role="group" aria-label="Modo de uso">
+    <button id="m-stu" aria-pressed="true">Estudiante</button>
+    <button id="m-pro" aria-pressed="false">Profesional</button>
+  </div></div>
+    <label class="chk"><input type="checkbox" id="liteChk"> Modo ligero para móviles modestos (menos resolución y efectos)</label>
+    <details class="keys"><summary>Atajos de teclado</summary><p class="small muted">Flechas: girar · + / −: acercar · 1–6: vistas · X: rayos X · E: estudio · Esc: deseleccionar · /: buscar</p></details>
+    <details class="keys" id="progDl"><summary>Tu progreso y Corpus sin internet</summary>
+        <p class="small muted">Tu progreso (lecciones, exámenes, repaso, ajustes) se guarda solo en este dispositivo. Para pasarlo a otro, guárdalo en un archivo y ábrelo allí.</p>
+        <div class="row"><button class="btn" id="progExp">Guardar mi progreso</button><button class="btn" id="progImpB">Cargar progreso</button><input type="file" id="progImp" accept=".json,application/json" hidden></div>
+        <p class="small muted" style="margin-top:8px">Corpus completo para un ordenador sin internet o una memoria USB (unos 75 MB): descárgalo, descomprímelo y abre «ABRIR CORPUS» (Windows, Mac o Linux). Las instrucciones vienen dentro.</p>
+        <a class="btn" href="https://github.com/ftjrodriguez-arch/corpus-atlas/archive/refs/heads/main.zip" rel="noopener">Descargar Corpus completo (.zip)</a>
+    </details>
+    <details class="keys"><summary>Créditos y licencias</summary>
+        <p class="credit">Modelos 3D: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener">Z-Anatomy</a> (CC BY-SA 4.0), derivados de BodyParts3D, Copyright© The Database Center for Life Science licensed by CC Attribution-Share Alike 2.1 Japan. Mallas optimizadas para la web y fichas en español redactadas para Corpus; distribuidas bajo CC BY-SA 4.0.</p>
+        <p class="credit">Modelo femenino: <a href="https://github.com/hubmapconsortium/ccf-3d-reference-object-library" target="_blank" rel="noopener">HuBMAP Human Reference Atlas, 3D Reference Object Library (Visible Human Female, v1.3)</a>, CC BY 4.0. Mallas reducidas y realineadas para Corpus; nombres y fichas en español añadidos.</p>
+        <p class="credit">Corazón y grandes vasos del tórax: Browne K., Schlehlein H. (2024), <a href="https://doi.org/10.48539/HBM564.WKNG.249" target="_blank" rel="noopener">3D Reference Organ for Heart, Male v1.3</a> y <a href="https://doi.org/10.48539/HBM473.XTPP.725" target="_blank" rel="noopener">Blood Vasculature, Male v1.3</a>, HuBMAP Human Reference Atlas, CC BY 4.0 (datos del Visible Human Project). Extraídos, recortados y registrados al atlas para Corpus.</p>
+        <p class="credit">Basado en el conjunto de datos <i>Visible Human Project®</i> de la U.S. National Library of Medicine. Nombres latinos y españoles: Terminologia Anatomica (FIPAT).</p>
+        <p class="credit">Músculos modelados para Corpus (v140–v143), lecciones, exámenes, kinesiología y biomecánica, variantes anatómicas, casos, glosario y fichas: redactados para Corpus, CC BY-SA 4.0. Rangos articulares por edad y sexo: CDC Normal Joint Range of Motion Study (Soucie et al., 2011), dominio público.</p>
+        <p class="credit">Programa: código de Corpus con licencia MIT; <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT); decodificador <a href="https://github.com/google/draco" target="_blank" rel="noopener">Draco</a> (Apache 2.0, Google); tipografías Spectral, Public Sans y JetBrains Mono (SIL Open Font License 1.1), incluidas en la app.</p>
+        <p class="credit">Privacidad: Corpus no tiene cuentas ni servidor propio. Tu progreso se guarda solo en este dispositivo. Para saber cuántas personas lo usan se cuentan las visitas de forma anónima con GoatCounter, sin cookies ni datos personales.</p>
+        <p class="credit">Puedes usar, copiar, adaptar y compartir Corpus libremente, también en clases y cursos, citando la fuente y compartiendo las mejoras con la misma licencia (CC BY-SA 4.0). Detalle en los archivos LICENSE, LICENSE-DATA.md y ATTRIBUTION.md del repositorio.</p>
+    </details>
+  </div>
+</header>
+
+<main>
+  <section class="stage" id="stage" aria-label="Modelo 3D del cuerpo humano">
+    <canvas id="cv" tabindex="0" role="img" aria-label="Modelo 3D interactivo del cuerpo humano. Flechas para girar, más y menos para acercar, 1 a 6 para las vistas, X para rayos X."></canvas>
+    <svg class="pinsvg" id="pinSvg" aria-hidden="true"></svg>
+    <div class="phy" id="phyBox" hidden>
+      <canvas id="phyInset" hidden aria-hidden="true"></canvas><div id="phySub" hidden aria-live="off"></div>
+      <div class="phycard" role="region" aria-label="Fisiología en acción">
+        <div class="phyhead"><span class="phykick"><span id="phyKick">Corazón y circulación</span> · <span id="phyNum">1 / 7</span></span><button class="phyopts" id="phyOpts" aria-label="Opciones" title="Opciones">⋯</button><button class="phyx" id="phyClose" aria-label="Cerrar">✕</button></div>
+        <h2 id="phyTitle">Corazón en acción</h2>
+        <div class="phyPhase"><b id="phyPhase">Diástole</b><span id="phyValves"></span></div>
+        <p id="phyText"></p><button class="phymore" id="phyMore">Leer más</button>
+        <div class="phyctl"><button class="btn" id="phyPrev">← Anterior</button><div class="phydots" id="phyDots"></div><button class="btn pri" id="phyNext">Siguiente</button></div>
+        <div class="phyopt"><button id="phyPlay" aria-pressed="false">Pausa</button><button id="phySlow" aria-pressed="false">Cámara lenta</button><button id="phySound" aria-pressed="false">Sonido</button><button id="phyVoice" aria-pressed="false">Narración</button><button id="phyAuto" aria-pressed="false">▶ Ver como vídeo</button><select id="phyVoiceSel" aria-label="Voz" hidden></select></div>
+      </div>
+    </div>
+
+    <div class="labels" id="labels"></div>
+    <div class="laser" id="laser" hidden></div>
+    <div class="hint">
+      <p id="hintTxt">Arrastra para girar · pasa el ratón para ver nombres · rueda para acercar · clic derecho para desplazar · toca una estructura para identificarla</p>
+      <span class="quizbar" id="quizbar" hidden></span>
+    </div>
+    <div class="loader" id="loader" hidden><span id="loadTxt">Cargando…</span><div class="bar"><i id="loadBar"></i></div></div>
+    <div class="actbar" id="actbar" hidden>
+      <span class="actname" id="actName"></span>
+      <div class="actbtns">
+        <button id="aPin">Etiquetar</button>
+        <button id="aIso">Aislar 360°</button>
+        <button id="aJoint">Ver la articulación</button>
+        <button id="aMove">Moverla</button>
+        <button id="aExt">Extraer</button>
+        <button id="aHide">Ocultar</button>
+        <button id="aVec">Vectores O→I</button>
+        <button id="aCon">Simular contracción</button>
+        <button id="aAsk">Preguntar a la IA</button>
+      </div>
+    </div>
+    <div class="conchip" id="conChip" hidden></div>
+    <div class="conchip animchip" id="animChip" hidden></div>
+    <div class="legend jleg" id="jointLeg" hidden><span><i class="dot" style="background:#c3d0de"></i><b data-t>Ligamentos</b></span><span><i class="dot" style="background:#4f9fd0"></i><b data-t>Cartílago, discos y meniscos</b></span><span><i class="dot" style="background:#a9bfd6;opacity:.6"></i><b data-t>Cápsula (translúcida)</b></span><span><i class="dot" style="background:#e9e2cf"></i><b data-t>Hueso</b></span></div>
+     <div class="legend" id="legend" hidden><span><i class="dot" style="background:var(--orig)"></i>Origen (proximal)</span><span><i class="dot" style="background:var(--ins)"></i>Inserción (distal)</span></div>
+    <div class="tools min" role="toolbar" aria-label="Herramientas de la vista">
+      <button class="icon-btn ttog" id="toolsTog" aria-expanded="false" aria-label="Herramientas" title="Herramientas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="icon-btn" id="viewMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Vistas" title="Vistas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg><span>Vistas</span></button>
+      <button class="icon-btn" id="phyBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Recorridos guiados" title="Recorridos guiados: el corazón, la respiración, los sistemas…"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 3 10 2-6 1.5 3H21"/></svg><span>Recorridos</span></button>
+      <button class="icon-btn" id="xrayBtn" aria-pressed="false" aria-label="Rayos X" title="Rayos X"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M7 7h3M7 11h3M7 15h3M14 9h3M14 13h3M14 17h3"/></svg><span>Rayos X</span></button>
+      <button class="icon-btn" id="studioBtn" aria-pressed="false" aria-label="Estudio" title="Estilo atlas: fondo negro, piel translúcida y tejidos realzados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg><span>Atlas</span></button>
+      <button class="icon-btn" id="shareBtn" aria-label="Compartir vista" title="Copia un enlace que abre el atlas exactamente en esta vista"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Compartir</span></button>
+      <button class="icon-btn" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Pantalla</span></button>
+      <button class="icon-btn" id="helpBtn" aria-label="Ayuda" title="Ayuda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span>Ayuda</span></button>
+    </div>
+    <div class="pop viewpop phypop" id="phyPop" role="menu" hidden><div class="phyhost"></div></div>
+    <div class="pop viewpop" id="viewPop" role="menu" hidden>
+      <div class="vgrid">
+        <button data-view="ant" role="menuitem">Anterior</button>
+        <button data-view="post" role="menuitem">Posterior</button>
+        <button data-view="latd" role="menuitem">Lateral D</button>
+        <button data-view="lati" role="menuitem">Lateral I</button>
+        <button data-view="sup" role="menuitem">Superior</button>
+        <button data-view="inf" role="menuitem">Inferior</button>
+      </div>
+      <button data-view="reset" role="menuitem" class="vreset">Restablecer</button>
+      <div class="vsep">Etiquetas y clase</div>
+      <button class="vreset" id="pinModeBtn" aria-pressed="false">Etiquetar al tocar</button>
+      <button class="vreset" id="pinClearBtn">Quitar etiquetas</button>
+      <button class="vreset" id="pngBtn">Guardar imagen (PNG)</button>
+      <button class="vreset" id="teachBtn" aria-pressed="false">Modo clase (proyector)</button>
+    </div>
+    <div class="welcome" id="welcome" hidden>
+      <div class="wcard">
+        <h2>Bienvenido a Corpus</h2>
+        <p class="muted">Un atlas del cuerpo humano en 3D, libre y gratuito. ¿Por dónde quieres empezar?</p>
+        <div class="wgrid">
+          <button data-w="explore"><b>Explorar</b><span>Gira, acerca y toca cualquier estructura para ver su ficha.</span></button>
+          <button data-w="dissect"><b>Disección</b><span>Retira el cuerpo capa por capa, de la piel al hueso.</span></button>
+          <button data-w="move"><b>Movimiento</b><span>Rangos articulares y el ciclo de la marcha, normal y patológica.</span></button>
+          <button data-w="study"><b>Estudiar</b><span>Casos clínicos, lecciones, práctica y repaso espaciado.</span></button>
+          <button data-w="physio"><b>Fisiología en acción</b><span>78 recorridos narrados: corazón, respiración, sinapsis, marcha, palancas… con modo vídeo y subtítulos.</span></button>
+          <button data-w="bio"><b>Biomecánica y kinesiología</b><span>Más de 300 preguntas clave con respuesta, al estilo de la fisiología articular de Kapandji.</span></button>
+          <button data-w="rc"><b>Razonamiento clínico</b><span>42 casos: lee la historia, elige la prueba, decide el diagnóstico y repasa el plan.</span></button>
+          <button data-w="ct"><b>Pruebas clínicas</b><span>56 maniobras animadas (Lachman, Neer, FABER…) y movimientos funcionales.</span></button>
+        </div>
+        <p class="small muted wtip">Arrastra para girar · pellizca o rueda para acercar · dos dedos o clic derecho para desplazar.</p>
+        <button class="btn" id="wClose">Empezar a explorar</button>
+        <a class="small muted wabout" href="presentacion.html" target="_blank" rel="noopener">Qué es Corpus y cómo compartirlo</a>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <div class="sheet-h" id="sheetH" role="button" tabindex="0" aria-label="Mostrar u ocultar el panel"><i></i></div>
+    <div class="ptop">
+      <div class="search">
+        <input id="q" type="search" placeholder="Buscar: supraespinoso, LCA, mediano…" autocomplete="off" aria-label="Buscar estructura">
+        <div class="results" id="results" hidden></div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="sistemas" aria-selected="true">Capas</button>
+        <button role="tab" data-tab="estr" aria-selected="false">Ficha</button>
+        <button role="tab" data-tab="lec" aria-selected="false">Estudiar</button>
+        <button role="tab" data-tab="mov" aria-selected="false">Movimiento</button>
+        <button role="tab" data-tab="planos" aria-selected="false">Planos</button>
+        <button role="tab" data-tab="glo" aria-selected="false">Glosario</button>
+      </div>
+    </div>
+    <div class="pbody">
+      <div class="view" id="tab-sistemas">
+        <div class="chips presets">
+          <button data-preset="osteo">Osteomuscular</button>
+          <button data-preset="artro">Articular</button>
+          <button data-preset="vasc">Vascular</button>
+          <button data-preset="neuro">Nervioso</button>
+          <button data-preset="visc">Vísceras</button>
+        </div>
+        <div class="card dis">
+          <h3>Disección por capas</h3>
+          <p class="muted small">Retira el cuerpo de fuera hacia dentro, como en la sala de disección. Cada paso descarga lo que necesita.</p>
+          <input type="range" id="disR" min="0" max="7" step="1" value="0" aria-label="Profundidad de disección">
+          <div class="disSteps" id="disSteps"></div>
+          <div class="disNow"><b id="disName">Piel</b><span id="disTxt"></span></div>
+          <div class="row"><button class="btn" id="disPrev" aria-label="Capa anterior">← Más superficial</button><button class="btn" id="disNext" aria-label="Capa siguiente">Más profunda →</button></div>
+        </div>
+        <h3 class="sect">Capas del cuerpo</h3>
+        <div id="sysList"></div>
+        <button class="btn" id="unhide" hidden>Mostrar estructuras ocultas</button>
+        <div class="card femonly"><p class="small">Estás viendo el <b>Visible Human Female</b> (HuBMAP Human Reference Atlas): órganos, vasos, pelvis y mamas reconstruidos de una mujer real, sin la musculatura de tronco y miembros.</p><button class="btn pri" onclick="setBody('f')">Volver al modelo femenino completo</button></div>
+        <div class="card wonly"><p class="small">Modelo femenino completo: el mismo esqueleto, músculos, ligamentos, vasos y nervios del atlas, con <b>mamas y glándula mamaria</b>, <b>útero, ovarios, trompas y vagina</b> y piel femenina. La <b>pelvis ósea es femenina</b> (más ancha, arco del pubis abierto, adaptada a la del Visible Human Female) y se añaden <b>vulva, clítoris, bulbos del vestíbulo, glándulas de Bartholin y músculos del periné</b>, modelados de forma esquemática a partir de medidas de referencia (Lloyd y cols., 2005). Para la forma real, compara con el modelo real.</p><button class="btn" onclick="setBody('vh')">Ver el modelo real: Visible Human Female</button></div>
+        <details class="more"><summary>Más opciones: alta resolución, vistas guardadas, importar</summary>
+        <div class="card maleonly" id="hrCard">
+          <h3>Alta resolución · mallas originales</h3>
+          <p class="muted small">Sustituye las mallas ligeras de una región por las originales del atlas, sin reducir (compresión Draco). Úsalo para estudiar de cerca.</p>
+          <div id="hrList"></div>
+          <label class="chk"><input type="checkbox" id="autoHR"> Cargar automáticamente al acercar la cámara</label>
+        </div>
+        <div class="card">
+          <h3>Vistas guardadas</h3>
+          <p class="muted small">Guarda la cámara, las capas visibles, los planos de corte y las estructuras ocultas para volver a ellos o preparar una clase.</p>
+          <div class="row">
+            <input id="viewName" class="field" placeholder="Nombre, p. ej. Manguito rotador" autocomplete="off" aria-label="Nombre de la vista" style="flex:1 1 160px">
+            <button class="btn pri" id="viewSave">Guardar vista</button>
+          </div>
+          <div id="viewList"></div>
+        </div>
+        <div class="card">
+          <h3>Importar modelo .glb</h3>
+          <p class="muted small">Añade tus propias mallas (por ejemplo, un modelo de mayor resolución de una región). Se colocan en la escena tal como vienen y cada malla se puede seleccionar por su nombre.</p>
+          <input id="glbIn" type="file" accept=".glb,.gltf" class="small">
+          <p class="err" id="glbErr" hidden></p>
+        </div>
+        </details>
+
+      </div>
+
+      <div class="view" id="tab-planos" hidden>
+        <p class="muted">Posición anatómica: de pie, mirada al frente, palmas hacia delante. Cada plano tiene un eje perpendicular, y el movimiento ocurre en el plano girando alrededor de ese eje.</p>
+        <div id="planeCards"></div>
+        <div class="card" id="sectCard"></div>
+        <div class="card">
+          <label class="chk"><input type="checkbox" id="axesChk"> Mostrar ejes de movimiento</label>
+          <label class="chk"><input type="checkbox" id="dirChk"> Mostrar términos de dirección</label>
+        </div>
+        <div class="tblwrap">
+          <table class="tbl">
+            <thead><tr><th>Plano</th><th>Eje</th><th>Movimientos</th></tr></thead>
+            <tbody>
+              <tr><td><b style="color:var(--sag)">Sagital</b></td><td>Frontal (mediolateral)</td><td>Flexión, extensión, dorsiflexión, flexión plantar</td></tr>
+              <tr><td><b style="color:var(--fro)">Frontal (coronal)</b></td><td>Sagital (anteroposterior)</td><td>Abducción, aducción, inclinación lateral, desviación radial/cubital, inversión, eversión</td></tr>
+              <tr><td><b style="color:var(--tra)">Transversal (horizontal)</b></td><td>Longitudinal (vertical)</td><td>Rotación interna/externa, pronación, supinación, rotación de tronco y cuello</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="view" id="tab-mov" hidden>
+        <p class="femonly card">El Visible Human Female no tiene esqueleto articulado ni musculatura de los miembros. <button class="btn" onclick="setBody('f')">Ver el modelo femenino completo</button></p>
+        <div class="card" id="artCard"></div>
+        <div class="card" id="animCard">
+          <h3>Fisiología animada</h3>
+          <p class="muted small">El modelo se mueve para mostrar la función: el ciclo cardiaco con la apertura y el cierre de las válvulas, y la mecánica de la respiración.</p>
+          <div class="phyhost"></div>
+          <div class="row"><button class="btn" id="animHeart" aria-pressed="false">Latido cardiaco</button><button class="btn" id="animBreath" aria-pressed="false">Respiración</button></div>
+          <label class="chk"><input type="checkbox" id="animCut"> Corte de cuatro cámaras (latido)</label>
+          <label class="chk"><input type="checkbox" id="animSlow"> Cámara lenta</label>
+          <p class="small" id="animTxt"></p>
+        </div>
+        <div class="card gait" id="gaitCard">
+          <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Ciclo de la marcha</h3><button class="btn" id="gaitBtn" aria-pressed="false">Ver marcha</button></div>
+          <p class="muted small" id="gaitIntro">Marcha normal a velocidad libre con ángulos de referencia de la literatura (Perry; Winter). Se resaltan los músculos activos de ambos miembros inferiores en cada fase.</p>
+          <div id="gaitBody" hidden>
+            <div class="patchips" id="gaitPats" role="group" aria-label="Patrón de marcha"></div>
+            <p class="small" id="gaitPatTxt" hidden></p>
+            <input type="range" id="gaitR" min="0" max="99" step="1" value="0" aria-label="Porcentaje del ciclo de la marcha">
+            <div class="gaitBar" id="gaitBar" aria-hidden="true"></div>
+            <div class="row" style="justify-content:space-between;align-items:baseline"><b id="gaitPhase"></b><span class="mono" id="gaitPct"></span></div>
+            <p class="muted small" id="gaitGoal"></p>
+            <table class="tbl gaitTbl"><thead><tr><th></th><th>Cadera</th><th>Rodilla</th><th>Tobillo</th></tr></thead><tbody id="gaitAng"></tbody></table>
+            <div id="gaitLeg"></div><div id="gaitMus"></div>
+            <div class="row"><button class="btn" id="gaitPlay">Pausa</button><button class="btn" id="gaitSlow" aria-pressed="false">Cámara lenta</button><button class="btn" id="gaitView">Vista lateral</button></div>
+          </div>
+        </div>
+        <div class="card gait" id="sqCard"></div>
+        <div class="card" id="ctCard"></div>
+        <div class="card" id="protCard"></div>
+        <div class="row" style="justify-content:space-between">
+          <h3>Articulación</h3>
+          <div class="seg" role="group" aria-label="Lado">
+            <button id="side-R" aria-pressed="true">Derecho</button>
+            <button id="side-L" aria-pressed="false">Izquierdo</button>
+          </div>
+        </div>
+        <div class="chips" id="jointChips"></div>
+        <h3>Movimiento</h3>
+        <div class="chips" id="moveChips"></div>
+        <div class="card">
+          <div class="readout">
+            <div class="deg" id="deg">0°<small></small></div>
+            <span class="status" id="status"></span>
+          </div>
+          <input type="range" id="angle" min="0" max="180" value="0" aria-label="Ángulo">
+          <div class="scale" aria-hidden="true"><i id="scaleOk"></i><em id="scaleMk"></em></div>
+          <div class="row">
+            <button class="btn pri" id="play">Animar rango</button>
+            <button class="btn" id="zero">Volver a 0°</button>
+            <button class="btn" id="focusJ">Enfocar articulación</button>
+            <button class="btn" id="gonBtn" aria-pressed="false">Goniómetro</button>
+          </div>
+        </div>
+        <dl class="kv" id="moveInfo"></dl>
+        <div class="card" id="goniCard"></div>
+        <div class="card" id="mobCard"></div>
+        <label class="chk"><input type="checkbox" id="agChk"> Resaltar los músculos: agonistas en naranja, los que se estiran en azul</label>
+        <div class="row" style="align-items:center;gap:8px"><span class="small muted">Ver</span><div class="seg" id="mvView" role="group" aria-label="Capas del movimiento"><button data-v="mus">Músculos</button><button data-v="lig">Ligamentos</button><button data-v="both">Ambos</button></div></div>
+        <p class="small muted" style="margin:4px 0 0">Los ligamentos pasan de blanco a rojo cuando se tensan al final del rango. La línea amarilla discontinua es el eje del movimiento.</p>
+        <div class="note only-stu" id="moveTip"></div>
+        <div class="note only-pro" id="moveGon"></div>
+        <div class="card only-pro">
+          <h3>Registro de mediciones</h3>
+          <p class="muted small">Coloca el deslizador en el ángulo medido con el goniómetro y guárdalo. Cambia de lado arriba para comparar derecho e izquierdo.</p>
+          <div class="row">
+            <input id="patId" class="field" placeholder="Código de paciente" autocomplete="off" aria-label="Código de paciente" style="flex:1 1 140px">
+            <select id="logType" class="field" aria-label="Tipo de medición"><option value="Activo">Activo</option><option value="Pasivo">Pasivo</option></select>
+            <button class="btn pri" id="logSave">Guardar medición</button>
+          </div>
+          <p id="logMsg" class="small" aria-live="polite"></p>
+          <p id="cmp" style="font-size:13px"></p>
+          <div class="tblwrap"><table class="tbl" id="logTbl"></table></div>
+          <textarea id="csvOut" class="field" rows="4" hidden aria-label="CSV de mediciones"></textarea>
+          <div class="row"><button class="btn" id="logCsv">Copiar CSV</button><button class="btn" id="logClear">Borrar registro</button></div>
+          <p class="muted" style="font-size:12px">Las mediciones se guardan solo en este navegador. Usa códigos, no nombres, y copia el CSV para conservarlas en la historia clínica.</p>
+        </div>
+        <p class="muted" style="font-size:12px">Valores de referencia de rango articular activo en adultos (AAOS). Los huesos se mueven con una cinemática simplificada. Los músculos y otros tejidos se deforman mediante ajustes geométricos para seguir a los huesos y reducir choques. El modelo no calcula fuerzas, tensión, rigidez ni presión de contacto. Contenido educativo, pendiente de revisión profesional.</p>
+      </div>
+
+      <div class="view" id="tab-lec" hidden><div id="progBox"></div><p class="femonly card">Las lecciones guiadas usan la musculatura completa. <button class="btn" onclick="setBody('f')">Ver el modelo femenino completo</button></p><div class="phyhost" style="margin-bottom:6px"></div><div id="caseBox" class="maleonly"></div><h3 class="sect maleonly">Lecciones guiadas</h3><div id="lecBox"></div><h3 class="sect maleonly">Práctica ECOE</h3><div id="ecoeCard" class="maleonly"></div><h3 class="sect maleonly">Exploración neurológica (ASIA)</h3><div id="asiaBox" class="maleonly"></div><h3 class="sect maleonly">Variantes anatómicas</h3><div id="varBox" class="maleonly"></div>
+<div class="card" id="routeCard"></div>
+<div class="card" id="bioCard"></div>
+<div class="card" id="rcCard"></div>
+<h3 class="sect">Practicar y repasar</h3>
+        <div class="card only-stu">
+          <h3>Práctica de identificación</h3>
+          <p class="muted small">Se te pedirá una estructura de las capas visibles. Tócala en el modelo.</p>
+          <select id="quizSys" class="field" aria-label="Capa para practicar"></select>
+          <div class="row">
+            <button class="btn pri" id="quizStart">Empezar</button>
+            <button class="btn" id="quizSkip" hidden>Saltar</button>
+            <button class="btn" id="quizStop" hidden>Terminar</button>
+          </div>
+          <p id="quizMsg" style="font-size:13px"></p>
+        </div>
+        <div class="card" id="revCard"></div>
+        <div class="card" id="examCard">
+          <h3>Modo examen</h3>
+          <p class="muted small">Preguntas cronometradas sin ayudas: tocar la estructura pedida o reconocer la resaltada. La nota se ve al final. El profesor puede copiar un enlace con el mismo examen para toda la clase.</p>
+          <div id="examSetup">
+            <select id="exSys" class="field" aria-label="Capa del examen"></select>
+            <div class="row"><select id="exN" class="field" aria-label="Número de preguntas"><option value="10">10 preguntas</option><option value="20" selected>20 preguntas</option><option value="30">30 preguntas</option></select>
+            <select id="exT" class="field" aria-label="Tiempo"><option value="0">Sin límite</option><option value="300">5 minutos</option><option value="600" selected>10 minutos</option><option value="900">15 minutos</option><option value="1800">30 minutos</option></select></div>
+            <select id="exTy" class="field" aria-label="Tipo de preguntas"><option value="mix">Mixto: tocar y reconocer</option><option value="find">Tocar la estructura pedida</option><option value="id">Reconocer la estructura resaltada</option></select>
+            <p class="small" id="exInfo"></p>
+            <div class="row"><button class="btn pri" id="exStart">Empezar examen</button><button class="btn" id="exLink">Copiar enlace del examen</button></div>
+          </div>
+          <div id="examRun" hidden></div>
+        </div>
+        <div class="card" id="srsCard">
+          <h3>Repaso espaciado</h3>
+          <p class="muted small">Tarjetas que vuelven cuando estás a punto de olvidarlas (sistema Leitner: 1, 3, 7, 14 y 30 días). Tu progreso se guarda en este dispositivo.</p>
+          <select id="srsDeck" class="field" aria-label="Mazo de repaso"></select>
+          <select id="srsMode" class="field" aria-label="Tipo de pregunta"><option value="id">Identificar: ¿qué estructura es?</option><option value="oi">Músculos: origen, inserción e inervación</option></select>
+          <p class="small" id="srsStat"></p>
+          <div class="row"><button class="btn pri" id="srsStart">Empezar repaso</button><button class="btn" id="srsStop" hidden>Terminar</button></div>
+          <div id="srsBox" hidden>
+            <p id="srsQ" style="font-size:14px;margin:8px 0"></p>
+            <div id="srsA" hidden></div>
+            <div class="row" id="srsRevealRow"><button class="btn pri" id="srsReveal">Mostrar respuesta</button></div>
+            <div class="row" id="srsGrade" hidden><button class="btn" data-g="0">No lo sabía</button><button class="btn" data-g="1">Dudé</button><button class="btn pri" data-g="2">Lo sabía</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="tab-glo" hidden>
+        <div><h2>Glosario médico</h2><p class="muted small" style="margin-top:4px">Terminología anatómica y clínica con definición, etimología, sinónimos y ejemplos que se muestran y fotografían en el modelo 3D.</p></div>
+        <div class="gloTop"><input id="gloQ" type="search" placeholder="Buscar término: apófisis, glenoide, abducción…" autocomplete="off" aria-label="Buscar en el glosario"><select id="gloCat" aria-label="Categoría"></select></div>
+        <div class="row" id="gloTools"><button class="btn" id="gloPrac">Practicar con tarjetas</button><span class="muted small">10 preguntas de la categoría elegida</span></div>
+        <div id="gloQuiz" hidden></div>
+        <div id="gloMain">
+        <div class="gloAZ" id="gloAZ"></div>
+        <p class="muted small" id="gloCount" style="margin:8px 0">Cargando glosario…</p>
+        <div id="gloList"></div>
+        </div>
+      </div>
+      <div class="view" id="tab-estr" hidden>
+        <div id="infoBox" aria-live="polite"></div>
+
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/RoomEnvironment.js"></script>
+<script src="lib/DRACOLoader.js"></script>
+<script>
