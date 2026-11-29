@@ -8,9 +8,10 @@ Disposición (los tamaños son APROXIMADOS y proporcionales a los huesos de este
 - Pulgar: A1 (MCF), oblicua (de proximal y cubital a distal y radial) y A2 (cerca de la IF). Doyle JR, Blythe WF, «Anatomy of
   the flexor tendon sheath and pulleys of the thumb», J Hand Surg Am, 1977.
 - Placas palmares: del cuello del metacarpiano (parte fina) a la base de la falange proximal (parte firme). Gray's Anatomy.
-- Anterolateral: de la zona del epicóndilo lateral del fémur, algo proximal y posterior al ligamento colateral peroneo, a la
-  tibia, entre el tubérculo de Gerdy y la cabeza del peroné. Claes S et al., «Anatomy of the anterolateral ligament of the
-  knee», J Anat, 2013.
+- Anterolateral. Origen discutido: Claes et al. (2013) lo describen ligeramente anterior al origen del colateral peroneo;
+  Kennedy et al. (2015), proximal y posterior. Se representa la segunda descripción. Inserción en la tibia entre el tubérculo
+  de Gerdy y la cabeza del peroné. Claes S et al., «Anatomy of the anterolateral ligament of the knee», J Anat, 2013.
+  Kennedy MI et al., «The anterolateral ligament: an anatomic, radiographic, and biomechanical analysis», Am J Sports Med, 2015.
 - Femoropatelar medial: de la zona entre el epicóndilo medial y el tubérculo del aductor a la parte superior del borde medial
   de la rótula. LaPrade RF et al., «The anatomy of the medial part of the knee», J Bone Joint Surg Am, 2007."""
 import sys, os
