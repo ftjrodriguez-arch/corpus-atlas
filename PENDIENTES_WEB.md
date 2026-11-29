@@ -9,7 +9,7 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 ## 1. Fallos visibles del movimiento
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
-| 1.1 | Hombro: la axila se rompe con el brazo cerca de 180° (flexión y abducción) | ⬜ | |
+| 1.1 | Hombro: la axila se rompe con el brazo cerca de 180° (flexión y abducción) | 🔧 | |
 | 1.2 | Pronación: jirones en n1719 (flexor largo del pulgar) y n1717 (cabeza radial del flexor superficial), y pliegues | ⬜ | |
 | 1.3 | Codo en flexión máxima: tríceps, ancóneo y cápsula se estiran demasiado | ⬜ | |
 | 1.4 | Tobillo: piezas que se atraviesan en la inversión y la eversión | ⬜ | |
@@ -19,18 +19,18 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 ## 2. Piezas del modelo y cortes
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
-| 2.1 | Palmar corto (x22) con forma de bloque | ⬜ | |
+| 2.1 | Palmar corto (x22) con forma de bloque | 🔧 | |
 | 2.2 | Interóseos palmares (n1766 y su par): parece que solo hay uno de los tres | ⬜ | |
 | 2.3 | Retináculo peroneo superior: incluye una banda anterior que parece de otra pieza | ⬜ | |
 | 2.4 | Ligamentos de varios dedos en una sola malla: se colorean todos a la vez | ⬜ | |
 | 2.5 | Piezas que faltan: poleas anulares, placas palmares MCF, ligamento anterolateral y femoropatelar medial | ⬜ | |
-| 2.6 | Ventrículos cerebrales rojos en la superficie 3D | ⬜ | |
+| 2.6 | Ventrículos cerebrales rojos en la superficie 3D | 🔧 | |
 | 2.7 | Cortes: cartílago articular como capa y tendones que siguen rojos | ⬜ | |
 
 ## 3. Datos anatómicos
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
-| 3.1 | Incisura acetabular: volver a marcarla sobre el coxal | ⬜ | |
+| 3.1 | Incisura acetabular: volver a marcarla sobre el coxal | 🔧 | |
 | 3.2 | Inserciones del serrato anterior, pectorales y escalenos; el serrato posterior solo las tiene a la derecha | ⬜ | |
 | 3.3 | Profundidad de los músculos (`extras.json` → `dep`): 372 figuran como profundos y 37 no tienen dato | ⬜ | |
 | 3.4 | Fichas con correcciones propuestas (ligamentos CMC, interfalángicos plantares, colateral tibial profundo, cubital anterior) | ⬜ | |
@@ -40,7 +40,7 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 ## 4. Textos, fuentes y traducciones
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
-| 4.1 | Fuentes citadas en `artic.json` sin contrastar (Inman 1976, entre otras) | ⬜ | |
+| 4.1 | Fuentes citadas en `artic.json` sin contrastar (Inman 1976, entre otras) | 🔧 | |
 | 4.2 | Comprobar que cada texto de corte coincide con las piezas que cruza su plano (27 cortes, dos lados) | ⬜ | |
 | 4.3 | Nombres de relieves en francés y alemán: faltan 316 de 341 | ⬜ | |
 | 4.4 | Revisión de anatomista o fisioterapeuta, y de hablantes nativos | 👤 | |
@@ -49,8 +49,8 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
 | 5.1 | Hombro a unas 25 imágenes por segundo, primera sentadilla lenta y CPU de un móvil simulada | ⬜ | |
-| 5.2 | Ver enteros los seis tráileres que faltan y comprobar la voz | ⬜ | |
-| 5.3 | Actualizar desde una versión antigua instalada (de la v171 a la nueva) | ⬜ | |
+| 5.2 | Ver enteros los seis tráileres que faltan y comprobar la voz | 🔧 | |
+| 5.3 | Actualizar desde una versión antigua instalada (de la v171 a la nueva) | 🔧 | |
 | 5.4 | Cortes: vuelta al sistema anterior tras un fallo, enlaces con el lado elegido, Visible Human y cuerpo de mujer | ⬜ | |
 | 5.5 | Prueba en un móvil real | 👤 | |
 
