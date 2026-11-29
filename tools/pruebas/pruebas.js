@@ -67,6 +67,10 @@ const buscar=(p,t)=>p.evaluate(async t=>{const q=document.querySelector('#q');q.
  ok(am.n===14&&am.tipos>=2&&am.prim>0&&am.op>0&&am.deg==='135°'&&am.cortes>0&&am.tr&&am.fin&&am.igual&&am.fuera,'Módulos de articulaciones: tipo, músculos, movimiento, corte, tráiler y salida',JSON.stringify(am));
  ok(!errs.length,'Sin errores de JavaScript (escritorio)',errs.slice(0,2).join(' | '));ok(!bad.length,'Sin descargas fallidas',bad.slice(0,3).join(' | '));
  await p.close();
+ /* ── v173: primera visita y segunda con el idioma guardado (en francés y alemán no cargaba ninguna pieza) ── */
+ for(const l of ['fr-FR','de-DE']){const c=await b.newContext({locale:l}),n=[];for(let i=0;i<2;i++){const q=await c.newPage();await q.goto(URL,{waitUntil:'commit'});
+   await q.waitForFunction(()=>window.__corpus&&__corpus.meshes.length>500,null,{timeout:120000}).catch(()=>{});n.push(await q.evaluate(()=>window.__corpus?__corpus.meshes.length:0));await q.close();}
+  ok(n.every(x=>x>500),'Primera y segunda visita en '+l+': cargan las piezas',n.join(' y '));await c.close();}
  /* ── teléfono ── */
  const m=await abrir(b,390,844);
  const mv=await m.p.evaluate(()=>{const pn=document.querySelector('.panel').getBoundingClientRect();const big=[...document.querySelectorAll('button,[role=switch]')].filter(e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height||e.closest('[hidden]'))return false;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return false;return document.documentElement.scrollWidth>innerWidth;});
