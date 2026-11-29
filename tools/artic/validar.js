@@ -20,7 +20,7 @@ const bad = (p, m) => { n++; console.log('✘', p, m); };
 const t5 = (x, p) => { if (!Array.isArray(x) || x.length !== 5 || x.some(s => typeof s !== 'string' || !s.trim())) bad(p, 'no es T5'); };
 const en = (s, k, p) => { if (!E[k].has(s)) bad(p, `no existe en ${k}: ${s}`); };
 const mv = (k, p) => { if (!K.has(k)) bad(p, 'movimiento desconocido: ' + k); };
-const CL = /^(troclear|trocoide|esferoidea|condilea|silla|plana|bicondilea|sindesmosis|compuesta|funcional)$/;
+const CL = /^(troclear|trocoide|esferoidea|condilea|silla|plana|bicondilea|sindesmosis|compuesta|funcional|sinfisis)$/;
 for (const m of D.mods) {
   const p = m.id;
   for (const k of ['n', 'lead', 'clin']) t5(m[k], p + '.' + k);
@@ -37,13 +37,15 @@ for (const m of D.mods) {
   const s = new Set();
   for (const k of ['prof', 'sup']) m.capas[k].forEach(x => { en(x, 'muscular', p + '.capas'); if (s.has(x)) bad(p, 'músculo repetido en capas: ' + x); s.add(x); });
   m.grupos.forEach((g, i) => {
-    const q = p + '.grupos' + i; t5(g.n, q); t5(g.t, q + '.t'); mv(g.mv, q);
+    const q = p + '.grupos' + i; t5(g.n, q); t5(g.t, q + '.t'); if (m.rom.length) mv(g.mv, q); else if (g.mv) bad(q, 'un módulo sin movimiento lleva mv vacío');
     [...g.prim, ...g.sec].forEach(x => { en(x, 'muscular', q); if (!s.has(x)) bad(q, 'no está en capas: ' + x); });
+    for (const [x, l] of Object.entries(g.lados || {})) { if (!m.central) bad(q, 'lados solo en módulos centrales'); if (![...g.prim, ...g.sec].includes(x)) bad(q, 'lados: no está en el grupo: ' + x); if (!/^(ipsi|contra)$/.test(l)) bad(q, 'lados: ' + l); }
+    if (m.central && /Rotación|Inclinación|Lateralidad/.test(g.mv) && !g.lados) bad(q, 'falta lados (ipsi/contra) en un movimiento hacia un lado');
   });
   if (!m.cortes.length) bad(p, 'sin cortes');
   m.cortes.forEach((c, i) => { if (!['sag', 'fro', 'tra'].includes(c.pl) || typeof c.d !== 'number' || Math.abs(c.d) > 0.08) bad(p + '.cortes' + i, 'pl/d'); t5(c.ver, p + '.cortes' + i); });
   const T = m.trailer;
-  if (T.length < 7 || T.length > 9 || T[T.length - 1].e !== 'fin' || T.filter(x => x.e === 'mov').length < 2) bad(p, 'tráiler: 7-9 escenas, 2 de movimiento y final');
+  if (T.length < 7 || T.length > 9 || T[T.length - 1].e !== 'fin' || (m.rom.length && T.filter(x => x.e === 'mov').length < 2) || (!m.rom.length && T.some(x => x.e === 'mov'))) bad(p, 'tráiler: 7-9 escenas, 2 de movimiento y final');
   T.forEach((x, i) => {
     const q = p + '.trailer' + i; t5(x.t, q);
     if (!/^(tipo|huesos|lig|musculos|mov|corte|fin)$/.test(x.e)) bad(q, 'e');

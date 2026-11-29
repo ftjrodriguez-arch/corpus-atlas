@@ -8,10 +8,11 @@ Archivo: {"mods":[MOD,...]}
 ```
 MOD = {
  "id": "codo", "rom": ["codo","antebrazo"],      // ids de ROM que cubre
+ "central": true,                                 // solo en columna, pelvis y ATM: sin lado; se ven las dos mitades
  "n": T5, "lead": T5,                             // nombre y 1-2 frases de presentación
  "arts": [ {                                      // TODAS las articulaciones del complejo
     "n": T5, "tipo": T5,                          // p. ej. Humerocubital / «Sinovial troclear (gínglimo, bisagra)»
-    "clase": "troclear|trocoide|esferoidea|condilea|silla|plana|bicondilea|sindesmosis|compuesta|funcional",
+    "clase": "troclear|trocoide|esferoidea|condilea|silla|plana|bicondilea|sindesmosis|sinfisis|compuesta|funcional",
     "gl": 1,                                      // grados de libertad fisiológicos (0 si solo hay juego articular)
     "ejes": T5, "sup": T5,                        // ejes y planos; superficies articulares (qué encaja con qué)
     "mv": ["codo|Flexión","codo|Extensión"],      // [] si no hay movimiento simulado
@@ -21,6 +22,9 @@ MOD = {
  "capas": { "prof":["..."], "sup":["..."] },      // músculos (sistema muscular) que cruzan la articulación o actúan sobre ella: profundos y superficiales, sin repetir
  "grupos": [ {"n":T5,"mv":"codo|Flexión","prim":["..."],"sec":["..."],"t":T5} ],
                                                   // un grupo por movimiento (flexores, extensores, pronadores…): motores principales, accesorios y 1-2 frases biomecánicas
+                                                  // módulos centrales, en rotaciones, inclinaciones y lateralidad: "lados":{"Sternocleidomastoid muscle":"contra","Splenius capitis muscle":"ipsi"}
+                                                  // (lado del músculo respecto a la dirección del movimiento; los que no aparezcan trabajan en los dos lados)
+                                                  // módulos sin movimiento simulado (pelvis): "rom":[], "mv":"" en los grupos, "mv":[] en arts y sin escenas "mov"
  "cortes": [ {"pl":"sag|fro|tra","d":0.0,"ver":T5} ],
                                                   // 1-3 cortes; d = desplazamiento en metros desde el centro articular (eje x en sag, z en fro, y en tra); ver = qué se reconoce
  "bio": [T5, ...],                                // 2-4 ideas de biomecánica (artrocinemática, brazos de palanca, posición de bloqueo, estabilidad)

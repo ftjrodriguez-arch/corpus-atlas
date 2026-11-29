@@ -14,12 +14,16 @@ async function abrir(b,W,H){const p=await b.newPage({viewport:{width:W,height:H}
 const buscar=(p,t)=>p.evaluate(async t=>{const q=document.querySelector('#q');q.value=t;q.dispatchEvent(new Event('input'));await new Promise(r=>setTimeout(r,250));
   return [...document.querySelectorAll('#results button')].map(b=>({t:b.textContent.trim(),est:!!b.dataset.est}));},t);
 (async()=>{const b=await chromium.launch(ARGS);
+ /* ── v173: piezas de las capas que no se cargan al abrir (en su propia pestaña, antes de las demás) ── */
+ const pq=await b.newPage();await pq.goto(URL+(URL.includes('?')?'&':'?')+'qa',{waitUntil:'commit'});await pq.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.SYS.muscular.state==='loaded',null,{timeout:120000});
+ const n173=await pq.evaluate(async()=>{await __qa.ev("Promise.all(['articular','bolsas'].map(k=>loadSys(k)))");const G=i=>__corpus.meshes.find(m=>m.userData.c.id===i);let n=0;for(let i=65;i<=88;i++){const m=G('x'+i);if(m&&m.geometry.attributes.position.count>90&&m.userData.c.side===(i%2?'izquierdo':'derecho')&&m.userData.c.sys===(i<67?'muscular':i<83?'bolsas':'articular'))n++;}return {n,sum:['n1766','n1774'].filter(i=>G(i)&&G(i).geometry.attributes.position.count>400).length};});await pq.close();
+ ok(n173.n===24&&n173.sum===2,'Las 24 piezas de v173 (x65–x88) y los tres interóseos palmares están en la escena',JSON.stringify(n173));
  /* ── escritorio ── */
  const {p,errs,bad}=await abrir(b,1280,900);
- await p.waitForFunction(()=>__corpus.meshes.some(m=>m.userData.c.id==='x51'),null,{timeout:60000}).catch(()=>{});
+ await p.waitForFunction(()=>__corpus.meshes.some(m=>m.userData.c.id==='x63'),null,{timeout:60000}).catch(()=>{});
  ok(await p.evaluate(()=>__corpus.SYS.muscular.state==='loaded'&&__corpus.SYS.oseo.state==='loaded'),'Carga de músculos y huesos');
- const nx=await p.evaluate(()=>{const s=new Set(__corpus.meshes.map(m=>m.userData.c.id));let n=0;for(let i=1;i<=51;i++)if(s.has('x'+i))n++;return n;});
- ok(nx===51,'Las 51 piezas nuevas están en la escena',nx+'/51');
+ const nx=await p.evaluate(()=>{const s=new Set(__corpus.meshes.map(m=>m.userData.c.id));let n=0;for(let i=1;i<=63;i++)if(s.has('x'+i))n++;return n;});
+ ok(nx===63,'Las 63 piezas nuevas musculares (x1–x63) están en la escena',nx+'/63');
  for(const [t,esp] of [['psoas menor','psoas menor'],['semiespinoso de la cabeza','semiespinoso de la cabeza'],['esfínter externo de la uretra','esfínter externo'],['bíceps braquial','bíceps']]){
    const r=await buscar(p,t);ok(r.length&&r[0].est&&r[0].t.toLowerCase().includes(esp),'Búsqueda «'+t+'»: la estructura sale primero',r[0]&&r[0].t.slice(0,50));}
  const f=await p.evaluate(async()=>{document.querySelector('#results button').click();await new Promise(r=>setTimeout(r,800));
@@ -60,7 +64,7 @@ const buscar=(p,t)=>p.evaluate(async t=>{const q=document.querySelector('#q');q.
    $('#artCard [data-sec=mov]').click();const s=$('#amK');s.value=100;s.dispatchEvent(new Event('input'));await z(400);const deg=$('#amDeg').textContent;
    $('#artCard [data-sec=corte]').click();await z(1500);const cortes=document.querySelectorAll('#artCard [data-cut]').length;
    $('#amTrB').click();await z(1200);const tr=!!$('#amTr p').textContent;$('#amTr [data-a=x]').click();await z(500);const fin=!$('#amTr');$('#amX').click();await z(800);return {n,tipos,prim,op,deg,cortes,tr,fin,igual:est()===antes,fuera:!document.body.classList.contains('am-on')};});
- ok(am.n===9&&am.tipos>=2&&am.prim>0&&am.op>0&&am.deg==='135°'&&am.cortes>0&&am.tr&&am.fin&&am.igual&&am.fuera,'Módulos de articulaciones: tipo, músculos, movimiento, corte, tráiler y salida',JSON.stringify(am));
+ ok(am.n===14&&am.tipos>=2&&am.prim>0&&am.op>0&&am.deg==='135°'&&am.cortes>0&&am.tr&&am.fin&&am.igual&&am.fuera,'Módulos de articulaciones: tipo, músculos, movimiento, corte, tráiler y salida',JSON.stringify(am));
  ok(!errs.length,'Sin errores de JavaScript (escritorio)',errs.slice(0,2).join(' | '));ok(!bad.length,'Sin descargas fallidas',bad.slice(0,3).join(' | '));
  await p.close();
  /* ── teléfono ── */

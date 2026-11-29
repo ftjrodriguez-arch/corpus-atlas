@@ -950,6 +950,7 @@ html[data-theme="light"] .seg .btn.pri{background:var(--accent)!important;color:
 /* ◆ estilos de los módulos de articulaciones */
 /* v172: módulos de articulaciones */
 #artCard .amgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#artCard .amgrid h4{grid-column:1/-1;margin:6px 0 0;font-size:13.5px;color:var(--muted)}
 #artCard .amgrid>div{display:flex;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow:hidden;min-width:0}
 #artCard .amgrid button{background:none;border:0;color:var(--ink);cursor:pointer;text-align:left;padding:10px;min-height:52px}
 #artCard .amgrid [data-am]{flex:1;min-width:0}#artCard .amgrid b{display:block;font-size:15px;line-height:1.2}
@@ -983,7 +984,7 @@ html body.am-on #stage #qbar,body.am-on #actbar{display:none!important}
 #amTr .ambar{pointer-events:auto;background:#000;padding:12px 18px}
 #amTr .top{display:flex;justify-content:space-between;align-items:center;gap:10px}#amTr .top b{font-size:17px}
 #amTr .top span{display:flex;gap:6px}#amTr .top button{background:none;border:0;color:#f4f1ea;min-width:40px;min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer;font-size:14px}
-#amTr .top button[aria-pressed=true]{background:#f4f1ea;color:#000}
+#amTr .top button[aria-pressed=true]{background:#f4f1ea;color:#000}#amTr .top button[hidden]{display:none}#amTr .top button:disabled{opacity:.4}
 #amTr .bot{display:flex;flex-direction:column;gap:12px;min-height:104px}
 #amTr .bot p{margin:0 auto;max-width:46ch;text-align:center;font-size:clamp(16px,2.1vw,22px);line-height:1.35;text-wrap:balance}
 #amTr .amend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#amTr .amend[hidden]{display:none}
@@ -1510,7 +1511,7 @@ const lin=hex=>new THREE.Color(hex).convertSRGBToLinear();
 const MAT={};
 function baseMat(kk,variant,noTint){
   const s=SYS[kk];let col=s.c;const k=BS(kk);
-  if(k==='insercion') col=variant==='o'?cssVar('--orig'):cssVar('--ins');
+  const INS=k==='insercion';if(INS) col=variant==='o'?cssVar('--orig'):cssVar('--ins');
   const RICH=!lite&&(k==='muscular'||k==='piel'||(SYS[k]&&SYS[k].base==='piel'));/* motor r147: brillo aterciopelado (sheen) de las fibras musculares y de la piel */
   const M=(WET.includes(k)||RICH)?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial;
   const m=new M({color:lin(col),roughness:k==='oseo'?.62:k==='muscular'?.42:.34,metalness:0,envMapIntensity:(k==='oseo'?.55:.5)*(STUDIO_U.value?0.22:1),
@@ -1521,7 +1522,7 @@ function baseMat(kk,variant,noTint){
   const kind=k==='oseo'?'bone':k==='muscular'?'muscle':(k==='piel'||(SYS[k]&&SYS[k].base==='piel'))?'skin':k==='arterial'?'artery':k==='venoso'?'vein':k==='nervioso_periferico'?'nerve':BS(k)==='articular'?'lig':['digestivo','urinario','respiratorio','reproductor','endocrino'].includes(k)?'visc':'soft';
   if(kind==='skin'){m.roughness=0.58;}
   if(k!=='importado'){m.extensions={derivatives:true};const gk=GRAYK[k]||GRAYK[kind]||GRAYK.soft;m.onBeforeCompile=sh=>corpusShader(sh,kind,noTint,gk);m.customProgramCacheKey=()=>'ck4_'+kind+(noTint==='a'?'_a':noTint?'_n':'')+gk.join('_')+(clipArr.length?'_c':'');}
-  m.userData.baseSide=m.side;return m;
+  if(INS){/* v173: las áreas están pegadas al hueso y de lejos se veían a manchas */m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-8;}m.userData.baseSide=m.side;return m;
 }
 function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
@@ -1592,7 +1593,12 @@ const PRE_SEEN=[];
 /* Soldadura de costuras: los cascarones musculares abiertos (oblicuos, transverso, retináculos…) dejaban rendijas de 3-9 mm
    por las que se veía su cara interior. data/seam.json lleva, por archivo y malla, el desplazamiento (1e-5 m) que lleva cada borde
    bajo la superficie muscular vecina. Se aplica al decodificar, antes de normales, fibras y pose. */
-let SEAM=null;const SEAM_P=fetch('data/seam.json').then(r=>r.ok?r.json():null).then(j=>{SEAM=j;}).catch(()=>{});
+let SEAM=null;const SEAM_P=Promise.all([fetch('data/seam.json').then(r=>r.ok?r.json():null).then(j=>{SEAM=j;}).catch(()=>{}),fetch('data/tendones.json').then(r=>r.ok?r.json():null).then(j=>{TENF=j&&j.t;}).catch(()=>{})]);
+/* v173: proporción de tendón corregida por vértice (tools/tendones/generar.js compara la sección local con la del vientre).
+   Cada entrada vale solo para la malla con ese número de vértices; si la malla cambia, no se aplica. «d» sube valores y
+   «r» baja las marcas antiguas que no eran tendón. */
+let TENF=null;function tenFix(id,geo){const L=TENF&&TENF[id],va=geo.attributes.vattr;if(!L||!va)return;const q=L.find(x=>x.n===va.count);if(!q)return;
+  const a=va.array;for(const t of ['r','d']){if(!q[t])continue;const b=new Uint8Array(b64buf(q[t]));let v=0;for(let i=0;i<b.length;){let k=0,s=0,c;do{c=b[i++];k+=(c&127)*2**s;s+=7;}while(c&128);v+=k;const w=b[i++];if(v<va.count&&(t==='r'||a[v*3+1]<w))a[v*3+1]=w;}}}
 /* Músculos modelados aparte (no existen en Z-Anatomy): malla en enteros de 1e-5 m, coordenadas del atlas, por capa */
 let NUEVOS=null;const NUEVOS_P=fetch('data/nuevos.json').then(r=>r.ok?r.json():null).then(j=>{NUEVOS=j;}).catch(()=>{});
 function b64buf(t){const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}
@@ -1605,6 +1611,11 @@ function nuevosGeo(q){let pos,idx;
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   geo.setIndex(new THREE.BufferAttribute(pos.length/3<65536?new Uint16Array(q.i):new Uint32Array(q.i),1));
   setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();return geo;}
+/* v173: partes que faltan en una pieza del atlas (clave «sum» de nuevos.json, con el id de la pieza): se unen a su malla, en baja y en
+   alta resolución, para que siga siendo una sola pieza al seleccionarla, buscarla o moverla. Hoy, los interóseos palmares 1.º y 2.º */
+function sumGeo(id,g){const q=NUEVOS&&NUEVOS.sum&&NUEVOS.sum.find(x=>x.id===id);if(!q)return;const e=nuevosGeo(q),a=g.attributes.position,b=e.attributes.position,n=a.count,N=n+b.count,P=new Float32Array(N*3),V=new Uint8Array(N*3),ia=g.index.array,ib=e.index.array,I=new Uint32Array(ia.length+ib.length);
+  for(let i=0;i<n;i++){P[i*3]=a.getX(i);P[i*3+1]=a.getY(i);P[i*3+2]=a.getZ(i);}P.set(b.array,n*3);V.set(g.attributes.vattr.array);for(let i=n;i<N;i++)V[i*3]=110;I.set(ia);for(let k=0;k<ib.length;k++)I[ia.length+k]=ib[k]+n;
+  for(const k in g.attributes)g.deleteAttribute(k);g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(N<65536?new Uint16Array(I):I,1));g.setAttribute('vattr',new THREE.BufferAttribute(V,3,true));g.setAttribute('vtint',new THREE.BufferAttribute(new Uint8Array(N*4),4,true));e.dispose();}
 function seamFix(file,name,arr){const f=SEAM&&SEAM[file],p=f&&f[name];if(!p||arr.length!==p.n*3)return;const D=p.d,DI=p.di,I=p.i;let v=0;
   for(let k=0,K=(DI||I).length;k<K;k++){v=DI?v+DI[k]:I[k];const j=v*3,q=k*3;arr[j]+=D[q]*1e-5;arr[j+1]+=D[q+1]*1e-5;arr[j+2]+=D[q+2]*1e-5;}}
 async function fetchB64(url,onProg){
@@ -1644,7 +1655,7 @@ function loadSys(k){
         seamFix('m2/'+k,o.name,pos);
         const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
         const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
-        setVattr(geo,o.geometry.attributes.color);
+        setVattr(geo,o.geometry.attributes.color);sumGeo(o.name,geo);tenFix(o.name,geo);
         geo.computeVertexNormals();geo.computeBoundingSphere();
         const c=entry(o.name)||{id:o.name,en:o.name,es:o.name,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,MEMB.test(c.en)?'memb':SEMI.test(c.en)?'semi':''));m.userData={c,sys:k,state:''};
@@ -1654,12 +1665,12 @@ function loadSys(k){
         o.geometry.dispose();
         if(performance.now()-T0>12){await new Promise(z=>setTimeout(z,0));T0=performance.now();}}
       for(const [m,id] of MADE){meshes.push(m);(byId[id]=m);/* la alta resolución pudo cargarse o descargarse mientras tanto */if(HRA.hide.has(id)&&!HRGEO[id])hraHideGeo(m,id);const hg=HRGEO[id];if(hg){if(m.geometry!==hg)swapGeo(m,hg);}else if(m.userData.lrGeo)unswapGeo(m);}
-      if(NUEVOS&&NUEVOS[k])NUEVOS[k].forEach(q=>{if(byId[q.id])return;const geo=nuevosGeo(q);
+      if(NUEVOS&&NUEVOS[k])NUEVOS[k].forEach(q=>{if(byId[q.id])return;const geo=nuevosGeo(q);tenFix(q.id,geo);
         const c=entry(q.id)||{id:q.id,en:q.id,es:q.id,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,''));m.userData={c,sys:k,state:'',nuevo:true};
-        applyTint(m);if(BS(k)==='muscular')addFiberDir(m);
+        applyTint(m);if(BS(k)==='muscular'||fiberOK(m))addFiberDir(m);
         /* geometría femenina propia (campo «f»): se intercambia al pasar al cuerpo de mujer */
-        if(q.f){const gf=nuevosGeo(q.f);m.userData.geoF=gf;if(BS(k)==='muscular'){const t=m.geometry;m.geometry=gf;addFiberDir(m);m.geometry=t;}}
+        if(q.f){const gf=nuevosGeo(q.f);tenFix(q.id,gf);m.userData.geoF=gf;if(BS(k)==='muscular'){const t=m.geometry;m.geometry=gf;addFiberDir(m);m.geometry=t;}}
         grp.add(m);meshes.push(m);byId[c.id]=m;});
       if(NUEVOS&&NUEVOS[k]&&BODY==='f'&&typeof applyFemGeo==='function')try{applyFemGeo();}catch(e){}
       s.group=grp;s.count=grp.children.length;body.add(grp);s.state='loaded';if(BS(k)==='oseo')for(const m of meshes){const u=m.userData;u.W={};u.lin={};}/* v172: el reparto por fibra, el del antebrazo y el de la rodilla necesitan los huesos */
@@ -1686,7 +1697,7 @@ function gltfMeshes(g,cb,file){g.scene.updateMatrixWorld(true);g.scene.traverse(
   if(file)seamFix(file,o.name,pos);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
-  setVattr(geo,o.geometry.attributes.color);geo.computeVertexNormals();geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
+  setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo);geo.computeVertexNormals();geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
 function loadFemOvr(k){if(FOVR[k])return FOVR[k];
   FOVR[k]=fetchB64('m2/'+k+'__f.txt',()=>{}).then(buf=>SEAM_P.then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).then(g=>{
     const grp=SYS[k].group;
@@ -1706,38 +1717,47 @@ function setVattr(geo,src){const n=geo.attributes.position.count;let a;
   else{a=new Uint8Array(n*3);for(let i=0;i<n;i++)a[i*3]=235;}
   geo.setAttribute('vattr',new THREE.BufferAttribute(a,3,true));if(geo.attributes.color)geo.deleteAttribute('color');
   geo.setAttribute('vtint',new THREE.BufferAttribute(new Uint8Array(n*4),4,true));}
-/* Color propio de cada órgano o tejido (sRGB, peso de mezcla con el color de la capa) */
+/* Color propio de cada órgano o tejido (sRGB, peso de mezcla con el color de la capa, 1 = solo en las capas femeninas, ámbito).
+   v173: cada regla vale solo en su ámbito, porque los nombres se repiten entre sistemas (ventrículo cerebral y cardíaco, úvula
+   del vermis y del paladar, arteria o ganglio «del pulmón»…). Ámbitos: v víscera (si no se indica), o ojo, n encéfalo y médula,
+   c corazón, V vasos, l órganos linfáticos, h cartílagos y dientes, p piel. TDOM dice cuáles admite cada capa; las que no están
+   (fascias, bolsas…) conservan su color. Al añadir una regla, indicar su ámbito. */
+const TDOM={nervioso_central:'on',nervioso_periferico:'n',arterial:'cV',venoso:'V',linfatico:'l',oseo:'h',piel:'p',respiratorio:'vh',digestivo:'vhl',urinario:'v',endocrino:'vn',reproductor:'Vvp'};
+/* espacios con líquido cefalorraquídeo (también los usa la superficie de los cortes) */
+const LCR=/\b(lateral|third|fourth) ventricle\b|^Aqueduct of midbrain|^Cerebral aqueduct|^Central canal/i;
 const TINT=[
- [/^Macula lutea|^Fovea/i,'#c9a24a',1],[/^Optic disc/i,'#e7c9a8',1],[/^Ciliary (muscle|processes)/i,'#6b3a30',1],[/^Zonular/i,'#e6e2d6',1],[/^Trabecular meshwork|^Schlemm/i,'#b9a89a',1],[/^Limbus/i,'#d9d4c8',1],[/^Bulbar conjunctiva/i,'#e9c9c2',1],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
- [/^(Sclera)/,'#f3efe6',1],[/^Iris/,'#5a3a1f',1],[/^Lens/,'#e6dcae',.9],[/^Cornea/,'#e9eef0',.6],[/^Retina|eyeball/i,'#efe7dd',.8],
- [/tooth|incisor|canine|premolar|molar|dental/i,'#f2ecdc',1],[/costal cartilage|cartilage of|thyroid cartilage|cricoid|arytenoid|epiglott|nasal cartilage|septal cartilage|alar cartilage/i,'#c9d7dd',.9],
- [/^Nipple|^Areola|areolar/i,'#9a5a48',1],[/mammary lob|lactiferous|mammary gland|lobule of mammary/i,'#e6b9a2',1],[/^Fat\b|adipose|fat of breast|subcutaneous fat/i,'#e8c77e',1],
- [/uterine tube|fallopian|fimbria|infundibulum|ampulla of uterine|isthmus of uterine/i,'#d39a8f',1],[/vagina|cervix|cervical canal|ostium of uterus/i,'#c9827f',1],[/round ligament|broad ligament|uterosacral|cardinal ligament|suspensory ligament of ovary|ovarian ligament|mesovarium|mesosalpinx|pouch/i,'#d8c3b0',.9],
- [/bronchopulmonary segment|lobe of (left|right)? ?lung|hilum of lung/i,'#c98a8a',1],[/^Pupil/i,'#111111',1],[/choroid|ciliary body/i,'#5a2a26',1],[/retina|ora serrata/i,'#c96f5e',.8],
+ [/^Macula lutea|^Fovea/i,'#c9a24a',1,0,'o'],[/^Optic disc/i,'#e7c9a8',1,0,'o'],[/^Ciliary (muscle|processes)/i,'#6b3a30',1,0,'o'],[/^Zonular/i,'#e6e2d6',1,0,'o'],[/^Trabecular meshwork|^Schlemm|^Scleral venous sinus/i,'#b9a89a',1,0,'o'],[/^Limbus/i,'#d9d4c8',1,0,'o'],[/^Bulbar conjunctiva/i,'#e9c9c2',1,0,'o'],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
+ [/^(Sclera)$/,'#f3efe6',1,0,'o'],[/^Iris/,'#5a3a1f',1,0,'o'],[/^Lens/,'#e6dcae',.9,0,'o'],[/^Cornea/,'#e9eef0',.6,0,'o'],[/^Retina|eyeball/i,'#efe7dd',.8,0,'o'],
+ [/tooth|incisor|canine|premolar|molar|dental/i,'#f2ecdc',1,0,'h'],[/costal cartilage|cartilage of|thyroid cartilage|cricoid|arytenoid|corniculate|epiglott|nasal cartilage|septal cartilage|alar cartilage/i,'#c9d7dd',.9,0,'h'],
+ [/^Nipple|^Areola|areolar/i,'#9a5a48',1,0,'p'],[/mammary lob|lactiferous|mammary gland|lobule of mammary/i,'#e6b9a2',1],[/^Fat\b|adipose|fat of breast|subcutaneous fat/i,'#e8c77e',1],
+ [/uterine tube|fallopian|fimbria|infundibulum|ampulla of uterine|isthmus of uterine/i,'#d39a8f',1],[/vagina|cervix|cervical canal|ostium of uterus/i,'#c9827f',1],[/round ligament|broad ligament|uterosacral|cardinal ligament|suspensory ligament of ovary|ligament of ovary|mesovarium|mesosalpinx|pouch|(falciform|coronary|triangular) ligament of liver/i,'#d8c3b0',.9],
+ [/bronchopulmonary segment|lobe of (left|right)? ?lung|hilum of lung/i,'#c98a8a',1],[/^Pupil/i,'#111111',1,0,'o'],[/choroid|ciliary body/i,'#5a2a26',1,0,'o'],[/retina|ora serrata/i,'#c96f5e',.8,0,'o'],
  [/Labium minus|Vestibule of vagina|Vaginal orifice|Vaginal canal/i,'#c98380',1],[/Glans of clitoris|Prepuce of clitoris/i,'#c06a70',1],[/Body of clitoris|Crus of clitoris/i,'#a3485a',1],[/Bulb of vestibule/i,'#8e3446',1],[/Greater vestibular gland/i,'#e0c4a2',1],[/Female urethra|urethral orifice/i,'#d2a089',1],[/Perineal body/i,'#e8e0d0',1],
  [/taenia/i,'#d9b9a2',.9],[/gingiva|palate|uvula/i,'#d58d8c',.9],
- [/omentum|mesenter|appendices epiploicae|fat body|adipose/i,'#e2c07c',.9],
- [/^(?!.*(duct|artery|vein)).*(liver|hepat(ic)? lobe|caudate lobe|quadrate lobe|porta hepatis)/i,'#7a2d22',1],[/gallbladder|cystic duct|bile duct/i,'#56703c',1],[/^spleen/i,'#6c2a3a',1],
+ [/omentum|mesenter|mesocolon|meso-appendix|hepatoduodenal ligament|appendices epiploicae|fat body|adipose/i,'#e2c07c',.9],
+ [/^(?!.*(duct|artery|vein)).*(liver|hepat(ic)? lobe|caudate lobe|quadrate lobe|porta hepatis)/i,'#7a2d22',1],[/gallbladder|cystic duct|bile duct/i,'#56703c',1],[/\bspleen$|^Splenic hilum/i,'#6c2a3a',1,0,'vl'],
  [/pancrea/i,'#d8ae86',1],[/stomach|pylor|cardia|fundus of stomach/i,'#cf8778',1],[/duoden|jejun|ileum|small intestine/i,'#d79583',1],
- [/colon|cecum|caecum|rectum|appendix|anal canal|large intestine|sigmoid/i,'#c47f6a',1],[/esophag|oesophag|pharyn/i,'#c57e74',1],
- [/tongue|lingual/i,'#c2656b',.9],[/parotid|submandibular gland|sublingual gland/i,'#d6a98a',1],
- [/kidney|renal (cortex|medulla|pyramid|column|papilla)/i,'#8a3a2e',1],[/ureter|urinary bladder|urethra/i,'#d2a089',1],[/suprarenal|adrenal/i,'#c98e34',1],
- [/thyroid gland|parathyroid/i,'#8c3c33',1],[/thymus/i,'#d9b6a0',1],[/pituitar|hypophys|pineal/i,'#c99a8a',1],
+ [/colon|colic flexure|ileoc(a)?ecal valve|cecum|caecum|rectum|appendix|anal canal|large intestine|sigmoid/i,'#c47f6a',1],[/esophag|oesophag|pharyn/i,'#c57e74',1],
+ [/parotid|submandibular (gland|duct)|sublingual gland/i,'#d6a98a',1],[/tongue|lingual/i,'#c2656b',.9],
+ [/kidney|renal (cortex|medulla|pyramid|column|papilla)/i,'#8a3a2e',1],[/ureter|urinary bladder|trigone of bladder|urethra/i,'#d2a089',1],[/suprarenal|adrenal/i,'#c98e34',1],
+ [/thyroid gland|parathyroid/i,'#8c3c33',1],[/thymus/i,'#d9b6a0',1,0,'vl'],[/pituitar|hypophys|pineal/i,'#c99a8a',1,0,'vn'],
  [/lung|lobe of (left|right) lung|pulmon/i,'#c98a8a',1],[/trache|bronch|laryn/i,'#d8cfc0',.9],
- [/leaflet|chordae/i,'#e3cdb8',1],
- [/atrium|ventricle|heart|myocard|auricle of|papillary muscle|interventricular septum|valve/i,'#8d2e29',1],
- [/cerebell/i,'#c79f96',1],[/gyrus|lobe of cerebrum|cerebral cortex|cerebrum|frontal lobe|parietal lobe|temporal lobe|occipital lobe|insula|cortex/i,'#d6b4ab',1],
- [/thalamus|nucleus|caudate|putamen|globus|claustrum|amygdal|hippocamp/i,'#cfa49b',.8],[/spinal cord|medulla oblongata|pons|midbrain|brainstem|corpus callosum|white matter|tract/i,'#e6dacb',1],
- [/testis|epididym/i,'#d9b9a6',1],[/ovary/i,'#d8b49e',1],[/uterus|uterine/i,'#c78a85',1],[/prostat/i,'#c58f78',1],[/penis|corpus cavernosum|corpus spongiosum|glans/i,'#c88d80',1]
- ,[/\bvein|venous|vena|sinus\b/i,'#3f62ad',1,1],[/artery|arterial|aorta|trunk$/i,'#c53a2f',1,1]];
+ [/leaflet|chordae|\bvalve$/i,'#e3cdb8',1,0,'c'],
+ [/^(?!.*\b(artery|arteries|veins?|branch|branches)\b).*(atrium|ventricle|heart|myocard|auricle of|papillary muscle|interventricular septum)/i,'#8d2e29',1,0,'c'],
+ [LCR,'#8fb4c9',1,0,'n'],[/^Choroid plexus/i,'#b8605a',1,0,'n'],[/^(Tentorium cerebelli|Falx cerebri|Spinal dura|Dura mater)$/i,'#d9cbb8',1,0,'n'],
+ [/peduncle|\btract$|hippocampal commissure/i,'#e6dacb',1,0,'n'],[/^(Anterior|Posterior) horn of spinal cord/i,'#cfa49b',.8,0,'n'],
+ [/cerebell|vermis|flocculus|^(Declive|Culmen)$|(semilunar|quadrangular|gracile|biventral|central) lobule/i,'#c79f96',1,0,'n'],[/gyr(us|i)\b|sulc(us|i)\b|lobule|cuneus|operculum|(temporal|occipital|frontal) pole|planum (temporale|polare)|^Temporal plane|^Lat_Fis|lobe of cerebrum|cerebral cortex|cerebrum|frontal lobe|parietal lobe|temporal lobe|occipital lobe|insula|cortex/i,'#d6b4ab',1,0,'n'],
+ [/thalamus|nucleus|nuclei|caudate|putamen|globus|claustrum|amygdal|hippocamp/i,'#cfa49b',.8,0,'n'],[/spinal cord|medulla oblongata|pons|midbrain|brainstem|corpus callosum|white matter|tract/i,'#e6dacb',1,0,'n'],
+ [/testis|epididym/i,'#d9b9a6',1],[/ovary/i,'#d8b49e',1],[/^(?!.*\b(artery|vein)$).*(uterus|uterine)/i,'#c78a85',1],[/prostat/i,'#c58f78',1],[/penis|corpus cavernosum|corpus spongiosum|glans/i,'#c88d80',1]
+ ,[/\bvein|venous|vena|sinus\b/i,'#3f62ad',1,1,'V'],[/artery|arterial|aorta|trunk$/i,'#c53a2f',1,1,'V']];
 const hexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-const ART_TINT=[[/Nucleus pulposus/i,'#e6cf8e',1],[/fat pad/i,'#e8c77e',1],[/^Pubic symphysis$/i,'#d6e3ee',.8],[/Intervertebral disc|Interpubic disc|meniscus|labrum|Articular disc|symphysis|cartilage/i,'#4f9fd0',1],[/capsul|Synovial|Frenula/i,'#a9bfd6',.9],[/membrane|Oblique cord/i,'#b9c8d6',.8],[/ligament|retinacul|cord|tendon/i,'#c3d0de',1]];
+const ART_TINT=[[/Nucleus pulposus/i,'#e6cf8e',1],[/fat pad/i,'#e8c77e',1],[/^Pubic symphysis$/i,'#d6e3ee',.8],[/Intervertebral disc|Interpubic disc|^(?!.*ligament).*menisc(us|i)\b|labrum|Articular disc|symphysis|cartilage/i,'#4f9fd0',1],[/capsul|Synovial|Frenula/i,'#a9bfd6',.9],[/membrane|Oblique cord/i,'#b9c8d6',.8],[/ligament|retinacul|cord|tendon/i,'#c3d0de',1]];
 const LIGRX=/ligament|membrane|cord\b|capsul|frenula|retinacul/i;const fiberOK=m=>BS(m.userData.sys)==='articular'&&LIGRX.test(m.userData.c.en);
-const FIBRO=/^(Calcaneal tendon|Epicranial aponeurosis|Iliotibial tract|Inguinal ligament|Linea alba|Palmar aponeurosis|Plantar aponeurosis|Posterior layer of thoracolumbar fascia|Intermediate tendon of digastric muscle|Tendon of .+|Superficial transverse meta(carp|tars)al ligament|.*retinaculum( of .+)?)$/i;/* v172: piezas fibrosas que el catálogo guarda en el sistema muscular */ function tintFor(c){if(!c||c.sys==='importado'||c.sys==='insercion')return null;if(BS(c.sys)==='muscular'&&FIBRO.test(c.en))return [207,196,178,255];
+const FIBRO=/^(Common tendinous ring|(Superior|Inferior) tarsus|Trochlea of superior oblique muscle|Tendinous arch of levator ani|Tendinous intersection of rectus abdominis|Quadriceps tendon|Calcaneal tendon|Epicranial aponeurosis|Iliotibial tract|Inguinal ligament|Linea alba|Palmar aponeurosis|Plantar aponeurosis|Posterior layer of thoracolumbar fascia|Intermediate tendon of digastric muscle|Tendon of .+|Superficial transverse meta(carp|tars)al ligament|.*retinaculum( of .+)?)$/i;/* v172: piezas fibrosas que el catálogo guarda en el sistema muscular */ function tintFor(c){if(!c||c.sys==='importado'||c.sys==='insercion')return null;if(BS(c.sys)==='muscular'&&FIBRO.test(c.en))return [207,196,178,255];
   if(BS(c.sys)==='articular'){for(const [re,col,w] of ART_TINT)if(re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}}
   if(BS(c.sys)==='muscular'&&!/tendon/i.test(c.en)){// cada músculo con un matiz levemente distinto, como en el cadáver fresco
     let h=0;for(const ch of c.en)h=(h*31+ch.charCodeAt(0))|0;const f=0.88+((h>>>3)%100)/100*0.2,b=hexRGB(SYS.muscular.c);return [b[0]*f,b[1]*f*(0.97+((h>>>9)%7)/100),b[2]*f,255];}
-  for(const [re,col,w,fo] of TINT)if((!fo||isFemLayer(c.sys))&&re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}
+  const D=TDOM[BS(c.sys)]||'';for(const [re,col,w,fo,d] of TINT)if((!fo||isFemLayer(c.sys))&&[...(d||'v')].some(x=>D.includes(x))&&re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}
   return null;}
 function applyTint(m){const g=m.geometry,t=g.attributes.vtint;if(!t)return;const v=tintFor(m.userData.c);if(!v)return;const a=t.array,n=a.length/4;
   for(let i=0;i<n;i++){a[i*4]=v[0];a[i*4+1]=v[1];a[i*4+2]=v[2];a[i*4+3]=v[3];}t.needsUpdate=true;}
@@ -1776,7 +1796,7 @@ function trqAdj(g){const a=g.attributes.position,n=a.count,N=12;let y0=9,y1=-9;f
   const fit=j=>{let x=0,y=0,xx=0,xy=0;for(const r of L){x+=r[0];y+=r[j];xx+=r[0]*r[0];xy+=r[0]*r[j];}const m=(L.length*xy-x*y)/(L.length*xx-x*x);return [m,(y-m*x)/L.length];},fx=fit(1),fz=fit(2);
   for(let i=0;i<n;i++){const t=(a.getY(i)-y0)/(y1-y0),dx=a.getX(i)-(fx[0]*t+fx[1]),dz=a.getZ(i)-(fz[0]*t+fz[1]),r=Math.hypot(dx,dz)||1,c=Math.max(0,dz/r)*.0016;a.setXYZ(i,a.getX(i)+dx/r*c,a.getY(i),a.getZ(i)+dz/r*c);}a.needsUpdate=true;}
 const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico']};
-function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
+function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;/* v173: restos de 0,3 mm de la zónula, duplicados y los dos en el ojo izquierdo: la zónula completa es h17/h18 */for(const id of ['n3386','n3387'])if(byId[id])hraHideGeo(byId[id],id);
   for(const id in HRA14.geo){const r=CAT[id];if(!r)continue;const k=r[4],s=SYS[k];if(!s||s.state!=='loaded'||!s.group)continue;const geo=HRA14.geo[id];let m=byId[id];
     if(m){if(HRGEO[id]===geo)continue;for(const q in HR){const i=HR[q].ids.indexOf(id);if(i>=0)HR[q].ids.splice(i,1);}
       HRGEO[id]=geo;HRA.ids.add(id);if(m.geometry!==geo)swapGeo(m,geo);ch=true;}
@@ -1792,9 +1812,9 @@ function loadHR(r){const h=HR[r];if(h.state==='loaded'||h.state==='loading')retu
   const parts=['loc','nv'];
   h.promise=Promise.all(parts.map(lv=>{const key='hr_'+r+'_'+lv;loadQueue.parts[key]={l:0,t:0,name:h.n,hr:1};showLoad();
     return fetchB64('hr/'+r+'_'+lv+'.txt',l=>{if(loadQueue.parts[key]){loadQueue.parts[key].l=l/1.333;loadQueue.parts[key].t=h.mb*1e6/2;showLoad();}})
-      .then(buf=>SEAM_P.then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
+      .then(buf=>Promise.all([SEAM_P,NUEVOS_P]).then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
       .then(async g=>{const L=[];g.scene.traverse(o=>{if(o.isMesh&&o.geometry.index)L.push(o);});let t0=performance.now();
-          for(const o of L){const geo=o.geometry;seamFix('hr/'+r+'_'+lv,o.name,geo.attributes.position.array);setVattr(geo,geo.attributes.color);geo.computeVertexNormals();geo.computeBoundingSphere();
+          for(const o of L){const geo=o.geometry;seamFix('hr/'+r+'_'+lv,o.name,geo.attributes.position.array);setVattr(geo,geo.attributes.color);sumGeo(o.name,geo);tenFix(o.name,geo);geo.computeVertexNormals();geo.computeBoundingSphere();
           geo.userData.hr=true;if(HRA.ids.has(o.name))continue;HRGEO[o.name]=geo;h.ids.push(o.name);const m=byId[o.name];if(m)swapGeo(m,geo);
           if(performance.now()-t0>12){if(currentTab==='mov'&&performance.now()-(loadHR.pt||0)>250){loadHR.pt=performance.now();try{applyPose();}catch(e){}}await new Promise(z=>setTimeout(z,0));t0=performance.now();}}})/* v154: por tandas de ~12 ms */
       .finally(()=>{delete loadQueue.parts[key];showLoad();});}))
@@ -1854,12 +1874,12 @@ const GRAYK={bone:[0.97,0.16],oseo:[0.97,0.16],muscle:[0.46,0.33],muscular:[0.46
   skin:[0.42,0.62],piel:[0.42,0.62],mama:[0.4,0.7],artery:[0.82,0.06],arterial:[0.82,0.06],vein:[0.66,0.12],venoso:[0.66,0.12],nerve:[0.44,0.5],nervioso_periferico:[0.44,0.5],
   nervioso_central:[0.47,0.58],respiratorio:[0.05,0.04],digestivo:[0.5,0.44],urinario:[0.52,0.38],reproductor:[0.53,0.46],endocrino:[0.55,0.5],linfatico:[0.5,0.45],soft:[0.5,0.45]};
 /* estilo atlas: colores de tejido fresco, fibras finas, tendones nacarados, hueso marfil */
-const ATLAS_COL={
+const ATLAS_COL={/* v173: el matiz propio de cada músculo no tapa su tendón (antes lo cubría al 90 %); las piezas fibrosas (tinte claro) siguen igual */
  muscle:`if(ckAtlas>0.5){vec3 af=normalize(vFd+1e-5);vec3 q=(vObj-af*dot(vObj,af))+af*dot(vObj,af)*0.007;float fw=length(fwidth(q))*ckFq;float f0=1.0-smoothstep(0.2,0.7,fw*1.3),f1=1.0-smoothstep(0.2,0.7,fw*3.4),f2=1.0-smoothstep(0.2,0.7,fw*9.0);
    float s0=ckN(q*ckFq*1.3),s1=ckN(q*ckFq*3.4),s2=ckN(q*ckFq*9.0);
    float st=0.5+0.32*(s0-0.5)*f0+0.26*(s1-0.5)*f1+0.2*(s2-0.5)*f2;float fa=max(f0,0.0);ckSt=st;ckFa=fa;
    float tv=dot(vTn.rgb,vec3(0.33));vec3 red=vec3(0.30,0.040,0.026)*mix(0.80,1.18,tv)*mix(0.42,1.24,st)*mix(0.92,1.06,H);
-   vec3 ten=vec3(0.56,0.47,0.37)*mix(0.86,1.06,st);diffuseColor.rgb=mix(red,ten,ckTen);if(vTn.a>0.6)diffuseColor.rgb=mix(diffuseColor.rgb,pow(vTn.rgb,vec3(2.2))*mix(0.5,1.15,st),clamp((vTn.a-0.6)*3.0,0.0,0.9));if(!gl_FrontFacing&&ckCut<0.5)diffuseColor.rgb*=0.5;}`,
+   vec3 ten=vec3(0.56,0.47,0.37)*mix(0.86,1.06,st);diffuseColor.rgb=mix(red,ten,ckTen);if(vTn.a>0.6)diffuseColor.rgb=mix(diffuseColor.rgb,pow(vTn.rgb,vec3(2.2))*mix(0.5,1.15,st),clamp((vTn.a-0.6)*3.0,0.0,0.9)*(1.0-ckTen*step(vTn.g,0.6)));if(!gl_FrontFacing&&ckCut<0.5)diffuseColor.rgb*=0.5;}`,
  bone:`if(ckAtlas>0.5){float po=ckN(vObj*190.0),po2=ckN(vObj*48.0);diffuseColor.rgb=mix(vec3(0.66,0.56,0.40),vec3(0.88,0.80,0.62),0.75*po2+0.25*po)*mix(0.78,1.0,ckAO)*mix(1.0,0.82,ckCart*0.0);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.58,0.66,0.74),ckCart*0.8);}`,
  artery:`if(ckAtlas>0.5){diffuseColor.rgb*=vec3(0.82,0.62,0.62);}`,
@@ -2117,7 +2137,7 @@ function renderInfo(){
     if(d.biomecanica) extra+=`<div class="card"><h3>Función biomecánica (plano / eje)</h3><p class="small">${esc(d.biomecanica)}</p>${mv.length?`<div class="chips" style="margin-top:4px">${mv.map(([j,v],i)=>`<button data-mv="${i}">${esc(v.n)} ${esc(j.n.toLowerCase())}</button>`).join('')}</div><p class="muted" style="font-size:11.5px">Toca un movimiento para verlo en el simulador.</p>`:''}</div>`;
     if(d.prueba) extra+=`<div class="card"><h3>Prueba muscular manual</h3><p class="small">${esc(d.prueba)}</p></div>`;}
   const lms=EX.lm[c.id]||[];
-  if(lms.length) extra+=`<div class="card"><h3>${TL('Accidentes óseos','Bony landmarks','Acidentes ósseos')} (${lms.length})</h3><div class="lms">${lms.map((l,i)=>`<button data-lm="${i}">${esc(LEN()?l[1]:LANG==='pt'&&l[3]?l[3]:l[0])}</button>`).join('')}</div><div class="row"><button class="btn" id="lmAll">Mostrar todos</button><button class="btn" id="lmNone">Ocultar marcas</button></div></div>`;
+  if(lms.length) extra+=`<div class="card"><h3>${TL('Accidentes óseos','Bony landmarks','Acidentes ósseos')} (${lms.length})</h3><div class="lms">${lms.map((l,i)=>`<button data-lm="${i}">${esc(lmT(l))}</button>`).join('')}</div><div class="row"><button class="btn" id="lmAll">Mostrar todos</button><button class="btn" id="lmNone">Ocultar marcas</button></div></div>`;
   extra+=gloInfoCard(c,lms);
   extra+=aiCard();
   const patches=(m.userData.sys==='muscular')?patchesFor(c):[];
@@ -2127,6 +2147,7 @@ function renderInfo(){
     ${c.la?`<p class="latin">${esc(c.la)}</p>`:''}
     ${LANG!=='es'&&!(inf&&inf.tr)?(INFO_READY?'<p class="muted small">Ficha disponible por ahora solo en español.</p>':'<p class="muted small">Cargando la ficha…</p>'):''}
     ${body}
+    ${RECON.includes(c.id)?`<p class="muted small">${TL('Forma modelada, en todo o en parte, para Corpus y con medidas aproximadas. Pendiente de revisión profesional.','Shape modelled, wholly or partly, for Corpus with approximate measurements. Pending professional review.','Forma modelada, no todo ou em parte, para o Corpus e com medidas aproximadas. Pendente de revisão profissional.')}</p>`:''}
     <div class="row">${patches.length?`<button class="btn pri" id="iPatch">Ver origen e inserción</button>`:''}<button class="btn" id="iFocus">Centrar</button><button class="btn" id="iIso">Aislar</button><button class="btn" id="iHide">Ocultar</button></div>
     ${extra}
     ${refsFor(inf,c)}
@@ -2248,6 +2269,9 @@ function sectLocalOff(){if(!LOC.on)return;LOC.on=false;planesApply();DRAW.force=
 function sectLocalOn(){return LOC.on;}
 /* Lado invertido: solo cuenta en los cortes que coloca el usuario, no en los de lecciones, casos, recorridos o animaciones. */
 function planeInv(p){if(!p.inv)return false;try{return !(PHY.on||lesson||caseOn||ANIM.mode);}catch(e){return true;}}
+/* v173: al abrir o cerrar una lección, un caso o una animación sin corte propio nadie recalculaba los planos y el corte
+   seguía invertido; se comprueba en cada vuelta del bucle (solo si hay algún corte invertido). */
+function planeInvSync(){for(const k in PLANES){const p=PLANES[k];if(!p.inv||!p.cut||LOC.on)continue;const n=p.clip.normal;if((n.x+n.y+n.z>0)!==planeInv(p)){planesApply();DRAW.force=true;return;}}}
 const savedP=store.get('planes',null);if(savedP) for(const k in savedP) if(PLANES[k]) Object.assign(PLANES[k],{pos:savedP[k].pos,show:savedP[k].show,cut:savedP[k].cut,inv:!!savedP[k].inv});
 const axisObjs=[];const axisGroup=new THREE.Group();scene.add(axisGroup);
 function axis(dir,len,cv_,lbl){const mat=new THREE.MeshBasicMaterial({depthTest:false,transparent:true});const g=new THREE.Group();
@@ -2277,7 +2301,7 @@ function updatePlanes(){planesApply();try{DRAW.force=true;}catch(e){}
    Las mallas abiertas (fascias, retináculos, muchos ligamentos) no encierran volumen: se ven como láminas cortadas. Los
    tubos con los extremos abiertos se cierran solo para este cálculo. Las piezas fuera de los planos no se tocan y sin
    corte no se hace nada. ?nocap lo desactiva (vuelve la tapa anterior); con ?qa, window.__cap. ───── */
-const CAP={on:true,W:12,H:1024,rt:null,tex:null,scn:null,A:[],B:[],Q:[],quads:[],info:new WeakMap(),box:new WeakMap(),prof:new WeakMap(),list:[],shown:false,pend:false,budget:30,stats:{pieces:0,ms:0}};
+const CAP={on:true,okP:new WeakSet(),W:12,H:1024,rt:null,tex:null,scn:null,A:[],B:[],Q:[],quads:[],info:new WeakMap(),box:new WeakMap(),prof:new WeakMap(),list:[],shown:false,pend:false,budget:30,stats:{pieces:0,ms:0}};
 try{const q=new URLSearchParams(location.search);if(q.has('nocap')||!renderer.capabilities.isWebGL2)CAP.on=false;if(q.has('qa'))window.__cap=CAP;}catch(e){}
 /* clase de tejido para el sombreado: 0 hueso, 1 músculo, 2 ligamento, 3 arteria, 4 vena, 5 nervio, 6 víscera, 7 blando, 8 piel, 9 cartílago, 10 cavidad con aire, 11 líquido cefalorraquídeo */
 const CAP_KIND={oseo:0,muscular:1,articular:2,arterial:3,venoso:4,nervioso_periferico:5,digestivo:6,urinario:6,respiratorio:6,reproductor:6,endocrino:6,piel:8};
@@ -2320,6 +2344,25 @@ function capClose(g,A){const p=g.attributes.position.array,n=g.attributes.positi
   const ng=new THREE.BufferGeometry(),arr=new ix.constructor(ix.length+ex.length);arr.set(ix);arr.set(ex,ix.length);ng.setAttribute('position',g.attributes.position);ng.setIndex(new THREE.BufferAttribute(arr,1));
   g.addEventListener('dispose',()=>ng.dispose());return ng;}
 function capBox(g){const a=g.attributes.position;let r=CAP.box.get(g);if(r&&r.v===a.version&&r.a===a)return r.b;if(!r){r={b:new THREE.Box3()};CAP.box.set(g,r);}r.v=a.version;r.a=a;r.b.setFromBufferAttribute(a);return r.b;}
+/* Porción tendinosa de un músculo (v173): las caras marcadas como tendón en la superficie, cerradas con un abanico donde se
+   unen al vientre. Se dibuja como una pieza más, por encima del vientre: así cada tendón sale nacarado aunque el plano corte
+   a la vez el vientre del mismo músculo. Comparte los vértices con él. Las manchas superficiales (aponeurosis sobre el
+   vientre) no encierran un cordón y no cuentan: su tapa sería tan grande como ellas. null = sin cordón tendinoso; entonces
+   se usa el perfil de capProf. */
+function capTen(g,I){const va=g.attributes.vattr,p=g.attributes.position.array,ix=I.geo.index.array,nv=g.attributes.position.count;if(!va||!va.array)return null;const w=va.array,k=va.itemSize;
+  let c=0;for(let i=0;i<nv;i++)if(w[i*k+1]>112)c++;if(c<6||c>.97*nv)return null;
+  const id=new Int32Array(nv),H=new Map();for(let i=0;i<nv;i++){const h=((Math.round(p[i*3]*5e4)+65536)*131072+(Math.round(p[i*3+1]*5e4)+16384))*131072+(Math.round(p[i*3+2]*5e4)+65536),v=H.get(h);if(v===undefined){H.set(h,i);id[i]=i;}else id[i]=v;}
+  const par=new Map(),find=a=>{let r=a;while(par.get(r)!==r)r=par.get(r);while(par.get(a)!==r){const t=par.get(a);par.set(a,r);a=t;}return r;},T=[],E=new Map();
+  const ar=(a,b,c)=>{a*=3;b*=3;c*=3;const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];return Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx);};
+  for(let i=0;i<ix.length;i+=3){if((w[ix[i]*k+1]>112)+(w[ix[i+1]*k+1]>112)+(w[ix[i+2]*k+1]>112)<2)continue;T.push(i);
+    for(let j=0;j<3;j++){const a=id[ix[i+j]],b=id[ix[i+(j+1)%3]];if(!par.has(a))par.set(a,a);if(!par.has(b))par.set(b,b);if(a===b)continue;par.set(find(a),find(b));const s=a<b?1:-1,q=a<b?a*nv+b:b*nv+a,t=(E.get(q)||0)+s;if(t)E.set(q,t);else E.delete(q);}}
+  if(!T.length)return null;const C=new Map();for(const i of T){const r=find(id[ix[i]]);let q=C.get(r);if(!q)C.set(r,q={A:0,S:0,f:[]});q.A+=ar(ix[i],ix[i+1],ix[i+2]);}
+  /* contornos abiertos: cada uno es la unión con el vientre */
+  const bp=new Map(),bf=a=>{let r=a;while(bp.get(r)!==r)r=bp.get(r);return r;},ed=[];for(const [q,t] of E){const a=Math.floor(q/nv),b=q-a*nv;for(const v of [a,b])if(!bp.has(v))bp.set(v,v);bp.set(bf(a),bf(b));for(let n=Math.abs(t);n>0;n--)ed.push(t>0?[b,a]:[a,b]);}
+  for(const [a,b] of ed){const r=bf(a);if(a===r||b===r)continue;const q=C.get(find(a));q.S+=ar(a,b,r);q.f.push(a,b,r);}
+  const ok=q=>q.A>4e-5&&q.S<.3*q.A,out=[];for(const i of T)if(ok(C.get(find(id[ix[i]]))))out.push(ix[i],ix[i+1],ix[i+2]);if(!out.length)return null;for(const q of C.values())if(ok(q))for(const v of q.f)out.push(v);
+  const ng=new THREE.BufferGeometry();ng.setAttribute('position',g.attributes.position);ng.setIndex(new THREE.BufferAttribute(new ix.constructor(out),1));ng.userData.v=[...new Set(out)];g.addEventListener('dispose',()=>ng.dispose());return ng;}
+function capTenBox(ng){const a=ng.attributes.position;let r=CAP.box.get(ng);if(r&&r.v===a.version&&r.a===a)return r.b;if(!r){r={b:new THREE.Box3()};CAP.box.set(ng,r);}r.v=a.version;r.a=a;r.b.makeEmpty();const p=a.array,v=new V3();for(const i of ng.userData.v)r.b.expandByPoint(v.set(p[i*3],p[i*3+1],p[i*3+2]));return r.b;}
 /* Proporción de tendón a lo largo del músculo (16 tramos entre sus extremos), leída del atributo horneado «vattr». */
 function capProf(g,f){const a=g.attributes.position,va=g.attributes.vattr;let r=CAP.prof.get(g);if(r&&r.v===a.version&&r.a===a)return r.t;if(!r){r={t:new Float32Array(16),c:new Float32Array(16)};CAP.prof.set(g,r);}r.v=a.version;r.a=a;
   const t=r.t,c=r.c,p=a.array;t.fill(0);c.fill(0);if(!va||!va.array)return t;const ex=p[f[1]]-p[f[0]],ey=p[f[1]+1]-p[f[0]+1],ez=p[f[1]+2]-p[f[0]+2],l=ex*ex+ey*ey+ez*ez||1,n=a.count,st=Math.max(1,n/600|0),w=va.array,k=va.itemSize;
@@ -2332,7 +2375,7 @@ function capProf(g,f){const a=g.attributes.position,va=g.attributes.vattr;let r=
    Fuera quedan las falanges distales (casi sin canal) y la clavícula: su canal está ocupado por trabéculas en toda su
    longitud, así que no tiene una cavidad medular libre bien definida. */
 const CAP_SHAFT=[[/^Femur$/,.50,.10,.28],[/^Tibia$/,.50,.10,.28],[/^Fibula$/,.55,.10,.24],[/^Humerus$/,.40,.10,.28],[/^(Radius|Ulna)$/,.48,.10,.26],
-  [/^(First|Second|Third|Fourth|Fifth) metacarpal bone$/,.50,.16,.34],[/^(First|Second|Third|Fourth|Fifth) metatarsal bone$/,.48,.16,.34],[/^(Proximal|Middle) phalanx of /,.48,.20,.38]];
+  [/^(First|Second|Third|Fourth|Fifth) metacarpal bone$/,.50,.16,.34],[/^First metatarsal bone$/,.25,.16,.34],[/^(Second|Third|Fourth|Fifth) metatarsal bone$/,.48,.16,.34],[/^(Proximal|Middle) phalanx of /,.48,.20,.38]];
 const SH_N=32,SH_A=16,SH_W=SH_N*5,SH_H=256;/* tramos a lo largo, ángulos y tamaño de la tabla: por tramo, [centro y, centro z, médula 0–1, diáfisis 0–1] y 16 radios del canal */
 CAP.shD=null;CAP.shT=null;CAP.shFree=[];CAP.shNext=1;
 /* Perfil de un hueso largo, calculado una sola vez por geometría en sus ejes propios (los de la textura, que lo acompañan
@@ -2375,12 +2418,46 @@ function capShaft(g,I,name){const C=CAP_SHAFT.find(q=>q[0].test(name));if(!C||!I
   /* los tramos sin datos copian el vecino con peso 0: al interpolar, el canal se apaga sin desplazarse */
   for(const d of [1,-1]){let last=-1;for(let k=c0;k>=0&&k<SH_N;k+=d){const o=(row*SH_W+k*5)*4;if(D[o+3]>0){last=o;continue;}if(last<0)continue;for(let j=0;j<20;j++)D[o+j]=D[last+j];D[o+2]=D[o+3]=0;}}
   CAP.shT.needsUpdate=true;g.addEventListener('dispose',()=>{if(I.sh===row){I.sh=0;CAP.shFree.push(row);}});return row;}
+/* Cartílago articular (v173). APROXIMACIÓN DIDÁCTICA, pendiente de revisión profesional: el modelo solo trae la superficie
+   del hueso (subcondral) y, en medio, el espacio que ocupan los dos cartílagos. La extensión de cada carilla sale de
+   data/cartilago.json (tools/cartilago/generar.js: lo que se enfrenta al otro hueso en el recorrido de la articulación); no
+   se usa vattr.b, que solo mide la cercanía entre huesos en reposo. Aquí, y solo aquí, el grosor medio de cada carilla en
+   mm. Órdenes de magnitud publicados: rodilla 1,9 de media (la más gruesa; tibia y rótula por encima del fémur), cadera 1,3
+   y tobillo 1,0; cabeza humeral 1,2–1,8 y glenoides 1,7–2,6; codo 0,9 (ulna) a 1,4 (capítulo); base de la falange media 0,4,
+   primer metacarpiano 0,3–0,5 y ganchoso 0,7. Rótula, muñeca, mediopié y dedos del pie son estimaciones de ese orden.
+   Nunca pasa de la mitad del espacio entre los huesos en reposo, y se afina hacia el borde de la carilla. */
+const CAP_CART={femur_cabeza:1.3,acetabulo:1.3,femur_condilos:2,femur_troclea:2.2,tibia_meseta:2.1,rotula:2.8,tobillo:1.1,tarso:1,tarsometatarsiana:.8,metatarsofalangica:.8,interfalangica_pie:.4,
+  humero_cabeza:1.4,glenoides:1.9,humero_distal:1.2,ulna:.9,radio_cabeza:1,radiocubital:.8,radiocarpiana:.8,carpo:.7,carpometacarpiana:.5,metacarpofalangica:.6,interfalangica:.4};
+const CART={j:null,p:null,P:{}};
+function cartLoad(){if(!CART.p)CART.p=fetch('data/cartilago.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{CART.j=j;DRAW.force=true;}).catch(()=>{});}
+/* se pide con antelación para que ya esté en el primer corte */
+setTimeout(()=>{if(CAP.on)cartLoad();},3000);
+function cartPts(k,en){const key=k+en;if(CART.P[key]!==undefined)return CART.P[key];const q=CART.j[k]&&CART.j[k][en];if(!q)return CART.P[key]=null;
+  const b=new Uint8Array(b64buf(q.d)),n=q.n,P=new Float32Array(n*5),H=new Map();
+  for(let i=0;i<n;i++){const o=i*9,v=j=>b[o+j]+256*b[o+j+1],x=q.o[0]+v(0)*5e-5,y=q.o[1]+v(2)*5e-5,z=q.o[2]+v(4)*5e-5,c=b[o+8];P[i*5]=x;P[i*5+1]=y;P[i*5+2]=z;P[i*5+3]=b[o+7]/255;
+    P[i*5+4]=Math.min((CAP_CART[q.k[b[o+6]]]||0)*1e-3,c===255?1:c*2e-5);
+    const h=(Math.floor(x/.0025)+1024)*4194304+(Math.floor(y/.0025)+256)*2048+Math.floor(z/.0025)+1024;let l=H.get(h);if(!l)H.set(h,l=[]);l.push(i*5);}
+  return CART.P[key]={P,H};}
+/* Volumen del cartílago de un hueso: los triángulos de sus carillas con el grosor de cada vértice. Comparte posición y normal
+   con el hueso, así que lo acompaña al moverse; el sombreador desplaza los vértices. Se calcula una vez por geometría, con
+   la postura de reposo. Los datos son del lado derecho: el izquierdo se busca reflejado. null = sin carillas. */
+function capCart(m){const u=m.userData,g=m.geometry,D=cartPts(BODY==='f'&&g===u.geoF?'f':'b',u.c.en);if(!D||!g.attributes.normal||!g.index)return null;
+  const p=u.rest&&u.rest.length===g.attributes.position.array.length?u.rest:g.attributes.position.array,n=g.attributes.position.count,sx=u.c.side==='izquierdo'?-1:1,T=new Float32Array(n),P=D.P,R=.0024;let any=false;
+  for(let i=0;i<n;i++){const x=p[i*3]*sx,y=p[i*3+1],z=p[i*3+2],X=Math.floor(x/.0025)+1024,Y=Math.floor(y/.0025)+256,Z=Math.floor(z/.0025)+1024;let d0=R,s=0,t=0,w=0;
+    for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let c=-1;c<2;c++){const l=D.H.get((X+a)*4194304+(Y+b)*2048+Z+c);if(!l)continue;for(const k of l){const d=Math.hypot(P[k]-x,P[k+1]-y,P[k+2]-z);if(d>=R)continue;if(d<d0)d0=d;const q=1/(1e-9+d*d*d);w+=q;s+=q*P[k+3];t+=q*P[k+4];}}
+    if(w){let f=Math.min(1,Math.max(0,(R-d0)/(R-.0012)));f=f*f*(3-2*f);T[i]=s/w*t/w*f;if(T[i]<2e-5)T[i]=0;else any=true;}}
+  if(!any)return null;const ix=g.index.array,o=[];for(let i=0;i<ix.length;i+=3)if(T[ix[i]]||T[ix[i+1]]||T[ix[i+2]])o.push(ix[i],ix[i+1],ix[i+2]);
+  const ng=new THREE.BufferGeometry();ng.setAttribute('position',g.attributes.position);ng.setAttribute('normal',g.attributes.normal);ng.setAttribute('ckT',new THREE.BufferAttribute(T,1));ng.setIndex(new THREE.BufferAttribute(new ix.constructor(o),1));
+  g.addEventListener('dispose',()=>ng.dispose());return ng;}
 const CAP_VS='varying vec3 vW;\nvoid main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w.xyz,1.0);}';
 function capInit(){if(CAP.scn)return;const S=CAP.scn=new THREE.Scene();S.matrixWorldAutoUpdate=false;S.matrixAutoUpdate=false;
   const U=CAP.U={pl:{value:new THREE.Vector4()},o0:{value:new THREE.Vector4()},o1:{value:new THREE.Vector4()}};
   const fs='uniform vec4 pl;varying vec3 vW;\nvoid main(){if(dot(pl.xyz,vW)+pl.w<0.0)discard;gl_FragColor=vec4(1.0);}';
   const st=(side,op)=>new THREE.ShaderMaterial({uniforms:U,vertexShader:CAP_VS,fragmentShader:fs,side,depthTest:false,depthWrite:false,colorWrite:false,toneMapped:false,stencilWrite:true,stencilFunc:THREE.AlwaysStencilFunc,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.KeepStencilOp,stencilZPass:op});
   CAP.mA=st(THREE.BackSide,THREE.IncrementWrapStencilOp);CAP.mB=st(THREE.FrontSide,THREE.DecrementWrapStencilOp);
+  /* cartílago: cara externa (desplazada) y cara del hueso, vista del revés; juntas encierran el volumen */
+  CAP.mC=[[THREE.BackSide,1],[THREE.FrontSide,1],[THREE.FrontSide,0],[THREE.BackSide,0]].map(([side,k],i)=>{const m=st(side,i%2?THREE.DecrementWrapStencilOp:THREE.IncrementWrapStencilOp);m.uniforms=Object.assign({uT:{value:k}},U);
+    m.vertexShader='attribute float ckT;uniform float uT;\n'+CAP_VS.replace('vec4(position,1.0)','vec4(position+normal*(ckT*uT),1.0)');return m;});CAP.C=[[],[],[],[]];
   /* el número de pieza y el del plano viajan en la fila libre de la matriz (no hace falta un uniforme por pieza) */
   CAP.mQ=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,depthTest:false,depthWrite:false,toneMapped:false,
     stencilWrite:true,stencilFunc:THREE.NotEqualStencilFunc,stencilRef:0,stencilFail:THREE.KeepStencilOp,stencilZFail:THREE.ZeroStencilOp,stencilZPass:THREE.ZeroStencilOp,
@@ -2403,7 +2480,7 @@ varying vec3 vW;
    píxel y dibujaban su contorno con puntitos sobre el hueso. Los objetos sin cortar que estén más cerca siguen delante. */
 void frente(){float z=(viewMatrix*vec4(vW,1.0)).z;z=min(z+min(0.02,0.0005+12.0*length(fwidth(vW))),0.5*z);gl_FragDepth=clamp(0.5*(projectionMatrix[2][2]*z+projectionMatrix[3][2])/(-z)+0.5,0.0,1.0);}
 vec4 row(float i,float k){return texture2D(tP,vec2((k+0.5)/12.0,(i+0.5)/1024.0));}
-float idAt(vec2 uv){vec4 t=texture2D(tI,uv);return abs(t.b*255.0-uK)<0.5?floor(t.r*255.0+0.5)+256.0*floor(t.g*255.0+0.5):0.0;}
+float idAt(vec2 uv){vec4 t=texture2DLodEXT(tI,uv,0.0);/* sin derivadas: se lee dentro de bucles y ramas */return abs(t.b*255.0-uK)<0.5?floor(t.r*255.0+0.5)+256.0*floor(t.g*255.0+0.5):0.0;}
 float ridge(vec3 p){return 1.0-abs(2.0*ckN(p)-1.0);}
 /* perfil de la diáfisis (ver capShaft): fila r, tramo s, texel k; rad = radio del canal en un ángulo (0–16) */
 vec4 shT(float r,float s,float k){return texture2D(tS,vec2((s*5.0+k+0.5)/160.0,(r+0.5)/256.0));}
@@ -2411,11 +2488,13 @@ float shR(float r,float s,float a){vec4 v=shT(r,s,1.0+floor(a/4.0));float c=mod(
 /* celdas (fascículos): x = distancia al borde entre celdas, y = valor propio de la celda */
 vec2 cells(vec2 p){vec2 b=floor(p),f=p-b;float d1=9.0,d2=9.0,v=0.0;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=vec2(float(i),float(j));vec3 k=vec3(b+c,3.0);vec2 o=c+vec2(ckH(k),ckH(k+17.0))-f;float d=dot(o,o);if(d<d1){d2=d1;d1=d;v=ckH(k+41.0);}else if(d<d2)d2=d;}return vec2(sqrt(d2)-sqrt(d1),v);}
 void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
+  /* par: la otra parte del mismo músculo (vientre o tendón); entre ellas no hay borde */
+  vec4 c6=row(id,6.0);float par=id>0.5&&abs(c6.w)>0.5?abs(c6.w):-9.0;
   /* borde: vecinos a un píxel y medio de pantalla con otra pieza */
-  vec2 e=px/res;float no=0.0,nz=0.0,nb=0.0;
-  for(int i=0;i<8;i++){float a=float(i)*0.785398;float q=idAt(uv+vec2(cos(a),sin(a))*e*1.25);if(abs(q-id)>0.5)no+=1.0;if(q<0.5)nz+=1.0;else nb=q;}
+  vec2 e=px/res;float no=0.0,nz=0.0,nb=0.0,nd=0.0;
+  for(int i=0;i<8;i++){float a=float(i)*0.785398;float q=idAt(uv+vec2(cos(a),sin(a))*e*1.25);if(abs(q-id)>0.5&&abs(q-par)>0.5){no+=1.0;nd=max(nd,q);}if(q<0.5)nz+=1.0;else nb=q;}
   if(id<0.5){if(no<2.5)discard;float ka=row(nb,0.0).a;if(ka>7.5&&ka<8.5)discard;gl_FragColor=vec4(ckImg>0.5?vec3(0.05):vec3(0.16,0.09,0.07),min(0.75,(no-2.0)*0.22)*row(nb,5.0).x);return;}
-  vec4 c0=row(id,0.0),c1=row(id,1.0),c5=row(id,5.0),c6=row(id,6.0);float kind=c0.a,thk=c1.a,alpha=c5.x,lum=c5.y;
+  vec4 c0=row(id,0.0),c1=row(id,1.0),c5=row(id,5.0);float kind=c0.a,thk=c1.a,alpha=c5.x,lum=c5.y;
   vec3 q=vec3(dot(row(id,2.0),vec4(vW,1.0)),dot(row(id,3.0),vec4(vW,1.0)),dot(row(id,4.0),vec4(vW,1.0)));
   float fw=length(fwidth(vW))*0.7;
   /* pantalla ↔ metros sobre el plano: así el grosor de las bandas es el mismo desde cualquier ángulo */
@@ -2424,9 +2503,10 @@ void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
   float t=thk*(kind<0.5?mix(0.7,1.3,ckN(q*700.0)):1.0),ppm=max(length(ju*res),length(jv*res));
   float band=0.0,mid=0.0;
   if(thk>0.0&&t*ppm>0.7*px){float n=0.0,n2=0.0;for(int i=0;i<12;i++){if(ckLite>0.5&&(i==1||i==3||i==5||i==7||i==9||i==11))continue;float a=float(i)*0.523599+0.2;vec2 o=(ju*cos(a)+jv*sin(a));
-      if(abs(idAt(uv+o*t)-id)>0.5)n+=1.0;if(abs(idAt(uv+o*t*0.5)-id)>0.5)n2+=1.0;}
+      float i1=idAt(uv+o*t),i2=idAt(uv+o*t*0.5);if(abs(i1-id)>0.5&&abs(i1-par)>0.5)n+=1.0;if(abs(i2-id)>0.5&&abs(i2-par)>0.5)n2+=1.0;}
     band=clamp(n*0.6,0.0,1.0);mid=clamp(n2*0.6,0.0,1.0);band=max(band,mid);band*=smoothstep(0.7,1.8,t*ppm/px);}
-  float edge=clamp(no/5.0,0.0,1.0);vec3 col=c0.rgb;float g=ckImg>1.5?c5.a:c5.z;
+  /* el borde entre el hueso y su cartílago es suave: la banda es fina y un trazo oscuro a cada lado la taparía */
+  float edge=clamp(no/5.0,0.0,1.0)*(1.0-0.7*max(c6.z,nd>0.5?row(nd,6.0).z:0.0));vec3 col=c0.rgb;float g=ckImg>1.5?c5.a:c5.z;
   #define LOD(f) (1.0-smoothstep(0.25,0.9,fw*(f)))
   if(kind<0.5){/* hueso: cortical compacta y esponjosa con trabéculas */
     float a1=LOD(1100.0),a2=LOD(420.0);float r1=ridge(q*1100.0),r2=ridge(q*1500.0+7.3);float tr=mix(0.62,smoothstep(0.55,0.92,max(r1,0.9*r2)),a1);float big=mix(0.5,ckN(q*90.0),a2);
@@ -2446,6 +2526,11 @@ void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
     vec4 p0=row(id,7.0+floor(u0/4.0)),p1=row(id,7.0+floor(u1/4.0));float k0=mod(u0,4.0),k1=mod(u1,4.0);
     float t0=k0<0.5?p0.x:k0<1.5?p0.y:k0<2.5?p0.z:p0.w,t1=k1<0.5?p1.x:k1<1.5?p1.y:k1<2.5?p1.z:p1.w;
     float ten=smoothstep(0.5,0.85,mix(t0,t1,clamp(u-u0,0.0,1.0))+0.18*(ckN(q*vec3(120.0,500.0,500.0))-0.5));
+    /* con cordón tendinoso propio: la unión se busca a lo largo de las fibras (hasta 8 mm a cada lado) y se dibuja con los
+       fascículos de una parte entre los de la otra; sd va de -1 (tendón) a 1 (vientre) */
+    if(par>0.0){float sd=c6.w>0.0?1.0:-1.0;vec3 fx=row(id,2.0).xyz;vec2 fp=vec2(dot(fx,uA),dot(fx,uB))*clamp(L*0.03,0.002,0.008);
+      if(par<3999.0&&length(fp)*ppm>1.5*px){float f=0.0;for(int i=1;i<=8;i++){vec2 o=(ju*fp.x+jv*fp.y)*(float(i)*0.125);f+=(abs(idAt(uv+o)-par)<0.5?1.0:0.0)+(abs(idAt(uv-o)-par)<0.5?1.0:0.0);}sd*=1.0-min(1.0,f/8.0);}
+      float st=mix(0.5,ckN(vec3(q.x*18.0,q.yz*650.0)),LOD(650.0))*0.6+ckN(vec3(q.x*12.0,q.yz*190.0))*0.4;ten=1.0-smoothstep(-0.3,0.3,sd+(st-0.5)*1.3);}
     vec3 s=vec3(q.x*0.06,q.yz);vec2 wb=vec2(ckN(vec3(q.x*25.0,q.yz*140.0)),ckN(vec3(q.x*25.0,q.yz*140.0)+9.0))-0.5;vec2 fz=q.yz+wb*0.004;
     vec2 c1a=cells(fz*vec2(400.0,470.0)),c2a=cells(fz*1500.0+5.0);float a1=LOD(420.0),a2=LOD(1500.0);
     float sep=(1.0-smoothstep(0.02,0.17,c1a.x))*a1,sep2=(1.0-smoothstep(0.02,0.22,c2a.x))*a2;float bl=mix(0.5,c1a.y,a1),fi=mix(0.5,ckN(s*2100.0),LOD(2100.0));
@@ -2469,12 +2554,19 @@ void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
   else{o=pow(max(col*li,vec3(0.0)),vec3(0.4545));o=mix(o,o*vec3(0.50,0.42,0.40),edge*0.8);}
   gl_FragColor=vec4(o,alpha);}`;
 const _cV=new V3(),_cF=new THREE.Frustum(),_cM=new THREE.Matrix4(),_cB=new THREE.Box3(),_cC=new THREE.Color(),_cHid=new Set(),_cG=new Map();
+/* Un sombreador que no compila no lanza ninguna excepción: solo deja avisos en cada fotograma y el corte sin superficie. Cada
+   programa se comprueba una vez; si falla, se vuelve a la tapa anterior (los del rectángulo final se compilan en el dibujo
+   principal, así que se comprueban en el fotograma siguiente, que se pide aquí). */
+function capCheck(L){const gl=renderer.getContext();for(const m of L){const q=renderer.properties.get(m).currentProgram;if(!q||CAP.okP.has(q))continue;
+  if(gl.getProgramParameter(q.program,gl.LINK_STATUS)===false&&!gl.isContextLost())throw new Error('sombreador del corte sin compilar');CAP.okP.add(q);DRAW.force=true;}}
 function capOff(){CAP_U.value=0;if(CAP.shown){for(const q of CAP.quads)q.visible=false;CAP.shown=false;}CAP.list.length=0;}
 function capMesh(P,i,mat){let m=P[i];if(!m){m=new THREE.Mesh(CAP.gQ,mat);m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false;m.frustumCulled=false;P.push(m);}return m;}
 function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.value||CAP.shown)capOff();return;}
-  capInit();const T0=performance.now(),D=CAP.data,W=CAP.W;CAP.pend=false;CAP_U.value=1;let id=0,any=false;
+  if(renderer.getContext().isContextLost()){capOff();return;}
+  capInit();capCheck(CAP.quads.map(q=>q.material));const T0=performance.now(),D=CAP.data,W=CAP.W;CAP.pend=false;CAP_U.value=1;let id=0,any=false;
   const prev=renderer.getRenderTarget(),ac=renderer.autoClear,so=renderer.sortObjects,ca=renderer.getClearAlpha();
   renderer.getDrawingBufferSize(CAP.V.res.value);const rw=CAP.V.res.value.x,rh=CAP.V.res.value.y;if(CAP.rt.width!==rw||CAP.rt.height!==rh)CAP.rt.setSize(rw,rh);CAP.V.px.value=Math.max(1,renderer.getPixelRatio());
+  const mpp=rh*cam.projectionMatrix.elements[5]/2;/* píxeles de 1 m a 1 m de la cámara */
   _cV.setFromMatrixPosition(cam.matrixWorld);_cF.setFromProjectionMatrix(_cM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   _cHid.clear();for(const m of BATCH.hidden)_cHid.add(m);_cG.clear();CAP.list.length=0;
   try{renderer.autoClear=false;renderer.sortObjects=false;renderer.setClearAlpha(0);renderer.setRenderTarget(CAP.rt);renderer.clear();
@@ -2496,13 +2588,23 @@ function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.va
       const I=capInfo(g);if(!I.ok)continue;const b=BS(u.sys);
       /* perfil de la diáfisis: solo huesos largos completos (el cuerpo Visible Human trae huesos parciales) */
       if(b==='oseo'&&I.sh===undefined){if(u.sys!=='oseo')I.sh=0;else if(performance.now()-T0>CAP.budget)CAP.pend=true;else I.sh=capShaft(g,I,u.c.en);}
-      L.push({m,I,b,op:mt.transparent?mt.opacity:1,x0:_cB.min.x,y0:_cB.min.y,z0:_cB.min.z,x1:_cB.max.x,y1:_cB.max.y,z1:_cB.max.z,p:(mt.transparent?0:100)+(CAP_PRI[b]===undefined?5:CAP_PRI[b])});}
+      /* cartílago articular: por debajo de huesos, meniscos y ligamentos; solo si se llega a ver */
+      if(u.sys==='oseo'&&I.ct===undefined){if(!CART.j)cartLoad();else if(performance.now()-T0>CAP.budget)CAP.pend=true;else I.ct=capCart(m);}
+      if(I.ct&&.0012*mpp>_cB.distanceToPoint(_cV))L.push({m,I,b,ct:I.ct,op:mt.transparent?mt.opacity:1,x0:_cB.min.x-(ax===0?0:.004),y0:_cB.min.y-(ax===1?0:.004),z0:_cB.min.z-(ax===2?0:.004),x1:_cB.max.x+(ax===0?0:.004),y1:_cB.max.y+(ax===1?0:.004),z1:_cB.max.z+(ax===2?0:.004),p:(mt.transparent?0:100)+10.5});
+      L.push({m,I,b,op:mt.transparent?mt.opacity:1,x0:_cB.min.x,y0:_cB.min.y,z0:_cB.min.z,x1:_cB.max.x,y1:_cB.max.y,z1:_cB.max.z,p:(mt.transparent?0:100)+(CAP_PRI[b]===undefined?5:CAP_PRI[b])});
+      /* porción tendinosa: por encima de los vientres musculares y por debajo de lo demás */
+      if(b==='muscular'&&(I.tn===undefined||I.tv!==g.attributes.vattr)){if(performance.now()-T0>CAP.budget)CAP.pend=true;else{I.tn=capTen(g,I);I.tv=g.attributes.vattr;}}
+      if(I.tn){const o=L[L.length-1];_cB.copy(capTenBox(I.tn));if(!batchIdent(m.matrixWorld.elements))_cB.applyMatrix4(m.matrixWorld);
+        if((ax===0?_cB.min.x<at&&_cB.max.x>at:ax===1?_cB.min.y<at&&_cB.max.y>at:_cB.min.z<at&&_cB.max.z>at))L.push(Object.assign({},o,{tn:I.tn,bl:o,p:o.p+.5,x0:ax===0?at:_cB.min.x,y0:ax===1?at:_cB.min.y,z0:ax===2?at:_cB.min.z,x1:ax===0?at:_cB.max.x,y1:ax===1?at:_cB.max.y,z1:ax===2?at:_cB.max.z}));}}
     if(!L.length)continue;L.sort((a,b)=>a.p-b.p||b.I.V-a.I.V);const over=id+L.length-(CAP.H-1);if(over>0)L.splice(0,over);
     const C=CAP.scn.children;C.length=0;let n=0;
-    for(const o of L){id++;CAP.list[id]=o.m;const m=o.m,a=capMesh(CAP.A,n,CAP.mA),b=capMesh(CAP.B,n,CAP.mB),q=capMesh(CAP.Q,n,CAP.mQ);n++;a.geometry=b.geometry=o.I.geo;a.matrixWorld.copy(m.matrixWorld);b.matrixWorld.copy(m.matrixWorld);
+    let nc=0;for(const o of L){id++;o.id=id;CAP.list[id]=o.m;const m=o.m,q=capMesh(CAP.Q,n,CAP.mQ);
+      if(o.ct){for(let k=0;k<4;k++){const t=capMesh(CAP.C[k],nc,CAP.mC[k]);t.geometry=o.ct;t.matrixWorld.copy(m.matrixWorld);C.push(t);}nc++;}
+      else{const a=capMesh(CAP.A,n,CAP.mA),b=capMesh(CAP.B,n,CAP.mB);a.geometry=b.geometry=o.tn||o.I.geo;a.matrixWorld.copy(m.matrixWorld);b.matrixWorld.copy(m.matrixWorld);C.push(a,b);}n++;
       const e=q.matrixWorld.elements;e.fill(0);e[15]=1;e[12]=o.x0;e[13]=o.y0;e[14]=o.z0;e[3]=id;e[7]=pi+1;
       if(ax===0){e[1]=o.y1-o.y0;e[6]=o.z1-o.z0;}else if(ax===1){e[0]=o.x1-o.x0;e[6]=o.z1-o.z0;}else{e[0]=o.x1-o.x0;e[5]=o.y1-o.y0;}
-      C.push(a,b,q);capRow(D,id*W*4,o);}
+      C.push(q);capRow(D,id*W*4,o);
+      if(o.tn&&o.bl.id){D[id*W*4+27]=-o.bl.id;D[o.bl.id*W*4+27]=id;}}
     renderer.clearStencil();renderer.render(CAP.scn,cam);any=true;
     const M=Z.material.uniforms;M.uN.value.set(nx,ny,nz);M.uA.value.set(ax===0?0:1,ax===0?1:0,0);M.uB.value.set(0,ax===2?1:0,ax===2?0:1);
     /* rectángulo que cubre todo lo cortado en este plano */
@@ -2510,31 +2612,34 @@ function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.va
     const mg=.01*Math.max(.2,_cV.distanceTo(orb.tgt));a0-=mg;a1+=mg;b0-=mg;b1+=mg;
     const e=Z.matrixWorld.elements;e.fill(0);e[15]=1;if(ax===0){e[1]=a1-a0;e[6]=b1-b0;e[12]=at;e[13]=a0;e[14]=b0;}else if(ax===1){e[0]=a1-a0;e[6]=b1-b0;e[12]=a0;e[13]=at;e[14]=b0;}else{e[0]=a1-a0;e[5]=b1-b0;e[12]=a0;e[13]=b0;e[14]=at;}
     Z.visible=true;CAP.shown=true;}
-  if(any)CAP.tex.needsUpdate=true;
+  if(any){CAP.tex.needsUpdate=true;capCheck([CAP.mA,CAP.mB,CAP.mQ,...CAP.mC]);if(CAP.quads.some(q=>q.visible&&!CAP.okP.has(renderer.properties.get(q.material).currentProgram)))DRAW.force=true;}
   }finally{CAP.scn.children.length=0;renderer.setRenderTarget(prev);renderer.autoClear=ac;renderer.sortObjects=so;renderer.setClearAlpha(ca);}
   if(CAP.pend)DRAW.force=true;CAP.stats.pieces=id;CAP.stats.ms=performance.now()-T0;}
 /* fila de la tabla de una pieza: color y clase, brillo propio y grosor de banda, ejes propios, opacidad, luz, grises y perfil de tendón */
-function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u.c.en,I=it.I,at=ATLAS_U.value>.5;let kind=CAP_KIND[it.b];if(kind===undefined)kind=7;
+function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u.c.en,I=it.I,at=ATLAS_U.value>.5;let kind=CAP_KIND[it.b];if(kind===undefined)kind=7;if(it.ct)kind=9;else
   if(it.b==='oseo'){if(/^Sinus of/i.test(c))kind=10;else if(/cartilage/i.test(c))kind=9;else if(/tooth|incisor|canine|premolar|molar/i.test(c))kind=7;}
-  else if(it.b==='nervioso_central'&&/^(Lateral|Third|Fourth) ventricle|^Aqueduct of midbrain|^Central canal/i.test(c))kind=11;
+  else if(it.b==='nervioso_central'&&LCR.test(c))kind=11;
   else if(it.b==='arterial'&&/atrium|ventric|auricle|leaflet|valve|papillary|septum|chordae|heart|myocard|pericard/i.test(c))kind=7;
   const T=/^(ag|sq|lv)/.test(u.state||''),vt=g.attributes.vtint;_cC.copy(mt.color);
   if(vt&&vt.array&&!T){const a=vt.array,n=vt.count,st=Math.max(1,n/12|0);let r=0,gg=0,b=0,w=0,k=0;for(let i=0;i<n;i+=st){r+=a[i*4];gg+=a[i*4+1];b+=a[i*4+2];w+=a[i*4+3];k++;}w/=k*255;
     if(kind===1&&at){const tv=(r+gg+b)/(k*765);_cC.setRGB(.30,.040,.026).multiplyScalar(.8+.38*tv+.12);}
     else if(w>0){const f=x=>Math.pow(x/(k*255),2.2);_cC.r+=(f(r)-_cC.r)*w;_cC.g+=(f(gg)-_cC.g)*w;_cC.b+=(f(b)-_cC.b)*w;}}
   if(at){if(kind===3){_cC.r*=.82;_cC.g*=.62;_cC.b*=.62;}else if(kind===4){_cC.r+=(.03-_cC.r)*.75;_cC.g+=(.13-_cC.g)*.75;_cC.b+=(.30-_cC.b)*.75;}else if(kind===5){_cC.r+=(.82-_cC.r)*.78;_cC.g+=(.58-_cC.g)*.78;_cC.b+=(.12-_cC.b)*.78;}}
+  if(it.ct)_cC.setRGB(.56,.68,.77);
   let lum=0,thk=kind===0?Math.min(I.sh?.0011:.002,Math.max(.0005,.028*Math.cbrt(I.V))):kind===1?.0005:kind===3?.0007:kind===4?.0004:kind===5?.0003:0;
   if(kind===6){for(const q of CAP_LUMEN)if(q[0].test(c)){thk=q[1];lum=q[2];break;}}
-  const em=mt.emissive,ei=em&&!T?(mt.emissiveIntensity||0)*.5:0,gk=GRAYK[it.b]||GRAYK.soft;
+  const em=mt.emissive,ei=em&&!T?(mt.emissiveIntensity||0)*.5:0,gk=it.ct?[.52,.46]:GRAYK[it.b]||GRAYK.soft;
   D[o]=_cC.r;D[o+1]=_cC.g;D[o+2]=_cC.b;D[o+3]=kind;D[o+4]=em?em.r*ei:0;D[o+5]=em?em.g*ei:0;D[o+6]=em?em.b*ei:0;D[o+7]=thk;
   const p=g.attributes.position.array,f=I.f,E=m.matrixWorld.elements,w=j=>{const x=p[j],y=p[j+1],z=p[j+2];return [E[0]*x+E[4]*y+E[8]*z+E[12],E[1]*x+E[5]*y+E[9]*z+E[13],E[2]*x+E[6]*y+E[10]*z+E[14]];};
   const a=w(f[0]),b=w(f[1]),d=w(f[2]);let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];const L=Math.hypot(x,y,z)||1e-6;x/=L;y/=L;z/=L;
   let X=d[0]-a[0],Y=d[1]-a[1],Z=d[2]-a[2];const t=X*x+Y*y+Z*z;X-=t*x;Y-=t*y;Z-=t*z;let l=Math.hypot(X,Y,Z);if(l<1e-7){X=-y;Y=x;Z=0;l=Math.hypot(X,Y)||1;}X/=l;Y/=l;Z/=l;
   const R=[x,y,z,X,Y,Z,y*Z-z*Y,z*X-x*Z,x*Y-y*X];for(let j=0;j<3;j++){const q=o+8+j*4;D[q]=R[j*3];D[q+1]=R[j*3+1];D[q+2]=R[j*3+2];D[q+3]=-(R[j*3]*a[0]+R[j*3+1]*a[1]+R[j*3+2]*a[2]);}
-  D[o+20]=it.op;D[o+21]=lum;D[o+22]=gk[0];D[o+23]=gk[1];D[o+24]=L;D[o+25]=I.sh||0;
+  D[o+20]=it.op;D[o+21]=lum;D[o+22]=gk[0];D[o+23]=gk[1];D[o+24]=L;D[o+25]=I.sh||0;D[o+26]=it.ct?1:0;D[o+27]=it.tn?-4000:I.tn?4000:0;/* c6.w: 0 sin tendón propio; > 0 vientre y < 0 tendón, con el número de la otra parte */
   if(kind===1)D.set(capProf(g,f),o+28);}
 scene.onBeforeRender=(r,s,cam,rt)=>{if(s.overrideMaterial)return;if(rt||!cam.isPerspectiveCamera){if(CAP_U.value||CAP.shown)capOff();return;}
-  try{capUpdate(cam);}catch(e){CAP.on=false;try{capOff();}catch(_){}console.warn('corte',e);}};
+  try{capUpdate(cam);}catch(e){try{capOff();}catch(_){}if(r.getContext().isContextLost())return;/* al perder el contexto no se desactiva: vuelve al recuperarlo */
+   CAP.on=false;DRAW.force=true;console.warn('corte',e);}};
+renderer.domElement.addEventListener('webglcontextrestored',()=>{CAP.okP=new WeakSet();if(CAP.shT)CAP.shT.needsUpdate=true;if(CAP.tex)CAP.tex.needsUpdate=true;DRAW.force=true;});
 /* Pieza que se ve en un punto de la superficie del corte (null si ahí no hay superficie cortada). ndc: −1…1 */
 const _cPx=new Uint8Array(4);
 function capHit(ndc){if(!CAP.on||!CAP.shown||!CAP.rt)return null;const w=CAP.rt.width,h=CAP.rt.height,x=Math.floor((ndc.x+1)/2*w),y=Math.floor((ndc.y+1)/2*h);if(x<0||y<0||x>=w||y>=h)return null;
@@ -2555,7 +2660,8 @@ function renderSect(){const el=$('#sectCard');if(!el)return;
    <div class="seg" role="group" aria-label="Aspecto del corte">${[['Color real',0],['TC',1],['RM T1',2]].map(([t,v])=>`<button class="btn${SECT.img===v?' pri':''}" data-img="${v}">${t}</button>`).join('')}</div>
    <label class="chk"><input type="checkbox" id="slabChk" ${SECT.slab?'checked':''}> Solo la lámina del corte (como un tomograma)</label>
    <div class="row"><button class="btn" id="sectView">Mirar el corte de frente</button><button class="btn" id="sectAx">Corte axial en la pelvis</button></div>
-   <p class="muted small">Los grises son una aproximación didáctica según el tipo de tejido, no una imagen real: en TC el hueso es blanco y el aire negro; en RM T1 la grasa es brillante y el hueso cortical y la sangre en movimiento, oscuros.</p>`;
+   <p class="muted small">Los grises son una aproximación didáctica según el tipo de tejido, no una imagen real: en TC el hueso es blanco y el aire negro; en RM T1 la grasa es brillante y el hueso cortical y la sangre en movimiento, oscuros.</p>
+   <p class="muted small">${{fr:"L'épaisseur du cartilage articulaire et de l'os cortical est une approximation pédagogique : ce ne sont pas des mesures de ce corps. Le cartilage n'est dessiné que dans les articulations des membres où le modèle le permet.",de:'Die Dicke des Gelenkknorpels und der Knochenrinde ist eine didaktische Näherung, keine Messung dieses Körpers. Knorpel wird nur in den Gelenken der Gliedmaßen gezeichnet, bei denen das Modell es zulässt.'}[LANG]||TL('El grosor del cartílago articular y de la cortical del hueso es una aproximación didáctica, no una medida de este cuerpo. El cartílago solo se dibuja en las articulaciones de los miembros en las que el modelo lo permite.','The thickness of articular cartilage and cortical bone is a teaching approximation, not a measurement of this body. Cartilage is drawn only in the limb joints where the model allows it.','A espessura da cartilagem articular e do osso cortical é uma aproximação didática, não uma medida deste corpo. A cartilagem só é desenhada nas articulações dos membros em que o modelo permite.')}</p>`;
   el.querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>{SECT.img=+b.dataset.img;store.set('sect',SECT);renderSect();updatePlanes();});
   $('#slabChk').onchange=e=>{SECT.slab=e.target.checked?6:0;store.set('sect',SECT);updatePlanes();};
   $('#sectView').onclick=sectView;
@@ -2759,7 +2865,7 @@ function weightsFor0(m,jn){
    distancia a los huesos salta de un lado a otro); con dos alturas, el giro se reparte entre ellas. */
 const FIBR=[
  [/^((Medial|Lateral) meniscus|(Anterior|Posterior) meniscotibial ligament.*|Transverse ligament of knee|Articular capsule of superior tibiofibular joint)$/,'knee',1],
- [/^((Anterior|Posterior) cruciate ligament|Fibular collateral ligament|(Superficial|Deep) part of tibial collateral ligament)$/,'knee',/^Femur$/,/^(Tibia|Fibula)$/,2],
+ [/^((Anterior|Posterior) cruciate ligament|Fibular collateral ligament|(Superficial|Deep) part of tibial collateral ligament|Anterolateral ligament of knee)$/,'knee',/^Femur$/,/^(Tibia|Fibula)$/,2],
  [/^Iliotibial tract$/,'knee',[0.04,-0.05]],
  [/^(Calcaneal tendon|Soleus muscle|(Medial|Lateral) head of gastrocnemius|Plantaris muscle)$/,'ankle',[0.195,-0.0105],'ach'],/* tríceps sural: el desplazamiento de la inserción se reparte por el tendón y el vientre (ver ACH en deform) */
  [/^((Oblique|Arcuate) popliteal ligament|Articular capsule of knee joint)$/,'knee',/^Femur$/,/^(Tibia|Fibula)$/,0],
@@ -2801,7 +2907,7 @@ function foreW(m,jn){const J=/^fore_([RL])$/.exec(jn),u=m.userData;if(!J||!SKIN|
    vértice a la tibia y, por encima, el músculo se desliza hacia abajo por el muslo y se enrolla en la tróclea como una correa. */
 const PAT_K=[[0,0,0,0],[15,15.1,-1.3,-3.9],[30,31,-3.8,-8.7],[45,47.2,-6,-13.7],[60,64.2,-9,-19.7],[75,81.1,-11.1,-25.1],[90,97,-12.1,-29.8],[105,112,-12,-32.8],[120,126.5,-11.1,-35.8],[135,141,-10,-37.7],[150,156,-8.4,-40.8]];
 function patRow(v,col){/* interpola la tabla por la columna «col» (0: flexión, 1: φ) */if(v<=0)return col?[v,v,0,0]:[v,v,0,0];const K=PAT_K;for(let i=1;i<K.length;i++)if(v<=K[i][col]||i===K.length-1){const a=K[i-1],b=K[i],f=(v-a[col])/(b[col]-a[col]);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f];}}
-const KX_RE=/^((Rectus femoris|Vastus (lateralis|medialis|intermedius)) muscle|(Lateral|Medial) patellar retinaculum)$/,KX_P=/^(Patella|Infrapatellar fat pad|Meniscopatellar ligament|Articular capsule of knee joint)$/;
+const KX_RE=/^((Rectus femoris|Vastus (lateralis|medialis|intermedius)) muscle|(Lateral|Medial) patellar retinaculum)$/,KX_P=/^(Patella|Infrapatellar fat pad|Meniscopatellar ligament|Medial patellofemoral ligament|Articular capsule of knee joint)$/;
 const KX_C=[-0.0127,0.042],KX_Y=[0.008,-0.032,-0.06];/* centro de la rótula, y alturas de su base, su vértice y la tuberosidad respecto al pivote */
 /* perfil sagital del muslo por encima de la rótula (mm): altura, cara anterior del fémur, superficie del tendón del cuádriceps */
 const KX_PR=[[8,33,46],[24,32,50],[36,32,54],[48,29,57],[60,27,61],[84,26,67],[120,26,74],[156,27,79],[240,27,79]];
@@ -2826,11 +2932,12 @@ function patT(phi,d,b){const A=D(phi+b),f=D(phi),g=D(b),cf=Math.cos(f),sf=Math.s
   const ey=ky+cy*e,ez=kz+cz*e;return {A,c:Math.cos(A),s:Math.sin(A),ty:ey*cf-ez*sf,tz:ey*sf+ez*cf};}
 function kxInit(m,o){const u=m.userData,c=u.c,S=c&&/^knee_(R|L)$/.exec(o.jn);if(!S||c.side!==(S[1]==='R'?'derecho':'izquierdo'))return null;const pat=KX_P.test(c.en);if(!pat&&!KX_RE.test(c.en))return null;
   let th=2*Math.atan2(o.ax.x*Math.sin(o.ang/2),Math.cos(o.ang/2));if(th>Math.PI)th-=2*Math.PI;th*=180/Math.PI;
-  const K={p:o.p,row:patRow(th,0),th,fl:S[1]==='R'?1:-1,mode:c.en==='Patella'?1:c.en==='Articular capsule of knee joint'?3:pat?2:0,o};K.T=patT(K.row[1],K.row[2],K.row[3]);
+  const K={p:o.p,row:patRow(th,0),th,fl:S[1]==='R'?1:-1,mode:c.en==='Patella'?1:c.en==='Articular capsule of knee joint'?3:c.en==='Medial patellofemoral ligament'?4:pat?2:0,o};K.T=patT(K.row[1],K.row[2],K.row[3]);
   const r=K.row;K.Dl=Math.max(0,D(r[1])*(Math.hypot(KX_Y[0],0.046)+r[2]/1000*0.7));K.L=/^Rectus/.test(c.en)?0.36:0.2;K.G=K.mode||th<=0?null:itbGrid(S[1]);
-  if(K.mode===2&&(!u.kxT||u.kxG!==m.geometry)){const sd=c.side,f=re=>{const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?boneHash(L):null;},a=f(/^Patella$/),b=f(/^Tibia$/),R=u.rest;if(!a||!b)return null;
-    u.kxG=m.geometry;u.kxT=new Float32Array(R.length/3);for(let i=0;i<u.kxT.length;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],x=a(p),y=b(p);u.kxT[i]=x/(x+y+1e-7);}}
-  K.t=u.kxT;
+  if((K.mode===2||K.mode===4)&&(!u.kxT||u.kxG!==m.geometry)){const sd=c.side,f=re=>{const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?boneHash(L):null;},a=f(/^Patella$/),b=f(K.mode===4?/^Femur$/:/^Tibia$/),R=u.rest;if(!a||!b)return null;
+    u.kxG=m.geometry;u.kxT=new Float32Array(R.length/3);for(let i=0;i<u.kxT.length;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],x=a(p),y=b(p);u.kxT[i]=x/(x+y+1e-7);}
+    if(K.mode===4){/* va pegado al fémur en todo su recorrido: la fracción se mide a lo largo del ligamento, de la rótula (0) al fémur (1) */const T=axisT(R,u.kxT.length);let s=0;for(let i=0;i<T.length;i++)s+=(T[i]-0.5)*(u.kxT[i]-0.5);u.kxT=T.map(v=>s<0?1-v:v);const c=[0,0,0,0,0,0];u.kxT.forEach((v,i)=>{const k=v>0.92?0:v<0.08?3:-1;if(k>=0){c[k]+=R[i*3+1]-o.p.y;c[k+1]+=R[i*3+2]-o.p.z;c[k+2]++;}});u.kxM=[c[0]/c[2],c[1]/c[2],c[3]/c[5],c[4]/c[5]];}}
+  K.t=u.kxT;if(K.mode===4){const [a,b,c,d]=u.kxM;kxPt(K.T,K,c,d);const y=KXO[1]-K.p.y-a,z=KXO[2]-K.p.z-b;K.M=[a,b,Math.atan2(z,y)-Math.atan2(d-b,c-a),Math.hypot(y,z)/Math.hypot(c-a,d-b)];K.wr=pflWrap(K,u,bsdf('Femur',S[1]));K.v=u.kxV;}
   if(!K.mode){const F=bsdf('Femur',S[1]);K.F=F;if(F&&(!u.kxB||u.kxBG!==m.geometry)){const R=u.rest,n=R.length/3;u.kxBG=m.geometry;u.kxB=new Float32Array(n);for(let i=0;i<n;i++){const d=bsdfAt(F,R[i*3],R[i*3+1],R[i*3+2]);u.kxB[i]=d===null?0.002:Math.min(d,0.002);}}K.B=u.kxB;}
   return K;}
 const KXO=new Float64Array(4);
@@ -2838,8 +2945,20 @@ function kxPt(T,K,y,z){KXO[1]=K.p.y+y*T.c-z*T.s+T.ty;KXO[2]=K.p.z+y*T.s+z*T.c+T.
 /* punto (x,y,z) del marco del fémur → KXO=[x,y,z,giro de la normal]. Devuelve falso si la pieza debe seguir el reparto habitual */
 function kxTib(K,t,x,y0,z0){/* mezcla recta entre la rótula y la tibia */const o=K.o,px=KXO[0],py=KXO[1],pz=KXO[2],v=_kx.set(x,y0,z0).sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);if(o.tr)v.add(o.tr);KXO[0]=px+(v.x-px)*t;KXO[1]=py+(v.y-py)*t;KXO[2]=pz+(v.z-pz)*t;KXO[3]+=(D(K.th)-KXO[3])*t;}
 const kxSS=v=>v<0?0:v>1?1:v*v*(3-2*v);
+/* ligamento femoropatelar medial: gira entero sobre su inserción femoral (casi en el eje condíleo) siguiendo a la rótula y, junto a
+   ella, se mueve con el hueso. Como el cóndilo es más ancho que en reposo, una rejilla de control (a lo largo t, a lo ancho v) mide
+   cuánto hay que separarlo del fémur para rodearlo, hacia medial cerca del fémur y hacia fuera cerca de la rótula */
+function pflMap(K,t,x,y,z,h){const [a,b,A,q]=K.M,c=Math.cos(A)*q,s=Math.sin(A)*q,u=y-a,v=z-b,e=1-kxSS(t/0.3);kxPt(K.T,K,y,z);let Y=KXO[1]-K.p.y,Z=KXO[2]-K.p.z;Y+=(a+u*c-v*s-Y)*(1-e);Z+=(b+u*s+v*c-Z)*(1-e);KXO[3]+=(A-KXO[3])*(1-e);
+  const w=kxSS(t/0.8),r=Math.hypot(Y,Z)||1,nx=K.fl*(0.25+0.75*w),ny=(1-w)*Y/r,nz=(1-w)*Z/r,l=h/Math.hypot(nx,ny,nz);KXO[0]=x+nx*l;KXO[1]=K.p.y+Y+ny*l;KXO[2]=K.p.z+Z+nz*l;}
+function pflWrap(K,u,F){if(!F||K.th<=0)return null;const R=u.rest,n=R.length/3,NT=13,NV=3,v=u.kxV||(u.kxV=new Float32Array(n));
+  if(u.kxVG!==u.kxT){u.kxVG=u.kxT;const [a,b,c,d]=u.kxM,l=Math.hypot(c-a,d-b);let m=0;for(let i=0;i<n;i++){v[i]=((R[i*3+1]-K.p.y-a)*(d-b)-(R[i*3+2]-K.p.z-b)*(c-a))/l;m=Math.max(m,Math.abs(v[i]));}for(let i=0;i<n;i++)v[i]=(v[i]/m+1)/2;
+    u.kxC=[];for(let k=0;k<NT;k++)for(let j=0;j<NV;j++){let s=0,x=0,y=0,z=0;for(let i=0;i<n;i++){const g=Math.exp(-(((u.kxT[i]-k/(NT-1))*14)**2)-((v[i]-j/(NV-1))*2.5)**2);s+=g;x+=g*R[i*3];y+=g*R[i*3+1];z+=g*R[i*3+2];}u.kxC.push([x/s,y/s-K.p.y,z/s-K.p.z]);}}
+  const H=new Float64Array(NT*NV);for(let k=1;k<NT-1;k++)for(let j=0;j<NV;j++){const C=u.kxC[k*NV+j];let h=0;for(;h<0.022;h+=0.0004){pflMap(K,k/(NT-1),C[0],C[1],C[2],h);const d=bsdfAt(F,KXO[0],KXO[1],KXO[2]);if(d===null||d>=0.0012)break;}H[k*NV+j]=h;}
+  let S=H.slice();for(let it=0;it<10;it++){const Q=S.slice();for(let k=1;k<NT-1;k++)for(let j=0;j<NV;j++){const q=k*NV+j,l=S[q-(j?1:0)],r=S[q+(j<NV-1?1:0)];S[q]=Math.max(H[q],0.4*Q[q]+0.2*(Q[q-NV]+Q[q+NV])+0.1*(l+r));}}
+  return (t,w)=>{const a=Math.min(NT-1.001,Math.max(0,t*(NT-1))),b=Math.min(NV-1.001,Math.max(0,w*(NV-1))),k=a|0,j=b|0,f=a-k,g=b-j,q=k*NV+j;return (S[q]*(1-g)+S[q+1]*g)*(1-f)+(S[q+NV]*(1-g)+S[q+NV+1]*g)*f;};}
 function kxMap(K,i,x,y0,z0){const y=y0-K.p.y,z=z0-K.p.z;KXO[0]=x;if(K.mode===1){kxPt(K.T,K,y,z);return 1;}
   if(K.mode===2){kxPt(K.T,K,y,z);kxTib(K,K.t[i],x,y0,z0);return 1;}
+  if(K.mode===4){pflMap(K,K.t[i],x,y,z,K.wr?K.wr(K.t[i],K.v[i]):0);return 1;}
   const s=Math.max(0,y-KX_Y[0]),ss=kxSS;if(s>=K.L){KXO[1]=y0;KXO[2]=z0;KXO[3]=0;return 2;}kxPr(y);const zb=KXP[0],zr=KXP[1];
   let a=ss((z-zb+0.03)/0.025)*(1-ss((Math.abs(x-K.p.x+0.01*K.fl)-0.04-0.4*s)/0.03));
   if(K.mode===3){const e=ss((z-0.012)/0.018)*ss((y-KX_Y[2])/(KX_Y[1]-KX_Y[2]));if(e<=0)return 0;kxPt(K.T,K,y,z);return e;}
@@ -3412,8 +3531,8 @@ const ROM=[
   {n:'Inclinación lateral',ax:'z',sg:1,max:45,pl:'fro',dir:[0,1,0],ag:['Scalenus anterior muscle','Scalenus medius muscle','Scalenus posterior muscle','Sternocleidomastoid muscle','Levator scapulae'],gon:['Apófisis espinosa de C7','Paralelo a la columna torácica','Protuberancia occipital externa'],pos:'Sedestación',ef:'Firme'},
   {n:'Rotación',ax:'y',sg:-1,max:60,pl:'tra',dir:[0,0,1],ag:['Sternocleidomastoid muscle','Splenius capitis muscle','Obliquus inferior capitis muscle'],gon:['Centro del vértice del cráneo','Paralelo a la línea entre ambos acromiones','Línea de la nariz'],pos:'Sedestación',ef:'Firme'}]},
  {id:'tronco',n:'Columna toracolumbar',node:'trunk',sided:false,R:0.3,moves:[
-  {n:'Flexión',ax:'x',sg:1,max:80,pl:'sag',dir:[0,1,0],ag:['Rectus abdominis muscle','External abdominal oblique muscle','Internal abdominal oblique muscle','Psoas major'],gon:['Medición clínica preferente con cinta (prueba de Schober) o inclinómetro',null,null],pos:'Bipedestación, rodillas extendidas',ef:'Firme'},
-  {n:'Extensión',ax:'x',sg:-1,max:25,pl:'sag',dir:[0,1,0],ag:['Iliocostalis lumborum muscle','Iliocostalis thoracis muscle','Longissimus thoracis muscle','Spinalis thoracis muscle','Multifidus lumborum muscle','Quadratus lumborum muscle'],gon:['Inclinómetro en T12–L1 y S1',null,null],pos:'Bipedestación',ef:'Duro (contacto de apófisis espinosas)'},
+  {n:'Flexión',ax:'x',sg:1,max:80,pl:'sag',dir:[0,1,0],ag:['Rectus abdominis muscle','External abdominal oblique muscle','Internal abdominal oblique muscle'],gon:['Medición clínica preferente con cinta (prueba de Schober) o inclinómetro',null,null],pos:'Bipedestación, rodillas extendidas',ef:'Firme'},
+  {n:'Extensión',ax:'x',sg:-1,max:25,pl:'sag',dir:[0,1,0],ag:['Iliocostalis lumborum muscle','Iliocostalis thoracis muscle','Longissimus thoracis muscle','Spinalis thoracis muscle','Multifidus lumborum muscle'],gon:['Inclinómetro en T12–L1 y S1',null,null],pos:'Bipedestación',ef:'Duro (contacto de apófisis espinosas)'},
   {n:'Inclinación lateral',ax:'z',sg:1,max:35,pl:'fro',dir:[0,1,0],ag:['Quadratus lumborum muscle','External abdominal oblique muscle','Internal abdominal oblique muscle','Iliocostalis lumborum muscle'],gon:['Apófisis espinosa de S1','Perpendicular al suelo','Apófisis espinosa de C7'],pos:'Bipedestación',ef:'Firme'},
   {n:'Rotación',ax:'y',sg:-1,max:45,pl:'tra',dir:[0,0,1],ag:['External abdominal oblique muscle','Internal abdominal oblique muscle','Multifidus lumborum muscle','Rotatores'],gon:['Centro del vértice del cráneo','Paralelo a la línea entre ambas crestas ilíacas','Línea entre ambos acromiones'],pos:'Sedestación para fijar la pelvis',ef:'Firme'}]}
 ];
@@ -3511,18 +3630,18 @@ const ROM_NEW=[
   {n:'Extensión',ax:'x',sg:-1,max:25,pl:'sag',dir:[0,0.6,0.8],ag:['Rectus posterior major capitis muscle','Rectus posterior minor capitis muscle','Obliquus superior capitis muscle','Splenius capitis muscle'],gon:['Articulación atlantooccipital','Línea de la base del cráneo','—'],pos:'Extensión de la cabeza sobre el atlas',ef:'Duro (contacto del occipital con el arco posterior del atlas)'},
   {n:'Rotación',ax:'y',sg:-1,max:40,pl:'tra',dir:[0,0,1],node2:'aa',ag:['Obliquus inferior capitis muscle','Rectus posterior major capitis muscle','Splenius capitis muscle','Sternocleidomastoid muscle'],gon:['Vértice del cráneo','Línea entre ambos acromiones','Nariz'],pos:'El gesto de decir «no»: el atlas y la cabeza giran juntos alrededor de la apófisis odontoides del axis (articulación atlantoaxoidea). Aporta casi la mitad de la rotación del cuello',ef:'Firme (ligamentos alares)'}]},
  {id:'lumbar',n:'Columna lumbar',node:'lumb',sided:false,R:0.25,after:'tronco',moves:[
-  {n:'Flexión',ax:'x',sg:1,max:50,pl:'sag',dir:[0,1,0],ag:['Rectus abdominis muscle','External abdominal oblique muscle','Internal abdominal oblique muscle','Psoas major'],gon:['Inclinómetro en T12–L1 y en S1 (o prueba de Schober modificada)',null,null],pos:'Bipedestación; la columna lumbar aporta 40–60° de la flexión del tronco',ef:'Firme (ligamentos posteriores y fascia toracolumbar)'},
-  {n:'Extensión',ax:'x',sg:-1,max:25,pl:'sag',dir:[0,1,0],ag:['Iliocostalis lumborum muscle','Longissimus thoracis muscle','Multifidus lumborum muscle','Quadratus lumborum muscle','Interspinales lumborum muscles'],gon:['Inclinómetro en T12–L1 y en S1',null,null],pos:'Bipedestación; 20–35°',ef:'Duro (contacto de apófisis espinosas y carillas)'},
+  {n:'Flexión',ax:'x',sg:1,max:50,pl:'sag',dir:[0,1,0],ag:['Rectus abdominis muscle','External abdominal oblique muscle','Internal abdominal oblique muscle'],gon:['Inclinómetro en T12–L1 y en S1 (o prueba de Schober modificada)',null,null],pos:'Bipedestación; la columna lumbar aporta 40–60° de la flexión del tronco',ef:'Firme (ligamentos posteriores y fascia toracolumbar)'},
+  {n:'Extensión',ax:'x',sg:-1,max:25,pl:'sag',dir:[0,1,0],ag:['Iliocostalis lumborum muscle','Longissimus thoracis muscle','Multifidus lumborum muscle','Interspinales lumborum muscles'],gon:['Inclinómetro en T12–L1 y en S1',null,null],pos:'Bipedestación; 20–35°',ef:'Duro (contacto de apófisis espinosas y carillas)'},
   {n:'Inclinación lateral',ax:'z',sg:1,max:20,pl:'fro',dir:[0,1,0],ag:['Quadratus lumborum muscle','External abdominal oblique muscle','Internal abdominal oblique muscle','Iliocostalis lumborum muscle'],gon:['Apófisis espinosa de S1','Perpendicular al suelo','Apófisis espinosa de T12'],pos:'Bipedestación; 15–20°',ef:'Firme'},
-  {n:'Rotación',ax:'y',sg:-1,max:5,pl:'tra',dir:[0,0,1],ag:['External abdominal oblique muscle','Internal abdominal oblique muscle','Multifidus lumborum muscle','Rotatores'],gon:['Medición difícil; se estima clínicamente',null,null],pos:'Sedestación; la rotación lumbar es mínima (unos 5°) porque las carillas articulares miran en el plano sagital',ef:'Duro (carillas articulares)'}]},
+  {n:'Rotación',ax:'y',sg:-1,max:5,pl:'tra',dir:[0,0,1],ag:['External abdominal oblique muscle','Internal abdominal oblique muscle','Multifidus lumborum muscle','Rotatores'],gon:['Medición difícil; se estima clínicamente',null,null],pos:'Sedestación; la rotación lumbar es pequeña (unos 5° por lado en el simulador; varía según la persona y el método). Muchas carillas tienen una orientación próxima al plano sagital, variable según el nivel, y limitan el giro',ef:'Duro (carillas articulares)'}]},
  {id:'toracica',n:'Columna torácica',node:'thor',sided:false,R:0.25,after:'tronco',moves:[
   {n:'Flexión',ax:'x',sg:1,max:35,pl:'sag',dir:[0,1,0],ag:['Rectus abdominis muscle','External abdominal oblique muscle','Internal abdominal oblique muscle'],gon:['Inclinómetro en T1 y T12',null,null],pos:'Sedestación; 20–45°',ef:'Firme (ligamentos posteriores)'},
   {n:'Extensión',ax:'x',sg:-1,max:25,pl:'sag',dir:[0,1,0],ag:['Longissimus thoracis muscle','Iliocostalis thoracis muscle','Spinalis thoracis muscle','Semispinalis thoracis muscle','Multifidus thoracis muscle'],gon:['Inclinómetro en T1 y T12',null,null],pos:'Sedestación; 25–45°, limitada por las costillas y las apófisis espinosas',ef:'Duro'},
   {n:'Inclinación lateral',ax:'z',sg:1,max:30,pl:'fro',dir:[0,1,0],ag:['Iliocostalis thoracis muscle','External abdominal oblique muscle','Internal abdominal oblique muscle'],gon:['Apófisis espinosa de T12','Perpendicular al suelo','Apófisis espinosa de T1'],pos:'Sedestación; 20–40°, frenada por la caja torácica',ef:'Firme'},
-  {n:'Rotación',ax:'y',sg:-1,max:40,pl:'tra',dir:[0,0,1],ag:['External abdominal oblique muscle','Internal abdominal oblique muscle','Rotatores','Multifidus thoracis muscle','Semispinalis thoracis muscle'],gon:['Centro del vértice del cráneo','Línea entre ambas crestas ilíacas (pelvis fija)','Línea entre ambos acromiones'],pos:'Sedestación; 35–50°: la columna torácica concentra la rotación del tronco porque sus carillas miran en el plano frontal',ef:'Firme'}]},
+  {n:'Rotación',ax:'y',sg:-1,max:40,pl:'tra',dir:[0,0,1],ag:['External abdominal oblique muscle','Internal abdominal oblique muscle','Rotatores','Multifidus thoracis muscle','Semispinalis thoracis muscle'],gon:['Centro del vértice del cráneo','Línea entre ambas crestas ilíacas (pelvis fija)','Línea entre ambos acromiones'],pos:'Sedestación; 35–50° según el método. La columna torácica aporta la mayor parte de la rotación del tronco: sus carillas están próximas al plano frontal y la permiten, aunque la caja torácica la frena',ef:'Firme'}]},
  {id:'atm',n:'Mandíbula (ATM)',node:'tmj',sided:false,R:0.08,after:'cervical',moves:[
-  {n:'Apertura',ax:'x',sg:1,max:30,pl:'sag',dir:[0,-0.6,0.8],ag:['Inferior head of lateral pterygoid muscle','Anterior belly of digastric muscle','Posterior belly of digastric muscle','Geniohyoid muscle','Mylohyoid muscle'],gon:['Distancia entre los bordes de los incisivos','Regla','—'],pos:'Normal: 40–50 mm entre incisivos (unos 3 dedos). La mandíbula rota y se desliza hacia delante sobre la eminencia articular',ef:'Firme (ligamento lateral y músculos elevadores)'},
-  {n:'Lateralidad',ax:'y',sg:1,max:10,pl:'tra',dir:[0,-0.6,0.8],ag:['Inferior head of lateral pterygoid muscle','Medial pterygoid muscle','Temporalis muscle'],gon:['Desplazamiento de la línea media de los incisivos inferiores','Regla','—'],pos:'Normal: unos 10 mm hacia cada lado. Lo produce el pterigoideo lateral del lado contrario',ef:'Firme (ligamento lateral de la ATM)'}]}];
+  {n:'Apertura',ax:'x',sg:1,max:30,pl:'sag',dir:[0,-0.6,0.8],ag:['Inferior head of lateral pterygoid muscle','Anterior belly of digastric muscle','Posterior belly of digastric muscle','Geniohyoid muscle','Mylohyoid muscle'],gon:['Distancia entre los bordes de los incisivos','Regla','—'],pos:'Apertura habitual: unos 40–55 mm entre incisivos, con variaciones. La mandíbula rota y se desliza hacia delante y abajo sobre la eminencia articular; el simulador muestra solo la rotación',ef:'Firme (ligamento lateral y músculos elevadores)'},
+  {n:'Lateralidad',ax:'y',sg:-0.7,max:10,u:' mm',pl:'tra',dir:[0,-0.6,0.8],ag:['Inferior head of lateral pterygoid muscle','Medial pterygoid muscle','Temporalis muscle'],gon:['Desplazamiento de la línea media de los incisivos inferiores','Regla','—'],pos:'Normal: unos 10 mm hacia cada lado, con variaciones. Al ir la barbilla a la derecha, trabajan sobre todo el pterigoideo lateral (cabeza inferior) y el medial izquierdos; las fibras posteriores del temporal derecho ayudan a guiarla. Hacia la izquierda, al revés',ef:'Firme (ligamento lateral de la ATM)'}]}];
 /* Ligamentos que se tensan al final de cada movimiento */
 const ROM_LIG={
  'hombro|Flexión':['Articular capsule of glenohumeral joint'],'hombro|Extensión':['Coracohumeral ligament','Superior glenohumeral ligament'],'hombro|Abducción':['Inferior glenohumeral ligament','Middle glenohumeral ligament'],
@@ -3532,15 +3651,15 @@ const ROM_LIG={
  'codo|Flexión':['Articular capsule of elbow joint'],'codo|Extensión':['Ulnar collateral ligament','Radial collateral ligament','Articular capsule of elbow joint'],
  'antebrazo|Pronación':['Dorsal radio-ulnar ligament','Quadrate ligament','Annular ligament of radius','Interosseous membrane of forearm'],'antebrazo|Supinación':['Quadrate ligament','Palmar radio-ulnar ligament','Interosseous membrane of forearm'],
  'muneca|Flexión':['Dorsal radiocarpal ligament','Dorsal ulnocarpal ligament'],'muneca|Extensión':['Radioscaphocapitate ligament','Radiocapitate ligament','Ulnocapitate ligament','Ulnolunate ligament','Ulnotriquetral ligament'],'muneca|Desviación radial':['Ulnar collateral ligament of wrist joint'],'muneca|Desviación cubital':['Radial collateral ligament of wrist joint'],
- 'dedos|Flexión':['Collateral metacarpophalangeal ligaments'],'dedos|Extensión':[],'dedos|Abducción':['Collateral metacarpophalangeal ligaments'],
- 'pulgar|Flexión':['Collateral metacarpophalangeal ligaments'],'pulgar|Extensión':['Palmar interphalangeal ligaments'],'pulgar|Abducción':['Palmar carpometacarpal ligaments'],'pulgar|Oposición':['Palmar carpometacarpal ligaments'],
+ 'dedos|Flexión':['Collateral metacarpophalangeal ligaments'],'dedos|Extensión':['Palmar metacarpophalangeal ligaments'],'dedos|Abducción':['Collateral metacarpophalangeal ligaments'],
+ 'pulgar|Flexión':['Collateral metacarpophalangeal ligaments'],'pulgar|Extensión':['Palmar interphalangeal ligaments','Palmar metacarpophalangeal ligaments'],'pulgar|Abducción':['Palmar carpometacarpal ligaments'],'pulgar|Oposición':['Palmar carpometacarpal ligaments'],
  'cadera|Flexión':[],'cadera|Extensión':['Descending part of iliofemoral ligament','Transverse part of iliofemoral ligament','Pubofemoral ligament','Ischiofemoral ligament'],'cadera|Abducción':['Pubofemoral ligament'],'cadera|Aducción':['Transverse part of iliofemoral ligament','Ligament of head of femur'],'cadera|Rotación interna':['Ischiofemoral ligament'],'cadera|Rotación externa':['Transverse part of iliofemoral ligament','Descending part of iliofemoral ligament','Pubofemoral ligament'],
- 'rodilla|Flexión':['Posterior cruciate ligament'],'rodilla|Extensión':['Anterior cruciate ligament','Fibular collateral ligament','Superficial part of tibial collateral ligament','Oblique popliteal ligament'],'rodilla|Rotación interna':['Anterior cruciate ligament','Posterior cruciate ligament'],'rodilla|Rotación externa':['Fibular collateral ligament','Superficial part of tibial collateral ligament','Deep part of tibial collateral ligament','Popliteofibular ligament'],
+ 'rodilla|Flexión':['Posterior cruciate ligament'],'rodilla|Extensión':['Anterior cruciate ligament','Fibular collateral ligament','Superficial part of tibial collateral ligament','Oblique popliteal ligament'],'rodilla|Rotación interna':['Anterior cruciate ligament','Posterior cruciate ligament','Anterolateral ligament of knee'],'rodilla|Rotación externa':['Fibular collateral ligament','Superficial part of tibial collateral ligament','Deep part of tibial collateral ligament','Popliteofibular ligament'],
  'tobillo|Dorsiflexión':['Posterior talofibular ligament','Posterior tibiotalar ligament','Calcaneofibular ligament'],'tobillo|Flexión plantar':['Anterior talofibular ligament','Tibionavicular ligament'],'tobillo|Inversión':['Anterior talofibular ligament','Calcaneofibular ligament'],'tobillo|Eversión':['Tibiocalcaneal ligament','Tibionavicular ligament','Posterior tibiotalar ligament'],
  'dedospie|Flexión':['Collateral metatarsophalangeal ligaments'],'dedospie|Extensión':['Plantar metatarsophalangeal ligaments'],
- 'cervical|Flexión':['Nuchal ligament','Ligamenta flava','Interspinous ligaments','Posterior longitudinal ligament'],'cervical|Extensión':['Anterior longitudinal ligament'],'cervical|Inclinación lateral':['Ligamenta flava'],
- 'tronco|Flexión':['Supraspinous ligament','Interspinous ligaments','Ligamenta flava','Posterior longitudinal ligament'],'lumbar|Flexión':['Supraspinous ligament','Interspinous ligaments','Ligamenta flava','Posterior longitudinal ligament'],'lumbar|Extensión':['Anterior longitudinal ligament'],'lumbar|Inclinación lateral':['Ligamenta flava','Iliolumbar ligament'],'toracica|Flexión':['Supraspinous ligament','Interspinous ligaments','Ligamenta flava'],'toracica|Extensión':['Anterior longitudinal ligament'],'toracica|Inclinación lateral':['Ligamenta flava'],'tronco|Extensión':['Anterior longitudinal ligament'],'tronco|Inclinación lateral':['Ligamenta flava'],
- 'cervalta|Flexión':['Nuchal ligament'],'atm|Apertura':['Lateral temporomandibular ligament','Sphenomandibular ligament','Stylomandibular ligament'],'atm|Lateralidad':['Lateral temporomandibular ligament']};
+ 'cervical|Flexión':['Nuchal ligament','Ligamenta flava','Interspinous ligaments','Posterior longitudinal ligament'],'cervical|Extensión':['Anterior longitudinal ligament'],'cervical|Inclinación lateral':[],
+ 'tronco|Flexión':['Supraspinous ligament','Interspinous ligaments','Ligamenta flava','Posterior longitudinal ligament'],'lumbar|Flexión':['Supraspinous ligament','Interspinous ligaments','Ligamenta flava','Posterior longitudinal ligament'],'lumbar|Extensión':['Anterior longitudinal ligament'],'lumbar|Inclinación lateral':[],'toracica|Flexión':['Supraspinous ligament','Interspinous ligaments','Ligamenta flava','Posterior longitudinal ligament'],'toracica|Extensión':['Anterior longitudinal ligament'],'toracica|Inclinación lateral':[],'tronco|Extensión':['Anterior longitudinal ligament'],'tronco|Inclinación lateral':[],
+ 'cervalta|Flexión':['Nuchal ligament'],'atm|Apertura':['Lateral temporomandibular ligament'],'atm|Lateralidad':['Lateral temporomandibular ligament']};
 const OPP_MV={'Flexión':'Extensión','Extensión':'Flexión','Abducción':'Aducción','Aducción':'Abducción','Rotación interna':'Rotación externa','Rotación externa':'Rotación interna','Pronación':'Supinación','Supinación':'Pronación','Dorsiflexión':'Flexión plantar','Flexión plantar':'Dorsiflexión','Inversión':'Eversión','Eversión':'Inversión','Desviación radial':'Desviación cubital','Desviación cubital':'Desviación radial','Elevación':'Depresión','Depresión':'Elevación','Protracción':'Retracción','Retracción':'Protracción','Abducción horizontal':'Aducción horizontal','Aducción horizontal':'Abducción horizontal','Apertura':null};
 (function(){for(const id in ROM_ADD){const j=ROM.find(x=>x.id===id);if(!j)continue;for(const mv of ROM_ADD[id]){const i=j.moves.findIndex(x=>x.n===OPP_MV[mv.n]);if(i>=0&&!j.moves.some(x=>x.n===mv.n))j.moves.splice(i+1,0,mv);else if(!j.moves.some(x=>x.n===mv.n))j.moves.push(mv);}}
   for(const j of ROM_NEW){const i=ROM.findIndex(x=>x.id===j.after);ROM.splice(i+1,0,j);}
@@ -3554,9 +3673,25 @@ function mvLigReset(){for(const x of LIGT){if(x.P){removePin(x.P);x.P=null;}appl
 function mvLigSetup(){mvLigReset();if(currentTab!=='mov'||gait.on||!curM.lig||!curM.lig.length)return;const sideName=romSide==='R'?'derecho':'izquierdo';
   for(const m of meshes){if(BS(m.userData.sys)!=='articular'||!curM.lig.includes(m.userData.c.en))continue;if(curJ.sided&&m.userData.c.side&&m.userData.c.side!==sideName)continue;if(LIGT.some(x=>x.m.userData.c.en===m.userData.c.en&&x.m.userData.c.side===m.userData.c.side))continue;
     const dup=LIGT.some(x=>x.L&&x.m.userData.c.en===m.userData.c.en);LIGT.push({m,L:!dup,P:null});}}
-function mvLigTick(){if(!LIGT.length)return;const f0=Math.max(0,Math.min(1,angle/curM.max)),f=curM.rev?1-f0:f0;const k=f<0.35?0:Math.min(1,(f-0.35)/0.6);const a=[0xc3,0xd0,0xde],b=[0xff,0x4d,0x2e];const col=a.map((v,i)=>Math.round(v+(b[i]-v)*k));
-  for(const x of LIGT){x.tinted=true;const t=x.m.geometry.attributes.vtint;if(t){const arr=t.array;for(let i=0;i<arr.length;i+=4){arr[i]=col[0];arr[i+1]=col[1];arr[i+2]=col[2];arr[i+3]=255;}t.needsUpdate=true;}
-    if(x.L){const want=k>0.5&&visibleDeep(x.m)&&currentTab==='mov';if(want&&!x.P){x.m.userData.pinTxt=x.m.userData.c.es+' · '+TL('se tensa','tightens','se tensiona');const n0=PINS.length;x.m.geometry.computeBoundingBox();addPin(x.m,x.m.geometry.boundingBox.getCenter(new V3()));x.P=PINS.length>n0?PINS[PINS.length-1]:null;}else if(!want&&x.P){removePin(x.P);x.P=null;}if(x.P){x.m.geometry.computeBoundingBox();x.P.local.copy(x.m.geometry.boundingBox.getCenter(new V3()));}}}}
+/* v173: las mallas de la mano y del pie que reúnen los ligamentos de varios dedos se reparten por dedo. Cada componente conexa
+   es del dedo (1 a 5) cuyos huesos tiene más cerca en reposo; se calcula una vez por geometría y se guarda en ella */
+const DIGLIG=/carpometacarpal|metacarpophalangeal|metatarsophalangeal|interphalangeal/i;
+function ligDig(m){const u=m.userData,g=m.geometry;if(!DIGLIG.test(u.c.en))return null;if(g.userData.dig)return g.userData.dig;const hand=RIG&&Math.abs(restSph(m).center.x)>0.2,B=[];
+  for(const b of meshes){const c=b.userData.c;if(BS(b.userData.sys)!=='oseo'||!sexOk(b.userData.sys)||c.side!==u.c.side)continue;const r=/^(\w+) (metacarpal|metatarsal) bone$/.exec(c.en)||/phalanx of (\w+) finger of (hand|foot)$/.exec(c.en);if(!r||(/hand|carpal/.test(r[2]))!==hand)continue;B.push([DIG_N[r[1].toLowerCase()],b.userData.rest||b.geometry.attributes.position.array]);}
+  if(!B.length)return null;const P=u.rest||g.attributes.position.array,n=P.length/3,p=new Int32Array(n),key=new Map(),f=i=>{while(p[i]!==i)i=p[i]=p[p[i]];return i;};
+  for(let i=0;i<n;i++){const k=Math.round(P[i*3]*1e6)+','+Math.round(P[i*3+1]*1e6)+','+Math.round(P[i*3+2]*1e6),q=key.get(k);p[i]=q===undefined?i:q;if(q===undefined)key.set(k,i);}
+  const I=g.index.array;for(let t=0;t<I.length;t+=3){const a=f(I[t]);p[f(I[t+1])]=a;p[f(I[t+2])]=a;}
+  const C=new Map();for(let i=0;i<n;i++){const r=f(i);if(!C.has(r))C.set(r,[]);C.get(r).push(i);}
+  const near=i=>{const x=P[i*3],y=P[i*3+1],z=P[i*3+2],d=[0,9,9,9,9,9];for(const [k,a] of B)for(let j=0;j<a.length;j+=3){const e=(a[j]-x)**2+(a[j+1]-y)**2+(a[j+2]-z)**2;if(e<d[k])d[k]=e;}return d;},low=S=>{let w=1;for(let k=2;k<6;k++)if(S[k]<S[w])w=k;return w;};
+  const D=new Uint8Array(n);for(const L of C.values()){const S=[0,0,0,0,0,0],st=Math.max(1,Math.floor(L.length/12));for(let q=0;q<L.length;q+=st){const d=near(L[q]);for(let k=1;k<6;k++)S[k]+=Math.sqrt(d[k]);}
+    const w=low(S);/* casi empate: dos ligamentos vecinos unidos en la malla (los carpometacarpianos del pulgar y del índice); cada punto va con su hueso más cercano */
+    if(S.some((v,k)=>k&&k!==w&&v<S[w]*1.35))for(const i of L)D[i]=low(near(i));else for(const i of L)D[i]=w;}
+  return g.userData.dig=D;}
+/* dedos que mueve el movimiento elegido; null si no es de los dedos */
+function mvDigs(){if(!/^(dedos|pulgar|dedospie)$/.test(curJ.id))return null;const s=new Set();for(const k in comps(Math.max(angle,1))){const r=/^(?:mcp|pip|dip|mtp)([1-5])/.exec(k);if(r)s.add(+r[1]);else if(/^(cmc|ip1)/.test(k))s.add(1);}return s.size?s:null;}
+function mvLigTick(){if(!LIGT.length)return;const DS=mvDigs();const f0=Math.max(0,Math.min(1,angle/curM.max)),f=curM.rev?1-f0:f0;const k=f<0.35?0:Math.min(1,(f-0.35)/0.6);const a=[0xc3,0xd0,0xde],b=[0xff,0x4d,0x2e];const col=a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+  for(const x of LIGT){x.tinted=true;const dg=DS&&ligDig(x.m),b0=dg&&(tintFor(x.m.userData.c)||[...a,255]),bx=dg?new THREE.Box3():null,pp=x.m.geometry.attributes.position;const t=x.m.geometry.attributes.vtint;if(t){const arr=t.array;for(let i=0;i<arr.length;i+=4){if(dg){if(!DS.has(dg[i/4])){arr[i]=b0[0];arr[i+1]=b0[1];arr[i+2]=b0[2];arr[i+3]=b0[3];continue;}bx.expandByPoint(_ab.fromBufferAttribute(pp,i/4));}arr[i]=col[0];arr[i+1]=col[1];arr[i+2]=col[2];arr[i+3]=255;}t.needsUpdate=true;}
+    if(x.L){const bc=()=>{if(bx)return bx.getCenter(new V3());x.m.geometry.computeBoundingBox();return x.m.geometry.boundingBox.getCenter(new V3());},want=k>0.5&&visibleDeep(x.m)&&currentTab==='mov'&&!(bx&&bx.isEmpty());if(want&&!x.P){x.m.userData.pinTxt=x.m.userData.c.es+' · '+TL('se tensa','tightens','se tensiona');const n0=PINS.length;addPin(x.m,bc());x.P=PINS.length>n0?PINS[PINS.length-1]:null;}else if(!want&&x.P){removePin(x.P);x.P=null;}if(x.P)x.P.local.copy(bc());}}}
 function setMvView(v){mvView=v;store.set('mvView',v);document.querySelectorAll('#mvView [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
   const ko=Object.keys(SYS).find(x=>BS(x)==='oseo'&&sexOk(x)),ka=Object.keys(SYS).find(x=>BS(x)==='articular'&&sexOk(x)),km=Object.keys(SYS).find(x=>BS(x)==='muscular'&&sexOk(x));
   if(v!=='mus'){for(const k of [ko,ka])if(k){SYS[k].on=true;if(SYS[k].state!=='loaded')loadSys(k).then(()=>{mvLigSetup();applyPose();});}}
@@ -3568,7 +3703,7 @@ function mvAxis(k,piv,pq,R){const jn=jname(k);const base=comps(0)[k],full=comps(
   if(!axisLbl){axisLbl=addLabel('','',null,'mvaxis');axisLbl.el.className='lbl phyl axl';}axisLbl.pos=piv.clone().addScaledVector(ax,L*1.05);axisLbl.on=true;
   const nm={sag:TL('Eje laterolateral','Mediolateral axis','Eixo laterolateral'),fro:TL('Eje anteroposterior','Anteroposterior axis','Eixo anteroposterior'),tra:TL('Eje longitudinal','Longitudinal axis','Eixo longitudinal')}[curM.pl];if(axisLbl.el.textContent!==nm)axisLbl.el.textContent=nm;}
 function applyAntagonists(){const ens=(currentTab==='mov'&&agOn&&!gait.on)?(curM.ant||[]):[];const sideName=romSide==='R'?'derecho':'izquierdo';
-  for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c;const want=ens.includes(c.en)&&(!curJ.sided||!c.side||c.side===sideName)&&!m.userData.ag;if(!!m.userData.an!==want){m.userData.an=want;refreshState(m);}}}
+  for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c;const want=ens.includes(c.en)&&(!curJ.sided||!c.side||c.side===sideName)&&!m.userData.ag&&(!curM.lados||!amLado(curM,c));if(!!m.userData.an!==want){m.userData.an=want;refreshState(m);}}}
 /* ───────── Pruebas clínicas animadas ───────── */
 const CTESTS=[
  {id:'squat',fx:1,anchor:['ankle','knee','hip'],r:'funcional',n:['Sentadilla','Squat','Agachamento'],node:'knee',rad:1.6,view:'latd',mode:'mus',pose:[['hip','x',-100],['hip_L','x',-100],['knee','x',110],['knee_L','x',110],['ankle','x',-25],['ankle_L','x',-25],['trunk','x',30]],tg:['Gluteus maximus muscle','Vastus lateralis muscle','Vastus medialis muscle','Rectus femoris muscle','Soleus muscle','Iliocostalis lumborum muscle','Longissimus thoracis muscle'],
@@ -4101,9 +4236,13 @@ function comps(t){const c={};const add=(k,ax,deg)=>{c[k]=c[k]||{x:0,y:0,z:0,w:0}
   const flip=ax=>(ax==='x'?1:sideSign());const help=curM.helpFn?curM.helpFn(angle):(curM.help||{});
   for(const k in help){const [ax,d]=help[k];add(k,ax,d*flip(ax));}
   add(curM.mainNode||curJ.node,curM.ax,(curM.sg*t+(curM.off||0))*flip(curM.ax));return physio(c,romSide);}
+/* v173: en la lateralidad, la mandíbula gira cerca del cóndilo del lado al que va la barbilla y el contrario avanza (girando sobre el punto medio,
+   ese cóndilo retrocedía unos 8 mm hacia el conducto auditivo). Aproximación: no reproduce el descenso del cóndilo que avanza */
+function tmjSide(a){const y=a.q.y;if(Math.abs(y)<1e-5||!RIG.tmj_R)return;const W=new V3(...RIG[y<0?'tmj_R':'tmj_L']).sub(JOINTS.tmj.pivot),d=W.clone().sub(W.clone().applyQuaternion(a.q));a.tr=d.applyQuaternion(a.q.clone().invert());}
 function applyPose(){
   if(!RIG) return;if(typeof CT!=='undefined'&&CT.on&&currentTab==='mov')return;
   const sqOn=SQ.on&&currentTab==='mov';const active=(gait.on&&currentTab==='mov')?gaitActive():sqOn?sqActive():(currentTab==='mov'||contraction)?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];
+  for(const a of active)if(a.k==='tmj')tmjSide(a);
   active.sort((a,b)=>(DEPTH[b.k.split('_')[0]]||0)-(DEPTH[a.k.split('_')[0]]||0));
   const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);deform(active);if(gOn)gaitFloor();updateArc(active);
 }
@@ -4153,7 +4292,7 @@ function renderROM(){
 function applyAgonists(){if(gait.on){gaitAgonists();return;}if(SQ.on){sqAgonists();return;}
   const ens=(currentTab==='mov'&&agOn)?curM.ag:[];const sideName=romSide==='R'?'derecho':'izquierdo';
   for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c;
-    const want=ens.includes(c.en)&&(!curJ.sided||!c.side||c.side===sideName);if(!!m.userData.ag!==want){m.userData.ag=want;refreshState(m);}}
+    const want=ens.includes(c.en)&&(!curJ.sided||!c.side||c.side===sideName)&&(!curM.lados||amLado(curM,c));if(!!m.userData.ag!==want){m.userData.ag=want;refreshState(m);}}
   applyAntagonists();
 }
 function updateReadout(){const over=angle>curM.max;const U=curM.u||'°';$('#deg').innerHTML=`${Math.round(angle)}${U}<small> / ${curM.max}${U}</small>`;
@@ -4517,7 +4656,7 @@ function animTick(dt){if(!ANIM.mode)return;ANIM.t+=dt*($('#animSlow').checked?0.
 $('#animHeart').onclick=()=>startAnim('heart');$('#animBreath').onclick=()=>startAnim('breath');
 
 /* ───────── Revisión experta ───────── */
-const RECON=['gLMd','gLmd','gPrep','gGlans','gBody','gCrusd','gBulbd','gBartd','gVest','gUreth','gIscd','gBspd','gSTPd','gPB','xMVa','xTVa','xLVpa','xRect','xAnal'];
+const RECON=['gLMd','gLmd','gPrep','gGlans','gBody','gCrusd','gBulbd','gBartd','gVest','gUreth','gIscd','gBspd','gSTPd','gPB','xMVa','xTVa','xLVpa','xRect','xAnal','x21','x22','n1766','n1774','x65','x66','x67','x68','x69','x70','x71','x72','x73','x74','x75','x76','x77','x78','x79','x80','x81','x82','x83','x84','x85','x86','x87','x88'];
 const REV_PROF=['Anatomista','Médico/a','Fisioterapeuta','Enfermero/a','Docente','Estudiante','Otro'];
 let REVDB=null,REVUSER=null;
 (async()=>{try{if(window.claude&&claude.use){REVDB=await claude.use('db');REVUSER=await claude.use('user');renderReviewCard();}}catch(e){}})();
@@ -4638,6 +4777,8 @@ $('#srsDeck').onchange=srsStat;$('#srsMode').onchange=srsStat;
 let LANG=store.get('lang',null)||(/^pt/i.test(navigator.language||'')?'pt':/^en/i.test(navigator.language||'')?'en':/^fr/i.test(navigator.language||'')?'fr':/^de/i.test(navigator.language||'')?'de':'es');
 /* francés y alemán: interfaz y nombres propios; el contenido largo (fichas, lecciones, casos) usa el inglés */
 const LEN=()=>LANG==='en'||LANG==='fr'||LANG==='de',LBL=l=>l==='fr'||l==='de'?'en':l;
+/* v173: nombre de un relieve óseo, guardado como [es, en, [x,y,z], pt, fr, de]; si falta un idioma, se usa el inglés o el español */
+const lmT=l=>(LANG==='pt'?l[3]:LANG==='fr'?l[4]:LANG==='de'?l[5]:'')||(LEN()?l[1]:l[0]);
 let I18N=null;const _orig=new WeakMap(),_origA=new WeakMap();
 const nameL=r=>{if(LANG==='es')return r[2];if(LANG==='en')return r[1];const N=I18N&&(LANG==='pt'?I18N.names:I18N['names_'+LANG]);return N&&N[r[2]]||(LANG==='pt'?r[2]:r[1]);};
 const SIDE_L=sd=>sd;
@@ -5117,7 +5258,7 @@ function renderGlo(){if(!GLO)return;const q=$('#gloQ').value.trim();let L=gloFil
   if(!q&&!$('#gloCat').value&&!gloLetter&&gloOpen<0){const d=new Date(),n=(d.getFullYear()*372+d.getMonth()*31+d.getDate())*7919%GLO.length,g=GLO[n];const c=document.createElement('div');c.className='card';c.style.marginBottom='10px';c.innerHTML=`<h3>${TL('Término del día','Term of the day','Termo do dia')}</h3><button class="link" data-g="${g.i}" style="text-align:left;font:500 18px/1.2 var(--f-display)">${esc(gT(g))}</button><p class="small muted">${esc(gD(g).slice(0,160))}${gD(g).length>160?'…':''}</p>`;$('#gloList').prepend(c);}
   if(more>0){const b=document.createElement('button');b.className='btn';b.style.margin='10px 0';b.textContent=TL(`Mostrar ${Math.min(more,200)} más (quedan ${more})`,`Show ${Math.min(more,200)} more (${more} left)`,`Mostrar mais ${Math.min(more,200)} (restam ${more})`);b.onclick=()=>{gloLim+=200;renderGlo();};$('#gloList').appendChild(b);}
   gloWire();}
-function gloExLabel(x){const R=gloResolve(x);if(R&&R.org)return oT(R.org);if(LANG==='es'||!R)return x.txt;if(R.lm)return LANG==='pt'&&R.lm[3]?R.lm[3]:R.lm[1];return nameL(CAT[R.id])||x.txt;}
+function gloExLabel(x){const R=gloResolve(x);if(R&&R.org)return oT(R.org);if(LANG==='es'||!R)return x.txt;if(R.lm)return lmT(R.lm);return nameL(CAT[R.id])||x.txt;}
 
 function gloPhy(g){const t=gKey(g.t);let tf=phyTourFor(t);if(!tf&&(g.ej||[]).some(x=>x.org==='corazon'))tf=['heart',0];if(!tf)return '';const T=TOURS[tf[0]];return `<button class="phystart" data-phyg="${tf[0]}|${tf[1]}" style="--c:${T.col}"><span class="ic" style="background:${T.col}">${T.ic}</span><span><b>${TL('Verlo en acción','See it in action','Ver em ação')}</b><small>${esc(tN(T))} · ${esc(pTx(T.steps[tf[1]])[0])}</small></span></button>`;}
 function gloCard(g){progMark('glo',g.t);const other=[['ES',g.t],['EN',g.en],['PT',g.pt]].filter(([l,n])=>n&&l.toLowerCase()!==LANG);
@@ -9595,9 +9736,9 @@ PHY.imps=PHY.imps||[];
 /* ───────── Accidentes óseos ───────── */
 const lmGroup=new THREE.Group();scene.add(lmGroup);
 function clearLm(){lmGroup.clear();removeLabels('lm');}
-function showLm(list,focus){clearLm();if(SYS.muscular.on)setXray(true);for(const [es,en,p,pt] of list){const v=new V3(...p);
+function showLm(list,focus){clearLm();if(SYS.muscular.on)setXray(true);for(const l of list){const v=new V3(...l[2]);
   const s=new THREE.Mesh(new THREE.SphereGeometry(0.0045,14,10),new THREE.MeshBasicMaterial({color:0xffd34d,depthTest:false,transparent:true}));s.position.copy(v);s.renderOrder=32;lmGroup.add(s);
-  const L=addLabel(LEN()?en:LANG==='pt'&&pt?pt:es,()=>v,'','lm');L.on=true;L.pos=v;}
+  const L=addLabel(lmT(l),()=>v,'','lm');L.on=true;L.pos=v;}
   if(focus&&list.length===1) focusOn(new V3(...list[0][2]),0.35);}
 
 /* ───────── Bucle ───────── */
@@ -9720,6 +9861,7 @@ function fixCounts(){try{toursSum();const n=Object.keys(TOURS).length,b=document
 setTimeout(fixCounts,0);setTimeout(fixCounts,1500);window.addEventListener('load',()=>setTimeout(fixCounts,0));/* v159: el número de recorridos se cuenta cuando ya están todos definidos (la app arranca después de «load») */
 let FRAME_ERR=0;function frame(now){requestAnimationFrame(frame);try{frame0(now);}catch(e){if(FRAME_ERR++<3)console.error('frame',e);}}
 function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* lienzo oculto o sin tamaño: no se dibuja (evita búferes de tamaño cero) */const raw=(now-last)/1000;const dt=Math.min(0.05,raw);last=now;dprTick(raw);if(typeof shadowsTick==='function')try{shadowsTick(dt);}catch(_){}const k=1-Math.pow(0.0008,dt);
+  planeInvSync();
   orb.th+=(orb.T.th-orb.th)*k;orb.ph+=(orb.T.ph-orb.ph)*k;orb.r+=(orb.T.r-orb.r)*k;orb.tgt.lerp(orb.T.tgt,k);
   camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.tgt.y+orb.r*Math.cos(orb.ph),orb.tgt.z+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));camera.lookAt(orb.tgt);
   camLight.position.copy(camera.position);
@@ -9728,7 +9870,7 @@ function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* l
   tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);if(typeof ctTick==='function')ctTick(dt);amTick(dt);
   if(playing&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));$('#angle').value=Math.round(angle);updateReadout();applyPose();}
   axisGroup.visible=showAxes;
-  const DRW=needDraw(now);if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function')try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}}
+  const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function')try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
   if(DRW||now-(frame0.lt||0)>120){frame0.lt=now;/* v155: en reposo las etiquetas se recolocan cada 120 ms (antes, en cada fotograma) */
   const r=cv.getBoundingClientRect();
   for(const L of labels){let p=null,show=false;
@@ -9916,7 +10058,7 @@ renderQbar=function(){_renderQbar0();const el=$('#qbar');if(!el)return;
   el.querySelector('[data-x="all"]').onclick=()=>{if(SOLO||SOLO_SAVE)soloExit();else setView('reset');};};
 
 /* ───── Descarga en segundo plano: tras la carga visible baja todas las capas (hombre y mujer), la alta resolución y los textos a la caché local, de uno en uno y cediendo el paso a lo que pida el usuario ───── */
-const BG_FILES=[["data/info.json",1019516],["data/bio.json",1139828],["data/rc.json",419302],["data/nuevos.json",1362492],["data/glossary.json",1447366],["m2/oseo.txt",2136288],["m2/muscular.txt",4011184],["m2/piel.txt",437568],["m2/arterial.txt",1426728],["m2/venoso.txt",677148],["m2/nervioso_periferico.txt",758908],["m2/nervioso_central.txt",1060188],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1137072],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",36636],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",383432],["m2/muscular__f.txt",2058812],["m2/arterial__f.txt",300268],["m2/venoso__f.txt",282600],["m2/nervioso_periferico__f.txt",223356],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",115072],["m2/articular__f.txt",273036],["m2/insercion__f.txt",196480],["m2/fascia__f.txt",189068],["m2/urinario__f.txt",36584],["m2/linfatico__f.txt",126104],["m2/bolsas__f.txt",48432],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1038832],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4678972],["hr/tronco_nv.txt",2894376],["hr/superior_loc.txt",4379048],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4063968],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4806344]];
+const BG_FILES=[["data/info.json",1026014],["data/bio.json",1139828],["data/rc.json",419302],["data/nuevos.json",1775548],["data/glossary.json",1447420],["m2/oseo.txt",2136288],["m2/muscular.txt",4011184],["m2/piel.txt",437568],["m2/arterial.txt",1426728],["m2/venoso.txt",677148],["m2/nervioso_periferico.txt",758908],["m2/nervioso_central.txt",1060188],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1137072],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",36636],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",383432],["m2/muscular__f.txt",2058812],["m2/arterial__f.txt",300268],["m2/venoso__f.txt",282600],["m2/nervioso_periferico__f.txt",223356],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",115072],["m2/articular__f.txt",273036],["m2/insercion__f.txt",196480],["m2/fascia__f.txt",189068],["m2/urinario__f.txt",36584],["m2/linfatico__f.txt",126104],["m2/bolsas__f.txt",48432],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1038832],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4678972],["hr/tronco_nv.txt",2894376],["hr/superior_loc.txt",4379048],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4063968],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4806344]];
 const BG={on:store.get('bgdl',!(navigator.connection&&(navigator.connection.saveData||/(^|-)(2g|3g)$/.test(navigator.connection.effectiveType||'')))),i:0,done:0,bytes:0,total:BG_FILES.reduce((a,f)=>a+f[1],0),run:false,fin:false,err:0};
 function bgUI(){const el=$('#bgdlRow');if(!el)return;const mb=x=>(x/1e6).toFixed(0);
   el.querySelector('.sw').setAttribute('aria-checked',BG.on);
@@ -11575,12 +11717,22 @@ renderProt();
 /* ───── v172 · Módulos de articulaciones (data/artic.json): tipo, huesos, ligamentos, músculos por capas, movimiento, corte, repaso y tráiler.
    El movimiento es el del simulador (curJ, curM y angle): aquí no hay otra biomecánica. Todo lo que se cambia se guarda en AM.saved y se
    devuelve al salir. Textos en 5 idiomas en el orden [es, en, pt, fr, de] (A5). ───── */
-const AM={on:false,mods:null,mod:null,sec:'tipo',layer:0,xr:false,grp:0,art:0,key:'',play:false,slow:false,t:0,k:0,sep:false,cut:0,cutD:0,piv:null,hl:[],pins:[],seps:[],saved:null,tr:null,ans:{},vox:false,seq:0};
+const AM={on:false,mods:null,mod:null,sec:'tipo',layer:0,xr:false,grp:0,art:0,key:'',play:false,slow:false,t:0,k:0,sep:false,cut:0,cutD:0,piv:null,hl:[],pins:[],seps:[],saved:null,tr:null,rec:null,ans:{},vox:false,seq:0};
 const A5=a=>Array.isArray(a)?(a[{es:0,en:1,pt:2,fr:3,de:4}[LANG]||0]||a[0]):'';
-const AM_ORD=['hombro','codo','muneca','dedos','pulgar','cadera','rodilla','tobillo','dedospie'];
+const AM_UP=['hombro','codo','muneca','dedos','pulgar'],AM_ORD=[...AM_UP,'cadera','rodilla','tobillo','dedospie','cervical','torax','lumbar','pelvis','atm'];
+/* v173: módulos centrales: [centro fijo del encuadre (la ATM usa su articulación), huesos que se ven, separación de los huesos por eje] */
+const AM_CEN={cervical:[[0,1.52,-0.012],/^(Atlas|Axis) \(|^Vertebra (C\d|T[12])$|^Hyoid bone$/,[0,.55,0]],torax:[[0,1.27,-0.01],/^Vertebra (C7|T\d+|L1)$| rib$|sternum$|^Xiphoid process$|^Manubrium/,[0,.35,0]],
+ lumbar:[[0,1.045,-0.03],/^Vertebra (T1[12]|L\d)$|^Sacrum$|^Coccyx|^Hip bone$/,[0,.5,0]],pelvis:[[0,.925,-0.03],/^Vertebra L[45]$|^Sacrum$|^Coccyx|^Hip bone$|^Femur$/,[.35,0,0]],atm:[null,null,[0,0,0]]};
+/* centros de los cortes, medidos en las mallas: pivote cervical (altura de C5-C6), cuerpo de T7, L3 (rig), media de las sacroilíacas y ATM (su articulación) */
+/* huesos de la cabeza por nombre: la región de algunos (mandíbula, maxilar, dientes) es «Cuello» en extras.json */
+const AM_CRA=/^(Frontal|Parietal|Occipital|Temporal|Sphenoid|Ethmoid|Nasal|Lacrimal|Zygomatic|Palatine|Inferior nasal concha) bone$|^(Maxilla|Mandible|Vomer)$|^(Upper|Lower) .*(incisor|canine|premolar|molar)/;
+const AM_CENC={cervical:[0,1.4715,-0.0268],torax:[0,1.2955,-0.05],lumbar:[0,1.0451,-0.0298],pelvis:[0,0.9308,-0.0378]};
+const amCen=()=>!!(AM.mod&&AM.mod.central),amOwn=c=>amCen()||!c.side||c.side===amSide();
+/* en los movimientos hacia un lado, cada músculo trabaja en el suyo: «ipsi» o «contra» respecto a la dirección (romSide) */
+const amLado=(M,c)=>!M||!M.lados||!M.lados[c.en]||!c.side||(M.lados[c.en]==='ipsi')===(c.side===amSide());
 /* articulación de referencia, media altura del encuadre (m) y piezas que se apartan al separar las superficies */
 const AM_V={hombro:['shoulder',.17,/^(hum|uln|rad|hand)_/],codo:['elbow',.13,/^(uln|rad|hand)_/],muneca:['wrist',.085,/^hand_/],dedos:['mcp3',.085,/phalanx of (second|third|fourth|fifth) finger of hand$/],pulgar:['cmc',.07,/^First metacarpal bone$|phalanx of first finger of hand$/],
- cadera:['hip',.17,/^(fem|pat|leg|foot)_/],rodilla:['knee',.14,/^(leg|foot)_/],tobillo:['ankle',.1,/^foot_/],dedospie:['mtp1',.075,/phalanx of \w+ finger of foot$/]};
+ cadera:['hip',.17,/^(fem|pat|leg|foot)_/],rodilla:['knee',.14,/^(leg|foot)_/],tobillo:['ankle',.1,/^foot_/],dedospie:['mtp1',.075,/phalanx of \w+ finger of foot$/],cervical:['cervical',.13,/^$/],torax:['thor',.22,/^$/],lumbar:['lumb',.15,/^$/],pelvis:['lumb',.16,/^$/],atm:['tmj',.085,/^$/]};
 const AM_SEC=[['tipo',['Tipo','Type','Tipo','Type','Typ']],['huesos',['Huesos','Bones','Ossos','Os','Knochen']],['lig',['Ligamentos','Ligaments','Ligamentos','Ligaments','Bänder']],['mus',['Músculos','Muscles','Músculos','Muscles','Muskeln']],['mov',['Movimiento','Movement','Movimento','Mouvement','Bewegung']],['corte',['Corte','Section','Corte','Coupe','Schnitt']],['rep',['Repaso','Review','Revisão','Révision','Wiederholung']]];
 const AM_LAY=[['Hueso','Bone','Osso','Os','Knochen'],['Ligamentos','Ligaments','Ligamentos','Ligaments','Bänder'],['Profundos','Deep','Profundos','Profonds','Tief'],['Superficiales','Superficial','Superficiais','Superficiels','Oberflächlich'],['Piel','Skin','Pele','Peau','Haut']];
 const amSide=()=>romSide==='L'?'izquierdo':'derecho';
@@ -11588,21 +11740,22 @@ const amKs=b=>Object.keys(SYS).find(x=>BS(x)===b&&sexOk(x));
 const amName=(en,b)=>{const r=Object.values(CAT).find(x=>x[1]===en&&x[4]===b);return r?nameL(r):en;};
 function amLoad(){if(AM.mods)return Promise.resolve(AM.mods);return fetch('data/artic.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>AM.mods=AM_ORD.map(id=>d.mods.find(m=>m.id===id)).filter(Boolean));}
 /* movimiento del simulador con los músculos del grupo; la extensión del codo y de la rodilla se enseña desde la flexión completa */
-function amMove(key,g){const [jid,n]=key.split('|');const j=ROM.find(x=>x.id===jid);const m=j&&j.moves.find(x=>x.n===n);if(!m)return null;let base=m,rev=false;
+function amMove(key,g){if(!key){const m=ROM[0].moves[0];return {j:ROM.find(x=>!x.sided)||ROM[0],o:Object.assign({},m,{n:'',lig:[],ag:g?g.prim:[],ant:[],helpFn:null,help:null,quieto:true})};}const [jid,n]=key.split('|');const j=ROM.find(x=>x.id===jid);const m=j&&j.moves.find(x=>x.n===n);if(!m)return null;let base=m,rev=false;
   if(n==='Extensión'&&(jid==='codo'||jid==='rodilla')){base=j.moves.find(x=>x.n==='Flexión')||m;rev=base!==m;}
   const o=Object.assign({},base,{n:m.n,lig:m.lig,gon:m.gon,pos:m.pos,ef:m.ef,rev});
-  if(g){const og=AM.mod.grupos.find(x=>x.mv===jid+'|'+OPP_MV[n]);o.ag=g.prim;o.ant=(og?og.prim:m.ant||[]).filter(x=>!g.prim.includes(x)&&!g.sec.includes(x));}else{o.ag=m.ag;o.ant=m.ant||[];}
+  if(g){const og=AM.mod.grupos.find(x=>x.mv===jid+'|'+OPP_MV[n]);o.ag=g.prim;o.ant=(og?og.prim:m.ant||[]).filter(x=>!g.prim.includes(x)&&!g.sec.includes(x));if(g.lados){/* el grupo opuesto es el mismo, en el lado contrario */o.lados=g.lados;o.ant=g.prim.filter(x=>g.lados[x]);}}else{o.ag=m.ag;o.ant=m.ant||[];}
   return {j,o};}
-function amSetMove(key,colour){const g=colour?(AM.mod.grupos[AM.grp]&&AM.mod.grupos[AM.grp].mv===key?AM.mod.grupos[AM.grp]:AM.mod.grupos.find(x=>x.mv===key)):null;const r=amMove(key,g);if(!r)return false;
-  if(!colour){r.o.ag=[];r.o.ant=[];}AM.key=key;curJ=r.j;curM=r.o;amSec(colour&&g?g.sec:[]);return true;}
+function amSetMove(key,colour){key=key||'';const g=colour?(AM.mod.grupos[AM.grp]&&AM.mod.grupos[AM.grp].mv===key?AM.mod.grupos[AM.grp]:AM.mod.grupos.find(x=>x.mv===key)):null;const r=amMove(key,g);if(!r)return false;
+  if(!colour){r.o.ag=[];r.o.ant=[];}AM.key=key;curJ=r.j;curM=r.o;amSec(colour&&g?g.sec:[],g);return true;}
 /* los músculos accesorios se ven en amarillo pálido (primer nivel de la escala de activación) */
 /* si todos los motores del grupo son profundos, se empieza sin la capa superficial que los taparía */
-function amLayFor(key){const g=AM.mod.grupos.find(x=>x.mv===key);return g&&g.prim.every(x=>AM.mod.capas.prof.includes(x))?2:3;}
-function amSec(ens){const S=amSide();for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c,w=ens.includes(c.en)&&(!c.side||c.side===S)?.15:0;if((m.userData.lv||0)!==w){m.userData.lv=w;refreshState(m);}}}
+function amLayFor(key){const g=key?AM.mod.grupos.find(x=>x.mv===key):AM.mod.grupos[AM.grp];return g&&g.prim.every(x=>AM.mod.capas.prof.includes(x))?2:3;}
+function amSec(ens,g){for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c,w=ens.includes(c.en)&&amOwn(c)&&amLado(g,c)?.15:0;if((m.userData.lv||0)!==w){m.userData.lv=w;refreshState(m);}}}
 function amJoint(){return AM_V[AM.mod.id][0];}
-function amPivot(){const act=angle?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];return posedPivot(amJoint(),act);}
+function amP0(){const C=AM_CEN[AM.mod.id];return C&&C[0]?new V3(...C[0]):JOINTS[jname(amJoint())].pivot;}
+function amPivot(){if(amCen())return amP0().clone();const act=angle?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];return posedPivot(amJoint(),act);}
 /* k = parte recorrida del movimiento (0-1); si el usuario ha movido la cámara, el encuadre acompaña a la articulación sin recolocarla */
-function amPose(k){AM.k=k;angle=curM.rev?curM.max*(1-k):curM.max*k;amSync();}
+function amPose(k){if(curM.quieto)k=0;AM.k=k;angle=curM.rev?curM.max*(1-k):curM.max*k;amSync();}
 function amSync(){const r=$('#angle');if(r)r.value=Math.round(angle);updateReadout();applyPose();
   const p=amPivot();if(p){if(AM.piv){const d=p.clone().sub(AM.piv);orb.T.tgt.add(d);orb.tgt.add(d);if(AM.fc){AM.fc.add(d);if(LAST_FIT&&LAST_FIT[3]===AM.fc)LAST_FIT[0].copy(AM.fc);}}AM.piv=p;}
   amPins();
@@ -11610,27 +11763,27 @@ function amSync(){const r=$('#angle');if(r)r.value=Math.round(angle);updateReado
   const d=$('#amDeg');if(d)d.textContent=Math.round(angle)+(curM.u||'°');const s=$('#amK');if(s&&document.activeElement!==s)s.value=Math.round(AM.k*100);}
 /* los cortes se miden desde el centro anatómico de data/rig.json (interlínea, entre maléolos…), que no siempre es el eje de giro */
 const AM_C={hombro:'shoulder',codo:'elbow',muneca:'wrist',dedos:'f31',pulgar:'th1',cadera:'hip',rodilla:'knee',tobillo:'ankle',dedospie:'t11'},AM_CJ={pulgar:'mcp1'};
-function amCutC(){const id=AM.mod.id,k=AM_CJ[id]||amJoint(),J=JOINTS[jname(k)],R=RIG[AM_C[id]+'_'+romSide];if(!R||!J)return AM.piv;const p=new V3(...R);if(!angle)return p;
+function amCutC(){if(amCen()){const C=AM_CENC[AM.mod.id];return C?new V3(...C):amP0().clone();}const id=AM.mod.id,k=AM_CJ[id]||amJoint(),J=JOINTS[jname(k)],R=RIG[AM_C[id]+'_'+romSide];if(!R||!J)return AM.piv;const p=new V3(...R);if(!angle)return p;
   const act=Object.entries(comps(angle)).map(([kk,cm])=>({k:kk,jn:jname(kk),q:qOf(jname(kk),cm)}));
   for(const pk of arcChain(k)){const a=act.find(x=>x.k===pk);if(a){const v=JOINTS[a.jn].pivot;p.sub(v).applyQuaternion(a.q).add(v);}}return p;}
 function amRest(){angle=0;AM.k=curM.rev?1:0;amSync();}
 function amCenter(c,h){AM.fc=c;fitSoon(c,h*.8,h);if(LAST_FIT)LAST_FIT[3]=c;}
-function amFit(th,ph){const V=AM_V[AM.mod.id],p=AM.piv||amPivot();if(!p)return;if(th!=null){if(AM.mod.id==='dedospie'){th=th<-1?-1.15:-.75;ph=th<-1?1.3:.85;}orb.T.th=romSide==='L'?-th:th;orb.T.ph=ph==null?1.4:ph;
+function amFit(th,ph){const V=AM_V[AM.mod.id],p=AM.piv||amPivot();if(!p)return;if(th!=null){if(AM.mod.id==='dedospie'){th=th<-1?-1.15:-.75;ph=th<-1?1.3:.85;}orb.T.th=romSide==='L'&&!amCen()?-th:th;orb.T.ph=ph==null?1.4:ph;
     /* por el camino corto */const a=orb.T.th-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));}
   const h=V[1]*(AM.sep?1.25:1),c=p.clone();if(AM.mod.id==='dedospie')c.add(new V3(romSide==='L'?.02:-.02,.01,-.03));amCenter(c,h);}
 /* cámara del lado de los motores principales de cada movimiento (miembro derecho; en el izquierdo se refleja) */
-const AM_CAM={'hombro|Extensión':[-2,1.4],'hombro|Rotación externa':[-2.4,1.3],'hombro|Abducción horizontal':[-2.6,1.15],'escapula|Elevación':[-2.7,1.4],'escapula|Depresión':[-2.7,1.4],'escapula|Retracción':[-2.7,1.4],
+const AM_CAM={'cervalta|Extensión':[-2.6,1.4],'cervical|Extensión':[-2.5,1.4],'toracica|Extensión':[-2.6,1.4],'lumbar|Extensión':[-2.6,1.4],'tronco|Extensión':[-2.6,1.4],'cervalta|Rotación':[-2.9,1.35],'atm|Lateralidad':[0,2.6],'hombro|Extensión':[-2,1.4],'hombro|Rotación externa':[-2.4,1.3],'hombro|Abducción horizontal':[-2.6,1.15],'escapula|Elevación':[-2.7,1.4],'escapula|Depresión':[-2.7,1.4],'escapula|Retracción':[-2.7,1.4],
  'codo|Extensión':[-1.95,1.42],'antebrazo|Pronación':[.75,.95],'antebrazo|Supinación':[-1.15,.8],'muneca|Extensión':[-2,1.4],'dedos|Extensión':[-2.1,1.4],'dedos|Abducción':[-2.8,1.42],'pulgar|Extensión':[-2.2,1.4],
  'cadera|Extensión':[-2.2,1.4],'cadera|Rotación externa':[-2.5,1.35],'cadera|Abducción':[-.8,1.42],'cadera|Aducción':[.2,1.42],'rodilla|Flexión':[-1.8,1.42],'rodilla|Rotación interna':[2.4,1.4],'rodilla|Rotación externa':[-2.2,1.4],
  'tobillo|Flexión plantar':[-2,1.42],'tobillo|Inversión':[.45,1.35],'tobillo|Eversión':[-1,1.35]};
-function amView(m){return (AM.key===curJ.id+'|'+m.n&&AM_CAM[AM.key])||(m.pl==='sag'?[-1.25,1.42]:m.pl==='fro'?[-.2,1.42]:[-.6,1.15]);}
+function amView(m){if(curM.quieto)return [AM.mod.id==='pelvis'?-.35:-.9,1.35];return (AM.key===curJ.id+'|'+m.n&&AM_CAM[AM.key])||(m.pl==='sag'?[-1.25,1.42]:m.pl==='fro'?[-.2,1.42]:[-.6,1.15]);}
 /* carga en segundo plano los tejidos del corte y los añade al llegar */
-async function amCutLoad(){const q=AM.seq;for(const b of AM_CUT){const k=amKs(b);if(!k||SYS[k].state==='loaded')continue;try{await loadSys(k);}catch(e){}if(!AM.on||q!==AM.seq)return;if(AM.cutAll){amApply();amSync();}}}
+async function amCutLoad(){const q=AM.seq;for(const b of AM_CUT.concat(amCen()?AM_CUT2:[])){const k=amKs(b);if(!k||SYS[k].state==='loaded')continue;try{await loadSys(k);}catch(e){}if(!AM.on||q!==AM.seq)return;if(AM.cutAll){amApply();amSync();}}}
 function amSetCut(on){AM.cutOn=!!on;if(!on){if(typeof sectLocalOff==='function')sectLocalOff();return;}const c=AM.mod.cortes[AM.cut];if(typeof sectLocal==='function')sectLocal(c.pl,amCutC(),AM.cutD);}
 /* el corte conserva el lado con menor coordenada: se mira desde el lado retirado, igual en los dos miembros */
 function amCutView(){const c=AM.mod.cortes[AM.cut],v={sag:[1.5,1.45],fro:[0,1.45],tra:[0,.28]}[c.pl];amFit();const a=v[0]-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=v[1];const p=amCutC(),h=AM_V[AM.mod.id][1]*(c.pl==='tra'?.55:.85);amCenter(p.clone(),h);}
 function amClear(){for(const m of AM.hl){m.userData.hint=false;refreshState(m);}AM.hl=[];for(const P of AM.pins){if(PINS.includes(P))removePin(P);delete P.m.userData.pinTxt;}AM.pins=[];clearLm();}
-function amMark(ens,b,hint){const S=amSide();let n=0;for(const en of ens){const L=meshes.filter(m=>m.userData.c.en===en&&BS(m.userData.sys)===b&&sexOk(m.userData.sys)&&(!m.userData.c.side||m.userData.c.side===S));
+function amMark(ens,b,hint){let n=0;for(const en of ens){const L=meshes.filter(m=>m.userData.c.en===en&&BS(m.userData.sys)===b&&sexOk(m.userData.sys)&&amOwn(m.userData.c));
     for(const m of L)if(hint){m.userData.hint=true;refreshState(m);AM.hl.push(m);}
     const m=L.find(x=>x.visible)||L[0];if(m&&n<(isPhone()?4:7)&&!PINS.some(P=>P.m===m)){n++;m.userData.pinTxt=m.userData.c.es;m.userData.pinShort=true;const a=PINS.length,i=amAnchor(m,b);addPin(m,new V3().fromBufferAttribute(m.geometry.attributes.position,i));if(PINS.length>a){const P=PINS[PINS.length-1];P.amI=i;P.amB=b;P.amG=m.geometry;P.amN=m.geometry.attributes.position.count;AM.pins.push(P);}}}}
 /* la etiqueta se apoya en un vértice de la propia pieza, que la acompaña al moverse; en los huesos, cerca de la articulación */
@@ -11639,26 +11792,32 @@ function amAnchor(m,b){const P=m.geometry.attributes.position,n=P.count,st=Math.
   let bi=0,bd=1e9;for(let i=0;i<n;i+=st){const d=v.fromBufferAttribute(P,i).distanceToSquared(c);if(d<bd){bd=d;bi=i;}}return bi;}
 /* si llega la alta resolución cambia la malla y hay que buscar otro vértice */
 function amPins(){for(const P of AM.pins){const G=P.m.geometry;if(P.amG!==G||P.amN!==G.attributes.position.count){P.amI=amAnchor(P.m,P.amB);P.amG=G;P.amN=G.attributes.position.count;}P.local.fromBufferAttribute(G.attributes.position,P.amI);}}
-function amSep(on){if(on===AM.sep)return;AM.sep=on;for(const m of AM.seps)m.userData.offT=new V3();AM.seps=[];if(!on)return;const id=AM.mod.id,rx=AM_V[id][2],sx=romSide==='L'?1:-1,d=.035,S=amSide();
+function amSep(on){if(on===AM.sep)return;AM.sep=on;for(const m of AM.seps)m.userData.offT=new V3();AM.seps=[];if(!on)return;
+  if(amCen()){/* columna: las vértebras se separan a lo largo del eje; pelvis: los coxales, hacia los lados; ATM: baja la mandíbula */const id0=AM.mod.id,K=AM_CEN[id0][2],c0=amP0(),b=new THREE.Box3(),v=new V3();
+    for(const m of meshes){if(BS(m.userData.sys)!=='oseo'||!m.visible)continue;const en=m.userData.c.en;let o;if(id0==='atm')o=/^(Mandible$|Lower )/.test(en)?new V3(0,-.022,0):null;
+      else{m.geometry.computeBoundingBox();m.geometry.boundingBox.getCenter(v).sub(c0);if(id0==='cervical'&&AM_CRA.test(en))v.set(0,.075,0);/* el cráneo sube entero */const unida=id0==='pelvis'&&!/^(Hip bone|Femur)$/.test(en);o=unida?null:new V3(v.x*K[0],v.y*K[1],v.z*K[2]);}
+      if(o){m.userData.offT=o;AM.seps.push(m);}}return;}
+  const id=AM.mod.id,rx=AM_V[id][2],sx=romSide==='L'?1:-1,d=.035,S=amSide();
   const o=id==='hombro'||id==='cadera'?new V3(sx*d*1.4,-d*.4,0):id==='dedospie'?new V3(0,0,d*.6):id==='pulgar'?new V3(sx*d*.5,-d*.5,0):new V3(0,-d*(id==='dedos'?.5:1),0);
   for(const m of meshes){if(BS(m.userData.sys)!=='oseo'||m.userData.c.side!==S)continue;const pt=skPartOf(m);if(rx.test(m.userData.c.en)||rx.test(pt)){m.userData.offT=o.clone();AM.seps.push(m);}
     else if(id==='rodilla'&&/^pat_/.test(pt)){m.userData.offT=new V3(0,0,d);AM.seps.push(m);}}}
 /* capas: 0 hueso, 1 ligamentos, 2 músculos profundos, 3 superficiales, 4 piel; se ve solo el miembro de la articulación */
+const AM_CUT2=['nervioso_central','respiratorio','digestivo','urinario','endocrino','reproductor'];/* en los cortes del tronco y de la cabeza se ven también la médula y las vísceras */
 const AM_CUT=['nervioso_periferico','bolsas','arterial','venoso'];/* en el corte se ven también los demás tejidos de la zona; sin fascias ni vainas sinoviales: son láminas cerradas que, rellenas, taparían los tendones y los espacios entre músculos */
-function amApply(){const CUT=AM.cutAll&&AM.layer>2,M=AM.mod,S=amSide(),sx=romSide,up=AM_ORD.indexOf(M.id)<5,ids=new Set(),L=AM.layer;
+function amApply(){const CUT=AM.cutAll&&AM.layer>2,M=AM.mod,S=amSide(),sx=romSide,cen=amCen(),CE=cen?AM_CEN[M.id]:null,up=AM_UP.includes(M.id),ids=new Set(),L=AM.layer;
   const lig=new Set(M.lig.map(x=>x.en)),pr=new Set(M.capas.prof),su=new Set(M.capas.sup),own=new Set([...M.huesos.map(x=>x.en),...M.arts.flatMap(a=>a.huesos)]);
-  const limb=up?/^(clav|scap|hum|uln|rad|hand)_/:/^(fem|pat|leg|foot)_/,c0=L>3||CUT?JOINTS[jname(amJoint())].pivot:null,R=AM_V[M.id][1]*(L>3?1.9:1.25),x0={hombro:.09,codo:.165,muneca:.165,dedos:.165,pulgar:.165}[M.id]||.015,x1=up?9:.2,y1=M.id==='cadera'?1.06:9,sp=c0?new THREE.Sphere(c0,R):null,near=m=>{const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const x=g.boundingSphere.center.x*(sx==='R'?-1:1);if(x<x0||x>x1||g.boundingSphere.center.y>y1||/sheath|fascia/i.test(m.userData.c.en)||!sp.intersectsSphere(g.boundingSphere))return false;/* alguna parte de la pieza cae de verdad cerca de la articulación (no basta con que la esfera de una pieza larga pase por ahí) */const A=m.userData.rest||g.attributes.position.array,st=3*Math.max(1,A.length/3/400|0),r2=R*R;for(let i=0;i<A.length;i+=st){const dx=A[i]-c0.x,dy=A[i+1]-c0.y,dz=A[i+2]-c0.z;if(dx*dx+dy*dy+dz*dz<r2)return true;}return false;};
-  for(const m of meshes){const u=m.userData,c=u.c,b=BS(u.sys);if(!sexOk(u.sys)||(u.fonly&&BODY!=='f'))continue;const ok=!c.side||c.side===S;
-    if(b==='oseo'){const pt=skPartOf(m);if((limb.test(pt)&&pt.endsWith('_'+sx))||(ok&&own.has(c.en))||(!up&&ok&&/^Hip bone$/.test(c.en))||(M.id==='cadera'&&/^(Hip bone|Sacrum|Vertebra (L\d|T12))$/.test(c.en))||(M.id==='hombro'&&/ rib$|^Rib|sternum|^Vertebra [CT]\d|^(Atlas|Axis) \(|^Occipital bone$/i.test(c.en)))ids.add(c.id);}
+  const limb=up?/^(clav|scap|hum|uln|rad|hand)_/:/^(fem|pat|leg|foot)_/,c0=L>3||CUT?amP0():null,R=AM_V[M.id][1]*(L>3?1.9:1.25),x0={hombro:.09,codo:.165,muneca:.165,dedos:.165,pulgar:.165}[M.id]||.015,x1=up?9:.2,y1=M.id==='cadera'?1.06:9,sp=c0?new THREE.Sphere(c0,R):null,near=m=>{const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const x=cen?1:g.boundingSphere.center.x*(sx==='R'?-1:1);if((!cen&&(x<x0||x>x1))||(!cen&&g.boundingSphere.center.y>y1)||/sheath|fascia/i.test(m.userData.c.en)||!sp.intersectsSphere(g.boundingSphere))return false;/* alguna parte de la pieza cae de verdad cerca de la articulación (no basta con que la esfera de una pieza larga pase por ahí) */const A=m.userData.rest||g.attributes.position.array,st=3*Math.max(1,A.length/3/400|0),r2=R*R;for(let i=0;i<A.length;i+=st){const dx=A[i]-c0.x,dy=A[i+1]-c0.y,dz=A[i+2]-c0.z;if(dx*dx+dy*dy+dz*dz<r2)return true;}return false;};
+  for(const m of meshes){const u=m.userData,c=u.c,b=BS(u.sys);if(!sexOk(u.sys)||(u.fonly&&BODY!=='f'))continue;const ok=cen||!c.side||c.side===S;
+    if(b==='oseo'){if(cen){if(own.has(c.en)||(CE[1]?CE[1].test(c.en)||(M.id==='cervical'&&AM_CRA.test(c.en)):AM_CRA.test(c.en)||/^(Atlas|Axis) \(|^Hyoid/.test(c.en)))ids.add(c.id);continue;}const pt=skPartOf(m);if((limb.test(pt)&&pt.endsWith('_'+sx))||(ok&&own.has(c.en))||(!up&&ok&&/^Hip bone$/.test(c.en))||(M.id==='cadera'&&/^(Hip bone|Sacrum|Vertebra (L\d|T12))$/.test(c.en))||(M.id==='hombro'&&/ rib$|^Rib|sternum|^Vertebra [CT]\d|^(Atlas|Axis) \(|^Occipital bone$/i.test(c.en)))ids.add(c.id);}
     else if(b==='articular'){if(L>0&&ok&&(lig.has(c.en)||(CUT&&near(m))))ids.add(c.id);}
     else if(b==='muscular'){if(ok&&((L>1&&pr.has(c.en))||(L>2&&su.has(c.en))||(CUT&&near(m))))ids.add(c.id);}
-    else if(CUT&&AM_CUT.includes(b)){if(ok&&near(m))ids.add(c.id);}
-    else if(b==='piel'&&sp){if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();if(sp.intersectsSphere(m.geometry.boundingSphere)&&m.geometry.boundingSphere.center.x*(sx==='R'?-1:1)>-.02)ids.add(c.id);}}
-  for(const k in SYS){const b=BS(k);SYS[k].on=sexOk(k)&&(b==='oseo'||(b==='articular'&&L>0)||(b==='muscular'&&L>1)||(b==='piel'&&L>3)||(CUT&&AM_CUT.includes(b)));if(CUT&&AM_CUT.includes(b))SYS[k].op=1;if(b==='muscular')SYS[k].op=AM.xr?.3:1;else if(b==='oseo'||b==='articular')SYS[k].op=1;else if(b==='piel')SYS[k].op=.6;}
+    else if(CUT&&AM_CUT.concat(cen?AM_CUT2:[]).includes(b)){if(ok&&near(m))ids.add(c.id);}
+    else if(b==='piel'&&sp){if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();if(sp.intersectsSphere(m.geometry.boundingSphere)&&(q=>cen||M.id==='hombro'?cen||q>-.02:q>(!up?-.02:M.id==='codo'?x0:.2)&&q<(up?9:.21))(m.geometry.boundingSphere.center.x*(sx==='R'?-1:1)))ids.add(c.id);}/* v173: sin la piel del miembro vecino */}
+  for(const k in SYS){const b=BS(k);SYS[k].on=sexOk(k)&&(b==='oseo'||(b==='articular'&&L>0)||(b==='muscular'&&L>1)||(b==='piel'&&L>3)||(CUT&&AM_CUT.concat(cen?AM_CUT2:[]).includes(b)));if(CUT&&AM_CUT.concat(cen?AM_CUT2:[]).includes(b))SYS[k].op=1;if(b==='muscular')SYS[k].op=AM.xr?.3:1;else if(b==='oseo'||b==='articular')SYS[k].op=1;else if(b==='piel')SYS[k].op=.6;}
   isoOnly=true;isoSet=ids;applySystems();}
 async function amLayer(i){if(i>3&&AM.on){const k=amKs('piel');if(k&&SYS[k].state!=='loaded'){const q=AM.seq;await loadSys(k);if(!AM.on||q!==AM.seq)return;}}if(i>0&&AM.sep){amSep(false);}AM.layer=i;amApply();if(AM.on)amSync();renderAM();}
 function amNoArc(){return AM.on&&!(AM.sec==='mov'||(AM.sec==='tipo'&&AM.play)||(AM.tr&&AM.tr.arc));}
-function amGo(sec){if(!AM.on)return;const g0=AM.mod.grupos[AM.grp]||AM.mod.grupos[0],lk=sec==='mov'&&AM.key&&amMoves().includes(AM.key)?AM.key:g0.mv;AM.sec=sec;AM.play=false;AM.sep&&amSep(false);amClear();amSetCut(false);const M=AM.mod;
+function amGo(sec){if(!AM.on)return;if(sec==='mov'&&!AM.mod.rom.length)sec='tipo';const g0=AM.mod.grupos[AM.grp]||AM.mod.grupos[0],lk=sec==='mov'&&AM.key&&amMoves().includes(AM.key)?AM.key:g0.mv;AM.sec=sec;AM.play=false;AM.sep&&amSep(false);amClear();amSetCut(false);const M=AM.mod;
   AM.cutAll=sec==='corte';if(AM.cutAll)amCutLoad();AM.layer={tipo:0,huesos:0,lig:1,mus:amLayFor(lk),mov:amLayFor(lk),corte:3,rep:1}[sec];amApply();
   if(sec==='mus'){const g=M.grupos[AM.grp]||M.grupos[0];amSetMove(g.mv,true);amRest();amFit(...amView(curM));}
   else if(sec==='mov'){const g=M.grupos[AM.grp]||M.grupos[0];amSetMove(AM.key&&amMoves().includes(AM.key)?AM.key:g.mv,true);amRest();AM.t=0;AM.play=true;amFit(...amView(curM));}
@@ -11696,11 +11855,11 @@ function amTick(dt){if(!AM.on||currentTab!=='mov')return;if(AM.tr){amTrTick(dt);
 /* ── tráiler: el propio modelo, escena a escena, con rótulos y voz opcional ── */
 const amCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function amTrailer(){if(!AM.on)return;amTrailerOff();const M=AM.mod,d=document.createElement('div');d.id='amTr';d.setAttribute('role','dialog');d.setAttribute('aria-label',A5(['Tráiler','Trailer','Trailer','Bande-annonce','Trailer'])+': '+A5(M.n));
-  d.innerHTML=`<div class="amfade"></div><div class="ambar top"><b>${esc(A5(M.n))}</b><span><button data-a="vox" aria-pressed="${AM.vox}">${A5(['Voz','Voice','Voz','Voix','Stimme'])}</button><button data-a="pause">❚❚</button><button data-a="x" aria-label="${A5(['Cerrar el tráiler','Close the trailer','Fechar o trailer','Fermer la bande-annonce','Trailer schließen'])}">✕</button></span></div>
+  d.innerHTML=`<div class="amfade"></div><div class="ambar top"><b>${esc(A5(M.n))}</b><span><button data-a="vox" aria-pressed="${AM.vox}">${A5(['Voz','Voice','Voz','Voix','Stimme'])}</button><button data-a="rec" ${amRecOk()?'':'hidden'} title="${A5(['Vuelve a reproducir el tráiler y lo guarda en tus descargas, sin voz','Plays the trailer again and saves it to your downloads, without voice','Reproduz o trailer de novo e o salva nos downloads, sem voz','Relit la bande-annonce et l’enregistre dans vos téléchargements, sans voix','Spielt den Trailer erneut ab und speichert ihn ohne Stimme in den Downloads'])}">${A5(['Guardar vídeo','Save video','Salvar vídeo','Enregistrer','Video speichern'])}</button><button data-a="pause">❚❚</button><button data-a="x" aria-label="${A5(['Cerrar el tráiler','Close the trailer','Fechar o trailer','Fermer la bande-annonce','Trailer schließen'])}">✕</button></span></div>
    <div class="ambar bot"><p aria-live="polite"></p><div class="amend" hidden><button class="btn pri" data-a="open">${A5(['Explorar el módulo','Explore the module','Explorar o módulo','Explorer le module','Modul erkunden'])}</button><button class="btn" data-a="again">${A5(['Repetir','Replay','Repetir','Revoir','Wiederholen'])}</button></div><div class="amprog">${M.trailer.map(()=>'<i><u></u></i>').join('')}</div></div>`;
   (isPhone()?document.body:stage).appendChild(d);document.body.classList.add('amtr');AM.play=false;if(isPhone())setSheet('peek');
-  d.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'||k==='open')amTrailerEnd();else if(k==='again')amTrScene(0);else if(k==='vox'){AM.vox=!AM.vox;a.setAttribute('aria-pressed',AM.vox);if(AM.vox)amTrSay();else voxStop();}
-    else if(k==='pause'&&AM.tr){AM.tr.pause=!AM.tr.pause;amTrPause();if(AM.tr.pause)voxStop();}};
+  d.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x'||k==='open')amTrailerEnd();else if(k==='again')amTrScene(0);else if(k==='rec'){if(AM.rec)amRecStop(false);else amRecStart();}else if(k==='vox'){AM.vox=!AM.vox;a.setAttribute('aria-pressed',AM.vox);if(AM.vox)amTrSay();else voxStop();}
+    else if(k==='pause'&&AM.tr){AM.tr.pause=!AM.tr.pause;amTrPause();if(AM.tr.pause)voxStop();if(AM.rec)try{AM.tr.pause?AM.rec.mr.pause():AM.rec.mr.resume();}catch(x){}}};
   AM.tr={i:0,t:0,dur:5,pause:false,el:d,arc:false,esc:e=>{if(e.key==='Escape'){e.stopPropagation();amTrailerEnd();}}};document.addEventListener('keydown',AM.tr.esc,true);d.querySelector('[data-a=x]').focus({preventScroll:true});
   const k=amKs('piel');if(k&&SYS[k].state!=='loaded')loadSys(k).catch(()=>{});amTrScene(0);}
 function amTrPause(){const T=AM.tr,b=T&&T.el.querySelector('[data-a=pause]');if(!b)return;b.textContent=T.pause?'▶':'❚❚';b.setAttribute('aria-label',T.pause?A5(['Continuar','Resume','Continuar','Reprendre','Fortsetzen']):A5(['Pausa','Pause','Pausa','Pause','Pause']));}
@@ -11708,7 +11867,7 @@ function amTrSay(){const T=AM.tr;if(AM.vox&&T&&!T.pause)voxSay(A5(AM.mod.trailer
 function amTrScene(i){const T=AM.tr,M=AM.mod;if(!T)return;const s0=M.trailer[i].e;T.i=i;T.t=0;T.pause=false;T.arc=false;T.swp=null;T.ly=-1;AM.cutAll=s0==='corte';if(AM.cutAll)amCutLoad();const s=M.trailer[i],txt=A5(s.t);T.dur=Math.max(s.e==='mov'?6.4:4.6,txt.length/(AM.vox?13:17)+1);T.end=false;amTrPause();
   const f=T.el.querySelector('.amfade');if(!amCalm()){f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
   amSep(false);amClear();amSetCut(false);const mv0=amMoves()[0];
-  if(s.e==='tipo'){const A=M.arts.find(a=>a.mv.length)||M.arts[0];AM.layer=0;amApply();amSetMove(A.mv[0]||mv0,false);amRest();T.arc=true;T.anim=true;amFit(...amView(curM));}
+  if(s.e==='tipo'){const A=M.arts.find(a=>a.mv.length)||M.arts[0];AM.layer=0;amApply();amSetMove(A.mv[0]||mv0,false);amRest();T.arc=T.anim=!curM.quieto;amFit(...amView(curM));}
   else if(s.e==='mov'){AM.layer=amLayFor(s.mv);amApply();AM.grp=Math.max(0,M.grupos.findIndex(g=>g.mv===s.mv));amSetMove(s.mv,true);amPose(0);T.anim=true;amFit(...amView(curM));}
   else{T.anim=false;amSetMove(mv0,false);amRest();
     if(s.e==='huesos'){AM.layer=0;amApply();amSep(true);amFit(-.5,1.4);}
@@ -11723,9 +11882,36 @@ function amTrTick(dt){const T=AM.tr,s=AM.mod.trailer[T.i];if(T.pause)return;if(T
   if(T.swp){const y=Math.min(1,x/.7),e=.5-.5*Math.cos(Math.PI*y);AM.cutD=T.swp[0]+(T.swp[1]-T.swp[0])*e;amSetCut(true);}
   const u=T.el.querySelectorAll('.amprog u')[T.i];if(u)u.style.width=(x*100)+'%';
   if(x>=1){const talk=AM.vox&&'speechSynthesis' in window&&speechSynthesis.speaking&&T.t<T.dur+8;if(talk)return;
-    if(T.i+1<AM.mod.trailer.length)amTrScene(T.i+1);else{T.end=true;const e=T.el.querySelector('.amend');e.hidden=false;e.querySelector('button').focus({preventScroll:true});}}}
-function amTrailerOff(){const T=AM.tr;if(!T)return;AM.tr=null;voxStop();document.removeEventListener('keydown',T.esc,true);T.el.remove();document.body.classList.remove('amtr');}
+    if(T.i+1<AM.mod.trailer.length)amTrScene(T.i+1);else{T.end=true;if(AM.rec)setTimeout(()=>amRecStop(true),700);const e=T.el.querySelector('.amend');e.hidden=false;e.querySelector('button').focus({preventScroll:true});}}}
+function amTrailerOff(){const T=AM.tr;if(!T)return;if(AM.rec)amRecStop(false);AM.tr=null;voxStop();document.removeEventListener('keydown',T.esc,true);T.el.remove();document.body.classList.remove('amtr');}
 function amTrailerEnd(){if(!AM.tr)return;AM.cutAll=false;amTrailerOff();if(isPhone())setSheet('half');AM.cut=0;AM.art=0;AM.grp=0;AM.key='';amGo('tipo');const b=$('#amTrB');if(b)b.focus({preventScroll:true});}
+/* ── vídeo del tráiler: se compone en un lienzo aparte (modelo, rótulos y atribución) y lo graba el propio navegador; no sale del dispositivo.
+   La voz no se puede grabar: el sintetizador no entrega su sonido. Con la página oculta, la grabación se detiene y sigue al volver. ── */
+const amRecOk=()=>typeof MediaRecorder==='function'&&!!HTMLCanvasElement.prototype.captureStream&&!!amRecType();
+function amRecType(){return ['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||'';}
+function amRecStart(){const T=AM.tr;if(!T||AM.rec)return;if(!amRecOk()){toast(A5(['Este navegador no puede grabar vídeo','This browser cannot record video','Este navegador não consegue gravar vídeo','Ce navigateur ne peut pas enregistrer de vidéo','Dieser Browser kann kein Video aufnehmen']));return;}
+  const alto=cv.clientHeight>cv.clientWidth,c=document.createElement('canvas');c.width=alto?720:1280;c.height=alto?1280:720;const type=amRecType(),R={c,g:c.getContext('2d'),type,chunks:[],ok:false,id:AM.mod.id,vox:AM.vox,n:0};
+  try{R.mr=new MediaRecorder(c.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});}catch(e){toast(A5(['No se pudo iniciar la grabación','The recording could not start','Não foi possível iniciar a gravação','L’enregistrement n’a pas pu démarrer','Die Aufnahme konnte nicht gestartet werden']));return;}
+  R.mr.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data);};
+  R.mr.onerror=()=>{R.ok=false;amRecStop(false);toast(A5(['La grabación ha fallado','The recording failed','A gravação falhou','L’enregistrement a échoué','Die Aufnahme ist fehlgeschlagen']));};
+  R.mr.onstop=()=>{document.removeEventListener('visibilitychange',R.vis);if(!R.ok||!R.chunks.length)return;const u=URL.createObjectURL(new Blob(R.chunks,{type:type.split(';')[0]})),a=document.createElement('a');a.href=u;a.download=`corpus-atlas-${R.id}-${LANG}.${/mp4/.test(type)?'mp4':'webm'}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    toast(A5(['Vídeo guardado en tus descargas','Video saved to your downloads','Vídeo salvo nos seus downloads','Vidéo enregistrée dans vos téléchargements','Video in deinen Downloads gespeichert']));};
+  R.vis=()=>{try{if(document.hidden&&R.mr.state==='recording')R.mr.pause();else if(!document.hidden&&R.mr.state==='paused')R.mr.resume();}catch(e){}};document.addEventListener('visibilitychange',R.vis);
+  AM.rec=R;if(AM.vox){AM.vox=false;voxStop();const v=T.el.querySelector('[data-a=vox]');if(v)v.setAttribute('aria-pressed','false');}amRecBtn();amTrScene(0);amRecFrame();R.mr.start(1000);}
+/* guardar=true descarga el vídeo; false lo descarta */
+function amRecStop(guardar){const R=AM.rec;if(!R)return;AM.rec=null;R.ok=!!guardar;AM.vox=R.vox;try{if(R.mr.state!=='inactive')R.mr.stop();}catch(e){}amRecBtn();}
+function amRecBtn(){const T=AM.tr;if(!T)return;const v=T.el.querySelector('[data-a=vox]');if(v){v.disabled=!!AM.rec;v.setAttribute('aria-pressed',AM.vox);}const b=T.el.querySelector('[data-a=rec]');if(b){b.setAttribute('aria-pressed',!!AM.rec);b.textContent=AM.rec?A5(['● Cancelar','● Cancel','● Cancelar','● Annuler','● Abbrechen']):A5(['Guardar vídeo','Save video','Salvar vídeo','Enregistrer','Video speichern']);}}
+/* se llama justo después de dibujar la escena, cuando el lienzo 3D aún tiene la imagen */
+function amRecFrame(){const R=AM.rec,T=AM.tr;if(!R||!T)return;const {c,g}=R,W=c.width,H=c.height,k=W/1280>.9?1:.72,bt=Math.round(56*k),bb=Math.round((W>H?118:170)*k),h=H-bt-bb,sw=cv.width,sh=cv.height;if(!sw||!sh)return;
+  g.fillStyle='#000';g.fillRect(0,0,W,H);
+  /* el modelo se centra en la zona libre entre las franjas de la pantalla */
+  const r=cv.getBoundingClientRect(),qy=sh/Math.max(1,r.height),y0=Math.max(0,(T.el.querySelector('.top').getBoundingClientRect().bottom-r.top)*qy),y1=Math.min(sh,(T.el.querySelector('.bot').getBoundingClientRect().top-r.top)*qy),vh=Math.max(1,y1-y0),e=Math.max(W/sw,h/vh),cw=W/e,ch=h/e;
+  g.drawImage(cv,(sw-cw)/2,y0+(vh-ch)/2,cw,ch,0,bt,W,h);
+  if(!amCalm()&&T.t<.6&&!T.end){g.fillStyle=`rgba(0,0,0,${(1-T.t/.6).toFixed(3)})`;g.fillRect(0,bt,W,h);}
+  const F='"Public Sans",system-ui,sans-serif';g.fillStyle='#f4f1ea';g.textBaseline='middle';g.textAlign='left';g.font=`700 ${Math.round(24*k)}px ${F}`;g.fillText(A5(AM.mod.n),24*k,bt/2,W-48*k);
+  g.textAlign='center';g.font=`500 ${Math.round(27*k)}px ${F}`;const words=A5(AM.mod.trailer[T.i].t).split(' '),L=[''];for(const w of words){const t=L[L.length-1]?L[L.length-1]+' '+w:w;if(g.measureText(t).width>W-80*k&&L[L.length-1])L.push(w);else L[L.length-1]=t;}
+  const lh=34*k,yt=H-bb+18*k+lh/2;L.forEach((t,i)=>g.fillText(t,W/2,yt+i*lh));
+  g.globalAlpha=.75;g.font=`400 ${Math.round(14*k)}px ${F}`;g.fillText('Corpus Atlas · ftjrodriguez-arch.github.io/corpus-atlas · CC BY-SA 4.0 · Z-Anatomy, BodyParts3D',W/2,H-13*k,W-30*k);g.globalAlpha=1;R.n++;}
 /* ── panel ── */
 const amT=s=>esc(A5(s));
 function amMusRow(en,cls){const r=Object.values(CAT).find(x=>x[1]===en&&x[4]==='muscular');const inf=r&&infoFor(entry(r[0])),d=inf&&inf.kind==='mus'?inf.d:null;const li=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';
@@ -11735,19 +11921,19 @@ function amBody(){const M=AM.mod,s=AM.sec;
   if(s==='huesos')return `<div class="row"><button class="btn" data-sep aria-pressed="${AM.sep}">${AM.sep?A5(['Juntar los huesos','Bring bones together','Juntar os ossos','Rapprocher les os','Knochen zusammenführen']):A5(['Separar las superficies','Separate the surfaces','Separar as superfícies','Écarter les surfaces','Gelenkflächen trennen'])}</button></div>`+M.huesos.map((h,i)=>`<button class="amrow" data-hue="${i}"><b>${esc(amName(h.en,'oseo'))}</b><span>${amT(h.t)}</span></button>`).join('');
   if(s==='lig')return M.lig.map((l,i)=>`<button class="amrow" data-lig="${i}"><b>${esc(amName(l.en,'articular'))}</b><span>${amT(l.f)}</span></button>`).join('');
   const gr=()=>`<div class="chips">${M.grupos.map((g,i)=>`<button data-grp="${i}" aria-pressed="${s==='mov'?g.mv===AM.key:i===AM.grp}">${amT(g.n)}</button>`).join('')}</div>`;
-  if(s==='mus'){const g=M.grupos[AM.grp];return gr()+`<p class="small">${amT(g.t)}</p><label class="chk"><input type="checkbox" id="amXr" ${AM.xr?'checked':''}> ${A5(['Músculos translúcidos','See-through muscles','Músculos translúcidos','Muscles translucides','Muskeln durchscheinend'])}</label><h3>${A5(['Motores principales','Prime movers','Motores principais','Muscles principaux','Hauptmuskeln'])}</h3>${g.prim.map(x=>amMusRow(x,'p')).join('')}${g.sec.length?`<h3>${A5(['Accesorios','Assistants','Acessórios','Accessoires','Hilfsmuskeln'])}</h3>${g.sec.map(x=>amMusRow(x,'s')).join('')}`:''}<button class="btn pri" data-see="${esc(g.mv)}">▶ ${A5(['Ver el movimiento','Watch the movement','Ver o movimento','Voir le mouvement','Bewegung ansehen'])}</button>`;}
+  if(s==='mus'){const g=M.grupos[AM.grp];return gr()+`<p class="small">${amT(g.t)}</p><label class="chk"><input type="checkbox" id="amXr" ${AM.xr?'checked':''}> ${A5(['Músculos translúcidos','See-through muscles','Músculos translúcidos','Muscles translucides','Muskeln durchscheinend'])}</label><h3>${g.mv?A5(['Motores principales','Prime movers','Motores principais','Muscles principaux','Hauptmuskeln']):A5(['Músculos principales','Main muscles','Músculos principais','Muscles principaux','Hauptmuskeln'])}</h3>${g.prim.map(x=>amMusRow(x,'p')).join('')}${g.sec.length?`<h3>${A5(['Accesorios','Assistants','Acessórios','Accessoires','Hilfsmuskeln'])}</h3>${g.sec.map(x=>amMusRow(x,'s')).join('')}`:''}${g.lados?`<p class="small muted">${A5(['En los movimientos hacia un lado se colorea solo el músculo que trabaja; el contrario se ve en azul.','In movements to one side, only the working muscle is coloured; its opposite is shown in blue.','Nos movimentos para um lado, só o músculo que trabalha é colorido; o oposto aparece em azul.','Dans les mouvements vers un côté, seul le muscle actif est coloré ; son opposé apparaît en bleu.','Bei Bewegungen zu einer Seite wird nur der arbeitende Muskel eingefärbt; sein Gegenspieler erscheint blau.'])}</p>`:''}${g.mv?`<button class="btn pri" data-see="${esc(g.mv)}">▶ ${A5(['Ver el movimiento','Watch the movement','Ver o movimento','Voir le mouvement','Bewegung ansehen'])}</button>`:`<p class="small muted">${A5(['Este módulo no simula el movimiento: el propio de las articulaciones de la pelvis es pequeño y variable. Bascular toda la pelvis es otro movimiento.','This module does not simulate motion: motion within the pelvic joints is small and variable. Tilting the whole pelvis is a different movement.','Este módulo não simula o movimento: o das próprias articulações da pelve é pequeno e variável. Inclinar toda a pelve é outro movimento.','Ce module ne simule pas le mouvement : celui des articulations du bassin est faible et variable. La bascule de tout le bassin est un autre mouvement.','Dieses Modul simuliert keine Bewegung: Die Beweglichkeit in den Beckengelenken ist gering und variabel. Eine Kippung des ganzen Beckens ist etwas anderes.'])}</p>`}`;}
   if(s==='mov'){const L=(curM.lig||[]);return gr()+`<div class="amctl"><button class="btn" data-play aria-label="${AM.play?A5(['Pausa','Pause','Pausa','Pause','Pause']):A5(['Reproducir','Play','Reproduzir','Lire','Abspielen'])}">${AM.play?'❚❚':'▶'}</button><input type="range" id="amK" min="0" max="100" value="${Math.round(AM.k*100)}" aria-label="${A5(['Recorrido del movimiento','Movement progress','Percurso do movimento','Progression du mouvement','Bewegungsverlauf'])}"><b id="amDeg" class="mono">${Math.round(angle)}${curM.u||'°'}</b></div><div class="row"><button class="btn" data-slow aria-pressed="${AM.slow}">${A5(['Cámara lenta','Slow motion','Câmera lenta','Ralenti','Zeitlupe'])}</button></div>
     <p class="small amkey"><span><i class="p"></i>${A5(['Motores principales','Prime movers','Motores principais','Muscles principaux','Hauptmuskeln'])}</span> <span><i class="s"></i>${A5(['Accesorios','Assistants','Acessórios','Accessoires','Hilfsmuskeln'])}</span> <span><i class="a"></i>${A5(['Grupo opuesto','Opposing group','Grupo oposto','Groupe opposé','Gegengruppe'])}</span>${L.length?` <span><i class="l"></i>${A5(['Ligamento que se tensa','Ligament tightening','Ligamento que se tensiona','Ligament qui se tend','Band, das sich spannt'])}</span>`:''}</p>${L.length?`<p class="small"><b>${A5(['Se tensan al final','Tighten at end range','Tensionam no final','Se tendent en fin d’amplitude','Spannen sich am Bewegungsende'])}:</b> ${L.map(x=>esc(amName(x,'articular'))).join(', ')}</p>`:''}<h3>${A5(['Biomecánica','Biomechanics','Biomecânica','Biomécanique','Biomechanik'])}</h3><ul class="small">${M.bio.map(b=>`<li>${amT(b)}</li>`).join('')}</ul>`;}
   if(s==='corte'){const PN={sag:['Sagital','Sagittal','Sagital','Sagittale','Sagittal'],fro:['Frontal','Frontal','Frontal','Frontale','Frontal'],tra:['Transversal','Transverse','Transversal','Transversale','Transversal']},c=M.cortes[AM.cut],h=AM_V[M.id][1];
-    return `<div class="chips">${M.cortes.map((x,i)=>`<button data-cut="${i}" aria-pressed="${i===AM.cut}">${amT(PN[x.pl])}${M.cortes.filter(y=>y.pl===x.pl).length>1?' '+(M.cortes.slice(0,i).filter(y=>y.pl===x.pl).length+1):''}</button>`).join('')}</div><p class="small">${amT(c.ver)}</p><label class="small">${A5(['Mover el corte','Move the section','Mover o corte','Déplacer la coupe','Schnitt verschieben'])}<input type="range" id="amCd" min="${-h}" max="${h}" step="0.001" value="${AM.cutD}"></label><label class="small">${A5(['Doblar la articulación','Bend the joint','Dobrar a articulação','Mobiliser l’articulation','Gelenk bewegen'])}<input type="range" id="amCk" min="0" max="100" value="${Math.round((curM.rev?1-AM.k:AM.k)*100)}"></label><button class="btn" data-cutv>${A5(['Mirar el corte de frente','Look straight at the section','Ver o corte de frente','Voir la coupe de face','Schnitt frontal ansehen'])}</button>`;}
+    return `<div class="chips">${M.cortes.map((x,i)=>`<button data-cut="${i}" aria-pressed="${i===AM.cut}">${amT(PN[x.pl])}${M.cortes.filter(y=>y.pl===x.pl).length>1?' '+(M.cortes.slice(0,i).filter(y=>y.pl===x.pl).length+1):''}</button>`).join('')}</div><p class="small">${amT(c.ver)}</p><label class="small">${A5(['Mover el corte','Move the section','Mover o corte','Déplacer la coupe','Schnitt verschieben'])}<input type="range" id="amCd" min="${-h}" max="${h}" step="0.001" value="${AM.cutD}"></label><label class="small" ${M.rom.length?'':'hidden'}>${A5(['Doblar la articulación','Bend the joint','Dobrar a articulação','Mobiliser l’articulation','Gelenk bewegen'])}<input type="range" id="amCk" min="0" max="100" value="${Math.round((curM.rev?1-AM.k:AM.k)*100)}"></label><button class="btn" data-cutv>${A5(['Mirar el corte de frente','Look straight at the section','Ver o corte de frente','Voir la coupe de face','Schnitt frontal ansehen'])}</button>`;}
   return M.preg.map((p,i)=>{const a=AM.ans[i];return `<div class="amq"><b>${i+1}. ${amT(p.q)}</b>${p.o.map((o,j)=>`<button class="opt ${a==null?'':j===p.ok?'ok':j===a?'bad':''}" data-q="${i}:${j}" ${a==null?'':'disabled'}>${amT(o)}</button>`).join('')}${a==null?'':`<p class="small">${a===p.ok?'✓':'✗'} ${amT(p.x)}</p>`}</div>`;}).join('')+`<p class="muted small">${A5(['Fuentes','Sources','Fontes','Sources','Quellen'])}: ${M.fuentes.map(esc).join(' · ')}</p>`;}
 function renderAM(){const el=$('#artCard');if(!el)return;
-  if(!AM.on){el.innerHTML=`<h3>${A5(['Módulos de articulaciones','Joint modules','Módulos de articulações','Modules des articulations','Gelenkmodule'])}</h3><p class="muted small">${A5(['Tipo de articulación, huesos, ligamentos, músculos por capas, movimiento y cortes sobre el modelo real. Cada módulo tiene su tráiler.','Joint type, bones, ligaments, muscles by layer, movement and sections on the real model. Each module has its own trailer.','Tipo de articulação, ossos, ligamentos, músculos por camadas, movimento e cortes no modelo real. Cada módulo tem seu trailer.','Type d’articulation, os, ligaments, muscles par couches, mouvement et coupes sur le modèle réel. Chaque module a sa bande-annonce.','Gelenktyp, Knochen, Bänder, Muskelschichten, Bewegung und Schnitte am echten Modell. Jedes Modul hat einen eigenen Trailer.'])}</p><div class="amgrid">${(AM.mods||[]).map(m=>`<div><button data-am="${m.id}"><b>${amT(m.n)}</b><small>${amT(m.arts[0].tipo)}</small></button><button class="amplay" data-amt="${m.id}" aria-label="${A5(['Ver el tráiler','Watch the trailer','Ver o trailer','Voir la bande-annonce','Trailer ansehen'])}: ${amT(m.n)}">▶</button></div>`).join('')}</div>`;
+  if(!AM.on){el.innerHTML=`<h3>${A5(['Módulos de articulaciones','Joint modules','Módulos de articulações','Modules des articulations','Gelenkmodule'])}</h3><p class="muted small">${A5(['Tipo de articulación, huesos, ligamentos, músculos por capas, movimiento y cortes sobre el modelo real. Cada módulo tiene su tráiler.','Joint type, bones, ligaments, muscles by layer, movement and sections on the real model. Each module has its own trailer.','Tipo de articulação, ossos, ligamentos, músculos por camadas, movimento e cortes no modelo real. Cada módulo tem seu trailer.','Type d’articulation, os, ligaments, muscles par couches, mouvement et coupes sur le modèle réel. Chaque module a sa bande-annonce.','Gelenktyp, Knochen, Bänder, Muskelschichten, Bewegung und Schnitte am echten Modell. Jedes Modul hat einen eigenen Trailer.'])}</p><div class="amgrid">${(AM.mods||[]).map(m=>(m.central&&m===(AM.mods||[]).find(x=>x.central)?`<h4>${A5(['Columna, pelvis y mandíbula','Spine, pelvis and jaw','Coluna, pelve e mandíbula','Rachis, bassin et mandibule','Wirbelsäule, Becken und Kiefer'])}</h4>`:'')+`<div><button data-am="${m.id}"><b>${amT(m.n)}</b><small>${amT(m.arts[0].tipo)}</small></button><button class="amplay" data-amt="${m.id}" aria-label="${A5(['Ver el tráiler','Watch the trailer','Ver o trailer','Voir la bande-annonce','Trailer ansehen'])}: ${amT(m.n)}">▶</button></div>`).join('')}</div>`;
     el.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>amStart(b.dataset.am));el.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>amStart(b.dataset.amt,true));return;}
   const M=AM.mod,openM=[...el.querySelectorAll('.ammus[open]')].map(x=>x.dataset.mus);
-  el.innerHTML=`<div class="amhead"><button class="btn" id="amX">← ${A5(['Módulos','Modules','Módulos','Modules','Module'])}</button><div class="seg" role="group" aria-label="${A5(['Lado','Side','Lado','Côté','Seite'])}"><button data-sd="R" aria-pressed="${romSide==='R'}">${A5(['Derecho','Right','Direito','Droit','Rechts'])}</button><button data-sd="L" aria-pressed="${romSide==='L'}">${A5(['Izquierdo','Left','Esquerdo','Gauche','Links'])}</button></div></div>
+  el.innerHTML=`<div class="amhead"><button class="btn" id="amX">← ${A5(['Módulos','Modules','Módulos','Modules','Module'])}</button><div class="seg" role="group" aria-label="${M.central?A5(['Movimiento hacia','Movement towards','Movimento para','Mouvement vers','Bewegung nach']):A5(['Lado','Side','Lado','Côté','Seite'])}" ${M.rom.length?'':'hidden'}><button data-sd="R" aria-pressed="${romSide==='R'}">${A5(['Derecho','Right','Direito','Droit','Rechts'])}</button><button data-sd="L" aria-pressed="${romSide==='L'}">${A5(['Izquierdo','Left','Esquerdo','Gauche','Links'])}</button></div></div>
    <div class="amhead"><h2>${amT(M.n)}</h2><button class="btn pri" id="amTrB">▶ ${A5(['Tráiler','Trailer','Trailer','Bande-annonce','Trailer'])}</button></div>${AM.sec==='tipo'?`<p class="small">${amT(M.lead)}</p>`:''}
-   <div class="amtabs" role="group" aria-label="${amT(M.n)}">${AM_SEC.map(([k,n])=>`<button data-sec="${k}" aria-pressed="${k===AM.sec}">${amT(n)}</button>`).join('')}</div>
+   <div class="amtabs" role="group" aria-label="${amT(M.n)}">${AM_SEC.filter(([k])=>k!=='mov'||M.rom.length).map(([k,n])=>`<button data-sec="${k}" aria-pressed="${k===AM.sec}">${amT(n)}</button>`).join('')}</div>
    <div class="amlay" role="group" aria-label="${A5(['Capas','Layers','Camadas','Couches','Schichten'])}">${AM_LAY.map((n,i)=>`<button data-lay="${i}" aria-pressed="${i===AM.layer}" class="${i<=AM.layer?'in':''}">${amT(n)}</button>`).join('')}</div>
    <div class="ambody">${amBody()}</div><p class="muted small">${A5(['Contenido educativo, pendiente de revisión profesional. No sustituye la valoración clínica.','Educational content, pending professional review. It does not replace clinical assessment.','Conteúdo educativo, aguardando revisão profissional. Não substitui a avaliação clínica.','Contenu éducatif, en attente de révision professionnelle. Il ne remplace pas l’évaluation clinique.','Lerninhalt, fachliche Prüfung steht noch aus. Ersetzt keine klinische Beurteilung.'])}</p>`;
   const on=(q,f)=>el.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
@@ -11765,7 +11951,7 @@ function renderAM(){const el=$('#artCard');if(!el)return;
   const cd=$('#amCd');if(cd)cd.oninput=()=>{AM.cutD=+cd.value;amSetCut(true);};const ck=$('#amCk');if(ck)ck.oninput=()=>amPose(curM.rev?1-ck.value/100:ck.value/100);
   on('[data-q]',b=>{const [i,j]=b.dataset.q.split(':').map(Number);AM.ans[i]=j;renderAM();});}
 /* relieves del hueso cercanos a la articulación (data/extras.json), con el miembro en reposo */
-function amLm(en){const S=amSide(),r=Object.values(CAT).find(x=>x[1]===en&&x[4]==='oseo'&&(!x[5]||x[5]===S)&&EX.lm[x[0]]);if(!r)return;amRest();const p=JOINTS[jname(amJoint())].pivot,R=AM_V[AM.mod.id][1]*1.35;
+function amLm(en){const S=amCen()?'':amSide(),r=Object.values(CAT).find(x=>x[1]===en&&x[4]==='oseo'&&(!S||!x[5]||x[5]===S)&&EX.lm[x[0]]);if(!r)return;amRest();const p=amP0(),R=AM_V[AM.mod.id][1]*1.35;
   const L=EX.lm[r[0]].map(l=>[l,new V3(...l[2]).distanceTo(p)]).filter(x=>x[1]<R).sort((a,b)=>a[1]-b[1]).slice(0,isPhone()?6:12).map(x=>x[0]);if(L.length)showLm(L);amFit();}
 /* gira la cámara hacia el lado de la articulación en el que está la estructura */
 function amSee(en,b){const S=amSide(),m=meshes.find(x=>x.userData.c.en===en&&BS(x.userData.sys)===b&&sexOk(x.userData.sys)&&(!x.userData.c.side||x.userData.c.side===S));if(!m)return;m.geometry.computeBoundingBox();const c=m.geometry.boundingBox.getCenter(new V3()),p=AM.piv||amPivot();const dx=c.x-p.x,dz=c.z-p.z;

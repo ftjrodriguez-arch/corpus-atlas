@@ -16,7 +16,7 @@
 
 ## Embriones · Embryos
 - **NIH 3D**, *Carnegie Human Embryo Stage 12, 14, 16, 18, 20 y 23* (entradas 3DPX-016955, 016954, 016953, 016952, 016951 y 016950), Kristen Browne, a partir de la segmentación de los embriones del *Virtual Human Embryo Project*; licencia CC BY. https://3d.nih.gov
-  Cambios: reducción de triángulos, orientación común de perfil, tamaño normalizado (la app los escala a la longitud vértex-cóccix media de cada estadio) y compresión Draco (`micro/embrion.glb`).
+  Cambios: reducción de triángulos, orientación común de perfil, tamaño normalizado (la app los escala a la longitud máxima media de cada estadio) y compresión Draco (`micro/embrion.glb`).
 
 ## Adaptaciones realizadas por Corpus · Adaptations
 - Extracción de las mallas del archivo `Startup.blend` de Z-Anatomy con un lector propio (sin Blender), aplicación de modificadores espejo y gancho.
@@ -27,6 +27,7 @@
 - Modelo femenino: realineado al sistema de coordenadas del atlas masculino (traslación), reducido y comprimido; pelvis ósea masculina deformada (thin-plate spline) con las medidas de la pelvis del Visible Human Female.
 - Piezas de HRA v1.4 (v169): reducidas, y ajustadas al cuerpo de Corpus con una semejanza por ojo (esclera sobre esclera), una deformación de tubo sobre la tráquea para los cartílagos (desde v171, separados además hasta 1,6 mm por delante al cargarlos) y una semejanza centrada para las tonsilas; detalle por pieza en `tools/hra14/registro.json`.
 - Músculos modelados en Blender para Corpus (v140, v141 y v143: músculos de la lengua y del paladar, del oído medio, del periné, auriculares, subcostales, escaleno mínimo y otros), CC BY-SA 4.0.
+- Piezas modeladas o rehechas por Corpus con los guiones de `tools/piezas`, a partir de los huesos, tendones y piel del atlas (pendientes de revisión profesional), CC BY-SA 4.0: palmar corto e interóseos palmares 1.º y 2.º (el 3.º es de Z-Anatomy) , retináculo fibular superior, poleas de los flexores de la mano, placas palmares metacarpofalángicas, ligamento anterolateral de la rodilla y ligamento femoropatelar medial.
 
 ## Contenido redactado para Corpus · Original content (CC BY-SA 4.0)
 - Fichas clínicas, glosario, lecciones guiadas con objetivos y exámenes, casos y razonamiento clínico, kinesiología y biomecánica
