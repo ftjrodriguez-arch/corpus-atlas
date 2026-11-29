@@ -3276,7 +3276,7 @@ const LH_B={};
    GX_T: [nombre, piezas, n.º de nodos, fijaciones, opciones]. Cada fijación es [hueso, distancia máxima (mm; 99 = todo lo que cumpla la
    condición), condición, piezas a las que se aplica]; las coordenadas de las condiciones son mm desde el centro glenohumeral (x lateral,
    y arriba, z delante), iguales en los dos lados. Huesos: T tronco (vértebras, pelvis y occipital), E esternón y cartílagos, R costillas,
-   C clavícula, S escápula, H húmero. Opciones: y, altura por debajo de la cual todo va con el húmero; fam, piezas que se apoyan en el resto
+   C clavícula, S escápula, H húmero. Opciones: y, altura por debajo de la cual todo va con un marco (yb; si falta, el húmero); Y, altura a partir de la cual no hay nodos; cap, grosor que se conserva por capas (m); fam, piezas que se apoyan en el resto
    sin ir unidas a él (el serrato bajo el dorsal ancho: aristas más débiles, mallas separadas y sin contacto con el húmero); nc, sin contacto
    con la clavícula; th, separación del tórax que se conserva (m); inv, fascias que siguen la forma del grupo;
    rec, músculo recto, cuyo tendón de
@@ -3309,6 +3309,11 @@ const GX_T=[
  ['subc',/^Subclavius muscle$/,40,[['E',4,x=>x<-130],['R',4,x=>x<-130],['C',2.5,x=>x>-112]],{nc:1}],
  ['cap',/^(Articular capsule of glenohumeral joint|(Superior|Middle|Inferior) glenohumeral ligament|Coracohumeral ligament)$/,110,[['S',4,x=>x<-19],['H',4,(x,y,z)=>0.65*y-0.7*x-0.3*z<-10||(z>15&&x>-10)]],{}],
  /* flexores y extensores del antebrazo: cada músculo es una familia (no van unidos, pero se mantienen juntos, como dentro de su fascia) */
+ ['tric',/^(Long|Lateral|Medial) head of triceps brachii$/,210,[['H',99,(x,y)=>y>125],['U',4.5],['H',3.5,(x,y)=>y>40]],{reg:'el',Y:130,cap:0.02}],
+ ['anc',/^Anconeus muscle$/,40,[['H',4,(x,y)=>y>4],['U',4,(x,y)=>y<-16]],{reg:'el',cap:0.012}],
+ ['capc',/^Articular capsule of elbow joint$/,90,[['H',3.5,(x,y)=>y>14||x<-24],['U',3.5,(x,y)=>y<-8],['A',3.5,(x,y)=>y<-8]],{reg:'el'}],
+ /* origen epicondíleo de los extensores: solo el tramo que cruza el codo */
+ ['exc',/^(Extensor carpi radialis brevis|Extensor digitorum|Extensor digiti minimi|Humeral head of extensor carpi ulnaris|Supinator)$/,130,[['H',4],['U',99,(x,y)=>y<-65],['U',3.5,(x,y)=>y<-16,/^Sup/],['A',3.5,(x,y)=>y<-25,/^Sup/]],{reg:'el',y:-110,yb:2,cap:0.014,fam:[/brevis/,/digitorum/,/minimi/,/ulnaris/,/^Sup/]}],
  ['flex',/^((Superficial|Deep) head of pronator teres|(Humeral|Ulnar) head of flexor carpi ulnaris|(Humero-ulnar|Radial) head of flexor digitorum superficialis|Flexor digitorum profundus|Flexor carpi radialis|Palmaris longus muscle)$/,270,
   [['H',4],['U',4,(x,y)=>y>-120,/ulnaris|profundus/],['U',4,(x,y)=>y>-40,/superficialis|teres/],['Q',4,(x,y)=>y<-90,/teres/],['Q',4,(x,y)=>y>-125,/^Radial/],['Q',99,(x,y)=>y<-222]],{reg:'fo',rec:1,k:5,fam:[/^Radial/,/teres/,/ulnaris/,/superficialis/,/profundus/,/radialis/,/Palmaris/]}],
  ['ext',/^(Extensor carpi radialis (longus|brevis)|Brachioradialis muscle|Extensor digitorum|Extensor digiti minimi|(Humeral|Ulnar) head of extensor carpi ulnaris|Abductor pollicis longus|Extensor pollicis brevis)$/,270,
@@ -3338,12 +3343,14 @@ function gxAtt(S,T,x,y,z,en){const g=gxReg(T),c=JOINTS[g.p+'_'+S].pivot,fl=S==='
   for(const [k,d,f,re] of T[3]){if((re&&!re.test(en))||(f&&!f(X,Y,Z)))continue;if(d>50){b=g.N[k];break;}const h=gxHash(S,k);if(!h)continue;const v=h(x,y,z)/d;if(v<bd){bd=v;b=g.N[k];}}return b;}
 const gxFam=(T,en)=>T[4].fam?T[4].fam.findIndex(r=>r.test(en))+1:0;
 function gxBuild(S,T,list){const V=[],A=[],fm=[],g=gxReg(T),c=JOINTS[g.p+'_'+S].pivot;
-  for(const m of list){const R=m.userData.rest||m.geometry.attributes.position.array;for(const i of frxTopo(m).ids){const y=R[i*3+1];if(T[4].y&&(y-c.y)*1e3<T[4].y)continue;V.push([R[i*3],y,R[i*3+2]]);fm.push(gxFam(T,m.userData.c.en));A.push(gxAtt(S,T,R[i*3],y,R[i*3+2],m.userData.c.en));}}
+  for(const m of list){const R=m.userData.rest||m.geometry.attributes.position.array;for(const i of frxTopo(m).ids){const y=R[i*3+1];const h=(y-c.y)*1e3;if((T[4].y&&h<T[4].y)||h>(T[4].Y||1e9))continue;V.push([R[i*3],y,R[i*3+2]]);fm.push(gxFam(T,m.userData.c.en));A.push(gxAtt(S,T,R[i*3],y,R[i*3+2],m.userData.c.en));}}
   const nv=V.length,N=Math.min(T[2],nv),D=new Float32Array(nv).fill(9),id=[];
   /* muestreo por el punto más lejano: primero una parte en las fijaciones y luego por toda la pieza */
   const add=i=>{id.push(i);for(let j=0;j<nv;j++){const d=(V[i][0]-V[j][0])**2+(V[i][1]-V[j][1])**2+(V[i][2]-V[j][2])**2;if(d<D[j])D[j]=d;}};
   const far=f=>{let b=-1,bd=1e-9;for(let j=0;j<nv;j++)if(D[j]>bd&&(!f||A[j])){bd=D[j];b=j;}return b;};
   for(let q=0;q<N*0.3;q++){const j=far(1);if(j<0)break;add(j);}while(id.length<N){const j=far(0);if(j<0)break;add(j);}
+  /* un músculo fino puede quedarse casi sin nodos en un grupo grande: al menos 14 por familia */
+  if(T[4].fam)for(let f=0;f<=T[4].fam.length;f++){let k=0;for(const i of id)if(fm[i]===f)k++;for(;k<14;k++){let b=-1,bd=1e-9;for(let j=0;j<nv;j++)if(fm[j]===f&&D[j]>bd){bd=D[j];b=j;}if(b<0)break;add(b);}}
   const n=id.length,X0=new Float64Array(n*3),B=new Uint8Array(n),fa=new Uint8Array(n);let sp=0;id.forEach((i,q)=>{X0.set(V[i],q*3);B[q]=A[i];fa[q]=fm[i];});for(let j=0;j<nv;j++)sp=Math.max(sp,D[j]);sp=Math.sqrt(sp);
   const dist=(a,b)=>Math.hypot(X0[a*3]-X0[b*3],X0[a*3+1]-X0[b*3+1],X0[a*3+2]-X0[b*3+2]),E=[],seen=new Set();
   for(let a=0;a<n;a++){const L=[];for(let b=0;b<n;b++)if(b!==a)L.push([dist(a,b),b]);L.sort((p,q)=>p[0]-q[0]);L.forEach(([d,b],q)=>{if(q<6||(d<1.9*sp&&q<14)){const k=a<b?a*1000+b:b*1000+a;if(!seen.has(k)&&!(B[a]&&B[b]&&B[a]!==B[b])){seen.add(k);E.push([a,b,fa[a]===fa[b]?1:GX_FW]);}}});}
@@ -3368,8 +3375,10 @@ function gxBuild(S,T,list){const V=[],A=[],fm=[],g=gxReg(T),c=JOINTS[g.p+'_'+S].
   G.rec=T[4].rec;
   G.cl=gxClear(S,X0,n,T,i=>fa[i],0.014);return G;}
 /* holgura de reposo con cada hueso (como mucho 8 mm con el húmero, porque los triángulos largos cortan su cabeza, 14 mm los nodos, que están más separados, 5 mm con la escápula y 3 mm con la clavícula) y con el tórax */
-function gxClear(S,X,n,Tg,fa,hm){const g=gxReg(Tg),nc=Tg[4].nc,F=g.b.map((b,k)=>nc&&k===2?null:bsdf(b[0],S)),T=g.th?stcInit():null,o=[];F.forEach((f,k)=>{const a=new Float32Array(n),mx=g.p==='elbow'&&g.j[0]==='elbow'?(hm?0.009:0.006):!g.th?(hm?0.005:0.003):k===1?0.005:k?0.003:hm||0.008;for(let i=0;i<n;i++){const d=f?bsdfAt(f,X[i*3],X[i*3+1],X[i*3+2]):null;a[i]=!k&&g.th&&fa(i)?-1:d===null?mx:Math.min(d,mx);}o.push(a);});
-  const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=T?Math.min(Tg[4].th||0.004,gxThx(T.map,X[i*3],X[i*3+1],X[i*3+2])):-1;o.push(a);return {F,T,o,fr:g.b.map(b=>b[1])};}
+function gxClear(S,X,n,Tg,fa,hm){const g=gxReg(Tg),nc=Tg[4].nc,F=g.b.map((b,k)=>nc&&k===2?null:bsdf(b[0],S)),T=g.th?stcInit():null,o=[];F.forEach((f,k)=>{const a=new Float32Array(n),mx=g.p==='elbow'&&g.j[0]==='elbow'?(hm?0.012:0.008):!g.th?(hm?0.005:0.003):k===1?0.005:k?0.003:hm||0.008;for(let i=0;i<n;i++){const d=f?bsdfAt(f,X[i*3],X[i*3+1],X[i*3+2]):null;a[i]=!k&&g.th&&fa(i)?-1:d===null?mx:Math.min(d,mx);}o.push(a);});
+  const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=T?Math.min(Tg[4].th||0.004,gxThx(T.map,X[i*3],X[i*3+1],X[i*3+2])):-1;o.push(a);if(Tg[4].cap){/* capa: la distancia al hueso más cercano, la misma para todos. Así el tendón conserva su grosor al pasar de un hueso a otro */
+    const h=hm?0.002:0;for(let i=0;i<n;i++){let d=Tg[4].cap;for(const f of F){const q=f&&bsdfAt(f,X[i*3],X[i*3+1],X[i*3+2]);if(q!=null&&q<d)d=q;}F.forEach((f,k)=>{o[k][i]=Math.max(d,-0.002)+h;});}}
+  return {F,T,o,fr:g.b.map(b=>b[1])};}
 /* separación del contorno torácico, interpolada (stcG va a saltos de 1 cm y 2°) */
 function gxThx(M,x,y,z0){const z=z0-M.zc,fy=(y-M.y0)/STC_DY,ft=Math.atan2(x,z)*180/Math.PI/STC_DT,iy=Math.floor(fy),it=Math.floor(ft);if(iy<0||iy>=M.NY-1)return 1;const u=fy-iy,v=ft-it,a=((it%M.NT)+M.NT)%M.NT,b=(a+1)%M.NT,R=M.R,q=iy*M.NT,p=q+M.NT;if(R[q+a]<0||R[q+b]<0||R[p+a]<0||R[p+b]<0)return 1;
   return Math.sqrt(x*x+z*z)-((R[q+a]*(1-v)+R[q+b]*v)*(1-u)+(R[p+a]*(1-v)+R[p+b]*v)*u);}
@@ -3439,7 +3448,7 @@ const GX_K=8;
 /* nodos y pesos de cada punto de la malla, holguras y puntos fijos */
 function gxBind(m,G,T,S){const u=m.userData,bd0=u.gb&&u.gb[T[0]];if(bd0&&bd0.g===m.geometry&&bd0.G===G)return bd0;const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,J=new Int16Array(n*GX_K),W=new Float32Array(n*GX_K),pin=new Uint8Array(n),X=G.X0,tp=frxTopo(m),en=u.c.en,fam=gxFam(T,en);
   for(const i of tp.ids){const L=[];for(let j=0;j<G.n;j++)if(G.fa[j]===fam)L.push([(X[j*3]-R[i*3])**2+(X[j*3+1]-R[i*3+1])**2+(X[j*3+2]-R[i*3+2])**2,j]);L.sort((a,b)=>a[0]-b[0]);const dm=Math.sqrt(L[GX_K][0]);let s=0;
-    for(let k=0;k<GX_K;k++){const w=(1-Math.sqrt(L[k][0])/dm)**2;J[i*GX_K+k]=L[k][1];W[i*GX_K+k]=w;s+=w;}for(let k=0;k<GX_K;k++)W[i*GX_K+k]/=s;pin[i]=T[4].y&&(R[i*3+1]-JOINTS[gxReg(T).p+'_'+S].pivot.y)*1e3<T[4].y?4:T[4].inv&&T[4].inv.test(en)?0:gxAtt(S,T,R[i*3],R[i*3+1],R[i*3+2],en);}
+    for(let k=0;k<GX_K;k++){const w=(1-Math.sqrt(L[k][0])/dm)**2;J[i*GX_K+k]=L[k][1];W[i*GX_K+k]=w;s+=w;}for(let k=0;k<GX_K;k++)W[i*GX_K+k]/=s;pin[i]=T[4].y&&(R[i*3+1]-JOINTS[gxReg(T).p+'_'+S].pivot.y)*1e3<T[4].y?T[4].yb||4:T[4].inv&&T[4].inv.test(en)?0:gxAtt(S,T,R[i*3],R[i*3+1],R[i*3+2],en);}
   for(let i=0;i<n;i++){const r=tp.rep[i];if(r===i)continue;for(let k=0;k<GX_K;k++){J[i*GX_K+k]=J[r*GX_K+k];W[i*GX_K+k]=W[r*GX_K+k];}pin[i]=pin[r];}
   return (u.gb||(u.gb={}))[T[0]]={g:m.geometry,G,J,W,pin,cl:gxClear(S,R,n,T,()=>fam),tp};}
 /* deja en KXM la mezcla de los movimientos de los nodos del punto i */
