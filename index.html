@@ -3347,7 +3347,7 @@ const ROM_NEW=[
   {n:'Rotación',ax:'y',sg:-1,max:40,pl:'tra',dir:[0,0,1],ag:['External abdominal oblique muscle','Internal abdominal oblique muscle','Rotatores','Multifidus thoracis muscle','Semispinalis thoracis muscle'],gon:['Centro del vértice del cráneo','Línea entre ambas crestas ilíacas (pelvis fija)','Línea entre ambos acromiones'],pos:'Sedestación; 35–50°: la columna torácica concentra la rotación del tronco porque sus carillas miran en el plano frontal',ef:'Firme'}]},
  {id:'atm',n:'Mandíbula (ATM)',node:'tmj',sided:false,R:0.08,after:'cervical',moves:[
   {n:'Apertura',ax:'x',sg:1,max:30,pl:'sag',dir:[0,-0.6,0.8],ag:['Inferior head of lateral pterygoid muscle','Anterior belly of digastric muscle','Posterior belly of digastric muscle','Geniohyoid muscle','Mylohyoid muscle'],gon:['Distancia entre los bordes de los incisivos','Regla','—'],pos:'Normal: 40–50 mm entre incisivos (unos 3 dedos). La mandíbula rota y se desliza hacia delante sobre la eminencia articular',ef:'Firme (ligamento lateral y músculos elevadores)'},
-  {n:'Lateralidad',ax:'y',sg:-1,max:10,pl:'tra',dir:[0,-0.6,0.8],ag:['Inferior head of lateral pterygoid muscle','Medial pterygoid muscle','Temporalis muscle'],gon:['Desplazamiento de la línea media de los incisivos inferiores','Regla','—'],pos:'Normal: unos 10 mm hacia cada lado. Lo produce el pterigoideo lateral del lado contrario',ef:'Firme (ligamento lateral de la ATM)'}]}];
+  {n:'Lateralidad',ax:'y',sg:-0.7,max:10,u:' mm',pl:'tra',dir:[0,-0.6,0.8],ag:['Inferior head of lateral pterygoid muscle','Medial pterygoid muscle','Temporalis muscle'],gon:['Desplazamiento de la línea media de los incisivos inferiores','Regla','—'],pos:'Normal: unos 10 mm hacia cada lado. Lo produce el pterigoideo lateral del lado contrario',ef:'Firme (ligamento lateral de la ATM)'}]}];
 /* Ligamentos que se tensan al final de cada movimiento */
 const ROM_LIG={
  'hombro|Flexión':['Articular capsule of glenohumeral joint'],'hombro|Extensión':['Coracohumeral ligament','Superior glenohumeral ligament'],'hombro|Abducción':['Inferior glenohumeral ligament','Middle glenohumeral ligament'],
@@ -3941,9 +3941,13 @@ function comps(t){const c={};const add=(k,ax,deg)=>{c[k]=c[k]||{x:0,y:0,z:0,w:0}
   const flip=ax=>(ax==='x'?1:sideSign());const help=curM.helpFn?curM.helpFn(angle):(curM.help||{});
   for(const k in help){const [ax,d]=help[k];add(k,ax,d*flip(ax));}
   add(curM.mainNode||curJ.node,curM.ax,(curM.sg*t+(curM.off||0))*flip(curM.ax));return physio(c,romSide);}
+/* v173: en la lateralidad, la mandíbula gira cerca del cóndilo del lado al que va la barbilla y el contrario avanza (girando sobre el punto medio,
+   ese cóndilo retrocedía unos 8 mm hacia el conducto auditivo). Aproximación: no reproduce el descenso del cóndilo que avanza */
+function tmjSide(a){const y=a.q.y;if(Math.abs(y)<1e-5||!RIG.tmj_R)return;const W=new V3(...RIG[y<0?'tmj_R':'tmj_L']).sub(JOINTS.tmj.pivot),d=W.clone().sub(W.clone().applyQuaternion(a.q));a.tr=d.applyQuaternion(a.q.clone().invert());}
 function applyPose(){
   if(!RIG) return;if(typeof CT!=='undefined'&&CT.on&&currentTab==='mov')return;
   const sqOn=SQ.on&&currentTab==='mov';const active=(gait.on&&currentTab==='mov')?gaitActive():sqOn?sqActive():(currentTab==='mov'||contraction)?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];
+  for(const a of active)if(a.k==='tmj')tmjSide(a);
   active.sort((a,b)=>(DEPTH[b.k.split('_')[0]]||0)-(DEPTH[a.k.split('_')[0]]||0));
   const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);deform(active);if(gOn)gaitFloor();updateArc(active);
 }
