@@ -103,9 +103,10 @@ def majorante(x, h):
     return np.interp(x, x[P], h[P])
 
 
-def banda(t, P0, P1, d, w0, w1, NU, NV, grosor, hueco=.0001, medio=1.0, lejos=.04, filos=.35, ondas=0.0):
+def banda(t, P0, P1, d, w0, w1, NU, NV, grosor, hueco=.0001, medio=1.0, lejos=.04, filos=.35, ondas=0.0, techo=None, inclina=0.0, pasadas=12):
     """Banda tensa de P0 a P1 apoyada por fuera (dirección d) sobre lo que contiene el árbol t. w0, w1: anchos en los extremos;
-    medio: factor del ancho en el centro. Devuelve una malla cerrada con los bordes más finos."""
+    medio: factor del ancho en el centro; techo: árbol que limita el grosor por fuera; inclina: desvío oblicuo de la banda (m).
+    Devuelve una malla cerrada con los bordes más finos."""
     P0, P1, d = np.asarray(P0, float), np.asarray(P1, float), unit(d)
     e = P1 - P0
     L = np.linalg.norm(e - e @ d * d)
@@ -119,18 +120,32 @@ def banda(t, P0, P1, d, w0, w1, NU, NV, grosor, hueco=.0001, medio=1.0, lejos=.0
     for i, u in enumerate(U):
         w = (w0 + (w1 - w0) * u) * (1 + (medio - 1) * 4 * u * (1 - u))
         for j, v in enumerate(Vv):
-            q = base + e1 * (L * u) + e2 * (w * v) + e1 * (ondas * np.sin(7 * v + 2) * (1 if u > .5 else -1) * abs(2 * u - 1) ** 2)
+            q = base + e1 * (L * u) + e2 * (w * v + inclina * (u - .5)) + e1 * (ondas * np.sin(7 * v + 2) * (1 if u > .5 else -1) * abs(2 * u - 1) ** 2)
             Q[i, j] = q
             top = q + d * (max(P0 @ d, P1 @ d) + lejos)
             h = rayo(t, top, -d, 2 * lejos)
             if h:
                 H[i, j] = h[0] @ d
     S = np.stack([majorante(U, H[:, j]) for j in range(NV)], 1)
-    for _ in range(12):
+    for _ in range(pasadas):
         A = suavizar_rejilla(S[..., None], 1)[..., 0]
         S = np.where(np.isfinite(H), np.maximum(A, H), A)
+    if techo is not None:                                  # la banda tensa baja donde tocaría lo que pasa por encima
+        for i in range(NU):
+            for j in range(NV):
+                if np.isfinite(H[i, j]):
+                    h = rayo(techo, Q[i, j] + d * (H[i, j] + .00005), d, .006)
+                    if h:
+                        S[i, j] = max(H[i, j], min(S[i, j], h[0] @ d - hueco - .0004))
     g = grosor * (filos + (1 - filos) * np.minimum(1, (0.5 - np.abs(Vv)) * 6))[None, :] * np.ones((NU, 1))
     g = g * (1 - .45 * np.abs(2 * U - 1) ** 6)[:, None]
     B = Q + d * (S + hueco)[..., None]
+    if techo is not None:                                  # no toca lo que pasa por encima (tendones, retináculo)
+        for i in range(NU):
+            for j in range(NV):
+                h = rayo(techo, B[i, j] - d * .0005, d, .006)
+                if h:
+                    g[i, j] = max(.00012, min(g[i, j], (h[1] - .0005) * .8))
+        g = suavizar_rejilla(g[..., None], 2)[..., 0]
     T = Q + d * (S + hueco + g)[..., None]
     return lamina(T, B)

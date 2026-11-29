@@ -1662,7 +1662,7 @@ function loadSys(k){
       if(NUEVOS&&NUEVOS[k])NUEVOS[k].forEach(q=>{if(byId[q.id])return;const geo=nuevosGeo(q);
         const c=entry(q.id)||{id:q.id,en:q.id,es:q.id,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,''));m.userData={c,sys:k,state:'',nuevo:true};
-        applyTint(m);if(BS(k)==='muscular')addFiberDir(m);
+        applyTint(m);if(BS(k)==='muscular'||fiberOK(m))addFiberDir(m);
         /* geometría femenina propia (campo «f»): se intercambia al pasar al cuerpo de mujer */
         if(q.f){const gf=nuevosGeo(q.f);m.userData.geoF=gf;if(BS(k)==='muscular'){const t=m.geometry;m.geometry=gf;addFiberDir(m);m.geometry=t;}}
         grp.add(m);meshes.push(m);byId[c.id]=m;});
@@ -2761,7 +2761,7 @@ function weightsFor0(m,jn){
    distancia a los huesos salta de un lado a otro); con dos alturas, el giro se reparte entre ellas. */
 const FIBR=[
  [/^((Medial|Lateral) meniscus|(Anterior|Posterior) meniscotibial ligament.*|Transverse ligament of knee|Articular capsule of superior tibiofibular joint)$/,'knee',1],
- [/^((Anterior|Posterior) cruciate ligament|Fibular collateral ligament|(Superficial|Deep) part of tibial collateral ligament)$/,'knee',/^Femur$/,/^(Tibia|Fibula)$/,2],
+ [/^((Anterior|Posterior) cruciate ligament|Fibular collateral ligament|(Superficial|Deep) part of tibial collateral ligament|Anterolateral ligament of knee)$/,'knee',/^Femur$/,/^(Tibia|Fibula)$/,2],
  [/^Iliotibial tract$/,'knee',[0.04,-0.05]],
  [/^(Calcaneal tendon|Soleus muscle|(Medial|Lateral) head of gastrocnemius|Plantaris muscle)$/,'ankle',[0.195,-0.0105],'ach'],/* tríceps sural: el desplazamiento de la inserción se reparte por el tendón y el vientre (ver ACH en deform) */
  [/^((Oblique|Arcuate) popliteal ligament|Articular capsule of knee joint)$/,'knee',/^Femur$/,/^(Tibia|Fibula)$/,0],
@@ -2803,7 +2803,7 @@ function foreW(m,jn){const J=/^fore_([RL])$/.exec(jn),u=m.userData;if(!J||!SKIN|
    vértice a la tibia y, por encima, el músculo se desliza hacia abajo por el muslo y se enrolla en la tróclea como una correa. */
 const PAT_K=[[0,0,0,0],[15,15.1,-1.3,-3.9],[30,31,-3.8,-8.7],[45,47.2,-6,-13.7],[60,64.2,-9,-19.7],[75,81.1,-11.1,-25.1],[90,97,-12.1,-29.8],[105,112,-12,-32.8],[120,126.5,-11.1,-35.8],[135,141,-10,-37.7],[150,156,-8.4,-40.8]];
 function patRow(v,col){/* interpola la tabla por la columna «col» (0: flexión, 1: φ) */if(v<=0)return col?[v,v,0,0]:[v,v,0,0];const K=PAT_K;for(let i=1;i<K.length;i++)if(v<=K[i][col]||i===K.length-1){const a=K[i-1],b=K[i],f=(v-a[col])/(b[col]-a[col]);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f];}}
-const KX_RE=/^((Rectus femoris|Vastus (lateralis|medialis|intermedius)) muscle|(Lateral|Medial) patellar retinaculum)$/,KX_P=/^(Patella|Infrapatellar fat pad|Meniscopatellar ligament|Articular capsule of knee joint)$/;
+const KX_RE=/^((Rectus femoris|Vastus (lateralis|medialis|intermedius)) muscle|(Lateral|Medial) patellar retinaculum)$/,KX_P=/^(Patella|Infrapatellar fat pad|Meniscopatellar ligament|Medial patellofemoral ligament|Articular capsule of knee joint)$/;
 const KX_C=[-0.0127,0.042],KX_Y=[0.008,-0.032,-0.06];/* centro de la rótula, y alturas de su base, su vértice y la tuberosidad respecto al pivote */
 /* perfil sagital del muslo por encima de la rótula (mm): altura, cara anterior del fémur, superficie del tendón del cuádriceps */
 const KX_PR=[[8,33,46],[24,32,50],[36,32,54],[48,29,57],[60,27,61],[84,26,67],[120,26,74],[156,27,79],[240,27,79]];
@@ -2828,11 +2828,12 @@ function patT(phi,d,b){const A=D(phi+b),f=D(phi),g=D(b),cf=Math.cos(f),sf=Math.s
   const ey=ky+cy*e,ez=kz+cz*e;return {A,c:Math.cos(A),s:Math.sin(A),ty:ey*cf-ez*sf,tz:ey*sf+ez*cf};}
 function kxInit(m,o){const u=m.userData,c=u.c,S=c&&/^knee_(R|L)$/.exec(o.jn);if(!S||c.side!==(S[1]==='R'?'derecho':'izquierdo'))return null;const pat=KX_P.test(c.en);if(!pat&&!KX_RE.test(c.en))return null;
   let th=2*Math.atan2(o.ax.x*Math.sin(o.ang/2),Math.cos(o.ang/2));if(th>Math.PI)th-=2*Math.PI;th*=180/Math.PI;
-  const K={p:o.p,row:patRow(th,0),th,fl:S[1]==='R'?1:-1,mode:c.en==='Patella'?1:c.en==='Articular capsule of knee joint'?3:pat?2:0,o};K.T=patT(K.row[1],K.row[2],K.row[3]);
+  const K={p:o.p,row:patRow(th,0),th,fl:S[1]==='R'?1:-1,mode:c.en==='Patella'?1:c.en==='Articular capsule of knee joint'?3:c.en==='Medial patellofemoral ligament'?4:pat?2:0,o};K.T=patT(K.row[1],K.row[2],K.row[3]);
   const r=K.row;K.Dl=Math.max(0,D(r[1])*(Math.hypot(KX_Y[0],0.046)+r[2]/1000*0.7));K.L=/^Rectus/.test(c.en)?0.36:0.2;K.G=K.mode||th<=0?null:itbGrid(S[1]);
-  if(K.mode===2&&(!u.kxT||u.kxG!==m.geometry)){const sd=c.side,f=re=>{const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?boneHash(L):null;},a=f(/^Patella$/),b=f(/^Tibia$/),R=u.rest;if(!a||!b)return null;
-    u.kxG=m.geometry;u.kxT=new Float32Array(R.length/3);for(let i=0;i<u.kxT.length;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],x=a(p),y=b(p);u.kxT[i]=x/(x+y+1e-7);}}
-  K.t=u.kxT;
+  if((K.mode===2||K.mode===4)&&(!u.kxT||u.kxG!==m.geometry)){const sd=c.side,f=re=>{const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?boneHash(L):null;},a=f(/^Patella$/),b=f(K.mode===4?/^Femur$/:/^Tibia$/),R=u.rest;if(!a||!b)return null;
+    u.kxG=m.geometry;u.kxT=new Float32Array(R.length/3);for(let i=0;i<u.kxT.length;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],x=a(p),y=b(p);u.kxT[i]=x/(x+y+1e-7);}
+    if(K.mode===4){/* va pegado al fémur en todo su recorrido: la fracción se mide a lo largo del ligamento, de la rótula (0) al fémur (1) */const T=axisT(R,u.kxT.length);let s=0;for(let i=0;i<T.length;i++)s+=(T[i]-0.5)*(u.kxT[i]-0.5);u.kxT=T.map(v=>s<0?1-v:v);const c=[0,0,0,0,0,0];u.kxT.forEach((v,i)=>{const k=v>0.92?0:v<0.08?3:-1;if(k>=0){c[k]+=R[i*3+1]-o.p.y;c[k+1]+=R[i*3+2]-o.p.z;c[k+2]++;}});u.kxM=[c[0]/c[2],c[1]/c[2],c[3]/c[5],c[4]/c[5]];}}
+  K.t=u.kxT;if(K.mode===4){const [a,b,c,d]=u.kxM;kxPt(K.T,K,c,d);const y=KXO[1]-K.p.y-a,z=KXO[2]-K.p.z-b;K.M=[a,b,Math.atan2(z,y)-Math.atan2(d-b,c-a),Math.hypot(y,z)/Math.hypot(c-a,d-b)];K.wr=pflWrap(K,u,bsdf('Femur',S[1]));K.v=u.kxV;}
   if(!K.mode){const F=bsdf('Femur',S[1]);K.F=F;if(F&&(!u.kxB||u.kxBG!==m.geometry)){const R=u.rest,n=R.length/3;u.kxBG=m.geometry;u.kxB=new Float32Array(n);for(let i=0;i<n;i++){const d=bsdfAt(F,R[i*3],R[i*3+1],R[i*3+2]);u.kxB[i]=d===null?0.002:Math.min(d,0.002);}}K.B=u.kxB;}
   return K;}
 const KXO=new Float64Array(4);
@@ -2840,8 +2841,20 @@ function kxPt(T,K,y,z){KXO[1]=K.p.y+y*T.c-z*T.s+T.ty;KXO[2]=K.p.z+y*T.s+z*T.c+T.
 /* punto (x,y,z) del marco del fémur → KXO=[x,y,z,giro de la normal]. Devuelve falso si la pieza debe seguir el reparto habitual */
 function kxTib(K,t,x,y0,z0){/* mezcla recta entre la rótula y la tibia */const o=K.o,px=KXO[0],py=KXO[1],pz=KXO[2],v=_kx.set(x,y0,z0).sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);if(o.tr)v.add(o.tr);KXO[0]=px+(v.x-px)*t;KXO[1]=py+(v.y-py)*t;KXO[2]=pz+(v.z-pz)*t;KXO[3]+=(D(K.th)-KXO[3])*t;}
 const kxSS=v=>v<0?0:v>1?1:v*v*(3-2*v);
+/* ligamento femoropatelar medial: gira entero sobre su inserción femoral (casi en el eje condíleo) siguiendo a la rótula y, junto a
+   ella, se mueve con el hueso. Como el cóndilo es más ancho que en reposo, una rejilla de control (a lo largo t, a lo ancho v) mide
+   cuánto hay que separarlo del fémur para rodearlo, hacia medial cerca del fémur y hacia fuera cerca de la rótula */
+function pflMap(K,t,x,y,z,h){const [a,b,A,q]=K.M,c=Math.cos(A)*q,s=Math.sin(A)*q,u=y-a,v=z-b,e=1-kxSS(t/0.3);kxPt(K.T,K,y,z);let Y=KXO[1]-K.p.y,Z=KXO[2]-K.p.z;Y+=(a+u*c-v*s-Y)*(1-e);Z+=(b+u*s+v*c-Z)*(1-e);KXO[3]+=(A-KXO[3])*(1-e);
+  const w=kxSS(t/0.8),r=Math.hypot(Y,Z)||1,nx=K.fl*(0.25+0.75*w),ny=(1-w)*Y/r,nz=(1-w)*Z/r,l=h/Math.hypot(nx,ny,nz);KXO[0]=x+nx*l;KXO[1]=K.p.y+Y+ny*l;KXO[2]=K.p.z+Z+nz*l;}
+function pflWrap(K,u,F){if(!F||K.th<=0)return null;const R=u.rest,n=R.length/3,NT=13,NV=3,v=u.kxV||(u.kxV=new Float32Array(n));
+  if(u.kxVG!==u.kxT){u.kxVG=u.kxT;const [a,b,c,d]=u.kxM,l=Math.hypot(c-a,d-b);let m=0;for(let i=0;i<n;i++){v[i]=((R[i*3+1]-K.p.y-a)*(d-b)-(R[i*3+2]-K.p.z-b)*(c-a))/l;m=Math.max(m,Math.abs(v[i]));}for(let i=0;i<n;i++)v[i]=(v[i]/m+1)/2;
+    u.kxC=[];for(let k=0;k<NT;k++)for(let j=0;j<NV;j++){let s=0,x=0,y=0,z=0;for(let i=0;i<n;i++){const g=Math.exp(-(((u.kxT[i]-k/(NT-1))*14)**2)-((v[i]-j/(NV-1))*2.5)**2);s+=g;x+=g*R[i*3];y+=g*R[i*3+1];z+=g*R[i*3+2];}u.kxC.push([x/s,y/s-K.p.y,z/s-K.p.z]);}}
+  const H=new Float64Array(NT*NV);for(let k=1;k<NT-1;k++)for(let j=0;j<NV;j++){const C=u.kxC[k*NV+j];let h=0;for(;h<0.022;h+=0.0004){pflMap(K,k/(NT-1),C[0],C[1],C[2],h);const d=bsdfAt(F,KXO[0],KXO[1],KXO[2]);if(d===null||d>=0.0012)break;}H[k*NV+j]=h;}
+  let S=H.slice();for(let it=0;it<10;it++){const Q=S.slice();for(let k=1;k<NT-1;k++)for(let j=0;j<NV;j++){const q=k*NV+j,l=S[q-(j?1:0)],r=S[q+(j<NV-1?1:0)];S[q]=Math.max(H[q],0.4*Q[q]+0.2*(Q[q-NV]+Q[q+NV])+0.1*(l+r));}}
+  return (t,w)=>{const a=Math.min(NT-1.001,Math.max(0,t*(NT-1))),b=Math.min(NV-1.001,Math.max(0,w*(NV-1))),k=a|0,j=b|0,f=a-k,g=b-j,q=k*NV+j;return (S[q]*(1-g)+S[q+1]*g)*(1-f)+(S[q+NV]*(1-g)+S[q+NV+1]*g)*f;};}
 function kxMap(K,i,x,y0,z0){const y=y0-K.p.y,z=z0-K.p.z;KXO[0]=x;if(K.mode===1){kxPt(K.T,K,y,z);return 1;}
   if(K.mode===2){kxPt(K.T,K,y,z);kxTib(K,K.t[i],x,y0,z0);return 1;}
+  if(K.mode===4){pflMap(K,K.t[i],x,y,z,K.wr?K.wr(K.t[i],K.v[i]):0);return 1;}
   const s=Math.max(0,y-KX_Y[0]),ss=kxSS;if(s>=K.L){KXO[1]=y0;KXO[2]=z0;KXO[3]=0;return 2;}kxPr(y);const zb=KXP[0],zr=KXP[1];
   let a=ss((z-zb+0.03)/0.025)*(1-ss((Math.abs(x-K.p.x+0.01*K.fl)-0.04-0.4*s)/0.03));
   if(K.mode===3){const e=ss((z-0.012)/0.018)*ss((y-KX_Y[2])/(KX_Y[1]-KX_Y[2]));if(e<=0)return 0;kxPt(K.T,K,y,z);return e;}
@@ -3343,10 +3356,10 @@ const ROM_LIG={
  'codo|Flexión':['Articular capsule of elbow joint'],'codo|Extensión':['Ulnar collateral ligament','Radial collateral ligament','Articular capsule of elbow joint'],
  'antebrazo|Pronación':['Dorsal radio-ulnar ligament','Quadrate ligament','Annular ligament of radius','Interosseous membrane of forearm'],'antebrazo|Supinación':['Quadrate ligament','Palmar radio-ulnar ligament','Interosseous membrane of forearm'],
  'muneca|Flexión':['Dorsal radiocarpal ligament','Dorsal ulnocarpal ligament'],'muneca|Extensión':['Radioscaphocapitate ligament','Radiocapitate ligament','Ulnocapitate ligament','Ulnolunate ligament','Ulnotriquetral ligament'],'muneca|Desviación radial':['Ulnar collateral ligament of wrist joint'],'muneca|Desviación cubital':['Radial collateral ligament of wrist joint'],
- 'dedos|Flexión':['Collateral metacarpophalangeal ligaments'],'dedos|Extensión':[],'dedos|Abducción':['Collateral metacarpophalangeal ligaments'],
- 'pulgar|Flexión':['Collateral metacarpophalangeal ligaments'],'pulgar|Extensión':['Palmar interphalangeal ligaments'],'pulgar|Abducción':['Palmar carpometacarpal ligaments'],'pulgar|Oposición':['Palmar carpometacarpal ligaments'],
+ 'dedos|Flexión':['Collateral metacarpophalangeal ligaments'],'dedos|Extensión':['Palmar metacarpophalangeal ligaments'],'dedos|Abducción':['Collateral metacarpophalangeal ligaments'],
+ 'pulgar|Flexión':['Collateral metacarpophalangeal ligaments'],'pulgar|Extensión':['Palmar interphalangeal ligaments','Palmar metacarpophalangeal ligaments'],'pulgar|Abducción':['Palmar carpometacarpal ligaments'],'pulgar|Oposición':['Palmar carpometacarpal ligaments'],
  'cadera|Flexión':[],'cadera|Extensión':['Descending part of iliofemoral ligament','Transverse part of iliofemoral ligament','Pubofemoral ligament','Ischiofemoral ligament'],'cadera|Abducción':['Pubofemoral ligament'],'cadera|Aducción':['Transverse part of iliofemoral ligament','Ligament of head of femur'],'cadera|Rotación interna':['Ischiofemoral ligament'],'cadera|Rotación externa':['Transverse part of iliofemoral ligament','Descending part of iliofemoral ligament','Pubofemoral ligament'],
- 'rodilla|Flexión':['Posterior cruciate ligament'],'rodilla|Extensión':['Anterior cruciate ligament','Fibular collateral ligament','Superficial part of tibial collateral ligament','Oblique popliteal ligament'],'rodilla|Rotación interna':['Anterior cruciate ligament','Posterior cruciate ligament'],'rodilla|Rotación externa':['Fibular collateral ligament','Superficial part of tibial collateral ligament','Deep part of tibial collateral ligament','Popliteofibular ligament'],
+ 'rodilla|Flexión':['Posterior cruciate ligament'],'rodilla|Extensión':['Anterior cruciate ligament','Fibular collateral ligament','Superficial part of tibial collateral ligament','Oblique popliteal ligament'],'rodilla|Rotación interna':['Anterior cruciate ligament','Posterior cruciate ligament','Anterolateral ligament of knee'],'rodilla|Rotación externa':['Fibular collateral ligament','Superficial part of tibial collateral ligament','Deep part of tibial collateral ligament','Popliteofibular ligament'],
  'tobillo|Dorsiflexión':['Posterior talofibular ligament','Posterior tibiotalar ligament','Calcaneofibular ligament'],'tobillo|Flexión plantar':['Anterior talofibular ligament','Tibionavicular ligament'],'tobillo|Inversión':['Anterior talofibular ligament','Calcaneofibular ligament'],'tobillo|Eversión':['Tibiocalcaneal ligament','Tibionavicular ligament','Posterior tibiotalar ligament'],
  'dedospie|Flexión':['Collateral metatarsophalangeal ligaments'],'dedospie|Extensión':['Plantar metatarsophalangeal ligaments'],
  'cervical|Flexión':['Nuchal ligament','Ligamenta flava','Interspinous ligaments','Posterior longitudinal ligament'],'cervical|Extensión':['Anterior longitudinal ligament'],'cervical|Inclinación lateral':['Ligamenta flava'],
@@ -4343,7 +4356,7 @@ function animTick(dt){if(!ANIM.mode)return;ANIM.t+=dt*($('#animSlow').checked?0.
 $('#animHeart').onclick=()=>startAnim('heart');$('#animBreath').onclick=()=>startAnim('breath');
 
 /* ───────── Revisión experta ───────── */
-const RECON=['gLMd','gLmd','gPrep','gGlans','gBody','gCrusd','gBulbd','gBartd','gVest','gUreth','gIscd','gBspd','gSTPd','gPB','xMVa','xTVa','xLVpa','xRect','xAnal','x21','x22','n1766','n1774','x65','x66'];
+const RECON=['gLMd','gLmd','gPrep','gGlans','gBody','gCrusd','gBulbd','gBartd','gVest','gUreth','gIscd','gBspd','gSTPd','gPB','xMVa','xTVa','xLVpa','xRect','xAnal','x21','x22','n1766','n1774','x65','x66','x67','x68','x69','x70','x71','x72','x73','x74','x75','x76','x77','x78','x79','x80','x81','x82','x83','x84','x85','x86','x87','x88'];
 const REV_PROF=['Anatomista','Médico/a','Fisioterapeuta','Enfermero/a','Docente','Estudiante','Otro'];
 let REVDB=null,REVUSER=null;
 (async()=>{try{if(window.claude&&claude.use){REVDB=await claude.use('db');REVUSER=await claude.use('user');renderReviewCard();}}catch(e){}})();
@@ -9742,7 +9755,7 @@ renderQbar=function(){_renderQbar0();const el=$('#qbar');if(!el)return;
   el.querySelector('[data-x="all"]').onclick=()=>{if(SOLO||SOLO_SAVE)soloExit();else setView('reset');};};
 
 /* ───── Descarga en segundo plano: tras la carga visible baja todas las capas (hombre y mujer), la alta resolución y los textos a la caché local, de uno en uno y cediendo el paso a lo que pida el usuario ───── */
-const BG_FILES=[["data/info.json",1019516],["data/bio.json",1139828],["data/rc.json",419302],["data/nuevos.json",1436264],["data/glossary.json",1447366],["m2/oseo.txt",2136288],["m2/muscular.txt",4011184],["m2/piel.txt",437568],["m2/arterial.txt",1426728],["m2/venoso.txt",677148],["m2/nervioso_periferico.txt",758908],["m2/nervioso_central.txt",1060188],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1137072],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",36636],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",383432],["m2/muscular__f.txt",2058812],["m2/arterial__f.txt",300268],["m2/venoso__f.txt",282600],["m2/nervioso_periferico__f.txt",223356],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",115072],["m2/articular__f.txt",273036],["m2/insercion__f.txt",196480],["m2/fascia__f.txt",189068],["m2/urinario__f.txt",36584],["m2/linfatico__f.txt",126104],["m2/bolsas__f.txt",48432],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1038832],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4678972],["hr/tronco_nv.txt",2894376],["hr/superior_loc.txt",4379048],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4063968],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4806344]];
+const BG_FILES=[["data/info.json",1025716],["data/bio.json",1139828],["data/rc.json",419302],["data/nuevos.json",1666012],["data/glossary.json",1447366],["m2/oseo.txt",2136288],["m2/muscular.txt",4011184],["m2/piel.txt",437568],["m2/arterial.txt",1426728],["m2/venoso.txt",677148],["m2/nervioso_periferico.txt",758908],["m2/nervioso_central.txt",1060188],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1137072],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",36636],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",383432],["m2/muscular__f.txt",2058812],["m2/arterial__f.txt",300268],["m2/venoso__f.txt",282600],["m2/nervioso_periferico__f.txt",223356],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",115072],["m2/articular__f.txt",273036],["m2/insercion__f.txt",196480],["m2/fascia__f.txt",189068],["m2/urinario__f.txt",36584],["m2/linfatico__f.txt",126104],["m2/bolsas__f.txt",48432],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1038832],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4678972],["hr/tronco_nv.txt",2894376],["hr/superior_loc.txt",4379048],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4063968],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4806344]];
 const BG={on:store.get('bgdl',!(navigator.connection&&(navigator.connection.saveData||/(^|-)(2g|3g)$/.test(navigator.connection.effectiveType||'')))),i:0,done:0,bytes:0,total:BG_FILES.reduce((a,f)=>a+f[1],0),run:false,fin:false,err:0};
 function bgUI(){const el=$('#bgdlRow');if(!el)return;const mb=x=>(x/1e6).toFixed(0);
   el.querySelector('.sw').setAttribute('aria-checked',BG.on);
