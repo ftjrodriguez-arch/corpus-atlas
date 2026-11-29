@@ -2262,6 +2262,9 @@ function sectLocalOff(){if(!LOC.on)return;LOC.on=false;planesApply();DRAW.force=
 function sectLocalOn(){return LOC.on;}
 /* Lado invertido: solo cuenta en los cortes que coloca el usuario, no en los de lecciones, casos, recorridos o animaciones. */
 function planeInv(p){if(!p.inv)return false;try{return !(PHY.on||lesson||caseOn||ANIM.mode);}catch(e){return true;}}
+/* v173: al abrir o cerrar una lección, un caso o una animación sin corte propio nadie recalculaba los planos y el corte
+   seguía invertido; se comprueba en cada vuelta del bucle (solo si hay algún corte invertido). */
+function planeInvSync(){for(const k in PLANES){const p=PLANES[k];if(!p.inv||!p.cut||LOC.on)continue;const n=p.clip.normal;if((n.x+n.y+n.z>0)!==planeInv(p)){planesApply();DRAW.force=true;return;}}}
 const savedP=store.get('planes',null);if(savedP) for(const k in savedP) if(PLANES[k]) Object.assign(PLANES[k],{pos:savedP[k].pos,show:savedP[k].show,cut:savedP[k].cut,inv:!!savedP[k].inv});
 const axisObjs=[];const axisGroup=new THREE.Group();scene.add(axisGroup);
 function axis(dir,len,cv_,lbl){const mat=new THREE.MeshBasicMaterial({depthTest:false,transparent:true});const g=new THREE.Group();
@@ -2291,7 +2294,7 @@ function updatePlanes(){planesApply();try{DRAW.force=true;}catch(e){}
    Las mallas abiertas (fascias, retináculos, muchos ligamentos) no encierran volumen: se ven como láminas cortadas. Los
    tubos con los extremos abiertos se cierran solo para este cálculo. Las piezas fuera de los planos no se tocan y sin
    corte no se hace nada. ?nocap lo desactiva (vuelve la tapa anterior); con ?qa, window.__cap. ───── */
-const CAP={on:true,W:12,H:1024,rt:null,tex:null,scn:null,A:[],B:[],Q:[],quads:[],info:new WeakMap(),box:new WeakMap(),prof:new WeakMap(),list:[],shown:false,pend:false,budget:30,stats:{pieces:0,ms:0}};
+const CAP={on:true,okP:new WeakSet(),W:12,H:1024,rt:null,tex:null,scn:null,A:[],B:[],Q:[],quads:[],info:new WeakMap(),box:new WeakMap(),prof:new WeakMap(),list:[],shown:false,pend:false,budget:30,stats:{pieces:0,ms:0}};
 try{const q=new URLSearchParams(location.search);if(q.has('nocap')||!renderer.capabilities.isWebGL2)CAP.on=false;if(q.has('qa'))window.__cap=CAP;}catch(e){}
 /* clase de tejido para el sombreado: 0 hueso, 1 músculo, 2 ligamento, 3 arteria, 4 vena, 5 nervio, 6 víscera, 7 blando, 8 piel, 9 cartílago, 10 cavidad con aire, 11 líquido cefalorraquídeo */
 const CAP_KIND={oseo:0,muscular:1,articular:2,arterial:3,venoso:4,nervioso_periferico:5,digestivo:6,urinario:6,respiratorio:6,reproductor:6,endocrino:6,piel:8};
@@ -2420,6 +2423,8 @@ const CAP_CART={femur_cabeza:1.3,acetabulo:1.3,femur_condilos:2,femur_troclea:2.
   humero_cabeza:1.4,glenoides:1.9,humero_distal:1.2,ulna:.9,radio_cabeza:1,radiocubital:.8,radiocarpiana:.8,carpo:.7,carpometacarpiana:.5,metacarpofalangica:.6,interfalangica:.4};
 const CART={j:null,p:null,P:{}};
 function cartLoad(){if(!CART.p)CART.p=fetch('data/cartilago.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{CART.j=j;DRAW.force=true;}).catch(()=>{});}
+/* se pide con antelación para que ya esté en el primer corte */
+setTimeout(()=>{if(CAP.on)cartLoad();},3000);
 function cartPts(k,en){const key=k+en;if(CART.P[key]!==undefined)return CART.P[key];const q=CART.j[k]&&CART.j[k][en];if(!q)return CART.P[key]=null;
   const b=new Uint8Array(b64buf(q.d)),n=q.n,P=new Float32Array(n*5),H=new Map();
   for(let i=0;i<n;i++){const o=i*9,v=j=>b[o+j]+256*b[o+j+1],x=q.o[0]+v(0)*5e-5,y=q.o[1]+v(2)*5e-5,z=q.o[2]+v(4)*5e-5,c=b[o+8];P[i*5]=x;P[i*5+1]=y;P[i*5+2]=z;P[i*5+3]=b[o+7]/255;
@@ -2542,10 +2547,16 @@ void main(){frente();vec2 uv=gl_FragCoord.xy/res;float id=idAt(uv);
   else{o=pow(max(col*li,vec3(0.0)),vec3(0.4545));o=mix(o,o*vec3(0.50,0.42,0.40),edge*0.8);}
   gl_FragColor=vec4(o,alpha);}`;
 const _cV=new V3(),_cF=new THREE.Frustum(),_cM=new THREE.Matrix4(),_cB=new THREE.Box3(),_cC=new THREE.Color(),_cHid=new Set(),_cG=new Map();
+/* Un sombreador que no compila no lanza ninguna excepción: solo deja avisos en cada fotograma y el corte sin superficie. Cada
+   programa se comprueba una vez; si falla, se vuelve a la tapa anterior (los del rectángulo final se compilan en el dibujo
+   principal, así que se comprueban en el fotograma siguiente, que se pide aquí). */
+function capCheck(L){const gl=renderer.getContext();for(const m of L){const q=renderer.properties.get(m).currentProgram;if(!q||CAP.okP.has(q))continue;
+  if(gl.getProgramParameter(q.program,gl.LINK_STATUS)===false&&!gl.isContextLost())throw new Error('sombreador del corte sin compilar');CAP.okP.add(q);DRAW.force=true;}}
 function capOff(){CAP_U.value=0;if(CAP.shown){for(const q of CAP.quads)q.visible=false;CAP.shown=false;}CAP.list.length=0;}
 function capMesh(P,i,mat){let m=P[i];if(!m){m=new THREE.Mesh(CAP.gQ,mat);m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false;m.frustumCulled=false;P.push(m);}return m;}
 function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.value||CAP.shown)capOff();return;}
-  capInit();const T0=performance.now(),D=CAP.data,W=CAP.W;CAP.pend=false;CAP_U.value=1;let id=0,any=false;
+  if(renderer.getContext().isContextLost()){capOff();return;}
+  capInit();capCheck(CAP.quads.map(q=>q.material));const T0=performance.now(),D=CAP.data,W=CAP.W;CAP.pend=false;CAP_U.value=1;let id=0,any=false;
   const prev=renderer.getRenderTarget(),ac=renderer.autoClear,so=renderer.sortObjects,ca=renderer.getClearAlpha();
   renderer.getDrawingBufferSize(CAP.V.res.value);const rw=CAP.V.res.value.x,rh=CAP.V.res.value.y;if(CAP.rt.width!==rw||CAP.rt.height!==rh)CAP.rt.setSize(rw,rh);CAP.V.px.value=Math.max(1,renderer.getPixelRatio());
   const mpp=rh*cam.projectionMatrix.elements[5]/2;/* píxeles de 1 m a 1 m de la cámara */
@@ -2594,7 +2605,7 @@ function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.va
     const mg=.01*Math.max(.2,_cV.distanceTo(orb.tgt));a0-=mg;a1+=mg;b0-=mg;b1+=mg;
     const e=Z.matrixWorld.elements;e.fill(0);e[15]=1;if(ax===0){e[1]=a1-a0;e[6]=b1-b0;e[12]=at;e[13]=a0;e[14]=b0;}else if(ax===1){e[0]=a1-a0;e[6]=b1-b0;e[12]=a0;e[13]=at;e[14]=b0;}else{e[0]=a1-a0;e[5]=b1-b0;e[12]=a0;e[13]=b0;e[14]=at;}
     Z.visible=true;CAP.shown=true;}
-  if(any)CAP.tex.needsUpdate=true;
+  if(any){CAP.tex.needsUpdate=true;capCheck([CAP.mA,CAP.mB,CAP.mQ,...CAP.mC]);if(CAP.quads.some(q=>q.visible&&!CAP.okP.has(renderer.properties.get(q.material).currentProgram)))DRAW.force=true;}
   }finally{CAP.scn.children.length=0;renderer.setRenderTarget(prev);renderer.autoClear=ac;renderer.sortObjects=so;renderer.setClearAlpha(ca);}
   if(CAP.pend)DRAW.force=true;CAP.stats.pieces=id;CAP.stats.ms=performance.now()-T0;}
 /* fila de la tabla de una pieza: color y clase, brillo propio y grosor de banda, ejes propios, opacidad, luz, grises y perfil de tendón */
@@ -2619,7 +2630,9 @@ function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u
   D[o+20]=it.op;D[o+21]=lum;D[o+22]=gk[0];D[o+23]=gk[1];D[o+24]=L;D[o+25]=I.sh||0;D[o+26]=it.ct?1:0;D[o+27]=it.tn?-4000:I.tn?4000:0;/* c6.w: 0 sin tendón propio; > 0 vientre y < 0 tendón, con el número de la otra parte */
   if(kind===1)D.set(capProf(g,f),o+28);}
 scene.onBeforeRender=(r,s,cam,rt)=>{if(s.overrideMaterial)return;if(rt||!cam.isPerspectiveCamera){if(CAP_U.value||CAP.shown)capOff();return;}
-  try{capUpdate(cam);}catch(e){CAP.on=false;try{capOff();}catch(_){}console.warn('corte',e);}};
+  try{capUpdate(cam);}catch(e){try{capOff();}catch(_){}if(r.getContext().isContextLost())return;/* al perder el contexto no se desactiva: vuelve al recuperarlo */
+   CAP.on=false;DRAW.force=true;console.warn('corte',e);}};
+renderer.domElement.addEventListener('webglcontextrestored',()=>{CAP.okP=new WeakSet();if(CAP.shT)CAP.shT.needsUpdate=true;if(CAP.tex)CAP.tex.needsUpdate=true;DRAW.force=true;});
 /* Pieza que se ve en un punto de la superficie del corte (null si ahí no hay superficie cortada). ndc: −1…1 */
 const _cPx=new Uint8Array(4);
 function capHit(ndc){if(!CAP.on||!CAP.shown||!CAP.rt)return null;const w=CAP.rt.width,h=CAP.rt.height,x=Math.floor((ndc.x+1)/2*w),y=Math.floor((ndc.y+1)/2*h);if(x<0||y<0||x>=w||y>=h)return null;
@@ -9610,6 +9623,7 @@ function fixCounts(){try{toursSum();const n=Object.keys(TOURS).length,b=document
 setTimeout(fixCounts,0);setTimeout(fixCounts,1500);window.addEventListener('load',()=>setTimeout(fixCounts,0));/* v159: el número de recorridos se cuenta cuando ya están todos definidos (la app arranca después de «load») */
 let FRAME_ERR=0;function frame(now){requestAnimationFrame(frame);try{frame0(now);}catch(e){if(FRAME_ERR++<3)console.error('frame',e);}}
 function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* lienzo oculto o sin tamaño: no se dibuja (evita búferes de tamaño cero) */const raw=(now-last)/1000;const dt=Math.min(0.05,raw);last=now;dprTick(raw);if(typeof shadowsTick==='function')try{shadowsTick(dt);}catch(_){}const k=1-Math.pow(0.0008,dt);
+  planeInvSync();
   orb.th+=(orb.T.th-orb.th)*k;orb.ph+=(orb.T.ph-orb.ph)*k;orb.r+=(orb.T.r-orb.r)*k;orb.tgt.lerp(orb.T.tgt,k);
   camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.tgt.y+orb.r*Math.cos(orb.ph),orb.tgt.z+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));camera.lookAt(orb.tgt);
   camLight.position.copy(camera.position);
