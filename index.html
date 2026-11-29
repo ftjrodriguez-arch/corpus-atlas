@@ -1511,7 +1511,7 @@ const lin=hex=>new THREE.Color(hex).convertSRGBToLinear();
 const MAT={};
 function baseMat(kk,variant,noTint){
   const s=SYS[kk];let col=s.c;const k=BS(kk);
-  if(k==='insercion') col=variant==='o'?cssVar('--orig'):cssVar('--ins');
+  const INS=k==='insercion';if(INS) col=variant==='o'?cssVar('--orig'):cssVar('--ins');
   const RICH=!lite&&(k==='muscular'||k==='piel'||(SYS[k]&&SYS[k].base==='piel'));/* motor r147: brillo aterciopelado (sheen) de las fibras musculares y de la piel */
   const M=(WET.includes(k)||RICH)?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial;
   const m=new M({color:lin(col),roughness:k==='oseo'?.62:k==='muscular'?.42:.34,metalness:0,envMapIntensity:(k==='oseo'?.55:.5)*(STUDIO_U.value?0.22:1),
@@ -1522,7 +1522,7 @@ function baseMat(kk,variant,noTint){
   const kind=k==='oseo'?'bone':k==='muscular'?'muscle':(k==='piel'||(SYS[k]&&SYS[k].base==='piel'))?'skin':k==='arterial'?'artery':k==='venoso'?'vein':k==='nervioso_periferico'?'nerve':BS(k)==='articular'?'lig':['digestivo','urinario','respiratorio','reproductor','endocrino'].includes(k)?'visc':'soft';
   if(kind==='skin'){m.roughness=0.58;}
   if(k!=='importado'){m.extensions={derivatives:true};const gk=GRAYK[k]||GRAYK[kind]||GRAYK.soft;m.onBeforeCompile=sh=>corpusShader(sh,kind,noTint,gk);m.customProgramCacheKey=()=>'ck4_'+kind+(noTint==='a'?'_a':noTint?'_n':'')+gk.join('_')+(clipArr.length?'_c':'');}
-  m.userData.baseSide=m.side;return m;
+  if(INS){/* v173: las áreas están pegadas al hueso y de lejos se veían a manchas */m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-8;}m.userData.baseSide=m.side;return m;
 }
 function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
@@ -1782,7 +1782,7 @@ function trqAdj(g){const a=g.attributes.position,n=a.count,N=12;let y0=9,y1=-9;f
   const fit=j=>{let x=0,y=0,xx=0,xy=0;for(const r of L){x+=r[0];y+=r[j];xx+=r[0]*r[0];xy+=r[0]*r[j];}const m=(L.length*xy-x*y)/(L.length*xx-x*x);return [m,(y-m*x)/L.length];},fx=fit(1),fz=fit(2);
   for(let i=0;i<n;i++){const t=(a.getY(i)-y0)/(y1-y0),dx=a.getX(i)-(fx[0]*t+fx[1]),dz=a.getZ(i)-(fz[0]*t+fz[1]),r=Math.hypot(dx,dz)||1,c=Math.max(0,dz/r)*.0016;a.setXYZ(i,a.getX(i)+dx/r*c,a.getY(i),a.getZ(i)+dz/r*c);}a.needsUpdate=true;}
 const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico']};
-function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
+function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;/* v173: restos de 0,3 mm de la zónula, duplicados y los dos en el ojo izquierdo: la zónula completa es h17/h18 */for(const id of ['n3386','n3387'])if(byId[id])hraHideGeo(byId[id],id);
   for(const id in HRA14.geo){const r=CAT[id];if(!r)continue;const k=r[4],s=SYS[k];if(!s||s.state!=='loaded'||!s.group)continue;const geo=HRA14.geo[id];let m=byId[id];
     if(m){if(HRGEO[id]===geo)continue;for(const q in HR){const i=HR[q].ids.indexOf(id);if(i>=0)HR[q].ids.splice(i,1);}
       HRGEO[id]=geo;HRA.ids.add(id);if(m.geometry!==geo)swapGeo(m,geo);ch=true;}
@@ -3347,7 +3347,7 @@ const ROM_NEW=[
   {n:'Rotación',ax:'y',sg:-1,max:40,pl:'tra',dir:[0,0,1],ag:['External abdominal oblique muscle','Internal abdominal oblique muscle','Rotatores','Multifidus thoracis muscle','Semispinalis thoracis muscle'],gon:['Centro del vértice del cráneo','Línea entre ambas crestas ilíacas (pelvis fija)','Línea entre ambos acromiones'],pos:'Sedestación; 35–50°: la columna torácica concentra la rotación del tronco porque sus carillas miran en el plano frontal',ef:'Firme'}]},
  {id:'atm',n:'Mandíbula (ATM)',node:'tmj',sided:false,R:0.08,after:'cervical',moves:[
   {n:'Apertura',ax:'x',sg:1,max:30,pl:'sag',dir:[0,-0.6,0.8],ag:['Inferior head of lateral pterygoid muscle','Anterior belly of digastric muscle','Posterior belly of digastric muscle','Geniohyoid muscle','Mylohyoid muscle'],gon:['Distancia entre los bordes de los incisivos','Regla','—'],pos:'Normal: 40–50 mm entre incisivos (unos 3 dedos). La mandíbula rota y se desliza hacia delante sobre la eminencia articular',ef:'Firme (ligamento lateral y músculos elevadores)'},
-  {n:'Lateralidad',ax:'y',sg:1,max:10,pl:'tra',dir:[0,-0.6,0.8],ag:['Inferior head of lateral pterygoid muscle','Medial pterygoid muscle','Temporalis muscle'],gon:['Desplazamiento de la línea media de los incisivos inferiores','Regla','—'],pos:'Normal: unos 10 mm hacia cada lado. Lo produce el pterigoideo lateral del lado contrario',ef:'Firme (ligamento lateral de la ATM)'}]}];
+  {n:'Lateralidad',ax:'y',sg:-1,max:10,pl:'tra',dir:[0,-0.6,0.8],ag:['Inferior head of lateral pterygoid muscle','Medial pterygoid muscle','Temporalis muscle'],gon:['Desplazamiento de la línea media de los incisivos inferiores','Regla','—'],pos:'Normal: unos 10 mm hacia cada lado. Lo produce el pterigoideo lateral del lado contrario',ef:'Firme (ligamento lateral de la ATM)'}]}];
 /* Ligamentos que se tensan al final de cada movimiento */
 const ROM_LIG={
  'hombro|Flexión':['Articular capsule of glenohumeral joint'],'hombro|Extensión':['Coracohumeral ligament','Superior glenohumeral ligament'],'hombro|Abducción':['Inferior glenohumeral ligament','Middle glenohumeral ligament'],
