@@ -19,31 +19,31 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 ## 2. Piezas del modelo y cortes
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
-| 2.1 | Palmar corto (x22) con forma de bloque | 🔧 | |
-| 2.2 | Interóseos palmares (n1766 y su par): parece que solo hay uno de los tres | ⬜ | |
-| 2.3 | Retináculo peroneo superior: incluye una banda anterior que parece de otra pieza | ⬜ | |
-| 2.4 | Ligamentos de varios dedos en una sola malla: se colorean todos a la vez | ⬜ | |
-| 2.5 | Piezas que faltan: poleas anulares, placas palmares MCF, ligamento anterolateral y femoropatelar medial | ⬜ | |
+| 2.1 | Palmar corto (x22) con forma de bloque | ✅ | Remodelado como lámina de haces; sin vértices en los hipotenares ni fuera de la piel. Mirado con todo unido. Pendiente de revisión profesional. |
+| 2.2 | Interóseos palmares (n1766 y su par): parece que solo hay uno de los tres | ✅ | Solo estaba el del meñique: modelados los del índice y el anular y unidos a la pieza. Pendiente de revisión profesional. |
+| 2.3 | Retináculo peroneo superior: incluye una banda anterior que parece de otra pieza | 🟡 | La malla era el extensor inferior: renombrada, y modelado el fibular superior (x65/x66). En revisión clínica; falta aclarar n1928/n1943. |
+| 2.4 | Ligamentos de varios dedos en una sola malla: se colorean todos a la vez | ✅ | Cada componente se asigna a su dedo y solo se colorea el que se mueve (hombre, mujer, baja y alta resolución). |
+| 2.5 | Piezas que faltan: poleas anulares, placas palmares MCF, ligamento anterolateral y femoropatelar medial | 🟡 | 22 piezas nuevas (x67–x88). Roces en el puño y en la rotación de la rodilla: pasan al punto 1.6. |
 | 2.6 | Ventrículos cerebrales rojos en la superficie 3D | 🔧 | |
 | 2.7 | Cortes: cartílago articular como capa y tendones que siguen rojos | ⬜ | |
 
 ## 3. Datos anatómicos
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
-| 3.1 | Incisura acetabular: volver a marcarla sobre el coxal | 🔧 | |
-| 3.2 | Inserciones del serrato anterior, pectorales y escalenos; el serrato posterior solo las tiene a la derecha | ⬜ | |
-| 3.3 | Profundidad de los músculos (`extras.json` → `dep`): 372 figuran como profundos y 37 no tienen dato | ⬜ | |
-| 3.4 | Fichas con correcciones propuestas (ligamentos CMC, interfalángicos plantares, colateral tibial profundo, cubital anterior) | ⬜ | |
-| 3.5 | Ángulo del codo (unos 13° de flexión en reposo) y extensión de cadera de 30° | ⬜ | |
-| 3.6 | Embriones: qué longitud se muestra (vértex-cóccix o máxima) | ⬜ | |
-| 3.7 | Lados del catálogo: 41 piezas con la malla en el lado contrario y otras sin lado (n1195 flotaba en la muñeca izquierda) | 🔧 | |
+| 3.1 | Incisura acetabular: volver a marcarla sobre el coxal | ✅ | Incisura a menos de 1 mm del hueso y simétrica; 5 relieves movidos a su hueso; 684 medidos y un único caso justificado. |
+| 3.2 | Inserciones del serrato anterior, pectorales y escalenos; el serrato posterior solo las tiene a la derecha | ✅ | 47 lados y 104 papeles corregidos, y 22 áreas izquierdas nuevas (x201–x222). De lejos ya no se ven a manchas. En revisión clínica. |
+| 3.3 | Profundidad de los músculos (`extras.json` → `dep`): 372 figuran como profundos y 37 no tienen dato | 🟡 | 582 piezas revisadas con un criterio por región y control con rayos (187 cambios). En revisión clínica. |
+| 3.4 | Fichas con correcciones propuestas (ligamentos CMC, interfalángicos plantares, colateral tibial profundo, cubital anterior) | ✅ | Cuatro fichas corregidas en cinco idiomas, contrastadas con las mallas. |
+| 3.5 | Ángulo del codo (unos 13° de flexión en reposo) y extensión de cadera de 30° | 🔧 | Medido: en reposo el codo tiene unos 12,7° y la diferencia baja con la flexión (un desfase fijo no sirve). Pendiente de la revisión clínica del texto. |
+| 3.6 | Embriones: qué longitud se muestra (vértex-cóccix o máxima) | ✅ | Es la longitud máxima (GL), según la tabla del Virtual Human Embryo; corregido en cinco idiomas, en el README y en las atribuciones. |
+| 3.7 | Lados del catálogo: 41 piezas con la malla en el lado contrario y otras sin lado (n1195 flotaba en la muñeca izquierda) | ✅ | Lados contrarios: 41 → 1 (n3386, resto duplicado que ahora se oculta). También corregidos en mujer y Visible Human. |
 
 ## 4. Textos, fuentes y traducciones
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
 | 4.1 | Fuentes citadas en `artic.json` sin contrastar (Inman 1976, entre otras) | 🟡 | Las 20 obras existen (falta el año de Kapandji 1). Corregidas 6 medidas, quitada la cifra de rotación final de la rodilla, 2 citas completadas y 13 añadidas; canal del 1.er metatarsiano 0,48 → 0,25. Quedan 104 datos (recuentos y grados de libertad, sobre todo) que exigen consultar los libros: X:\tmp\corpus-v173\fuentes\informe.md. |
-| 4.2 | Comprobar que cada texto de corte coincide con las piezas que cruza su plano (27 cortes, dos lados) | ⬜ | |
-| 4.3 | Nombres de relieves en francés y alemán: faltan 316 de 341 | ⬜ | |
+| 4.2 | Comprobar que cada texto de corte coincide con las piezas que cruza su plano (27 cortes, dos lados) | ✅ | Los 27 cortes comprobados por cálculo en los dos lados (212 estructuras, 0 discrepancias) y dos textos corregidos. |
+| 4.3 | Nombres de relieves en francés y alemán: faltan 316 de 341 | 🟡 | 343 nombres en francés y alemán, visibles en la ficha, las etiquetas 3D y el glosario. Falta la revisión nativa. |
 | 4.4 | Revisión de anatomista o fisioterapeuta, y de hablantes nativos | 👤 | |
 
 ## 5. Pruebas y rendimiento
@@ -66,6 +66,6 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 ## 7. Mejoras
 | N.º | Mejora | Estado | Prueba o motivo |
 |---|---|---|---|
-| 7.1 | Módulos de columna, pelvis y mandíbula (ATM) | ⬜ | |
+| 7.1 | Módulos de columna, pelvis y mandíbula (ATM) | 🔧 | Motor listo (dos mitades, músculos por lado y pelvis sin movimiento), contenido revisado (90 de 90 lados correctos) y mandíbula corregida: 9,9 mm de lateralidad sin que retroceda ningún cóndilo. Faltan las correcciones de texto. |
 | 7.2 | Guardar los tráileres como vídeo, sin servidor | ✅ | El tráiler se guarda en el propio dispositivo (MP4 o WebM según el navegador), con rótulos y atribución CC BY-SA. Probado y abierto en Chrome: 1280×720 (57 s) y vertical 720×1280 (64 s). Cancelar o cerrar no descarga nada. No incluye voz: el navegador no la entrega. Falta Safari y un móvil real (5.5). |
 | 7.3 | Dividir `index.html` sin romper el uso sin conexión | ⬜ | |
