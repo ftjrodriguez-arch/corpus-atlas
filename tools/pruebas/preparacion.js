@@ -1,5 +1,5 @@
 // La preparación por partes no cambia el resultado. Compara bytes (posiciones y normales, sin redondear) con páginas donde se ha esperado:
-// 1) cada campo de distancias empezado en reposo y terminado con su hueso ya movido es igual que el calculado de una vez
+// 1) cada campo de distancias y cada grafo empezados en reposo y terminados con sus piezas ya movidas son iguales que los calculados de una vez
 // 2) una postura, la sentadilla o la marcha pedidas antes de que termine la preparación acaban igual que si se piden después (hombre y mujer)
 // 3) salir, cambiar de actividad, de lado o de cuerpo, o cargar la alta resolución a mitad no deja formas antiguas ni datos a medias
 // Uso: node preparacion.js http://localhost:8765/index.html [m,f] [campos,posturas,casos]   (sale con código 1 si algo no coincide; CORPUS_GPU y CORPUS_BASE: ver comun_mov.js)
@@ -26,6 +26,12 @@ const ESTADO="GXH?'en espera':GXLP?'provisional':'completa'";
     deform([]);delete m.userData.rest;delete m.userData.restN;deformed.delete(m);delete BSDF[k];const g=bsdfGen(b,S);for(let i=0;i<3;i++)g.next();
     const v=m.visible;m.visible=true;MUS_HQ=true;try{deform([{k:j,jn,q:new Q().setFromAxisAngle(new V3(1,0,0),0.8)}]);}finally{MUS_HQ=false;}clearTimeout(MUS_T);const movido=deformed.has(m);delete BSDF[k];/* deform puede haberlo calculado entero: se quita para comprobar el que va por partes */let x;do x=g.next();while(!x.done);const A=x.value.D;
     deform([]);delete BSDF[k];const B=bsdf(b,S).D;let n=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])n++;m.visible=v;o.push([k,movido,n]);}return o;})()`);
+  const rg=await S.ev(`(()=>{const o=[],sum=G=>{let h=7;for(const k of ['X0','B','fa','t','I','e','ew','f']){const a=G[k],b=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);for(let i=0;i<b.length;i++)h=(Math.imul(h,31)+b[i])|0;}return h+','+G.n+','+G.cl.o.map(x=>x.reduce((a,v)=>a+v,0)).join();};
+   for(const S of ['R','L'])for(const T of GX_T){const sd=S==='R'?'derecho':'izquierdo',L=meshes.filter(x=>x.userData.c&&x.userData.c.side===sd&&sexOk(x.userData.sys)&&/^(muscular|articular)$/.test(BS(x.userData.sys))&&T[1].test(x.userData.c.en));if(!L.length)continue;
+    const k=T[0]+S;delete GX[k];const A=sum(gxGroup(T,S));deform([]);for(const m of L){delete m.userData.rest;delete m.userData.restN;deformed.delete(m);}delete GX[k];const g=gxGroupGen(T,S);let r=g.next();let pasos=1;
+    /* las posiciones vivas cambian a mitad, como al mover la pieza por primera vez */const P=L.map(m=>m.geometry.attributes.position.array.slice());for(const m of L){const a=m.geometry.attributes.position.array;for(let i=0;i<a.length;i++)a[i]+=0.05;}while(!r.done){r=g.next();pasos++;}
+    L.forEach((m,i)=>m.geometry.attributes.position.array.set(P[i]));o.push([k,pasos,sum(r.value)===A]);delete GX[k];}return o;})()`);
+  for(const [k,pasos,igual] of rg)di(igual&&pasos>1,'grafo '+k+' en '+pasos+' partes'+(igual?'':' · distinto'));
   for(const [k,movido,n] of r)di(movido&&!n,'campo '+k+(movido?'':' (el hueso no se movió: no se ha probado)')+(n?' · '+n+' celdas distintas':''));await S.b.close();}
  if(QUE.includes('campos')){/* preparar el ciclo o dejar una postura en espera no cambia el estado de la sentadilla, la marcha ni el cuerpo: si no, cambiarían los huesos */const S=await nueva('m');await quieto(S);
   const r=await S.ev(`(()=>{const f=()=>JSON.stringify([SQ.p,SQ.lastPitch,SQ.lv,SQ.st,SQ.base,SQ.bottom,SQ.root,SQ.cur,gait.p,gait.pat,body.position.toArray(),body.quaternion.toArray()]),o=[];
