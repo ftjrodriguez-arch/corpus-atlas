@@ -2843,6 +2843,8 @@ function weightsFor0(m,jn){
   if(/^(sc|acr|shoulder)_/.test(jn)){/* la pared del tronco y la musculatura de la columna no siguen a la cintura escapular (las costillas tampoco se mueven); el rodete va entero con la glenoides */
     const en=u.c?u.c.en:'';if(TRNK_W.test(en)||ABDWALL.test(en)||(en==='Glenoid labrum'&&jn[1]==='h')){u.W[jn]=null;return null;}
     if(en==='Glenoid labrum'||/^((Medial|Lateral) head of triceps brachii|Brachialis muscle|Brachial fascia|(Medial|Lateral) intermuscular septum of arm)$/.test(en)){/* y los que nacen solo en el húmero lo siguen enteros */u.W[jn]=u.c.side===(jn.endsWith('_R')?'derecho':'izquierdo')?new Float32Array((u.rest||m.geometry.attributes.position.array).length/3).fill(1):null;return u.W[jn];}}
+  if(/^(hip|knee)_/.test(jn)&&u.sys==='muscular'&&(jn[0]==='h'?/^(Vastus (lateralis|medialis|intermedius) muscle|Short head of biceps femoris)$/:/^(Soleus muscle|Tibialis (anterior|posterior) muscle|Fibularis .* muscle|Extensor (digitorum|hallucis) longus|Tendon of extensor digitorum longus|Flexor (digitorum|hallucis) longus)$/).test(u.c.en)){/* nacen solo en el fémur, o solo en la tibia y el peroné: los siguen enteros. Con el peso por cercanía quedaban dentro de la diáfisis */
+    u.W[jn]=u.c.side===(jn.endsWith('_R')?'derecho':'izquierdo')?new Float32Array((u.rest||m.geometry.attributes.position.array).length/3).fill(1):null;return u.W[jn];}
   {const r=shRig(m,jn);if(r!==undefined){u.W[jn]=r;return r;}}
   /* los huesos son piezas rígidas: cada uno sigue entero a su articulación o no se mueve (aunque falten los datos de contacto) */
   if(!SKIN&&BS(u.sys)==='oseo'){const MJ=jn.match(/^(sc|acr|shoulder|elbow|fore|wrist|hip|knee|ankle)_([RL])$/);if(MJ){const pr=skPartOf(m),fv=(pr==='ax'||/_$/.test(pr))?0:skF(pr,MJ[1],MJ[2]);u.W[jn]=fv?new Float32Array((u.rest||m.geometry.attributes.position.array).length/3).fill(fv):null;return u.W[jn];}}
@@ -2954,9 +2956,12 @@ function itbAt(G,y,z){const a=(y-G.y0)/G.h,b=(z-G.z0)/G.h,i=Math.floor(a),j=Math
 /* movimiento de la rótula en el plano sagital para un giro φ, un acercamiento d y una inclinación b */
 function patT(phi,d,b){const A=D(phi+b),f=D(phi),g=D(b),cf=Math.cos(f),sf=Math.sin(f),[cy,cz]=KX_C,ky=cy-(cy*Math.cos(g)-cz*Math.sin(g)),kz=cz-(cy*Math.sin(g)+cz*Math.cos(g)),l=Math.hypot(cy,cz),e=d/1000/l;
   const ey=ky+cy*e,ez=kz+cz*e;return {A,c:Math.cos(A),s:Math.sin(A),ty:ey*cf-ez*sf,tz:ey*sf+ez*cf};}
+/* al girar la tibia sobre su eje, la tuberosidad se desplaza y el tendón arrastra la rótula en parte (fracción KX_RX, ajustada para que no choquen) */
+const KX_RX=0.4;
+function kxDx(o){const v=_kx.set(0,-0.056,0.037).applyAxisAngle(o.ax,o.ang);return v.x*KX_RX;}
 function kxInit(m,o){const u=m.userData,c=u.c,S=c&&/^knee_(R|L)$/.exec(o.jn);if(!S||c.side!==(S[1]==='R'?'derecho':'izquierdo'))return null;const ins=u.sys==='insercion',pat=ins||KX_P.test(c.en);if(!pat&&!KX_RE.test(c.en))return null;
   let th=2*Math.atan2(o.ax.x*Math.sin(o.ang/2),Math.cos(o.ang/2));if(th>Math.PI)th-=2*Math.PI;th*=180/Math.PI;
-  const K={p:o.p,row:patRow(th,0),th,fl:S[1]==='R'?1:-1,mode:ins||c.en==='Patella'?1:c.en==='Articular capsule of knee joint'?3:c.en==='Medial patellofemoral ligament'?4:pat?2:0,o};K.T=patT(K.row[1],K.row[2],K.row[3]);
+  const K={p:o.p,row:patRow(th,0),th,fl:S[1]==='R'?1:-1,mode:ins||c.en==='Patella'?1:c.en==='Articular capsule of knee joint'?3:c.en==='Medial patellofemoral ligament'?4:pat?2:0,o};K.T=patT(K.row[1],K.row[2],K.row[3]);K.dx=kxDx(o);
   const r=K.row;K.Dl=Math.max(0,D(r[1])*(Math.hypot(KX_Y[0],0.046)+r[2]/1000*0.7));K.L=/^Rectus/.test(c.en)?0.36:0.2;K.G=K.mode||th<=0?null:itbGrid(S[1]);
   if((K.mode===2||K.mode===4)&&(!u.kxT||u.kxG!==m.geometry)){const sd=c.side,f=re=>{const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?boneHash(L):null;},a=f(/^Patella$/),b=f(K.mode===4?/^Femur$/:/^Tibia$/),R=u.rest;if(!a||!b)return null;
     u.kxG=m.geometry;u.kxT=new Float32Array(R.length/3);for(let i=0;i<u.kxT.length;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],x=a(p),y=b(p);u.kxT[i]=x/(x+y+1e-7);}
@@ -2980,7 +2985,8 @@ function pflWrap(K,u,F){if(!F||K.th<=0)return null;const R=u.rest,n=R.length/3,N
   const H=new Float64Array(NT*NV);for(let k=1;k<NT-1;k++)for(let j=0;j<NV;j++){const C=u.kxC[k*NV+j];let h=0;for(;h<0.022;h+=0.0004){pflMap(K,k/(NT-1),C[0],C[1],C[2],h);const d=bsdfAt(F,KXO[0],KXO[1],KXO[2]);if(d===null||d>=0.0012)break;}H[k*NV+j]=h;}
   let S=H.slice();for(let it=0;it<10;it++){const Q=S.slice();for(let k=1;k<NT-1;k++)for(let j=0;j<NV;j++){const q=k*NV+j,l=S[q-(j?1:0)],r=S[q+(j<NV-1?1:0)];S[q]=Math.max(H[q],0.4*Q[q]+0.2*(Q[q-NV]+Q[q+NV])+0.1*(l+r));}}
   return (t,w)=>{const a=Math.min(NT-1.001,Math.max(0,t*(NT-1))),b=Math.min(NV-1.001,Math.max(0,w*(NV-1))),k=a|0,j=b|0,f=a-k,g=b-j,q=k*NV+j;return (S[q]*(1-g)+S[q+1]*g)*(1-f)+(S[q+NV]*(1-g)+S[q+NV+1]*g)*f;};}
-function kxMap(K,i,x,y0,z0){const y=y0-K.p.y,z=z0-K.p.z;KXO[0]=x;if(K.mode===1){kxPt(K.T,K,y,z);return 1;}
+function kxMap(K,i,x,y0,z0){const r=kxMap0(K,i,x,y0,z0);if(r&&K.dx){const y=y0-K.p.y,e=K.mode===1?1:K.mode===2?1-K.t[i]:y>KX_Y[0]?1-kxSS((y-KX_Y[0])/0.1):y<KX_Y[1]?Math.max(0,1-(KX_Y[1]-y)/(KX_Y[1]-KX_Y[2])):1;if(K.mode!==4)KXO[0]+=K.dx*e;}return r;}
+function kxMap0(K,i,x,y0,z0){const y=y0-K.p.y,z=z0-K.p.z;KXO[0]=x;if(K.mode===1){kxPt(K.T,K,y,z);return 1;}
   if(K.mode===2){kxPt(K.T,K,y,z);kxTib(K,K.t[i],x,y0,z0);return 1;}
   if(K.mode===4){pflMap(K,K.t[i],x,y,z,K.wr?K.wr(K.t[i],K.v[i]):0);return 1;}
   const s=Math.max(0,y-KX_Y[0]),ss=kxSS;if(s>=K.L){KXO[1]=y0;KXO[2]=z0;KXO[3]=0;return 2;}kxPr(y);const zb=KXP[0],zr=KXP[1];
@@ -3307,7 +3313,9 @@ const GX_REG={
  /* codo: H húmero, U cúbito, A radio (se mueve con el cúbito) */
  el:{p:'elbow',j:['elbow'],m:[null,[],['elbow']],b:[['Humerus',1],['Ulna',2],['Radius',2]],N:{H:1,U:2,A:2}},
  /* pronación y supinación: antes de flexionar el codo; H húmero y U cúbito están quietos y Q radio gira */
- fo:{p:'elbow',j:['fore'],m:[null,[],['fore']],b:[['Ulna',1],['Radius',2]],N:{H:1,U:1,Q:2}}};
+ fo:{p:'elbow',j:['fore'],m:[null,[],['fore']],b:[['Ulna',1],['Radius',2]],N:{H:1,U:1,Q:2}},
+ /* rodilla: M fémur, N tibia, L peroné y K rótula (su movimiento es el del aparato extensor, no el de la articulación) */
+ kn:{p:'knee',j:['knee'],m:[null,[],['knee'],['rot']],b:[['Femur',1],['Tibia',2],['Fibula',2]],N:{M:1,N:2,L:2,K:3}}};
 const GX_T=[
  ['delt',/^(Clavicular|Acromial|Scapular spinal) part of deltoid muscle$/,120,[['C',4],['S',4,(x,y,z)=>y>18||z<-34],['H',4,(x,y)=>y<-72]],{th:0.016,inv:/^Deltoid fascia$/}],
  ['supra',/^Supraspinatus muscle$/,50,[['S',4,x=>x<-22],['H',4,x=>x>12]],{}],
@@ -3333,6 +3341,9 @@ const GX_T=[
  ['capc',/^Articular capsule of elbow joint$/,90,[['H',3.5,(x,y)=>y>14||x<-24],['U',3.5,(x,y)=>y<-8],['A',3.5,(x,y)=>y<-8]],{reg:'el'}],
  /* origen epicondíleo de los extensores: solo el tramo que cruza el codo */
  ['exc',/^(Extensor carpi radialis brevis|Extensor digitorum|Extensor digiti minimi|Humeral head of extensor carpi ulnaris|Supinator)$/,130,[['H',4],['U',99,(x,y)=>y<-65],['U',3.5,(x,y)=>y<-16,/^Sup/],['A',3.5,(x,y)=>y<-25,/^Sup/]],{reg:'el',y:-110,yb:2,cap:0.014,fam:[/brevis/,/digitorum/,/minimi/,/ulnaris/,/^Sup/]}],
+ ['gem',/^((Medial|Lateral) head of gastrocnemius|Plantaris muscle)$/,150,[['M',4],['N',99,(x,y)=>y<-125]],{reg:'kn',rec:1,y:-150,yb:2,fam:[/^Medial/,/^Lateral/,/^Plantaris/]}],
+ ['pop',/^Popliteus muscle$/,50,[['M',4,x=>x>25],['N',4]],{reg:'kn'}],
+ ['capk',/^Articular capsule of knee joint$/,130,[['K',5],['M',3,(x,y)=>y>2],['N',3.5,(x,y)=>y<-25]],{reg:'kn'}],
  ['flex',/^((Superficial|Deep) head of pronator teres|(Humeral|Ulnar) head of flexor carpi ulnaris|(Humero-ulnar|Radial) head of flexor digitorum superficialis|Flexor digitorum profundus|Flexor carpi radialis|Palmaris longus muscle)$/,270,
   [['H',4],['U',4,(x,y)=>y>-120,/ulnaris|profundus/],['U',4,(x,y)=>y>-40,/superficialis|teres/],['Q',4,(x,y)=>y<-90,/teres/],['Q',4,(x,y)=>y>-125,/^Radial/],['Q',99,(x,y)=>y<-222]],{reg:'fo',rec:1,k:5,fam:[/^Radial/,/teres/,/ulnaris/,/superficialis/,/profundus/,/radialis/,/Palmaris/]}],
  ['ext',/^(Extensor carpi radialis (longus|brevis)|Brachioradialis muscle|Extensor digitorum|Extensor digiti minimi|(Humeral|Ulnar) head of extensor carpi ulnaris|Abductor pollicis longus|Extensor pollicis brevis)$/,270,
@@ -3350,7 +3361,7 @@ const GX_PG=['delt','bsh','blo','tri','cora','lat','pec','trap','infra','subs','
 const GX_TUB=/^(nervioso_periferico|arterial|venoso|linfatico|bolsas)$/;
 const GX_ANY=new Map();/* ¿alguna entrada usa esta pieza? (por nombre, una vez) */
 function gxAny(en){let v=GX_ANY.get(en);if(v===undefined)GX_ANY.set(en,v=GX_PA.test(en)||GX_PT.test(en)||GX_T.some(t=>t[1].test(en)||(t[4].inv&&t[4].inv.test(en))));return v;}
-const GX_B={T:/^(Vertebra .*|Atlas|Axis|Sacrum|Hip bone|Occipital bone)$/,E:/^(Body of sternum|Manubrium of sternum|Xiphoid process|Costal cartilage .*)$/,R:/ rib$/,C:/^Clavicle$/,S:/^Scapula$/,H:/^Humerus$/,U:/^Ulna$/,Q:/^Radius$/,A:/^Radius$/};
+const GX_B={T:/^(Vertebra .*|Atlas|Axis|Sacrum|Hip bone|Occipital bone)$/,E:/^(Body of sternum|Manubrium of sternum|Xiphoid process|Costal cartilage .*)$/,R:/ rib$/,C:/^Clavicle$/,S:/^Scapula$/,H:/^Humerus$/,U:/^Ulna$/,Q:/^Radius$/,A:/^Radius$/,M:/^Femur$/,N:/^Tibia$/,L:/^Fibula$/,K:/^Patella$/};
 const gxReg=T=>GX_REG[T[4].reg||'sh'];const GX={};let GX_IT=1,GX_FW=0.2,GX_KC=8,GX_RW=6;
 function gxHash(S,k){const key='gx'+k+S;if(BONEH[key])return BONEH[key];const sd=S==='R'?'derecho':'izquierdo',re=GX_B[k],cs=0.006,H=new Map();let n=0;
   for(const m of meshes){const c=m.userData.c;if(!c||!sexOk(m.userData.sys)||!/^(oseo|articular)$/.test(BS(m.userData.sys))||!re.test(c.en)||(c.side&&c.side!==sd))continue;if(k==='R'&&/^Costal cartilage/.test(c.en))continue;
@@ -3409,9 +3420,12 @@ function gxOut(F,b){const e=F.h*0.5;for(let k=0;k<2;k++){const x=KXO[0],y=KXO[1]
 function gxPush(P,L,nl,cl,FR,soft){for(let b=0;b<cl.F.length;b++){const F=cl.F[b],c=cl.o[b],m=FR[cl.fr[b]];if(!F)continue;for(let q=0;q<nl;q++){const i=L?L[q]:q,k=i*3,dx=P[k]-m[9],dy=P[k+1]-m[10],dz=P[k+2]-m[11],x=m[0]*dx+m[3]*dy+m[6]*dz,y=m[1]*dx+m[4]*dy+m[7]*dz,z=m[2]*dx+m[5]*dy+m[8]*dz,d=bsdfAt(F,x,y,z);if(d===null||d>=c[i])continue;
       KXO[0]=x;KXO[1]=y;KXO[2]=z;if(soft)gxOut(F,c[i]);else sdfPush(F,c[i],0.02);const ex=KXO[0],ey=KXO[1],ez=KXO[2];P[k]=m[0]*ex+m[1]*ey+m[2]*ez+m[9];P[k+1]=m[3]*ex+m[4]*ey+m[5]*ez+m[10];P[k+2]=m[6]*ex+m[7]*ey+m[8]*ez+m[11];}}
   if(cl.T){const M=cl.T.map,c=cl.o[cl.F.length];for(let q=0;q<nl;q++){const i=L?L[q]:q,k=i*3,g=gxThx(M,P[k],P[k+1],P[k+2]);if(g>=c[i])continue;const x=P[k],z=P[k+2]-M.zc,r=Math.hypot(x,z),f=(r+Math.min(c[i]-g,0.03))/r;P[k]=x*f;P[k+2]=M.zc+z*f;}}}
+/* movimiento de la rótula en la fracción f del giro de la rodilla, con la misma tabla que el aparato extensor (PAT_K) */
+function gxPat(ops,f){const o=ops[0],a=o.ang*(f===undefined?1:f);let th=2*Math.atan2(o.ax.x*Math.sin(a/2),Math.cos(a/2));if(th>Math.PI)th-=2*Math.PI;const r=patRow(th*180/Math.PI,0),T=patT(r[1],r[2],r[3]),p=o.p;
+  return Object.assign([1,0,0,0,T.c,-T.s,0,T.s,T.c,kxDx({ax:o.ax,ang:a}),p.y+T.ty-p.y*T.c+p.z*T.s,p.z+T.tz-p.y*T.s-p.z*T.c],{q:new Q().setFromAxisAngle(new V3(1,0,0),T.A)});}
 /* matriz (9 + traslación) de cada hueso: 1 tronco, 2 clavícula, 3 escápula, 4 húmero. «f» es la fracción del giro */
 const _gxq=new Q(),_gxq2=new Q(),_gxv=new V3();
-function gxMat(ops,names,f){const q=new Q(),p=new V3();for(const o of ops){if(!names.includes(o.jn.split('_')[0]))continue;_gxq.setFromAxisAngle(o.ax,o.ang*(f===undefined?1:f));q.premultiply(_gxq);p.sub(o.p).applyQuaternion(_gxq).add(o.p);}
+function gxMat(ops,names,f){if(names[0]==='rot')return gxPat(ops,f);const q=new Q(),p=new V3();for(const o of ops){if(!names.includes(o.jn.split('_')[0]))continue;_gxq.setFromAxisAngle(o.ax,o.ang*(f===undefined?1:f));q.premultiply(_gxq);p.sub(o.p).applyQuaternion(_gxq).add(o.p);}
   const e=new THREE.Matrix4().makeRotationFromQuaternion(q).elements;return Object.assign([e[0],e[4],e[8],e[1],e[5],e[9],e[2],e[6],e[10],p.x,p.y,p.z],{q});}
 /* el giro del húmero respecto a la escápula se separa en torsión sobre su eje largo y balanceo: con el brazo arriba el giro único ronda
    los 180°, cambia de sentido entre un grado y el siguiente y los músculos saltaban al otro lado del hueso */
