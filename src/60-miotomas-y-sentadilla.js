@@ -172,12 +172,12 @@ function sqLegFoot(S,A,rq,v,st){const res=v=>{const f=sqFootState(S,sqLegQ0(S,A,
   return v;}
 /* con las posturas en la GPU (o pedida la canónica), cada pierna parte siempre de su postura de pie y la pelvis de 0: la postura depende solo
    de la profundidad, no del camino por el que se ha llegado (antes partía de la solución anterior, SQ.lv y SQ.lastPitch) */
-const sqCanon=()=>!!(SQ.canon||KP.ok&&KP.on);
+const sqCanon=()=>true;/* siempre, también con ?cpu o si las claves se desactivan: la postura depende solo de la profundidad (al parar, la subida cambia hasta 4,7 mm frente a 466e8f1: es la histéresis que se quita) */
 function sqLegSolve(S,A,rq){const st=sqStance(S);SQ.lv=SQ.lv||{};const prev=(SQ.lv[S]||st.v).slice();
   const lim=30*Math.min(1,A.K/70);
   const at=r=>{const v=sqLegFoot(S,A,rq,[prev[0],prev[1],prev[2],r],st);return {v,off:sqFootState(S,sqLegQ0(S,A,v),rq)[3]-SQ_KNEE_OFF};};
   let best=at(Math.max(-lim,Math.min(lim,prev[3]||0)));
-  if(lim>0.5&&(SQ.canon||KP.ok&&KP.on||Math.abs(best.off)>1)){/* con las posturas en la GPU siempre se busca la raíz: así la postura depende solo de la profundidad y no de por dónde se ha llegado (antes solo se corregía si la rodilla se apartaba más de 1 mm) */ /* la desviación de la rodilla cambia de forma monótona con la rotación de la tibia */
+  if(lim>0.5&&(sqCanon()||Math.abs(best.off)>1)){/* con las posturas en la GPU siempre se busca la raíz: así la postura depende solo de la profundidad y no de por dónde se ha llegado (antes solo se corregía si la rodilla se apartaba más de 1 mm) */ /* la desviación de la rodilla cambia de forma monótona con la rotación de la tibia */
     let a=-lim,b=lim,fa=at(a),fb=at(b);
     if(fa.off*fb.off>0)best=Math.abs(fa.off)<Math.abs(fb.off)?fa:fb;
     else for(let i=0;i<14;i++){const m=(a+b)/2,fm=at(m);if(fm.off*fa.off>0){a=m;fa=fm;}else{b=m;fb=fm;}best=Math.abs(fa.off)<Math.abs(fb.off)?fa:fb;}}

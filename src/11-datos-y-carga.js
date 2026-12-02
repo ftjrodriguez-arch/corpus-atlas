@@ -2,6 +2,15 @@
 let FEM_INFO={},INFO_READY=false;let CAT={},INFO={mus:{},lig:{},bone:{},rest:{}},RIG=null,EX={lm:{},dep:{},reg:{}},SAMPLE=null;
 const DEPTH_OFF=new Set(store.get('depthOff',[]));
 const meshes=[];const byId={};
+/* normales nulas: computeVertexNormals deja a cero los vértices que solo tocan triángulos degenerados (mamas de la mujer: ligamentos
+   suspensorios 45, grasa 10, lóbulos 3, senos lactíferos 1). Se rellenan con la media de sus vecinos y, si no hay, hacia fuera del centro */
+function nrmNull(g){const N=g.attributes.normal&&g.attributes.normal.array,P=g.attributes.position&&g.attributes.position.array;if(!N||!P)return;const n=N.length/3,bad=[];
+  for(let i=0;i<n;i++){const l=Math.hypot(N[i*3],N[i*3+1],N[i*3+2]);if(!(l>0.5))bad.push(i);}if(!bad.length)return;const B=new Set(bad),I=g.index?g.index.array:null;
+  for(let it=0;it<4&&B.size;it++){const acc=new Map();const tri=(a,b,c)=>{for(const [x,y,z] of [[a,b,c],[b,c,a],[c,a,b]])if(B.has(x))for(const v of [y,z])if(!B.has(v)){let s=acc.get(x);if(!s)acc.set(x,s=[0,0,0]);s[0]+=N[v*3];s[1]+=N[v*3+1];s[2]+=N[v*3+2];}};
+    if(I)for(let k=0;k<I.length;k+=3)tri(I[k],I[k+1],I[k+2]);else for(let k=0;k+2<n;k+=3)tri(k,k+1,k+2);
+    for(const [x,s] of acc){const l=Math.hypot(s[0],s[1],s[2]);if(l>1e-9){N[x*3]=s[0]/l;N[x*3+1]=s[1]/l;N[x*3+2]=s[2]/l;B.delete(x);}}if(!acc.size)break;}
+  if(B.size){if(!g.boundingSphere)g.computeBoundingSphere();const c=g.boundingSphere.center;for(const x of B){let a=P[x*3]-c.x,b=P[x*3+1]-c.y,d=P[x*3+2]-c.z;const l=Math.hypot(a,b,d)||1;if(l<1e-9){a=0;b=1;d=0;}N[x*3]=a/l;N[x*3+1]=b/l;N[x*3+2]=d/l;}}
+  g.attributes.normal.needsUpdate=true;}
 const fam=n=>n.replace(/^(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth) /,'').replace(/ of (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth) (rib|finger)/,' of $2').replace(/Vertebra [CTL]\d+/,'Vertebra');
 const parentName=en=>en.replace(/^.*?\b(head|part|belly|parts|heads) of (the )?/i,'');
 const mnorm=s=>norm(s).replace(/\bmuscles?\b/g,'').replace(/\s+/g,' ').trim();
@@ -61,7 +70,7 @@ function nuevosGeo(q){let pos,idx;
   else{const P=q.p;pos=new Float32Array(P.length);for(let i=0;i<P.length;i++)pos[i]=P[i]*1e-5;}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   geo.setIndex(new THREE.BufferAttribute(pos.length/3<65536?new Uint16Array(q.i):new Uint32Array(q.i),1));
-  setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();return geo;}
+  setVattr(geo,null);geo.computeVertexNormals();nrmNull(geo);geo.computeBoundingSphere();return geo;}
 /* v173: partes que faltan en una pieza del atlas (clave «sum» de nuevos.json, con el id de la pieza): se unen a su malla, en baja y en
    alta resolución, para que siga siendo una sola pieza al seleccionarla, buscarla o moverla. Hoy, los interóseos palmares 1.º y 2.º */
 function sumGeo(id,g){const q=NUEVOS&&NUEVOS.sum&&NUEVOS.sum.find(x=>x.id===id);if(!q)return;const e=nuevosGeo(q),a=g.attributes.position,b=e.attributes.position,n=a.count,N=n+b.count,P=new Float32Array(N*3),V=new Uint8Array(N*3),ia=g.index.array,ib=e.index.array,I=new Uint32Array(ia.length+ib.length);
@@ -107,7 +116,7 @@ function loadSys(k){
         const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
         const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
         setVattr(geo,o.geometry.attributes.color);sumGeo(o.name,geo);tenFix(o.name,geo);cartFix(o.name,geo,'b');
-        geo.computeVertexNormals();geo.computeBoundingSphere();
+        geo.computeVertexNormals();nrmNull(geo);geo.computeBoundingSphere();
         const c=entry(o.name)||{id:o.name,en:o.name,es:o.name,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,MEMB.test(c.en)?'memb':SEMI.test(c.en)?'semi':''));m.userData={c,sys:k,state:''};
         applyTint(m);if(HRGEO[c.id]) swapGeo(m,HRGEO[c.id]);
@@ -150,7 +159,7 @@ function gltfMeshes(g,cb,file){g.scene.updateMatrixWorld(true);g.scene.traverse(
   if(file)seamFix(file,o.name,pos);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
-  setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo);cartFix(o.name,geo,'f');geo.computeVertexNormals();geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
+  setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo);cartFix(o.name,geo,'f');geo.computeVertexNormals();nrmNull(geo);geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
 function loadFemOvr(k){if(FOVR[k])return FOVR[k];
   FOVR[k]=fetchB64('m2/'+k+'__f.txt',()=>{}).then(buf=>SEAM_P.then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).then(g=>{
     const grp=SYS[k].group;

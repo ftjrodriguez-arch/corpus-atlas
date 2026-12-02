@@ -75,6 +75,11 @@ dibujan por software) y `CORPUS_BASE=ruta` sirve otro `index.html` con los mismo
     (`KP.trk.jumps`, `KP.trk.kinks`). Los saltos de la deformación que no vienen de los giros los sigue señalando `__kpSalto`.
   · Las muestras de cada pieza (`e.si`) se eligen al acabar las primeras posturas con todas ellas (`kpHotAll`): las de más
     desplazamiento y las de más curvatura.
+  · Al partir un tramo se espera que el error baje a la mitad (`KP.split=2`), no a la cuarta parte: así no se escapan los codos de la
+    deformación (gemelo de la mujer en la sentadilla, f ≈ 0,53).
+  · Coste: la marcha pasa de 48 a unas 90–98 posturas y de ~82 a ~93 MB de claves en la tarjeta; la sentadilla, de ~40 a ~60. La forma
+    definitiva tarda más (ver `rendimiento.js`). En teléfonos con poca memoria (`kpBudget`: 64 o 40 MB) la marcha se queda en el tope de
+    memoria antes de tener una clave en cada nudo (precisión con ese tope sin medir).
   · Tope: 96 posturas (`KP.maxPoses`); en la marcha, 48 más una por nudo. La memoria de las claves sigue limitada por `kpBudget`.
 - Hombro (flexión y abducción): aún fuera de límite (p99 1,1–1,6 mm, máx. hasta 3,8 mm). Su cálculo directo tiene saltos de giros
   (6 en la flexión derecha), 14 codos (ritmo escapulohumeral por tramos) y saltos de la deformación; en la cápsula la segunda
@@ -85,8 +90,10 @@ dibujan por software) y `CORPUS_BASE=ruta` sirve otro `index.html` con los mismo
 ## Preparación guardada
 
 `data/prep_m.bin` y `prep_f.bin` guardan lo que la preparación del movimiento solo calcula a partir de las mallas (campos de distancia,
-pesos caros, grafos y reparto). Si cambian las mallas, `rig.json`, `skinvox.json` o el código de la deformación (partes 20, 21 y 23),
-la app deja de usarlos (huella) y calcula como antes: regenéralos y compruébalos.
+pesos caros, grafos y reparto). Si cambian las mallas, `rig.json`, `skinvox.json`, el código de la deformación (partes 20, 21 y 23)
+o el nombre o el lado de una pieza en el catálogo (`ppKey` lleva id, sistema, `c.en` y `c.side`: los pesos dependen de ellos), la app
+deja de usarlos (huella) y calcula como antes: regenéralos y compruébalos. Si el archivo tarda en llegar, la app lo espera como mucho
+4 s por sesión en total (`ppWaitGen`); después calcula sin él.
 
     node ../prep/generar.js http://localhost:8765/index.html m,f
     node ../prep/comprobar.js http://localhost:8765/index.html m,f     (byte a byte con el cálculo directo)

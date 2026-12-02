@@ -22,7 +22,8 @@ function ppHash(list){let a=0x811c9dc5|0,b=0x01000193|0;const mix=x=>{a=Math.imu
     const n=x.byteLength,o=x.byteOffset;mix(n);const w=(o&3)===0?new Uint32Array(x.buffer,o,n>>2):null,u8=new Uint8Array(x.buffer,o,n);let i=0;
     if(w){let A=a,B=b;const L=w.length;for(;i<L;i++){const v=w[i];A=Math.imul(A^v,0x01000193);B=Math.imul(B^v,0x5bd1e995);B^=B>>>15;}a=A;b=B;i*=4;}for(;i<n;i++)mix(u8[i]);}
   return (a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');}
-const ppKey=m=>m.userData.c.id+'|'+m.userData.sys;
+/* la clave lleva el nombre y el lado del catálogo: los pesos dependen de ellos (c.en, c.side), y así la huella cambia si cambia el catálogo */
+const ppKey=m=>{const c=m.userData.c;return c.id+'|'+m.userData.sys+'|'+c.en+'|'+(c.side||'');};
 /* geometría de reposo de la malla: posiciones (las de reposo si ya se ha movido) e índices */
 function ppMH(m){const g=m.geometry;let h=PP.mh.get(g);if(!h){h=ppHash([m.userData.rest||g.attributes.position.array,g.index?g.index.array:null]);PP.mh.set(g,h);}return h;}
 function ppCode(){if(PP.code!==null)return PP.code;let t='';for(const s of document.scripts){const x=s.text;if(x&&x.includes(PP_M[0])){t=x;break;}}
@@ -49,7 +50,9 @@ function ppOpen(){if(PP.body===BODY||PP_OFF)return;PP.ok=false;PP.sec={};PP.kk=P
       if(PP.tok!==tok||BODY!==b)return;PP.sec=sec;PP.ok=true;})
     .catch(e=>console.warn('preparación guardada',e)).finally(()=>{if(PP.tok===tok)PP.wait=false;});}
 /* espera corta en la preparación por partes (gxHoldGen): PP_W acaba la tanda sin ocupar el hilo; si tarda más de 4 s, se calcula */
-function* ppWaitGen(){const t0=performance.now();while(PP.wait&&performance.now()-t0<4000)yield PP_W;}
+/* un único plazo de 4 s por sesión, desde la primera espera: antes volvía a empezar en cada tarea (con red lenta, la marcha no quedaba libre
+   hasta los 44 s). Vencido, ya no se espera más: se calcula como sin preparación guardada */
+let PP_T0=0;function* ppWaitGen(){if(!PP_T0)PP_T0=performance.now();while(PP.wait&&performance.now()-PP_T0<4000)yield PP_W;}
 function ppCampo(key,m){const C=PP.sec['c:'+key];if(!C||C.mk!==ppKey(m)||C.mh!==ppMH(m))return null;delete PP.sec['c:'+key];return C;}
 /* pesos de la pieza m para la articulación jn, con las marcas que dejó su cálculo */
 function ppPesos(m,jn){const u=m.userData,S=PP.sec['w:'+u.sys];if(!S||!u.c||!SKIN)return;/* las comprobaciones se repiten si cambian los huesos o la malla (alta resolución, cuerpo de mujer) */const bk=ppBoneKey()+ppSkinKey();if(S.okk!==bk){S.okk=bk;S.ok=S.bk===bk;}if(!S.ok)return;const E=S.m[ppKey(m)];if(!E)return;
