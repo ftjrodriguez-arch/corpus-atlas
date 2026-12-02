@@ -4970,7 +4970,7 @@ function kpQuant(e,P,N,I,out){const n=e.n,cx=e.cx,cy=e.cy,cz=e.cz,iq=1/e.q,i0=I[
     if(oz<0){const t=ox;ox=(1-Math.abs(oy))*(t<0?-1:1);oy=(1-Math.abs(t))*(oy<0?-1:1);}
     let w=(Math.round((ox+1)*127.5)-128)*256+Math.round((oy+1)*127.5);if(w===1)w=2;out[k+3]=w;}
   return cl;}
-function kpSampQ(e,P,I){const ns=e.ns,n=e.n,o=new Int16Array(ns*3),cx=e.cx,cy=e.cy,cz=e.cz,iq=1/e.q;for(let k=0;k<ns;k++){const j=Math.floor(k*n/ns)*3,x=P[j],y=P[j+1],z=P[j+2];
+function kpSampQ(e,P,I){const si=e.si,ns=si?si.length:e.ns,n=e.n,o=new Int16Array(ns*3),cx=e.cx,cy=e.cy,cz=e.cz,iq=1/e.q;for(let k=0;k<ns;k++){const j=(si?si[k]:Math.floor(k*n/ns))*3,x=P[j],y=P[j+1],z=P[j+2];
     o[k*3]=Math.max(-32767,Math.min(32767,Math.round((I[0]*x+I[4]*y+I[8]*z+I[12]-cx)*iq)));o[k*3+1]=Math.max(-32767,Math.min(32767,Math.round((I[1]*x+I[5]*y+I[9]*z+I[13]-cy)*iq)));o[k*3+2]=Math.max(-32767,Math.min(32767,Math.round((I[2]*x+I[6]*y+I[10]*z+I[14]-cz)*iq)));}return o;}
 function kpAttr(T,arr){const a=new THREE.BufferAttribute(arr,4);if(!KP.keep)a.onUpload(function(){this.array=null;});/* KP.keep (pruebas): conserva los datos para comparar con el cálculo directo */T.attrs.push(a);T.bytes+=arr.byteLength;return a;}
 /* claves de la pieza que rodean a s y la fracción entre ellas (solo las activas, si se pide) */
@@ -4981,11 +4981,17 @@ function kpBr(T,e,s,act){const K=e.K,R=T.hi-T.lo;let a=null,b=null;for(let i=0;i
   if(!a||!b)return null;const d=sb-sa;return {a,b,sa,sb,t:d>1e-12?(s-sa)/d:0};}
 /* una postura calculada llega a una pieza: si interpolando entre sus claves ya queda dentro de su tolerancia, no guarda nada.
    Devuelve el error (m) que tenía antes de guardarla; H acumula el histograma de errores de las muestras */
-function kpAdd(T,e,s,E,P,N,cache,H){if(e.rig&&e.K.length)return 0;const I=_km.copy(kpCar(E,e.set,cache)).invert().elements,sm=kpSampQ(e,P,I);let err=Infinity;
+/* muestras de cada pieza: una de cada ocho vértices y, además, los que más se deforman entre sus dos primeras posturas (e.si). Con solo las
+   regulares, unos pocos vértices muy deformados (vasto medial junto a la rótula en el puente: 5 mm) no se veían y la pieza no guardaba clave */
+function kpHot(e,P,I){const K0=e.K[0],F=K0.full,n=e.n,cx=e.cx,cy=e.cy,cz=e.cz,q=e.q,d=new Float32Array(n);
+  for(let i=0,j=0,k=0;i<n;i++,j+=3,k+=4){const x=P[j],y=P[j+1],z=P[j+2],a=(I[0]*x+I[4]*y+I[8]*z+I[12]-cx)/q-F[k],b=(I[1]*x+I[5]*y+I[9]*z+I[13]-cy)/q-F[k+1],c=(I[2]*x+I[6]*y+I[10]*z+I[14]-cz)/q-F[k+2];d[i]=a*a+b*b+c*c;}
+  const H=Math.min(n,Math.max(24,Math.ceil(n/16))),idx=Uint32Array.from({length:n},(_,i)=>i).sort((a,b)=>d[b]-d[a]),S=new Set();for(let k=0;k<e.ns;k++)S.add(Math.floor(k*n/e.ns));for(let k=0;k<H;k++)S.add(idx[k]);
+  e.si=Int32Array.from([...S].sort((a,b)=>a-b));const sm=new Int16Array(e.si.length*3);for(let k=0;k<e.si.length;k++){const o=e.si[k]*4;sm[k*3]=F[o];sm[k*3+1]=F[o+1];sm[k*3+2]=F[o+2];}K0.sm=sm;K0.full=null;}
+function kpAdd(T,e,s,E,P,N,cache,H){if(e.rig&&e.K.length)return 0;const I=_km.copy(kpCar(E,e.set,cache)).invert().elements;if(e.K.length===1&&e.K[0].full&&e.K[0].s!==s)kpHot(e,P,I);const sm=kpSampQ(e,P,I);let err=Infinity;
   if(e.K.length){for(const k of e.K)if(k.s===s)return 0;const br=kpBr(T,e,s,false),A=br.a.sm,B=br.b.sm,t=br.t,q=e.q;let mx=0;
     for(let i=0;i<sm.length;i+=3){const dx=A[i]+(B[i]-A[i])*t-sm[i],dy=A[i+1]+(B[i+1]-A[i+1])*t-sm[i+1],dz=A[i+2]+(B[i+2]-A[i+2])*t-sm[i+2],d=dx*dx+dy*dy+dz*dz;if(d>mx)mx=d;if(H){const h=Math.sqrt(d)*q*20000;H[h>100?100:h|0]++;}}
     err=Math.sqrt(mx)*q;if(err<=e.tol)return err;}
-  const out=new Int16Array(e.n*4),cl=kpQuant(e,P,N,I,out);if(cl){KP.stats.clamp+=cl;(KP.stats.who=KP.stats.who||{})[e.m.userData.c.id]=e.set.k+' s='+s;}const key={s,a:kpAttr(T,out),sm,on:!KP.show||!e.K.length};let i=0;while(i<e.K.length&&e.K[i].s<s)i++;e.K.splice(i,0,key);if(!key.on)e.pend++;KP.stats.keys++;return err;}
+  const out=new Int16Array(e.n*4),cl=kpQuant(e,P,N,I,out);if(cl){KP.stats.clamp+=cl;(KP.stats.who=KP.stats.who||{})[e.m.userData.c.id]=e.set.k+' s='+s;}const key={s,a:kpAttr(T,out),sm,on:!KP.show||!e.K.length,full:!e.K.length&&!e.si?out:null/* hasta elegir las muestras (kpHot) */};let i=0;while(i<e.K.length&&e.K[i].s<s)i++;e.K.splice(i,0,key);if(!key.on)e.pend++;KP.stats.keys++;return err;}
 /* calcula la postura de s con el deform completo, sin dejar rastro en lo que se ve */
 function kpPoseCPU(T,s,fn){const A=kpSort(T.cx.at(s)),E=kpOps(A);
   const sv={sig:MUS_SIG,prev:MUS_PREV,hq:MUS_HQ,in:SHP_IN,shp:SHP,shq:SHP_HQ,gxlp:GXLP},nM=meshes.length,ver=new Int32Array(nM*2);for(let i=0;i<nM;i++){const g=meshes[i].geometry.attributes;ver[i*2]=g.position.version;ver[i*2+1]=g.normal?g.normal.version:0;}
@@ -5040,7 +5046,7 @@ function kpJobEnd(T,J){T.job=null;KP.stats.builds++;KP.stats.ms+=J.ms;KP.costB=J
     const K=T.P.map(q=>q.s).sort((a,b)=>a-b);for(let i=0;i+1<K.length;i++)T.q.push({a:K[i],b:K[i+1],est:Infinity});if(T.cyc)T.q.push({a:K[K.length-1],b:K[0]+(T.hi-T.lo),est:Infinity});}
   if(!T.first.length&&!T.q.length)kpDone(T);}
 /* terminado: las piezas que no han necesitado más que una clave se tratan como rígidas (sin búfer, y agrupables) */
-function kpDone(T){T.done=true;T.q.length=0;for(const e of T.es)if(e.K.length===1&&kpIsRest(e))e.rig=true;}
+function kpDone(T){T.done=true;T.q.length=0;for(const e of T.es)for(const k of e.K)k.full=null;for(const e of T.es)if(e.K.length===1&&kpIsRest(e))e.rig=true;}
 /* ¿su única clave es la forma de reposo? Una pieza puede tener una sola clave y estar deformada (el antebrazo en pronación durante toda la sentadilla): esa no es rígida */
 const KP_ID=new THREE.Matrix4();
 function kpIsRest(e){const k=e.K[0];if(!k||!k.sm)return false;const u=e.m.userData,r=kpSampQ(e,u.rest||e.geo.attributes.position.array,KP_ID.elements),s=k.sm;for(let i=0;i<r.length;i++){const d=r[i]-s[i];if(d>2||d<-2)return false;}return true;}
