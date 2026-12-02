@@ -170,6 +170,9 @@ function sqLegFoot(S,A,rq,v,st){const res=v=>{const f=sqFootState(S,sqLegQ0(S,A,
     const J=[[],[],[]];for(let j=0;j<3;j++){const w=v.slice();w[j]+=0.5;const r1=res(w);for(let i=0;i<3;i++)J[i][j]=(r1[i]-r0[i])/0.5;}
     const d=sqLin(J,r0.map(x=>-x));if(!d)break;for(let j=0;j<3;j++)v[j]=Math.max(lim[j][0],Math.min(lim[j][1],v[j]+Math.max(-12,Math.min(12,d[j]))));}
   return v;}
+/* con las posturas en la GPU (o pedida la canónica), cada pierna parte siempre de su postura de pie y la pelvis de 0: la postura depende solo
+   de la profundidad, no del camino por el que se ha llegado (antes partía de la solución anterior, SQ.lv y SQ.lastPitch) */
+const sqCanon=()=>!!(SQ.canon||KP.ok&&KP.on);
 function sqLegSolve(S,A,rq){const st=sqStance(S);SQ.lv=SQ.lv||{};const prev=(SQ.lv[S]||st.v).slice();
   const lim=30*Math.min(1,A.K/70);
   const at=r=>{const v=sqLegFoot(S,A,rq,[prev[0],prev[1],prev[2],r],st);return {v,off:sqFootState(S,sqLegQ0(S,A,v),rq)[3]-SQ_KNEE_OFF};};
@@ -183,7 +186,7 @@ function sqLegSolve(S,A,rq){const st=sqStance(S);SQ.lv=SQ.lv||{};const prev=(SQ.
 function sqLin(M,b){const n=b.length,a=M.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(a[r][c])>Math.abs(a[p][c]))p=r;if(Math.abs(a[p][c])<1e-9)return null;[a[c],a[p]]=[a[p],a[c]];
     for(let r=0;r<n;r++){if(r===c)continue;const f=a[r][c]/a[c][c];for(let k=c;k<=n;k++)a[r][k]-=f*a[c][k];}}return a.map((r,i)=>r[n]/r[i]);}
 /* giro de pelvis (anteversión) que deja los pies planos, resuelto junto con las piernas, y desplazamiento que deja los tobillos en su sitio */
-function sqRoot(A){let pitch=SQ.lastPitch||0,qs={},rq=new Q();
+function sqRoot(A){const cn=sqCanon();if(cn)SQ.lv={};/* canónica: cada pierna parte de su postura de pie y se afina en 3 pasadas */let pitch=cn?0:SQ.lastPitch||0,qs={},rq=new Q();
   for(let pass=0;pass<3;pass++){rq=new Q().setFromAxisAngle(new V3(1,0,0),pitch);
     for(const S of ['R','L'])qs[S]=sqLegQ0(S,A,sqLegSolve(S,A,rq));
     let pr=0;for(const S of ['R','L']){const h=sqChain(new V3(...RIG['heel_'+S]),S,qs[S]),t=sqChain(new V3(...RIG['toe_'+S]),S,qs[S]),h0=new V3(...RIG['heel_'+S]),t0=new V3(...RIG['toe_'+S]);

@@ -9,9 +9,9 @@
    Los puntos que pasan de 3 mm se listan por pieza: hay que comprobar que el cálculo directo ya salta ahí (ver LEEME.md).
    Sale con 0 si todo está dentro, 1 si algo se pasa y 2 si no puede terminar. */
 const {abrir,preparar,espera}=require('./comun_mov.js');
-const URL=process.argv[2],CUERPO=process.argv[3]||'m',QUE=(process.argv[4]||'marcha,sentadilla').split(','),N=+(process.argv[5]||23);
+const NMAX=+(process.env.NORMAL_MAX||30)/* máximo error de la normal (grados) */,URL=process.argv[2],CUERPO=process.argv[3]||'m',QUE=(process.argv[4]||'marcha,sentadilla').split(','),N=+(process.argv[5]||23);
 if(!URL){console.log('Uso: node posturas.js URL [m|f] [marcha,sentadilla,rango:shoulder|Flexión:R] [n]');process.exit(2);}
-const EN_PAGINA=`window.__kpCmp=function(s){const T=KP.trk;if(!T||!kpReady(T,s))return null;const R={};const cl=m=>{const b=BS(m.userData.sys);if(b!=='oseo'&&m.userData.sys!=='insercion')return 'blando';/* huesos que el propio deform dobla (costillas bajas y vértebras al girar el tronco): no son rígidos y van con claves, como las partes blandas */const e=T.em.get(m);return e&&!e.rig&&e.K.length>1?'hueso no rígido':'hueso';};
+const EN_PAGINA=`window.__kpCmp=function(s,excl){excl=new Set(excl||[]);const T=KP.trk;if(!T||!kpReady(T,s))return null;const R={};const cl=m=>{const b=BS(m.userData.sys);if(b!=='oseo'&&m.userData.sys!=='insercion')return excl.has(m.userData.c.id)?'salto':'blando';/* huesos que el propio deform dobla (costillas bajas y vértebras al girar el tronco): no son rígidos y van con claves, como las partes blandas */const e=T.em.get(m);return e&&!e.rig&&e.K.length>1?'hueso no rígido':'hueso';};
   const add=(k,d,m,nd)=>{const r=R[k]||(R[k]={d:[],n:[],w:new Map(),bad:0});if(!(d>=0)){r.bad++;return;}r.d.push(d);if(nd!=null)r.n.push(nd);if(d>(r.w.get(m)||0))r.w.set(m,d);};
   kpPoseCPU(T,s,(A,E)=>{const cache=new Map(),seen=new Set();
     for(const e of T.es){const m=e.m;seen.add(m);const br=kpBr(T,e,s,true),rg=e.rig&&!br.a.a,a=rg?null:br.a.a.array,b=rg?null:br.b.a.array,t=br.t,C=kpCar(E,e.set,cache).elements,P=m.geometry.attributes.position.array,Nn=m.geometry.attributes.normal.array,k=cl(m),q=e.q;
@@ -27,15 +27,18 @@ const EN_PAGINA=`window.__kpCmp=function(s){const T=KP.trk;if(!T||!kpReady(T,s))
     let m3=0;for(let i=d.length-1;i>=0&&d[i]>0.003;i--)m3++;
     o[k]={v:d.length,p50:d[d.length>>1]*1000,p99:d[Math.floor(d.length*0.99)]*1000,p999:d[Math.floor(d.length*0.999)]*1000,max:d[d.length-1]*1000,mas3:m3,nP99:n[Math.floor(n.length*0.99)],nMax:n[n.length-1],noFinitos:r.bad,peores:w};}
   return o;};
-/* ¿salta el cálculo directo entre las dos posturas calculadas que rodean a s? Recorre ese tramo en pasos pequeños y mide cuánto se aparta
-   cada postura de la media de sus dos vecinas (partes blandas): en un movimiento suave es casi cero */
+/* ¿salta el cálculo directo cerca de s? Recorre el tramo entre las dos posturas calculadas que rodean a s en pasos h y mide, en cada pieza
+   blanda, cuánto se aparta cada postura de la media de sus vecinas. En un movimiento suave eso baja con h² (con h/4, unas 16 veces menos);
+   si en una pieza no baja ni a la mitad al pasar de h a h/4, ahí salta el propio deform. Devuelve solo esas piezas: las demás se siguen midiendo */
 window.__kpSalto=function(s){const T=KP.trk,P=T.P.map(p=>p.s).sort((a,b)=>a-b);let a=T.lo,b=T.hi;for(const x of P){if(x<=s)a=x;else{b=x;break;}}const n=Math.max(4,Math.min(24,Math.round((b-a)/((T.hi-T.lo)/300)))),d=(b-a)/n;
   const grab=f=>kpPoseCPU(T,f,()=>{const M=new Map();for(const m of deformed){const k=BS(m.userData.sys);if(k!=='oseo'&&m.userData.sys!=='insercion')M.set(m,m.geometry.attributes.position.array.slice());}return M;});
-  let p99=0,max=0,en=a,prev=grab(a),cur=grab(a+d);for(let i=1;i<n;i++){const nx=grab(a+d*(i+1)),E=[];for(const [k,Pm] of cur){const A=prev.get(k),C=nx.get(k);if(!A||!C)continue;for(let j=0;j<Pm.length;j+=3)E.push(Math.hypot((A[j]+C[j])/2-Pm[j],(A[j+1]+C[j+1])/2-Pm[j+1],(A[j+2]+C[j+2])/2-Pm[j+2]));}
-    const e=Float32Array.from(E).sort(),q=e[Math.floor(e.length*0.99)]*1000,mx=e[e.length-1]*1000;if(q>p99){p99=q;en=a+d*i;}if(mx>max)max=mx;prev=cur;cur=nx;}
-  return {a,b,paso:d,p99,max,en};};`;
+  const dev=(A,B,C)=>{const o=new Map();for(const [k,Pm] of B){const X=A.get(k),Z=C.get(k);if(!X||!Z)continue;let mx=0;for(let j=0;j<Pm.length;j+=3){const e=Math.hypot((X[j]+Z[j])/2-Pm[j],(X[j+1]+Z[j+1])/2-Pm[j+1],(X[j+2]+Z[j+2])/2-Pm[j+2]);if(e>mx)mx=e;}o.set(k,mx*1000);}return o;};
+  const W=new Map();let prev=grab(a),cur=grab(a+d);for(let i=1;i<n;i++){const nx=grab(a+d*(i+1)),x=a+d*i;for(const [m,v] of dev(prev,cur,nx))if(v>0.25&&v>((W.get(m)||[0])[0]))W.set(m,[v,x]);prev=cur;cur=nx;}
+  const L=new Map();for(const [m,[v,x]] of W){const k=x.toFixed(6);if(!L.has(k))L.set(k,[x,[]]);L.get(k)[1].push([m,v]);}
+  const ids=[],det=[];for(const [,[x,ms]] of L){const h=d/4,q=dev(grab(x-h),grab(x),grab(x+h));for(const [m,v] of ms){const v4=q.get(m)||0;if(v4>=0.5*v){ids.push(m.userData.c.id);det.push(m.userData.c.en+' '+(m.userData.c.side||'-')[0]+' '+v.toFixed(2)+'→'+v4.toFixed(2)+' mm en s='+x.toFixed(3));}}}
+  return {a,b,paso:d,ids,det};};`;
 (async()=>{const P=await abrir(URL,{vista:{width:480,height:640}}),{ev}=P;let mal=0;
-  await ev('KP.keep=true;0');/* antes de que se calcule ninguna clave */await preparar(P,{cuerpo:CUERPO});await ev(EN_PAGINA+';0');
+  await ev('KP.keep=true;'+(process.env.KP_MB?'KP.maxBytes='+(+process.env.KP_MB*1048576)+';':'')+'0');/* KP_MB: tope de memoria de las claves (MB), para probar *//* antes de que se calcule ninguna clave */await preparar(P,{cuerpo:CUERPO});await ev(EN_PAGINA+';0');
   console.log('index.html',P.hash(),'· cuerpo',CUERPO,'· kp',await ev('KP.ok&&KP.on'));
   for(const q of QUE){let ini,par;
     if(q==='marcha'){ini="setGait(true)";par='gait.p';}else if(q==='sentadilla'){ini="setSq(true)";par='SQ.p';}
@@ -51,14 +54,15 @@ window.__kpSalto=function(s){const T=KP.trk,P=T.P.map(p=>p.s).sort((a,b)=>a-b);l
     await ev("kpSync();0");/* al parar entran las claves que esperaban a que el cursor saliera de su tramo */
     const T=JSON.parse(await ev("JSON.stringify({k:KP.trk.P.length,nk:KP.trk.attrs.length,MB:+(KP.trk.bytes/1048576).toFixed(1),lo:KP.trk.lo,hi:KP.trk.hi,ks:KP.trk.P.map(k=>+k.s.toFixed(3)),es:KP.trk.es.length,clamp:KP.stats.clamp,ms:Math.round(KP.stats.ms)})"));
     const tot={},exc=[];
-    for(let i=0;i<N;i++){const s=T.lo+(T.hi-T.lo)*((i+0.37)/N);if(T.ks.some(k=>Math.abs(k-s)<1e-6))continue;const r=JSON.parse(await ev(`JSON.stringify(__kpCmp(${s}))`));if(!r){console.log('✘ sin claves en',s);mal++;continue;}
+    for(let i=0;i<N;i++){const s=T.lo+(T.hi-T.lo)*((i+0.37)/N);if(T.ks.some(k=>Math.abs(k-s)<1e-6))continue;let r=JSON.parse(await ev(`JSON.stringify(__kpCmp(${s}))`));if(!r){console.log('✘ sin claves en',s);mal++;continue;}
       if(process.env.VER)console.log('   s='+s.toFixed(3),Object.entries(r).map(([k,x])=>k+' p99 '+x.p99.toFixed(2)+' máx '+x.max.toFixed(2)).join(' · '));
       /* fuera de límite en las partes blandas: ¿es un salto del propio cálculo directo? Entonces es una excepción documentada, no un fallo */
-      if(r.blando&&(r.blando.p99>1||r.blando.max>3)){const j=JSON.parse(await ev(`JSON.stringify(__kpSalto(${s}))`));if(j.max*2>=0.5*r.blando.max&&j.p99*2>=0.5*Math.min(r.blando.p99,1.0001)){exc.push(`s=${s.toFixed(3)} (tramo ${j.a.toFixed(3)}–${j.b.toFixed(3)}): con las claves p99 ${r.blando.p99.toFixed(2)} mm y máx. ${r.blando.max.toFixed(2)} mm; el cálculo directo, en pasos de ${j.paso.toPrecision(2)}, se aparta de sus vecinas p99 ${j.p99.toFixed(2)} mm y máx. ${j.max.toFixed(2)} mm cerca de s=${j.en.toFixed(3)} · ${r.blando.peores.slice(0,3).join(' · ')}`);delete r.blando;}}
+      if(r.blando&&(r.blando.p99>1||r.blando.max>3)){const j=JSON.parse(await ev(`JSON.stringify(__kpSalto(${s}))`));if(j.ids.length){r=JSON.parse(await ev(`JSON.stringify(__kpCmp(${s},${JSON.stringify(j.ids)}))`));
+          exc.push(`s=${s.toFixed(3)} (tramo ${j.a.toFixed(3)}–${j.b.toFixed(3)}, paso ${j.paso.toPrecision(2)}): el cálculo directo salta en ${j.ids.length} piezas (desviación con h → con h/4): ${j.det.slice(0,4).join(' · ')}`+(r.salto?` · en ellas, con las claves, p99 ${r.salto.p99.toFixed(2)} y máx. ${r.salto.max.toFixed(2)} mm`:''));delete r.salto;}}
       for(const k in r){const a=tot[k]||(tot[k]={p99:0,max:0,p999:0,mas3:0,v:0,nP99:0,nMax:0,nf:0,peores:new Map()});a.p99=Math.max(a.p99,r[k].p99);a.p999=Math.max(a.p999,r[k].p999);a.max=Math.max(a.max,r[k].max);a.mas3+=r[k].mas3;a.v+=r[k].v;a.nP99=Math.max(a.nP99,r[k].nP99||0);a.nMax=Math.max(a.nMax,r[k].nMax||0);a.nf+=r[k].noFinitos;for(const w of r[k].peores){const m=/^(.*) ([\d.]+)$/.exec(w);if(+m[2]>(a.peores.get(m[1])||0))a.peores.set(m[1],+m[2]);}}}
     await ev(par==='CT.k'?"ctStop();0":"kpSync();0");
     console.log(`\n${q}: ${T.k} posturas calculadas (${T.ms} ms), ${T.nk} claves guardadas entre ${T.es} piezas, ${T.MB} MB, recortes ${T.clamp}`);
-    for(const k in tot){const a=tot[k],lim=k==='hueso'?[0.1,0.1]:k==='hueso no rígido'?[0.5,1]:[1,3],ok=a.p99<=lim[0]&&a.max<=lim[1]&&!a.nf;if(!ok)mal++;
+    for(const k in tot){const a=tot[k],lim=k==='hueso'?[0.1,0.1]:k==='hueso no rígido'?[0.5,1]:[1,3],ok=a.p99<=lim[0]&&a.max<=lim[1]&&!a.nf&&a.nMax<=NMAX;if(!ok)mal++;
       console.log(`  ${ok?'✔':'✘'} ${k}: p99 ${a.p99.toFixed(3)} mm · p99,9 ${a.p999.toFixed(3)} · máx. ${a.max.toFixed(2)} mm · vértices por encima de 3 mm: ${a.mas3} de ${a.v} · normal p99 ${a.nP99.toFixed(2)}° máx. ${a.nMax.toFixed(1)}° · no finitos ${a.nf}`);
       const w=[...a.peores].sort((x,y)=>y[1]-x[1]).slice(0,8);if(w.length&&!ok)console.log('     peores (mm):',w.map(x=>x[0]+' '+x[1]).join(' · '));}
     for(const x of exc)console.log('  ⚠ excepción (el cálculo directo salta ahí): '+x);}

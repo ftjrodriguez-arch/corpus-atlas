@@ -47,7 +47,7 @@ Mientras un movimiento avanza, la app no deforma en la CPU: interpola en el somb
 - `posturas.js`: lo que se dibuja, comparado con el cálculo directo. Espera a que terminen las claves y, en posturas intermedias que no
   son claves, repite en la CPU la operación del sombreador con los mismos datos de 16 bits y la misma matriz de cada pieza, y la compara
   vértice a vértice con `deform` en modo completo. Límites: partes blandas p99 ≤ 1 mm y máximo ≤ 3 mm; huesos y áreas de inserción
-  ≤ 0,1 mm; normales y valores no finitos. Si una postura se pasa, recorre ese tramo con `deform` en pasos pequeños: si el propio cálculo
+  ≤ 0,1 mm; normales: máximo ≤ 30° (`NORMAL_MAX`); valores no finitos. Si una postura se pasa, recorre ese tramo con `deform` en pasos pequeños: si el propio cálculo
   directo salta ahí (cada postura se aparta de la media de sus vecinas), lo lista como «excepción» con sus cifras y no cuenta como fallo.
   Movimientos: `marcha`, `sentadilla`, `rango:<id de ROM>|<movimiento>:<lado>` (por ejemplo, `rango:tobillo|Inversión:R`) y
   `prueba:<id de CTESTS>` (pruebas clínicas y ejercicios: `prueba:bridge`, `prueba:lachman`…).
@@ -62,3 +62,18 @@ Mientras un movimiento avanza, la app no deforma en la CPU: interpola en el somb
 Salen con código 0 si todo está bien, 1 si encuentran algo y 2 si no pueden terminar. Imprimen el principio del SHA-256 del
 `index.html` que han cargado. Variables de entorno: `CORPUS_GPU=1` usa la tarjeta gráfica (mucho más rápido en Windows; sin ella
 dibujan por software) y `CORPUS_BASE=ruta` sirve otro `index.html` con los mismos datos, para comparar dos versiones.
+
+- Saltos del cálculo directo (`posturas.js`): solo cuentan como excepción las piezas en las que la desviación de cada postura respecto a
+  la media de sus vecinas no baja ni a la mitad al pasar de un paso h a h/4 (en un movimiento suave baja con h²). Esas piezas se miden
+  aparte; las demás siguen contando. `KP_MB` cambia el tope de memoria de las claves.
+- `contexto.js`: pérdida y recuperación del contexto WebGL con las claves a la vista (marcha y sentadilla).
+- `preparacion.js … claves`: anima hasta dibujar con las claves y comprueba que, al parar, la postura de la CPU es la misma que sin ellas.
+
+## Preparación guardada
+
+`data/prep_m.bin` y `prep_f.bin` guardan lo que la preparación del movimiento solo calcula a partir de las mallas (campos de distancia,
+pesos caros, grafos y reparto). Si cambian las mallas, `rig.json`, `skinvox.json` o el código de la deformación (partes 20, 21 y 23),
+la app deja de usarlos (huella) y calcula como antes: regenéralos y compruébalos.
+
+    node ../prep/generar.js http://localhost:8765/index.html m,f
+    node ../prep/comprobar.js http://localhost:8765/index.html m,f     (byte a byte con el cálculo directo)

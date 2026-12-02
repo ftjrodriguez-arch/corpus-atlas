@@ -2,8 +2,8 @@
 // 1) cada campo de distancias y cada grafo empezados en reposo y terminados con sus piezas ya movidas son iguales que los calculados de una vez
 // 2) una postura, la sentadilla o la marcha pedidas antes de que termine la preparación acaban igual que si se piden después (hombre y mujer)
 // 3) salir, cambiar de actividad, de lado o de cuerpo, o cargar la alta resolución a mitad no deja formas antiguas ni datos a medias
-// Uso: node preparacion.js http://localhost:8765/index.html [m,f] [campos,posturas,casos]   (sale con código 1 si algo no coincide; CORPUS_GPU y CORPUS_BASE: ver comun_mov.js)
-const {abrir,espera}=require('./comun_mov.js');const [,,URL='http://localhost:8765/index.html',CU='m,f',QUE='campos,posturas,casos']=process.argv;
+// Uso: node preparacion.js http://localhost:8765/index.html [m,f] [campos,posturas,casos,claves]   (sale con código 1 si algo no coincide; CORPUS_GPU y CORPUS_BASE: ver comun_mov.js)
+const {abrir,espera}=require('./comun_mov.js');const [,,URL='http://localhost:8765/index.html',CU='m,f',QUE='campos,posturas,casos,claves']=process.argv;
 let mal=0,hash='';const di=(bien,t)=>{if(!bien)mal++;console.log((bien?'✔ ':'✘ ')+t);};
 /* página con los sistemas cargados y la pestaña de movimiento recién abierta */
 async function nueva(cu){const S=await abrir(URL);await S.ev(`autoHR=false;(async()=>{if(BODY!=='${cu}')setBody('${cu}');for(const k of ['oseo','articular','muscular'])await loadSys(k);})()`);
@@ -50,4 +50,8 @@ const ESTADO="GXH?'en espera':GXLP?'provisional':'completa'";
   if(CU.includes('f')){const F=await refs('f');const S=await nueva('m');await S.ev('setSq(true);0');await espera(900);await S.ev("setBody('f');0");await espera(5000);comp('cambiar a mujer a mitad de la preparación (sentadilla)',await fija(S,'sq'),F.sq);await S.ev("setGait(true);0");await espera(500);await S.ev("setBody('m');0");await espera(1500);comp('   y volver a hombre (marcha)',await fija(S,'marcha'),R.marcha);await S.ev("setSq(true);0");comp('   y sentadilla',await fija(S,'sq'),R.sq);await S.b.close();}
   {/* alta resolución: referencia con ella cargada antes de mover nada */const H=await nueva('m');await H.ev("loadHR('superior').then(()=>loadHR('inferior'))");await espera(2000);const h={sq:await fija(H,'sq')};await H.ev('setGait(true);0');h.marcha=await fija(H,'marcha');await H.b.close();
    for(const [k,on,ms] of [['sq','setSq(true)',400],['marcha','setGait(true)',2500]]){const S=await nueva('m');await S.ev(on+';0');await espera(ms);await S.ev("loadHR('superior').then(()=>loadHR('inferior'))");comp(`alta resolución a los ${ms} ms (${k})`,await fija(S,k),h[k]);await S.b.close();}}}
+ if(QUE.includes('claves'))for(const cu of CU.split(',')){const R=await refs(cu);/* con las posturas en la GPU: se anima hasta que se dibuja con las claves y, al parar, la postura exacta de la CPU es la misma que en una página que no las ha usado */
+  for(const [k,k2,on] of [['marcha','marcha2','setGait(true)'],['sq','sq2','setSq(true)'],['hombro',null,"(()=>{__poner(['hombro',0,10]);playing=true;})()"]]){const S=await nueva(cu);await S.ev(on+';0');let vis=false;for(let i=0;i<480&&!vis;i++){await espera(500);vis=await S.ev('!!(KP.ok&&KP.trk&&KP.trk.done&&KP.show)');}
+   const nk=await S.ev('KP.trk?KP.trk.P.length:0');if(k==='hombro')await S.ev('playing=false;0');comp(`${cu} ${k} tras dibujar con ${nk} claves (${vis?'a la vista':'sin llegar a verlas'})`,await fija(S,k),R[k]);di(vis,`   ${cu} ${k}: se ha dibujado con las claves`);
+   if(k2)comp(`   y ${k2}`,await fija(S,k2),R[k2]);await S.ev('__fuera();0');di(await S.ev('__reposo()')===0,`   ${cu} ${k}: vuelta exacta al reposo`);await S.b.close();}}
  console.log((mal?mal+' comprobaciones no coinciden':'todo coincide')+' · index.html '+hash);process.exit(mal?1:0);})().catch(e=>{console.error(e);process.exit(2)});
