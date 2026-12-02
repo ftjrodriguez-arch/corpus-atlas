@@ -15,7 +15,7 @@ async function nueva(cu){const S=await abrir(URL);await S.ev(`autoHR=false;(asyn
   window.__fuera=()=>{if(SQ.on)setSq(false);if(gait.on)setGait(false);playing=false;angle=0;applyPose();};
   showTab('mov');setSide('R');setMvView('both');for(const k of ['oseo','articular','muscular'])SYS[k].on=true;applySystems();0`);return S;}
 /* espera a que no quede nada pendiente para lo que se ve (ni la transición) y a que se haga el cálculo completo */
-async function quieto(S){let n=0,s=0;while(s<4&&n++<900){await espera(250);s=await S.ev("!GXH&&!SHP&&!GXLP&&(!GXW||!GXW.want.length)")?s+1:0;}if(s<4)throw new Error('la preparación no ha terminado');}
+async function quieto(S){let n=0,s=0;while(s<4&&n++<900){await espera(250);s=await S.ev("!GXH&&!SHP&&!GXLP&&(!GXW||!GXW.want.length)&&!KP.show&&!KP.bad&&!KP.skipT")?s+1:0;/* tampoco se está dibujando con las claves ni queda una postura aplazada: lo que se compara son las posiciones de la CPU */}if(s<4)throw new Error('la preparación no ha terminado');}
 const comp=(t,a,b)=>{const k=Object.keys({...a,...b}),d=k.filter(x=>a[x]!==b[x]);di(k.length>50&&!d.length,`${t}: ${k.length} piezas, distintas ${d.length} ${d.slice(0,5).join(', ')}`);};
 const P={hombro:['hombro',0,110],codo:['codo',0,140],antebrazo:['antebrazo',0,70],rodilla:['rodilla',0,120],sq:['sq',45],sq2:['sq',20],marcha:['marcha',12],marcha2:['marcha',68]};
 const fija=async(S,n)=>{await S.ev(`__poner(${JSON.stringify(P[n])});0`);await quieto(S);return S.ev('__h()');};

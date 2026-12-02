@@ -94,15 +94,15 @@ function comps(t){const c={};const add=(k,ax,deg)=>{c[k]=c[k]||{x:0,y:0,z:0,w:0}
 /* v173: en la lateralidad, la mandíbula gira cerca del cóndilo del lado al que va la barbilla y el contrario avanza (girando sobre el punto medio,
    ese cóndilo retrocedía unos 8 mm hacia el conducto auditivo). Aproximación: no reproduce el descenso del cóndilo que avanza */
 function tmjSide(a){const y=a.q.y;if(Math.abs(y)<1e-5||!RIG.tmj_R)return;const W=new V3(...RIG[y<0?'tmj_R':'tmj_L']).sub(JOINTS.tmj.pivot),d=W.clone().sub(W.clone().applyQuaternion(a.q));a.tr=d.applyQuaternion(a.q.clone().invert());}
-function applyPose(){clearTimeout(GXA);/* si estaba pendiente colocarla, ya no hace falta */
+function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.skipT=0;}/* si estaba pendiente colocarla, ya no hace falta */
   if(!RIG) return;if(typeof CT!=='undefined'&&CT.on&&currentTab==='mov')return;
   const q0=body.quaternion.clone(),p0=body.position.clone(),lp=SQ.lastPitch,lv=SQ.lv&&{...SQ.lv},sqOn=SQ.on&&currentTab==='mov';const active=(gait.on&&currentTab==='mov')?gaitActive():sqOn?sqActive():(currentTab==='mov'||contraction)?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];
   for(const a of active)if(a.k==='tmj')tmjSide(a);
   active.sort((a,b)=>(DEPTH[b.k.split('_')[0]]||0)-(DEPTH[a.k.split('_')[0]]||0));
   if(gxHold(active)){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);return;}
   if(!MUS_HQ&&active.length&&gxCambio()){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);shpSwap(MUS_LAST,false);clearTimeout(GXA);GXA=setTimeout(applyPose,0);return;}
-  const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);{const kp=kpPose(active);if(kp===2){/* esta postura no se coloca: se deja el cuerpo como estaba */SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);return;}
-    if(kp){if(gOn)gaitFloor(kpLow());kpBI();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}return;}}
+  const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);{const kp=kpPose(active);if(kp===2){/* esta postura no se coloca ahora: se deja el cuerpo como estaba y se vuelve a pedir cuando toque (si era la última, por una pausa o al soltar el control, tiene que acabar colocada) */SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);clearTimeout(KP.skipT);KP.skipT=setTimeout(()=>{KP.skipT=0;applyPose();},Math.max(16,KP.cpuAt+KP.cpuMs*4-performance.now()+4));return;}
+    if(kp){kpKeep(active,gOn);if(gOn)gaitFloor(kpLow());kpBI();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}return;}}
   const tD=performance.now();deform(active);KP.cpuAt=performance.now();KP.cpuMs=KP.cpuAt-tD;if(gOn)gaitFloor();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}
 }
 /* var: applyPose puede ejecutarse antes de llegar a esta línea */

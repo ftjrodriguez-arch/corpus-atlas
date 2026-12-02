@@ -49,7 +49,8 @@ Mientras un movimiento avanza, la app no deforma en la CPU: interpola en el somb
   vértice a vértice con `deform` en modo completo. Límites: partes blandas p99 ≤ 1 mm y máximo ≤ 3 mm; huesos y áreas de inserción
   ≤ 0,1 mm; normales y valores no finitos. Si una postura se pasa, recorre ese tramo con `deform` en pasos pequeños: si el propio cálculo
   directo salta ahí (cada postura se aparta de la media de sus vecinas), lo lista como «excepción» con sus cifras y no cuenta como fallo.
-  Movimientos: `marcha`, `sentadilla` y `rango:<id de ROM>|<movimiento>:<lado>` (por ejemplo, `rango:tobillo|Inversión:R`).
+  Movimientos: `marcha`, `sentadilla`, `rango:<id de ROM>|<movimiento>:<lado>` (por ejemplo, `rango:tobillo|Inversión:R`) y
+  `prueba:<id de CTESTS>` (pruebas clínicas y ejercicios: `prueba:bridge`, `prueba:lachman`…).
   Segundo argumento: `m` o `f`. Cuarto: número de posturas intermedias (23). `VER=1` imprime el error de cada postura.
 - `rendimiento.js`: los objetivos de un móvil lento simulado (CPU frenada 6×, 390×844 a 2×, tarjeta gráfica real). Abre la app de cero
   en cada medida y da la mediana y el peor valor de: primera imagen (≤ 3 s), forma definitiva (≤ 10 s después), tarea más larga

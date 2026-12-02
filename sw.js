@@ -12,7 +12,9 @@ const CORE=['./','index.html','manifest.webmanifest','icons/icon.svg','icons/ico
 const MODEL_CORE=['draco/draco_wasm_wrapper.js','draco/draco_decoder.wasm','draco/draco_decoder.js','m2/oseo.txt','m2/muscular.txt'];
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([
   /* cache:'reload' salta la caché HTTP del navegador: cada versión guarda las librerías y los datos recién descargados */
-  caches.open(SHELL).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))),
+  /* si falta algún archivo del núcleo (descarga interrumpida), la instalación falla y sigue mandando la versión anterior completa:
+     antes se activaba igualmente, borraba la caché antigua y la app podía quedarse sin una librería hasta volver a tener red */
+  caches.open(SHELL).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).then(()=>0,()=>1))).then(f=>{if(f.some(x=>x))throw new Error('descarga incompleta');})),
   caches.open(MODELS).then(c=>Promise.all(MODEL_CORE.map(u=>c.match(u).then(h=>h||c.add(u).catch(()=>{})))))
  ]).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==SHELL&&k!==MODELS&&(k.startsWith('corpus-shell-')||k.startsWith('corpus-models-'))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
