@@ -4906,7 +4906,7 @@ $('#gaitView').onclick=()=>{if(!RIG)return;focusOn(new V3(0,0.8,0),2.9);setView(
    Enganche para un paso posterior (contracción, capas): el final del trozo begin_vertex, donde «transformed» ya es la
    posición interpolada en el sistema de la portadora; kpU.yzw quedan libres para datos por pieza y fotograma. */
 const KP={ok:true,on:true,BI:{value:new THREE.Matrix4()},trk:null,show:null,busy:false,bad:false,hold:false,keep:false,dirty:new Set(),E:null,cache:null,idle:0,skipT:0,lastB:0,costB:0,rev:0,last:null,fr:0,gsF:-1,gsV:'',chunk:30000,budShow:16,budPre:90,fT:0,fMs:0,fN:0,noAO:false,cpuMs:0,cpuAt:0,domT:0,only:null,tch:null,
-  tol:0.0003,tolMax:0.0008,tolPeak:0.0018,tolSoft:0.0004,tolBone:0.00003,maxPoses:96,maxBytes:0,split:4,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
+  tol:0.0003,tolMax:0.0008,tolPeak:0.0018,tolSoft:0.0004,tolBone:0.00003,maxPoses:96,maxBytes:0,split:2,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
 try{const q=new URLSearchParams(location.search);if(q.has('cpu'))KP.on=false;if(q.has('qa'))window.__kp=KP;}catch(e){}
 const KP_PARS='#define KP_ON\nattribute vec4 kpA;\nattribute vec4 kpB;\nuniform vec4 kpU;\nuniform mat4 kpBI;\nvec3 kpOct(float w){float a=floor(w/256.0);vec2 e=vec2(a+128.0,w-a*256.0)/127.5-1.0;vec3 v=vec3(e,1.0-abs(e.x)-abs(e.y));float t=max(-v.z,0.0);v.x+=v.x>=0.0?-t:t;v.y+=v.y>=0.0?-t:t;return normalize(v);}\nvec3 kpNrm(){return normalize(mix(kpOct(kpA.w),kpOct(kpB.w),kpU.x));}\n';
 (function(){try{const C=THREE.ShaderChunk,P=THREE.Material.prototype,base=P.onBeforeCompile;
@@ -5081,7 +5081,7 @@ function kpJobEnd(T,J){T.job=null;KP.stats.builds++;KP.stats.ms+=J.ms;KP.costB=J
   if(J.kind==='p'){T.obs.push({E:J.E,c:new Map(),pos:J.pos});return;}
   T.P.push({s:J.s,E:J.E,c:J.cache});const H=J.H,iv=J.iv;let tot=0;for(let i=0;i<101;i++)tot+=H[i];let acc=0,p=0,p4=0;for(let i=100;i>=0;i--){acc+=H[i];if(!p4&&acc>tot*0.0001)p4=(i+1)/20000;if(acc>tot*0.001){p=(i+1)/20000;break;}}
   const r={max:J.mx,p999:tot?p:0,p9999:tot?(p4||p):0};
-  if(iv){const m=Math.max(r.p999/KP.tol,r.p9999/KP.tolMax,r.max/KP.tolPeak),est=m/KP.split;/* el máximo (de las muestras de cada pieza) también cuenta: con solo los percentiles quedaban puntos a 4–6 mm en la marcha. Donde el propio cálculo directo salta, partir no lo baja y se para (salto) */T.err=Math.max(T.err,r.p999);T.errMax=Math.max(T.errMax,r.max);
+  if(iv){const m=Math.max(r.p999/KP.tol,r.p9999/KP.tolMax,r.max/KP.tolPeak),est=m/KP.split;/* KP.split: cuánto se espera que baje el error al partir. Con 4 (movimiento suave) se escapaban los codos de la deformación (gemelo de la mujer en la sentadilla, f≈0,53: 5,4 mm); en un codo baja a la mitad *//* el máximo (de las muestras de cada pieza) también cuenta: con solo los percentiles quedaban puntos a 4–6 mm en la marcha. Donde el propio cálculo directo salta, partir no lo baja y se para (salto) */T.err=Math.max(T.err,r.p999);T.errMax=Math.max(T.errMax,r.max);
     /* si al partir un tramo varias veces el error no baja, ahí salta el propio cálculo directo: seguir partiendo no lo arregla */const nc=iv.pe!=null&&m>0.6*iv.pe?(iv.nc||0)+1:0,salto=nc>=3;if(salto)T.saltos.push(J.s);
     /* con nudos, todo tramo que contenga uno se parte (los nudos son claves), aunque la estimación diga que no hace falta: en un nudo la
        velocidad de los ángulos cambia y la estimación, que supone un movimiento suave, no lo ve (gemelo a 2,8 mm entre los nudos 26 y 30) */
