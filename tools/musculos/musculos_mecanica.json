@@ -11802,29 +11802,30 @@
    ],
    "grupo": "cadera posterior y lateral",
    "dep": "s",
-   "fibroso": true,
+   "fibroso": false,
    "arq": {
-    "tipo": "tejido fibroso (no contráctil)",
+    "tipo": "fusiforme o paralelo",
     "e": "clasico",
-    "f": "clasico"
+    "f": "clasico",
+    "nota": "corregido el 2026-12-02 (director-clinico): es contráctil; lo fibroso es el tracto iliotibial (n1914/n1916)"
    },
    "contr": {
     "engr_max": {
-     "v": 0,
-     "e": "clasico",
-     "f": "clasico"
+     "v": 0.2,
+     "e": "grupo",
+     "f": "vol"
     },
     "acort_max": {
-     "v": 0,
-     "e": "clasico",
-     "f": "clasico"
+     "v": 0.3,
+     "e": "grupo",
+     "f": "narici96"
     }
    },
    "estir": {
     "vientre_max": {
-     "v": 0.04,
-     "e": "leido",
-     "f": "adam23"
+     "v": 0.2,
+     "e": "grupo",
+     "f": "herb02"
     },
     "tendon_max": {
      "v": 0.04,

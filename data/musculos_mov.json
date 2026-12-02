@@ -1,5 +1,5 @@
 {
- "_doc": "Qué hace cada músculo en cada movimiento: papel (agonista, sinergista, antagonista, estabilizador), tipo de contracción según la gravedad en la postura de pie del modelo, y límites de acortamiento, engrosamiento y estiramiento según la arquitectura. Generado por tools/musculos/musculos_mov.js; no editar a mano. Pendiente de revisión profesional.",
+ "_doc": "Qué hace cada músculo en cada movimiento: papel (agonista, sinergista, antagonista, estabilizador o transmisor), posición de partida y cadena, tipo de contracción según la gravedad con el modelo de pie, y límites de acortamiento, engrosamiento y estiramiento según la arquitectura. Generado por tools/musculos/musculos_mov.js; no editar a mano. Pendiente de revisión profesional.",
  "generado": "2026-12-02",
  "fuentes": {
   "ward09": "Ward SR, Eng CM, Smallwood LH, Lieber RL. Are current measurements of lower extremity muscle architecture accurate? Clin Orthop Relat Res 2009;467:1074-82 (tabla 3; 21 cadáveres, 83 ± 9 años). https://muscle2.ucsd.edu/pubs/pdf/Ward_CORR_2009.pdf",
@@ -15,7 +15,9 @@
   "jul04": "Julius A et al. Shoulder posture and median nerve sliding. BMC Musculoskelet Disord 2004 (PMC503391). Texto completo.",
   "vol": "Conservación del volumen: Raiteri 2016 (tibial anterior isovolumétrico hasta el 50 % de la contracción máxima; variación 1-5 % entre segmentaciones) y Baskin y Paolini 1966 (J Gen Physiol 49:387, solo resumen: cambios del orden de 1e-5 cm3/g).",
   "clasico": "Anatomía y kinesiología descriptivas (Neumann, Kinesiology of the Musculoskeletal System; Kapandji, Fisiología articular): pendiente de revisión profesional",
-  "decision": "Revisión clínica del 2026-12-02 (DECISIONES_RANGOS.md y ESPEC.md §2 de musculos-biomecanica)"
+  "hendriks20": "Hendriks et al. 2020, PRS Global Open, contenido suplementario 1: «Normal ROM values according to AAOS» (leído; fuente secundaria, no indica la edición de la AAOS; los dedos II–V proceden de Richard y Parry)",
+  "soucie11": "Soucie JM et al. 2011, CDC Normal Joint Range of Motion Study (leído)",
+  "decision": "Revisión clínica del 2026-12-02 (DECISIONES_RANGOS.md y ESPEC.md §2 de musculos-biomecanica) y correcciones de director-clinico (CORRECCIONES_DC.md)"
  },
  "reglas": {
   "acort_vientre_max": {
@@ -181,12 +183,11 @@
   },
   "Biceps brachii muscle": {
    "es": "Músculo bíceps braquial",
-   "tipo": "sin clasificar",
+   "tipo": "fusiforme",
    "arq_estado": "sin datos",
    "acort_max": 0.3,
    "estir_vientre_max": 0.2,
-   "engr_radial_max": 0.15,
-   "nota": "sin arquitectura propia: valor de grupo (como peniforme)"
+   "engr_radial_max": 0.2
   },
   "Brachialis muscle": {
    "es": "Músculo braquial",
@@ -214,12 +215,12 @@
   },
   "Calcaneal tendon": {
    "es": "Tendón calcáneo (de Aquiles)",
-   "tipo": "fibroso",
+   "tipo": "tendón",
    "arq_estado": "clasico",
    "acort_max": 0,
    "engr_radial_max": 0,
    "estir_vientre_max": 0.04,
-   "nota": "tejido fibroso no contráctil: ni se acorta ni engrosa"
+   "nota": "transmite la fuerza del tríceps sural; se alarga como mucho un 4 % a fuerza máxima"
   },
   "Clavicular head of pectoralis major muscle": {
    "es": "Músculo pectoral mayor, porción clavicular",
@@ -262,6 +263,15 @@
    "acort_max": 0.3,
    "estir_vientre_max": 0.2,
    "engr_radial_max": 0.15
+  },
+  "Deep part of masseter": {
+   "es": "Músculo masetero, porción profunda",
+   "tipo": "sin clasificar",
+   "arq_estado": "grupo",
+   "acort_max": 0.3,
+   "estir_vientre_max": 0.2,
+   "engr_radial_max": 0.15,
+   "nota": "sin arquitectura propia: valor de grupo (como peniforme)"
   },
   "Descending part of trapezius muscle": {
    "es": "Músculo trapecio, porción descendente",
@@ -558,7 +568,7 @@
      "dedos del pie"
     ],
     "activa": "flexión plantar con flexión de los dedos",
-    "pasiva": "dorsiflexión con extensión de los dedos (mecanismo de molinete «windlass» para la fascia plantar)",
+    "pasiva": "dorsiflexión con extensión de los dedos",
     "insuf": "activa al acortarse en las dos articulaciones; pasiva al estirarse en las dos (el límite lo pone el músculo antes que la articulación)",
     "estado": "clásico; posturas de la app"
    }
@@ -594,7 +604,7 @@
      "dedos del pie"
     ],
     "activa": "flexión plantar con flexión de los dedos",
-    "pasiva": "dorsiflexión con extensión de los dedos (mecanismo de molinete «windlass» para la fascia plantar)",
+    "pasiva": "dorsiflexión con extensión de los dedos",
     "insuf": "activa al acortarse en las dos articulaciones; pasiva al estirarse en las dos (el límite lo pone el músculo antes que la articulación)",
     "estado": "clásico; posturas de la app"
    }
@@ -912,7 +922,7 @@
      "rodilla"
     ],
     "activa": "extensión de cadera con flexión de rodilla (llevar el talón al glúteo con la cadera extendida)",
-    "pasiva": "flexión de cadera con rodilla extendida (Lasègue «lasegue», «slump», bisagra «hinge»)",
+    "pasiva": "flexión de cadera con rodilla extendida (bisagra «hinge»). Su longitud se valora con la elevación de la pierna recta pasiva (EPR) o con el ángulo poplíteo; Lasègue («lasegue») y «slump» tensan además el nervio ciático, así que no miden solo el músculo",
     "insuf": "activa al acortarse en las dos articulaciones; pasiva al estirarse en las dos (el límite lo pone el músculo antes que la articulación)",
     "estado": "clásico; posturas de la app"
    }
@@ -1491,7 +1501,7 @@
      "rodilla"
     ],
     "activa": "extensión de cadera con flexión de rodilla (llevar el talón al glúteo con la cadera extendida)",
-    "pasiva": "flexión de cadera con rodilla extendida (Lasègue «lasegue», «slump», bisagra «hinge»)",
+    "pasiva": "flexión de cadera con rodilla extendida (bisagra «hinge»). Su longitud se valora con la elevación de la pierna recta pasiva (EPR) o con el ángulo poplíteo; Lasègue («lasegue») y «slump» tensan además el nervio ciático, así que no miden solo el músculo",
     "insuf": "activa al acortarse en las dos articulaciones; pasiva al estirarse en las dos (el límite lo pone el músculo antes que la articulación)",
     "estado": "clásico; posturas de la app"
    }
@@ -1536,7 +1546,7 @@
      "rodilla"
     ],
     "activa": "extensión de cadera con flexión de rodilla (llevar el talón al glúteo con la cadera extendida)",
-    "pasiva": "flexión de cadera con rodilla extendida (Lasègue «lasegue», «slump», bisagra «hinge»)",
+    "pasiva": "flexión de cadera con rodilla extendida (bisagra «hinge»). Su longitud se valora con la elevación de la pierna recta pasiva (EPR) o con el ángulo poplíteo; Lasègue («lasegue») y «slump» tensan además el nervio ciático, así que no miden solo el músculo",
     "insuf": "activa al acortarse en las dos articulaciones; pasiva al estirarse en las dos (el límite lo pone el músculo antes que la articulación)",
     "estado": "clásico; posturas de la app"
    }
@@ -1713,11 +1723,22 @@
    "biart": {
     "art": [
      "codo",
-     "muñeca"
+     "radiocubital"
     ],
+    "activa": "flexión de codo con pronación",
+    "pasiva": "extensión de codo con supinación",
     "insuf": "activa al acortarse en las dos articulaciones; pasiva al estirarse en las dos (el límite lo pone el músculo antes que la articulación)",
-    "estado": "clasico"
+    "estado": "clásico; posturas de la app"
    }
+  },
+  "Superficial part of masseter": {
+   "es": "Músculo masetero, porción superficial",
+   "tipo": "sin clasificar",
+   "arq_estado": "grupo",
+   "acort_max": 0.3,
+   "estir_vientre_max": 0.2,
+   "engr_radial_max": 0.15,
+   "nota": "sin arquitectura propia: valor de grupo (como peniforme)"
   },
   "Superior gemellus muscle": {
    "es": "Músculo gemelo superior",
@@ -1755,13 +1776,12 @@
    "nota": "sin arquitectura propia: valor de grupo (como peniforme)"
   },
   "Tensor fasciae latae": {
-   "es": "Tensor de la fascia lata",
-   "tipo": "fibroso",
+   "es": "Músculo tensor de la fascia lata",
+   "tipo": "fusiforme",
    "arq_estado": "clasico",
-   "acort_max": 0,
-   "engr_radial_max": 0,
-   "estir_vientre_max": 0.04,
-   "nota": "tejido fibroso no contráctil: ni se acorta ni engrosa",
+   "acort_max": 0.3,
+   "estir_vientre_max": 0.2,
+   "engr_radial_max": 0.2,
    "biart": {
     "art": [
      "cadera",
@@ -1843,7 +1863,7 @@
    "nota": "lámina: engrosa sobre todo en espesor; valor de grupo"
   },
   "Ulnar head of extensor carpi ulnaris": {
-   "es": "Músculo extensor ulnar del carpo, cabeza ulnar",
+   "es": "Músculo extensor cubital del carpo, cabeza cubital",
    "tipo": "peniforme",
    "arq_estado": "clasico",
    "acort_max": 0.3,
@@ -1851,7 +1871,7 @@
    "engr_radial_max": 0.15
   },
   "Ulnar head of flexor carpi ulnaris": {
-   "es": "Músculo flexor ulnar del carpo, cabeza ulnar",
+   "es": "Músculo flexor cubital del carpo, cabeza cubital",
    "tipo": "peniforme",
    "arq_estado": "clasico",
    "acort_max": 0.3,
@@ -1898,6 +1918,8 @@
    "articulacion": "Hombro",
    "plano": "sagital",
    "rango": "180°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -1928,7 +1950,7 @@
     {
      "en": "Long head of biceps brachii",
      "es": "Músculo bíceps braquial, cabeza larga",
-     "papel": "agonista",
+     "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
      "biart": true
@@ -1936,7 +1958,7 @@
     {
      "en": "Short head of biceps brachii",
      "es": "Músculo bíceps braquial, cabeza corta",
-     "papel": "agonista",
+     "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
      "biart": true
@@ -1996,6 +2018,8 @@
    "articulacion": "Hombro",
    "plano": "sagital",
    "rango": "60°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -2036,14 +2060,16 @@
      "es": "Músculo pectoral mayor, porción esternocostal",
      "papel": "sinergista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "extiende solo desde la flexión hasta 0°"
     },
     {
      "en": "Abdominal part of pectoralis major muscle",
      "es": "Músculo pectoral mayor, porción abdominal",
      "papel": "sinergista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "extiende solo desde la flexión hasta 0°"
     }
    ],
    "ant": [
@@ -2086,6 +2112,8 @@
    "articulacion": "Hombro",
    "plano": "frontal",
    "rango": "180°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -2140,7 +2168,8 @@
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "abduce solo con el húmero en rotación externa; su papel es discutido"
     }
    ],
    "ant": [
@@ -2188,6 +2217,8 @@
    "articulacion": "Hombro",
    "plano": "transversal",
    "rango": "70°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -2270,6 +2301,8 @@
    "articulacion": "Hombro",
    "plano": "transversal",
    "rango": "90°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -2343,82 +2376,92 @@
    "articulacion": "Hombro",
    "plano": "frontal",
    "rango": "30°",
-   "gravedad": "en contra",
-   "trabajan": "agonistas",
-   "contr_ag": "con",
-   "contr_ant": "pas",
-   "nota": "los agonistas elevan el segmento contra la gravedad; los antagonistas se alargan pasivamente",
+   "partida": "de pie, desde la abducción (bajar el brazo de lado)",
+   "cadena": "abierta",
+   "gravedad": "a favor",
+   "trabajan": "antagonistas",
+   "contr_ag": "pas",
+   "contr_ant": "exc",
+   "nota": "al bajar el brazo desde la abducción, la gravedad lo aduce y lo frenan el deltoides medio y el supraespinoso",
    "ag": [
     {
      "en": "Latissimus dorsi muscle",
      "es": "Músculo dorsal ancho",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Teres major muscle",
      "es": "Músculo redondo mayor",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Sternocostal head of pectoralis major muscle",
      "es": "Músculo pectoral mayor, porción esternocostal",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Long head of triceps brachii",
      "es": "Músculo tríceps braquial, cabeza larga",
      "papel": "agonista",
-     "contr": "con",
+     "contr": "pas",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Coracobrachialis muscle",
      "es": "Músculo coracobraquial",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Abdominal part of pectoralis major muscle",
      "es": "Músculo pectoral mayor, porción abdominal",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Clavicular head of pectoralis major muscle",
      "es": "Músculo pectoral mayor, porción clavicular",
      "papel": "sinergista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Short head of biceps brachii",
      "es": "Músculo bíceps braquial, cabeza corta",
      "papel": "sinergista",
-     "contr": "con",
+     "contr": "pas",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     }
    ],
    "ant": [
     {
      "en": "Acromial part of deltoid muscle",
      "es": "Músculo deltoides, porción acromial",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga"
     },
     {
      "en": "Supraspinatus muscle",
      "es": "Músculo supraespinoso",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga"
     },
     {
@@ -2446,6 +2489,8 @@
    "articulacion": "Hombro",
    "plano": "transversal",
    "rango": "45°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -2527,6 +2572,8 @@
    "articulacion": "Hombro",
    "plano": "transversal",
    "rango": "125°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -2620,7 +2667,9 @@
    "n": "Flexión",
    "articulacion": "Codo",
    "plano": "sagital",
-   "rango": "150°",
+   "rango": "150° medidos en la malla (tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada))",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -2731,7 +2780,9 @@
    "n": "Extensión",
    "articulacion": "Codo",
    "plano": "sagital",
-   "rango": "0°",
+   "rango": "0° es la extensión completa; el modelo llega a unos 3° de flexión",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -2807,6 +2858,8 @@
    "articulacion": "Antebrazo",
    "plano": "transversal",
    "rango": "80°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -2857,7 +2910,8 @@
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "prona solo desde la supinación hasta la posición neutra"
     }
    ],
    "ant": [
@@ -2887,7 +2941,9 @@
    "n": "Supinación",
    "articulacion": "Antebrazo",
    "plano": "transversal",
-   "rango": "85°",
+   "rango": "85° (CDC, Soucie 2011: 85,0° H y 90,6° M); la tabla clásica de la AAOS da 80°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -2923,7 +2979,8 @@
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "supina solo desde la pronación hasta la posición neutra"
     },
     {
      "en": "Extensor carpi radialis longus",
@@ -2931,15 +2988,8 @@
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
-     "biart": true
-    },
-    {
-     "en": "Extensor carpi radialis brevis",
-     "es": "Músculo extensor radial corto del carpo",
-     "papel": "sinergista",
-     "contr": "con",
-     "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "sinergista débil"
     },
     {
      "en": "Extensor pollicis longus",
@@ -2992,6 +3042,8 @@
    "articulacion": "Muñeca",
    "plano": "sagital",
    "rango": "80°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -3016,7 +3068,7 @@
     },
     {
      "en": "Ulnar head of flexor carpi ulnaris",
-     "es": "Músculo flexor ulnar del carpo, cabeza ulnar",
+     "es": "Músculo flexor cubital del carpo, cabeza cubital",
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta"
@@ -3086,7 +3138,7 @@
     },
     {
      "en": "Ulnar head of extensor carpi ulnaris",
-     "es": "Músculo extensor ulnar del carpo, cabeza ulnar",
+     "es": "Músculo extensor cubital del carpo, cabeza cubital",
      "contr": "pas",
      "longitud": "se alarga"
     }
@@ -3097,6 +3149,8 @@
    "articulacion": "Muñeca",
    "plano": "sagital",
    "rango": "70°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -3129,7 +3183,7 @@
     },
     {
      "en": "Ulnar head of extensor carpi ulnaris",
-     "es": "Músculo extensor ulnar del carpo, cabeza ulnar",
+     "es": "Músculo extensor cubital del carpo, cabeza cubital",
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta"
@@ -3184,7 +3238,7 @@
     },
     {
      "en": "Ulnar head of flexor carpi ulnaris",
-     "es": "Músculo flexor ulnar del carpo, cabeza ulnar",
+     "es": "Músculo flexor cubital del carpo, cabeza cubital",
      "contr": "pas",
      "longitud": "se alarga"
     },
@@ -3202,6 +3256,8 @@
    "articulacion": "Muñeca",
    "plano": "frontal",
    "rango": "20°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -3265,7 +3321,7 @@
     },
     {
      "en": "Ulnar head of flexor carpi ulnaris",
-     "es": "Músculo flexor ulnar del carpo, cabeza ulnar",
+     "es": "Músculo flexor cubital del carpo, cabeza cubital",
      "contr": "pas",
      "longitud": "se alarga"
     },
@@ -3278,7 +3334,7 @@
     },
     {
      "en": "Ulnar head of extensor carpi ulnaris",
-     "es": "Músculo extensor ulnar del carpo, cabeza ulnar",
+     "es": "Músculo extensor cubital del carpo, cabeza cubital",
      "contr": "pas",
      "longitud": "se alarga"
     }
@@ -3289,6 +3345,8 @@
    "articulacion": "Muñeca",
    "plano": "frontal",
    "rango": "30°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -3305,7 +3363,7 @@
     },
     {
      "en": "Ulnar head of flexor carpi ulnaris",
-     "es": "Músculo flexor ulnar del carpo, cabeza ulnar",
+     "es": "Músculo flexor cubital del carpo, cabeza cubital",
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta"
@@ -3320,7 +3378,7 @@
     },
     {
      "en": "Ulnar head of extensor carpi ulnaris",
-     "es": "Músculo extensor ulnar del carpo, cabeza ulnar",
+     "es": "Músculo extensor cubital del carpo, cabeza cubital",
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta"
@@ -3361,6 +3419,8 @@
    "articulacion": "Cadera",
    "plano": "sagital",
    "rango": "120°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -3399,7 +3459,7 @@
     },
     {
      "en": "Tensor fasciae latae",
-     "es": "Tensor de la fascia lata",
+     "es": "Músculo tensor de la fascia lata",
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
@@ -3482,7 +3542,9 @@
    "n": "Extensión",
    "articulacion": "Cadera",
    "plano": "sagital",
-   "rango": "20°",
+   "rango": "20° (tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada)); otras tablas clásicas dan 30°: criterio discutido. Media en adultos sanos 17,4° H y 18,1° M (CDC, Soucie 2011)",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -3564,7 +3626,7 @@
     },
     {
      "en": "Tensor fasciae latae",
-     "es": "Tensor de la fascia lata",
+     "es": "Músculo tensor de la fascia lata",
      "contr": "pas",
      "longitud": "se alarga",
      "biart": true
@@ -3575,7 +3637,9 @@
    "n": "Abducción",
    "articulacion": "Cadera",
    "plano": "frontal",
-   "rango": "45°",
+   "rango": "45° en el simulador; 40° en la tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada): criterio discutido",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -3598,7 +3662,7 @@
     },
     {
      "en": "Tensor fasciae latae",
-     "es": "Tensor de la fascia lata",
+     "es": "Músculo tensor de la fascia lata",
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
@@ -3679,103 +3743,115 @@
    "n": "Aducción",
    "articulacion": "Cadera",
    "plano": "frontal",
-   "rango": "30°",
-   "gravedad": "en contra",
-   "trabajan": "agonistas",
-   "contr_ag": "con",
-   "contr_ant": "pas",
-   "nota": "los agonistas elevan el segmento contra la gravedad; los antagonistas se alargan pasivamente",
+   "rango": "30° en el simulador; 20° en la tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada): criterio discutido",
+   "partida": "de pie sobre la otra pierna, desde la abducción",
+   "cadena": "abierta",
+   "gravedad": "a favor",
+   "trabajan": "antagonistas",
+   "contr_ag": "pas",
+   "contr_ant": "exc",
+   "nota": "al bajar la pierna desde la abducción, la gravedad la aduce y la frenan el glúteo medio, el glúteo menor y el tensor de la fascia lata",
    "ag": [
     {
      "en": "Adductor longus",
      "es": "Músculo aductor largo",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Adductor brevis",
      "es": "Músculo aductor corto",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Adductor magnus",
      "es": "Músculo aductor mayor",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Gracilis muscle",
      "es": "Músculo grácil",
      "papel": "agonista",
-     "contr": "con",
+     "contr": "pas",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Pectineus muscle",
      "es": "Músculo pectíneo",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Adductor minimus",
      "es": "Músculo aductor mínimo",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Quadratus femoris muscle",
      "es": "Músculo cuadrado femoral",
      "papel": "sinergista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Obturator externus",
      "es": "Músculo obturador externo",
      "papel": "sinergista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Gluteus maximus muscle",
      "es": "Músculo glúteo mayor",
      "papel": "sinergista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Long head of biceps femoris",
      "es": "Músculo bíceps femoral, cabeza larga",
      "papel": "sinergista",
-     "contr": "con",
+     "contr": "pas",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     }
    ],
    "ant": [
     {
      "en": "Gluteus medius muscle",
      "es": "Músculo glúteo medio",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga"
     },
     {
      "en": "Gluteus minimus muscle",
      "es": "Músculo glúteo menor",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga"
     },
     {
      "en": "Tensor fasciae latae",
-     "es": "Tensor de la fascia lata",
-     "contr": "pas",
+     "es": "Músculo tensor de la fascia lata",
+     "contr": "exc",
      "longitud": "se alarga",
      "biart": true
     }
@@ -3785,7 +3861,9 @@
    "n": "Rotación interna",
    "articulacion": "Cadera",
    "plano": "transversal",
-   "rango": "45°",
+   "rango": "45° (tablas clásicas; la tabla de Hendriks 2020 no incluye las rotaciones)",
+   "partida": "sentado, cadera y rodilla a 90°",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -3797,50 +3875,57 @@
      "es": "Músculo glúteo menor",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Gluteus medius muscle",
      "es": "Músculo glúteo medio",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Tensor fasciae latae",
-     "es": "Tensor de la fascia lata",
+     "es": "Músculo tensor de la fascia lata",
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Piriformis muscle",
      "es": "Músculo piriforme",
      "papel": "sinergista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Adductor longus",
      "es": "Músculo aductor largo",
      "papel": "sinergista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Adductor brevis",
      "es": "Músculo aductor corto",
      "papel": "sinergista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Pectineus muscle",
      "es": "Músculo pectíneo",
      "papel": "sinergista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     }
    ],
    "ant": [
@@ -3848,37 +3933,43 @@
      "en": "Obturator internus",
      "es": "Músculo obturador interno",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Obturator externus",
      "es": "Músculo obturador externo",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Superior gemellus muscle",
      "es": "Músculo gemelo superior",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Inferior gemellus muscle",
      "es": "Músculo gemelo inferior",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Quadratus femoris muscle",
      "es": "Músculo cuadrado femoral",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     },
     {
      "en": "Gluteus maximus muscle",
      "es": "Músculo glúteo mayor",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
     }
    ]
   },
@@ -3886,7 +3977,9 @@
    "n": "Rotación externa",
    "articulacion": "Cadera",
    "plano": "transversal",
-   "rango": "45°",
+   "rango": "45° (tablas clásicas; la tabla de Hendriks 2020 no incluye las rotaciones)",
+   "partida": "sentado, cadera y rodilla a 90°",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -3898,42 +3991,48 @@
      "es": "Músculo obturador interno",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
     },
     {
      "en": "Obturator externus",
      "es": "Músculo obturador externo",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
     },
     {
      "en": "Superior gemellus muscle",
      "es": "Músculo gemelo superior",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
     },
     {
      "en": "Inferior gemellus muscle",
      "es": "Músculo gemelo inferior",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
     },
     {
      "en": "Quadratus femoris muscle",
      "es": "Músculo cuadrado femoral",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
     },
     {
      "en": "Gluteus maximus muscle",
      "es": "Músculo glúteo mayor",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
     },
     {
      "en": "Sartorius muscle",
@@ -3941,7 +4040,8 @@
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
     }
    ],
    "ant": [
@@ -3949,20 +4049,23 @@
      "en": "Gluteus minimus muscle",
      "es": "Músculo glúteo menor",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
     },
     {
      "en": "Gluteus medius muscle",
      "es": "Músculo glúteo medio",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
     },
     {
      "en": "Tensor fasciae latae",
-     "es": "Tensor de la fascia lata",
+     "es": "Músculo tensor de la fascia lata",
      "contr": "pas",
      "longitud": "se alarga",
-     "biart": true
+     "biart": true,
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
     }
    ]
   },
@@ -3971,6 +4074,8 @@
    "articulacion": "Rodilla",
    "plano": "sagital",
    "rango": "135°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -4088,68 +4193,74 @@
    "n": "Extensión",
    "articulacion": "Rodilla",
    "plano": "sagital",
-   "rango": "10°",
-   "gravedad": "en contra",
-   "trabajan": "agonistas",
-   "contr_ag": "con",
-   "contr_ant": "pas",
-   "nota": "los agonistas elevan el segmento contra la gravedad; los antagonistas se alargan pasivamente",
+   "rango": "0° (hiperextensión máxima del simulador: 10°; por encima de unos 5–10° se habla de genu recurvatum)",
+   "partida": "de pie, desde la flexión de rodilla con el muslo vertical",
+   "cadena": "abierta",
+   "gravedad": "a favor",
+   "trabajan": "antagonistas",
+   "contr_ag": "pas",
+   "contr_ant": "exc",
+   "nota": "en cadena abierta, con el muslo vertical, la gravedad extiende la rodilla desde la flexión y la frenan los isquiotibiales",
    "ag": [
     {
      "en": "Rectus femoris muscle",
      "es": "Músculo recto femoral",
      "papel": "agonista",
-     "contr": "con",
+     "contr": "pas",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Vastus lateralis muscle",
      "es": "Músculo vasto lateral",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Vastus medialis muscle",
      "es": "Músculo vasto medial",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Vastus intermedius muscle",
      "es": "Músculo vasto intermedio",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     }
    ],
    "ant": [
     {
      "en": "Long head of biceps femoris",
      "es": "Músculo bíceps femoral, cabeza larga",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga",
      "biart": true
     },
     {
      "en": "Short head of biceps femoris",
      "es": "Músculo bíceps femoral, cabeza corta",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga"
     },
     {
      "en": "Semitendinosus muscle",
      "es": "Músculo semitendinoso",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga",
      "biart": true
     },
     {
      "en": "Semimembranosus muscle",
      "es": "Músculo semimembranoso",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga",
      "biart": true
     },
@@ -4194,6 +4305,8 @@
    "articulacion": "Rodilla",
    "plano": "transversal",
    "rango": "30°",
+   "partida": "sentado, rodilla a 90°",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -4261,6 +4374,8 @@
    "articulacion": "Rodilla",
    "plano": "transversal",
    "rango": "40°",
+   "partida": "sentado, rodilla a 90°",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -4284,7 +4399,7 @@
     },
     {
      "en": "Tensor fasciae latae",
-     "es": "Tensor de la fascia lata",
+     "es": "Músculo tensor de la fascia lata",
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
@@ -4333,6 +4448,9 @@
    "articulacion": "Tobillo y pie",
    "plano": "sagital",
    "rango": "20°",
+   "partida": "sentado, pie en el aire (cadena abierta)",
+   "cadena": "abierta (por defecto) y cerrada",
+   "cadena_cerrada": "pie apoyado: la tibia avanza sobre el pie (al agacharse o en el apoyo medio de la marcha) y el sóleo y los gastrocnemios frenan en excéntrica",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -4429,12 +4547,6 @@
      "contr": "pas",
      "longitud": "se alarga",
      "biart": true
-    },
-    {
-     "en": "Calcaneal tendon",
-     "es": "Tendón calcáneo (de Aquiles)",
-     "contr": "pas",
-     "longitud": "se alarga"
     }
    ]
   },
@@ -4443,6 +4555,9 @@
    "articulacion": "Tobillo y pie",
    "plano": "sagital",
    "rango": "50°",
+   "partida": "sentado, pie en el aire (cadena abierta)",
+   "cadena": "abierta (por defecto) y cerrada",
+   "cadena_cerrada": "pie apoyado: ponerse de puntillas eleva el peso del cuerpo; el tríceps sural trabaja en concéntrica al subir y en excéntrica al bajar",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -4475,28 +4590,28 @@
     {
      "en": "Tibialis posterior muscle",
      "es": "Músculo tibial posterior",
-     "papel": "agonista",
+     "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta"
     },
     {
      "en": "Fibularis longus muscle",
      "es": "Músculo fibular largo",
-     "papel": "agonista",
+     "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta"
     },
     {
      "en": "Fibularis brevis muscle",
      "es": "Músculo fibular corto",
-     "papel": "agonista",
+     "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta"
     },
     {
      "en": "Flexor hallucis longus",
      "es": "Músculo flexor largo del dedo gordo",
-     "papel": "agonista",
+     "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
      "biart": true
@@ -4504,7 +4619,7 @@
     {
      "en": "Flexor digitorum longus",
      "es": "Músculo flexor largo de los dedos",
-     "papel": "agonista",
+     "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
      "biart": true
@@ -4512,17 +4627,10 @@
     {
      "en": "Plantaris muscle",
      "es": "Músculo plantar",
-     "papel": "agonista",
+     "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
      "biart": true
-    },
-    {
-     "en": "Calcaneal tendon",
-     "es": "Tendón calcáneo (de Aquiles)",
-     "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
     }
    ],
    "ant": [
@@ -4552,6 +4660,13 @@
      "contr": "pas",
      "longitud": "se alarga"
     }
+   ],
+   "transmisores": [
+    {
+     "en": "Calcaneal tendon",
+     "es": "Tendón calcáneo (de Aquiles)",
+     "nota": "transmite la fuerza; no es agonista ni antagonista"
+    }
    ]
   },
   "tobillo|Inversión": {
@@ -4559,6 +4674,9 @@
    "articulacion": "Tobillo y pie",
    "plano": "frontal",
    "rango": "35°",
+   "partida": "sentado, pie en el aire",
+   "cadena": "abierta (por defecto) y cerrada",
+   "cadena_cerrada": "pie apoyado: el tibial posterior controla el hundimiento del arco y la pronación del retropié en excéntrica",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -4645,6 +4763,9 @@
    "articulacion": "Tobillo y pie",
    "plano": "frontal",
    "rango": "15°",
+   "partida": "sentado, pie en el aire",
+   "cadena": "abierta (por defecto) y cerrada",
+   "cadena_cerrada": "pie apoyado: los fibulares controlan la inclinación lateral del tobillo (prevención del esguince)",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -4701,6 +4822,8 @@
    "articulacion": "Columna cervical",
    "plano": "sagital",
    "rango": "45°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -4846,6 +4969,8 @@
    "articulacion": "Columna cervical",
    "plano": "sagital",
    "rango": "45°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -4997,6 +5122,8 @@
    "articulacion": "Columna cervical",
    "plano": "frontal",
    "rango": "45°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -5130,13 +5257,114 @@
      "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "Scalenus anterior muscle",
+     "es": "Músculo escaleno anterior",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Scalenus medius muscle",
+     "es": "Músculo escaleno medio",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Scalenus posterior muscle",
+     "es": "Músculo escaleno posterior",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Sternocleidomastoid muscle",
+     "es": "Músculo esternocleidomastoideo",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Levator scapulae",
+     "es": "Músculo elevador de la escápula",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Splenius capitis muscle",
+     "es": "Músculo esplenio de la cabeza",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Splenius colli muscle",
+     "es": "Músculo esplenio del cuello",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Longissimus capitis muscle",
+     "es": "Músculo longísimo de la cabeza",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Longissimus colli muscle",
+     "es": "Músculo longísimo cervical",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Iliocostalis colli muscle",
+     "es": "Músculo iliocostal cervical",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Descending part of trapezius muscle",
+     "es": "Músculo trapecio, porción descendente",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Intertransversarii cervicis",
+     "es": "Músculos intertransversos cervicales",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Rectus lateralis capitis muscle",
+     "es": "Músculo recto lateral de la cabeza",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Obliquus superior capitis muscle",
+     "es": "Músculo oblicuo superior de la cabeza",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    }
+   ]
   },
   "cervical|Rotación": {
    "n": "Rotación",
    "articulacion": "Columna cervical",
    "plano": "transversal",
    "rango": "60°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -5232,18 +5460,98 @@
      "lado": "contra"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "Sternocleidomastoid muscle",
+     "es": "Músculo esternocleidomastoideo",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Splenius capitis muscle",
+     "es": "Músculo esplenio de la cabeza",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Obliquus inferior capitis muscle",
+     "es": "Músculo oblicuo inferior de la cabeza",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Splenius colli muscle",
+     "es": "Músculo esplenio del cuello",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Longissimus capitis muscle",
+     "es": "Músculo longísimo de la cabeza",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Rectus posterior major capitis muscle",
+     "es": "Músculo recto posterior mayor de la cabeza",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Levator scapulae",
+     "es": "Músculo elevador de la escápula",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Semispinalis colli muscle",
+     "es": "Músculo semiespinoso del cuello",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Multifidus colli muscle",
+     "es": "Músculo multífido del cuello",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Rotatores",
+     "es": "Músculos rotadores",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Descending part of trapezius muscle",
+     "es": "Músculo trapecio, porción descendente",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    }
+   ]
   },
   "tronco|Flexión": {
    "n": "Flexión",
    "articulacion": "Columna toracolumbar",
    "plano": "sagital",
    "rango": "80°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
    "contr_ant": "exc",
-   "nota": "los erectores de la columna frenan el descenso; al final pueden relajarse (fenómeno de flexión-relajación) y la carga pasa a ligamentos y fascia",
+   "nota": "los erectores de la columna frenan el descenso; al final pueden relajarse (fenómeno de flexión-relajación) y la carga pasa a ligamentos y fascia. Si se incluye la pelvis (ritmo lumbopélvico), el glúteo mayor y los isquiotibiales frenan también la flexión de cadera",
    "ag": [
     {
      "en": "Rectus abdominis muscle",
@@ -5275,7 +5583,7 @@
      "papel": "sinergista",
      "contr": "pas",
      "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "nota": "su papel como flexor de la columna lumbar es discutido (Bogduk 1992)"
     },
     {
      "en": "Psoas minor muscle",
@@ -5316,6 +5624,37 @@
      "es": "Músculo multífido lumbar",
      "contr": "exc",
      "longitud": "se alarga"
+    },
+    {
+     "en": "Gluteus maximus muscle",
+     "es": "Músculo glúteo mayor",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
+    },
+    {
+     "en": "Long head of biceps femoris",
+     "es": "Músculo bíceps femoral, cabeza larga",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "biart": true,
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
+    },
+    {
+     "en": "Semitendinosus muscle",
+     "es": "Músculo semitendinoso",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "biart": true,
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
+    },
+    {
+     "en": "Semimembranosus muscle",
+     "es": "Músculo semimembranoso",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "biart": true,
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
     }
    ]
   },
@@ -5324,6 +5663,8 @@
    "articulacion": "Columna toracolumbar",
    "plano": "sagital",
    "rango": "25°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -5416,6 +5757,7 @@
      "papel": "sinergista",
      "contr": "pas",
      "longitud": "se acorta",
+     "lado": "contra",
      "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     }
    ],
@@ -5445,6 +5787,8 @@
    "articulacion": "Columna toracolumbar",
    "plano": "frontal",
    "rango": "35°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -5578,13 +5922,114 @@
      "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "Quadratus lumborum muscle",
+     "es": "Músculo cuadrado lumbar",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "External abdominal oblique muscle",
+     "es": "Músculo oblicuo externo del abdomen",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Internal abdominal oblique muscle",
+     "es": "Músculo oblicuo interno del abdomen",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Iliocostalis lumborum muscle",
+     "es": "Músculo iliocostal lumbar",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Iliocostalis thoracis muscle",
+     "es": "Músculo iliocostal torácico",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Longissimus thoracis muscle",
+     "es": "Músculo longísimo torácico",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Rectus abdominis muscle",
+     "es": "Músculo recto del abdomen",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Psoas major",
+     "es": "Músculo psoas mayor",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Latissimus dorsi muscle",
+     "es": "Músculo dorsal ancho",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Semispinalis thoracis muscle",
+     "es": "Músculo semiespinoso del tórax",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Multifidus thoracis muscle",
+     "es": "Músculo multífido torácico",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Multifidus lumborum muscle",
+     "es": "Músculo multífido lumbar",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Ventral parts of lateral intertransversarii lumborum muscles",
+     "es": "Músculos intertransversos laterales lumbares, porciones anteriores",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Dorsal parts of lateral intertransversarii lumborum muscles",
+     "es": "Músculos intertransversos laterales lumbares, porciones dorsales",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    }
+   ]
   },
   "tronco|Rotación": {
    "n": "Rotación",
    "articulacion": "Columna toracolumbar",
    "plano": "transversal",
    "rango": "45°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -5664,13 +6109,79 @@
      "lado": "contra"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "External abdominal oblique muscle",
+     "es": "Músculo oblicuo externo del abdomen",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Internal abdominal oblique muscle",
+     "es": "Músculo oblicuo interno del abdomen",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Multifidus lumborum muscle",
+     "es": "Músculo multífido lumbar",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Rotatores",
+     "es": "Músculos rotadores",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Iliocostalis lumborum muscle",
+     "es": "Músculo iliocostal lumbar",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Iliocostalis thoracis muscle",
+     "es": "Músculo iliocostal torácico",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Longissimus thoracis muscle",
+     "es": "Músculo longísimo torácico",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Semispinalis thoracis muscle",
+     "es": "Músculo semiespinoso del tórax",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Multifidus thoracis muscle",
+     "es": "Músculo multífido torácico",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    }
+   ]
   },
   "escapula|Elevación": {
    "n": "Elevación",
    "articulacion": "Cintura escapular",
    "plano": "frontal",
    "rango": "40°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -5732,66 +6243,74 @@
    "articulacion": "Cintura escapular",
    "plano": "frontal",
    "rango": "10°",
-   "gravedad": "en contra",
-   "trabajan": "agonistas",
-   "contr_ag": "con",
-   "contr_ant": "pas",
-   "nota": "los agonistas elevan el segmento contra la gravedad; los antagonistas se alargan pasivamente",
+   "partida": "de pie, desde la elevación del hombro",
+   "cadena": "abierta",
+   "gravedad": "a favor",
+   "trabajan": "antagonistas",
+   "contr_ag": "pas",
+   "contr_ant": "exc",
+   "nota": "al bajar el hombro desde la elevación, la gravedad lo deprime y lo frenan el trapecio descendente y el elevador de la escápula",
    "ag": [
     {
      "en": "Pectoralis minor muscle",
      "es": "Músculo pectoral menor",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Subclavius muscle",
      "es": "Músculo subclavio",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Ascending part of trapezius muscle",
      "es": "Músculo trapecio, porción ascendente",
      "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Latissimus dorsi muscle",
      "es": "Músculo dorsal ancho",
      "papel": "sinergista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Sternocostal head of pectoralis major muscle",
      "es": "Músculo pectoral mayor, porción esternocostal",
      "papel": "sinergista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     },
     {
      "en": "Abdominal part of pectoralis major muscle",
      "es": "Músculo pectoral mayor, porción abdominal",
      "papel": "sinergista",
-     "contr": "con",
-     "longitud": "se acorta"
+     "contr": "pas",
+     "longitud": "se acorta",
+     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     }
    ],
    "ant": [
     {
      "en": "Descending part of trapezius muscle",
      "es": "Músculo trapecio, porción descendente",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga"
     },
     {
      "en": "Levator scapulae",
      "es": "Músculo elevador de la escápula",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga"
     },
     {
@@ -5813,6 +6332,8 @@
    "articulacion": "Cintura escapular",
    "plano": "transversal",
    "rango": "15°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -5867,6 +6388,8 @@
    "articulacion": "Cintura escapular",
    "plano": "transversal",
    "rango": "15°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -5921,7 +6444,9 @@
    "n": "Flexión",
    "articulacion": "Dedos de la mano",
    "plano": "sagital",
-   "rango": "90°",
+   "rango": "MCF 90°, IFP 100°, IFD 0–90° (AAOS clásica; 65° en la tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada), que toma los dedos de Richard y Parry; otras fuentes 70–90°); el modelo llega a 80° en la IFD",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -5957,21 +6482,24 @@
      "es": "Músculos lumbricales de la mano",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "flexiona la MCF pero extiende las IFP e IFD: en el puño completo solo es agonista en la MCF"
     },
     {
      "en": "Palmar interossei muscles",
      "es": "Músculos interóseos palmares",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "flexiona la MCF pero extiende las IFP e IFD: en el puño completo solo es agonista en la MCF"
     },
     {
      "en": "Dorsal interossei muscles of hand",
      "es": "Músculos interóseos dorsales de la mano",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "flexiona la MCF pero extiende las IFP e IFD: en el puño completo solo es agonista en la MCF"
     },
     {
      "en": "Flexor digiti minimi of hand",
@@ -6016,7 +6544,9 @@
    "n": "Extensión",
    "articulacion": "Dedos de la mano",
    "plano": "sagital",
-   "rango": "45°",
+   "rango": "MCF 45° en el simulador; 0° en la tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada) (dedos de Richard y Parry); otras tablas citan hasta 45° de hiperextensión (sin confirmar). Fuera del perfil de movilidad",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -6074,19 +6604,22 @@
      "en": "Lumbrical muscles of hand",
      "es": "Músculos lumbricales de la mano",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "antagonista solo de la extensión de la MCF (este movimiento); extiende las IFP e IFD"
     },
     {
      "en": "Palmar interossei muscles",
      "es": "Músculos interóseos palmares",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "antagonista solo de la extensión de la MCF (este movimiento); extiende las IFP e IFD"
     },
     {
      "en": "Dorsal interossei muscles of hand",
      "es": "Músculos interóseos dorsales de la mano",
      "contr": "pas",
-     "longitud": "se alarga"
+     "longitud": "se alarga",
+     "nota": "antagonista solo de la extensión de la MCF (este movimiento); extiende las IFP e IFD"
     }
    ]
   },
@@ -6095,6 +6628,8 @@
    "articulacion": "Dedos de la mano",
    "plano": "frontal",
    "rango": "20°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -6124,13 +6659,23 @@
      "biart": true
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "Palmar interossei muscles",
+     "es": "Músculos interóseos palmares",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "nota": "aducen los dedos hacia el dedo medio"
+    }
+   ]
   },
   "pulgar|Flexión": {
    "n": "Flexión",
    "articulacion": "Pulgar",
    "plano": "frontal",
    "rango": "50°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -6207,7 +6752,9 @@
    "n": "Extensión",
    "articulacion": "Pulgar",
    "plano": "frontal",
-   "rango": "20°",
+   "rango": "IF 20° de hiperextensión en el simulador; 0° en MCF e IF en la tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada). Fuera del perfil de movilidad",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -6264,6 +6811,8 @@
    "articulacion": "Pulgar",
    "plano": "sagital",
    "rango": "70°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -6306,6 +6855,8 @@
    "articulacion": "Pulgar",
    "plano": "transversal",
    "rango": "100%",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -6336,7 +6887,7 @@
     {
      "en": "Opponens digiti minimi muscle of hand",
      "es": "Músculo oponente del dedo meñique",
-     "papel": "agonista",
+     "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta"
     },
@@ -6377,6 +6928,8 @@
    "articulacion": "Dedos del pie",
    "plano": "sagital",
    "rango": "45°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -6511,6 +7064,8 @@
    "articulacion": "Dedos del pie",
    "plano": "sagital",
    "rango": "70°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -6606,6 +7161,8 @@
    "articulacion": "Columna cervical alta",
    "plano": "sagital",
    "rango": "10°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -6723,6 +7280,8 @@
    "articulacion": "Columna cervical alta",
    "plano": "sagital",
    "rango": "25°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "en contra",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -6813,6 +7372,8 @@
    "articulacion": "Columna cervical alta",
    "plano": "transversal",
    "rango": "40°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -6876,18 +7437,70 @@
      "lado": "contra"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "Obliquus inferior capitis muscle",
+     "es": "Músculo oblicuo inferior de la cabeza",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Rectus posterior major capitis muscle",
+     "es": "Músculo recto posterior mayor de la cabeza",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Splenius capitis muscle",
+     "es": "Músculo esplenio de la cabeza",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Sternocleidomastoid muscle",
+     "es": "Músculo esternocleidomastoideo",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Longissimus capitis muscle",
+     "es": "Músculo longísimo de la cabeza",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Splenius colli muscle",
+     "es": "Músculo esplenio del cuello",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Descending part of trapezius muscle",
+     "es": "Músculo trapecio, porción descendente",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    }
+   ]
   },
   "lumbar|Flexión": {
    "n": "Flexión",
    "articulacion": "Columna lumbar",
    "plano": "sagital",
    "rango": "50°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
    "contr_ant": "exc",
-   "nota": "los erectores de la columna frenan el descenso; al final pueden relajarse (fenómeno de flexión-relajación) y la carga pasa a ligamentos y fascia",
+   "nota": "los erectores de la columna frenan el descenso; al final pueden relajarse (fenómeno de flexión-relajación) y la carga pasa a ligamentos y fascia. Si se incluye la pelvis (ritmo lumbopélvico), el glúteo mayor y los isquiotibiales frenan también la flexión de cadera",
    "ag": [
     {
      "en": "Rectus abdominis muscle",
@@ -6919,7 +7532,7 @@
      "papel": "sinergista",
      "contr": "pas",
      "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "nota": "su papel como flexor de la columna lumbar es discutido (Bogduk 1992: sobre todo la comprime y la estabiliza)"
     },
     {
      "en": "Psoas minor muscle",
@@ -6954,6 +7567,37 @@
      "es": "Músculos interespinosos lumbares",
      "contr": "exc",
      "longitud": "se alarga"
+    },
+    {
+     "en": "Gluteus maximus muscle",
+     "es": "Músculo glúteo mayor",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
+    },
+    {
+     "en": "Long head of biceps femoris",
+     "es": "Músculo bíceps femoral, cabeza larga",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "biart": true,
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
+    },
+    {
+     "en": "Semitendinosus muscle",
+     "es": "Músculo semitendinoso",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "biart": true,
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
+    },
+    {
+     "en": "Semimembranosus muscle",
+     "es": "Músculo semimembranoso",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "biart": true,
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
     }
    ]
   },
@@ -6962,6 +7606,8 @@
    "articulacion": "Columna lumbar",
    "plano": "sagital",
    "rango": "25°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -7043,6 +7689,8 @@
    "articulacion": "Columna lumbar",
    "plano": "frontal",
    "rango": "20°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -7149,13 +7797,93 @@
      "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "Quadratus lumborum muscle",
+     "es": "Músculo cuadrado lumbar",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "External abdominal oblique muscle",
+     "es": "Músculo oblicuo externo del abdomen",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Internal abdominal oblique muscle",
+     "es": "Músculo oblicuo interno del abdomen",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Iliocostalis lumborum muscle",
+     "es": "Músculo iliocostal lumbar",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Longissimus thoracis muscle",
+     "es": "Músculo longísimo torácico",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Psoas major",
+     "es": "Músculo psoas mayor",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Rectus abdominis muscle",
+     "es": "Músculo recto del abdomen",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Multifidus lumborum muscle",
+     "es": "Músculo multífido lumbar",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Ventral parts of lateral intertransversarii lumborum muscles",
+     "es": "Músculos intertransversos laterales lumbares, porciones anteriores",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Dorsal parts of lateral intertransversarii lumborum muscles",
+     "es": "Músculos intertransversos laterales lumbares, porciones dorsales",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Latissimus dorsi muscle",
+     "es": "Músculo dorsal ancho",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    }
+   ]
   },
   "lumbar|Rotación": {
    "n": "Rotación",
    "articulacion": "Columna lumbar",
    "plano": "transversal",
    "rango": "5°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -7191,7 +7919,8 @@
      "es": "Músculos rotadores",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "lado": "contra"
     },
     {
      "en": "Iliocostalis lumborum muscle",
@@ -7210,18 +7939,63 @@
      "lado": "ipsi"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "External abdominal oblique muscle",
+     "es": "Músculo oblicuo externo del abdomen",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Internal abdominal oblique muscle",
+     "es": "Músculo oblicuo interno del abdomen",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Multifidus lumborum muscle",
+     "es": "Músculo multífido lumbar",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Rotatores",
+     "es": "Músculos rotadores",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Iliocostalis lumborum muscle",
+     "es": "Músculo iliocostal lumbar",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Longissimus thoracis muscle",
+     "es": "Músculo longísimo torácico",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    }
+   ]
   },
   "toracica|Flexión": {
    "n": "Flexión",
    "articulacion": "Columna torácica",
    "plano": "sagital",
    "rango": "35°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
    "contr_ant": "exc",
-   "nota": "los erectores de la columna frenan el descenso; al final pueden relajarse (fenómeno de flexión-relajación) y la carga pasa a ligamentos y fascia",
+   "nota": "los erectores de la columna frenan el descenso; al final pueden relajarse (fenómeno de flexión-relajación) y la carga pasa a ligamentos y fascia. Si se incluye la pelvis (ritmo lumbopélvico), el glúteo mayor y los isquiotibiales frenan también la flexión de cadera",
    "ag": [
     {
      "en": "Rectus abdominis muscle",
@@ -7278,6 +8052,37 @@
      "es": "Músculo multífido torácico",
      "contr": "exc",
      "longitud": "se alarga"
+    },
+    {
+     "en": "Gluteus maximus muscle",
+     "es": "Músculo glúteo mayor",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
+    },
+    {
+     "en": "Long head of biceps femoris",
+     "es": "Músculo bíceps femoral, cabeza larga",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "biart": true,
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
+    },
+    {
+     "en": "Semitendinosus muscle",
+     "es": "Músculo semitendinoso",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "biart": true,
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
+    },
+    {
+     "en": "Semimembranosus muscle",
+     "es": "Músculo semimembranoso",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "biart": true,
+     "nota": "si se incluye la pelvis (ritmo lumbopélvico): frena la flexión de cadera"
     }
    ]
   },
@@ -7286,6 +8091,8 @@
    "articulacion": "Columna torácica",
    "plano": "sagital",
    "rango": "25°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -7354,6 +8161,7 @@
      "papel": "sinergista",
      "contr": "pas",
      "longitud": "se acorta",
+     "lado": "contra",
      "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     }
    ],
@@ -7383,6 +8191,8 @@
    "articulacion": "Columna torácica",
    "plano": "frontal",
    "rango": "30°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "a favor",
    "trabajan": "antagonistas",
    "contr_ag": "pas",
@@ -7471,13 +8281,79 @@
      "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "Iliocostalis thoracis muscle",
+     "es": "Músculo iliocostal torácico",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "External abdominal oblique muscle",
+     "es": "Músculo oblicuo externo del abdomen",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Internal abdominal oblique muscle",
+     "es": "Músculo oblicuo interno del abdomen",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Longissimus thoracis muscle",
+     "es": "Músculo longísimo torácico",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Iliocostalis lumborum muscle",
+     "es": "Músculo iliocostal lumbar",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Quadratus lumborum muscle",
+     "es": "Músculo cuadrado lumbar",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Rectus abdominis muscle",
+     "es": "Músculo recto del abdomen",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Semispinalis thoracis muscle",
+     "es": "Músculo semiespinoso del tórax",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Multifidus thoracis muscle",
+     "es": "Músculo multífido torácico",
+     "contr": "exc",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    }
+   ]
   },
   "toracica|Rotación": {
    "n": "Rotación",
    "articulacion": "Columna torácica",
    "plano": "transversal",
    "rango": "40°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -7541,115 +8417,183 @@
      "lado": "ipsi"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "External abdominal oblique muscle",
+     "es": "Músculo oblicuo externo del abdomen",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Internal abdominal oblique muscle",
+     "es": "Músculo oblicuo interno del abdomen",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Rotatores",
+     "es": "Músculos rotadores",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Multifidus thoracis muscle",
+     "es": "Músculo multífido torácico",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Semispinalis thoracis muscle",
+     "es": "Músculo semiespinoso del tórax",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Iliocostalis thoracis muscle",
+     "es": "Músculo iliocostal torácico",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Longissimus thoracis muscle",
+     "es": "Músculo longísimo torácico",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    }
+   ]
   },
   "atm|Apertura": {
    "n": "Apertura",
    "articulacion": "Mandíbula (ATM)",
    "plano": "sagital",
-   "rango": "30°",
+   "rango": "40–50 mm entre incisivos (el simulador muestra 30° de rotación, sin el deslizamiento del cóndilo)",
+   "partida": "boca cerrada, de pie",
+   "cadena": "abierta",
    "gravedad": "a favor",
-   "trabajan": "antagonistas",
-   "contr_ag": "pas",
+   "trabajan": "agonistas y antagonistas",
+   "contr_ag": "con",
    "contr_ant": "exc",
-   "nota": "la gravedad ayuda a abrir; los elevadores (masetero, temporal, pterigoideo medial) la frenan y el pterigoideo lateral inferior adelanta el cóndilo",
+   "nota": "el pterigoideo lateral (cabeza inferior) adelanta el cóndilo y el digástrico anterior baja la mandíbula (concéntrica); la gravedad ayuda y los elevadores (masetero, temporal, pterigoideo medial) frenan la apertura (excéntrica)",
    "ag": [
     {
      "en": "Inferior head of lateral pterygoid muscle",
      "es": "Músculo pterigoideo lateral, cabeza inferior",
      "papel": "agonista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Anterior belly of digastric muscle",
      "es": "Músculo digástrico, vientre anterior",
      "papel": "agonista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Posterior belly of digastric muscle",
      "es": "Músculo digástrico, vientre posterior",
-     "papel": "agonista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "papel": "sinergista",
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Geniohyoid muscle",
      "es": "Músculo genihioideo",
      "papel": "agonista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Mylohyoid muscle",
      "es": "Músculo milohioideo",
      "papel": "agonista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Stylohyoid muscle",
      "es": "Músculo estilohioideo",
      "papel": "sinergista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Sternohyoid muscle",
      "es": "Músculo esternohioideo",
      "papel": "sinergista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Omohyoid muscle",
      "es": "Músculo omohioideo",
      "papel": "sinergista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Sternothyroid muscle",
      "es": "Músculo esternotiroideo",
      "papel": "sinergista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Thyrohyoid muscle",
      "es": "Músculo tirohioideo",
      "papel": "sinergista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Platysma",
      "es": "Platisma",
      "papel": "sinergista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "Temporalis muscle",
+     "es": "Músculo temporal",
+     "contr": "exc",
+     "longitud": "se alarga"
+    },
+    {
+     "en": "Superficial part of masseter",
+     "es": "Músculo masetero, porción superficial",
+     "contr": "exc",
+     "longitud": "se alarga"
+    },
+    {
+     "en": "Deep part of masseter",
+     "es": "Músculo masetero, porción profunda",
+     "contr": "exc",
+     "longitud": "se alarga"
+    },
+    {
+     "en": "Medial pterygoid muscle",
+     "es": "Músculo pterigoideo medial",
+     "contr": "exc",
+     "longitud": "se alarga"
+    }
+   ]
   },
   "atm|Lateralidad": {
    "n": "Lateralidad",
    "articulacion": "Mandíbula (ATM)",
    "plano": "transversal",
    "rango": "10 mm",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
    "contr_ag": "con",
@@ -7681,7 +8625,29 @@
      "lado": "ipsi"
     }
    ],
-   "ant": []
+   "ant": [
+    {
+     "en": "Inferior head of lateral pterygoid muscle",
+     "es": "Músculo pterigoideo lateral, cabeza inferior",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Medial pterygoid muscle",
+     "es": "Músculo pterigoideo medial",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    },
+    {
+     "en": "Temporalis muscle",
+     "es": "Músculo temporal",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "lado": "el contrario al de los agonistas"
+    }
+   ]
   }
  },
  "ejercicios": {
@@ -7719,7 +8685,8 @@
      "papel": "motor",
      "ida": "exc",
      "vuelta": "con",
-     "biart": true
+     "biart": true,
+     "nota": "paradoja de Lombard: extiende la rodilla y flexiona la cadera a la vez, así que cambia poco de longitud y trabaja menos que los vastos"
     },
     {
      "en": "Soleus muscle",
@@ -7741,6 +8708,21 @@
      "papel": "estabilizador",
      "ida": "iso",
      "vuelta": "iso"
+    },
+    {
+     "en": "Vastus intermedius muscle",
+     "es": "Músculo vasto intermedio",
+     "papel": "motor",
+     "ida": "exc",
+     "vuelta": "con"
+    },
+    {
+     "en": "Adductor magnus",
+     "es": "Músculo aductor mayor",
+     "papel": "motor",
+     "ida": "exc",
+     "vuelta": "con",
+     "nota": "con la cadera muy flexionada actúa como extensor de cadera junto al glúteo mayor"
     }
    ]
   },
@@ -7881,7 +8863,7 @@
    "tipo": "funcional",
    "ida": "iso",
    "vuelta": "iso",
-   "nota": "Sostener un objeto: isométrica; los extensores de la muñeca la fijan en ligera extensión.",
+   "nota": "Sostener un objeto: isométrica; los extensores radiales del carpo fijan la muñeca en ligera extensión.",
    "musculos": [
     {
      "en": "Flexor digitorum profundus",
@@ -7918,7 +8900,7 @@
     {
      "en": "Extensor carpi radialis longus",
      "es": "Músculo extensor radial largo del carpo",
-     "papel": "motor",
+     "papel": "estabilizador",
      "ida": "iso",
      "vuelta": "iso",
      "biart": true
@@ -7926,7 +8908,7 @@
     {
      "en": "Extensor carpi radialis brevis",
      "es": "Músculo extensor radial corto del carpo",
-     "papel": "motor",
+     "papel": "estabilizador",
      "ida": "iso",
      "vuelta": "iso",
      "biart": true
@@ -8070,7 +9052,8 @@
      "es": "Músculo tibial anterior",
      "papel": "motor",
      "ida": "exc",
-     "vuelta": "con"
+     "vuelta": "con",
+     "nota": "al inicio adelanta la tibia (y las rodillas) sobre el pie para llevar el peso hacia delante"
     }
    ]
   },
@@ -8527,20 +9510,40 @@
     {
      "en": "Gluteus medius muscle",
      "es": "Músculo glúteo medio",
+     "papel": "motor",
+     "pierna": "la que se mueve",
+     "ida": "con",
+     "vuelta": "exc"
+    },
+    {
+     "en": "Gluteus medius muscle",
+     "es": "Músculo glúteo medio",
      "papel": "estabilizador",
+     "pierna": "la de apoyo",
      "ida": "iso",
-     "vuelta": "iso"
+     "vuelta": "iso",
+     "nota": "mantiene la pelvis nivelada"
+    },
+    {
+     "en": "Gluteus minimus muscle",
+     "es": "Músculo glúteo menor",
+     "papel": "motor",
+     "pierna": "la que se mueve",
+     "ida": "con",
+     "vuelta": "exc"
     },
     {
      "en": "Gluteus minimus muscle",
      "es": "Músculo glúteo menor",
      "papel": "estabilizador",
+     "pierna": "la de apoyo",
      "ida": "iso",
-     "vuelta": "iso"
+     "vuelta": "iso",
+     "nota": "mantiene la pelvis nivelada"
     },
     {
      "en": "Tensor fasciae latae",
-     "es": "Tensor de la fascia lata",
+     "es": "Músculo tensor de la fascia lata",
      "papel": "motor",
      "ida": "con",
      "vuelta": "exc",
@@ -8779,9 +9782,9 @@
     {
      "en": "Rectus abdominis muscle",
      "es": "Músculo recto del abdomen",
-     "papel": "motor",
-     "ida": "con",
-     "vuelta": "exc"
+     "papel": "estabilizador",
+     "ida": "iso",
+     "vuelta": "iso"
     }
    ]
   },
