@@ -136,14 +136,25 @@ function kpPoseCPU(T,s,fn){const A=kpSort(T.cx.at(s)),E=kpOps(A);
     for(let i=0;i<nM&&i<meshes.length;i++){const g=meshes[i].geometry.attributes;g.position.version=ver[i*2];if(g.normal)g.normal.version=ver[i*2+1];}
     KP.busy=false;}
   return r;}
-function kpNew(cx,gs){const T={id:cx.id,gs,cx,lo:cx.lo,hi:cx.hi,cyc:cx.cyc,P:[],es:[],em:new Map(),attrs:[],bytes:0,obs:[{E:[],c:new Map(),pos:new Map()}],cands:null,q:[],saltos:[],sid:new Map(),cpu:new Set(),done:false,ls:null,lt:0,born:performance.now(),err:0,errMax:0,hold:true};
+function kpNew(cx,gs){const T={id:cx.id,gs,cx,lo:cx.lo,hi:cx.hi,cyc:cx.cyc,P:[],es:[],em:new Map(),attrs:[],bytes:0,obs:[{E:[],c:new Map(),pos:new Map()}],cands:null,q:[],saltos:[],sid:new Map(),cpu:new Set(),done:false,ls:null,lt:0,born:performance.now(),err:0,errMax:0,hold:true,jumps:[],scan:{i:0,M:cx.cyc?400:200,v:[],d:[],done:false}};
   const R=cx.hi-cx.lo;T.probe=cx.cyc?[cx.lo+R*0.37,cx.lo+R*0.71]:[cx.hi];/* la postura de sondeo deja calculados los pesos de todas las piezas: de ellos salen las portadoras posibles */T.first=cx.cyc?[0,0.5,0.25,0.75].map(f=>{const s=cx.lo+R*f;return cx.kn?Math.round(s/cx.kn)*cx.kn:s;}):[cx.hi,cx.lo,cx.lo+R*0.5,cx.lo+R*0.002];/* justo después del reposo: al empezar a moverse, deform cambia de golpe algunas piezas (entra el grafo elástico); así el salto queda en ese primer tramo mínimo, como en el cálculo directo */return T;}
 /* ── Cálculo de una postura por trozos ──
    deform se llama varias veces con KP.only = unas pocas piezas: cada trozo dura unos milisegundos y entre trozos se dibuja.
    El resultado es el mismo que el de un deform entero (tools/pruebas/posturas.js lo compara): las piezas no dependen unas de
    otras, salvo el dorsal ancho y el redondo mayor, que miran las costillas (latHug); esos van juntos en el primer trozo.
    Las piezas rígidas ya conocidas no se vuelven a calcular. */
-function kpJobNew(T){let s,kind='k',iv=null;
+/* ── Saltos de la postura ──
+   Antes de calcular nada, se recorre el parámetro en pasos finos pidiendo solo los giros (cx.at, sin deform: menos de 1 ms cada uno). Donde
+   un giro da un salto (la cadera de la sentadilla salta casi 3° al empezar, cuando el solucionador de la rodilla empieza a buscar la raíz),
+   se acota por bisección y se ponen dos claves, una a cada lado: así la interpolación no cruza el salto, que es del propio cálculo directo */
+function kpRV(A){const o=new Map();for(const a of A){const q=a.q;if(!q)continue;const sg=q.w<0?-1:1,w=Math.min(1,Math.abs(q.w)),an=2*Math.acos(w)*180/Math.PI,sn=Math.sqrt(Math.max(0,1-w*w))||1,f=sg*an/sn;o.set(a.jn,[q.x*f,q.y*f,q.z*f]);}return o;}
+function kpRVd(A,B){let mx=0;for(const [k,a] of A){const b=B.get(k)||[0,0,0];mx=Math.max(mx,Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]));}for(const [k,b] of B)if(!A.has(k))mx=Math.max(mx,Math.abs(b[0]),Math.abs(b[1]),Math.abs(b[2]));return mx;}
+function kpScanStep(T,budget){const S=T.scan,cx=T.cx,R=T.hi-T.lo,t0=performance.now(),M=S.M,at=s=>kpRV(kpSort(cx.at(s)));
+  while(S.i<=M){const s=cx.lo+R*S.i/M;S.v.push(at(Math.min(s,cx.hi-(cx.cyc?1e-9:0))));if(S.v.length>1)S.d.push(kpRVd(S.v[S.v.length-2],S.v[S.v.length-1]));S.i++;S.v.length>2&&(S.v[S.v.length-3]=null);if(performance.now()-t0>budget)return false;}
+  const d=S.d,J=[];for(let i=0;i<d.length;i++){const nb=Math.max(i>0?d[i-1]:0,i+1<d.length?d[i+1]:0,0.02);if(d[i]>0.3&&d[i]>2.5*nb)J.push(i);}
+  for(const i of J.slice(0,8)){let a=cx.lo+R*i/M,b=cx.lo+R*(i+1)/M,va=at(a),vb=at(b);for(let k=0;k<20;k++){const m=(a+b)/2,vm=at(m);if(kpRVd(va,vm)>=kpRVd(vm,vb)){b=m;vb=vm;}else{a=m;va=vm;}}T.first.push(a,b);T.jumps.push(+a.toFixed(6));}
+  S.done=true;S.v=null;return true;}
+function kpJobNew(T){let s,kind='k',iv=null;if(T.scan&&!T.scan.done)kpScanStep(T,1e9);
   if(T.probe.length){s=T.probe.shift();kind='p';}else if(T.first.length)s=T.first.shift();
   else{T.q.sort((a,b)=>a.est===b.est?0:b.est-a.est);iv=T.q.shift();if(!iv||T.bytes>=KP.maxBytes||T.P.length>=KP.maxPoses+(T.cx.kn?(T.hi-T.lo)/T.cx.kn:0)){kpDone(T);return null;}/* con nudos, además de las posturas de siempre, una en cada nudo */s=(iv.a+iv.b)/2;
     /* con nudos (marcha), se parte en el nudo más cercano al centro si cae en la mitad central del tramo: en los nudos la velocidad de los ángulos cambia */
@@ -296,7 +307,9 @@ function kpLow(){const T=KP.show;if(!T||!KP.E)return null;const ms=gaitFootMs(),
 /* en cada fotograma: un trozo de cálculo si toca. Mientras se dibuja con las claves, poco tiempo por fotograma; antes, más */
 function kpTick(now){KP.fr++;kpFreeTick();const T=KP.trk;if(!T||!KP.ok||!KP.on)return;if(now-T.live>3000){if(!T.job){if(!KP.show&&!KP.keep&&now-T.live>(typeof isPhone==='function'&&isPhone()?8000:20000))kpDrop();/* el movimiento se ha dejado: se liberan sus claves */return;}}
   if(T.done||KP.busy)return;
-  if(!T.job){if(now-T.born<250)return;let A=null;try{A=kpSort(T.cx.at(T.ls==null?T.lo:T.ls));}catch(e){return;}if(!kpPrepOK(A)||kpGlobalSig()!==T.gs)return;try{if(!kpJobNew(T))return;}catch(e){KP.ok=false;KP.stats.fail='clave: '+(e&&e.message);return;}}
+  if(!T.job){if(now-T.born<250)return;let A=null;try{A=kpSort(T.cx.at(T.ls==null?T.lo:T.ls));}catch(e){return;}if(!kpPrepOK(A)||kpGlobalSig()!==T.gs)return;
+    if(T.scan&&!T.scan.done){try{kpScanStep(T,KP.show?KP.budShow:KP.budPre*0.5);}catch(e){T.scan.done=true;}return;}/* primero, los saltos de los giros (por trozos) */
+    try{if(!kpJobNew(T))return;}catch(e){KP.ok=false;KP.stats.fail='clave: '+(e&&e.message);return;}}
   else if(kpGlobalSig()!==T.gs){T.job=null;return;}
   /* con las claves a la vista: más tiempo por fotograma mientras hay pocas posturas (la forma aún es aproximada), menos después */
   kpJobStep(T,KP.show?(T.P.length<12?KP.budShow*2.5:KP.budShow):KP.budPre);}
