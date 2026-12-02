@@ -17,8 +17,10 @@ const PP_OFF=/[?&]noprep\b/.test(location.search),PP_W={espera:1};
 const PP_M=['/* ───────── Rig y deformación de mallas reales ───────── */','/* ───────── Pruebas clínicas animadas ───────── */','/* ───────── Reglas cinemáticas y ajustes del modelo','/* ───────── Ciclo de la marcha ───────── */'];
 /* huella de 64 bits (dos de 32) de textos y matrices tipadas */
 function ppHash(list){let a=0x811c9dc5|0,b=0x01000193|0;const mix=x=>{a=Math.imul(a^x,0x01000193);b=Math.imul(b^x,0x5bd1e995);b^=b>>>15;};
-  for(const x of list){if(x==null){mix(0x9e37);continue;}if(typeof x==='string'){mix(x.length);for(let i=0;i<x.length;i++)mix(x.charCodeAt(i));continue;}
-    const n=x.byteLength,o=x.byteOffset;mix(n);const w=(o&3)===0?new Uint32Array(x.buffer,o,n>>2):null,u8=new Uint8Array(x.buffer,o,n);let i=0;if(w){for(;i<w.length;i++)mix(w[i]);i*=4;}for(;i<n;i++)mix(u8[i]);}
+  for(const x of list){if(x==null){mix(0x9e37);continue;}if(typeof x==='string'){mix(x.length);let A=a,B=b;const L=x.length;for(let i=0;i<L;i++){const v=x.charCodeAt(i);A=Math.imul(A^v,0x01000193);B=Math.imul(B^v,0x5bd1e995);B^=B>>>15;}a=A;b=B;continue;}
+    /* el bucle de las palabras va sin llamada a función (mismo resultado): era una tarea larga al arrancar en un móvil lento */
+    const n=x.byteLength,o=x.byteOffset;mix(n);const w=(o&3)===0?new Uint32Array(x.buffer,o,n>>2):null,u8=new Uint8Array(x.buffer,o,n);let i=0;
+    if(w){let A=a,B=b;const L=w.length;for(;i<L;i++){const v=w[i];A=Math.imul(A^v,0x01000193);B=Math.imul(B^v,0x5bd1e995);B^=B>>>15;}a=A;b=B;i*=4;}for(;i<n;i++)mix(u8[i]);}
   return (a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');}
 const ppKey=m=>m.userData.c.id+'|'+m.userData.sys;
 /* geometría de reposo de la malla: posiciones (las de reposo si ya se ha movido) e índices */
