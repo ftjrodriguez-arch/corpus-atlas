@@ -177,6 +177,10 @@ function kpFree(attrs){if(!attrs.length)return;try{if(!KP_BIN){const g=new THREE
     KP_BIN.pend=(KP_BIN.pend||[]).concat(attrs);DRAW.force=true;}catch(e){}}
 function kpFreeTick(){const B=KP_BIN;if(!B||!B.pend||!B.pend.length)return;if(B.reg!==B.geometry){DRAW.force=true;return;}
   const g=B.geometry;for(let i=0;i<B.pend.length;i++)g.setAttribute('k'+i,B.pend[i]);B.pend=[];g.dispose();const n=new THREE.BufferGeometry();n.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));B.geometry=n;}
+/* pérdida del contexto WebGL: las claves ya subidas no conservan sus datos en la CPU (kpAttr), así que no se pueden volver a subir; se
+   descartan (también las que esperan a liberarse en KP_BIN) y se calculan otra vez. Al recuperarlo se descarta lo hecho mientras tanto */
+function kpLost(){try{kpDrop();if(KP_BIN){KP_BIN.pend=[];KP_BIN.geometry=new THREE.BufferGeometry();KP_BIN.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));}}catch(e){console.warn('kp',e);}DRAW.force=true;}
+try{renderer.domElement.addEventListener('webglcontextlost',kpLost);renderer.domElement.addEventListener('webglcontextrestored',kpLost);}catch(e){}
 function kpDrop(){const T=KP.trk;if(!T)return;T.job=null;if(KP.show===T)kpHide();KP.trk=null;KP.stats.drops++;kpFree(T.attrs);T.attrs=[];T.P=[];T.es=[];T.em=new Map();T.obs=[];}
 function kpPrepOK(A){try{if(!gxCan()||GXH||SHP)return false;const cy=gxCyc();return gxTags(A).every(t=>gxReady(t,cy));}catch(e){return false;}}
 function kpBudget(){if(KP.maxBytes)return KP.maxBytes;const ph=typeof isPhone==='function'&&isPhone(),dm=navigator.deviceMemory||4;return KP.maxBytes=(ph?(dm>=6?64:dm>=4?48:32):128)*1048576;}
