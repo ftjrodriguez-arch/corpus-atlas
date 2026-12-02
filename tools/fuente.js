@@ -36,6 +36,7 @@ const PARTES = [
   ['22-pruebas-clinicas.js', '/* ───────── Pruebas clínicas animadas ───────── */'],
   ['23-reglas-del-movimiento.js', '/* ───────── Reglas cinemáticas y ajustes del modelo'],
   ['24-marcha.js', '/* ───────── Ciclo de la marcha ───────── */'],
+  ['25-posturas-gpu.js', '/* ───────── Posturas en la GPU (kp)'],
   ['30-practica-y-examen.js', '/* ───────── Registro de mediciones ───────── */'],
   ['31-idiomas-e-interfaz.js', '/* ───────── Idiomas'],
   ['32-casos-y-herramientas.js', '/* ───────── Casos clínicos ───────── */'],

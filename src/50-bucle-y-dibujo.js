@@ -44,7 +44,7 @@ function shcSig(){let a=7,b=11,n=0;
     const ms=Array.isArray(mt)?mt:[mt];for(const m of ms)if(m){b=(Math.imul(b,31)+m.id)|0;b=(Math.imul(b,31)+m.side)|0;b=(Math.imul(b,31)+(m.shadowSide==null?-1:m.shadowSide))|0;b=(Math.imul(b,31)+(m.clipShadows?1:0))|0;b=(Math.imul(b,31)+(m.visible?1:0))|0;}
     const e=o.matrixWorld.elements;for(let i=0;i<16;i++)b=shcQ(b,e[i]);});
   for(const p of clipArr){a=shcQ(a,p.normal.x);a=shcQ(a,p.normal.y);a=shcQ(a,p.normal.z);a=shcQ(a,p.constant);}
-  a=(Math.imul(a,31)+clipArr.length)|0;a=(Math.imul(a,31)+(renderer.localClippingEnabled?1:0))|0;
+  a=(Math.imul(a,31)+clipArr.length)|0;a=(Math.imul(a,31)+(renderer.localClippingEnabled?1:0))|0;if(KP.show){a=shcQ(a,KP.T.value);a=(Math.imul(a,31)+kpOidN)|0;for(const c of (KP.show.iv||'')+'')a=(Math.imul(a,31)+c.charCodeAt(0))|0;}
   return a+':'+b+':'+n;}
 function shcBegin(){if(!SHC.on)return;const sm=renderer.shadowMap;if(!sm.enabled)return;let s;try{s=shcSig();}catch(e){return;}
   if(isPhone()){/* teléfono: igual que antes (cada dos fotogramas), pero sin rehacerla si no cambió nada */if(sm.needsUpdate){if(s===SHC.rs&&key.shadow.map){sm.needsUpdate=false;SHC.stats.skips++;}else{SHC.rs=s;SHC.stats.renders++;}}return;}
@@ -132,7 +132,7 @@ function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* l
   camLight.position.copy(camera.position);
   if(spin) orb.T.th+=dt*0.5;
   for(const m of meshes){const t=m.userData.offT;if(t){m.position.lerp(t,1-Math.pow(0.002,dt));if(m.position.distanceTo(t)<1e-4){m.position.copy(t);if(t.lengthSq()===0)m.userData.offT=null;}}}
-  tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);shpTick(now);if(typeof ctTick==='function')ctTick(dt);amTick(dt);
+  kpTick(now);tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);shpTick(now);if(typeof ctTick==='function')ctTick(dt);amTick(dt);
   if(playing&&!GXH&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));$('#angle').value=Math.round(angle);updateReadout();applyPose();}
   axisGroup.visible=showAxes;
   const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function')try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
@@ -143,7 +143,7 @@ function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* l
     else if(L.group==='lm'||L.group==='mvlig'||L.group==='mvaxis'){show=L.on&&(L.group==='lm'||currentTab==='mov')&&(L.group==='mvaxis'||LBL_ON)&&!L.off;p=show?L.pos:null;}
     else if(L.group==='phy'){show=PHY.on&&L.on&&((LBL_ON&&(!MQ||MQ.done))||L.force)&&!L.off;p=show?(L.track?L.getPos():L.pos):null;}
     else if(L.group==='dir') show=showDir; else if(L.group==='axis') show=showAxes; else if(L.group.startsWith('plane:')) show=PLANES[L.group.slice(6)].show;
-    else if(L.group==='tag'&&selected&&visibleDeep(selected.m)){show=true;p=selected.m.localToWorld(selected.local.clone());}
+    else if(L.group==='tag'&&selected&&visibleDeep(selected.m)){show=true;p=kpL2W(selected.m,selected.local.clone());}
     if(show){p=p||L.getPos();const v=p.clone().project(camera);if(v.z>1)show=false;else{const X=(v.x+1)/2*r.width,Y=(1-v.y)/2*r.height;if(L.co){L.ax=X;L.ay=Y;if(X<-20||X>r.width+20||Y<-20||Y>r.height+20)show=false;}else{L.el.style.left=X+'px';L.el.style.top=Y+'px';if(L.group==='tag'){/* la etiqueta de la estructura seleccionada nunca se sale de la pantalla: si no cabe a la derecha, se coloca a la izquierda del punto */const room=r.width-X-28;L.el.style.maxWidth=Math.max(130,Math.min(520,room))+'px';}}}}
     if(L.show!==show){L.el.hidden=!show;L.show=show;}}
   cullLabels();

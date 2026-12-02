@@ -282,6 +282,6 @@ function sqUpdate(){applyPose();renderSq();sqAgonists();}
 function setSq(on){if(on){try{amStop();if(CT.on)ctStop();if(PHY.on)phyStop();if(gait.on)setGait(false);}catch(e){}stopPlay();angle=0;SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=null;SQ.base=null;SQ.st=null;SQ.lv=null;SQ.lastPitch=0;SQ.p=0;SQ.play=true;if(!SYS.muscular.on)setOn('muscular',true);}
   SQ.on=on;renderSqCard();applyPose();if(on){renderSq();sqAgonists();focusOn(new V3(0,0.75,0),2.9);setView('latd');}else{sqAgonists();applyAgonists();}}
 /* el intervalo entre posturas se adapta a lo que tarda cada una, para que la página siga respondiendo en equipos lentos */
-function sqTick(dt){if(GXH||!SQ.on||!SQ.play||currentTab!=='mov')return;SQ.p=(SQ.p+dt*100/(SQ.slow?16:4))%100;SQ.last+=dt;if(SQ.last>Math.max(SQ.slow?0.03:0.045,(SQ.cost||0)*1.5/1000)){SQ.last=0;const t0=performance.now();MUS_SKIP=true;try{sqUpdate();}finally{MUS_SKIP=false;}SQ.cost=performance.now()-t0;}}
+function sqTick(dt){if(GXH||!SQ.on||!SQ.play||currentTab!=='mov')return;SQ.p=(SQ.p+dt*100/(SQ.slow?16:4))%100;SQ.last+=dt;if(SQ.last>(KP.show?0:Math.max(SQ.slow?0.03:0.045,(SQ.cost||0)*1.5/1000))){SQ.last=0;const t0=performance.now();MUS_SKIP=true;try{sqUpdate();}finally{MUS_SKIP=false;}SQ.cost=performance.now()-t0;}}
 renderSqCard();
 

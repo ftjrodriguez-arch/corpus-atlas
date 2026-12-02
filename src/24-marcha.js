@@ -101,10 +101,10 @@ let GAIT_TRY=1;
    del talón, del tobillo y del antepié se ven solos). Debajo, una cinta de suelo avanza a la velocidad real del pie de apoyo. */
 const GF={ms:null,floor:null,v:0.011,lz:null,lp:null,grid:null};
 function gaitFootMs(){if(!GF.ms||!GF.ms.length)GF.ms=meshes.filter(m=>/^(Calcaneus|Talus|(First|Second|Third|Fourth|Fifth) metatarsal bone|(Proximal|Distal|Middle) phalanx of (first|second|third|fourth|fifth) finger of foot)$/.test(m.userData.c.en));return GF.ms;}
-function gaitFloor(){try{const ms=gaitFootMs();if(!ms.length||typeof body==='undefined')return;const v=new V3();
+function gaitFloor(kp){try{const ms=gaitFootMs();if(!ms.length||typeof body==='undefined')return;const v=new V3();
   if(GF.floor==null){let mn=1e9;for(const m of ms){const g=m.geometry,a=(g.userData&&g.userData.rest)||g.attributes.position.array;for(let k=1;k<a.length;k+=9)mn=Math.min(mn,a[k]);}GF.floor=mn;}
   body.updateMatrixWorld(true);let mn=1e9,mz=0,side=0;
-  for(const m of ms){m.updateMatrixWorld(true);const a=m.geometry.attributes.position.array,M=m.matrixWorld;for(let k=0;k<a.length;k+=18){v.set(a[k],a[k+1],a[k+2]).applyMatrix4(M);if(v.y<mn){mn=v.y;mz=v.z;side=v.x;}}}
+  if(kp){mn=kp.mn;mz=kp.mz;side=kp.side;}else for(const m of ms){m.updateMatrixWorld(true);const a=m.geometry.attributes.position.array,M=m.matrixWorld;for(let k=0;k<a.length;k+=18){v.set(a[k],a[k+1],a[k+2]).applyMatrix4(M);if(v.y<mn){mn=v.y;mz=v.z;side=v.x;}}}
   body.position.y+=GF.floor-mn;body.updateMatrixWorld(true);
   /* velocidad de la cinta: avance hacia atrás del punto de apoyo del pie derecho en el apoyo medio */
   const p=((gait.p%100)+100)%100;if(p>14&&p<44&&side<0){if(GF.lz!=null&&GF.lp!=null&&p>GF.lp&&p-GF.lp<6){const vp=(GF.lz-mz)/(p-GF.lp);if(vp>0&&vp<0.05)GF.v=GF.v*0.8+vp*0.2;}GF.lz=mz;GF.lp=p;}else{GF.lz=null;GF.lp=null;}
@@ -145,7 +145,7 @@ function renderGaitBar(){$('#gaitBar').innerHTML=GAIT_PH.map(f=>`<span data-k="$
     $('#gaitBar').querySelectorAll('span').forEach((s,i)=>s.onclick=()=>{gait.p=GAIT_PH[i][0]+0.5;gait.play=false;$('#gaitPlay').textContent='Reproducir';gaitUpdate();});renderGait();}
 function gaitUpdate(){renderGait();applyPose();gaitAgonists();}
 function gaitTick(dt){if(GXH||!gait.on||!gait.play||currentTab!=='mov')return;gait.p=(gait.p+dt*100*((GAIT_P[gait.pat]||{}).speed||1)/(gait.slow?4.4:1.1))%100;gait.last+=dt;
-  if(gait.last>(gait.slow?0.03:0.045)){gait.last=0;gaitUpdate();}}
+  if(gait.last>(KP.show?0:gait.slow?0.03:0.045)){gait.last=0;gaitUpdate();}}
 $('#gaitBtn').onclick=()=>setGait(!gait.on);
 $('#gaitR').oninput=e=>{gait.p=+e.target.value;gait.play=false;$('#gaitPlay').textContent='Reproducir';gaitUpdate();};
 $('#gaitPlay').onclick=()=>{gait.play=!gait.play;$('#gaitPlay').textContent=gait.play?'Pausa':'Reproducir';};

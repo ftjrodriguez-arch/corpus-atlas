@@ -42,7 +42,7 @@ function visibleDeep(o){while(o){if(!o.visible)return false;o=o.parent;}return t
 function pick(cx,cy){
   if(typeof MQ!=='undefined'&&MQ){mqAnswer(cx,cy);return;}
   const r=cv.getBoundingClientRect();const ndc=new THREE.Vector2(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);
-  ray.setFromCamera(ndc,camera);
+  ray.setFromCamera(ndc,camera);kpSync();
   const cand=meshes.filter(m=>visibleDeep(m)&&m.material.opacity>0.04);
   const hc=clipArr.length?capHit(ndc):null;/* v172: en la superficie del corte, la pieza que se ve */
   const hits=hc?[hc]:ray.intersectObjects(cand,false).filter(h=>clipArr.every(pl=>pl.distanceToPoint(h.point)>=-0.0005));

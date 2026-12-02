@@ -1065,7 +1065,7 @@ function gxRun(want){if(GXW){if(want.length)GXW.want=want;return;}const W=GXW={w
 let SHP=null,SHP_HQ=false,SHP_IN=false;const SHP_T=260;
 function shpBegin(A){if(SHP&&(!A.length||MUS_HQ&&!SHP_IN))SHP=null;if(SHP)for(const e of SHP.l.values())e.P=null;}
 function shpHQ(A){SHP_IN=true;MUS_HQ=true;try{return deform(A);}finally{MUS_HQ=false;SHP_IN=false;}}
-function shpSwap(A,hq){const V=new Map();for(const m of deformed){const u=m.userData;if(BS(u.sys)!=='oseo'&&u.sys!=='insercion'&&visibleDeep(m)){const G=m.geometry.attributes;V.set(m,[G.position.array.slice(),G.normal.array.slice()]);}}
+function shpSwap(A,hq){const V=new Map();if(!KP.bad&&!KP.show)/* si se venía dibujando con las claves, la CPU no tiene la forma que se veía: no hay transición */for(const m of deformed){const u=m.userData;if(BS(u.sys)!=='oseo'&&u.sys!=='insercion'&&visibleDeep(m)){const G=m.geometry.attributes;V.set(m,[G.position.array.slice(),G.normal.array.slice()]);}}
   SHP=null;SHP_IN=true;MUS_HQ=hq;try{deform(A);}finally{MUS_HQ=false;SHP_IN=false;}
   const l=new Map();for(const [m,[P0,N0]] of V){if(!deformed.has(m))continue;const G=m.geometry.attributes,P=G.position.array,N=G.normal.array;if(P.length!==P0.length)continue;let d=0;for(let i=0;i<P.length;i++){P0[i]-=P[i];N0[i]-=N[i];const e=Math.abs(P0[i]);if(e>d)d=e;}if(d>5e-5)l.set(m,{g:m.geometry,D:P0,E:N0,P:null,N:null});}
   if(l.size){SHP={l,t:performance.now(),a:0};shpPut(1);}}
@@ -1092,7 +1092,7 @@ function skinPlain(R,RN,P,N,n,ops,Ws,LINs,CS){const K=[];for(let k=0;k<ops.lengt
       if(LIN){x=x+(rx+px-x)*w;y=y+(ry+py-y)*w;z=z+(rz+pz-z)*w;}else{x=rx+px;y=ry+py;z=rz+pz;}if(F[b+10]===1){const t=TR[j];x+=t.x*w;y+=t.y*w;z+=t.z*w;}
       let cn=c,sn=s;if(LIN){const tn=F[b+8]*w;cn=Math.cos(tn);sn=Math.sin(tn);}d=kx*nx+ky*ny+kz*nz;rx=nx*cn+(ky*nz-kz*ny)*sn+kx*d*(1-cn);ry=ny*cn+(kz*nx-kx*nz)*sn+ky*d*(1-cn);rz=nz*cn+(kx*ny-ky*nx)*sn+kz*d*(1-cn);nx=rx;ny=ry;nz=rz;}
     P[i0]=x;P[i0+1]=y;P[i0+2]=z;N[i0]=nx;N[i0+1]=ny;N[i0+2]=nz;}}
-function deform(active){if(BONEV!==BONEV0)boneReset();
+function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneReset();
   /* mientras el hombro se está moviendo los músculos se relajan con pocas iteraciones; cuando la postura se queda quieta
      (180 ms sin cambios) se repite una vez con el cálculo completo */
   /* si la postura es la misma que en la llamada anterior (animación detenida en un punto) también se usa el cálculo completo,
@@ -1152,6 +1152,6 @@ function deform(active){if(BONEV!==BONEV0)boneReset();
   try{boneContact(touched,ops);}catch(e){}
   for(const m of deformed){if(!touched.has(m)){const u=m.userData,g=m.geometry;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}}
   deformed.clear();touched.forEach(m=>deformed.add(m));
-  if(!deformed.size)GXLP=null;/* en reposo no hay nada provisional a la vista */GXL=null;shpEnd();
+  if(!deformed.size)GXLP=null;/* en reposo no hay nada provisional a la vista */GXL=null;shpEnd();if(!KP.busy&&(KP.bad||KP.dirty.size))kpFlush();
 }
 

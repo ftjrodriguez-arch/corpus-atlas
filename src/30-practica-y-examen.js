@@ -113,7 +113,7 @@ function removePin(P){P.el.remove();P.ln.remove();P.dot.remove();PINS.splice(PIN
 function clearPins(){while(PINS.length)removePin(PINS[0]);}
 function layoutPins(r){if(!PINS.length)return;const items=[];const cx=r.width/2,teach=document.body.classList.contains('teach'),gap=teach?40:26,pad=10;
   for(const P of PINS){const t=P.m.userData.pinTxt&&currentTab==='mov'?P.m.userData.pinTxt:P.m.userData.pinShort&&JV?P.m.userData.c.es:label(P.m.userData.c);if(t!==P.txt){P.txt=t;P.el.textContent=t;P.w=P.el.offsetWidth;P.h=P.el.offsetHeight;}
-    const v=P.m.localToWorld(P.local.clone()).project(camera);const ok=visibleDeep(P.m)&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
+    const v=kpL2W(P.m,P.local.clone()).project(camera);const ok=visibleDeep(P.m)&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
     P.ok=ok;P.el.hidden=!ok;P.ln.style.display=P.dot.style.display=ok?'':'none';if(!ok)continue;
     items.push({P,x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height});}
   for(const side of [0,1]){const col=items.filter(i=>(i.x>=cx)===!!side).sort((a,b)=>a.y-b.y);let y=-1e9;
