@@ -5209,8 +5209,8 @@ function ppOpen(){if(PP.body===BODY||PP_OFF)return;PP.ok=false;PP.sec={};PP.kk=P
 function* ppWaitGen(){const t0=performance.now();while(PP.wait&&performance.now()-t0<4000)yield PP_W;}
 function ppCampo(key,m){const C=PP.sec['c:'+key];if(!C||C.mk!==ppKey(m)||C.mh!==ppMH(m))return null;delete PP.sec['c:'+key];return C;}
 /* pesos de la pieza m para la articulación jn, con las marcas que dejó su cálculo */
-function ppPesos(m,jn){const u=m.userData,S=PP.sec['w:'+u.sys];if(!S||!u.c||!SKIN)return;if(S.ok===undefined)S.ok=S.bk===ppBoneKey()+ppSkinKey();if(!S.ok)return;const E=S.m[ppKey(m)];if(!E)return;
-  if(E.ok===undefined)E.ok=E.h===ppMH(m);if(!E.ok)return;const e=E.j[jn];if(!e)return;const [n,co,fo,fl]=e;
+function ppPesos(m,jn){const u=m.userData,S=PP.sec['w:'+u.sys];if(!S||!u.c||!SKIN)return;/* las comprobaciones se repiten si cambian los huesos o la malla (alta resolución, cuerpo de mujer) */const bk=ppBoneKey()+ppSkinKey();if(S.okk!==bk){S.okk=bk;S.ok=S.bk===bk;}if(!S.ok)return;const E=S.m[ppKey(m)];if(!E)return;
+  if(E.g!==m.geometry){E.g=m.geometry;E.ok=E.h===ppMH(m);}if(!E.ok)return;const e=E.j[jn];if(!e)return;const [n,co,fo,fl]=e;if(n>=0&&n*3!==(u.rest||m.geometry.attributes.position.array).length)return;/* por si acaso: nunca unos pesos de otra malla */
   if(u.home===undefined&&E.home!==undefined){u.home=E.home;u.homeSeg=E.hs;}
   let W=null;if(n>=0){const C=S.C,F=S.F;W=new Float32Array(n);for(let i=0,p=co,q=fo;i<n;i++,p++){const c=(C[p>>2]>>((p&3)<<1))&3;W[i]=c===0?0:c===1?1:F[q++];}}
   if(fl&8&&E.shS){const s=E.shS;u.shS={S:s.S,s:s.s.slice(),bi:ArrayBuffer.isView(s.bi)?s.bi.slice():s.bi,pin:s.pin};}
