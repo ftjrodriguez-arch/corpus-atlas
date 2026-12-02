@@ -61,8 +61,8 @@ Un punto solo pasa a ✅ si se ha medido y se ha mirado en pantalla. Nada se pub
 ## 6. Decisiones del usuario
 | N.º | Problema | Estado | Prueba o motivo |
 |---|---|---|---|
-| 6.1 | Oído interno y riñón de origen no comercial (Z-Anatomy): sustituirlos o dejarlos declarados | 👤 | Opciones y recomendación en `docs/DECISIONES.md`. No se ha cambiado nada. |
-| 6.2 | `dev/index.html`, copia antigua publicada: retirarla o dejarla | 👤 | Opciones en `docs/DECISIONES.md`. `dev/musq.js` debe quedarse. No se ha retirado nada. |
+| 6.1 | Oído interno y riñón de origen no comercial (Z-Anatomy): sustituirlos o dejarlos declarados | 🟡 | `LICENSE-DATA.md` ya excluye del uso comercial las piezas del oído interno y del riñón mientras no se sustituyan. Sustituirlas requiere identificar las mallas y encontrar modelos con licencia abierta. |
+| 6.2 | `dev/index.html`, copia antigua publicada: retirarla o dejarla | ✅ | Retirada `dev/index.html` en la v173 (sigue en el historial de git). `dev/musq.js` se conserva. |
 | 6.3 | Copia de seguridad en GitHub de los 26 commits de Unreal y del diccionario | 👤 | «Ahora no» el 2026-11-28. Alternativas en `docs/DECISIONES.md` (el repositorio es público). |
 | 6.4 | Publicar la nueva versión | 👤 | Publicada la **v171-1** el 2026-11-29 con permiso del usuario (arregla la carga en francés y alemán; comprobada en la web). La v173 necesita otra aprobación. Pasos en `docs/DECISIONES.md`. |
 

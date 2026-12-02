@@ -12,5 +12,9 @@ Puedes copiar, redistribuir, adaptar y usar este material para cualquier fin, in
 siempre que **cites la fuente** (ver `ATTRIBUTION.md`) y que **las obras derivadas se compartan con la misma licencia**.
 Esto garantiza que el atlas y cualquier mejora sigan siendo libres para todos los estudiantes.
 
+**Excepción (uso comercial):** Z-Anatomy declara que incluyó o adaptó dos modelos con licencia **no comercial**: el oído interno de la Universidad de Dundee (CC BY-NC-SA 4.0) y el riñón de Lissie Cowley (CC BY-NC 4.0). No indica qué mallas proceden de ellos. Mientras no se sustituyan, las piezas del oído interno y del riñón de Corpus (entre otras posibles, la cóclea y los riñones) **no deben usarse con fines comerciales**. Ver `ATTRIBUTION.md`.
+
+**Exception (commercial use):** Z-Anatomy states that it included or adapted two **non-commercial** models: the inner ear by the University of Dundee (CC BY-NC-SA 4.0) and the kidney by Lissie Cowley (CC BY-NC 4.0), without saying which meshes come from them. Until they are replaced, Corpus's inner-ear and kidney pieces (including, possibly, the cochlea and the kidneys) **must not be used commercially**. See `ATTRIBUTION.md`.
+
 La licencia CC BY-SA 4.0 la exige el material de origen de Z-Anatomy (CC BY-SA 4.0). El modelo femenino
 del Human Reference Atlas (CC BY 4.0) se redistribuye aquí adaptado bajo CC BY-SA 4.0, con su atribución.

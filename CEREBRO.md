@@ -18,7 +18,7 @@ profesionales de la salud. Funciona en el navegador y sin conexión, sin cuenta.
 - Modelos por sistema en `m2/*.txt` (glTF + Draco en base64); mallas de alta resolución por región en `hr/`.
 - PWA: `sw.js` (versión `V` de la app y `MV` de los modelos) y `manifest.webmanifest`.
 - Publicación: GitHub Pages desde `main` (`.github/workflows/pages.yml`) → https://ftjrodriguez-arch.github.io/corpus-atlas/
-- `dev/index.html`: copia de pruebas con `window.__T` para medir en el navegador (sin indexar).
+- `dev/index.html` (copia antigua de pruebas) se retiró en la v173; está en el historial de git (823369f). `dev/musq.js` se conserva.
 - Datos generados por scripts Python/Node en `tools/` (ver `tools/README.md`), sin Blender.
 
 ## Design system
