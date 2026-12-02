@@ -15,7 +15,7 @@
    · ?cpu lo desactiva; con ?qa, window.__kp. Si algo falla, se desactiva solo (KP.ok=false) y todo sigue con el método anterior.
    Enganche para un paso posterior (contracción, capas): el final del trozo begin_vertex, donde «transformed» ya es la
    posición interpolada en el sistema de la portadora; kpU.yzw quedan libres para datos por pieza y fotograma. */
-const KP={ok:true,on:true,BI:{value:new THREE.Matrix4()},trk:null,show:null,busy:false,bad:false,hold:false,keep:false,dirty:new Set(),E:null,cache:null,idle:0,lastB:0,costB:0,rev:0,
+const KP={ok:true,on:true,BI:{value:new THREE.Matrix4()},trk:null,show:null,busy:false,bad:false,hold:false,keep:false,dirty:new Set(),E:null,cache:null,idle:0,lastB:0,costB:0,rev:0,fr:0,gsF:-1,gsV:'',chunk:30000,budShow:12,budPre:34,only:null,tch:null,
   tol:0.0003,tolMax:0.0008,tolSoft:0.0004,tolBone:0.00005,maxPoses:40,maxBytes:0,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
 try{const q=new URLSearchParams(location.search);if(q.has('cpu'))KP.on=false;if(q.has('qa'))window.__kp=KP;}catch(e){}
 const KP_PARS='#define KP_ON\nattribute vec4 kpA;\nattribute vec4 kpB;\nuniform vec4 kpU;\nuniform mat4 kpBI;\nvec3 kpOct(float w){float a=floor(w/256.0);vec2 e=vec2(a+128.0,w-a*256.0)/127.5-1.0;vec3 v=vec3(e,1.0-abs(e.x)-abs(e.y));float t=max(-v.z,0.0);v.x+=v.x>=0.0?-t:t;v.y+=v.y>=0.0?-t:t;return normalize(v);}\nvec3 kpNrm(){return normalize(mix(kpOct(kpA.w),kpOct(kpB.w),kpU.x));}\n';
@@ -39,7 +39,7 @@ function kpCtx(){if(currentTab!=='mov'||contraction||clipArr.length||(typeof CT!
     try{SQ.canon=true;SQ.lv=null;SQ.lastPitch=0;SQ.p=p;for(let i=0;i<3;i++)A=sqActive();A.root=SQ.root?{q:SQ.root.q.clone(),pos:SQ.root.pos.clone()}:null;}finally{SQ.canon=false;k.forEach((x,i)=>SQ[x]=v[i]);body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);}return A;}};
   if(!curM||!(curM.max>0))return null;
   return {id:'r|'+kpOid(curJ)+'|'+kpOid(curM)+'|'+romSide,s:angle,lo:0,hi:curM.max,cyc:false,play:playing||(typeof AM!=='undefined'&&AM.on&&!!(AM.play||AM.tr)),at:s=>{const a0=angle;angle=s;try{return Object.entries(comps(s)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));}finally{angle=a0;}}};}
-function kpGlobalSig(){let h=7,n=0;for(const m of meshes)if(visibleDeep(m)){n++;h=(Math.imul(h,31)+m.id)|0;}return BODY+'|'+GEOV+'|'+BONEV+'|'+meshes.length+'|'+n+'|'+h;}
+function kpGlobalSig(){if(KP.gsF===KP.fr)return KP.gsV;/* una vez por fotograma */let h=7,n=0;for(const m of meshes)if(visibleDeep(m)){n++;h=(Math.imul(h,31)+m.id)|0;}KP.gsF=KP.fr;return KP.gsV=BODY+'|'+GEOV+'|'+BONEV+'|'+meshes.length+'|'+n+'|'+h;}
 function kpSort(A){for(const a of A)if(a.k==='tmj')tmjSide(a);return A.sort((a,b)=>(DEPTH[b.k.split('_')[0]]||0)-(DEPTH[a.k.split('_')[0]]||0));}
 /* las operaciones de la postura, con el tobillo repartido como en deform */
 function kpOps(active){const E=[];for(const o of poseOps(active)){if(/^ankle_/.test(o.jn)){const sp=ankleSplit(o);for(const x of [sp.md,sp.sw,sp.tw])if(x.ang>1e-6||x===sp.tw)E.push(x);}else E.push(o);}return E;}
@@ -54,11 +54,14 @@ function kpCands(){const o=new Map(),add=n=>{const s=kpSet(n);if(!o.has(s.k))o.s
 function kpSamp(P,ns){const n=P.length/3,o=new Float32Array(ns*3);for(let k=0;k<ns;k++){const i=Math.floor(k*n/ns)*3;o[k*3]=P[i];o[k*3+1]=P[i+1];o[k*3+2]=P[i+2];}return o;}
 /* elige la portadora que deja más quieta la pieza entre las posturas observadas (la primera es el reposo) */
 function kpAssign(T,m){const ns=Math.min(12,m.geometry.attributes.position.count),R=m.userData.rest||m.geometry.attributes.position.array;let rs=null;
-  const obs=T.obs.map(o=>({E:o.E,c:o.c,p:o.pos.get(m)||(rs||(rs=kpSamp(R,ns)))}));let best=null,bd=Infinity;const L=new Float64Array(ns*3);
-  for(const c of T.cands){let d=0;for(let q=0;q<obs.length&&d<bd;q++){const I=_km.copy(kpCar(obs[q].E,c,obs[q].c)).invert().elements,p=obs[q].p;
+  const obs=T.obs.map(o=>({E:o.E,c:o.c,p:o.pos.get(m)||(rs||(rs=kpSamp(R,ns)))}));let best=null,bd=Infinity;const L=new Float64Array(ns*3),D=[];
+  for(const c of T.cands){let d=0;for(let q=0;q<obs.length;q++){const I=_km.copy(kpCar(obs[q].E,c,obs[q].c)).invert().elements,p=obs[q].p;
       for(let k=0;k<ns*3;k+=3){const x=p[k],y=p[k+1],z=p[k+2],lx=I[0]*x+I[4]*y+I[8]*z+I[12],ly=I[1]*x+I[5]*y+I[9]*z+I[13],lz=I[2]*x+I[6]*y+I[10]*z+I[14];
         if(q===0){L[k]=lx;L[k+1]=ly;L[k+2]=lz;}else{const e=Math.abs(lx-L[k])+Math.abs(ly-L[k+1])+Math.abs(lz-L[k+2]);if(e>d)d=e;}}}
-    if(d<bd-1e-7||(d<bd+1e-7&&best&&c.size<best.size)){bd=d;best=c;}}
+    D.push(d);if(d<bd-1e-7||(d<bd+1e-7&&best&&c.size<best.size)){bd=d;best=c;}}
+  /* con una postura en la que alguna articulación apenas gira, varias cadenas empatan: se prefiere la que dicen los pesos de la pieza */
+  const W=m.userData.W;if(W){const own=[];for(const j in W){const w=W[j];if(!w||!w.length)continue;let s=0;const st=Math.max(1,w.length>>5);let k=0;for(let i=0;i<w.length;i+=st){s+=w[i];k++;}if(s/k>0.5)own.push(j);}
+    if(own.length){const key=own.sort().join(',');let alt=null,ad=Infinity;T.cands.forEach((c,i)=>{if([...c.keys()].sort().join(',')===key&&D[i]<ad){ad=D[i];alt=c;}});if(alt&&ad<=bd+0.004)best=alt;}}
   return best||T.cands[0];}
 function kpEntry(T,m){let e=T.em.get(m);if(e)return e;const u=m.userData,s=restSph(m),c=s.center,h=s.radius+0.15,q=h/32767,n=m.geometry.attributes.position.count,hard=BS(u.sys)==='oseo'||u.sys==='insercion';
   e={m,set:kpAssign(T,m),cx:c.x,cy:c.y,cz:c.z,q,n,ns:Math.max(12,Math.min(n,Math.ceil(n/8))),tol:hard?KP.tolBone:KP.tolSoft,K:[],pend:0,ka:null,kb:null,auto:m.matrixAutoUpdate,cull:m.frustumCulled,geo:m.geometry};
@@ -87,7 +90,7 @@ function kpAdd(T,e,s,E,P,N,cache,H){const I=_km.copy(kpCar(E,e.set,cache)).inver
   if(e.K.length){for(const k of e.K)if(k.s===s)return 0;const br=kpBr(T,e,s,false),A=br.a.sm,B=br.b.sm,t=br.t,q=e.q;let mx=0;
     for(let i=0;i<sm.length;i+=3){const dx=A[i]+(B[i]-A[i])*t-sm[i],dy=A[i+1]+(B[i+1]-A[i+1])*t-sm[i+1],dz=A[i+2]+(B[i+2]-A[i+2])*t-sm[i+2],d=dx*dx+dy*dy+dz*dz;if(d>mx)mx=d;if(H){const h=Math.sqrt(d)*q*20000;H[h>100?100:h|0]++;}}
     err=Math.sqrt(mx)*q;if(err<=e.tol)return err;}
-  const out=new Int16Array(e.n*4);KP.stats.clamp+=kpQuant(e,P,N,I,out);const key={s,a:kpAttr(T,out),sm,on:!KP.show||!e.K.length};let i=0;while(i<e.K.length&&e.K[i].s<s)i++;e.K.splice(i,0,key);if(!key.on)e.pend++;KP.stats.keys++;return err;}
+  const out=new Int16Array(e.n*4),cl=kpQuant(e,P,N,I,out);if(cl){KP.stats.clamp+=cl;(KP.stats.who=KP.stats.who||{})[e.m.userData.c.id]=e.set.k+' s='+s;}const key={s,a:kpAttr(T,out),sm,on:!KP.show||!e.K.length};let i=0;while(i<e.K.length&&e.K[i].s<s)i++;e.K.splice(i,0,key);if(!key.on)e.pend++;KP.stats.keys++;return err;}
 /* calcula la postura de s con el deform completo, sin dejar rastro en lo que se ve */
 function kpPoseCPU(T,s,fn){const A=kpSort(T.cx.at(s)),E=kpOps(A);
   const sv={sig:MUS_SIG,prev:MUS_PREV,hq:MUS_HQ,in:SHP_IN,shp:SHP,shq:SHP_HQ,gxlp:GXLP},nM=meshes.length,ver=new Int32Array(nM*2);for(let i=0;i<nM;i++){const g=meshes[i].geometry.attributes;ver[i*2]=g.position.version;ver[i*2+1]=g.normal?g.normal.version:0;}
@@ -101,30 +104,56 @@ function kpPoseCPU(T,s,fn){const A=kpSort(T.cx.at(s)),E=kpOps(A);
     for(let i=0;i<nM&&i<meshes.length;i++){const g=meshes[i].geometry.attributes;g.position.version=ver[i*2];if(g.normal)g.normal.version=ver[i*2+1];}
     KP.busy=false;}
   return r;}
-/* reparte entre las piezas la postura que deform acaba de dejar en la CPU. Devuelve el error que había: máximo y percentil 99,9 */
-function kpCapture(T,s,E){const cache=new Map(),H=new Uint32Array(101),nu=[];let mx=0;
-  for(const m of deformed)if(!T.em.has(m))nu.push(m);/* las que siguen en la CPU están en T.em con null */
-  if(nu.length){/* piezas nuevas: la postura de ahora también cuenta para elegir su portadora; en las posturas anteriores estaban en reposo */
-    const o={E,c:cache,pos:new Map()};for(const m of nu)o.pos.set(m,kpSamp(m.geometry.attributes.position.array,Math.min(12,m.geometry.attributes.position.count)));T.obs.push(o);
-    for(const m of nu){const e=kpEntry(T,m),u=m.userData;if(u.rest)for(const p of T.P)kpAdd(T,e,p.s,p.E,u.rest,u.restN,p.c);}}
-  for(const e of T.es){const g=e.geo.attributes,er=kpAdd(T,e,s,E,g.position.array,g.normal.array,cache,H);if(er!==Infinity&&er>mx)mx=er;}
-  T.P.push({s,E,c:cache});let tot=0;for(let i=0;i<101;i++)tot+=H[i];let acc=0,p=0,p4=0;for(let i=100;i>=0;i--){acc+=H[i];if(!p4&&acc>tot*0.0001)p4=(i+1)/20000;if(acc>tot*0.001){p=(i+1)/20000;break;}}
-  return {max:mx,p999:tot?p:0,p9999:tot?(p4||p):0};}
 function kpNew(cx,gs){const T={id:cx.id,gs,cx,lo:cx.lo,hi:cx.hi,cyc:cx.cyc,P:[],es:[],em:new Map(),attrs:[],bytes:0,obs:[{E:[],c:new Map(),pos:new Map()}],cands:null,q:[],saltos:[],cpu:new Set(),done:false,ls:null,lt:0,born:performance.now(),err:0,errMax:0};
-  const R=cx.hi-cx.lo;T.probe=cx.cyc?[cx.lo+R*0.37,cx.lo+R*0.71]:[cx.hi,cx.lo+R*0.5];T.first=cx.cyc?[0,0.5,0.25,0.75].map(f=>cx.lo+R*f):[cx.lo,cx.hi,cx.lo+R*0.5,cx.lo+R*0.002];/* justo después del reposo: al empezar a moverse, deform cambia de golpe algunas piezas (entra el grafo elástico); así el salto queda en ese primer tramo mínimo, como en el cálculo directo */return T;}
-/* un paso de cálculo: una postura de sondeo, una de las iniciales o la mitad del intervalo con más error */
-function kpBuild(T){const t0=performance.now();
-  try{if(T.probe.length){const s=T.probe.shift();kpPoseCPU(T,s,(A,E)=>{const pos=new Map();for(const m of deformed)pos.set(m,kpSamp(m.geometry.attributes.position.array,Math.min(12,m.geometry.attributes.position.count)));T.obs.push({E,c:new Map(),pos});});}
-    else{let s,iv=null;if(T.first.length)s=T.first.shift();else{T.q.sort((a,b)=>a.est===b.est?0:b.est-a.est);iv=T.q.shift();if(!iv||T.bytes>=KP.maxBytes||T.P.length>=KP.maxPoses){T.done=true;T.q.length=0;return;}s=(iv.a+iv.b)/2;}
-      if(!T.cands)T.cands=kpCands();
-      const r=kpPoseCPU(T,s,(A,E)=>kpCapture(T,s,E));
-      if(iv){const m=Math.max(r.p999/KP.tol,r.p9999/KP.tolMax),est=m/4;/* el máximo no cuenta: unos pocos puntos saltan de una postura a la siguiente ya en el cálculo directo */T.err=Math.max(T.err,r.p999);T.errMax=Math.max(T.errMax,r.max);
-        /* si al partir un tramo el error no baja, ahí salta el propio cálculo directo: seguir partiendo no lo arregla */const nc=iv.pe!=null&&m>0.6*iv.pe?(iv.nc||0)+1:0,salto=nc>=3;if(salto)T.saltos.push(s);
-        if(est>1&&!salto&&(iv.b-iv.a)/2>(T.hi-T.lo)/300)T.q.push({a:iv.a,b:s,est,pe:m,nc},{a:s,b:iv.b,est,pe:m,nc});}
-      else if(!T.first.length){kpLivePick(T);const K=T.P.map(p=>p.s).sort((a,b)=>a-b);for(let i=0;i+1<K.length;i++)T.q.push({a:K[i],b:K[i+1],est:Infinity});if(T.cyc)T.q.push({a:K[K.length-1],b:K[0]+(T.hi-T.lo),est:Infinity});}
-      if(!T.first.length&&!T.q.length)T.done=true;}
-  }catch(e){KP.ok=false;KP.stats.fail='clave: '+(e&&e.message);console.warn('kp',e);try{kpDrop();}catch(_){}}
-  KP.stats.builds++;KP.costB=performance.now()-t0;KP.stats.ms+=KP.costB;KP.lastB=performance.now();}
+  const R=cx.hi-cx.lo;T.probe=cx.cyc?[cx.lo+R*0.37,cx.lo+R*0.71]:[cx.hi];/* la postura de sondeo deja calculados los pesos de todas las piezas: de ellos salen las portadoras posibles */T.first=cx.cyc?[0,0.5,0.25,0.75].map(f=>cx.lo+R*f):[cx.hi,cx.lo,cx.lo+R*0.5,cx.lo+R*0.002];/* justo después del reposo: al empezar a moverse, deform cambia de golpe algunas piezas (entra el grafo elástico); así el salto queda en ese primer tramo mínimo, como en el cálculo directo */return T;}
+/* ── Cálculo de una postura por trozos ──
+   deform se llama varias veces con KP.only = unas pocas piezas: cada trozo dura unos milisegundos y entre trozos se dibuja.
+   El resultado es el mismo que el de un deform entero (tools/pruebas/posturas.js lo compara): las piezas no dependen unas de
+   otras, salvo el dorsal ancho y el redondo mayor, que miran las costillas (latHug); esos van juntos en el primer trozo.
+   Las piezas rígidas ya conocidas no se vuelven a calcular. */
+function kpJobNew(T){let s,kind='k',iv=null;
+  if(T.probe.length){s=T.probe.shift();kind='p';}else if(T.first.length)s=T.first.shift();
+  else{T.q.sort((a,b)=>a.est===b.est?0:b.est-a.est);iv=T.q.shift();if(!iv||T.bytes>=KP.maxBytes||T.P.length>=KP.maxPoses){T.done=true;T.q.length=0;return null;}s=(iv.a+iv.b)/2;}
+  if(kind==='k'&&!T.cands)T.cands=kpCands();
+  const A=kpSort(T.cx.at(s)),E=kpOps(A),dep=E.some(o=>/^shoulder_/.test(o.jn)&&o.ang>0.45),L=[],D=[];
+  for(const m of meshes){if(!visibleDeep(m))continue;const e=T.em.get(m),c=m.userData.c;if(e===null)continue;/* sigue en la CPU */
+    if(dep&&c&&(LH_MUS.test(c.en)||(/oseo/.test(m.userData.sys||'')&&LH_BONE.test(c.en)))){D.push(m);continue;}
+    if(e&&e.rig&&kind==='k')continue;L.push(m);}
+  return T.job={s,kind,iv,A,E,cache:new Map(),H:new Uint32Array(101),mx:0,L,D:D.length?D:null,i:0,obs:null,pos:kind==='p'?new Map():null,ms:0};}
+function kpChunk(T,J,ch){const only=new Set(ch),keep=!KP.show&&!KP.bad,snap=keep?ch.map(m=>{const g=m.geometry;return [g.attributes.position.array.slice(),g.attributes.normal.array.slice(),g.boundingSphere?g.boundingSphere.clone():null];}):null;
+  const ver=ch.map(m=>{const g=m.geometry.attributes;return [g.position.version,g.normal?g.normal.version:0];}),sv={sig:MUS_SIG,prev:MUS_PREV,hq:MUS_HQ,in:SHP_IN,shp:SHP,shq:SHP_HQ,gxlp:GXLP};
+  KP.busy=true;KP.only=only;const tch=KP.tch=new Set();SHP=null;SHP_IN=true;MUS_HQ=true;
+  try{deform(J.A);
+    if(J.kind==='p'){for(const m of tch)J.pos.set(m,kpSamp(m.geometry.attributes.position.array,Math.min(12,m.geometry.attributes.position.count)));}
+    else{const nu=[];for(const m of tch)if(!T.em.has(m))nu.push(m);
+      if(nu.length){/* piezas nuevas: la postura de ahora también cuenta para elegir su portadora; en las posturas anteriores estaban en reposo */
+        if(!J.obs){J.obs={E:J.E,c:J.cache,pos:new Map()};T.obs.push(J.obs);}for(const m of nu)J.obs.pos.set(m,kpSamp(m.geometry.attributes.position.array,Math.min(12,m.geometry.attributes.position.count)));
+        for(const m of nu){const e=kpEntry(T,m),u=m.userData;if(u.rest)for(const q of T.P)kpAdd(T,e,q.s,q.E,u.rest,u.restN,q.c);}}
+      for(const m of ch){const e=T.em.get(m);if(!e)continue;const u=m.userData,g=e.geo.attributes,on=tch.has(m),er=kpAdd(T,e,J.s,J.E,on?g.position.array:(u.rest||g.position.array),on?g.normal.array:(u.restN||g.normal.array),J.cache,J.H);if(er!==Infinity&&er>J.mx)J.mx=er;}}
+  }finally{KP.only=null;KP.tch=null;KP.busy=false;MUS_HQ=sv.hq;SHP_IN=sv.in;SHP=sv.shp;SHP_HQ=sv.shq;GXLP=sv.gxlp;MUS_SIG=sv.sig;MUS_PREV=sv.prev;
+    if(snap)ch.forEach((m,k)=>{const g=m.geometry,s=snap[k];g.attributes.position.array.set(s[0]);g.attributes.normal.array.set(s[1]);if(s[2])g.boundingSphere=s[2];});
+    else{KP.bad=true;for(const m of tch)deformed.add(m);/* el próximo deform normal las recoloca o las devuelve al reposo */}
+    ch.forEach((m,k)=>{const g=m.geometry.attributes;g.position.version=ver[k][0];if(g.normal)g.normal.version=ver[k][1];});}}
+function kpJobEnd(T,J){T.job=null;KP.stats.builds++;KP.stats.ms+=J.ms;KP.costB=J.ms;KP.lastB=performance.now();
+  if(J.kind==='p'){T.obs.push({E:J.E,c:new Map(),pos:J.pos});return;}
+  T.P.push({s:J.s,E:J.E,c:J.cache});const H=J.H,iv=J.iv;let tot=0;for(let i=0;i<101;i++)tot+=H[i];let acc=0,p=0,p4=0;for(let i=100;i>=0;i--){acc+=H[i];if(!p4&&acc>tot*0.0001)p4=(i+1)/20000;if(acc>tot*0.001){p=(i+1)/20000;break;}}
+  const r={max:J.mx,p999:tot?p:0,p9999:tot?(p4||p):0};
+  if(iv){const m=Math.max(r.p999/KP.tol,r.p9999/KP.tolMax),est=m/4;/* el máximo no cuenta: unos pocos puntos saltan de una postura a la siguiente ya en el cálculo directo */T.err=Math.max(T.err,r.p999);T.errMax=Math.max(T.errMax,r.max);
+    /* si al partir un tramo varias veces el error no baja, ahí salta el propio cálculo directo: seguir partiendo no lo arregla */const nc=iv.pe!=null&&m>0.6*iv.pe?(iv.nc||0)+1:0,salto=nc>=3;if(salto)T.saltos.push(J.s);
+    if(est>1&&!salto&&(iv.b-iv.a)/2>(T.hi-T.lo)/300)T.q.push({a:iv.a,b:J.s,est,pe:m,nc},{a:J.s,b:iv.b,est,pe:m,nc});}
+  else if(!T.first.length){kpLivePick(T);/* los huesos y áreas de inserción que no han necesitado más que una clave son rígidos: no se recalculan */for(const e of T.es)if(e.K.length===1&&e.tol===KP.tolBone)e.rig=true;
+    const K=T.P.map(q=>q.s).sort((a,b)=>a-b);for(let i=0;i+1<K.length;i++)T.q.push({a:K[i],b:K[i+1],est:Infinity});if(T.cyc)T.q.push({a:K[K.length-1],b:K[0]+(T.hi-T.lo),est:Infinity});}
+  if(!T.first.length&&!T.q.length)T.done=true;}
+/* avanza el cálculo durante «budget» ms como mucho (un trozo como mínimo) */
+function kpJobStep(T,budget){const J=T.job,t0=performance.now();
+  try{for(;;){let ch;if(J.D){ch=J.D;J.D=null;}else{ch=[];let nv=0;while(J.i<J.L.length&&nv<KP.chunk){const m=J.L[J.i++];ch.push(m);nv+=m.geometry.attributes.position.count;}}
+      if(ch.length){const c0=performance.now();kpChunk(T,J,ch);const ms=performance.now()-c0;/* el tamaño del trozo se ajusta para que dure unos 6 ms */if(ms>0.5)KP.chunk=Math.max(3000,Math.min(150000,Math.round(KP.chunk*Math.max(0.5,Math.min(2,6/ms)))));}
+      if(J.i>=J.L.length&&!J.D){J.ms+=performance.now()-t0;kpJobEnd(T,J);return;}
+      if(performance.now()-t0>=budget)break;}
+    J.ms+=performance.now()-t0;
+  }catch(e){KP.ok=false;KP.stats.fail='clave: '+(e&&e.message);console.warn('kp',e);T.job=null;try{kpDrop();}catch(_){}}}
+/* cálculo entero de una vez (pruebas) */
+function kpBuild(T){if(!T.job&&!kpJobNew(T))return;kpJobStep(T,1e9);}
 /* huesos y áreas de inserción pequeños que no se mueven como un sólido con ninguna portadora (la rótula se desliza por su tabla):
    en vez de interpolarlos, se calculan en la CPU en cada fotograma con deform, solo ellos. Así ningún hueso se interpola */
 function kpLivePick(T){let nv=0;const L=T.es.filter(e=>e.K.length>2&&e.n<=4000&&(BS(e.m.userData.sys)==='oseo'||e.m.userData.sys==='insercion')).sort((a,b)=>a.n-b.n);
@@ -138,7 +167,7 @@ function kpFree(attrs){if(!attrs.length)return;try{if(!KP_BIN){const g=new THREE
     KP_BIN.pend=(KP_BIN.pend||[]).concat(attrs);DRAW.force=true;}catch(e){}}
 function kpFreeTick(){const B=KP_BIN;if(!B||!B.pend||!B.pend.length)return;if(B.reg!==B.geometry){DRAW.force=true;return;}
   const g=B.geometry;for(let i=0;i<B.pend.length;i++)g.setAttribute('k'+i,B.pend[i]);B.pend=[];g.dispose();const n=new THREE.BufferGeometry();n.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));B.geometry=n;}
-function kpDrop(){const T=KP.trk;if(!T)return;if(KP.show===T)kpHide();KP.trk=null;KP.stats.drops++;kpFree(T.attrs);T.attrs=[];T.P=[];T.es=[];T.em=new Map();T.obs=[];}
+function kpDrop(){const T=KP.trk;if(!T)return;T.job=null;if(KP.show===T)kpHide();KP.trk=null;KP.stats.drops++;kpFree(T.attrs);T.attrs=[];T.P=[];T.es=[];T.em=new Map();T.obs=[];}
 function kpPrepOK(A){try{if(!gxCan()||GXH||SHP)return false;const cy=gxCyc();return gxTags(A).every(t=>gxReady(t,cy));}catch(e){return false;}}
 function kpBudget(){if(KP.maxBytes)return KP.maxBytes;const ph=typeof isPhone==='function'&&isPhone(),dm=navigator.deviceMemory||4;return KP.maxBytes=(ph?(dm>=6?64:dm>=4?48:32):128)*1048576;}
 function kpReady(T,s){const n=T.P.length;if(n<(T.cyc?4:2))return false;if(T.cyc)return true;let lo=Infinity,hi=-Infinity;for(const p of T.P){if(p.s<lo)lo=p.s;if(p.s>hi)hi=p.s;}return s>=lo-1e-9&&s<=hi+1e-9;}
@@ -179,8 +208,9 @@ function kpLow(){const T=KP.show;if(!T||!KP.E)return null;const ms=gaitFootMs(),
     const e=T.em.get(m),a=m.userData.rest||m.geometry.attributes.position.array;if(e)W.multiplyMatrices(B,kpCar(KP.E,e.set,KP.cache));else W.copy(B);const M=W.elements;
     for(let k=0;k<a.length;k+=18){const x=a[k],y=a[k+1],z=a[k+2],wy=M[1]*x+M[5]*y+M[9]*z+M[13];if(wy<mn){mn=wy;mz=M[2]*x+M[6]*y+M[10]*z+M[14];side=M[0]*x+M[4]*y+M[8]*z+M[12];}}}
   return {mn,mz,side};}
-/* en cada fotograma: un paso de cálculo si toca */
-function kpTick(now){kpFreeTick();const T=KP.trk;if(!T||!KP.ok||!KP.on)return;if(now-T.live>3000){if(!KP.show&&!KP.keep&&now-T.live>20000)kpDrop();return;}
-  if(T.done||KP.busy)return;if(now-T.born<250||now-KP.lastB<Math.max(20,Math.min(400,KP.costB*0.6)))return;
-  let A=null;try{A=kpSort(T.cx.at(T.ls==null?T.lo:T.ls));}catch(e){return;}if(!kpPrepOK(A)||kpGlobalSig()!==T.gs)return;
-  kpBuild(T);}
+/* en cada fotograma: un trozo de cálculo si toca. Mientras se dibuja con las claves, poco tiempo por fotograma; antes, más */
+function kpTick(now){KP.fr++;kpFreeTick();const T=KP.trk;if(!T||!KP.ok||!KP.on)return;if(now-T.live>3000){if(!T.job){if(!KP.show&&!KP.keep&&now-T.live>20000)kpDrop();return;}}
+  if(T.done||KP.busy)return;
+  if(!T.job){if(now-T.born<250)return;let A=null;try{A=kpSort(T.cx.at(T.ls==null?T.lo:T.ls));}catch(e){return;}if(!kpPrepOK(A)||kpGlobalSig()!==T.gs)return;try{if(!kpJobNew(T))return;}catch(e){KP.ok=false;KP.stats.fail='clave: '+(e&&e.message);return;}}
+  else if(kpGlobalSig()!==T.gs){T.job=null;return;}
+  kpJobStep(T,KP.show?KP.budShow:KP.budPre);}

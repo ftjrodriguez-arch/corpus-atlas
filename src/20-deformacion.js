@@ -1009,7 +1009,7 @@ function gxCan(){return currentTab==='mov'&&!!RIG&&!!SKIN&&(SYS.oseo.state==='lo
 function gxLater(A){if(!A.length||!gxCan())return null;const cy=gxCyc(),w=gxTags(A).filter(t=>!gxReady(t,cy));if(!w.length)return null;gxRun(w);return new Set(w);}
 /* ¿han cambiado las regiones provisionales de la postura que se ve? (una ya está lista, u otra deja de estarlo porque cambian el ciclo o las
    mallas). Entonces se recalcula esa misma postura con la transición y, después, se coloca la nueva: si no, la forma cambiaría de golpe */
-function gxCambio(){const A=MUS_LAST;if(!A||!A.length||!deformed.size||!gxCan())return false;const cy=gxCyc();return (GXLP?[...GXLP].join():'')!==gxTags(A).filter(t=>!gxReady(t,cy)).join();}
+function gxCambio(){const A=MUS_LAST;if(KP.show||!A||!A.length||!deformed.size||!gxCan())return false;const cy=gxCyc();return (GXLP?[...GXLP].join():'')!==gxTags(A).filter(t=>!gxReady(t,cy)).join();}
 /* pesos que faltan en las piezas visibles para estas articulaciones (las de una región lista no los usan) */
 function gxMiss(A){const cy=gxCyc(),jn=[];for(const a of A){jn.push(a.jn);if(/^ankle_/.test(a.jn))jn.push('subt'+a.jn.slice(5),'mdt'+a.jn.slice(5));}
   const ok=new Map();for(const t of gxTags(A))if(gxReady(t,cy))for(const j of GX_REG[t.slice(0,-1)].j)ok.set(j+'_'+t.slice(-1),t);
@@ -1019,7 +1019,7 @@ function gxMiss(A){const cy=gxCyc(),jn=[];for(const a of A){jn.push(a.jn);if(/^a
 const GXX=new Set();
 function gxBones(A){const o=new Set();for(const a of A){const x=/^([a-z]+)\d?_([RL])$/.exec(a.jn);if(!x)continue;const [,j,S]=x;for(const b of j==='knee'?['Femur']:/^(elbow|fore|wrist)$/.test(j)?['Radius','Ulna']:j==='ankle'?['Talus','Calcaneus']:[])if(!BSDF[b+S]&&!GXX.has(b+S+BONEV+BODY))o.add(b+S);}
   return [...o].filter(k=>meshes.some(x=>x.userData.c&&x.geometry.index&&x.userData.c.en===k.slice(0,-1)&&x.userData.c.side===(k.endsWith('R')?'derecho':'izquierdo')&&BS(x.userData.sys)==='oseo'&&sexOk(x.userData.sys)));}
-function gxHold(A){if(MUS_HQ||!A.length||!gxCan()){GXH=null;return false;}if(BONEV!==BONEV0)boneReset();const B=gxBones(A),L=gxMiss(A);if(!B.length&&L.length<60){GXH=null;return false;}GXH={B,L};gxRun([]);return true;}
+function gxHold(A){if(MUS_HQ||!A.length||!gxCan()||KP.show&&!KP.busy/* dibujando con las claves: todo estaba preparado al empezar, y si cambian las piezas visibles se deja de dibujar así */){GXH=null;return false;}if(BONEV!==BONEV0)boneReset();const B=gxBones(A),L=gxMiss(A);if(!B.length&&L.length<60){GXH=null;return false;}GXH={B,L};gxRun([]);return true;}
 function gxWarm(){if(gxCan())gxRun([]);}
 /* tareas por partes: cada «yield» es un punto donde se puede parar */
 function* gxHoldGen({B,L}){for(const k of B){if(!BSDF[k])try{yield* bsdfGen(k.slice(0,-1),k.slice(-1));}catch(e){console.error('hueso',k,e);}if(!BSDF[k])GXX.add(k+BONEV+BODY);yield;}for(const [m,j] of L){const u=m.userData;let w=null;try{w=weightsFor(m,j);}catch(e){console.error('pesos',u.c&&u.c.id,j,e);}/* siempre queda guardado: si no, la postura esperaría sin fin */if(!u.W||!(j in u.W))(u.W=u.W||{})[j]=w;yield;}}
@@ -1109,7 +1109,7 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
   for(const m of meshes){
     if(!ops.length) break;
     /* rendimiento: las mallas ocultas (sistemas apagados, piezas escondidas) no se deforman; al mostrarlas se vuelve a colocar la postura */
-    if(!visibleDeep(m)) continue;if(KP.only&&!KP.only.has(m))continue;/* KP.only: solo unas piezas (las que siguen en la CPU mientras el resto va con las claves) */
+    if(KP.only&&!KP.only.has(m))continue;/* KP.only: solo unas piezas (un trozo del cálculo de una clave, o las que siguen en la CPU mientras el resto va con las claves) */if(!visibleDeep(m)) continue;
     const GG=gxAll(m,ops),Ws=ops.map((o,k)=>GG&&GG[k]?null:weightsFor(m,o.jn));m.userData.gxOn=!!GG;m.userData.gxL=GG?GG.filter((g,k)=>g&&g.k0===k):null;if(!GG&&Ws.every(w=>!w)) continue;
     /* el astrágalo queda en la mortaja: solo sigue la flexión dorsal/plantar (giro alrededor del eje talocrural); la inversión y la eversión ocurren por debajo, repartidas entre la subastragalina y la mediotarsiana (ankleSplit) */
     const IB=m.userData.sys==='insercion'?insBones(m):null,PAT=IB&&IB.uno&&IB.uno.userData.c.en==='Patella',TAL=m.userData.c&&(m.userData.c.en==='Talus'||(IB&&IB.uno&&IB.uno.userData.c.en==='Talus'));const opsM=!GG&&ops.some(o=>/^ankle_/.test(o.jn))?ops.flatMap(o=>{if(!/^ankle_/.test(o.jn))return [o];const sp=ankleSplit(o);return TAL?[sp.tw]:[sp.md,sp.sw,sp.tw].filter(x=>x.ang>1e-6||x===sp.tw);}):ops;
@@ -1150,7 +1150,7 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
   }
   if(!GXL)try{latHug(touched,ops);}catch(e){}
   try{boneContact(touched,ops);}catch(e){}
-  if(KP.only){GXL=null;return;}
+  if(KP.only){if(KP.tch)for(const m of touched)KP.tch.add(m);GXL=null;return;}
   for(const m of deformed){if(!touched.has(m)){const u=m.userData,g=m.geometry;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}}
   deformed.clear();touched.forEach(m=>deformed.add(m));
   if(!deformed.size)GXLP=null;/* en reposo no hay nada provisional a la vista */GXL=null;shpEnd();if(!KP.busy&&(KP.bad||KP.dirty.size))kpFlush();
