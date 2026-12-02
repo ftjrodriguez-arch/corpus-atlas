@@ -9,7 +9,7 @@ const fdate=iso=>{const d=new Date(iso);return `${pad(d.getDate())}/${pad(d.getM
 function sideLabel(e){return e.s==='R'?(e.sided?'Derecho':'Hacia la derecha'):e.s==='L'?(e.sided?'Izquierdo':'Hacia la izquierda'):'—';}
 $('#logSave').onclick=()=>{const p=$('#patId').value.trim();
   if(!p){$('#logMsg').textContent='Escribe un código de paciente antes de guardar.';$('#logMsg').style.color='var(--bad)';$('#patId').focus();return;}
-  const e={t:new Date().toISOString(),p,jid:curJ.id,j:curJ.n,m:curM.n,s:(curJ.sided||curM.ax!=='x')?romSide:'',sided:curJ.sided,a:Math.round(angle),ref:curM.sim?'':curM.max,ty:$('#logType').value};
+  const e={t:new Date().toISOString(),p,jid:curJ.id,j:curJ.n,m:curM.n,s:(curJ.sided||curM.ax!=='x')?romSide:'',sided:curJ.sided,a:Math.round(romDeg(curM,angle)),ref:curM.sim?'':romRef(curM),ty:$('#logType').value};
   LOG.unshift(e);LOG=LOG.slice(0,500);store.set('log',LOG);$('#logMsg').textContent=`${TL('Guardado','Saved','Salvo')}: ${trW(e.j)}, ${trW(e.m).toLowerCase()}, ${e.a}°.`;$('#logMsg').style.color='var(--ok)';renderLog();};
 function renderLog(){const p=$('#patId').value.trim();const rows=LOG.filter(e=>!p||e.p===p).slice(0,30);const tb=$('#logTbl');
   if(!rows.length) tb.innerHTML=`<tbody><tr><td class="muted">${p?TL('Sin mediciones para este paciente.','No measurements for this patient.','Sem medições para este paciente.'):TL('Aún no hay mediciones guardadas.','No measurements saved yet.','Ainda não há medições salvas.')} ${TL('Ajusta el ángulo con el deslizador y pulsa Guardar medición.','Set the angle with the slider and press Save measurement.','Ajuste o ângulo com o controle deslizante e toque em Salvar medição.')}</td></tr></tbody>`;

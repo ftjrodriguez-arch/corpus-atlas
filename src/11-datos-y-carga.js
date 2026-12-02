@@ -1,5 +1,5 @@
 /* ───────── Datos ───────── */
-let FEM_INFO={},INFO_READY=false;let CAT={},INFO={mus:{},lig:{},bone:{},rest:{}},RIG=null,EX={lm:{},dep:{},reg:{}},SAMPLE=null;
+let FEM_INFO={},INFO_READY=false;let CAT={},INFO={mus:{},lig:{},bone:{},rest:{}},RIG=null,ROM_AJ=null,EX={lm:{},dep:{},reg:{}},SAMPLE=null;
 const DEPTH_OFF=new Set(store.get('depthOff',[]));
 const meshes=[];const byId={};
 const fam=n=>n.replace(/^(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth) /,'').replace(/ of (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth) (rib|finger)/,' of $2').replace(/Vertebra [CTL]\d+/,'Vertebra');

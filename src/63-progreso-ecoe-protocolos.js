@@ -45,12 +45,12 @@ async function ecoeShow(){const S=ECOE.st[ECOE.i];if(!S)return ecoeEnd();try{asi
   ECOE.timer=setInterval(()=>{ECOE.t--;const b=ECOE.box.querySelector('.ecoebar i');if(b)b.style.width=Math.max(0,ECOE.t/ECOE.dur*100)+'%';const tt=ECOE.box.querySelector('#ecoeT');if(tt)tt.textContent=Math.max(0,ECOE.t)+' s';
     if(ECOE.t<=0){clearInterval(ECOE.timer);if(ECOE.ans==null)ecoeAnswer(-1);}},1000);}
 function ecoeAnswer(v){const S=ECOE.st[ECOE.i];if(ECOE.ans!=null)return;clearInterval(ECOE.timer);
-  if(S.kind==='gonio'){const r=v<0?null:v,d=r==null?99:Math.abs(r-S.a);S.score=d<=5?1:d<=10?0.5:0;S.got=r;}else{S.score=v===S.a?1:0;S.got=v;}ECOE.ans=v;ecoeRender();}
+  if(S.kind==='gonio'){const r=v<0?null:v,d=r==null?99:Math.abs(r-Math.round(romDeg(S.mv,S.a)));S.score=d<=5?1:d<=10?0.5:0;S.got=r;}else{S.score=v===S.a?1:0;S.got=v;}ECOE.ans=v;ecoeRender();}
 function ecoeRender(){const b=ECOE.box,S=ECOE.st[ECOE.i];if(!ECOE.on){b.hidden=true;return;}b.hidden=false;
   const head=`<div class="row" style="justify-content:space-between;align-items:center"><b>ECOE · ${TL('estación','station','estação')} ${ECOE.i+1}/${ECOE.st.length}</b><span class="mono" id="ecoeT">${Math.max(0,ECOE.t)} s</span><button class="btn" id="ecoeX" aria-label="${TL('Salir','Exit','Sair')}">✕</button></div><div class="ecoebar"><i style="width:${Math.max(0,ECOE.t/ECOE.dur*100)}%"></i></div>`;
   let body=`<p class="small ecoeq">${esc(S.q)}</p>`;
   if(S.kind==='gonio'){body+=ECOE.ans==null?`<button class="btn pri" id="ecoeG">${TL('Entregar mi lectura','Submit my reading','Entregar minha leitura')} (<span id="ecoeGv">${GONI.on?'':'—'}</span>)</button>`
-      :`<p class="small"><b>${S.got==null?TL('Sin respuesta','No answer','Sem resposta'):TL('Tu lectura','Your reading','Sua leitura')+': '+S.got+'°'}</b> · ${TL('ángulo real','true angle','ângulo real')}: <b>${S.a}°</b> · ${S.score===1?'✓':S.score?'±':'✗'}</p>`;}
+      :`<p class="small"><b>${S.got==null?TL('Sin respuesta','No answer','Sem resposta'):TL('Tu lectura','Your reading','Sua leitura')+': '+S.got+'°'}</b> · ${TL('ángulo real','true angle','ângulo real')}: <b>${Math.round(romDeg(S.mv,S.a))}°</b> · ${S.score===1?'✓':S.score?'±':'✗'}</p>`;}
   else body+=`<div class="bioopts">${S.o.map((o,j)=>`<button class="btn${ECOE.ans!=null?(j===S.a?' ok':j===ECOE.ans?' bad':''):''}" data-eo="${j}" ${ECOE.ans!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
   if(ECOE.ans!=null)body+=`<button class="btn pri" id="ecoeN">${ECOE.i<ECOE.st.length-1?TL('Siguiente estación →','Next station →','Próxima estação →'):TL('Ver resultado','See result','Ver resultado')}</button>`;
   b.innerHTML=head+body;
