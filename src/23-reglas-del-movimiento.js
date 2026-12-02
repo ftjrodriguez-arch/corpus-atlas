@@ -35,19 +35,26 @@ function stcG(M,p){const iy=Math.round((p.y-M.y0)/STC_DY);if(iy<0||iy>=M.NY)retu
 const _stq=new V3();
 const _stm=new THREE.Matrix4(),_stn=new Q(),_stt=new V3();
 function stcMin(T,S,qa,pa,qs,ps){let mn=1e9;/* los dos giros, en una matriz */const e=_stm.makeRotationFromQuaternion(_stn.copy(qs).multiply(qa)).elements,t=_stt.copy(pa).sub(ps).applyQuaternion(qs).add(ps);for(const p of T.side[S].pts){const x=p.x-pa.x,y=p.y-pa.y,z=p.z-pa.z;_stq.set(e[0]*x+e[4]*y+e[8]*z+t.x,e[1]*x+e[5]*y+e[9]*z+t.y,e[2]*x+e[6]*y+e[10]*z+t.z);const g=stcG(T.map,_stq);if(g<mn)mn=g;}return mn;}
+/* separación de la cara costal de la escápula al tórax, como mínimo suave (log-suma-exp, κ = 2 mm) de las separaciones de sus puntos, con el
+   contorno interpolado (gxThx): varía de forma continua con los giros, a diferencia del mínimo con la celda más cercana */
+const STC_K=0.002;
+function stcSoft(T,S,qa,pa,qs,ps){const e=_stm.makeRotationFromQuaternion(_stn.copy(qs).multiply(qa)).elements,t=_stt.copy(pa).sub(ps).applyQuaternion(qs).add(ps),P=T.side[S].pts,g=T.side[S].gb||(T.side[S].gb=new Float64Array(P.length));let mn=1e9;
+  for(let i=0;i<P.length;i++){const p=P[i],x=p.x-pa.x,y=p.y-pa.y,z=p.z-pa.z;const v=gxThx(T.map,e[0]*x+e[4]*y+e[8]*z+t.x,e[1]*x+e[5]*y+e[9]*z+t.y,e[2]*x+e[6]*y+e[10]*z+t.z);g[i]=v;if(v<mn)mn=v;}
+  let sm=0;for(let i=0;i<P.length;i++)sm+=Math.exp(-(g[i]-mn)/STC_K);return mn-STC_K*Math.log(sm);}
 function stcApply(c,side){const T=stcInit();if(!T)return;
   for(const k of Object.keys(c)){const [node,sx]=k.split('_');if(node!=='acr')continue;const S=sx||side;if(!T.side[S])continue;
     const ja=JOINTS['acr_'+S],js=JOINTS['sc_'+S];if(!ja||!js)continue;const ks='sc'+(sx?'_'+sx:'');
-    const ca=c[k],rq=v=>({x:Math.round(v.x*2)/2,y:Math.round(v.y*2)/2,z:Math.round(v.z*2)/2,w:Math.round((v.w||0)*2)/2}),c0=rq(ca),cs=rq(c[ks]||{x:0,y:0,z:0,w:0}),qs=qOf('sc_'+S,cs),g0=T.side[S].g0,tol=0.003;/* la búsqueda usa los ángulos redondeados de su clave: si usaba los de la primera postura que la pedía, el resultado dependía de por dónde se había pasado antes */
-    const ck=S+[ca.x,ca.y,ca.z,ca.w||0,cs.x,cs.y,cs.z,cs.w||0].map(v=>Math.round(v*2)).join(',');const hit=STC_C.get(ck);if(hit){ca.x+=hit[0];ca.y+=hit[1];continue;}
-    const ev=(dx,dy)=>stcMin(T,S,qOf('acr_'+S,{x:c0.x+dx,y:c0.y+dy,z:c0.z,w:c0.w}),ja.pivot,qs,js.pivot);
-    const m0=ev(0,0);if(m0>=g0-tol&&m0<=g0+0.012){STC_C.set(ck,[0,0]);continue;}
-    /* corrección mínima que la deja apoyada: búsqueda gruesa (4°) y fina (1°) */
-    const cost=(dx,dy,m)=>{const d=m-g0;return (d<-tol?1e3*(-d-tol):0)+(d>0.012?30*(d-0.012):0)+0.0003*(dx*dx+dy*dy);};
-    let best={dx:0,dy:0,v:cost(0,0,m0)};
-    for(let dx=-32;dx<=32;dx+=4)for(let dy=-32;dy<=32;dy+=4){const v=cost(dx,dy,ev(dx,dy));if(v<best.v)best={dx,dy,v};}
-    const b0=best;for(let dx=b0.dx-3;dx<=b0.dx+3;dx++)for(let dy=b0.dy-3;dy<=b0.dy+3;dy++){const v=cost(dx,dy,ev(dx,dy));if(v<best.v)best={dx,dy,v};}
-    if(STC_C.size>4000)STC_C.clear();STC_C.set(ck,[best.dx,best.dy]);ca.x+=best.dx;ca.y+=best.dy;}}
+    const ca=c[k],rq=v=>({x:Math.round(v.x*1e3)/1e3,y:Math.round(v.y*1e3)/1e3,z:Math.round(v.z*1e3)/1e3,w:Math.round((v.w||0)*1e3)/1e3}),c0=rq(ca),cs=rq(c[ks]||{x:0,y:0,z:0,w:0}),qs=qOf('sc_'+S,cs),tol=0.003;
+    const ck=S+[c0.x,c0.y,c0.z,c0.w,cs.x,cs.y,cs.z,cs.w].join(',');const hit=STC_C.get(ck);if(hit){ca.x+=hit[0];ca.y+=hit[1];continue;}
+    const sd=T.side[S];if(sd.g0s==null){const I=new Q();sd.g0s=stcSoft(T,S,I,ja.pivot,I,js.pivot);}const lo=sd.g0s-tol,hi=sd.g0s+0.012;
+    const ev=(dx,dy)=>stcSoft(T,S,qOf('acr_'+S,{x:c0.x+dx,y:c0.y+dy,z:c0.z,w:c0.w}),ja.pivot,qs,js.pivot);
+    /* corrección mínima (báscula x y rotación y de la escápula) que la deja apoyada a la misma separación que en reposo: pasos de Gauss-Newton
+       hacia la banda [g0−3 mm, g0+12 mm] desde (0,0), un número fijo de veces. Antes era una búsqueda en rejilla de 1° (con las entradas
+       redondeadas a 0,5°) y la escápula giraba a saltos de 1°; así la corrección es una función continua de la postura */
+    let dx=0,dy=0;const h=0.25;
+    for(let it=0;it<6;it++){const m=ev(dx,dy),r=(m<lo?lo:m>hi?hi:m)-m;if(r===0)break;const gx=(ev(dx+h,dy)-m)/h,gy=(ev(dx,dy+h)-m)/h,gg=gx*gx+gy*gy+1e-10;
+      let ux=r*gx/gg,uy=r*gy/gg;const L=Math.hypot(ux,uy),f=L>8?8/L:1;dx=_cl(dx+ux*f,-35,35);dy=_cl(dy+uy*f,-35,35);}
+    if(STC_C.size>4000)STC_C.clear();STC_C.set(ck,[dx,dy]);ca.x+=dx;ca.y+=dy;}}
 
 let TILT=-0.8,WRAP=0.15,SCY=0.8;
 /* ───── Complejo del hombro según la ISB (Wu 2005) ─────
@@ -58,7 +65,14 @@ let TILT=-0.8,WRAP=0.15,SCY=0.8;
    húmero quede exactamente donde se pidió: GH = (clavícula·escápula)⁻¹ · húmero-tórax. */
 /* rotación superior escapulotorácica añadida a la de reposo (°) según la elevación húmero-torácica (°) */
 const ST_UR=[[0,0],[20,3],[40,11],[60,17],[80,24],[100,30],[120,35],[150,42],[180,47]];
-function stInterp(T,e){if(e<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++){if(e<=T[i][0]){const [a,va]=T[i-1],[b,vb]=T[i];return va+(vb-va)*(e-a)/(b-a);}}return T[T.length-1][1];}
+/* spline cúbica monótona (Fritsch–Carlson) que pasa por los puntos de la tabla: los mismos valores en sus puntos, sin codos entre tramos
+   (la recta por tramos cambiaba de pendiente de golpe en cada punto y la escápula y la glenohumeral con ella) */
+function stSlopes(T){if(T.d)return T.d;const n=T.length,h=[],m=[];for(let i=0;i+1<n;i++){h.push(T[i+1][0]-T[i][0]);m.push((T[i+1][1]-T[i][1])/h[i]);}
+  const d=new Array(n);for(let i=1;i+1<n;i++){if(m[i-1]*m[i]<=0)d[i]=0;else{const w1=2*h[i]+h[i-1],w2=h[i]+2*h[i-1];d[i]=(w1+w2)/(w1/m[i-1]+w2/m[i]);}}
+  const end=(h0,h1,m0,m1)=>{let v=((2*h0+h1)*m0-h0*m1)/(h0+h1);if(v*m0<=0)v=0;else if(m0*m1<=0&&Math.abs(v)>Math.abs(3*m0))v=3*m0;return v;};
+  d[0]=end(h[0],h[1],m[0],m[1]);d[n-1]=end(h[n-2],h[n-3],m[n-2],m[n-3]);return T.d=d;}
+function stInterp(T,e){if(e<=T[0][0])return T[0][1];const d=stSlopes(T);for(let i=1;i<T.length;i++){if(e<=T[i][0]){const [a,va]=T[i-1],[b,vb]=T[i],h=b-a,t=(e-a)/h,t2=t*t,t3=t2*t;
+      return (2*t3-3*t2+1)*va+(t3-2*t2+t)*h*d[i-1]+(-2*t3+3*t2)*vb+(t3-t2)*h*d[i];}}return T[T.length-1][1];}
 const _cl=(v,a,b)=>v<a?a:v>b?b:v,_ss=t=>{t=_cl(t,0,1);return t*t*(3-2*t);};
 function physio(c,side){
   for(const k of Object.keys(c)){const [node,sx]=k.split('_');const S=sx||side,fl=S==='L'?-1:1,v=c[k];

@@ -173,11 +173,22 @@ function sqLegFoot(S,A,rq,v,st){const res=v=>{const f=sqFootState(S,sqLegQ0(S,A,
 /* con las posturas en la GPU (o pedida la canónica), cada pierna parte siempre de su postura de pie y la pelvis de 0: la postura depende solo
    de la profundidad, no del camino por el que se ha llegado (antes partía de la solución anterior, SQ.lv y SQ.lastPitch) */
 const sqCanon=()=>true;/* siempre, también con ?cpu o si las claves se desactivan: la postura depende solo de la profundidad (al parar, la subida cambia hasta 4,7 mm frente a 466e8f1: es la histéresis que se quita) */
+/* peso (mm por grado) de la preferencia por no girar la tibia con la rodilla casi recta (ver sqLegSolve) */
+const SQ_TIB_W=2;
 function sqLegSolve(S,A,rq){const st=sqStance(S);SQ.lv=SQ.lv||{};const prev=(SQ.lv[S]||st.v).slice();
   const lim=30*Math.min(1,A.K/70);
   const at=r=>{const v=sqLegFoot(S,A,rq,[prev[0],prev[1],prev[2],r],st);return {v,off:sqFootState(S,sqLegQ0(S,A,v),rq)[3]-SQ_KNEE_OFF};};
   let best=at(Math.max(-lim,Math.min(lim,prev[3]||0)));
-  if(lim>0.5&&(sqCanon()||Math.abs(best.off)>1)){/* con las posturas en la GPU siempre se busca la raíz: así la postura depende solo de la profundidad y no de por dónde se ha llegado (antes solo se corregía si la rodilla se apartaba más de 1 mm) */ /* la desviación de la rodilla cambia de forma monótona con la rotación de la tibia */
+  /* con la rodilla casi recta, girar la tibia apenas mueve la rodilla (la pendiente de la desviación cambia de signo hacia f≈0,031) y no hay raíz:
+     antes se tomaba el extremo con menos desviación y la rotación saltaba de +lím a −lím (la cadera, 2,9°). Ahora, mientras la rodilla está
+     poco flexionada (K<30°), se minimiza desviación² + (w·giro)², con w que se apaga al llegar a 30°: la solución pasa de forma continua por
+     el giro 0. Con K≥30° (w=0) es la búsqueda de la raíz de siempre. La búsqueda entra desde la primera flexión (antes, con lim>0,5) */
+  const w=SQ_TIB_W*Math.max(0,1-A.K/30);
+  if(lim>1e-6&&w>0){const g=x=>x.off*x.off+w*w*x.r*x.r,ev=r=>{const x=at(r);x.r=r;return x;};
+    let a=-lim,b=lim;const k=0.6180339887498949;let c=b-k*(b-a),d=a+k*(b-a),fc=ev(c),fd=ev(d);
+    for(let i=0;i<26;i++){if(g(fc)<=g(fd)){b=d;d=c;fd=fc;c=b-k*(b-a);fc=ev(c);}else{a=c;c=d;fc=fd;d=a+k*(b-a);fd=ev(d);}}
+    best=g(fc)<=g(fd)?fc:fd;}
+  else if(lim>1e-6){/* la desviación de la rodilla cambia de forma monótona con la rotación de la tibia: raíz por bisección o, si no la hay, el extremo más cercano */
     let a=-lim,b=lim,fa=at(a),fb=at(b);
     if(fa.off*fb.off>0)best=Math.abs(fa.off)<Math.abs(fb.off)?fa:fb;
     else for(let i=0;i<14;i++){const m=(a+b)/2,fm=at(m);if(fm.off*fa.off>0){a=m;fa=fm;}else{b=m;fb=fm;}best=Math.abs(fa.off)<Math.abs(fb.off)?fa:fb;}}
