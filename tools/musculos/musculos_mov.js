@@ -107,11 +107,11 @@ const HEN='tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020
 const RANGO={'cadera|Extensión':`20° (${HEN}); otras tablas clásicas dan 30°: criterio discutido. Media en adultos sanos 17,4° H y 18,1° M (CDC, Soucie 2011)`,
  'cadera|Abducción':`45° en el simulador; 40° en la ${HEN}: criterio discutido`,'cadera|Aducción':`30° en el simulador; 20° en la ${HEN}: criterio discutido`,
  'cadera|Rotación interna':'45° (tablas clásicas; la tabla de Hendriks 2020 no incluye las rotaciones)','cadera|Rotación externa':'45° (tablas clásicas; la tabla de Hendriks 2020 no incluye las rotaciones)',
- 'antebrazo|Supinación':'85° (CDC, Soucie 2011: 85,0° H y 90,6° M); la tabla clásica de la AAOS da 80°',
+ 'antebrazo|Supinación':'85° (CDC, Soucie 2011: 85,0° H y 90,6° M)',
  'codo|Flexión':`150° medidos en la malla (${HEN})`,'codo|Extensión':'0° es la extensión completa; el modelo llega a unos 3° de flexión',
  'rodilla|Extensión':'0° (hiperextensión máxima del simulador: 10°; por encima de unos 5–10° se habla de genu recurvatum)',
- 'dedos|Flexión':`MCF 90°, IFP 100°, IFD 0–90° (AAOS clásica; 65° en la ${HEN}, que toma los dedos de Richard y Parry; otras fuentes 70–90°); el modelo llega a 80° en la IFD`,
- 'dedos|Extensión':`MCF 45° en el simulador; 0° en la ${HEN} (dedos de Richard y Parry); otras tablas citan hasta 45° de hiperextensión (sin confirmar). Fuera del perfil de movilidad`,
+ 'dedos|Flexión':`MCF 90°, IFP 100°, IFD 0–65° según la ${HEN}, que toma los dedos de Richard y Parry; otras fuentes dan 70–90°; el modelo llega a 80° en la IFD`,
+ 'dedos|Extensión':`MCF 45° en el simulador; 0° en la ${HEN} (dedos de Richard y Parry); otras fuentes describen hiperextensión de la MCF (sin confirmar). Fuera del perfil de movilidad`,
  'pulgar|Extensión':`IF 20° de hiperextensión en el simulador; 0° en MCF e IF en la ${HEN}. Fuera del perfil de movilidad`,
  'atm|Apertura':'40–50 mm entre incisivos (el simulador muestra 30° de rotación, sin el deslizamiento del cóndilo)'};
 
