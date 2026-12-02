@@ -156,7 +156,7 @@ function renderROM(){
   mvLigSetup();updateReadout();applyPose();applyAgonists();applyAntagonists();renderLog();if(typeof renderCT==='function')renderCT();if(window.goniRefresh)goniRefresh();
 }
 function applyAgonists(){if(gait.on){gaitAgonists();return;}if(SQ.on){sqAgonists();return;}
-  const ens=(currentTab==='mov'&&agOn)?curM.ag:[];const sideName=romSide==='R'?'derecho':'izquierdo';
+  const ens=(currentTab==='mov'&&agOn)?[...curM.ag,...(curM.tr||[])]:[];/* tr: tendones que transmiten la fuerza de los agonistas */const sideName=romSide==='R'?'derecho':'izquierdo';
   for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c;
     const want=ens.includes(c.en)&&(!curJ.sided||!c.side||c.side===sideName)&&(!curM.lados||amLado(curM,c));if(!!m.userData.ag!==want){m.userData.ag=want;refreshState(m);}}
   applyAntagonists();
