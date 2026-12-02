@@ -143,7 +143,7 @@ function setGait(on){if(on){try{amStop();if(CT.on)ctStop();if(PHY.on)phyStop();i
   if(!on){applyPose();gaitRootOff();}/* al entrar ya la ha colocado setGaitPattern. Se borran los antagonistas y lo que dejara la sentadilla; al salir vuelven los agonistas y antagonistas del movimiento elegido */applyAntagonists();for(const m of meshes)if(m.userData.sq&&!SQ.on){m.userData.sq=false;refreshState(m);}gaitAgonists();if(!gait.on)applyAgonists();}
 function renderGaitBar(){$('#gaitBar').innerHTML=GAIT_PH.map(f=>`<span data-k="${f[3]}" style="flex:${f[1]-f[0]};background:${f[0]<50?'color-mix(in srgb,var(--accent) 45%,var(--panel2))':'var(--panel2)'}" title="${f[2]}">${f[1]-f[0]>=10?gAbbr(f[3]):''}</span>`).join('');
     $('#gaitBar').querySelectorAll('span').forEach((s,i)=>s.onclick=()=>{gait.p=GAIT_PH[i][0]+0.5;gait.play=false;$('#gaitPlay').textContent='Reproducir';gaitUpdate();});renderGait();}
-function gaitUpdate(){renderGait();applyPose();gaitAgonists();}
+function gaitUpdate(){const d=kpDom();if(d)renderGait();applyPose();if(d)gaitAgonists();}
 function gaitTick(dt){if(GXH||!gait.on||!gait.play||currentTab!=='mov')return;gait.p=(gait.p+dt*100*((GAIT_P[gait.pat]||{}).speed||1)/(gait.slow?4.4:1.1))%100;gait.last+=dt;
   if(gait.last>(KP.show?0:gait.slow?0.03:0.045)){gait.last=0;gaitUpdate();}}
 $('#gaitBtn').onclick=()=>setGait(!gait.on);

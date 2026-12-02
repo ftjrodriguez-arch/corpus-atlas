@@ -1002,7 +1002,7 @@ function gxSig(t){let h=BONEV|0;for(const [m] of gxParts()[t])h=(Math.imul(h,31)
 /* los hombros, primero: es donde más se aparta la forma provisional */
 function gxTags(A){const o=[];for(const r in GX_REG)for(const S of ['R','L'])if(A.some(a=>GX_REG[r].j.some(j=>a.jn===j+'_'+S)))o.push(r+S);return o;}
 /* ciclo en marcha (con lo que cambia sus ángulos) o nada */
-function gxCyc(){return currentTab!=='mov'?'':SQ.on?'sq'+SQ.depth+JSON.stringify(sqProf()):gait.on?'gait'+gait.pat:'';}
+function gxCyc(){/* con las posturas en la GPU, la marcha y la sentadilla no necesitan las posturas fijas de todo el ciclo (unos 2 min en un móvil lento): las claves piden las suyas al calcularse, como en el rango articular */if(KP.ok&&KP.on)return '';return currentTab!=='mov'?'':SQ.on?'sq'+SQ.depth+JSON.stringify(sqProf()):gait.on?'gait'+gait.pat:'';}
 function gxReady(t,cy){const g=gxSig(t);return GXD[t]===g&&(!cy||GXC[t+cy]===g);}
 function gxCan(){return currentTab==='mov'&&!!RIG&&!!SKIN&&(SYS.oseo.state==='loaded'||meshes.some(m=>BS(m.userData.sys)==='oseo'));}
 /* regiones de esta postura que aún van con la forma provisional */
@@ -1046,7 +1046,7 @@ function gxRun(want){if(GXW){if(want.length)GXW.want=want;return;}const W=GXW={w
   const pick=()=>{const cy=gxCyc();if(GXH)return ['espera',gxHoldGen(GXH)];W.want=W.want.filter(t=>!gxReady(t,cy));
     /* cada región, entera antes de pasar a la siguiente */for(const t of W.want)return GXD[t]!==gxSig(t)?['prep'+t,gxPrepGen(t)]:['ciclo'+t+cy,gxCycGen(t,cy)];
     for(const t in gxParts())if(GXD[t]!==gxSig(t))return ['libre'+t,gxPrepGen(t)];const k=GEOV+':'+meshes.length+BODY+meshes.reduce((a,m)=>a+(visibleDeep(m)?1:0),0);return GXD.pesos!==k?['pesos',gxIdleGen(k)]:null;};
-  const prisa=()=>!!GXH||W.want.length>0,next=()=>prisa()?setTimeout(()=>{const g0=performance.now()-fin,g=Math.min(g0,g1);g1=g0;go(!GXH?Math.max(30,Math.min(300,g*0.6)):g<60?100:Math.min(300,g*4));},0)/* en la espera no hay nada que animar; en un equipo lento, la tanda se alarga con lo que tarda el resto del fotograma (el menor de los dos últimos: un parón suelto, como compilar un programa gráfico, no cuenta) */:window.requestIdleCallback?requestIdleCallback(d=>go(Math.max(4,Math.min(20,d.timeRemaining()-2))),{timeout:4000}):setTimeout(()=>go(8),40);
+  const prisa=()=>!!GXH||W.want.length>0,next=()=>prisa()?setTimeout(()=>{const g0=performance.now()-fin,g=Math.min(g0,g1);g1=g0;go(!GXH?Math.max(KP.ok&&KP.on&&KP.cpuMs>60?90:30,Math.min(300,g*0.6)):g<60?100:Math.min(300,g*4));/* equipo lento con las claves activas: la animación de la CPU va frenada (kpPose) y la preparación puede usar tandas más largas */},0)/* en la espera no hay nada que animar; en un equipo lento, la tanda se alarga con lo que tarda el resto del fotograma (el menor de los dos últimos: un parón suelto, como compilar un programa gráfico, no cuenta) */:window.requestIdleCallback?requestIdleCallback(d=>go(Math.max(4,Math.min(20,d.timeRemaining()-2))),{timeout:4000}):setTimeout(()=>go(8),40);
   const go=ms=>{if(!gxCan()){GXW=null;GXH=null;if(GXLP&&MUS_LAST&&MUS_LAST.length)setTimeout(()=>{if(!GXW&&GXLP&&MUS_LAST.length)deform(MUS_LAST);},0);return;}
     if(BONEV!==BONEV0)boneReset();const t0=performance.now();let hecho=false;
     do{/* si ha cambiado alguna malla, el cuerpo o lo que se necesita antes, se deja la tarea y se elige otra vez */const s=GEOV+':'+BONEV+':'+meshes.length+BODY;if(gen&&(s!==st||GXH&&id!=='espera'||(id==='pesos'||id.startsWith('libre'))&&W.want.length))gen=null;

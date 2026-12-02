@@ -36,6 +36,28 @@ contacto con los huesos, carga de mallas o posturas de `CTESTS`). Con el servido
   conocidos (menos de 1 cm), sobre todo en el retináculo rotuliano medial (malla de 31 vértices), así que sale con código 1:
   compara la lista de posturas con la de la versión anterior.
 
+## Posturas en la GPU (rendimiento del movimiento)
+
+Mientras un movimiento avanza, la app no deforma en la CPU: interpola en el sombreador entre posturas clave (`src/25-posturas-gpu.js`,
+`?cpu` lo desactiva). Dos pruebas lo vigilan. Úsalas si cambias `deform`, las claves, los materiales o `lib/three.min.js`:
+
+    node posturas.js http://localhost:8765/index.html m "marcha,sentadilla,rango:hombro|Flexión:R,rango:rodilla|Flexión:L"
+    node rendimiento.js http://localhost:8765/index.html 6 m marcha,sentadilla,rango 3
+
+- `posturas.js`: lo que se dibuja, comparado con el cálculo directo. Espera a que terminen las claves y, en posturas intermedias que no
+  son claves, repite en la CPU la operación del sombreador con los mismos datos de 16 bits y la misma matriz de cada pieza, y la compara
+  vértice a vértice con `deform` en modo completo. Límites: partes blandas p99 ≤ 1 mm y máximo ≤ 3 mm; huesos y áreas de inserción
+  ≤ 0,1 mm; normales y valores no finitos. Si una postura se pasa, recorre ese tramo con `deform` en pasos pequeños: si el propio cálculo
+  directo salta ahí (cada postura se aparta de la media de sus vecinas), lo lista como «excepción» con sus cifras y no cuenta como fallo.
+  Movimientos: `marcha`, `sentadilla` y `rango:<id de ROM>|<movimiento>:<lado>` (por ejemplo, `rango:tobillo|Inversión:R`).
+  Segundo argumento: `m` o `f`. Cuarto: número de posturas intermedias (23). `VER=1` imprime el error de cada postura.
+- `rendimiento.js`: los objetivos de un móvil lento simulado (CPU frenada 6×, 390×844 a 2×, tarjeta gráfica real). Abre la app de cero
+  en cada medida y da la mediana y el peor valor de: primera imagen (≤ 3 s), forma definitiva (≤ 10 s después), tarea más larga
+  (≤ 200 ms), fotogramas y posturas distintas por segundo (≥ 30; un fotograma que repite la postura no cuenta), respuesta a toques reales
+  (p95 ≤ 100 ms), memoria de JavaScript y de vídeo, y llamadas de dibujo. Argumentos: freno de CPU, cuerpo, movimientos, repeticiones y
+  opciones de la URL (`cpu` mide el método anterior). `CORPUS_SOFT=1` dibuja por software, solo para comprobar que funciona.
+  Sale con 1 si no se cumple algún objetivo: hoy no se cumplen todos (ver el informe de la v173 y `CLAUDE.md`).
+
 Salen con código 0 si todo está bien, 1 si encuentran algo y 2 si no pueden terminar. Imprimen el principio del SHA-256 del
 `index.html` que han cargado. Variables de entorno: `CORPUS_GPU=1` usa la tarjeta gráfica (mucho más rápido en Windows; sin ella
 dibujan por software) y `CORPUS_BASE=ruta` sirve otro `index.html` con los mismos datos, para comparar dos versiones.

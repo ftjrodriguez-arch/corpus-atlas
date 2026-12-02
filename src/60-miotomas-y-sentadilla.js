@@ -174,7 +174,7 @@ function sqLegSolve(S,A,rq){const st=sqStance(S);SQ.lv=SQ.lv||{};const prev=(SQ.
   const lim=30*Math.min(1,A.K/70);
   const at=r=>{const v=sqLegFoot(S,A,rq,[prev[0],prev[1],prev[2],r],st);return {v,off:sqFootState(S,sqLegQ0(S,A,v),rq)[3]-SQ_KNEE_OFF};};
   let best=at(Math.max(-lim,Math.min(lim,prev[3]||0)));
-  if(lim>0.5&&(SQ.canon||Math.abs(best.off)>1)){/* SQ.canon (posturas en la GPU): siempre se busca la raíz, para que la postura dependa solo de la profundidad y no de por dónde se ha llegado */ /* la desviación de la rodilla cambia de forma monótona con la rotación de la tibia */
+  if(lim>0.5&&(SQ.canon||KP.ok&&KP.on||Math.abs(best.off)>1)){/* con las posturas en la GPU siempre se busca la raíz: así la postura depende solo de la profundidad y no de por dónde se ha llegado (antes solo se corregía si la rodilla se apartaba más de 1 mm) */ /* la desviación de la rodilla cambia de forma monótona con la rotación de la tibia */
     let a=-lim,b=lim,fa=at(a),fb=at(b);
     if(fa.off*fb.off>0)best=Math.abs(fa.off)<Math.abs(fb.off)?fa:fb;
     else for(let i=0;i<14;i++){const m=(a+b)/2,fm=at(m);if(fm.off*fa.off>0){a=m;fa=fm;}else{b=m;fb=fm;}best=Math.abs(fa.off)<Math.abs(fb.off)?fa:fb;}}
@@ -278,7 +278,7 @@ function renderSq(){if(!SQ.on||!$('#sqPhase'))return;const A=SQ.cur||sqAngles(SQ
   $('#sqWarn').innerHTML=w.length?w.map(x=>`<span style="color:var(--warn)">⚠</span> ${x}`).join('<br>'):`<span class="muted">${TL('La persona alcanza esta profundidad con la columna neutra y los talones apoyados.','The person reaches this depth with a neutral spine and heels down.','A pessoa alcança esta profundidade com a coluna neutra e os calcanhares apoiados.')}</span>`;
   const act=sqMuscles(SQ.p);
   $('#sqMus').innerHTML=`<h4 class="small" style="margin:8px 0 2px">${TL('Músculos activos','Active muscles','Músculos ativos')}</h4>`+(act.map(({m,ty})=>`<div class="gm"><span>${ACT_LV?`<i class="lvb" style="--v:${Math.round(sqLevel(SQ_M.indexOf(m),SQ.p)*100)}%"></i>`:''}${sqT(m[1])}<br><small style="text-align:left;display:block">${sqT(m[2])}</small></span><span class="ty ${ty}">${TL(TY[ty],{exc:'eccentric',con:'concentric',iso:'isometric'}[ty],{exc:'excêntrica',con:'concêntrica',iso:'isométrica'}[ty])}</span></div>`).join('')||`<p class="muted small">${TL('De pie: solo la actividad postural mínima.','Standing: only minimal postural activity.','Em pé: apenas atividade postural mínima.')}</p>`);}
-function sqUpdate(){applyPose();renderSq();sqAgonists();}
+function sqUpdate(){applyPose();if(kpDom()){renderSq();sqAgonists();}}
 function setSq(on){if(on){try{amStop();if(CT.on)ctStop();if(PHY.on)phyStop();if(gait.on)setGait(false);}catch(e){}stopPlay();angle=0;SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=null;SQ.base=null;SQ.st=null;SQ.lv=null;SQ.lastPitch=0;SQ.p=0;SQ.play=true;if(!SYS.muscular.on)setOn('muscular',true);}
   SQ.on=on;renderSqCard();applyPose();if(on){renderSq();sqAgonists();focusOn(new V3(0,0.75,0),2.9);setView('latd');}else{sqAgonists();applyAgonists();}}
 /* el intervalo entre posturas se adapta a lo que tarda cada una, para que la página siga respondiendo en equipos lentos */

@@ -53,7 +53,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){togglePop($('#setBt
 $('#fsBtn').onclick=()=>{const d=document;try{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen();}catch(e){toast('La pantalla completa no está disponible en este navegador.');}};
 document.addEventListener('fullscreenchange',()=>$('#fsBtn').setAttribute('aria-pressed',!!document.fullscreenElement));
 /* hoja inferior (móvil) */
-const isPhone=()=>window.innerWidth<880;
+/* se consulta varias veces por fotograma: leer window.innerWidth con la página cambiada obliga al navegador a recalcularla */
+let _ipT=-1e9,_ipV=false;const isPhone=()=>{const n=performance.now();if(n-_ipT>300){_ipV=window.innerWidth<880;_ipT=n;}return _ipV;};addEventListener('resize',()=>{_ipT=-1e9;});
 const SHEET={mini:34,peek:150,half:()=>Math.round(innerHeight*0.42),full:()=>Math.round(innerHeight*0.62)};
 let sheetState='peek';
 function sheetH(st){return st==='mini'?SHEET.mini:st==='peek'?SHEET.peek:st==='half'?SHEET.half():SHEET.full();}

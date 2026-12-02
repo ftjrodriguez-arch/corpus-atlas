@@ -372,20 +372,26 @@ const CT={on:false,saved:null,test:null,t:0,marks:[],pins:[]};
 /* cada entrada de la postura es [articulación, eje, grados al final, grados al inicio (opcional, 0 si falta)] */
 function ctComps(k){const c={};for(const [n,ax,d,d0] of CT.test.pose){c[n]=c[n]||{x:0,y:0,z:0,w:0};c[n][ax]+=(d0||0)+(d-(d0||0))*k;}return physio(c,'R');}
 function ctTick(dt){if(!CT.on||currentTab!=='mov')return;CT.t+=dt;const T=4.4,tt=CT.t%T;const k=tt<1.3?0.5-0.5*Math.cos(Math.PI*tt/1.3):tt<2.9?1:tt<4.2?0.5+0.5*Math.cos(Math.PI*(tt-2.9)/1.3):0;
-  const C=ctComps(k),act=[];const trm={};for(const [n,v] of (CT.test.tr||[]))trm[n]=v;
+  const X=ctAct(k),act=X.act;CT.k=k;CT.root=X.root;
+  {const r=kpPose(act);/* 2: esta postura no se coloca (se están calculando las claves en un equipo lento) */
+    if(r!==2){if(CT.root){body.quaternion.copy(CT.root.q);body.position.copy(CT.root.pos);}else{body.quaternion.identity();body.position.set(0,0,0);}body.updateMatrixWorld(true);
+      if(r)kpBI();else{const t0=performance.now();deform(act);KP.cpuAt=performance.now();KP.cpuMs=KP.cpuAt-t0;}}}
+  ctAfter(k);}
+/* postura de la prueba en la fracción k (0–1) y, si tiene apoyo, la colocación del cuerpo entero */
+function ctAct(k){const C=ctComps(k),act=[];let root=null;const trm={};for(const [n,v] of (CT.test.tr||[]))trm[n]=v;
   for(const n in C){const jn=n.includes('_')?n:jname(n);if(!JOINTS[jn])continue;const q=qOf(jn,C[n]);const e={k:n.split('_')[0],jn,q};if(trm[n])e.tr=new V3(...trm[n]).multiplyScalar(k);act.push(e);}
   for(const n in trm)if(!C[n]){const jn=jname(n);if(JOINTS[jn])act.push({k:n,jn,q:new Q(),tr:new V3(...trm[n]).multiplyScalar(k)});}
   act.sort((a,b)=>(DEPTH[b.k]||0)-(DEPTH[a.k]||0));
   if(CT.test.anchor){const ch=CT.test.anchor.map(k=>act.find(e=>e.k===k&&!e.jn.endsWith('_L'))).filter(Boolean);
     if(ch.length){const a0=JOINTS[ch[0].jn].pivot.clone(),p=a0.clone(),Qc=new Q();for(const e of ch){const P=JOINTS[e.jn].pivot;p.sub(P).applyQuaternion(e.q).add(P);if(e.tr)p.add(e.tr.clone().applyQuaternion(e.q));Qc.premultiply(e.q);}
-      /* el pie queda fijo moviendo el grupo del cuerpo entero (como la sentadilla), no como una articulación más: así ningún músculo con deformación propia (pectoral, hombro) se queda atrás */const Rq=Qc.clone().invert();CT.root={q:Rq,pos:a0.clone().sub(p.clone().applyQuaternion(Rq))};}}else CT.root=null;
-  deform(act);
-  if(CT.root){body.quaternion.copy(CT.root.q);body.position.copy(CT.root.pos);}else{body.quaternion.identity();body.position.set(0,0,0);}body.updateMatrixWorld(true);
+      /* el pie queda fijo moviendo el grupo del cuerpo entero (como la sentadilla), no como una articulación más: así ningún músculo con deformación propia (pectoral, hombro) se queda atrás */const Rq=Qc.clone().invert();root={q:Rq,pos:a0.clone().sub(p.clone().applyQuaternion(Rq))};}}
+  return {act,root};}
+function ctAfter(k){
   const col=[0xc3+(0xff-0xc3)*k,0xd0+(0x4d-0xd0)*k,0xde+(0x2e-0xde)*k].map(Math.round);
   for(const m of CT.marks){if(BS(m.userData.sys)!=='articular')continue;const t=m.geometry.attributes.vtint;if(!t)continue;const a=t.array;for(let i=0;i<a.length;i+=4){a[i]=col[0];a[i+1]=col[1];a[i+2]=col[2];a[i+3]=255;}t.needsUpdate=true;}
-  for(const P of CT.pins){P.m.geometry.computeBoundingBox();P.local.copy(P.m.geometry.boundingBox.getCenter(new V3()));}
-  if(CT.mk){CT.mk.m.geometry.computeBoundingBox();const bb=CT.mk.m.geometry.boundingBox;CT.mk.sp.position.copy(bb.getCenter(new V3())).add(new V3(0,0,0.012));const sc=0.03+0.02*Math.abs(Math.sin(CT.t*5));CT.mk.sp.scale.set(sc,sc,sc);}
-  if(CT.focus&&(k>0.97||CT.test.lie)&&CT.marks.length){CT.focus=false;const b=new THREE.Box3();const FM=CT.test.fm?meshes.filter(m=>CT.test.fm.test(m.userData.c.en)&&m.userData.c.side==='derecho'):[];for(const m of (FM.length?FM:CT.marks)){m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox);}/* v168: con el cuerpo tumbado el centro se lleva a coordenadas del mundo */if(CT.root)b.applyMatrix4(body.matrixWorld);orb.T.tgt.copy(b.getCenter(new V3()));}}
+  for(const P of CT.pins)kpCenter(P.m,P.local);
+  if(CT.mk){CT.mk.sp.position.copy(kpCenter(CT.mk.m,new V3())).add(new V3(0,0,0.012));const sc=0.03+0.02*Math.abs(Math.sin(CT.t*5));CT.mk.sp.scale.set(sc,sc,sc);}
+  if(CT.focus&&(k>0.97||CT.test.lie)&&CT.marks.length){CT.focus=false;kpSync();/* el encuadre mide las cajas en la CPU */const b=new THREE.Box3();const FM=CT.test.fm?meshes.filter(m=>CT.test.fm.test(m.userData.c.en)&&m.userData.c.side==='derecho'):[];for(const m of (FM.length?FM:CT.marks)){m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox);}/* v168: con el cuerpo tumbado el centro se lleva a coordenadas del mundo */if(CT.root)b.applyMatrix4(body.matrixWorld);orb.T.tgt.copy(b.getCenter(new V3()));}}
 function ctStop(){if(!CT.on&&!CT.marks.length){CT.saved=null;return;}CT.on=false;if(CT.saved){for(const k in CT.saved)if(SYS[k]){SYS[k].op=CT.saved[k].op;SYS[k].on=CT.saved[k].on;}CT.saved=null;try{syncAllMats();applySystems();renderSysList();}catch(e){}}for(const m of CT.marks){m.userData.hint=false;m.userData.sq=false;refreshState(m);applyTint(m);delete m.userData.pinTxt;}for(const P of CT.pins)removePin(P);if(CT.mk){scene.remove(CT.mk.sp);CT.mk=null;}CT.marks=[];CT.pins=[];deform([]);CT.root=null;if(!(SQ.on&&currentTab==='mov')){body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);}renderCT();if(currentTab==='mov'){applyPose();applyAgonists();}}
 async function ctStart(t){if(t&&t.id==='squat'){/* la sentadilla funcional abre el módulo de cadena cerrada */ctStop();if(currentTab!=='mov')showTab('mov');setSq(true);const c=$('#sqCard');if(c)c.scrollIntoView({block:'nearest'});return;}ctStop();resetActivity('ct');CT.saved=Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}]));if(gait.on)setGait(false);romSide='R';setSide('R');CT.test=t;CT.t=0;
   const ks=k=>Object.keys(SYS).find(x=>BS(x)===k&&sexOk(x));const need=t.mode==='lig'?['oseo','articular']:t.mode==='nerv'?['oseo','nervioso_periferico','muscular']:['muscular','oseo','articular'];

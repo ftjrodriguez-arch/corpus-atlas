@@ -12,7 +12,7 @@ new ResizeObserver(resize).observe(stage);
 const mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',()=>setTimeout(()=>{planeColors();for(const k in MAT)delete MAT[k];meshes.forEach(m=>setState(m,m.userData.state));applySystems();},30));
 let last=performance.now();
 /* Resolución adaptable: si el teléfono no llega a ~28 cuadros por segundo durante unos segundos, se baja la resolución de dibujo */
-var DPR_EMA=1/60,DPR_T=0,DPR_CUR=0;function dprTick(raw){if(document.hidden||raw>0.5)return;DPR_EMA+=(raw-DPR_EMA)*0.05;DPR_T+=raw;if(DPR_T<5)return;DPR_T=0;
+var DPR_EMA=1/60,DPR_T=0,DPR_CUR=0;function dprTick(raw){if(document.hidden||raw>0.5)return;if(KP.trk&&!KP.trk.done&&performance.now()-KP.trk.live<1000)return;/* mientras se calculan las claves los fotogramas van más lentos a propósito: no es motivo para bajar la calidad */DPR_EMA+=(raw-DPR_EMA)*0.05;DPR_T+=raw;if(DPR_T<5)return;DPR_T=0;
   if(!DPR_CUR)DPR_CUR=renderer.getPixelRatio();if(DPR_EMA>1/28&&DPR_CUR>1.01){DPR_CUR=Math.max(1,DPR_CUR-0.5);renderer.setPixelRatio(DPR_CUR);if(typeof resize==='function')resize();}else if(DPR_EMA>1/26&&typeof AO!=='undefined'&&AO.on){AO.on=false;}else if(DPR_EMA>1/22&&!lite&&!store.get('liteUser',false)&&typeof setLite==='function'){setLite(true);try{toast(TL('Activé el modo ligero porque el equipo iba lento. Puedes quitarlo en Ajustes.','Lite mode is on because this device was struggling. You can turn it off in Settings.','Ativei o modo leve porque o aparelho estava lento. Você pode desativá-lo em Ajustes.'));}catch(e){}}else if(DPR_EMA>1/26&&typeof SHD!=='undefined'&&SHD.on){SHD.on=false;renderer.shadowMap.enabled=false;key.castShadow=false;for(const k in MAT)MAT[k].needsUpdate=true;}}
 /* el siguiente fotograma se programa antes de dibujar: si un fotograma falla (por ejemplo, un material a medio cargar),
    la vista no se congela en negro y el error se registra una sola vez */
@@ -34,7 +34,7 @@ function needDraw(now){let go=DRAW.force||now-DRAW.inp<1500||now-DRAW.t>500;
 var SHC={on:true,rs:null,stats:{renders:0,skips:0}};
 try{const q=new URLSearchParams(location.search);if(q.has('noshcache'))SHC.on=false;if(q.has('qa'))window.__shc=SHC;}catch(e){}
 function shcQ(h,x){return (Math.imul(h,31)+Math.round(x*1e6))|0;}
-function shcSig(){let a=7,b=11,n=0;
+function shcSig(){if(KP.show)return 'kp'+KP.rev;/* con las claves, la postura cambia en cada fotograma: la sombra se rehace siempre y no hace falta recorrer la escena */let a=7,b=11,n=0;
   scene.traverseVisible(o=>{
     if(o.isLight&&o.castShadow&&o.shadow){const e=o.matrixWorld.elements;for(let i=12;i<15;i++)a=shcQ(a,e[i]);const t=o.target;if(t){const f=t.matrixWorld.elements;for(let i=12;i<15;i++)a=shcQ(a,f[i]);}
       const c=o.shadow.camera;a=shcQ(a,c.left);a=shcQ(a,c.right);a=shcQ(a,c.top);a=shcQ(a,c.bottom);a=shcQ(a,c.near);a=shcQ(a,c.far);a=shcQ(a,o.shadow.mapSize.x);if(!o.shadow.map)a=(a+977)|0;return;}
@@ -77,7 +77,7 @@ function batchOK(m){if(!m.isMesh||!m.visible||m.userData.nobatch||m.isSkinnedMes
   const mt=m.material;if(!mt||Array.isArray(mt)||mt.transparent||mt.visible===false)return false;
   const g=m.geometry;if(!g||!g.index||g.groups.length||g.drawRange.start!==0||g.drawRange.count!==Infinity||g.userData.hr)return false;
   if(g.morphAttributes&&Object.keys(g.morphAttributes).length)return false;
-  if(!batchIdent(m.matrixWorld.elements))return false;
+  if(!batchIdent(m.matrixWorld.elements)&&!(m.userData.kpS===2&&m.userData.kpC))return false;/* con las posturas en la GPU, las piezas rígidas de una misma portadora comparten matriz */
   let p=m.parent,top=m;while(p){if(!p.visible)return false;top=p;p=p.parent;}return top===scene;}
 function batchSig(L){let a=L.length|0,b=17;for(const m of L){const g=m.geometry;a=(Math.imul(a,31)+m.id)|0;a=(Math.imul(a,31)+g.id)|0;
     b=(Math.imul(b,31)+g.index.version)|0;b=(Math.imul(b,31)+batchAid(g.index))|0;
@@ -106,7 +106,7 @@ function batchBegin(now){if(!BATCH.on||!meshes.length)return;const F=++BATCH.fra
   try{scene.updateMatrixWorld();}catch(e){}
   const seen=new Map();
   for(let i=0;i<meshes.length;i++){const m=meshes[i];if(!batchOK(m))continue;const gs=batchGeoSig(m.geometry);if(gs==null)continue;
-    const k=m.material.id+'|'+gs+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|'+((i/BATCH.size)|0);
+    const k=m.material.id+'|'+gs+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|'+((i/BATCH.size)|0)+(m.userData.kpS===2?'|k'+m.userData.kpC:'');
     let L=seen.get(k);if(!L){L=[];seen.set(k,L);}L.push(m);}
   for(const [k,L] of seen){if(L.length<2)continue;let c=BATCH.chunks.get(k);
     if(!c){c={sig:'',t:now,proxy:null,builtSig:null,cur:null,f:0};BATCH.chunks.set(k,c);}
@@ -116,7 +116,7 @@ function batchBegin(now){if(!BATCH.on||!meshes.length)return;const F=++BATCH.fra
   for(const c of BATCH.chunks.values()){if(c.builtSig===c.sig||c.failed===c.sig||now-c.t<BATCH.settle)continue;if(performance.now()-t0>BATCH.budget)break;try{batchBuild(c);}catch(e){batchDrop(c);c.failed=c.sig;console.warn('batch',e);}}
   let nc=0,nm=0;
   for(const c of BATCH.chunks.values()){if(!c.proxy||c.builtSig!==c.sig)continue;nc++;
-    for(const m of c.cur){m.visible=false;BATCH.hidden.push(m);nm++;}BATCH.grp.add(c.proxy);}
+    for(const m of c.cur){m.visible=false;BATCH.hidden.push(m);nm++;}const m0=c.cur[0],rg=m0.userData.kpS===2;c.proxy.matrix.copy(m0.matrixWorld);c.proxy.matrixWorldNeedsUpdate=true;if(rg)c.proxy.kpU=KP_RIG;else if(Object.prototype.hasOwnProperty.call(c.proxy,'kpU'))delete c.proxy.kpU;BATCH.grp.add(c.proxy);}
   BATCH.stats.chunks=nc;BATCH.stats.members=nm;
   if(nc)scene.add(BATCH.grp);}
 function batchEnd(){const H=BATCH.hidden;for(let i=0;i<H.length;i++)H[i].visible=true;H.length=0;
@@ -135,7 +135,7 @@ function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* l
   kpTick(now);tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);shpTick(now);if(typeof ctTick==='function')ctTick(dt);amTick(dt);
   if(playing&&!GXH&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));$('#angle').value=Math.round(angle);updateReadout();applyPose();}
   axisGroup.visible=showAxes;
-  const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function')try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
+  const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function'&&!(KP.show&&KP.noAO))try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
   if(DRW||now-(frame0.lt||0)>120){frame0.lt=now;/* v155: en reposo las etiquetas se recolocan cada 120 ms (antes, en cada fotograma) */
   const r=cv.getBoundingClientRect();
   for(const L of labels){let p=null,show=false;
