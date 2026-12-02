@@ -47,7 +47,7 @@ function pick(cx,cy){
   const hc=clipArr.length?capHit(ndc):null;/* v172: en la superficie del corte, la pieza que se ve */
   const hits=hc?[hc]:ray.intersectObjects(cand,false).filter(h=>clipArr.every(pl=>pl.distanceToPoint(h.point)>=-0.0005));
   if(!hits.length){if(!quiz.on&&!exam.on)select(null);return;}
-  if(pinMode&&!exam.on&&!quiz.on){addPin(hits[0].object,hits[0].object.worldToLocal(hits[0].point.clone()));return;}
+  if(pinMode&&!exam.on&&!quiz.on){addPin(hits[0].object,kpW2L(hits[0].object,hits[0].point.clone()));return;}
   if(exam.on){examPick(hits[0].object);return;}
   if(quiz.on){quizAnswer(hits[0].object);return;}
   select(hits[0].object,hits[0].point);
@@ -64,7 +64,7 @@ function select(m,point){
   selected=null;
   if(!m){renderInfo();renderActbar();return;}
   m.userData.sel=true;refreshState(m);
-  const local=point?m.worldToLocal(point.clone()):(m.geometry.computeBoundingSphere(),m.geometry.boundingSphere.center.clone());
+  const local=point?kpW2L(m,point.clone()):(m.geometry.computeBoundingSphere(),m.geometry.boundingSphere.center.clone());
   selected={m,local};tagLabel.el.textContent=label(m.userData.c);
   $('#hintTxt').hidden=true;renderActbar();
   renderInfo();

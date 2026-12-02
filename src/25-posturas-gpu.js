@@ -248,6 +248,8 @@ function kpPick(rc){const T=KP.show;if(!T){if(KP.bad)kpSync();return;}if(!KP.E||
 function kpCenter(m,out){const T=KP.show,e=T&&T.em.get(m);if(e&&m.userData.kpS&&KP.E)return out.copy(restSph(m).center).applyMatrix4(kpCar(KP.E,e.set,KP.cache));m.geometry.computeBoundingBox();return m.geometry.boundingBox.getCenter(out);}
 /* posición en el mundo de un punto guardado en coordenadas de la pieza (etiquetas y chinchetas) */
 function kpL2W(m,v){return m.userData.kpS&&m.parent?m.parent.localToWorld(v):m.localToWorld(v);}
+/* y al revés: un punto del mundo en las coordenadas en que se guardan (las del cuerpo, que son las de la pieza cuando no se dibuja con claves) */
+function kpW2L(m,v){return m.userData.kpS&&m.parent?m.parent.worldToLocal(v):m.worldToLocal(v);}
 /* punto más bajo de los huesos de los pies con la postura dibujada (para el suelo de la marcha) */
 function kpLow(){const T=KP.show;if(!T||!KP.E)return null;const ms=gaitFootMs(),W=new THREE.Matrix4();let mn=1e9,mz=0,side=0;body.updateMatrixWorld(true);const B=body.matrixWorld;
   for(const m of ms){if(T.cpu.has(m)){const a=m.geometry.attributes.position.array,M=B.elements;for(let k=0;k<a.length;k+=18){const x=a[k],y=a[k+1],z=a[k+2],wy=M[1]*x+M[5]*y+M[9]*z+M[13];if(wy<mn){mn=wy;mz=M[2]*x+M[6]*y+M[10]*z+M[14];side=M[0]*x+M[4]*y+M[8]*z+M[12];}}continue;}
