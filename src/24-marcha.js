@@ -98,10 +98,12 @@ function gaitActive(){const R=patAngles('R',gait.p),L=patAngles('L',gait.p+50),o
 let GAIT_TRY=1;
 /* v173: inclinación anterior de la pelvis durante la marcha (°), que el tronco compensa en extensión. Los ángulos de cadera de GAIT_K son
    respecto a la pelvis; con la pelvis sin inclinar, el pie quedaba con la punta ~9° levantada en el apoyo medio (antepié 26 mm por encima del talón al 30 %)
-   y el talón no despegaba al 50 %. Con 9°, medido en la malla: pie plano del 10 al 40 % (diferencia talón-antepié ≤ 9 mm), talón levantado 28 mm al 50 %
-   y contacto inicial con el talón. La inclinación anterior media de la pelvis al caminar suele citarse en torno a 10° (sin confirmar con la fuente
-   original); pendiente de revisión profesional */
-const GAIT_TILT=9,_gt=new THREE.Quaternion(),_gx=new THREE.Vector3(1,0,0);
+   y el talón no despegaba al 50 %. La línea EIAS–EIPS del modelo en reposo está inclinada 5,4° hacia delante; con 7° más, en la marcha mide 11,5–11,6°
+   (0 y 30 %) y 13,4° al 50 %, dentro del rango que suele citarse para la inclinación pélvica media al caminar (unos 10–13°; sin confirmar con normativa.json, que no está
+   en este equipo). Con 7°, medido en la malla: contacto inicial con el talón, antepié 8–13 mm por encima del talón del 20 al 40 % y talón levantado
+   23 mm al 50 %; la columna lumbar añade unos 4° de lordosis para mantener el tórax vertical. Con 9° la pelvis llegaba a 15,6° al 50 % y la lordosis
+   añadida a 5,4°. Pendiente de revisión profesional */
+const GAIT_TILT=7,_gt=new THREE.Quaternion(),_gx=new THREE.Vector3(1,0,0);
 /* v165: el pie de apoyo toca el suelo y no resbala. Tras deformar se busca el punto más bajo de los huesos de los pies y el cuerpo
    entero se sube o baja para que toque el suelo (así la oscilación del centro de masas sale de la propia pierna y los rodillos
    del talón, del tobillo y del antepié se ven solos). Debajo, una cinta de suelo avanza a la velocidad real del pie de apoyo. */
