@@ -44,7 +44,7 @@ function shcSig(){let a=7,b=11,n=0;
     const ms=Array.isArray(mt)?mt:[mt];for(const m of ms)if(m){b=(Math.imul(b,31)+m.id)|0;b=(Math.imul(b,31)+m.side)|0;b=(Math.imul(b,31)+(m.shadowSide==null?-1:m.shadowSide))|0;b=(Math.imul(b,31)+(m.clipShadows?1:0))|0;b=(Math.imul(b,31)+(m.visible?1:0))|0;}
     const e=o.matrixWorld.elements;for(let i=0;i<16;i++)b=shcQ(b,e[i]);});
   for(const p of clipArr){a=shcQ(a,p.normal.x);a=shcQ(a,p.normal.y);a=shcQ(a,p.normal.z);a=shcQ(a,p.constant);}
-  a=(Math.imul(a,31)+clipArr.length)|0;a=(Math.imul(a,31)+(renderer.localClippingEnabled?1:0))|0;if(KP.show){a=shcQ(a,KP.T.value);a=(Math.imul(a,31)+kpOidN)|0;for(const c of (KP.show.iv||'')+'')a=(Math.imul(a,31)+c.charCodeAt(0))|0;}
+  a=(Math.imul(a,31)+clipArr.length)|0;a=(Math.imul(a,31)+(renderer.localClippingEnabled?1:0))|0;a=(Math.imul(a,31)+KP.rev)|0;
   return a+':'+b+':'+n;}
 function shcBegin(){if(!SHC.on)return;const sm=renderer.shadowMap;if(!sm.enabled)return;let s;try{s=shcSig();}catch(e){return;}
   if(isPhone()){/* teléfono: igual que antes (cada dos fotogramas), pero sin rehacerla si no cambió nada */if(sm.needsUpdate){if(s===SHC.rs&&key.shadow.map){sm.needsUpdate=false;SHC.stats.skips++;}else{SHC.rs=s;SHC.stats.renders++;}}return;}

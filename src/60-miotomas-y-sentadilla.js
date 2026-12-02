@@ -174,7 +174,7 @@ function sqLegSolve(S,A,rq){const st=sqStance(S);SQ.lv=SQ.lv||{};const prev=(SQ.
   const lim=30*Math.min(1,A.K/70);
   const at=r=>{const v=sqLegFoot(S,A,rq,[prev[0],prev[1],prev[2],r],st);return {v,off:sqFootState(S,sqLegQ0(S,A,v),rq)[3]-SQ_KNEE_OFF};};
   let best=at(Math.max(-lim,Math.min(lim,prev[3]||0)));
-  if(lim>0.5&&Math.abs(best.off)>1){/* la desviación de la rodilla cambia de forma monótona con la rotación de la tibia */
+  if(lim>0.5&&(SQ.canon||Math.abs(best.off)>1)){/* SQ.canon (posturas en la GPU): siempre se busca la raíz, para que la postura dependa solo de la profundidad y no de por dónde se ha llegado */ /* la desviación de la rodilla cambia de forma monótona con la rotación de la tibia */
     let a=-lim,b=lim,fa=at(a),fb=at(b);
     if(fa.off*fb.off>0)best=Math.abs(fa.off)<Math.abs(fb.off)?fa:fb;
     else for(let i=0;i<14;i++){const m=(a+b)/2,fm=at(m);if(fm.off*fa.off>0){a=m;fa=fm;}else{b=m;fb=fm;}best=Math.abs(fa.off)<Math.abs(fb.off)?fa:fb;}}

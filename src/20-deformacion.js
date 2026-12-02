@@ -1109,7 +1109,7 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
   for(const m of meshes){
     if(!ops.length) break;
     /* rendimiento: las mallas ocultas (sistemas apagados, piezas escondidas) no se deforman; al mostrarlas se vuelve a colocar la postura */
-    if(!visibleDeep(m)) continue;
+    if(!visibleDeep(m)) continue;if(KP.only&&!KP.only.has(m))continue;/* KP.only: solo unas piezas (las que siguen en la CPU mientras el resto va con las claves) */
     const GG=gxAll(m,ops),Ws=ops.map((o,k)=>GG&&GG[k]?null:weightsFor(m,o.jn));m.userData.gxOn=!!GG;m.userData.gxL=GG?GG.filter((g,k)=>g&&g.k0===k):null;if(!GG&&Ws.every(w=>!w)) continue;
     /* el astrágalo queda en la mortaja: solo sigue la flexión dorsal/plantar (giro alrededor del eje talocrural); la inversión y la eversión ocurren por debajo, repartidas entre la subastragalina y la mediotarsiana (ankleSplit) */
     const IB=m.userData.sys==='insercion'?insBones(m):null,PAT=IB&&IB.uno&&IB.uno.userData.c.en==='Patella',TAL=m.userData.c&&(m.userData.c.en==='Talus'||(IB&&IB.uno&&IB.uno.userData.c.en==='Talus'));const opsM=!GG&&ops.some(o=>/^ankle_/.test(o.jn))?ops.flatMap(o=>{if(!/^ankle_/.test(o.jn))return [o];const sp=ankleSplit(o);return TAL?[sp.tw]:[sp.md,sp.sw,sp.tw].filter(x=>x.ang>1e-6||x===sp.tw);}):ops;
@@ -1150,6 +1150,7 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
   }
   if(!GXL)try{latHug(touched,ops);}catch(e){}
   try{boneContact(touched,ops);}catch(e){}
+  if(KP.only){GXL=null;return;}
   for(const m of deformed){if(!touched.has(m)){const u=m.userData,g=m.geometry;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}}
   deformed.clear();touched.forEach(m=>deformed.add(m));
   if(!deformed.size)GXLP=null;/* en reposo no hay nada provisional a la vista */GXL=null;shpEnd();if(!KP.busy&&(KP.bad||KP.dirty.size))kpFlush();
