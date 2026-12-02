@@ -66,6 +66,19 @@ dibujan por software) y `CORPUS_BASE=ruta` sirve otro `index.html` con los mismo
 - Saltos del cálculo directo (`posturas.js`): solo cuentan como excepción las piezas en las que la desviación de cada postura respecto a
   la media de sus vecinas no baja ni a la mitad al pasar de un paso h a h/4 (en un movimiento suave baja con h²). Esas piezas se miden
   aparte; las demás siguen contando. `KP_MB` cambia el tope de memoria de las claves.
+- Dónde se ponen las claves (`src/25-posturas-gpu.js`), por si `posturas.js` falla en un movimiento nuevo:
+  · Marcha: los ángulos de `GAIT_K` pasan de un nudo a otro cada 2 % con una curva en S (`gInterp`), quietos en cada nudo. Las claves
+    se ponen en u (`kpGU`/`kpGUi`), donde esa curva es una recta, y hay una en cada nudo (`cx.kn`). Antes, interpolando en la fase,
+    quedaban 3,5 mm en el flexor largo de los dedos y 64 posturas no lo arreglaban.
+  · Antes de calcular, `kpScanStep` recorre el parámetro pidiendo solo los giros (`cx.at`, sin deform): en cada salto de un giro pone
+    una clave a cada lado (acotado por bisección; la cadera de la sentadilla salta 2,9° en f ≈ 0,031) y en los codos mayores, una
+    (`KP.trk.jumps`, `KP.trk.kinks`). Los saltos de la deformación que no vienen de los giros los sigue señalando `__kpSalto`.
+  · Las muestras de cada pieza (`e.si`) se eligen al acabar las primeras posturas con todas ellas (`kpHotAll`): las de más
+    desplazamiento y las de más curvatura.
+  · Tope: 96 posturas (`KP.maxPoses`); en la marcha, 48 más una por nudo. La memoria de las claves sigue limitada por `kpBudget`.
+- Hombro (flexión y abducción): aún fuera de límite (p99 1,1–1,6 mm, máx. hasta 3,8 mm). Su cálculo directo tiene saltos de giros
+  (6 en la flexión derecha), 14 codos (ritmo escapulohumeral por tramos) y saltos de la deformación; en la cápsula la segunda
+  diferencia no baja con el paso (2,2/0,38/0,76/0,69 mm con h…h/8), igual en 466e8f1. Ver el informe de la v173.
 - `contexto.js`: pérdida y recuperación del contexto WebGL con las claves a la vista (marcha y sentadilla).
 - `preparacion.js … claves`: anima hasta dibujar con las claves y comprueba que, al parar, la postura de la CPU es la misma que sin ellas.
 
