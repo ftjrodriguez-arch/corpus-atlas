@@ -936,7 +936,7 @@ function gxAll(m,ops){const c=m.userData.c;if(!c||!RIG||!(gxAny(c.en)||GX_TUB.te
 /* corrección fina de una pieza para los movimientos M de sus nodos: los puntos fijos van exactos con su hueso, los que entran en un hueso
    salen, y lo que se mueve se reparte entre vecinos. Devuelve el desplazamiento de cada punto (y deja sus matrices en bd.MM) */
 function gxFine(m,bd,M,FR,full){const u=m.userData;const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,{tp,pin,cl}=bd,Y=new Float64Array(n*3),P=new Float64Array(n*3);let A=new Float32Array(n*3),B=new Float32Array(n*3);
-    const MM=bd.MM||(bd.MM=new Float64Array(n*12));for(const i of tp.ids){gxM(bd,M,i);MM.set(KXM,i*12);const x=R[i*3],y=R[i*3+1],z=R[i*3+2],f=pin[i]&&FR[pin[i]];for(let a=0;a<3;a++){Y[i*3+a]=KXM[a*3]*x+KXM[a*3+1]*y+KXM[a*3+2]*z+KXM[9+a];if(f)A[i*3+a]=f[a*3]*x+f[a*3+1]*y+f[a*3+2]*z+f[9+a]-Y[i*3+a];}}
+    const MM=bd.MM||(bd.MM=new Float32Array(n*12));for(const i of tp.ids){gxM(bd,M,i);MM.set(KXM,i*12);const x=R[i*3],y=R[i*3+1],z=R[i*3+2],f=pin[i]&&FR[pin[i]];for(let a=0;a<3;a++){Y[i*3+a]=KXM[a*3]*x+KXM[a*3+1]*y+KXM[a*3+2]*z+KXM[9+a];if(f)A[i*3+a]=f[a*3]*x+f[a*3+1]*y+f[a*3+2]*z+f[9+a]-Y[i*3+a];}}
     const pos=bd.ps||(bd.ps=tp.ids.map((i,k)=>k).filter(k=>!pin[tp.ids[k]]));bd.fr=bd.fr||Int32Array.from(pos.map(k=>tp.ids[k]));
     const CS=bd.cs||(bd.cs=(()=>{const of=new Int32Array(pos.length+1),nb=[];pos.forEach((k,q)=>{for(const j of tp.NB[k])nb.push(j*3);of[q+1]=nb.length;});return {of,nb:Int32Array.from(nb)};})()),{of,nb}=CS,fr=bd.fr,np=fr.length;
     const smooth=N=>{B.set(A);for(let it=0;it<N;it++){for(let q=0;q<np;q++){const i=fr[q]*3,e0=of[q],e1=of[q+1];let x=0,y=0,z=0;for(let j=e0;j<e1;j++){const b=nb[j];x+=A[b];y+=A[b+1];z+=A[b+2];}const f=0.7/(e1-e0||1);B[i]=0.3*A[i]+f*x;B[i+1]=0.3*A[i+1]+f*y;B[i+2]=0.3*A[i+2]+f*z;}const t=A;A=B;B=t;}};
@@ -998,13 +998,14 @@ function* gxKnotGen(G,S,q){G.kn=G.kn||new Map();let s=G.kn.get(q.key);if(s)retur
 /* cada punto de la pieza en una postura fija, en el sistema del giro repartido de sus nodos (gxSeed: giros puros que cambian poco a poco con
    la postura) o, si está fijo, en el de su hueso: Y. Y Lp: lo que se aparta de la media de sus vecinos, en ese mismo sistema.
    Antes se guardaba en el sistema de los nodos ya resueltos, y la mezcla de esos nodos puede ser casi singular (en el supraespinoso a 160° de
-   abducción, determinante 0,001: el punto quedaba a 40 cm de su sitio en el sistema local y la mezcla de dos posturas lo dejaba fuera) */
-function gxKnotP(m,bd,s,q){bd.kn=bd.kn||new Map();const d=bd.kn.get(q.key);if(d){bd.kn.delete(q.key);bd.kn.set(q.key,d);return;}const A0=gxFine(m,bd,s.M,s.FR,true),A=gxSpike(m,bd,A0.slice()),MM=bd.MM;
-  const R=m.userData.rest||m.geometry.attributes.position.array,ids=bd.tp.ids,NB=bd.tp.NB,Y=new Float32Array(A.length),Lp=new Float32Array(ids.length*3),X=new Float64Array(A.length),T=new Float64Array(12);
+   abducción, determinante 0,001: el punto quedaba a 40 cm de su sitio en el sistema local y la mezcla de dos posturas lo dejaba fuera).
+   Lp solo hace falta para quitar los picos de la mezcla (sp: rango del hombro); sin ella, la sentadilla guardaba 17 MB más */
+function gxKnotP(m,bd,s,q,sp){bd.kn=bd.kn||new Map();const d=bd.kn.get(q.key);if(d&&(d.Lp||!sp)){bd.kn.delete(q.key);bd.kn.set(q.key,d);return;}const A0=gxFine(m,bd,s.M,s.FR,true),A=gxSpike(m,bd,A0.slice()),MM=bd.MM;
+  const R=m.userData.rest||m.geometry.attributes.position.array,ids=bd.tp.ids,NB=bd.tp.NB,Y=new Float32Array(A.length),Lp=sp?new Float32Array(ids.length*3):null,X=new Float64Array(A.length),T=new Float64Array(12);
   for(const i of ids){const o=i*3,k=i*12;for(let a=0;a<3;a++)X[o+a]=MM[k+a*3]*R[o]+MM[k+a*3+1]*R[o+1]+MM[k+a*3+2]*R[o+2]+MM[k+9+a]+A[o+a];}
   for(let h=0;h<ids.length;h++){const i=ids[h],o=i*3,p=bd.pin[i]&&s.FR[bd.pin[i]];if(p){for(let a=0;a<12;a++)T[a]=p[a];}else{gxM(bd,s.P,i);T.set(KXM);}gxInv3(T,0);
     const x=X[o]-T[9],y=X[o+1]-T[10],z=X[o+2]-T[11];for(let a=0;a<3;a++)Y[o+a]=KXI[a*3]*x+KXI[a*3+1]*y+KXI[a*3+2]*z;
-    const l=NB[h],v=l.length;if(!v)continue;let ex=X[o],ey=X[o+1],ez=X[o+2];for(const j of l){ex-=X[j*3]/v;ey-=X[j*3+1]/v;ez-=X[j*3+2]/v;}for(let a=0;a<3;a++)Lp[h*3+a]=KXI[a*3]*ex+KXI[a*3+1]*ey+KXI[a*3+2]*ez;}
+    const l=NB[h],v=l.length;if(!v||!sp)continue;let ex=X[o],ey=X[o+1],ez=X[o+2];for(const j of l){ex-=X[j*3]/v;ey-=X[j*3+1]/v;ez-=X[j*3+2]/v;}for(let a=0;a<3;a++)Lp[h*3+a]=KXI[a*3]*ex+KXI[a*3+1]*ey+KXI[a*3+2]*ez;}
   gxCap(bd.kn);bd.kn.set(q.key,{Y,Lp});}
 /* inversa de la parte 3×3 de M desde k (en KXI) */
 const KXI=new Float64Array(9);
@@ -1018,11 +1019,11 @@ function gxBlendG(G,S,ch,KN,sig){const n=G.n;for(const q of KN)if(!q.rest)gxKnot
     G.FRb=FR;G.Pb=P;G.bs=sig;}
   return G;}
 function gxBlend(m,G,bd,S,ch,KN,sig){const u=m.userData;
-  for(const q of KN)if(!q.rest)gxKnotP(m,bd,gxKnotG(G,S,q),q);
+  const sp0=KN.sp&&KN.length>1;for(const q of KN)if(!q.rest)gxKnotP(m,bd,gxKnotG(G,S,q),q,sp0);
   gxBlendG(G,S,ch,KN,sig);
   /* posición: la mezcla de las Y de cada postura fija, llevada con el giro repartido de esta postura (o con su hueso, si está fijo). En una
      postura fija es exactamente la del cálculo directo. MM (con la que también giran las normales): la mezcla de los nodos, como antes */
-  const R=u.rest||m.geometry.attributes.position.array,nv=R.length/3,A=bd.Ab&&bd.Ab.length===nv*3?bd.Ab:(bd.Ab=new Float32Array(nv*3)),MM=bd.MM||(bd.MM=new Float64Array(nv*12)),ids=bd.tp.ids,nk=ids.length,
+  const R=u.rest||m.geometry.attributes.position.array,nv=R.length/3,A=bd.Ab&&bd.Ab.length===nv*3?bd.Ab:(bd.Ab=new Float32Array(nv*3)),MM=bd.MM||(bd.MM=new Float32Array(nv*12)),ids=bd.tp.ids,nk=ids.length,
     Ks=KN.map(q=>[q.w,q.rest?null:bd.kn.get(q.key)]),sp=KN.sp&&KN.length>1,Lw=sp?(bd.Lw&&bd.Lw.length===nk*3?bd.Lw:(bd.Lw=new Float32Array(nk*3))):null,l0=sp?gxSpikeT(m,bd).l0:null,T=new Float64Array(12);
   for(let h=0;h<nk;h++){const i=ids[h],o=i*3,f=bd.pin[i]&&G.FRb[bd.pin[i]];if(f){for(let a=0;a<12;a++)T[a]=f[a];gxM(bd,G.Mb,i);}else{gxM2(bd,G.Mb,G.Pb,i);T.set(KXM2);}MM.set(KXM,i*12);
     let y0=0,y1=0,y2=0,e0=0,e1=0,e2=0;for(const [w,K] of Ks){if(K){y0+=w*K.Y[o];y1+=w*K.Y[o+1];y2+=w*K.Y[o+2];if(sp){e0+=w*K.Lp[h*3];e1+=w*K.Lp[h*3+1];e2+=w*K.Lp[h*3+2];}}else{y0+=w*R[o];y1+=w*R[o+1];y2+=w*R[o+2];if(sp){e0+=w*l0[h*4];e1+=w*l0[h*4+1];e2+=w*l0[h*4+2];}}}
@@ -1121,7 +1122,7 @@ function gxRun(want){if(GXW){if(want.length)GXW.want=want;return;}const W=GXW={w
     do{/* si ha cambiado alguna malla, el cuerpo o lo que se necesita antes, se deja la tarea y se elige otra vez */const s=GEOV+':'+BONEV+':'+meshes.length+BODY;if(gen&&(s!==st||GXH&&id!=='espera'||(id==='pesos'||id.startsWith('libre'))&&W.want.length))gen=null;
       if(!gen){const x=pick();if(!x){hecho=true;break;}[id,gen]=x;st=s;}
       let r;try{r=gen.next();}catch(e){r={done:true};if(/^(prep|libre)/.test(id))GXD[id.replace(/^(prep|libre)/,'')]=gxSig(id.replace(/^(prep|libre)/,''));else if(id.startsWith('ciclo'))GXC[id.slice(5)]=gxSig(id.slice(5,8));else if(id==='pesos')hecho=true;}
-      if(r.done){gen=null;if(id==='espera'){GXH=null;break;}}else if(r.value===PP_W)break;/* esperando la preparación guardada: se deja libre el hilo */}while(!hecho&&performance.now()-t0<ms);
+      if(r.done){gen=null;if(id==='espera'){GXH=null;break;}}else if(r.value===PP_W)break;/* esperando la preparación guardada: se deja libre el hilo */}while(!hecho&&performance.now()-t0<ms&&!(typeof kpYield==='function'&&kpYield()));/* un toque o una tecla cortan la tanda, como los trozos de las claves */
     /* colocar la postura o cambiar de forma va en otra tarea: junto con la tanda, en un equipo lento pasaba de 1 s */
     if(id==='espera'&&!gen&&!GXH){id='';clearTimeout(GXA);GXA=setTimeout(applyPose,0);}
     else if(!GXH&&gxCambio())setTimeout(()=>{if(!GXH&&gxCambio())shpSwap(MUS_LAST,false);},0);

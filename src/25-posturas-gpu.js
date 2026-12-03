@@ -15,7 +15,7 @@
    · ?cpu lo desactiva; con ?qa, window.__kp. Si algo falla, se desactiva solo (KP.ok=false) y todo sigue con el método anterior.
    Enganche para un paso posterior (contracción, capas): el final del trozo begin_vertex, donde «transformed» ya es la
    posición interpolada en el sistema de la portadora; kpU.yzw quedan libres para datos por pieza y fotograma. */
-const KP={ok:true,on:true,BI:{value:new THREE.Matrix4()},trk:null,show:null,busy:false,bad:false,hold:false,keep:false,dirty:new Set(),E:null,cache:null,idle:0,skipT:0,lastB:0,costB:0,rev:0,last:null,fr:0,gsF:-1,gsV:'',chunk:30000,budShow:16,budShowMin:90,lentoK:4,/* en un equipo lento, tras una postura en la CPU que tarda d, la siguiente espera lentoK·d (con 7 no mejoraba) */budPre:90,budCpu:40,inT:-1e9,cj:null,cjChunk:30000,fT:0,fMs:0,fN:0,noAO:false,cpuMs:0,cpuAt:0,domT:0,only:null,tch:null,
+const KP={ok:true,on:true,BI:{value:new THREE.Matrix4()},trk:null,show:null,busy:false,bad:false,hold:false,keep:false,dirty:new Set(),E:null,cache:null,idle:0,skipT:0,lastB:0,costB:0,rev:0,last:null,fr:0,gsF:-1,gsV:'',chunk:30000,budShow:16,budShowMin:90,slow:false,oft:0,uLast:0,lentoK:4,/* en un equipo lento, tras una postura en la CPU que tarda d, la siguiente espera lentoK·d (con 7 no mejoraba) */budPre:90,budCpu:40,inT:-1e9,cj:null,cjChunk:30000,fT:0,fMs:0,fN:0,noAO:false,cpuMs:0,cpuAt:0,domT:0,only:null,tch:null,
   tol:0.0003,tolMax:0.0008,tolPeak:0.0018,tolSoft:0.0004,tolBone:0.00003,maxPoses:48,maxPosesSq:64,knExtra:16,tolN:12,maxBytes:0,split:2,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
 try{const q=new URLSearchParams(location.search);if(q.has('cpu'))KP.on=false;if(q.has('qa'))window.__kp=KP;}catch(e){}
 const KP_PARS='#define KP_ON\nattribute vec4 kpA;\nattribute vec4 kpB;\nuniform vec4 kpU;\nuniform mat4 kpBI;\nvec3 kpOct(float w){float a=floor(w/256.0);vec2 e=vec2(a+128.0,w-a*256.0)/127.5-1.0;vec3 v=vec3(e,1.0-abs(e.x)-abs(e.y));float t=max(-v.z,0.0);v.x+=v.x>=0.0?-t:t;v.y+=v.y>=0.0?-t:t;return normalize(v);}\nvec3 kpNrm(){return normalize(mix(kpOct(kpA.w),kpOct(kpB.w),kpU.x));}\n';
@@ -343,7 +343,7 @@ function kpLow(){const T=KP.show;if(!T||!KP.E)return null;const ms=gaitFootMs(),
 function kpWarm(A){try{KP.wg=gxWarmGen(A);}catch(e){KP.wg=null;}}
 function kpWarmStep(budget){const t0=performance.now();try{for(;;){const r=KP.wg.next();if(r.done){KP.wg=null;return false;}if(performance.now()-t0>=budget||kpYield())return true;}}catch(e){console.warn('kpWarm',e);KP.wg=null;return false;}}
 function kpYield(){try{const S=navigator.scheduling;return !!(S&&S.isInputPending&&S.isInputPending());}catch(e){return false;}}
-function kpBud(now,b){return b;}/* tras un toque ya no se limita a 8 ms: no mejoraba la respuesta (p95 576 ms con el límite, 544 sin él, a ×4) y frenaba las claves; el trozo en curso se corta igualmente con kpYield */
+function kpBud(now,b){return !KP.slow&&now-KP.inT<100?Math.min(b,8):b;}/* en un equipo rápido, como en 008083d: solo el fotograma siguiente a un toque calcula como mucho 8 ms (con 400 ms y toques cada 350 ms las claves no avanzaban). En uno lento no se limita: no mejoraba la respuesta (p95 576 ms con el límite, 544 sin él, a ×4) y frenaba las claves; el trozo en curso se corta igualmente con kpYield */
 try{for(const t of ['pointerdown','touchstart','keydown'])addEventListener(t,()=>{KP.inT=performance.now();},{capture:true,passive:true});}catch(e){}
 /* ── Primera postura por trozos ──
    Antes de tener claves, la postura se coloca en la CPU. Entera tardaba hasta 1,4 s en un móvil lento (una sola tarea larga); ahora se reparte
@@ -372,8 +372,12 @@ function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(KP.show||!kpCpu
 function kpCpuDrop(){const J=KP.cj;KP.cj=null;if(!J)return;for(const m of J.tch){const g=m.geometry.attributes;g.position.needsUpdate=true;if(g.normal)g.normal.needsUpdate=true;}DRAW.force=true;}
 /* duración del fotograma (media móvil) y lo que se lleva kpTick: con las claves a la vista, el presupuesto es lo que deja el resto del
    fotograma hasta 15 imágenes por segundo, nunca menos de budShowMin (90 ms, como sin las claves a la vista; con 45 ms la sentadilla a ×4 tardaba 85 s frente a 59 s en a215c1e) ni más de budPre (con 16 ms fijos la sentadilla a ×6 no terminaba) */
-function kpShowBud(min){const o=Math.max(0,(KP.ft||16)-(KP.used||0));return Math.max(min,KP.budShowMin,Math.min(KP.budPre,1000/15-o));}
-function kpTick(now){const t0=performance.now(),dt=now-(KP.lf||now);KP.lf=now;if(dt>0&&dt<1000)KP.ft=KP.ft?KP.ft*0.8+dt*0.2:dt;try{kpTick0(now);}finally{KP.used=(KP.used||0)*0.8+(performance.now()-t0)*0.2;}}
+function kpShowBud(min){if(!KP.slow)return min;const o=Math.max(0,(KP.ft||16)-(KP.used||0));return Math.max(min,KP.budShowMin,Math.min(KP.budPre,1000/15-o));}
+/* equipo lento: poca memoria (navigator.deviceMemory ≤ 4) o el resto del fotograma (sin kpTick; no se mide mientras hay preparación con prisa, que va en tandas entre fotogramas) tarda más de 33 ms de media (vuelve a rápido por
+   debajo de 28). En uno rápido, el presupuesto con las claves a la vista es el de 008083d (budShow): el mínimo de 90 ms empeoraba el toque a ×1
+   (marcha 936 ms de p95 frente a 352) */
+const KP_DM=(()=>{try{const d=navigator.deviceMemory;return d>0&&d<=4;}catch(e){return false;}})();
+function kpTick(now){const t0=performance.now(),dt=now-(KP.lf||now);KP.lf=now;if(dt>0&&dt<1000){KP.ft=KP.ft?KP.ft*0.8+dt*0.2:dt;if(!GXW||!GXW.want.length&&!GXH){const r=Math.max(0,dt-(KP.uLast||0));KP.oft=KP.oft?KP.oft*0.8+r*0.2:r;}KP.slow=KP_DM||(KP.slow?KP.oft>28:KP.oft>33);}try{kpTick0(now);}finally{KP.uLast=performance.now()-t0;KP.used=(KP.used||0)*0.8+KP.uLast*0.2;}}
 function kpTick0(now){KP.fr++;kpFreeTick();if(KP.wg&&!KP.busy){if(kpWarmStep(kpBud(now,KP.budCpu)))return;}if(KP.cj&&(KP.fr%4===0||!KP.trk||KP.trk.done)){kpCpuStep(kpBud(now,KP.budCpu));return;}/* uno de cada cuatro fotogramas para la postura por trozos y el resto para la preparación y las claves (con uno de cada dos, la sentadilla a ×6 tardaba 53 s en empezar las claves) */const T=KP.trk;if(!T||!KP.ok||!KP.on)return;if(now-T.live>3000){if(!T.job){if(!KP.show&&!KP.keep&&now-T.live>(typeof isPhone==='function'&&isPhone()?8000:20000))kpDrop();/* el movimiento se ha dejado: se liberan sus claves */return;}}
   if(T.done||KP.busy)return;
   if(!T.job){if(now-T.born<250)return;let A=null;try{A=kpSort(T.cx.at(T.ls==null?T.lo:T.ls));}catch(e){return;}if(!kpPrepOK(A)||kpGlobalSig()!==T.gs)return;
