@@ -186,9 +186,13 @@ function kpJobNew(T){let s,kind='k',iv=null;if(T.scan&&!T.scan.done)kpScanStep(T
   if(T.probe.length){s=T.probe.shift();kind='p';}else if(T.first.length)s=T.first.shift();
   else{/* claves progresivas: primero se afina lo que se está viendo. Los tramos que contienen la postura de ahora (o están a menos de un 8 % del
     recorrido) pasan delante con su error multiplicado por 4; el resto sigue por error */const vis=iv0=>{if(T.ls==null||T.P.length>=kpMaxP(T)*0.6)return 1;/* cerca del tope, solo el error: si no, el tope deja sin partir tramos con más error (gemelo de la sentadilla, 5,9 mm) */const R=T.hi-T.lo;let d=0;const x=T.ls;if(x<iv0.a||x>iv0.b){d=Math.min(Math.abs(x-iv0.a),Math.abs(x-iv0.b));if(T.cyc)d=Math.min(d,R-d);}return d<=R*0.08?4:1;};
-    for(const v of T.q)v.pr=v.est*vis(v);T.q.sort((a,b)=>a.pr===b.pr?0:b.pr-a.pr);iv=T.q.shift();if(!iv||T.bytes>=KP.maxBytes||T.P.length>=kpMaxP(T)){kpDone(T);return null;}s=(iv.a+iv.b)/2;
+    for(const v of T.q)v.pr=v.est*vis(v);T.q.sort((a,b)=>a.pr===b.pr?0:b.pr-a.pr);iv=T.q.shift();const kn=T.cx.kn,cap=T.P.length>=kpMaxP(T),kIn=v=>{const k=Math.ceil((v.a+1e-9)/kn)*kn;return k<v.b-1e-9?k:null;};
+    /* con nudos (marcha), al llegar al tope todavía se parten los tramos que contienen un nudo, en el nudo: si no, las claves de los saltos y
+       los codos dejaban un nudo sin clave (gemelo medial a 3,16 mm entre los nudos 26 y 30) */
+    let forz=null;if(iv&&cap&&kn){T.q.unshift(iv);const j=T.q.findIndex(v=>kIn(v)!==null);iv=j>=0?T.q.splice(j,1)[0]:null;if(iv)forz=kIn(iv);}
+    if(!iv||T.bytes>=KP.maxBytes||cap&&forz===null){kpDone(T);return null;}s=(iv.a+iv.b)/2;
     /* con nudos (marcha), se parte en el nudo más cercano al centro si cae en la mitad central del tramo: en los nudos la velocidad de los ángulos cambia */
-    const kn=T.cx.kn;if(kn){const k=Math.round(s/kn)*kn,w=iv.b-iv.a;if(k>iv.a+w*0.25&&k<iv.b-w*0.25)s=k;}}
+    if(forz!==null){const c=Math.round(s/kn)*kn;s=c>iv.a+1e-9&&c<iv.b-1e-9?c:forz;}else if(kn){const k=Math.round(s/kn)*kn,w=iv.b-iv.a;if(k>iv.a+w*0.25&&k<iv.b-w*0.25)s=k;}}
   if(kind==='k'&&!T.cands)T.cands=kpCands();
   const A=kpSort(T.cx.at(s)),E=kpOps(A),dep=E.some(o=>/^shoulder_/.test(o.jn)&&o.ang>0.45),L=[],D=[];
   for(const m of meshes){if(!visibleDeep(m))continue;const e=T.em.get(m),c=m.userData.c;if(e===null)continue;/* sigue en la CPU */
