@@ -348,24 +348,28 @@ try{for(const t of ['pointerdown','touchstart','keydown'])addEventListener(t,()=
 /* ── Primera postura por trozos ──
    Antes de tener claves, la postura se coloca en la CPU. Entera tardaba hasta 1,4 s en un móvil lento (una sola tarea larga); ahora se reparte
    por piezas entre fotogramas (KP.only, como al calcular una clave), primero los huesos y lo que mira las costillas, en trozos de ≤ budCpu ms.
-   Mientras tanto, las piezas que faltan siguen en la postura anterior. Si llega otra postura, se termina la que va y luego se coloca la última. Solo con la animación en marcha: una postura pedida con el movimiento parado se coloca entera y en el acto (pruebas, deslizador soltado) */
+   Nunca se enseña a medias (los músculos se veían unos 5 s separados de los huesos ya colocados): cada trozo se calcula en la CPU, pero su
+   versión no cambia y la tarjeta gráfica sigue dibujando la postura anterior; al terminar se suben todas las piezas a la vez. Si se abandona,
+   también se suben (kpCpuDrop), para que la tarjeta no se quede con otra forma que la CPU. Si llega otra postura, se termina la que va y luego se coloca la última. Solo con la animación en marcha: una postura pedida con el movimiento parado se coloca entera y en el acto (pruebas, deslizador soltado) */
 function kpCpuWant(){return KP.ok&&KP.on&&!MUS_HQ&&!KP.busy&&!KP.show&&currentTab==='mov'&&(!KP.trk||!KP.trk.done&&!kpReady(KP.trk,KP.trk.ls==null?KP.trk.lo:KP.trk.ls));}
 function kpCpuStart(A,fin){if(KP.cj){KP.cj.next=[A,fin];return;}kpWarm(A);
   const L=[],D=[],B=[],dep=A.some(a=>/^shoulder_/.test(a.jn));for(const m of meshes){if(!visibleDeep(m))continue;const c=m.userData.c;if(dep&&c&&(LH_MUS.test(c.en)||(/oseo/.test(m.userData.sys||'')&&LH_BONE.test(c.en)))){D.push(m);continue;}(BS(m.userData.sys)==='oseo'?B:L).push(m);}
   KP.cj={A,fin,L:[...B,...L],D:D.length?D:null,i:0,tch:new Set(),next:null,ms:0};}
-function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(KP.show||!kpCpuWant()){/* ya se dibuja con las claves (al parar, kpSync coloca la postura en la CPU) o ya no toca: se abandona */KP.cj=null;return;}
+function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(KP.show||!kpCpuWant()){/* ya se dibuja con las claves (al parar, kpSync coloca la postura en la CPU) o ya no toca: se abandona */kpCpuDrop();return;}
   try{for(;;){let ch;if(J.D){ch=J.D;J.D=null;}else{ch=[];let nv=0;while(J.i<J.L.length&&nv<KP.cjChunk){const m=J.L[J.i++];ch.push(m);nv+=m.geometry.attributes.position.count;}}
-      if(ch.length){const c0=performance.now(),pv=MUS_PREV;KP.only=new Set(ch);KP.tch=J.tch;MUS_PREV='\u0000';/* que no la tome por una postura repetida (cálculo completo) */
-        try{deform(J.A);}finally{KP.only=null;KP.tch=null;}const sg=MUS_SIG;MUS_PREV=pv;J.sig=sg;
-        for(const m of ch){const g=m.geometry.attributes;if(J.tch.has(m)){deformed.add(m);/* ya está deformada: si la postura se abandona, la siguiente la devuelve al reposo (salir de la sentadilla con la forma provisional) */g.position.needsUpdate=true;if(g.normal)g.normal.needsUpdate=true;m.geometry.computeBoundingSphere();}}
+      if(ch.length){const c0=performance.now(),pv=MUS_PREV,V=ch.map(m=>{const g=m.geometry.attributes;return [g.position.version,g.normal?g.normal.version:0];});KP.only=new Set(ch);KP.tch=J.tch;MUS_PREV='\u0000';/* que no la tome por una postura repetida (cálculo completo) */
+        try{deform(J.A);}finally{KP.only=null;KP.tch=null;/* la tarjeta gráfica sigue con la postura anterior hasta el final */ch.forEach((m,k)=>{const g=m.geometry.attributes;g.position.version=V[k][0];if(g.normal)g.normal.version=V[k][1];});}const sg=MUS_SIG;MUS_PREV=pv;J.sig=sg;
+        for(const m of ch)if(J.tch.has(m))deformed.add(m);/* ya está deformada: si la postura se abandona, la siguiente la devuelve al reposo (salir de la sentadilla con la forma provisional) */
         const ms=performance.now()-c0;J.ms+=ms;if(ms>0.5)KP.cjChunk=Math.max(2000,Math.min(400000,Math.round(KP.cjChunk*Math.max(0.5,Math.min(2,budget*0.6/ms)))));}
       if(J.i>=J.L.length&&!J.D){/* terminada: lo que estaba deformado y no se ha tocado vuelve al reposo, como al final de deform */
         for(const m of deformed)if(!J.tch.has(m)){const u=m.userData,g=m.geometry;if(!u.rest)continue;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}
-        deformed.clear();J.tch.forEach(m=>deformed.add(m));MUS_PREV=J.sig;KP.cj=null;KP.cpuAt=performance.now();KP.cpuMs=J.ms;/* lo que cuesta una postura en la CPU: con más de 60 ms, kpPose deja pasar posturas para que avancen las claves (si no, la sentadilla a ×6 no terminaba en 240 s) */DRAW.force=true;try{J.fin&&J.fin();}catch(e){}
+        deformed.clear();J.tch.forEach(m=>deformed.add(m));MUS_PREV=J.sig;kpCpuDrop();KP.cpuAt=performance.now();KP.cpuMs=J.ms;/* lo que cuesta una postura en la CPU: con más de 60 ms, kpPose deja pasar posturas para que avancen las claves (si no, la sentadilla a ×6 no terminaba en 240 s) */DRAW.force=true;try{J.fin&&J.fin();}catch(e){}
         if(J.next)kpCpuStart(J.next[0],J.next[1]);return;}
       if(performance.now()-t0>=budget||kpYield())break;}
     DRAW.force=true;
-  }catch(e){console.warn('kpCpu',e);KP.cj=null;KP.only=null;KP.tch=null;KP.bad=true;}}
+  }catch(e){console.warn('kpCpu',e);kpCpuDrop();KP.only=null;KP.tch=null;KP.bad=true;}}
+/* deja de calcular la postura por trozos y sube a la tarjeta gráfica lo que ya está calculado en la CPU (también al terminar) */
+function kpCpuDrop(){const J=KP.cj;KP.cj=null;if(!J)return;for(const m of J.tch){const g=m.geometry.attributes;g.position.needsUpdate=true;if(g.normal)g.normal.needsUpdate=true;}DRAW.force=true;}
 function kpTick(now){KP.fr++;kpFreeTick();if(KP.wg&&!KP.busy){if(kpWarmStep(kpBud(now,KP.budCpu)))return;}if(KP.cj&&(KP.fr%4===0||!KP.trk||KP.trk.done)){kpCpuStep(kpBud(now,KP.budCpu));return;}/* uno de cada cuatro fotogramas para la postura por trozos y el resto para la preparación y las claves (con uno de cada dos, la sentadilla a ×6 tardaba 53 s en empezar las claves) */const T=KP.trk;if(!T||!KP.ok||!KP.on)return;if(now-T.live>3000){if(!T.job){if(!KP.show&&!KP.keep&&now-T.live>(typeof isPhone==='function'&&isPhone()?8000:20000))kpDrop();/* el movimiento se ha dejado: se liberan sus claves */return;}}
   if(T.done||KP.busy)return;
   if(!T.job){if(now-T.born<250)return;let A=null;try{A=kpSort(T.cx.at(T.ls==null?T.lo:T.ls));}catch(e){return;}if(!kpPrepOK(A)||kpGlobalSig()!==T.gs)return;

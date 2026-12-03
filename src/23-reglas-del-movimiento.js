@@ -122,7 +122,7 @@ function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.sk
     if(kp){kpKeep(active,gOn);if(gOn)gaitFloor(kpLow());kpBI();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}return;}}
   const fin=()=>{if(gOn)gaitFloor();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}};
   /* sin claves todavía: la postura se coloca por trozos entre fotogramas (kpCpuStart), no en una sola tarea larga */
-  if(!MUS_HQ&&active.length&&kpCpuWant()&&(kpCtx()||{}).play){kpCpuStart(active,fin);return;}if(KP.cj)KP.cj=null;/* cualquier otra postura (parada, el reposo al salir, el cálculo completo, las pruebas) se coloca entera y en el acto: la que iba por trozos se abandona */
+  if(!MUS_HQ&&active.length&&kpCpuWant()&&(kpCtx()||{}).play){kpCpuStart(active,fin);return;}if(KP.cj)kpCpuDrop();/* cualquier otra postura (parada, el reposo al salir, el cálculo completo, las pruebas) se coloca entera y en el acto: la que iba por trozos se abandona */
   const tD=performance.now();deform(active);KP.cpuAt=performance.now();KP.cpuMs=KP.cpuAt-tD;fin();
 }
 /* el rango articular que se está mostrando: su parámetro s y la postura en cualquier otro punto del mismo movimiento (para las posturas fijas
