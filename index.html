@@ -10855,7 +10855,11 @@ function toursSum(){const ts=document.querySelector('#tab-lec details.toursec > 
 function fixCounts(){try{toursSum();const n=Object.keys(TOURS).length,b=document.querySelector('#welcome [data-w="physio"] span');if(b)b.textContent=b.textContent.replace(/^\d+/,n);}catch(e){}}
 setTimeout(fixCounts,0);setTimeout(fixCounts,1500);window.addEventListener('load',()=>setTimeout(fixCounts,0));/* v159: el número de recorridos se cuenta cuando ya están todos definidos (la app arranca después de «load») */
 let FRAME_ERR=0;function frame(now){requestAnimationFrame(frame);try{frame0(now);}catch(e){if(FRAME_ERR++<3)console.error('frame',e);}}
-function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* lienzo oculto o sin tamaño: no se dibuja (evita búferes de tamaño cero) */const raw=(now-last)/1000;const dt=Math.min(0.05,raw);last=now;dprTick(raw);if(typeof shadowsTick==='function')try{shadowsTick(dt);}catch(_){}const k=1-Math.pow(0.0008,dt);
+/* rectángulo del lienzo, leído como mucho cada 250 ms (y al cambiar el tamaño de la ventana): leerlo en cada fotograma obligaba al navegador a
+   recalcular la página entera a mitad del fotograma (unos 3 s de la sentadilla a ×4, con getBoundingClientRect e isPhone) */
+let CVR=null,CVRt=-1e9;addEventListener('resize',()=>{CVR=null;});
+function cvRect(now){if(!CVR||now-CVRt>250||now<CVRt){CVR=cv.getBoundingClientRect();CVRt=now;}return CVR;}
+function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;last=now;return;}/* lienzo oculto o sin tamaño: no se dibuja (evita búferes de tamaño cero) */const raw=(now-last)/1000;const dt=Math.min(0.05,raw);last=now;dprTick(raw);if(typeof shadowsTick==='function')try{shadowsTick(dt);}catch(_){}const k=1-Math.pow(0.0008,dt);
   planeInvSync();
   orb.th+=(orb.T.th-orb.th)*k;orb.ph+=(orb.T.ph-orb.ph)*k;orb.r+=(orb.T.r-orb.r)*k;orb.tgt.lerp(orb.T.tgt,k);
   camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.tgt.y+orb.r*Math.cos(orb.ph),orb.tgt.z+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));camera.lookAt(orb.tgt);
@@ -10867,7 +10871,7 @@ function frame0(now){if(!cv.clientWidth||!cv.clientHeight){last=now;return;}/* l
   axisGroup.visible=showAxes;
   const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function'&&!(KP.show&&KP.noAO))try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
   if(DRW||now-(frame0.lt||0)>120){frame0.lt=now;/* v155: en reposo las etiquetas se recolocan cada 120 ms (antes, en cada fotograma) */
-  const r=cv.getBoundingClientRect();
+  const r=cvRect(now);
   for(const L of labels){let p=null,show=false;
     if(L.group==='vec'){const gp=L.getPos();show=!!gp;p=gp?gp.clone():null;}
     else if(L.group==='lm'||L.group==='mvlig'||L.group==='mvaxis'){show=L.on&&(L.group==='lm'||currentTab==='mov')&&(L.group==='mvaxis'||LBL_ON)&&!L.off;p=show?L.pos:null;}
