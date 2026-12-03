@@ -91,11 +91,19 @@ function gaitActive(){const R=patAngles('R',gait.p),L=patAngles('L',gait.p+50),o
     if(A.armFix&&S==='R'){add('shoulder',S,{x:-5,y:50,z:0});add('elbow',S,{x:-75,y:0,z:0});add('wrist',S,{x:-40,y:0,z:0});}
     else{const ad=gN(GN.arm,A.p??(S==='R'?gait.p:gait.p+50));add('shoulder',S,{x:-ad*1.05*sc,y:0,z:0});add('elbow',S,{x:-(A.elbow??(16+Math.max(0,ad)*0.7)),y:0,z:0});}}
   const tz=(R.trunkZ||0)+(L.trunkZ||0),tx=Math.max(R.trunkX||0,L.trunkX||0),ty=gN(GN.trp,gait.p)*GAIT_TRY;
-  out.push({k:'trunk',jn:'trunk',q:qOf('trunk',{x:tx,y:ty,z:tz})});if(tx)out.push({k:'cervical',jn:'cervical',q:qOf('cervical',{x:-tx*0.4,y:0,z:0})});
+  out.push({k:'trunk',jn:'trunk',q:qOf('trunk',{x:tx-GAIT_TILT,y:ty,z:tz})});if(tx)out.push({k:'cervical',jn:'cervical',q:qOf('cervical',{x:-tx*0.4,y:0,z:0})});
   try{gaitRoot(gait.p);}catch(e){}
   return out;}
 /* v163: la pelvis rota (±6°) y se inclina (±5°) con el cuerpo entero, el tórax contrarrota y el centro de masas sube y baja ~3 cm */
 let GAIT_TRY=1;
+/* v173: inclinación anterior de la pelvis durante la marcha (°), que el tronco compensa en extensión. Los ángulos de cadera de GAIT_K son
+   respecto a la pelvis; con la pelvis sin inclinar, el pie quedaba con la punta ~9° levantada en el apoyo medio (antepié 26 mm por encima del talón al 30 %)
+   y el talón no despegaba al 50 %. La línea EIAS–EIPS del modelo en reposo está inclinada 5,4° hacia delante; con 7° más, en la marcha mide 11,5–11,6°
+   (0 y 30 %) y 13,4° al 50 %, dentro del rango que suele citarse para la inclinación pélvica media al caminar (unos 10–13°; sin confirmar con normativa.json, que no está
+   en este equipo). Con 7°, medido en la malla: contacto inicial con el talón, antepié 8–13 mm por encima del talón del 20 al 40 % y talón levantado
+   23 mm al 50 %; la columna lumbar añade unos 4° de lordosis para mantener el tórax vertical. Con 9° la pelvis llegaba a 15,6° al 50 % y la lordosis
+   añadida a 5,4°. Pendiente de revisión profesional */
+const GAIT_TILT=7,_gt=new THREE.Quaternion(),_gx=new THREE.Vector3(1,0,0);
 /* v165: el pie de apoyo toca el suelo y no resbala. Tras deformar se busca el punto más bajo de los huesos de los pies y el cuerpo
    entero se sube o baja para que toque el suelo (así la oscilación del centro de masas sale de la propia pierna y los rodillos
    del talón, del tobillo y del antepié se ven solos). Debajo, una cinta de suelo avanza a la velocidad real del pie de apoyo. */
@@ -116,7 +124,7 @@ function gaitGrid(p){if(!GF.grid){const pos=[],N=17,S=0.25;for(let i=0;i<N;i++){
 function gaitGridOff(){if(GF.grid)GF.grid.visible=false;}
 const _gq=new THREE.Quaternion(),_ge=new THREE.Euler();
 function gaitRoot(p){if(typeof body==='undefined'||!RIG||(typeof SQ!=='undefined'&&SQ.on))return;const d=Math.PI/180,P=new V3(...RIG.pelvis);
-  _ge.set(0,gN(GN.rot,p)*d,-gN(GN.obl,p)*d,'YXZ');_gq.setFromEuler(_ge);body.quaternion.copy(_gq);
+  _ge.set(0,gN(GN.rot,p)*d,-gN(GN.obl,p)*d,'YXZ');_gq.setFromEuler(_ge);_gq.multiply(_gt.setFromAxisAngle(_gx,GAIT_TILT*d));body.quaternion.copy(_gq);
   body.position.copy(P).sub(P.clone().applyQuaternion(_gq)).add(new V3(-gN(GN.coml,p)/100,gN(GN.comv,p)/100,0));body.updateMatrixWorld(true);}
 function gaitRootOff(){try{gaitGridOff();if(typeof SQ!=='undefined'&&SQ.on)return;body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);}catch(e){}}
 function renderGait(){if(!gait.on)return;const p=gait.p,ph=gPhase(p),R=patAngles('R',p),L=patAngles('L',p+50);

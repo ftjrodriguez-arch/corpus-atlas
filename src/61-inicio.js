@@ -6,7 +6,7 @@ window.__corpus={orb,HR,loadHR,setDissection,SYS,setGait,gait,showTab,setGaitPat
 /* Gancho de verificación visual (qa/visual): solo existe con ?qa en la dirección; evalúa dentro del ámbito de la app para medir y capturar */
 if(/[?&]qa\b/.test(location.search))window.__qa={ev:src=>eval(src),get ready(){return !!RIG&&meshes.length>0},render:()=>{camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.tgt.y+orb.r*Math.cos(orb.ph),orb.tgt.z+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));camera.lookAt(orb.tgt);camLight.position.copy(camera.position);renderer.render(scene,camera);return renderer.domElement.toDataURL('image/jpeg',0.85);}};
 fetch('data/cases.json').then(r=>r.ok?r.json():[]).then(c=>{CASES=c;CASES_ES=c;renderCases();if(LANG!=='es')loadContentTr(LANG);}).catch(()=>{});
-Promise.all(['catalog','rig','lessons','extras','fem'].map(n=>fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n);return r.json();}))).then(([cat,rig,les,ex,fem])=>{
+Promise.all(['catalog','rig','lessons','extras','fem','rom_ajustes'].map(n=>fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n);return r.json();}))).then(([cat,rig,les,ex,fem,raj])=>{ROM_AJ=raj;
   cat=cat.concat(fem.cat,fem.full||[]);FEM_INFO=fem.info;FEM_OVR=fem.ovr||[];FEM_ONLY=new Set(fem.fonly||[]);CAT_READY=true;
   LESSONS=les;LESSONS_ES=les;EX=ex;
   for(const r of cat)if(!OCULTAS.has(r[0]))CAT[r[0]]=r;RIG=rig;buildRig();buildRig2();

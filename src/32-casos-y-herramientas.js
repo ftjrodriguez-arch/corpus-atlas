@@ -219,7 +219,7 @@ function tickContraction(dt){if(!contraction)return;contraction.t+=dt;if(contrac
     $('#conChip').textContent=`${conc?TL('Contracción','Contraction','Contração'):TL('Relajación','Relaxation','Relaxamento')} · ${L.txt} · ${Math.round(18*f)}% ${TL('más corto','shorter','mais curto')}`;return;}
   const T=2.4,ph=(contraction.t%(2*T))/T;
   const conc=ph<1;const f=conc?ph:2-ph;angle=curM.max*(0.5-0.5*Math.cos(Math.PI*f));
-  $('#conChip').textContent=`${conc?'Contracción concéntrica':'Fase excéntrica'} · ${curM.n} ${curJ.n.toLowerCase()} · ${Math.round(angle)}°`;
+  $('#conChip').textContent=`${conc?'Contracción concéntrica':'Fase excéntrica'} · ${curM.n} ${curJ.n.toLowerCase()} · ${Math.round(romDeg(curM,angle))}°`;
   applyPose();if(contraction.t>4*T){contraction.t=0;}}
 
 

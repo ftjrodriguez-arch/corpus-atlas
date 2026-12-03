@@ -1,0 +1,61 @@
+{
+ "_doc": "Ajustes de rango del simulador como datos (v173, revisión clínica del 2026-12-02; pendiente de revisión profesional). Los lee la app al arrancar (ROM_AJ).",
+ "hombro": {
+  "abd_rot": {
+   "desde": 90,
+   "grados_por_grado": 0.5,
+   "sentido": "rotación externa del húmero",
+   "motivo": "el troquíter pasa bajo el acromion en la abducción por encima de 90°",
+   "estado": "orientativo, pendiente de revisión profesional"
+  },
+  "flex_rot": {
+   "desde": 90,
+   "grados_por_grado": 0.5,
+   "sentido": "rotación interna añadida en la convención del simulador (flexión, abducción y rotación)",
+   "medida": "descompuesto en YXY de la ISB (Wu 2005), el húmero respecto al tórax gira hacia FUERA: −19° a 90°, −11 a −19° a 120° y −12 a −37° a 150° con este ajuste; sin él, −41 a −66° a 150°. Respecto a la escápula, −35° a 90° y −67° a 150°. El «180°» del simulador mide 166° de elevación húmero-torácica.",
+   "fuente": "X:/tmp/corpus-v173/musculos/medidas/INFORME.md (medida en la malla, hombre); Ludewig 2009 (resumen): la glenohumeral rota en externa durante la elevación",
+   "estado": "orientativo, pendiente de revisión profesional"
+  }
+ },
+ "codo": {
+  "nodo_a_grados": {
+   "0": 15,
+   "3": 12.1,
+   "8": 7.4,
+   "13": 2.7,
+   "-150": 151.5,
+   "-147": 149.4,
+   "-142": 145.7,
+   "-137": 141.7,
+   "-132": 137.5,
+   "-127": 133.1,
+   "-122": 128.7,
+   "-117": 124.2,
+   "-112": 119.6,
+   "-107": 115,
+   "-102": 110.4,
+   "-97": 105.8,
+   "-92": 101.2,
+   "-87": 96.5,
+   "-82": 91.9,
+   "-77": 87.2,
+   "-72": 82.5,
+   "-67": 77.9,
+   "-62": 73.2,
+   "-57": 68.5,
+   "-52": 63.9,
+   "-47": 59.2,
+   "-42": 54.5,
+   "-37": 49.8,
+   "-32": 45.1,
+   "-27": 40.4,
+   "-22": 35.7,
+   "-17": 31,
+   "-12": 26.3,
+   "-7": 21.6,
+   "-2": 16.9
+  },
+  "_doc": "Nodo del simulador (elbow.x, grados; negativo = flexión) → ángulo de flexión medido en la malla: 180° menos el ángulo entre (centro de la cabeza humeral − punto medio de los epicóndilos) y (punto medio de los epicóndilos − punto medio de las estiloides). Media de hombre y mujer, derecha e izquierda (diferencia máxima entre ellos 0,93°). Ajuste rígido de cada hueso (RMS 0,00 mm).",
+  "fuente": "X:/tmp/corpus-v173/musculos/medidas/codo_tabla.json, 2026-12-02"
+ }
+}

@@ -29,7 +29,7 @@ const amName=(en,b)=>{const r=Object.values(CAT).find(x=>x[1]===en&&x[4]===b);re
 function amLoad(){if(AM.mods)return Promise.resolve(AM.mods);return fetch('data/artic.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>AM.mods=AM_ORD.map(id=>d.mods.find(m=>m.id===id)).filter(Boolean));}
 /* movimiento del simulador con los músculos del grupo; la extensión del codo y de la rodilla se enseña desde la flexión completa */
 function amMove(key,g){if(!key){const m=ROM[0].moves[0];return {j:ROM.find(x=>!x.sided)||ROM[0],o:Object.assign({},m,{n:'',lig:[],ag:g?g.prim:[],ant:[],helpFn:null,help:null,quieto:true})};}const [jid,n]=key.split('|');const j=ROM.find(x=>x.id===jid);const m=j&&j.moves.find(x=>x.n===n);if(!m)return null;let base=m,rev=false;
-  if(n==='Extensión'&&(jid==='codo'||jid==='rodilla')){base=j.moves.find(x=>x.n==='Flexión')||m;rev=base!==m;}const ext=rev&&m.sim?m.max:0;/* grados que faltan desde el reposo hasta la extensión completa */
+  if(n==='Extensión'&&(jid==='codo'||jid==='rodilla')){base=j.moves.find(x=>x.n==='Flexión')||m;rev=base!==m;}const ext=rev&&m.sim&&!m.hiper?m.max:0;/* la rodilla (hiper) no pasa de 0° al enseñar la extensión *//* grados que faltan desde el reposo hasta la extensión completa */
   const o=Object.assign({},base,{n:m.n,lig:m.lig,gon:m.gon,pos:m.pos,ef:m.ef,rev,ext});
   if(g){const og=AM.mod.grupos.find(x=>x.mv===jid+'|'+OPP_MV[n]);o.ag=g.prim;o.ant=(og?og.prim:m.ant||[]).filter(x=>!g.prim.includes(x)&&!g.sec.includes(x));if(g.lados){/* el grupo opuesto es el mismo, en el lado contrario */o.lados=g.lados;o.ant=g.prim.filter(x=>g.lados[x]);}}else{o.ag=m.ag;o.ant=m.ant||[];}
   return {j,o};}
@@ -45,7 +45,7 @@ function amPivot(){if(amCen())return amP0().clone();const act=angle?Object.entri
 /* k = parte recorrida del movimiento (0-1); si el usuario ha movido la cámara, el encuadre acompaña a la articulación sin recolocarla */
 function amPose(k){if(curM.quieto)k=0;AM.k=k;angle=curM.rev?curM.max-(curM.max+(curM.ext||0))*k:curM.max*k;amSync();}
 /* con «ext» la lectura sería negativa y parecería hiperextensión: se muestra el recorrido */
-function amDegT(){return curM.ext?Math.round(AM.k*100)+' %':Math.round(angle)+(curM.u||'°');}
+function amDegT(){return curM.ext?Math.round(AM.k*100)+' %':Math.round(romDeg(curM,angle))+(curM.u||'°');}
 function amSync(){const r=$('#angle');if(r)r.value=Math.round(angle);updateReadout();applyPose();
   const p=amPivot();if(p){if(AM.piv){const d=p.clone().sub(AM.piv);orb.T.tgt.add(d);orb.tgt.add(d);if(AM.fc){AM.fc.add(d);if(LAST_FIT&&LAST_FIT[3]===AM.fc)LAST_FIT[0].copy(AM.fc);}}AM.piv=p;}
   amPins();
