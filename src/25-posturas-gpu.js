@@ -16,7 +16,7 @@
    Enganche para un paso posterior (contracción, capas): el final del trozo begin_vertex, donde «transformed» ya es la
    posición interpolada en el sistema de la portadora; kpU.yzw quedan libres para datos por pieza y fotograma. */
 const KP={ok:true,on:true,BI:{value:new THREE.Matrix4()},trk:null,show:null,busy:false,bad:false,hold:false,keep:false,dirty:new Set(),E:null,cache:null,idle:0,skipT:0,lastB:0,costB:0,rev:0,last:null,fr:0,gsF:-1,gsV:'',chunk:30000,budShow:16,budPre:90,fT:0,fMs:0,fN:0,noAO:false,cpuMs:0,cpuAt:0,domT:0,only:null,tch:null,
-  tol:0.0003,tolMax:0.0008,tolPeak:0.0018,tolSoft:0.0004,tolBone:0.00003,maxPoses:96,maxBytes:0,split:2,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
+  tol:0.0003,tolMax:0.0008,tolPeak:0.0018,tolSoft:0.0004,tolBone:0.00003,maxPoses:48,knExtra:16,tolN:12,maxBytes:0,split:2,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
 try{const q=new URLSearchParams(location.search);if(q.has('cpu'))KP.on=false;if(q.has('qa'))window.__kp=KP;}catch(e){}
 const KP_PARS='#define KP_ON\nattribute vec4 kpA;\nattribute vec4 kpB;\nuniform vec4 kpU;\nuniform mat4 kpBI;\nvec3 kpOct(float w){float a=floor(w/256.0);vec2 e=vec2(a+128.0,w-a*256.0)/127.5-1.0;vec3 v=vec3(e,1.0-abs(e.x)-abs(e.y));float t=max(-v.z,0.0);v.x+=v.x>=0.0?-t:t;v.y+=v.y>=0.0?-t:t;return normalize(v);}\nvec3 kpNrm(){return normalize(mix(kpOct(kpA.w),kpOct(kpB.w),kpU.x));}\n';
 (function(){try{const C=THREE.ShaderChunk,P=THREE.Material.prototype,base=P.onBeforeCompile;
@@ -47,7 +47,10 @@ function kpCtx(){if(currentTab!=='mov'||contraction||clipArr.length||(typeof PHY
     const k=['p','cur','root','lastPitch','lv'],v=k.map(x=>SQ[x]),q0=body.quaternion.clone(),p0=body.position.clone();let A;
     try{SQ.canon=true;SQ.lv=null;SQ.lastPitch=0;SQ.p=p;A=sqActive();A.root=SQ.root?{q:SQ.root.q.clone(),pos:SQ.root.pos.clone()}:null;}finally{SQ.canon=false;k.forEach((x,i)=>SQ[x]=v[i]);body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);}return A;}};
   if(!curM||!(curM.max>0))return null;
-  return {id:'r|'+kpOid(curJ)+'|'+kpOid(curM)+'|'+romSide,s:angle,lo:0,hi:curM.max,cyc:false,play:playing||(typeof AM!=='undefined'&&AM.on&&!!(AM.play||AM.tr)),at:s=>{const a0=angle;angle=s;try{return Object.entries(comps(s)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));}finally{angle=a0;}}};}
+  return {id:'r|'+kpOid(curJ)+'|'+kpOid(curM)+'|'+romSide,s:angle,lo:0,hi:curM.max,cyc:false,play:playing||(typeof AM!=='undefined'&&AM.on&&!!(AM.play||AM.tr)),kn:kpRomKn(),at:s=>{const a0=angle;angle=s;try{const A=Object.entries(comps(s)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));A.rk=romRK(s);return A;}finally{angle=a0;}}};}
+/* en el rango articular del hombro la forma de los músculos se mezcla entre posturas fijas cada GX_RD grados (gxKnotsR): ahí la velocidad
+   cambia, así que son nudos, como los de la marcha (una clave en cada uno) */
+function kpRomKn(){try{const c=comps(curM.max);return Object.keys(c).some(k=>/^(shoulder|sc|acr)(_|$)/.test(k))?GX_RD:0;}catch(e){return 0;}}
 /* fase de la marcha → u y al revés: dentro de cada tramo de 2 %, u = nudo + 2·S(t), con S(t)=t²(3−2t), la curva de gInterp */
 function kpGU(p){p=((p%100)+100)%100;const k=Math.min(49,Math.floor(p/2)),t=(p-2*k)/2;return 2*k+2*t*t*(3-2*t);}
 function kpGUi(u){u=((u%100)+100)%100;const k=Math.min(49,Math.floor(u/2)),f=Math.max(0,Math.min(1,(u-2*k)/2));return 2*k+2*(0.5-Math.sin(Math.asin(1-2*f)/3));}
@@ -87,6 +90,15 @@ function kpQuant(e,P,N,I,out){const n=e.n,cx=e.cx,cy=e.cy,cz=e.cz,iq=1/e.q,i0=I[
     if(oz<0){const t=ox;ox=(1-Math.abs(oy))*(t<0?-1:1);oy=(1-Math.abs(t))*(oy<0?-1:1);}
     let w=(Math.round((ox+1)*127.5)-128)*256+Math.round((oy+1)*127.5);if(w===1)w=2;out[k+3]=w;}
   return cl;}
+/* normales de las muestras, codificadas como en kpQuant (octaedro, 8 bits por componente), y su decodificación (como el sombreador) */
+function kpOct(nx,ny,nz,I){let ox=I[0]*nx+I[4]*ny+I[8]*nz,oy=I[1]*nx+I[5]*ny+I[9]*nz,oz=I[2]*nx+I[6]*ny+I[10]*nz;const l=Math.abs(ox)+Math.abs(oy)+Math.abs(oz)||1;ox/=l;oy/=l;
+  if(oz<0){const t=ox;ox=(1-Math.abs(oy))*(t<0?-1:1);oy=(1-Math.abs(t))*(oy<0?-1:1);}let w=(Math.round((ox+1)*127.5)-128)*256+Math.round((oy+1)*127.5);if(w===1)w=2;return w;}
+const _kpd=[0,0,0];function kpDec(w,o){const a=Math.floor(w/256);let x=(a+128)/127.5-1,y=(w-a*256)/127.5-1,z=1-Math.abs(x)-Math.abs(y);const t=Math.max(-z,0);x+=x>=0?-t:t;y+=y>=0?-t:t;const l=Math.hypot(x,y,z)||1;o[0]=x/l;o[1]=y/l;o[2]=z/l;return o;}
+function kpSampN(e,N,I){const si=e.si,ns=si?si.length:e.ns,n=e.n,o=new Int16Array(ns);for(let k=0;k<ns;k++){const j=(si?si[k]:Math.floor(k*n/ns))*3;o[k]=kpOct(N[j],N[j+1],N[j+2],I);}return o;}
+const _kna=[0,0,0],_knb=[0,0,0],_knc=[0,0,0];
+/* error de la normal interpolada (grados) en las muestras: entre dos claves el sombreador mezcla las normales; un triángulo que gira deprisa
+   (casi degenerado) puede quedar a más de 30° aunque la posición esté dentro (abducción del hombro con 48 posturas: 38–64°) */
+function kpNErr(A,B,t,C){let mx=0;for(let i=0;i<C.length;i++){kpDec(A[i],_kna);kpDec(B[i],_knb);kpDec(C[i],_knc);const x=_kna[0]+(_knb[0]-_kna[0])*t,y=_kna[1]+(_knb[1]-_kna[1])*t,z=_kna[2]+(_knb[2]-_kna[2])*t,l=Math.hypot(x,y,z)||1,d=(x*_knc[0]+y*_knc[1]+z*_knc[2])/l;if(d<1){const a=Math.acos(Math.max(-1,d));if(a>mx)mx=a;}}return mx*180/Math.PI;}
 function kpSampQ(e,P,I){const si=e.si,ns=si?si.length:e.ns,n=e.n,o=new Int16Array(ns*3),cx=e.cx,cy=e.cy,cz=e.cz,iq=1/e.q;for(let k=0;k<ns;k++){const j=(si?si[k]:Math.floor(k*n/ns))*3,x=P[j],y=P[j+1],z=P[j+2];
     o[k*3]=Math.max(-32767,Math.min(32767,Math.round((I[0]*x+I[4]*y+I[8]*z+I[12]-cx)*iq)));o[k*3+1]=Math.max(-32767,Math.min(32767,Math.round((I[1]*x+I[5]*y+I[9]*z+I[13]-cy)*iq)));o[k*3+2]=Math.max(-32767,Math.min(32767,Math.round((I[2]*x+I[6]*y+I[10]*z+I[14]-cz)*iq)));}return o;}
 function kpAttr(T,arr){const a=new THREE.BufferAttribute(arr,4);if(!KP.keep)a.onUpload(function(){if(T.hold)this.up=true;/* hasta elegir las muestras con todas las primeras posturas (kpHotAll) */else this.array=null;});/* KP.keep (pruebas): conserva los datos para comparar con el cálculo directo */T.attrs.push(a);T.bytes+=arr.byteLength;return a;}
@@ -103,7 +115,7 @@ function kpBr(T,e,s,act){const K=e.K,R=T.hi-T.lo;let a=null,b=null;for(let i=0;i
 function kpHot(e,P,I){const K0=e.K[0],F=K0.full,n=e.n,cx=e.cx,cy=e.cy,cz=e.cz,q=e.q,d=new Float32Array(n);
   for(let i=0,j=0,k=0;i<n;i++,j+=3,k+=4){const x=P[j],y=P[j+1],z=P[j+2],a=(I[0]*x+I[4]*y+I[8]*z+I[12]-cx)/q-F[k],b=(I[1]*x+I[5]*y+I[9]*z+I[13]-cy)/q-F[k+1],c=(I[2]*x+I[6]*y+I[10]*z+I[14]-cz)/q-F[k+2];d[i]=a*a+b*b+c*c;}
   const H=Math.min(n,Math.max(24,Math.ceil(n/16))),S=new Set();for(let k=0;k<e.ns;k++)S.add(Math.floor(k*n/e.ns));kpTop(d,H,S);
-  e.si=Int32Array.from([...S].sort((a,b)=>a-b));const sm=new Int16Array(e.si.length*3);for(let k=0;k<e.si.length;k++){const o=e.si[k]*4;sm[k*3]=F[o];sm[k*3+1]=F[o+1];sm[k*3+2]=F[o+2];}K0.sm=sm;K0.full=null;}
+  e.si=Int32Array.from([...S].sort((a,b)=>a-b));const sm=new Int16Array(e.si.length*3),sn=new Int16Array(e.si.length);for(let k=0;k<e.si.length;k++){const o=e.si[k]*4;sm[k*3]=F[o];sm[k*3+1]=F[o+1];sm[k*3+2]=F[o+2];sn[k]=F[o+3];}K0.sm=sm;K0.smN=sn;K0.full=null;}
 /* al terminar las primeras posturas: las muestras de cada pieza con dos claves o más se eligen otra vez con todas ellas: los vértices que
    más se apartan de la primera clave y los que peor quedan interpolando cada clave entre sus vecinas (la curvatura). Con solo las dos
    primeras posturas, en la marcha quedaban fuera vértices del gemelo con 2,8 mm de error que las muestras no veían */
@@ -112,21 +124,25 @@ function kpTop(d,H,S){const n=d.length;if(H>=n){for(let i=0;i<n;i++)S.add(i);ret
   while(lo<hi){const pv=c[(lo+hi)>>1];let i=lo,j=hi;while(i<=j){while(c[i]>pv)i++;while(c[j]<pv)j--;if(i<=j){const x=c[i];c[i]=c[j];c[j]=x;i++;j--;}}if(k<=j)hi=j;else if(k>=i)lo=i;else break;}
   const th=c[k];let m=0;for(let i=0;i<n&&m<H;i++)if(d[i]>th){S.add(i);m++;}for(let i=0;i<n&&m<H;i++)if(d[i]===th&&!S.has(i)){S.add(i);m++;}}
 function kpHotAll(T){const R=T.hi-T.lo;
-  for(const e of T.es){const K=e.K,nk=K.length;if(nk<2||K.some(k=>!k.a||!k.a.array))continue;const n=e.n,d1=new Float32Array(n),d2=new Float32Array(n),A0=K[0].a.array;
+  for(const e of T.es){const K=e.K,nk=K.length;if(nk<2||K.some(k=>!k.a||!k.a.array))continue;const n=e.n,d1=new Float32Array(n),d2=new Float32Array(n),d3=new Float32Array(n),A0=K[0].a.array;
     for(let j=1;j<nk;j++){const A=K[j].a.array;for(let i=0,o=0;i<n;i++,o+=4){const x=A[o]-A0[o],y=A[o+1]-A0[o+1],z=A[o+2]-A0[o+2],d=x*x+y*y+z*z;if(d>d1[i])d1[i]=d;}}
     let cur=false;for(let j=0;j<nk;j++){let a=j-1,b=j+1,sa,sb;const s=K[j].s;if(a<0){if(!T.cyc||nk<3)continue;a=nk-1;sa=K[a].s-R;}else sa=K[a].s;if(b>=nk){if(!T.cyc||nk<3)continue;b=0;sb=K[0].s+R;}else sb=K[b].s;
       const t=(s-sa)/(sb-sa),P=K[a].a.array,Q=K[b].a.array,M=K[j].a.array;cur=true;
-      for(let i=0,o=0;i<n;i++,o+=4){const x=P[o]+(Q[o]-P[o])*t-M[o],y=P[o+1]+(Q[o+1]-P[o+1])*t-M[o+1],z=P[o+2]+(Q[o+2]-P[o+2])*t-M[o+2],d=x*x+y*y+z*z;if(d>d2[i])d2[i]=d;}}
+      for(let i=0,o=0;i<n;i++,o+=4){const x=P[o]+(Q[o]-P[o])*t-M[o],y=P[o+1]+(Q[o+1]-P[o+1])*t-M[o+1],z=P[o+2]+(Q[o+2]-P[o+2])*t-M[o+2],d=x*x+y*y+z*z;if(d>d2[i])d2[i]=d;
+        kpDec(P[o+3],_kna);kpDec(Q[o+3],_knb);kpDec(M[o+3],_knc);const nx=_kna[0]+(_knb[0]-_kna[0])*t,ny=_kna[1]+(_knb[1]-_kna[1])*t,nz=_kna[2]+(_knb[2]-_kna[2])*t,dn=1-(nx*_knc[0]+ny*_knc[1]+nz*_knc[2])/(Math.hypot(nx,ny,nz)||1);if(dn>d3[i])d3[i]=dn;}}
     const H=Math.min(n,Math.max(24,Math.ceil(n/16))),S=new Set();for(let k=0;k<e.ns;k++)S.add(Math.floor(k*n/e.ns));
-    for(const d of cur?[d1,d2]:[d1])kpTop(d,H,S);
+    for(const d of cur?[d1,d2]:[d1])kpTop(d,H,S);if(cur)kpTop(d3,Math.min(n,Math.max(8,Math.ceil(n/64))),S);
     e.si=Int32Array.from([...S].sort((a,b)=>a-b));const ns=e.si.length;
-    for(const k of K){const A=k.a.array,sm=new Int16Array(ns*3);for(let q=0;q<ns;q++){const o=e.si[q]*4;sm[q*3]=A[o];sm[q*3+1]=A[o+1];sm[q*3+2]=A[o+2];}k.sm=sm;k.full=null;}}
+    for(const k of K){const A=k.a.array,sm=new Int16Array(ns*3),sn=new Int16Array(ns);for(let q=0;q<ns;q++){const o=e.si[q]*4;sm[q*3]=A[o];sm[q*3+1]=A[o+1];sm[q*3+2]=A[o+2];sn[q]=A[o+3];}k.sm=sm;k.smN=sn;k.full=null;}}
   T.hold=false;for(const a of T.attrs)if(a.up)a.array=null;}
 function kpAdd(T,e,s,E,P,N,cache,H){if(e.rig&&e.K.length)return 0;const I=_km.copy(kpCar(E,e.set,cache)).invert().elements;if(e.K.length===1&&e.K[0].full&&e.K[0].s!==s)kpHot(e,P,I);const sm=kpSampQ(e,P,I);let err=Infinity;
   if(e.K.length){for(const k of e.K)if(k.s===s)return 0;const br=kpBr(T,e,s,false),A=br.a.sm,B=br.b.sm,t=br.t,q=e.q;let mx=0;
     for(let i=0;i<sm.length;i+=3){const dx=A[i]+(B[i]-A[i])*t-sm[i],dy=A[i+1]+(B[i+1]-A[i+1])*t-sm[i+1],dz=A[i+2]+(B[i+2]-A[i+2])*t-sm[i+2],d=dx*dx+dy*dy+dz*dz;if(d>mx)mx=d;if(H){const h=Math.sqrt(d)*q*20000;H[h>100?100:h|0]++;}}
-    err=Math.sqrt(mx)*q;if(err<=e.tol)return err;}
-  const out=new Int16Array(e.n*4),cl=kpQuant(e,P,N,I,out);if(cl){KP.stats.clamp+=cl;(KP.stats.who=KP.stats.who||{})[e.m.userData.c.id]=e.set.k+' s='+s;}const key={s,a:kpAttr(T,out),sm,on:!KP.show||!e.K.length,full:!e.K.length&&!e.si?out:null/* hasta elegir las muestras (kpHot) */};let i=0;while(i<e.K.length&&e.K[i].s<s)i++;e.K.splice(i,0,key);if(!key.on)e.pend++;KP.stats.keys++;return err;}
+    err=Math.sqrt(mx)*q;
+    /* la normal: más de KP.tolN grados cuenta como un error de posición proporcional (con el doble, el tramo se parte) */
+    if(N&&br.a.smN&&br.b.smN){const ne=kpNErr(br.a.smN,br.b.smN,t,kpSampN(e,N,I));if(ne>KP.tolN)err=Math.max(err,KP.tolPeak*ne/KP.tolN);}
+    if(err<=e.tol)return err;}
+  const out=new Int16Array(e.n*4),cl=kpQuant(e,P,N,I,out);if(cl){KP.stats.clamp+=cl;(KP.stats.who=KP.stats.who||{})[e.m.userData.c.id]=e.set.k+' s='+s;}const key={s,a:kpAttr(T,out),sm,smN:N?kpSampN(e,N,I):null,on:!KP.show||!e.K.length,full:!e.K.length&&!e.si?out:null/* hasta elegir las muestras (kpHot) */};let i=0;while(i<e.K.length&&e.K[i].s<s)i++;e.K.splice(i,0,key);if(!key.on)e.pend++;KP.stats.keys++;return err;}
 /* calcula la postura de s con el deform completo, sin dejar rastro en lo que se ve */
 function kpPoseCPU(T,s,fn){const A=kpSort(T.cx.at(s)),E=kpOps(A);
   const sv={sig:MUS_SIG,prev:MUS_PREV,hq:MUS_HQ,in:SHP_IN,shp:SHP,shq:SHP_HQ,gxlp:GXLP},nM=meshes.length,ver=new Int32Array(nM*2);for(let i=0;i<nM;i++){const g=meshes[i].geometry.attributes;ver[i*2]=g.position.version;ver[i*2+1]=g.normal?g.normal.version:0;}
@@ -162,9 +178,12 @@ function kpScanStep(T,budget){const S=T.scan,cx=T.cx,R=T.hi-T.lo,t0=performance.
   const Kk=[],g=j=>j>=0&&j<dd.length?dd[j]:0;for(let j=0;j<dd.length;j++){const c=dd[j],ce=j+1;if(c<=0.05||c<g(j-1)||c<g(j+1)||c<=4*Math.max(g(j-2),g(j+2),0.005))continue;if(J.some(i=>ce===i||ce===i+1))continue;Kk.push([c,ce]);}
   for(const [,ce] of Kk.sort((x,y)=>y[0]-x[0]).slice(0,8)){const s=cx.lo+R*ce/M;if(!T.first.some(x=>Math.abs(x-s)<1e-9)){T.first.push(s);T.kinks.push(+s.toFixed(4));}}
   S.done=true;S.v=null;S.d=null;S.dd=null;return true;}
+/* tope de posturas: 48; en la marcha, una en cada nudo y KP.knExtra más (antes, 96 y 48 más los nudos: con los saltos y el ruido del
+   cálculo directo quitados en su origen ya no hacen falta). En el rango del hombro los nudos caben en las 48 */
+function kpMaxP(T){return T.cx.kn&&T.cyc?(T.hi-T.lo)/T.cx.kn+KP.knExtra:KP.maxPoses;}
 function kpJobNew(T){let s,kind='k',iv=null;if(T.scan&&!T.scan.done)kpScanStep(T,1e9);
   if(T.probe.length){s=T.probe.shift();kind='p';}else if(T.first.length)s=T.first.shift();
-  else{T.q.sort((a,b)=>a.est===b.est?0:b.est-a.est);iv=T.q.shift();if(!iv||T.bytes>=KP.maxBytes||T.P.length>=(T.cx.kn?48+(T.hi-T.lo)/T.cx.kn:KP.maxPoses)){kpDone(T);return null;}/* con nudos (marcha), 48 posturas además de una en cada nudo */s=(iv.a+iv.b)/2;
+  else{T.q.sort((a,b)=>a.est===b.est?0:b.est-a.est);iv=T.q.shift();if(!iv||T.bytes>=KP.maxBytes||T.P.length>=kpMaxP(T)){kpDone(T);return null;}s=(iv.a+iv.b)/2;
     /* con nudos (marcha), se parte en el nudo más cercano al centro si cae en la mitad central del tramo: en los nudos la velocidad de los ángulos cambia */
     const kn=T.cx.kn;if(kn){const k=Math.round(s/kn)*kn,w=iv.b-iv.a;if(k>iv.a+w*0.25&&k<iv.b-w*0.25)s=k;}}
   if(kind==='k'&&!T.cands)T.cands=kpCands();

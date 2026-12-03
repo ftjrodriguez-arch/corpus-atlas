@@ -110,7 +110,7 @@ function comps(t){const c={};const add=(k,ax,deg)=>{c[k]=c[k]||{x:0,y:0,z:0,w:0}
 function tmjSide(a){const y=a.q.y;if(Math.abs(y)<1e-5||!RIG.tmj_R)return;const W=new V3(...RIG[y<0?'tmj_R':'tmj_L']).sub(JOINTS.tmj.pivot),d=W.clone().sub(W.clone().applyQuaternion(a.q));a.tr=d.applyQuaternion(a.q.clone().invert());}
 function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.skipT=0;}/* si estaba pendiente colocarla, ya no hace falta */
   if(!RIG) return;if(typeof CT!=='undefined'&&CT.on&&currentTab==='mov')return;
-  const q0=body.quaternion.clone(),p0=body.position.clone(),lp=SQ.lastPitch,lv=SQ.lv&&{...SQ.lv},sqOn=SQ.on&&currentTab==='mov';const active=(gait.on&&currentTab==='mov')?gaitActive():sqOn?sqActive():(currentTab==='mov'||contraction)?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];
+  const q0=body.quaternion.clone(),p0=body.position.clone(),lp=SQ.lastPitch,lv=SQ.lv&&{...SQ.lv},sqOn=SQ.on&&currentTab==='mov';const active=(gait.on&&currentTab==='mov')?gaitActive():sqOn?sqActive():(currentTab==='mov'||contraction)?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];if(currentTab==='mov'&&!gait.on&&!sqOn&&!contraction)active.rk=romRK(angle);
   for(const a of active)if(a.k==='tmj')tmjSide(a);
   active.sort((a,b)=>(DEPTH[b.k.split('_')[0]]||0)-(DEPTH[a.k.split('_')[0]]||0));
   if(gxHold(active)){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);return;}
@@ -119,6 +119,9 @@ function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.sk
     if(kp){kpKeep(active,gOn);if(gOn)gaitFloor(kpLow());kpBI();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}return;}}
   const tD=performance.now();deform(active);KP.cpuAt=performance.now();KP.cpuMs=KP.cpuAt-tD;if(gOn)gaitFloor();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}
 }
+/* el rango articular que se está mostrando: su parámetro s y la postura en cualquier otro punto del mismo movimiento (para las posturas fijas
+   del grafo del hombro, gxKnotsR). El id cambia con el movimiento, el lado y la articulación */
+function romRK(s){if(!curM||!curJ)return undefined;const J=curJ,M=curM,side=romSide;return {id:kpOid(J)+'|'+kpOid(M)+'|'+side,s,at:t=>{const a0=angle,j0=curJ,m0=curM,r0=romSide;angle=t;curJ=J;curM=M;romSide=side;try{return Object.entries(comps(t)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));}finally{angle=a0;curJ=j0;curM=m0;romSide=r0;}}};}
 /* var: applyPose puede ejecutarse antes de llegar a esta línea */
 var GXT=0,GXA=0;
 /* cadena proximal real: el húmero cuelga de la escápula (acromioclavicular y esternoclavicular), no solo del tronco */

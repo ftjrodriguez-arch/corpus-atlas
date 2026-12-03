@@ -45,7 +45,7 @@ window.__kpSaltoN=function(s,id){const T=KP.trk,P=T.P.map(p=>p.s).sort((a,b)=>a-
   return [dev(d),dev(d/4)];};`;
 module.exports={EN_PAGINA};/* también lo usan otros guiones de análisis */
 if(require.main===module)(async()=>{const P=await abrir(URL,{vista:{width:480,height:640}}),{ev}=P;let mal=0;
-  await ev('KP.keep=true;'+(process.env.KP_MB?'KP.maxBytes='+(+process.env.KP_MB*1048576)+';':'')+'0');/* KP_MB: tope de memoria de las claves (MB), para probar *//* antes de que se calcule ninguna clave */await preparar(P,{cuerpo:CUERPO});await ev(EN_PAGINA+';0');
+  await ev('KP.keep=true;'+(process.env.KP_MB?'KP.maxBytes='+(+process.env.KP_MB*1048576)+';':'')+(process.env.KP_POSES?'KP.maxPoses='+(+process.env.KP_POSES)+';':'')+'0');/* KP_MB: tope de memoria de las claves (MB), para probar *//* antes de que se calcule ninguna clave */await preparar(P,{cuerpo:CUERPO});await ev(EN_PAGINA+';0');
   console.log('index.html',P.hash(),'· cuerpo',CUERPO,'· kp',await ev('KP.ok&&KP.on'));
   for(const q of QUE){let ini,par;
     if(q==='marcha'){ini="setGait(true)";par='gait.p';}else if(q==='sentadilla'){ini="setSq(true)";par='SQ.p';}
