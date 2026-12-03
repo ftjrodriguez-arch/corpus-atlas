@@ -77,13 +77,19 @@ dibujan por software) y `CORPUS_BASE=ruta` sirve otro `index.html` con los mismo
     desplazamiento y las de más curvatura.
   · Al partir un tramo se espera que el error baje a la mitad (`KP.split=2`), no a la cuarta parte: así no se escapan los codos de la
     deformación (gemelo de la mujer en la sentadilla, f ≈ 0,53).
-  · Coste: la marcha pasa de 48 a unas 90–98 posturas y de ~82 a ~93 MB de claves en la tarjeta; la sentadilla, de ~40 a ~60. La forma
-    definitiva tarda más (ver `rendimiento.js`). En teléfonos con poca memoria (`kpBudget`: 64 o 40 MB) la marcha se queda en el tope de
-    memoria antes de tener una clave en cada nudo (precisión con ese tope sin medir).
-  · Tope: 96 posturas (`KP.maxPoses`); en la marcha, 48 más una por nudo. La memoria de las claves sigue limitada por `kpBudget`.
-- Hombro (flexión y abducción): aún fuera de límite (p99 1,1–1,6 mm, máx. hasta 3,8 mm). Su cálculo directo tiene saltos de giros
-  (6 en la flexión derecha), 14 codos (ritmo escapulohumeral por tramos) y saltos de la deformación; en la cápsula la segunda
-  diferencia no baja con el paso (2,2/0,38/0,76/0,69 mm con h…h/8), igual en 466e8f1. Ver el informe de la v173.
+  · Las muestras incluyen también los vértices cuya normal peor queda interpolada, y `kpAdd` mide la normal: más de `KP.tolN` (12°)
+    cuenta como error (con 24° el tramo se parte). Sin eso, con 48 posturas, un vértice del romboides o de la cápsula quedaba a 38–64°.
+  · Tope: 48 posturas (`KP.maxPoses`); en la marcha, una por nudo más `KP.knExtra` (16): unas 66. La memoria sigue limitada por `kpBudget`.
+  · Prioridad: los tramos junto a la postura que se ve pasan delante (claves progresivas).
+- Saltos quitados en su origen (ronda 4): la rotación de la tibia en la sentadilla (`sqLegSolve`, continua con la rodilla casi recta),
+  la escápula sobre el tórax (`stcApply`: mínimo suave y pasos de Gauss-Newton fijos, sin rejilla de 1°) y el ritmo escapulohumeral
+  (`ST_UR` con spline monótona). En el rango articular del hombro el grafo de los músculos se resuelve en posturas fijas cada `GX_RD`
+  (10°) y se mezclan (`gxKnotsR`, como `gxKnots`): resolverlo en cada postura daba una cápsula con ruido de hasta 8 mm a 0,5°.
+  Con eso, hombre y mujer, todos los movimientos de `posturas.js` quedan dentro, también el hombro. `KP_POSES=n` prueba otro tope.
+- Tareas largas: antes de tener claves, la postura se coloca por trozos entre fotogramas (`kpCpuStart`, solo con la animación en
+  marcha); las posturas fijas de los grafos se preparan por partes (`gxWarmGen`); un toque o una tecla cortan el trozo en curso
+  (`kpYield`) y durante 400 ms cada fotograma calcula como mucho 8 ms. Los sombreadores no se comprueban al enlazar
+  (`?shaderlog` lo activa): esa comprobación esperaba a la compilación.
 - `contexto.js`: pérdida y recuperación del contexto WebGL con las claves a la vista (marcha y sentadilla).
 - `preparacion.js … claves`: anima hasta dibujar con las claves y comprueba que, al parar, la postura de la CPU es la misma que sin ellas.
 

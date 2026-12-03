@@ -75,6 +75,9 @@ let GL_LO=null,GL_LM=null;
         v=fix(v,n);}return o.call(this,l,v,...a);};}}
   if(typeof THREE!=='undefined'&&THREE.Object3D&&THREE.Object3D.prototype.onBeforeRender&&!THREE.Object3D.prototype.__corpusObr){const ob=THREE.Object3D.prototype.onBeforeRender;THREE.Object3D.prototype.onBeforeRender=function(r,s,c,g,m){GL_LO=this;GL_LM=m;return ob.call(this,r,s,c,g,m);};THREE.Object3D.prototype.__corpusObr=1;}})();
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+/* sin leer el registro de cada sombreador al enlazarlo: esa lectura espera a que termine la compilación (2,7 s seguidos a ×6 al empezar la sentadilla).
+   ?shaderlog lo vuelve a activar para buscar errores */
+try{renderer.debug.checkShaderErrors=/[?&]shaderlog/.test(location.search);}catch(e){}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;

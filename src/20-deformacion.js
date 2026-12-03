@@ -826,7 +826,9 @@ function gxSplit(o,S){const a=JOINTS['shoulder_'+S].long,q=new Q().setFromAxisAn
    lado, y al cambiar un grado la forma cambia poco. En cada etapa se parte de la anterior más lo que avanza la mezcla de giros */
 /* GX_SV: mientras el hombro se mueve, menos vueltas (con las mismas etapas); al quedarse quieto, deform se repite con MUS_HQ y todas */
 let GX_ST=[[0.3,8],[0.55,8],[0.8,8],[1,22]],GX_SV=[[0.3,1],[0.55,1],[0.8,1],[1,26]];
-function gxSolve(G,S,sp,sig){if(G.sig===sig)return G;const ops=sp(),ST=MUS_HQ||sig[0]==='f'?GX_ST:GX_SV;const {n,X0,B,t,fr,nf,I,K,e,ew,cl}=G;let FR=null;
+/* gxSolve por partes (gxSolveG cede entre iteraciones): así las posturas fijas se pueden preparar entre fotogramas (kpWarm) */
+function gxSolve(G,S,sp,sig){const g=gxSolveG(G,S,sp,sig);let r;do r=g.next();while(!r.done);return r.value;}
+function* gxSolveG(G,S,sp,sig){if(G.sig===sig)return G;const ops=sp(),ST=MUS_HQ||sig[0]==='f'?GX_ST:GX_SV;const {n,X0,B,t,fr,nf,I,K,e,ew,cl}=G;let FR=null;
   const X=new Float64Array(n*3),q=new Float64Array(n*4),V=new Float64Array(n*3),tau=G.tau;
   /* forma inicial: cada nodo toma la fracción t de los giros que hay entre su origen y el húmero */
   const tq=ops.map(o=>tau[o.jn.split('_')[0]]),seed=f=>{FR=G.g.m.map(l=>l&&gxMat(ops,l,f));
@@ -848,7 +850,7 @@ function gxSolve(G,S,sp,sig){if(G.sig===sig)return G;const ops=sp(),ST=MUS_HQ||s
   const Rm=new Float64Array(n*9),C=new Float64Array(n*9),Y=new Float64Array(n*3),U=new Float64Array(n*3),b=new Float64Array(nf*3),ix=G.ix||(G.ix=(()=>{const a=new Int32Array(n).fill(-1);fr.forEach((i,k)=>a[i]=k);return a;})());
   const rot=i=>{const x=q[i*4],y=q[i*4+1],z=q[i*4+2],w=q[i*4+3],r=i*9;Rm[r]=1-2*(y*y+z*z);Rm[r+1]=2*(x*y-z*w);Rm[r+2]=2*(x*z+y*w);Rm[r+3]=2*(x*y+z*w);Rm[r+4]=1-2*(x*x+z*z);Rm[r+5]=2*(y*z-x*w);Rm[r+6]=2*(x*z-y*w);Rm[r+7]=2*(y*z+x*w);Rm[r+8]=1-2*(x*x+y*y);};
   for(let i=0;i<n;i++)rot(i);
-  for(let st=0;st<ST.length;st++){const NI=ST[st][1]*GX_IT*(G.rec?2:1);if(st){seed(ST[st][0]);for(let i=0;i<n;i++)if(B[i])rot(i);}rest();for(let it=0;it<=NI;it++){if(it&&it===NI>>1)rest();
+  for(let st=0;st<ST.length;st++){const NI=ST[st][1]*GX_IT*(G.rec?2:1);if(st){seed(ST[st][0]);for(let i=0;i<n;i++)if(B[i])rot(i);}rest();for(let it=0;it<=NI;it++){if(it&1)yield;if(it&&it===NI>>1)rest();
     /* giro de cada nodo libre: el que mejor lleva sus aristas de reposo a las actuales (extracción de Müller, que parte del giro anterior) */
     C.fill(0);for(let k=0;k<e.length;k+=2){const i=e[k],j=e[k+1],o3=(k>>1)*3,ux=EX[o3],uy=EX[o3+1],uz=EX[o3+2],g=ew[k>>1],vx=(X[j*3]-X[i*3])*g,vy=(X[j*3+1]-X[i*3+1])*g,vz=(X[j*3+2]-X[i*3+2])*g;
       for(const h of [i,j]){if(B[h])continue;const r=h*9;C[r]+=vx*ux;C[r+1]+=vx*uy;C[r+2]+=vx*uz;C[r+3]+=vy*ux;C[r+4]+=vy*uy;C[r+5]+=vy*uz;C[r+6]+=vz*ux;C[r+7]+=vz*uy;C[r+8]+=vz*uz;}}
@@ -969,6 +971,10 @@ function gxKnots(rg,S,ch){if(ch.length!==1||ch[0].tr||(rg==='sh'&&!ch[0].rep))re
 const GX_RD=10;
 function gxKnotsR(rk,S,nm){const s=rk.s,k=Math.floor(s/GX_RD+1e-7),f=Math.max(0,s/GX_RD-k),opsAt=j=>{const c=rk.cache||(rk.cache=new Map());let o=c.get(j);if(!o){o=poseOps(rk.at(j*GX_RD)).filter(x=>nm.includes(x.jn)).flatMap(x=>x.jn[1]==='h'?gxSplit(x,S):[x]);c.set(j,o);}return o;};
   const L=f<1e-5?[[k,1]]:[[k,1-f],[k+1,f]];return L.map(([j,w])=>{const o=opsAt(j);return {key:'r'+rk.id+'|'+S+'|'+j,w,rest:!o.length,op:()=>o};});}
+/* prepara entre fotogramas las posturas fijas de los grafos que necesitará la postura A (cada una era una tarea de ~0,5 s a ×6 dentro de deform) */
+function* gxWarmGen(A){const ops=poseOps(A);ops.rk=A.rk;for(const rg in GX_REG)for(const S of ['R','L']){const nm=GX_REG[rg].j.map(j=>j+'_'+S),ch=ops.filter(o=>nm.includes(o.jn));if(!ch.length)continue;
+    const KN=gxKnots(rg,S,ch)||(rg==='sh'&&ops.rk?gxKnotsR(ops.rk,S,nm):null);if(!KN)continue;
+    for(const T of GX_T){if((T[4].reg||'sh')!==rg)continue;const G=GX[T[0]+S];if(!G||G.vr!==GEOV||G.ml!==meshes.length)continue;for(const q of KN)if(!q.rest&&!(G.kn&&G.kn.has(q.key))){yield;yield* gxKnotGen(G,S,q);}}}}
 /* giro repartido de cada nodo: el de su hueso si está fijo o, si no, el de cada articulación en su fracción */
 function gxSeed(G,ops,FR){const {n,B,tau}=G,P=new Float64Array(n*12),tq=ops.map(o=>tau[o.jn.split('_')[0]]);
   for(let i=0;i<n;i++){if(B[i]){for(let a=0;a<12;a++)P[i*12+a]=FR[B[i]][a];continue;}_gxq2.identity();_gxv.set(0,0,0);for(let k=0;k<ops.length;k++){const o=ops[k],w=tq[k][i];if(!w)continue;_gxq.setFromAxisAngle(o.ax,o.ang*w);_gxq2.premultiply(_gxq);_gxv.sub(o.p).applyQuaternion(_gxq).add(o.p);}
@@ -976,7 +982,8 @@ function gxSeed(G,ops,FR){const {n,B,tau}=G,P=new Float64Array(n*12),tq=ops.map(
   return P;}
 /* una postura fija del grafo y la corrección fina de una pieza en ella: cada una se calcula una vez. Con más de 160 guardadas, se quita la que lleva más tiempo sin usarse */
 const gxCap=M=>{if(M.size>160)M.delete(M.keys().next().value);};
-function gxKnotG(G,S,q){G.kn=G.kn||new Map();let s=G.kn.get(q.key);if(s){G.kn.delete(q.key);G.kn.set(q.key,s);return s;}const n=G.n,o=q.op(),ops=Array.isArray(o)?o:o.jn[1]==='h'?gxSplit(o,S):[o];gxSolve(G,S,()=>ops,'f'+q.key);const P=gxSeed(G,ops,G.FR),M=G.M.slice(),N=new Float64Array(n*12);
+function gxKnotG(G,S,q){G.kn=G.kn||new Map();let s=G.kn.get(q.key);if(s){G.kn.delete(q.key);G.kn.set(q.key,s);return s;}const g=gxKnotGen(G,S,q);let r;do r=g.next();while(!r.done);return r.value;}
+function* gxKnotGen(G,S,q){G.kn=G.kn||new Map();let s=G.kn.get(q.key);if(s)return s;const n=G.n,o=q.op(),ops=Array.isArray(o)?o:o.jn[1]==='h'?gxSplit(o,S):[o];yield* gxSolveG(G,S,()=>ops,'f'+q.key);const P=gxSeed(G,ops,G.FR),M=G.M.slice(),N=new Float64Array(n*12);
   for(let i=0;i<n;i++){const k=i*12;for(let a=0;a<3;a++){for(let c=0;c<3;c++)N[k+a*3+c]=P[k+a]*M[k+c]+P[k+3+a]*M[k+3+c]+P[k+6+a]*M[k+6+c];N[k+9+a]=P[k+a]*(M[k+9]-P[k+9])+P[k+3+a]*(M[k+10]-P[k+10])+P[k+6+a]*(M[k+11]-P[k+11]);}}
   gxCap(G.kn);G.kn.set(q.key,s={M,N,FR:G.FR});return s;}
 function gxKnotP(m,bd,s,q){bd.kn=bd.kn||new Map();const d=bd.kn.get(q.key);if(d){bd.kn.delete(q.key);bd.kn.set(q.key,d);return;}const A0=gxFine(m,bd,s.M,s.FR,true),A=gxSpike(m,bd,A0.slice()),D=new Float32Array(A.length),MM=bd.MM;for(const i of bd.tp.ids){const p=bd.pin[i]&&s.FR[bd.pin[i]],T=p||MM,k=p?0:i*12,o=i*3,x=A[o]-(p?A0[o]:0),y=A[o+1]-(p?A0[o+1]:0),z=A[o+2]-(p?A0[o+2]:0);for(let a=0;a<3;a++)D[o+a]=T[k+a]*x+T[k+3+a]*y+T[k+6+a]*z;}gxCap(bd.kn);bd.kn.set(q.key,D);}

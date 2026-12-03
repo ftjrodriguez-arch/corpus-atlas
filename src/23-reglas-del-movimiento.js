@@ -117,7 +117,10 @@ function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.sk
   if(!MUS_HQ&&active.length&&gxCambio()){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);shpSwap(MUS_LAST,false);clearTimeout(GXA);GXA=setTimeout(applyPose,0);return;}
   const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);{const kp=kpPose(active);if(kp===2){/* esta postura no se coloca ahora: se deja el cuerpo como estaba y se vuelve a pedir cuando toque (si era la última, por una pausa o al soltar el control, tiene que acabar colocada) */SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);clearTimeout(KP.skipT);KP.skipT=setTimeout(()=>{KP.skipT=0;applyPose();},Math.max(16,KP.cpuAt+KP.cpuMs*4-performance.now()+4));return;}
     if(kp){kpKeep(active,gOn);if(gOn)gaitFloor(kpLow());kpBI();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}return;}}
-  const tD=performance.now();deform(active);KP.cpuAt=performance.now();KP.cpuMs=KP.cpuAt-tD;if(gOn)gaitFloor();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}
+  const fin=()=>{if(gOn)gaitFloor();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}};
+  /* sin claves todavía: la postura se coloca por trozos entre fotogramas (kpCpuStart), no en una sola tarea larga */
+  if(!MUS_HQ&&(KP.cj||kpCpuWant()&&(kpCtx()||{}).play)){kpCpuStart(active,fin);return;}if(KP.cj)KP.cj=null;/* el cálculo completo se coloca entero y en el acto (al pararse, y en las pruebas) */
+  const tD=performance.now();deform(active);KP.cpuAt=performance.now();KP.cpuMs=KP.cpuAt-tD;fin();
 }
 /* el rango articular que se está mostrando: su parámetro s y la postura en cualquier otro punto del mismo movimiento (para las posturas fijas
    del grafo del hombro, gxKnotsR). El id cambia con el movimiento, el lado y la articulación */
