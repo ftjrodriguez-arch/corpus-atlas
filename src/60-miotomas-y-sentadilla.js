@@ -185,8 +185,8 @@ function sqLegSolve(S,A,rq){const st=sqStance(S);SQ.lv=SQ.lv||{};const prev=(SQ.
      el giro 0. Con K≥30° (w=0) es la búsqueda de la raíz de siempre. La búsqueda entra desde la primera flexión (antes, con lim>0,5) */
   const w=SQ_TIB_W*Math.max(0,1-A.K/30);
   if(lim>1e-6&&w>0){const g=x=>x.off*x.off+w*w*x.r*x.r,ev=r=>{const x=at(r);x.r=r;return x;};
-    let a=-lim,b=lim;const k=0.6180339887498949;let c=b-k*(b-a),d=a+k*(b-a),fc=ev(c),fd=ev(d);
-    for(let i=0;i<26;i++){if(g(fc)<=g(fd)){b=d;d=c;fd=fc;c=b-k*(b-a);fc=ev(c);}else{a=c;c=d;fc=fd;d=a+k*(b-a);fd=ev(d);}}
+    /* 16 pasos: el intervalo (≤ 26°) queda en ≤ 0,012° */let a=-lim,b=lim;const k=0.6180339887498949;let c=b-k*(b-a),d=a+k*(b-a),fc=ev(c),fd=ev(d);
+    for(let i=0;i<16;i++){if(g(fc)<=g(fd)){b=d;d=c;fd=fc;c=b-k*(b-a);fc=ev(c);}else{a=c;c=d;fc=fd;d=a+k*(b-a);fd=ev(d);}}
     best=g(fc)<=g(fd)?fc:fd;}
   else if(lim>1e-6){/* la desviación de la rodilla cambia de forma monótona con la rotación de la tibia: raíz por bisección o, si no la hay, el extremo más cercano */
     let a=-lim,b=lim,fa=at(a),fb=at(b);
@@ -197,7 +197,14 @@ function sqLegSolve(S,A,rq){const st=sqStance(S);SQ.lv=SQ.lv||{};const prev=(SQ.
 function sqLin(M,b){const n=b.length,a=M.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(a[r][c])>Math.abs(a[p][c]))p=r;if(Math.abs(a[p][c])<1e-9)return null;[a[c],a[p]]=[a[p],a[c]];
     for(let r=0;r<n;r++){if(r===c)continue;const f=a[r][c]/a[c][c];for(let k=c;k<=n;k++)a[r][k]-=f*a[c][k];}}return a.map((r,i)=>r[n]/r[i]);}
 /* giro de pelvis (anteversión) que deja los pies planos, resuelto junto con las piernas, y desplazamiento que deja los tobillos en su sitio */
-function sqRoot(A){const cn=sqCanon();if(cn)SQ.lv={};/* canónica: cada pierna parte de su postura de pie y se afina en 3 pasadas */let pitch=cn?0:SQ.lastPitch||0,qs={},rq=new Q();
+/* sqRoot guardado: con la postura canónica depende solo de los ángulos A.H, A.K y A.A (y del cuerpo); el barrido de los giros, las claves y el dibujo
+   piden muchas veces las mismas profundidades, y cada cálculo resuelve 3 pasadas × 2 piernas (la mayor parte de la CPU de la sentadilla) */
+const SQ_RC={rig:null,m:new Map()};
+function sqRoot(A){if(!sqCanon())return sqRootC(A);if(SQ_RC.rig!==RIG){SQ_RC.rig=RIG;SQ_RC.m.clear();}const k=BODY+'|'+A.H+'|'+A.K+'|'+A.A;/* solo usa la cadera, la rodilla y el tobillo: al subir se repiten las posturas de la bajada */let c=SQ_RC.m.get(k);
+  if(!c){const r=sqRootC(A);c={r,lv:SQ.lv,lp:SQ.lastPitch};if(SQ_RC.m.size>=600)SQ_RC.m.delete(SQ_RC.m.keys().next().value);SQ_RC.m.set(k,c);}
+  SQ.lastPitch=c.lp;SQ.lv={};for(const S in c.lv)SQ.lv[S]=c.lv[S].slice();const r=c.r,qs={};for(const S in r.qs){qs[S]={};for(const j in r.qs[S])qs[S][j]=r.qs[S][j].clone();}
+  return {q:r.q.clone(),pos:r.pos.clone(),qs,pitch:r.pitch,mid:r.mid.clone()};}
+function sqRootC(A){const cn=sqCanon();if(cn)SQ.lv={};/* canónica: cada pierna parte de su postura de pie y se afina en 3 pasadas */let pitch=cn?0:SQ.lastPitch||0,qs={},rq=new Q();
   for(let pass=0;pass<3;pass++){rq=new Q().setFromAxisAngle(new V3(1,0,0),pitch);
     for(const S of ['R','L'])qs[S]=sqLegQ0(S,A,sqLegSolve(S,A,rq));
     let pr=0;for(const S of ['R','L']){const h=sqChain(new V3(...RIG['heel_'+S]),S,qs[S]),t=sqChain(new V3(...RIG['toe_'+S]),S,qs[S]),h0=new V3(...RIG['heel_'+S]),t0=new V3(...RIG['toe_'+S]);

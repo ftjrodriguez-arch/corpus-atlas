@@ -891,6 +891,9 @@ function gxBind(m,G,T,S){const u=m.userData,bd0=u.gb&&u.gb[T[0]];if(bd0&&bd0.g==
 const KXM=new Float64Array(12);
 function gxM(bd,M,i){const J=bd.J,W=bd.W;let a0=0,a1=0,a2=0,a3=0,a4=0,a5=0,a6=0,a7=0,a8=0,a9=0,a10=0,a11=0;for(let k=i*GX_K,e=k+GX_K;k<e;k++){const w=W[k];if(!w)continue;const o=J[k]*12;a0+=w*M[o];a1+=w*M[o+1];a2+=w*M[o+2];a3+=w*M[o+3];a4+=w*M[o+4];a5+=w*M[o+5];a6+=w*M[o+6];a7+=w*M[o+7];a8+=w*M[o+8];a9+=w*M[o+9];a10+=w*M[o+10];a11+=w*M[o+11];}
   KXM[0]=a0;KXM[1]=a1;KXM[2]=a2;KXM[3]=a3;KXM[4]=a4;KXM[5]=a5;KXM[6]=a6;KXM[7]=a7;KXM[8]=a8;KXM[9]=a9;KXM[10]=a10;KXM[11]=a11;}
+/* como gxM con dos juegos de matrices a la vez (M1 → KXM, M2 → KXM2), en una sola pasada por los nodos (gxBlend) */
+const KXM2=new Float64Array(12);
+function gxM2(bd,M1,M2,i){const J=bd.J,W=bd.W;KXM.fill(0);KXM2.fill(0);for(let k=i*GX_K,e=k+GX_K;k<e;k++){const w=W[k];if(!w)continue;const o=J[k]*12;for(let a=0;a<12;a++){KXM[a]+=w*M1[o+a];KXM2[a]+=w*M2[o+a];}}}
 /* siempre en el mismo orden: las piezas llegan según termina cada descarga, y el muestreo de nodos (y con él la forma) dependía de eso */
 const gxOrd=(a,b)=>a.userData.c.id<b.userData.c.id?-1:a.userData.c.id>b.userData.c.id?1:0;
 function* gxGroupGen(T,S){const key=T[0]+S,G0=GX[key];if(G0&&G0.vr===GEOV&&G0.ml===meshes.length)return G0;const sd=S==='R'?'derecho':'izquierdo',list=meshes.filter(x=>x.userData.c&&x.userData.c.side===sd&&sexOk(x.userData.sys)&&/^(muscular|articular)$/.test(BS(x.userData.sys))&&T[1].test(x.userData.c.en)).sort(gxOrd);if(!list.length)return null;
@@ -1021,7 +1024,7 @@ function gxBlend(m,G,bd,S,ch,KN,sig){const u=m.userData;
      postura fija es exactamente la del cálculo directo. MM (con la que también giran las normales): la mezcla de los nodos, como antes */
   const R=u.rest||m.geometry.attributes.position.array,nv=R.length/3,A=bd.Ab&&bd.Ab.length===nv*3?bd.Ab:(bd.Ab=new Float32Array(nv*3)),MM=bd.MM||(bd.MM=new Float64Array(nv*12)),ids=bd.tp.ids,nk=ids.length,
     Ks=KN.map(q=>[q.w,q.rest?null:bd.kn.get(q.key)]),sp=KN.sp&&KN.length>1,Lw=sp?(bd.Lw&&bd.Lw.length===nk*3?bd.Lw:(bd.Lw=new Float32Array(nk*3))):null,l0=sp?gxSpikeT(m,bd).l0:null,T=new Float64Array(12);
-  for(let h=0;h<nk;h++){const i=ids[h],o=i*3,f=bd.pin[i]&&G.FRb[bd.pin[i]];if(f){for(let a=0;a<12;a++)T[a]=f[a];}else{gxM(bd,G.Pb,i);T.set(KXM);}gxM(bd,G.Mb,i);MM.set(KXM,i*12);
+  for(let h=0;h<nk;h++){const i=ids[h],o=i*3,f=bd.pin[i]&&G.FRb[bd.pin[i]];if(f){for(let a=0;a<12;a++)T[a]=f[a];gxM(bd,G.Mb,i);}else{gxM2(bd,G.Mb,G.Pb,i);T.set(KXM2);}MM.set(KXM,i*12);
     let y0=0,y1=0,y2=0,e0=0,e1=0,e2=0;for(const [w,K] of Ks){if(K){y0+=w*K.Y[o];y1+=w*K.Y[o+1];y2+=w*K.Y[o+2];if(sp){e0+=w*K.Lp[h*3];e1+=w*K.Lp[h*3+1];e2+=w*K.Lp[h*3+2];}}else{y0+=w*R[o];y1+=w*R[o+1];y2+=w*R[o+2];if(sp){e0+=w*l0[h*4];e1+=w*l0[h*4+1];e2+=w*l0[h*4+2];}}}
     for(let a=0;a<3;a++){A[o+a]=T[a*3]*y0+T[a*3+1]*y1+T[a*3+2]*y2+T[9+a]-(KXM[a*3]*R[o]+KXM[a*3+1]*R[o+1]+KXM[a*3+2]*R[o+2]+KXM[9+a]);if(sp)Lw[h*3+a]=T[a*3]*e0+T[a*3+1]*e1+T[a*3+2]*e2;}}
   /* rango del hombro entre dos posturas fijas: lo que queda apartado de sus vecinos se quita como en el cálculo directo, pero frente a la mezcla
@@ -1178,7 +1181,7 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
     if(KP.only&&!KP.only.has(m))continue;/* KP.only: solo unas piezas (un trozo del cálculo de una clave, o las que siguen en la CPU mientras el resto va con las claves) */if(!visibleDeep(m)) continue;
     const GG=gxAll(m,ops),Ws=ops.map((o,k)=>GG&&GG[k]?null:weightsFor(m,o.jn));m.userData.gxOn=!!GG;m.userData.gxL=GG?GG.filter((g,k)=>g&&g.k0===k):null;if(!GG&&Ws.every(w=>!w)) continue;
     /* el astrágalo queda en la mortaja: solo sigue la flexión dorsal/plantar (giro alrededor del eje talocrural); la inversión y la eversión ocurren por debajo, repartidas entre la subastragalina y la mediotarsiana (ankleSplit) */
-    const IB=m.userData.sys==='insercion'?insBones(m):null,PAT=IB&&IB.uno&&IB.uno.userData.c.en==='Patella',TAL=m.userData.c&&(m.userData.c.en==='Talus'||(IB&&IB.uno&&IB.uno.userData.c.en==='Talus'));const opsM=!GG&&ops.some(o=>/^ankle_/.test(o.jn))?ops.flatMap(o=>{if(!/^ankle_/.test(o.jn))return [o];const sp=ankleSplit(o);return TAL?[sp.tw]:[sp.md,sp.sw,sp.tw].filter(x=>x.ang>1e-6||x===sp.tw);}):ops;
+    const IB=m.userData.sys==='insercion'?insBones(m):null,PAT=IB&&IB.uno&&IB.uno.userData.c.en==='Patella',TAL=m.userData.c&&(m.userData.c.en==='Talus'||(IB&&IB.uno&&IB.uno.userData.c.en==='Talus'));const opsM=!GG&&ops.some(o=>/^ankle_/.test(o.jn))?ops.flatMap(o=>{if(!/^ankle_/.test(o.jn))return [o];const sp=o._as||(o._as=ankleSplit(o));/* una vez por postura, no por pieza */return TAL?[sp.tw]:[sp.md,sp.sw,sp.tw].filter(x=>x.ang>1e-6||x===sp.tw);}):ops;
     const WsM=opsM===ops?Ws:opsM.map(o=>weightsFor(m,o.jn));
     const u=m.userData,g=m.geometry,pa=g.attributes.position,na=g.attributes.normal;const ARC=!u.arcm&&/pectoralis major/i.test(u.c.en);/* el pectoral mayor gira en arco alrededor del hombro: la interpolación lineal lo aplastaba contra el tórax en la elevación máxima */const LINs=opsM.map(o=>!!(u.lin&&u.lin[o.jn])&&!(ARC&&/^shoulder/.test(o.jn)));
     if(!u.rest){u.rest=pa.array.slice();u.restN=na.array.slice();}
