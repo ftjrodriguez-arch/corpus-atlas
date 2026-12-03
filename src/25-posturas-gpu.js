@@ -353,7 +353,7 @@ function kpCpuWant(){return KP.ok&&KP.on&&!MUS_HQ&&!KP.busy&&!KP.show&&currentTa
 function kpCpuStart(A,fin){if(KP.cj){KP.cj.next=[A,fin];return;}kpWarm(A);
   const L=[],D=[],B=[],dep=A.some(a=>/^shoulder_/.test(a.jn));for(const m of meshes){if(!visibleDeep(m))continue;const c=m.userData.c;if(dep&&c&&(LH_MUS.test(c.en)||(/oseo/.test(m.userData.sys||'')&&LH_BONE.test(c.en)))){D.push(m);continue;}(BS(m.userData.sys)==='oseo'?B:L).push(m);}
   KP.cj={A,fin,L:[...B,...L],D:D.length?D:null,i:0,tch:new Set(),next:null};}
-function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(KP.show){/* ya se dibuja con las claves: lo colocado a medias en la CPU se rehará al parar */KP.cj=null;KP.bad=true;return;}
+function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(KP.show||!kpCpuWant()){/* ya se dibuja con las claves (al parar, kpSync coloca la postura en la CPU) o ya no toca: se abandona */KP.cj=null;return;}
   try{for(;;){let ch;if(J.D){ch=J.D;J.D=null;}else{ch=[];let nv=0;while(J.i<J.L.length&&nv<KP.cjChunk){const m=J.L[J.i++];ch.push(m);nv+=m.geometry.attributes.position.count;}}
       if(ch.length){const c0=performance.now(),pv=MUS_PREV;KP.only=new Set(ch);KP.tch=J.tch;MUS_PREV=' ';/* que no la tome por una postura repetida (cálculo completo) */
         try{deform(J.A);}finally{KP.only=null;KP.tch=null;}const sg=MUS_SIG;MUS_PREV=pv;J.sig=sg;
@@ -362,7 +362,7 @@ function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(KP.show){/* ya 
       if(J.i>=J.L.length&&!J.D){/* terminada: lo que estaba deformado y no se ha tocado vuelve al reposo, como al final de deform */
         for(const m of deformed)if(!J.tch.has(m)){const u=m.userData,g=m.geometry;if(!u.rest)continue;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}
         deformed.clear();J.tch.forEach(m=>deformed.add(m));MUS_PREV=J.sig;KP.cj=null;KP.cpuAt=performance.now();DRAW.force=true;try{J.fin&&J.fin();}catch(e){}
-        if(J.next&&kpCpuWant())kpCpuStart(J.next[0],J.next[1]);else if(J.next)applyPose();return;}
+        if(J.next)kpCpuStart(J.next[0],J.next[1]);return;}
       if(performance.now()-t0>=budget||kpYield())break;}
     DRAW.force=true;
   }catch(e){console.warn('kpCpu',e);KP.cj=null;KP.only=null;KP.tch=null;KP.bad=true;}}
