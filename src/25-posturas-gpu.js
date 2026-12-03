@@ -337,13 +337,13 @@ function kpLow(){const T=KP.show;if(!T||!KP.E)return null;const ms=gaitFootMs(),
   return {mn,mz,side};}
 /* en cada fotograma: un trozo de cálculo si toca. Mientras se dibuja con las claves, poco tiempo por fotograma; antes, más */
 /* ── Ceder el hilo ──
-   Un toque o una tecla pendientes cortan el trozo de cálculo en curso (isInputPending) y, durante 400 ms después de un toque, cada fotograma
+   Un toque o una tecla pendientes cortan el trozo de cálculo en curso (isInputPending) y, durante 100 ms después de un toque, cada fotograma
    calcula como mucho 8 ms: el toque se atiende en el siguiente fotograma */
 /* posturas fijas de los grafos por partes, antes de la postura o la clave que las necesita */
 function kpWarm(A){try{KP.wg=gxWarmGen(A);}catch(e){KP.wg=null;}}
 function kpWarmStep(budget){const t0=performance.now();try{for(;;){const r=KP.wg.next();if(r.done){KP.wg=null;return false;}if(performance.now()-t0>=budget||kpYield())return true;}}catch(e){console.warn('kpWarm',e);KP.wg=null;return false;}}
 function kpYield(){try{const S=navigator.scheduling;return !!(S&&S.isInputPending&&S.isInputPending());}catch(e){return false;}}
-function kpBud(now,b){return now-KP.inT<400?Math.min(b,8):b;}
+function kpBud(now,b){return now-KP.inT<100?Math.min(b,8):b;}/* solo el fotograma siguiente: con 400 ms y toques cada 350 ms (rendimiento.js) las claves no avanzaban nunca */
 try{for(const t of ['pointerdown','touchstart','keydown'])addEventListener(t,()=>{KP.inT=performance.now();},{capture:true,passive:true});}catch(e){}
 /* ── Primera postura por trozos ──
    Antes de tener claves, la postura se coloca en la CPU. Entera tardaba hasta 1,4 s en un móvil lento (una sola tarea larga); ahora se reparte

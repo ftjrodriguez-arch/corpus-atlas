@@ -88,7 +88,7 @@ dibujan por software) y `CORPUS_BASE=ruta` sirve otro `index.html` con los mismo
   Con eso, hombre y mujer, todos los movimientos de `posturas.js` quedan dentro, también el hombro. `KP_POSES=n` prueba otro tope.
 - Tareas largas: antes de tener claves, la postura se coloca por trozos entre fotogramas (`kpCpuStart`, solo con la animación en
   marcha); las posturas fijas de los grafos se preparan por partes (`gxWarmGen`); un toque o una tecla cortan el trozo en curso
-  (`kpYield`) y durante 400 ms cada fotograma calcula como mucho 8 ms. Los sombreadores no se comprueban al enlazar
+  (`kpYield`) y durante 100 ms cada fotograma calcula como mucho 8 ms. Los sombreadores no se comprueban al enlazar
   (`?shaderlog` lo activa): esa comprobación esperaba a la compilación.
 - `contexto.js`: pérdida y recuperación del contexto WebGL con las claves a la vista (marcha y sentadilla).
 - `preparacion.js … claves`: anima hasta dibujar con las claves y comprueba que, al parar, la postura de la CPU es la misma que sin ellas.
