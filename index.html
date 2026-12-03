@@ -3585,7 +3585,7 @@ function* gxSolveG(G,S,sp,sig){if(G.sig===sig)return G;const ops=sp(),ST=MUS_HQ|
     for(let k=0;k<ne;k++){const i=e[k*2],j=e[k*2+1],l=ew[k]<=GX_FW?1:(L[i]+L[j])/2,o=k*3;let d=0,q=0;const u=[0,0,0],f=[0,0,0];for(let a=0;a<3;a++){u[a]=X0[j*3+a]-X0[i*3+a];f[a]=(Fq[i*3+a]+Fq[j*3+a])/2;q+=f[a]*f[a];d+=u[a]*f[a];}
       const w=Math.min(1.25,1/Math.sqrt(l)),m=l<1&&q>0.1?(l-w)*d/q:0,g=l<1&&q>0.1?w:1;for(let a=0;a<3;a++)EX[o+a]=u[a]*g+m*f[a];}};
   seed(ST[0][0]);
-  const Rm=new Float64Array(n*9),C=new Float64Array(n*9),Y=new Float64Array(n*3),U=new Float64Array(n*3),b=new Float64Array(nf*3),ix=G.ix||(G.ix=(()=>{const a=new Int32Array(n).fill(-1);fr.forEach((i,k)=>a[i]=k);return a;})());
+  const Rm=new Float64Array(n*9),Xa=new Float64Array(n*3),C=new Float64Array(n*9),Y=new Float64Array(n*3),U=new Float64Array(n*3),b=new Float64Array(nf*3),ix=G.ix||(G.ix=(()=>{const a=new Int32Array(n).fill(-1);fr.forEach((i,k)=>a[i]=k);return a;})());
   const rot=i=>{const x=q[i*4],y=q[i*4+1],z=q[i*4+2],w=q[i*4+3],r=i*9;Rm[r]=1-2*(y*y+z*z);Rm[r+1]=2*(x*y-z*w);Rm[r+2]=2*(x*z+y*w);Rm[r+3]=2*(x*y+z*w);Rm[r+4]=1-2*(x*x+z*z);Rm[r+5]=2*(y*z-x*w);Rm[r+6]=2*(x*z-y*w);Rm[r+7]=2*(y*z+x*w);Rm[r+8]=1-2*(x*x+y*y);};
   for(let i=0;i<n;i++)rot(i);
   for(let st=0;st<ST.length;st++){const NI=ST[st][1]*GX_IT*(G.rec?2:1);if(st){seed(ST[st][0]);for(let i=0;i<n;i++)if(B[i])rot(i);}rest();for(let it=0;it<=NI;it++){if(it&1)yield;if(it&&it===NI>>1)rest();
@@ -3604,7 +3604,8 @@ function* gxSolveG(G,S,sp,sig){if(G.sig===sig)return G;const ops=sp(),ST=MUS_HQ|
       if(s>=0){b[s*3]+=vx;b[s*3+1]+=vy;b[s*3+2]+=vz;if(p<0){b[s*3]+=g*X[i*3];b[s*3+1]+=g*X[i*3+1];b[s*3+2]+=g*X[i*3+2];}}}
     /* de dos en dos filas: la matriz es densa y este producto es lo más caro */
     for(let f=0;f<nf;f+=2){let x=0,y=0,z=0,x2=0,y2=0,z2=0;const o=f*nf,o2=f+1<nf?o+nf:o;for(let g=0,c=0;g<nf;g++,c+=3){const a=I[o+g],a2=I[o2+g],bx=b[c],by=b[c+1],bz=b[c+2];x+=a*bx;y+=a*by;z+=a*bz;x2+=a2*bx;y2+=a2*by;z2+=a2*bz;}
-      let i=fr[f]*3;X[i]=x;X[i+1]=y;X[i+2]=z;if(f+1<nf){i=fr[f+1]*3;X[i]=x2;X[i+1]=y2;X[i+2]=z2;}}}}
+      let i=fr[f]*3;X[i]=x;X[i+1]=y;X[i+2]=z;if(f+1<nf){i=fr[f+1]*3;X[i]=x2;X[i+1]=y2;X[i+2]=z2;}}
+    if(st===ST.length-1&&NI>2){if(it===NI-2)Xa.set(X);else if(it===NI-1)for(let f=0;f<nf;f++)for(let a=fr[f]*3,c=a+3;a<c;a++)X[a]=(X[a]+Xa[a])/2;}}}
   /* movimiento de cada nodo: R·p + T */
   const M=new Float64Array(n*12);for(let i=0;i<n;i++){const r=i*9,k=i*12,x=X0[i*3],y=X0[i*3+1],z=X0[i*3+2];for(let a=0;a<9;a++)M[k+a]=Rm[r+a];
     if(cut&&!B[i]&&L[i]<1){const f=i*3,w=Math.min(1.25,1/Math.sqrt(L[i])),q=L[i]-w;for(let a=0;a<9;a+=3){const d=(M[k+a]*Fq[f]+M[k+a+1]*Fq[f+1]+M[k+a+2]*Fq[f+2])*q;for(let c=0;c<3;c++)M[k+a+c]=M[k+a+c]*w+d*Fq[f+c];}}
@@ -3713,7 +3714,7 @@ function gxKnots(rg,S,ch){if(ch.length!==1||ch[0].tr||(rg==='sh'&&!ch[0].rep))re
    GX_RD grados del parámetro, y se mezclan las dos vecinas como en gxKnots. Resolverlo en cada postura daba una forma con ruido: la cápsula y
    sus ligamentos se apartaban hasta 8 mm de la media de sus vecinas a 0,5° (contacto con la cabeza humeral), y ni las posturas en la GPU
    podían seguirla. rk: {id, at(s) → postura}, lo pone el rango articular (romRK) */
-const GX_RD=10;
+const GX_RD=5;
 function gxKnotsR(rk,S,nm){const s=rk.s,k=Math.floor(s/GX_RD+1e-7),f=Math.max(0,s/GX_RD-k),opsAt=j=>{const c=rk.cache||(rk.cache=new Map());let o=c.get(j);if(!o){o=poseOps(rk.at(j*GX_RD)).filter(x=>nm.includes(x.jn)).flatMap(x=>x.jn[1]==='h'?gxSplit(x,S):[x]);c.set(j,o);}return o;};
   /* entre dos posturas fijas, en línea recta. Con una curva cúbica por las cuatro más cercanas (probada) la diferencia con el cálculo directo
      entre posturas fijas era la misma: no es error de interpolación, sino el ruido del propio cálculo directo */
