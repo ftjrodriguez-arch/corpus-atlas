@@ -357,7 +357,7 @@ function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(KP.show||!kpCpu
   try{for(;;){let ch;if(J.D){ch=J.D;J.D=null;}else{ch=[];let nv=0;while(J.i<J.L.length&&nv<KP.cjChunk){const m=J.L[J.i++];ch.push(m);nv+=m.geometry.attributes.position.count;}}
       if(ch.length){const c0=performance.now(),pv=MUS_PREV;KP.only=new Set(ch);KP.tch=J.tch;MUS_PREV=' ';/* que no la tome por una postura repetida (cálculo completo) */
         try{deform(J.A);}finally{KP.only=null;KP.tch=null;}const sg=MUS_SIG;MUS_PREV=pv;J.sig=sg;
-        for(const m of ch){const g=m.geometry.attributes;if(J.tch.has(m)){g.position.needsUpdate=true;if(g.normal)g.normal.needsUpdate=true;m.geometry.computeBoundingSphere();}}
+        for(const m of ch){const g=m.geometry.attributes;if(J.tch.has(m)){deformed.add(m);/* ya está deformada: si la postura se abandona, la siguiente la devuelve al reposo (salir de la sentadilla con la forma provisional) */g.position.needsUpdate=true;if(g.normal)g.normal.needsUpdate=true;m.geometry.computeBoundingSphere();}}
         const ms=performance.now()-c0;if(ms>0.5)KP.cjChunk=Math.max(2000,Math.min(400000,Math.round(KP.cjChunk*Math.max(0.5,Math.min(2,budget*0.6/ms)))));}
       if(J.i>=J.L.length&&!J.D){/* terminada: lo que estaba deformado y no se ha tocado vuelve al reposo, como al final de deform */
         for(const m of deformed)if(!J.tch.has(m)){const u=m.userData,g=m.geometry;if(!u.rest)continue;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}

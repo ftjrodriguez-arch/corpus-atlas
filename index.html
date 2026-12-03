@@ -4628,19 +4628,22 @@ function stcMin(T,S,qa,pa,qs,ps){let mn=1e9;/* los dos giros, en una matriz */co
 const STC_K=0.002;
 function stcSoft(T,S,qa,pa,qs,ps){const e=_stm.makeRotationFromQuaternion(_stn.copy(qs).multiply(qa)).elements,t=_stt.copy(pa).sub(ps).applyQuaternion(qs).add(ps),P=T.side[S].pts,g=T.side[S].gb||(T.side[S].gb=new Float64Array(P.length));let mn=1e9;
   for(let i=0;i<P.length;i++){const p=P[i],x=p.x-pa.x,y=p.y-pa.y,z=p.z-pa.z;const v=gxThx(T.map,e[0]*x+e[4]*y+e[8]*z+t.x,e[1]*x+e[5]*y+e[9]*z+t.y,e[2]*x+e[6]*y+e[10]*z+t.z);g[i]=v;if(v<mn)mn=v;}
-  let sm=0;for(let i=0;i<P.length;i++)sm+=Math.exp(-(g[i]-mn)/STC_K);return mn-STC_K*Math.log(sm);}
+  let sm=0;for(let i=0;i<P.length;i++)sm+=Math.exp(-(g[i]-mn)/STC_K);STC_H=mn;/* el mínimo real (interpolado) de esta misma llamada */return mn-STC_K*Math.log(sm);}
+let STC_H=0;
 function stcApply(c,side){const T=stcInit();if(!T)return;
   for(const k of Object.keys(c)){const [node,sx]=k.split('_');if(node!=='acr')continue;const S=sx||side;if(!T.side[S])continue;
     const ja=JOINTS['acr_'+S],js=JOINTS['sc_'+S];if(!ja||!js)continue;const ks='sc'+(sx?'_'+sx:'');
     const ca=c[k],rq=v=>({x:Math.round(v.x*1e3)/1e3,y:Math.round(v.y*1e3)/1e3,z:Math.round(v.z*1e3)/1e3,w:Math.round((v.w||0)*1e3)/1e3}),c0=rq(ca),cs=rq(c[ks]||{x:0,y:0,z:0,w:0}),qs=qOf('sc_'+S,cs),tol=0.003;
     const ck=S+[c0.x,c0.y,c0.z,c0.w,cs.x,cs.y,cs.z,cs.w].join(',');const hit=STC_C.get(ck);if(hit){ca.x+=hit[0];ca.y+=hit[1];continue;}
-    const sd=T.side[S];if(sd.g0s==null){const I=new Q();sd.g0s=stcSoft(T,S,I,ja.pivot,I,js.pivot);}const lo=sd.g0s-tol,hi=sd.g0s+0.012;
+    const sd=T.side[S];if(sd.g0s==null){const I=new Q();sd.g0s=stcSoft(T,S,I,ja.pivot,I,js.pivot);sd.g0h=STC_H;}const lo=sd.g0s-tol,hi=sd.g0s+0.012,loh=sd.g0h-tol;
     const ev=(dx,dy)=>stcSoft(T,S,qOf('acr_'+S,{x:c0.x+dx,y:c0.y+dy,z:c0.z,w:c0.w}),ja.pivot,qs,js.pivot);
     /* corrección mínima (báscula x y rotación y de la escápula) que la deja apoyada a la misma separación que en reposo: pasos de Gauss-Newton
        hacia la banda [g0−3 mm, g0+12 mm] desde (0,0), un número fijo de veces. Antes era una búsqueda en rejilla de 1° (con las entradas
        redondeadas a 0,5°) y la escápula giraba a saltos de 1°; así la corrección es una función continua de la postura */
     let dx=0,dy=0;const h=0.25;
-    for(let it=0;it<6;it++){const m=ev(dx,dy),r=(m<lo?lo:m>hi?hi:m)-m;if(r===0)break;const gx=(ev(dx+h,dy)-m)/h,gy=(ev(dx,dy+h)-m)/h,gg=gx*gx+gy*gy+1e-10;
+    /* la banda se mide con el mínimo suave, que queda por debajo del real; además, el mínimo real no baja de 3 mm por debajo del de reposo
+       (biomecanico-jefe: con solo el suave la escápula entraba hasta 5 mm en el tórax). Con max(), sigue siendo continuo */
+    for(let it=0;it<8;it++){const m=ev(dx,dy),mh=STC_H;let r=(m<lo?lo:m>hi?hi:m)-m;if(mh<loh)r=Math.max(r,loh-mh+0.0005);if(r===0)break;const gx=(ev(dx+h,dy)-m)/h,gy=(ev(dx,dy+h)-m)/h,gg=gx*gx+gy*gy+1e-10;
       let ux=r*gx/gg,uy=r*gy/gg;const L=Math.hypot(ux,uy),f=L>8?8/L:1;dx=_cl(dx+ux*f,-35,35);dy=_cl(dy+uy*f,-35,35);}
     if(STC_C.size>4000)STC_C.clear();STC_C.set(ck,[dx,dy]);ca.x+=dx;ca.y+=dy;}}
 
@@ -5294,7 +5297,7 @@ function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(KP.show||!kpCpu
   try{for(;;){let ch;if(J.D){ch=J.D;J.D=null;}else{ch=[];let nv=0;while(J.i<J.L.length&&nv<KP.cjChunk){const m=J.L[J.i++];ch.push(m);nv+=m.geometry.attributes.position.count;}}
       if(ch.length){const c0=performance.now(),pv=MUS_PREV;KP.only=new Set(ch);KP.tch=J.tch;MUS_PREV=' ';/* que no la tome por una postura repetida (cálculo completo) */
         try{deform(J.A);}finally{KP.only=null;KP.tch=null;}const sg=MUS_SIG;MUS_PREV=pv;J.sig=sg;
-        for(const m of ch){const g=m.geometry.attributes;if(J.tch.has(m)){g.position.needsUpdate=true;if(g.normal)g.normal.needsUpdate=true;m.geometry.computeBoundingSphere();}}
+        for(const m of ch){const g=m.geometry.attributes;if(J.tch.has(m)){deformed.add(m);/* ya está deformada: si la postura se abandona, la siguiente la devuelve al reposo (salir de la sentadilla con la forma provisional) */g.position.needsUpdate=true;if(g.normal)g.normal.needsUpdate=true;m.geometry.computeBoundingSphere();}}
         const ms=performance.now()-c0;if(ms>0.5)KP.cjChunk=Math.max(2000,Math.min(400000,Math.round(KP.cjChunk*Math.max(0.5,Math.min(2,budget*0.6/ms)))));}
       if(J.i>=J.L.length&&!J.D){/* terminada: lo que estaba deformado y no se ha tocado vuelve al reposo, como al final de deform */
         for(const m of deformed)if(!J.tch.has(m)){const u=m.userData,g=m.geometry;if(!u.rest)continue;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}
