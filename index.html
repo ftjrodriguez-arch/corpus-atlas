@@ -3635,12 +3635,13 @@ function* gxGroupGen(T,S){const key=T[0]+S,G0=GX[key];if(G0&&G0.vr===GEOV&&G0.ml
   const gs=list.map(x=>x.geometry.uuid).join();let G=GX[key];if(!G||G.gs!==gs){const sk=PP.ok||PP.gen?ppSysKey():'',N=(PP.ok&&(yield* ppGrafoGen(T,S,list)))||(yield* gxBuildGen(S,T,list));N._sk=sk;/* preparación guardada; _sk: mallas con las que se hizo */G=GX[key];/* si mientras tanto lo ha creado otra llamada, vale ese: las piezas ya están asociadas a él */if(!G||G.gs!==gs){G=GX[key]=N;G.gs=gs;}}G.vr=GEOV;G.ml=meshes.length;return G;}
 function gxGroup(T,S){const G=GX[T[0]+S];if(G&&G.vr===GEOV&&G.ml===meshes.length)return G;const g=gxGroupGen(T,S);let r;do r=g.next();while(!r.done);return r.value;}
 /* nodos de varios grupos juntos, con sus movimientos en esta postura; 0 es el tronco y 1 el húmero */
-function gxPool(S,sp,sig){const Gs=GX_PG.map(k=>gxGroup(GX_T.find(t=>t[0]===k),S));if(Gs.some(g=>!g))return null;let P=GX['nodos'+S];
+function gxPool(S,sp,sig,KN,ch){const Gs=GX_PG.map(k=>gxGroup(GX_T.find(t=>t[0]===k),S));if(Gs.some(g=>!g))return null;let P=GX['nodos'+S];
   if(!P||P.Gs.some((g,i)=>g!==Gs[i])){const off=[];let N=2;for(const g of Gs){off.push(N);N+=g.n;}P=GX['nodos'+S]={Gs,off,M:new Float64Array(N*12),sig:null};}
-  if(P.sig!==sig){Gs.forEach((g,k)=>{gxSolve(g,S,sp,sig);P.M.set(g.M,P.off[k]*12);});P.M.set(Gs[0].FR[1],0);P.M.set(Gs[0].FR[4],12);P.sig=sig;}return P;}
-function gxSkin(m,S,sp,sig,out){const u=m.userData,tub=GX_TUB.test(BS(u.sys)),isP=x=>GX_PA.test(x.userData.c.en)||GX_PT.test(x.userData.c.en);if(!m.geometry.index)return null;
+  if(P.sig!==sig){/* con posturas fijas, la misma mezcla que los músculos */if(KN){Gs.forEach((g,k)=>{gxBlendG(g,S,ch,KN,sig);P.M.set(g.Mb,P.off[k]*12);});P.M.set(Gs[0].FRb[1],0);P.M.set(Gs[0].FRb[4],12);}
+    else{const sq=sig.slice(0,sig.lastIndexOf('|'));Gs.forEach((g,k)=>{gxSolve(g,S,sp,sq);P.M.set(g.M,P.off[k]*12);});P.M.set(Gs[0].FR[1],0);P.M.set(Gs[0].FR[4],12);}P.sig=sig;}return P;}
+function gxSkin(m,S,sp,sig,out,KN,ch){const u=m.userData,tub=GX_TUB.test(BS(u.sys)),isP=x=>GX_PA.test(x.userData.c.en)||GX_PT.test(x.userData.c.en);if(!m.geometry.index)return null;
   if(tub){if(u.gxFar===undefined){const c=JOINTS['shoulder_'+S].pivot,b=restSph(m);u.gxFar=b.center.distanceTo(c)>b.radius+0.16;}if(u.gxFar||SCAPNV.test(u.c.en)||TRNK_W.test(u.c.en))return null;}else if(!isP(m))return null;
-  const N=gxPool(S,sp,sig);if(!N)return null;const list=tub?[m]:meshes.filter(x=>x.userData.sys===u.sys&&x.userData.c&&x.userData.c.side===u.c.side&&isP(x)&&x.geometry.index).sort(gxOrd);
+  const N=gxPool(S,sp,sig,KN,ch);if(!N)return null;const list=tub?[m]:meshes.filter(x=>x.userData.sys===u.sys&&x.userData.c&&x.userData.c.side===u.c.side&&isP(x)&&x.geometry.index).sort(gxOrd);
   const gs=list.map(x=>x.geometry.uuid).join(),key=(tub?'tubo'+u.c.id:'piel'+u.sys)+S;let P=GX[key];
   if(!P||P.gs!==gs||P.N!==N){const T=stcInit(),H=new Map(),V=[],cls=[],nb=[],rep=new Map(),c=JOINTS['shoulder_'+S].pivot,fl=S==='R'?-1:1;
     for(const x of list){const R=x.userData.rest||x.geometry.attributes.position.array,n=R.length/3,I=x.geometry.index.array,r=new Int32Array(n),k=tub?3:GX_PA.test(x.userData.c.en)?1:2;
@@ -3678,13 +3679,16 @@ function gxFine(m,bd,M,FR,full){const u=m.userData;const R=u.rest||m.geometry.at
     return A;}
 /* picos: lo que un punto se aparta de la media de sus vecinos más de 2,5 mm (y 0,15 aristas) que en reposo, girado con el tejido, se quita */
 let GXP=new Float64Array(0),GXQ=GXP;
-function gxSpike(m,bd,A){const u=m.userData,R=u.rest||m.geometry.attributes.position.array,{tp,MM}=bd,ids=tp.ids,n=ids.length;if(GXP.length<R.length){GXP=new Float64Array(R.length);GXQ=new Float64Array(R.length);}const P=GXP,B=GXQ;
-  const T=bd.sp||(bd.sp=(()=>{const l0=new Float32Array(n*4),of=new Int32Array(n+1),q0=new Map(ids.map((i,k)=>[i,k]));for(let k=0;k<n;k++)of[k+1]=of[k]+tp.NB[k].length;const nb=new Int32Array(of[n]),nk=new Int32Array(of[n]);
+/* Lt (opcional): lo que cada punto debe apartarse de la media de sus vecinos, en coordenadas del mundo; si no, lo de reposo girado con el tejido */
+function gxSpikeT(m,bd){const u=m.userData,R=u.rest||m.geometry.attributes.position.array,{tp}=bd,ids=tp.ids,n=ids.length;
+  return bd.sp||(bd.sp=(()=>{const l0=new Float32Array(n*4),of=new Int32Array(n+1),q0=new Map(ids.map((i,k)=>[i,k]));for(let k=0;k<n;k++)of[k+1]=of[k]+tp.NB[k].length;const nb=new Int32Array(of[n]),nk=new Int32Array(of[n]);
     for(let k=0;k<n;k++){const i=ids[k],l=tp.NB[k],v=l.length||1;let x=0,y=0,z=0,e=0;l.forEach((j,c)=>{nb[of[k]+c]=j*3;nk[of[k]+c]=q0.get(j);x+=R[j*3];y+=R[j*3+1];z+=R[j*3+2];e+=Math.hypot(R[j*3]-R[i*3],R[j*3+1]-R[i*3+1],R[j*3+2]-R[i*3+2]);});l0[k*4]=R[i*3]-x/v;l0[k*4+1]=R[i*3+1]-y/v;l0[k*4+2]=R[i*3+2]-z/v;l0[k*4+3]=0.0025+0.15*e/v;}
-    return {l0,of,nb,nk,all:Int32Array.from(ids,(i,k)=>k),mk:new Int32Array(n),st:0};})()),{l0,of,nb,nk}=T;
+    return {l0,of,nb,nk,all:Int32Array.from(ids,(i,k)=>k),mk:new Int32Array(n),st:0};})());}
+function gxSpike(m,bd,A,Lt){const u=m.userData,R=u.rest||m.geometry.attributes.position.array,{tp,MM}=bd,ids=tp.ids,n=ids.length;if(GXP.length<R.length){GXP=new Float64Array(R.length);GXQ=new Float64Array(R.length);}const P=GXP,B=GXQ;
+  const T=gxSpikeT(m,bd),{l0,of,nb,nk}=T;
   for(let k=0;k<n;k++){const i=ids[k],o=i*3,M=i*12,x=R[o],y=R[o+1],z=R[o+2];P[o]=MM[M]*x+MM[M+1]*y+MM[M+2]*z+MM[M+9]+A[o];P[o+1]=MM[M+3]*x+MM[M+4]*y+MM[M+5]*z+MM[M+10]+A[o+1];P[o+2]=MM[M+6]*x+MM[M+7]*y+MM[M+8]*z+MM[M+11]+A[o+2];}
   let L=T.all;const mv=new Set();for(let it=0;it<5;it++){const C=[];for(let h=0;h<L.length;h++){const k=L[h],a=of[k],b=of[k+1],v=b-a;if(v<3)continue;const i=ids[k],p=i*3,M=i*12,q=k*4;let sx=0,sy=0,sz=0;for(let j=a;j<b;j++){const c=nb[j];sx+=P[c];sy+=P[c+1];sz+=P[c+2];}
-      const x=P[p]-sx/v-(MM[M]*l0[q]+MM[M+1]*l0[q+1]+MM[M+2]*l0[q+2]),y=P[p+1]-sy/v-(MM[M+3]*l0[q]+MM[M+4]*l0[q+1]+MM[M+5]*l0[q+2]),z=P[p+2]-sz/v-(MM[M+6]*l0[q]+MM[M+7]*l0[q+1]+MM[M+8]*l0[q+2]),d=x*x+y*y+z*z;if(d<=l0[q+3]*l0[q+3])continue;
+      const x=P[p]-sx/v-(Lt?Lt[k*3]:MM[M]*l0[q]+MM[M+1]*l0[q+1]+MM[M+2]*l0[q+2]),y=P[p+1]-sy/v-(Lt?Lt[k*3+1]:MM[M+3]*l0[q]+MM[M+4]*l0[q+1]+MM[M+5]*l0[q+2]),z=P[p+2]-sz/v-(Lt?Lt[k*3+2]:MM[M+6]*l0[q]+MM[M+7]*l0[q+1]+MM[M+8]*l0[q+2]),d=x*x+y*y+z*z;if(d<=l0[q+3]*l0[q+3])continue;
       const f=1-l0[q+3]/Math.sqrt(d);C.push(k);B[p]=P[p]-f*x;B[p+1]=P[p+1]-f*y;B[p+2]=P[p+2]-f*z;}
     if(!C.length)break;T.st++;const N=[];for(const k of C){const p=ids[k]*3;P[p]=B[p];P[p+1]=B[p+1];P[p+2]=B[p+2];mv.add(k);if(T.mk[k]!==T.st){T.mk[k]=T.st;N.push(k);}for(let j=of[k];j<of[k+1];j++){const c=nk[j];if(T.mk[c]!==T.st){T.mk[c]=T.st;N.push(c);}}}L=N;}
   for(const k of mv){const i=ids[k],o=i*3,M=i*12,x=R[o],y=R[o+1],z=R[o+2];A[o]=P[o]-(MM[M]*x+MM[M+1]*y+MM[M+2]*z+MM[M+9]);A[o+1]=P[o+1]-(MM[M+3]*x+MM[M+4]*y+MM[M+5]*z+MM[M+10]);A[o+2]=P[o+2]-(MM[M+6]*x+MM[M+7]*y+MM[M+8]*z+MM[M+11]);}
@@ -3708,7 +3712,9 @@ function gxKnots(rg,S,ch){if(ch.length!==1||ch[0].tr||(rg==='sh'&&!ch[0].rep))re
    podían seguirla. rk: {id, at(s) → postura}, lo pone el rango articular (romRK) */
 const GX_RD=10;
 function gxKnotsR(rk,S,nm){const s=rk.s,k=Math.floor(s/GX_RD+1e-7),f=Math.max(0,s/GX_RD-k),opsAt=j=>{const c=rk.cache||(rk.cache=new Map());let o=c.get(j);if(!o){o=poseOps(rk.at(j*GX_RD)).filter(x=>nm.includes(x.jn)).flatMap(x=>x.jn[1]==='h'?gxSplit(x,S):[x]);c.set(j,o);}return o;};
-  const L=f<1e-5?[[k,1]]:[[k,1-f],[k+1,f]],r=L.map(([j,w])=>{const o=opsAt(j);return {key:'r'+rk.id+'|'+S+'|'+j,w,rest:!o.length,op:()=>o};});r.sp=true;return r;}/* sp: en el rango del hombro gxBlend quita los picos de la mezcla (también en una postura fija: con la escápula nueva quedaban en el trapecio a 180°) */
+  /* entre dos posturas fijas, en línea recta. Con una curva cúbica por las cuatro más cercanas (probada) la diferencia con el cálculo directo
+     entre posturas fijas era la misma: no es error de interpolación, sino el ruido del propio cálculo directo */
+  const L=f<1e-5?[[k,1]]:[[k,1-f],[k+1,f]],r=L.map(([j,w])=>{const o=opsAt(j);return {key:'r'+rk.id+'|'+S+'|'+j,w,rest:!o.length,op:()=>o};});r.sp=true;return r;}
 /* prepara entre fotogramas las posturas fijas de los grafos que necesitará la postura A (cada una era una tarea de ~0,5 s a ×6 dentro de deform) */
 function* gxWarmGen(A){const ops=poseOps(A);ops.rk=A.rk;for(const rg in GX_REG)for(const S of ['R','L']){const nm=GX_REG[rg].j.map(j=>j+'_'+S),ch=ops.filter(o=>nm.includes(o.jn));if(!ch.length)continue;
     const KN=gxKnots(rg,S,ch)||(rg==='sh'&&ops.rk?gxKnotsR(ops.rk,S,nm):null);if(!KN)continue;
@@ -3723,30 +3729,56 @@ const gxCap=M=>{if(M.size>160)M.delete(M.keys().next().value);};
 function gxKnotG(G,S,q){G.kn=G.kn||new Map();let s=G.kn.get(q.key);if(s){G.kn.delete(q.key);G.kn.set(q.key,s);return s;}const g=gxKnotGen(G,S,q);let r;do r=g.next();while(!r.done);return r.value;}
 function* gxKnotGen(G,S,q){G.kn=G.kn||new Map();let s=G.kn.get(q.key);if(s)return s;const n=G.n,o=q.op(),ops=Array.isArray(o)?o:o.jn[1]==='h'?gxSplit(o,S):[o];yield* gxSolveG(G,S,()=>ops,'f'+q.key);const P=gxSeed(G,ops,G.FR),M=G.M.slice(),N=new Float64Array(n*12);
   for(let i=0;i<n;i++){const k=i*12;for(let a=0;a<3;a++){for(let c=0;c<3;c++)N[k+a*3+c]=P[k+a]*M[k+c]+P[k+3+a]*M[k+3+c]+P[k+6+a]*M[k+6+c];N[k+9+a]=P[k+a]*(M[k+9]-P[k+9])+P[k+3+a]*(M[k+10]-P[k+10])+P[k+6+a]*(M[k+11]-P[k+11]);}}
-  gxCap(G.kn);G.kn.set(q.key,s={M,N,FR:G.FR});return s;}
-function gxKnotP(m,bd,s,q){bd.kn=bd.kn||new Map();const d=bd.kn.get(q.key);if(d){bd.kn.delete(q.key);bd.kn.set(q.key,d);return;}const A0=gxFine(m,bd,s.M,s.FR,true),A=gxSpike(m,bd,A0.slice()),D=new Float32Array(A.length),MM=bd.MM;for(const i of bd.tp.ids){const p=bd.pin[i]&&s.FR[bd.pin[i]],T=p||MM,k=p?0:i*12,o=i*3,x=A[o]-(p?A0[o]:0),y=A[o+1]-(p?A0[o+1]:0),z=A[o+2]-(p?A0[o+2]:0);for(let a=0;a<3;a++)D[o+a]=T[k+a]*x+T[k+3+a]*y+T[k+6+a]*z;}gxCap(bd.kn);bd.kn.set(q.key,D);}
-function gxBlend(m,G,bd,S,ch,KN,sig){const u=m.userData,n=G.n;
-  for(const q of KN)if(!q.rest)gxKnotP(m,bd,gxKnotG(G,S,q),q);
+  gxCap(G.kn);G.kn.set(q.key,s={M,N,FR:G.FR,P});return s;}
+/* cada punto de la pieza en una postura fija, en el sistema del giro repartido de sus nodos (gxSeed: giros puros que cambian poco a poco con
+   la postura) o, si está fijo, en el de su hueso: Y. Y Lp: lo que se aparta de la media de sus vecinos, en ese mismo sistema.
+   Antes se guardaba en el sistema de los nodos ya resueltos, y la mezcla de esos nodos puede ser casi singular (en el supraespinoso a 160° de
+   abducción, determinante 0,001: el punto quedaba a 40 cm de su sitio en el sistema local y la mezcla de dos posturas lo dejaba fuera) */
+function gxKnotP(m,bd,s,q){bd.kn=bd.kn||new Map();const d=bd.kn.get(q.key);if(d){bd.kn.delete(q.key);bd.kn.set(q.key,d);return;}const A0=gxFine(m,bd,s.M,s.FR,true),A=gxSpike(m,bd,A0.slice()),MM=bd.MM;
+  const R=m.userData.rest||m.geometry.attributes.position.array,ids=bd.tp.ids,NB=bd.tp.NB,Y=new Float32Array(A.length),Lp=new Float32Array(ids.length*3),X=new Float64Array(A.length),T=new Float64Array(12);
+  for(const i of ids){const o=i*3,k=i*12;for(let a=0;a<3;a++)X[o+a]=MM[k+a*3]*R[o]+MM[k+a*3+1]*R[o+1]+MM[k+a*3+2]*R[o+2]+MM[k+9+a]+A[o+a];}
+  for(let h=0;h<ids.length;h++){const i=ids[h],o=i*3,p=bd.pin[i]&&s.FR[bd.pin[i]];if(p){for(let a=0;a<12;a++)T[a]=p[a];}else{gxM(bd,s.P,i);T.set(KXM);}gxInv3(T,0);
+    const x=X[o]-T[9],y=X[o+1]-T[10],z=X[o+2]-T[11];for(let a=0;a<3;a++)Y[o+a]=KXI[a*3]*x+KXI[a*3+1]*y+KXI[a*3+2]*z;
+    const l=NB[h],v=l.length;if(!v)continue;let ex=X[o],ey=X[o+1],ez=X[o+2];for(const j of l){ex-=X[j*3]/v;ey-=X[j*3+1]/v;ez-=X[j*3+2]/v;}for(let a=0;a<3;a++)Lp[h*3+a]=KXI[a*3]*ex+KXI[a*3+1]*ey+KXI[a*3+2]*ez;}
+  gxCap(bd.kn);bd.kn.set(q.key,{Y,Lp});}
+/* inversa de la parte 3×3 de M desde k (en KXI) */
+const KXI=new Float64Array(9);
+function gxInv3(M,k){const a=M[k],b=M[k+1],c=M[k+2],d=M[k+3],e=M[k+4],f=M[k+5],g=M[k+6],h=M[k+7],i=M[k+8],A=e*i-f*h,B=f*g-d*i,C=d*h-e*g,t=a*A+b*B+c*C,r=Math.abs(t)>1e-12?1/t:0;
+  KXI[0]=A*r;KXI[1]=(c*h-b*i)*r;KXI[2]=(b*f-c*e)*r;KXI[3]=B*r;KXI[4]=(a*i-c*g)*r;KXI[5]=(c*d-a*f)*r;KXI[6]=C*r;KXI[7]=(b*g-a*h)*r;KXI[8]=(a*e-b*d)*r;}
+/* movimiento de los nodos del grupo mezclando sus posturas fijas (G.Mb, G.FRb). sig ya lleva el modo y las posturas fijas */
+function gxBlendG(G,S,ch,KN,sig){const n=G.n;for(const q of KN)if(!q.rest)gxKnotG(G,S,q);
   if(G.bs!==sig){const FR=G.g.m.map(l=>l&&gxMat(ch,l)),P=gxSeed(G,ch.flatMap(o=>o.jn[1]==='h'?gxSplit(o,S):[o]),FR),M=G.Mb||(G.Mb=new Float64Array(n*12)),N=new Float64Array(12);
     for(let i=0;i<n;i++){const k=i*12;N.fill(0);for(const q of KN){if(q.rest){N[0]+=q.w;N[4]+=q.w;N[8]+=q.w;continue;}const s=G.kn.get(q.key).N;for(let a=0;a<12;a++)N[a]+=q.w*s[k+a];}
       for(let a=0;a<9;a+=3){for(let c=0;c<3;c++)M[k+a+c]=P[k+a]*N[c]+P[k+a+1]*N[3+c]+P[k+a+2]*N[6+c];M[k+9+a/3]=P[k+a]*N[9]+P[k+a+1]*N[10]+P[k+a+2]*N[11]+P[k+9+a/3];}}
-    G.FRb=FR;G.bs=sig;}
-  const R=u.rest||m.geometry.attributes.position.array,nv=R.length/3,A=bd.Ab&&bd.Ab.length===nv*3?bd.Ab:(bd.Ab=new Float32Array(nv*3)),MM=bd.MM||(bd.MM=new Float64Array(nv*12)),Ds=KN.filter(q=>!q.rest).map(q=>[q.w,bd.kn.get(q.key)]);
-  for(const i of bd.tp.ids){gxM(bd,G.Mb,i);MM.set(KXM,i*12);const o=i*3,f=bd.pin[i]&&G.FRb[bd.pin[i]];
-    let dx=0,dy=0,dz=0;for(let k=0;k<Ds.length;k++){const w=Ds[k][0],D=Ds[k][1];dx+=w*D[o];dy+=w*D[o+1];dz+=w*D[o+2];}
-    if(f){const x=R[o],y=R[o+1],z=R[o+2];for(let a=0;a<3;a++)A[o+a]=f[a*3]*(x+dx)+f[a*3+1]*(y+dy)+f[a*3+2]*(z+dz)+f[9+a]-(KXM[a*3]*x+KXM[a*3+1]*y+KXM[a*3+2]*z+KXM[9+a]);}
-    else{const x=dx,y=dy,z=dz;for(let a=0;a<3;a++)A[o+a]=KXM[a*3]*x+KXM[a*3+1]*y+KXM[a*3+2]*z;}}
-  /* rango del hombro entre dos posturas fijas: un punto que en una sale del hueso y en la otra no queda, mezclado, apartado de sus vecinos (picos de 6–13 mm en el trapecio, el elevador o el subclavio): se quitan como en el cálculo directo */
-  bd.A=KN.sp?gxSpike(m,bd,A):A;bd.sig=sig;}
+    G.FRb=FR;G.Pb=P;G.bs=sig;}
+  return G;}
+function gxBlend(m,G,bd,S,ch,KN,sig){const u=m.userData;
+  for(const q of KN)if(!q.rest)gxKnotP(m,bd,gxKnotG(G,S,q),q);
+  gxBlendG(G,S,ch,KN,sig);
+  /* posición: la mezcla de las Y de cada postura fija, llevada con el giro repartido de esta postura (o con su hueso, si está fijo). En una
+     postura fija es exactamente la del cálculo directo. MM (con la que también giran las normales): la mezcla de los nodos, como antes */
+  const R=u.rest||m.geometry.attributes.position.array,nv=R.length/3,A=bd.Ab&&bd.Ab.length===nv*3?bd.Ab:(bd.Ab=new Float32Array(nv*3)),MM=bd.MM||(bd.MM=new Float64Array(nv*12)),ids=bd.tp.ids,nk=ids.length,
+    Ks=KN.map(q=>[q.w,q.rest?null:bd.kn.get(q.key)]),sp=KN.sp&&KN.length>1,Lw=sp?(bd.Lw&&bd.Lw.length===nk*3?bd.Lw:(bd.Lw=new Float32Array(nk*3))):null,l0=sp?gxSpikeT(m,bd).l0:null,T=new Float64Array(12);
+  for(let h=0;h<nk;h++){const i=ids[h],o=i*3,f=bd.pin[i]&&G.FRb[bd.pin[i]];if(f){for(let a=0;a<12;a++)T[a]=f[a];}else{gxM(bd,G.Pb,i);T.set(KXM);}gxM(bd,G.Mb,i);MM.set(KXM,i*12);
+    let y0=0,y1=0,y2=0,e0=0,e1=0,e2=0;for(const [w,K] of Ks){if(K){y0+=w*K.Y[o];y1+=w*K.Y[o+1];y2+=w*K.Y[o+2];if(sp){e0+=w*K.Lp[h*3];e1+=w*K.Lp[h*3+1];e2+=w*K.Lp[h*3+2];}}else{y0+=w*R[o];y1+=w*R[o+1];y2+=w*R[o+2];if(sp){e0+=w*l0[h*4];e1+=w*l0[h*4+1];e2+=w*l0[h*4+2];}}}
+    for(let a=0;a<3;a++){A[o+a]=T[a*3]*y0+T[a*3+1]*y1+T[a*3+2]*y2+T[9+a]-(KXM[a*3]*R[o]+KXM[a*3+1]*R[o+1]+KXM[a*3+2]*R[o+2]+KXM[9+a]);if(sp)Lw[h*3+a]=T[a*3]*e0+T[a*3+1]*e1+T[a*3+2]*e2;}}
+  /* rango del hombro entre dos posturas fijas: lo que queda apartado de sus vecinos se quita como en el cálculo directo, pero frente a la mezcla
+     de lo que cada punto se aparta de sus vecinos en las posturas fijas (no frente al reposo): en la propia postura fija no cambia nada (con
+     gxSpike normal, que no es idempotente, el dorsal ancho se movía hasta 6 mm en ella) */
+  if(sp)gxSpike(m,bd,A,Lw);
+  bd.A=A;bd.sig=sig;}
 function gxFor(m,ops,rg){const u=m.userData,c=u.c,S=c.side==='derecho'?'R':c.side==='izquierdo'?'L':null;if(!S||GXL&&GXL.has(rg+S))return null;const g=GX_REG[rg],nm=g.j.map(j=>j+'_'+S),ch=ops.filter(o=>nm.includes(o.jn));if(!ch.length)return null;
   const bs=BS(u.sys);if(!(GX_TUB.test(bs)||/^(muscular|articular|piel|fascia)$/.test(bs))||g.b.some(b=>!bsdf(b[0],S)))return null;
   const sig=(MUS_HQ?'q':'v')+ch.map(o=>o.jn+[o.ax.x,o.ax.y,o.ax.z,o.ang].map(v=>v.toFixed(6))).join('|'),sp=()=>ch.flatMap(o=>o.jn[1]==='h'?gxSplit(o,S):[o]),out=(G,bd)=>({G,bd,k0:ops.indexOf(ch[0]),ch:ch.map(o=>ops.indexOf(o))});
-  if(bs==='piel'||GX_TUB.test(bs))return rg==='sh'?gxSkin(m,S,sp,sig,out):null;
+  /* el resultado depende del modo (posturas fijas mezcladas o cálculo directo): va en la firma. Si no, el que se calculaba antes con la misma
+     postura (por ejemplo, la contracción concéntrica, que es directa, y el rango articular, que mezcla) se quedaba */
+  const KN=gxKnots(rg,S,ch)||(rg==='sh'&&ops.rk?gxKnotsR(ops.rk,S,nm):null),msig=sig+(KN?'|k'+KN.map(q=>q.key).join(','):'|d');
+  if(bs==='piel'||GX_TUB.test(bs))return rg==='sh'?gxSkin(m,S,sp,msig,out,KN,ch):null;
   const T=GX_T.find(t=>(t[4].reg||'sh')===rg&&(bs==='fascia'?t[4].inv&&t[4].inv.test(c.en):t[1].test(c.en)));if(!T)return null;const G=gxGroup(T,S);if(!G)return null;
-  const bd=gxBind(m,G,T,S),KN=gxKnots(rg,S,ch)||(rg==='sh'&&ops.rk?gxKnotsR(ops.rk,S,nm):null);
-  if(KN){if(bd.sig!==sig)gxBlend(m,G,bd,S,ch,KN,sig);return out(G,bd);}
+  const bd=gxBind(m,G,T,S);
+  if(KN){if(bd.sig!==msig)gxBlend(m,G,bd,S,ch,KN,msig);return out(G,bd);}
   gxSolve(G,S,sp,sig);
-  if(bd.sig!==sig){bd.A=gxSpike(m,bd,gxFine(m,bd,G.M,G.FR,MUS_HQ));bd.sig=sig;}
+  if(bd.sig!==msig){bd.A=gxSpike(m,bd,gxFine(m,bd,G.M,G.FR,MUS_HQ));bd.sig=msig;}
   return out(G,bd);}
 /* ───── Preparación por partes ─────
    Lo que se calcula una sola vez (campos de distancia de los huesos, grafos, reparto de cada pieza, pesos y posturas fijas) se hace en
@@ -4714,8 +4746,9 @@ function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.sk
   const tD=performance.now();deform(active);KP.cpuAt=performance.now();KP.cpuMs=KP.cpuAt-tD;fin();
 }
 /* el rango articular que se está mostrando: su parámetro s y la postura en cualquier otro punto del mismo movimiento (para las posturas fijas
-   del grafo del hombro, gxKnotsR). El id cambia con el movimiento, el lado y la articulación */
-function romRK(s){if(!curM||!curJ)return undefined;const J=curJ,M=curM,side=romSide;return {id:kpOid(J)+'|'+kpOid(M)+'|'+side,s,at:t=>{const a0=angle,j0=curJ,m0=curM,r0=romSide;angle=t;curJ=J;curM=M;romSide=side;try{return Object.entries(comps(t)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));}finally{angle=a0;curJ=j0;curM=m0;romSide=r0;}}};}
+   del grafo del hombro, gxKnotsR). El id cambia con el movimiento, el lado y la articulación. Las articulaciones van en el mismo orden que en
+   applyPose (de distal a proximal): el giro de cada una se aplica sobre el pivote de reposo, y en otro orden la postura fija era otra */
+function romRK(s){if(!curM||!curJ)return undefined;const J=curJ,M=curM,side=romSide;return {id:kpOid(J)+'|'+kpOid(M)+'|'+side,s,at:t=>{const a0=angle,j0=curJ,m0=curM,r0=romSide;angle=t;curJ=J;curM=M;romSide=side;try{return kpSort(Object.entries(comps(t)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})));}finally{angle=a0;curJ=j0;curM=m0;romSide=r0;}}};}
 /* var: applyPose puede ejecutarse antes de llegar a esta línea */
 var GXT=0,GXA=0;
 /* cadena proximal real: el húmero cuelga de la escápula (acromioclavicular y esternoclavicular), no solo del tronco */
@@ -5295,7 +5328,7 @@ function kpCpuStart(A,fin){if(KP.cj){KP.cj.next=[A,fin];return;}kpWarm(A);
   KP.cj={A,fin,L:[...B,...L],D:D.length?D:null,i:0,tch:new Set(),next:null,ms:0};}
 function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(KP.show||!kpCpuWant()){/* ya se dibuja con las claves (al parar, kpSync coloca la postura en la CPU) o ya no toca: se abandona */KP.cj=null;return;}
   try{for(;;){let ch;if(J.D){ch=J.D;J.D=null;}else{ch=[];let nv=0;while(J.i<J.L.length&&nv<KP.cjChunk){const m=J.L[J.i++];ch.push(m);nv+=m.geometry.attributes.position.count;}}
-      if(ch.length){const c0=performance.now(),pv=MUS_PREV;KP.only=new Set(ch);KP.tch=J.tch;MUS_PREV=' ';/* que no la tome por una postura repetida (cálculo completo) */
+      if(ch.length){const c0=performance.now(),pv=MUS_PREV;KP.only=new Set(ch);KP.tch=J.tch;MUS_PREV='\u0000';/* que no la tome por una postura repetida (cálculo completo) */
         try{deform(J.A);}finally{KP.only=null;KP.tch=null;}const sg=MUS_SIG;MUS_PREV=pv;J.sig=sg;
         for(const m of ch){const g=m.geometry.attributes;if(J.tch.has(m)){deformed.add(m);/* ya está deformada: si la postura se abandona, la siguiente la devuelve al reposo (salir de la sentadilla con la forma provisional) */g.position.needsUpdate=true;if(g.normal)g.normal.needsUpdate=true;m.geometry.computeBoundingSphere();}}
         const ms=performance.now()-c0;J.ms+=ms;if(ms>0.5)KP.cjChunk=Math.max(2000,Math.min(400000,Math.round(KP.cjChunk*Math.max(0.5,Math.min(2,budget*0.6/ms)))));}

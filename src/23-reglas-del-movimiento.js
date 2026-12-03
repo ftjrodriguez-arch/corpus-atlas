@@ -126,8 +126,9 @@ function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.sk
   const tD=performance.now();deform(active);KP.cpuAt=performance.now();KP.cpuMs=KP.cpuAt-tD;fin();
 }
 /* el rango articular que se está mostrando: su parámetro s y la postura en cualquier otro punto del mismo movimiento (para las posturas fijas
-   del grafo del hombro, gxKnotsR). El id cambia con el movimiento, el lado y la articulación */
-function romRK(s){if(!curM||!curJ)return undefined;const J=curJ,M=curM,side=romSide;return {id:kpOid(J)+'|'+kpOid(M)+'|'+side,s,at:t=>{const a0=angle,j0=curJ,m0=curM,r0=romSide;angle=t;curJ=J;curM=M;romSide=side;try{return Object.entries(comps(t)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));}finally{angle=a0;curJ=j0;curM=m0;romSide=r0;}}};}
+   del grafo del hombro, gxKnotsR). El id cambia con el movimiento, el lado y la articulación. Las articulaciones van en el mismo orden que en
+   applyPose (de distal a proximal): el giro de cada una se aplica sobre el pivote de reposo, y en otro orden la postura fija era otra */
+function romRK(s){if(!curM||!curJ)return undefined;const J=curJ,M=curM,side=romSide;return {id:kpOid(J)+'|'+kpOid(M)+'|'+side,s,at:t=>{const a0=angle,j0=curJ,m0=curM,r0=romSide;angle=t;curJ=J;curM=M;romSide=side;try{return kpSort(Object.entries(comps(t)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})));}finally{angle=a0;curJ=j0;curM=m0;romSide=r0;}}};}
 /* var: applyPose puede ejecutarse antes de llegar a esta línea */
 var GXT=0,GXA=0;
 /* cadena proximal real: el húmero cuelga de la escápula (acromioclavicular y esternoclavicular), no solo del tronco */
