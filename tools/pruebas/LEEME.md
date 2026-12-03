@@ -25,6 +25,16 @@ contacto con los huesos, carga de mallas o posturas de `CTESTS`). Con el servido
 - `regresion.js`: la forma depende solo de la postura. Compara vértice a vértice varias pruebas clínicas (en orden directo e
   inverso) y posturas del lado izquierdo con páginas recién abiertas, y comprueba la vuelta exacta al reposo.
   Segundo argumento opcional: ids de `CTESTS` separados por comas.
+  También compara la mezcla de posturas fijas del hombro (`gxKnotsR`) con el cálculo directo puro en flexión y abducción
+  (`SOLO_MEZCLA=1` hace solo esta parte). El cálculo directo oscila por sí mismo (la cápsula se mueve 2–4 mm por grado), así que
+  entre posturas fijas no es una referencia exacta. Criterio:
+  · en cada postura fija (cada h = `GX_RD`, 10°), todas las piezas ≤ 0,5 mm;
+  · entre posturas fijas, cada músculo ≤ 3 mm y ≤ la oscilación del propio directo en ese tramo, con 1 mm como mínimo (lo que se
+    exigía antes). La oscilación se mide con h/4 (2,5°): la mayor desviación del directo respecto a la media de sus vecinas a ±2,5°
+    en los tres puntos interiores del tramo. Es una tolerancia por pieza y tramo, y la salida dice la mayor usada;
+  · cápsula y ligamentos (sistema articular): solo continuidad (desviación de la mezcla respecto a la media de sus vecinas a
+    ±0,625° ≤ 0,5 mm) y ningún pico (como `picos.js`: un punto que se aparta de sus vecinos 6 mm más que en reposo y 4 veces más
+    que ellos).
 - `hrorden.js`: si la alta resolución llega con una postura ya puesta, el resultado es el mismo que si se carga antes.
 - `preparacion.js`: la preparación por partes no cambia el resultado. Compara los bytes de posiciones y normales, sin redondear, con
   páginas donde se ha esperado: campos de distancia y grafos con las piezas movidas a medias; estado de la sentadilla y la marcha al preparar su
