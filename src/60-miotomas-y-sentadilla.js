@@ -145,13 +145,13 @@ function sqOps(k,S,q){const jn=k+'_'+S,J=JOINTS[jn];
     if(ang<1e-6)return [];const sp=ankleSplit({jn,ang,ax,p:J.pivot,cl:1,tr:null});return [sp.md,sp.sw,sp.tw].filter(o=>o.ang>1e-6).map(o=>({p:o.p,q:new Q().setFromAxisAngle(o.ax,o.ang),tr:null}));}
   if(k==='knee'){const t=kneeTr(q,jn);return [{p:J.pivot,q,tr:t?t.clone().applyQuaternion(q):null}];}
   return [{p:J.pivot,q,tr:null}];}
-function sqChain(p,S,Pq,from){p=p.clone();const ks=from==='knee'?['hip']:from==='ankle'?['knee','hip']:['ankle','knee','hip'];
-  for(const k of ks)for(const o of sqOps(k,S,Pq[k])){p.sub(o.p).applyQuaternion(o.q).add(o.p);if(o.tr)p.add(o.tr);}return p;}
+function sqChain(p,S,Pq,from,C){p=p.clone();const ks=from==='knee'?['hip']:from==='ankle'?['knee','hip']:['ankle','knee','hip'];
+  for(const k of ks)for(const o of (C?C(k):sqOps(k,S,Pq[k]))){p.sub(o.p).applyQuaternion(o.q).add(o.p);if(o.tr)p.add(o.tr);}return p;}
 /* orientación del pie (en grados) y posición lateral del tobillo para una postura de la pierna y un giro de la pelvis */
-function sqFootState(S,Pq,rq){const lat=new V3(S==='R'?-0.05:0.05,0,0),h0=new V3(...RIG['heel_'+S]);
-  const h=sqChain(h0,S,Pq).applyQuaternion(rq),t=sqChain(new V3(...RIG['toe_'+S]),S,Pq).applyQuaternion(rq),l=sqChain(h0.clone().add(lat),S,Pq).applyQuaternion(rq);
+function sqFootState(S,Pq,rq){const lat=new V3(S==='R'?-0.05:0.05,0,0),h0=new V3(...RIG['heel_'+S]),O={},C=k=>O[k]||(O[k]=sqOps(k,S,Pq[k]));/* las operaciones de cada articulación, una vez para las cuatro cadenas (ankleSplit era un tercio del solucionador) */
+  const h=sqChain(h0,S,Pq,undefined,C).applyQuaternion(rq),t=sqChain(new V3(...RIG['toe_'+S]),S,Pq,undefined,C).applyQuaternion(rq),l=sqChain(h0.clone().add(lat),S,Pq,undefined,C).applyQuaternion(rq);
   const ax=h.x;const r=180/Math.PI;
-  const k=sqChain(JOINTS['knee_'+S].pivot,S,Pq,'knee').applyQuaternion(rq),d=t.clone().sub(h);d.y=0;d.normalize();const kv=k.clone().sub(h);
+  const k=sqChain(JOINTS['knee_'+S].pivot,S,Pq,'knee',C).applyQuaternion(rq),d=t.clone().sub(h);d.y=0;d.normalize();const kv=k.clone().sub(h);
   /* rodilla respecto a la línea talón→punta del pie (mm, + = hacia fuera) */const off=(kv.x*d.z-kv.z*d.x)*(S==='R'?1:-1)*1000;
   return [Math.atan2(t.x-h.x,t.z-h.z)*r,Math.asin(Math.max(-1,Math.min(1,(l.y-h.y)/0.05)))*r,ax*1000,off];}
 /* posición de partida: separación y puntas hacia fuera; es la referencia del pie para todo el ciclo */
