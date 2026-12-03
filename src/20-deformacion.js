@@ -970,7 +970,7 @@ function gxKnots(rg,S,ch){if(ch.length!==1||ch[0].tr||(rg==='sh'&&!ch[0].rep))re
    podían seguirla. rk: {id, at(s) → postura}, lo pone el rango articular (romRK) */
 const GX_RD=10;
 function gxKnotsR(rk,S,nm){const s=rk.s,k=Math.floor(s/GX_RD+1e-7),f=Math.max(0,s/GX_RD-k),opsAt=j=>{const c=rk.cache||(rk.cache=new Map());let o=c.get(j);if(!o){o=poseOps(rk.at(j*GX_RD)).filter(x=>nm.includes(x.jn)).flatMap(x=>x.jn[1]==='h'?gxSplit(x,S):[x]);c.set(j,o);}return o;};
-  const L=f<1e-5?[[k,1]]:[[k,1-f],[k+1,f]];return L.map(([j,w])=>{const o=opsAt(j);return {key:'r'+rk.id+'|'+S+'|'+j,w,rest:!o.length,op:()=>o};});}
+  const L=f<1e-5?[[k,1]]:[[k,1-f],[k+1,f]],r=L.map(([j,w])=>{const o=opsAt(j);return {key:'r'+rk.id+'|'+S+'|'+j,w,rest:!o.length,op:()=>o};});r.sp=true;return r;}/* sp: en el rango del hombro gxBlend quita los picos de la mezcla (también en una postura fija: con la escápula nueva quedaban en el trapecio a 180°) */
 /* prepara entre fotogramas las posturas fijas de los grafos que necesitará la postura A (cada una era una tarea de ~0,5 s a ×6 dentro de deform) */
 function* gxWarmGen(A){const ops=poseOps(A);ops.rk=A.rk;for(const rg in GX_REG)for(const S of ['R','L']){const nm=GX_REG[rg].j.map(j=>j+'_'+S),ch=ops.filter(o=>nm.includes(o.jn));if(!ch.length)continue;
     const KN=gxKnots(rg,S,ch)||(rg==='sh'&&ops.rk?gxKnotsR(ops.rk,S,nm):null);if(!KN)continue;
@@ -998,7 +998,8 @@ function gxBlend(m,G,bd,S,ch,KN,sig){const u=m.userData,n=G.n;
     let dx=0,dy=0,dz=0;for(let k=0;k<Ds.length;k++){const w=Ds[k][0],D=Ds[k][1];dx+=w*D[o];dy+=w*D[o+1];dz+=w*D[o+2];}
     if(f){const x=R[o],y=R[o+1],z=R[o+2];for(let a=0;a<3;a++)A[o+a]=f[a*3]*(x+dx)+f[a*3+1]*(y+dy)+f[a*3+2]*(z+dz)+f[9+a]-(KXM[a*3]*x+KXM[a*3+1]*y+KXM[a*3+2]*z+KXM[9+a]);}
     else{const x=dx,y=dy,z=dz;for(let a=0;a<3;a++)A[o+a]=KXM[a*3]*x+KXM[a*3+1]*y+KXM[a*3+2]*z;}}
-  bd.A=A;bd.sig=sig;}
+  /* rango del hombro entre dos posturas fijas: un punto que en una sale del hueso y en la otra no queda, mezclado, apartado de sus vecinos (picos de 6–13 mm en el trapecio, el elevador o el subclavio): se quitan como en el cálculo directo */
+  bd.A=KN.sp?gxSpike(m,bd,A):A;bd.sig=sig;}
 function gxFor(m,ops,rg){const u=m.userData,c=u.c,S=c.side==='derecho'?'R':c.side==='izquierdo'?'L':null;if(!S||GXL&&GXL.has(rg+S))return null;const g=GX_REG[rg],nm=g.j.map(j=>j+'_'+S),ch=ops.filter(o=>nm.includes(o.jn));if(!ch.length)return null;
   const bs=BS(u.sys);if(!(GX_TUB.test(bs)||/^(muscular|articular|piel|fascia)$/.test(bs))||g.b.some(b=>!bsdf(b[0],S)))return null;
   const sig=(MUS_HQ?'q':'v')+ch.map(o=>o.jn+[o.ax.x,o.ax.y,o.ax.z,o.ang].map(v=>v.toFixed(6))).join('|'),sp=()=>ch.flatMap(o=>o.jn[1]==='h'?gxSplit(o,S):[o]),out=(G,bd)=>({G,bd,k0:ops.indexOf(ch[0]),ch:ch.map(o=>ops.indexOf(o))});
