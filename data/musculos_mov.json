@@ -3477,14 +3477,16 @@
      "es": "Músculo aductor largo",
      "papel": "sinergista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "flexor hasta unos 50° de flexión; desde unos 70° pasa a extensor (Kapandji)"
     },
     {
      "en": "Adductor brevis",
      "es": "Músculo aductor corto",
      "papel": "sinergista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "flexor hasta unos 50° de flexión (Kapandji)"
     },
     {
      "en": "Gracilis muscle",
@@ -3492,7 +3494,8 @@
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
-     "biart": true
+     "biart": true,
+     "nota": "flexor hasta unos 40° de flexión (Kapandji)"
     },
     {
      "en": "Gluteus minimus muscle",
@@ -3675,7 +3678,8 @@
      "es": "Músculo aductor mayor",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "su haz posterior (isquiático) extiende hasta unos 20° de extensión (Kapandji); con la cadera flexionada unos 75°, junto con los isquiotibiales da cerca del 90 % del momento extensor (Neumann)"
     },
     {
      "en": "Gluteus medius muscle",
@@ -3739,14 +3743,16 @@
      "es": "Músculo glúteo mayor",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "con la rodilla flexionada los isquiotibiales apenas extienden la cadera y el glúteo mayor hace casi todo el trabajo (Kapandji)"
     },
     {
      "en": "Adductor magnus",
      "es": "Músculo aductor mayor",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "su haz posterior extiende hasta unos 20° de extensión (Kapandji)"
     }
    ],
    "ant": [
@@ -3832,7 +3838,8 @@
      "es": "Músculo piriforme",
      "papel": "sinergista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "abductor accesorio; con la cadera flexionada a 90° abduce junto con el obturador interno y todo el glúteo mayor (Kapandji)"
     },
     {
      "en": "Sartorius muscle",
@@ -4028,7 +4035,7 @@
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "rotador interno; en la rotación interna máxima pasa a rotar hacia fuera (Kapandji)"
     },
     {
      "en": "Gluteus medius muscle",
@@ -4036,7 +4043,7 @@
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "rota hacia dentro con sus fibras anteriores, con más brazo de palanca a 90° de flexión (Neumann); en la rotación interna máxima pasa a rotar hacia fuera (Kapandji)"
     },
     {
      "en": "Tensor fasciae latae",
@@ -4045,7 +4052,7 @@
      "contr": "con",
      "longitud": "se acorta",
      "biart": true,
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "rotador interno; en la rotación interna máxima pasa a rotar hacia fuera (Kapandji)"
     },
     {
      "en": "Piriformis muscle",
@@ -4053,7 +4060,7 @@
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno (Kapandji; Neumann)"
     },
     {
      "en": "Adductor longus",
@@ -4061,7 +4068,7 @@
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno (Kapandji; Neumann)"
     },
     {
      "en": "Adductor brevis",
@@ -4069,7 +4076,7 @@
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno (Kapandji; Neumann)"
     },
     {
      "en": "Pectineus muscle",
@@ -4077,7 +4084,7 @@
      "papel": "sinergista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno (Kapandji; Neumann)"
     }
    ],
    "ant": [
@@ -4086,42 +4093,42 @@
      "es": "Músculo obturador interno",
      "contr": "pas",
      "longitud": "se alarga",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno (Kapandji; Neumann)"
     },
     {
      "en": "Obturator externus",
      "es": "Músculo obturador externo",
      "contr": "pas",
      "longitud": "se alarga",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno (Kapandji; Neumann)"
     },
     {
      "en": "Superior gemellus muscle",
      "es": "Músculo gemelo superior",
      "contr": "pas",
      "longitud": "se alarga",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno (Kapandji; Neumann)"
     },
     {
      "en": "Inferior gemellus muscle",
      "es": "Músculo gemelo inferior",
      "contr": "pas",
      "longitud": "se alarga",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno (Kapandji; Neumann)"
     },
     {
      "en": "Quadratus femoris muscle",
      "es": "Músculo cuadrado femoral",
      "contr": "pas",
      "longitud": "se alarga",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno (Kapandji; Neumann)"
     },
     {
      "en": "Gluteus maximus muscle",
      "es": "Músculo glúteo mayor",
      "contr": "pas",
      "longitud": "se alarga",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme invierte su acción y pasa a rotador interno (Kapandji; Neumann)"
     }
    ]
   },
@@ -4144,7 +4151,7 @@
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo (Kapandji; Neumann)"
     },
     {
      "en": "Obturator externus",
@@ -4152,7 +4159,7 @@
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
+     "nota": "sobre todo rotador externo con la cadera flexionada (Kapandji)"
     },
     {
      "en": "Superior gemellus muscle",
@@ -4160,7 +4167,7 @@
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo (Kapandji; Neumann)"
     },
     {
      "en": "Inferior gemellus muscle",
@@ -4168,7 +4175,7 @@
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo (Kapandji; Neumann)"
     },
     {
      "en": "Quadratus femoris muscle",
@@ -4176,7 +4183,7 @@
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo (Kapandji; Neumann)"
     },
     {
      "en": "Gluteus maximus muscle",
@@ -4184,7 +4191,7 @@
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo (Kapandji; Neumann)"
     },
     {
      "en": "Sartorius muscle",
@@ -4193,7 +4200,7 @@
      "contr": "con",
      "longitud": "se acorta",
      "biart": true,
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo (Kapandji; Neumann)"
     }
    ],
    "ant": [
@@ -4202,14 +4209,14 @@
      "es": "Músculo glúteo menor",
      "contr": "pas",
      "longitud": "se alarga",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo (Kapandji; Neumann)"
     },
     {
      "en": "Gluteus medius muscle",
      "es": "Músculo glúteo medio",
      "contr": "pas",
      "longitud": "se alarga",
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo (Kapandji; Neumann)"
     },
     {
      "en": "Tensor fasciae latae",
@@ -4217,7 +4224,7 @@
      "contr": "pas",
      "longitud": "se alarga",
      "biart": true,
-     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo"
+     "nota": "con la cadera a 90° de flexión (posición de la medida): a esa altura el piriforme deja de ser rotador externo (Kapandji; Neumann)"
     }
    ]
   },
@@ -4239,7 +4246,8 @@
      "es": "Músculo piriforme",
      "papel": "agonista",
      "contr": "con",
-     "longitud": "se acorta"
+     "longitud": "se acorta",
+     "nota": "rotador externo con la cadera extendida; hacia 60° de flexión solo abduce y con más flexión pasa a rotador interno y extensor (Kapandji; Neumann a 90°)"
     },
     {
      "en": "Obturator internus",
