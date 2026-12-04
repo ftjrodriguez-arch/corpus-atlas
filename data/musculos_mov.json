@@ -3903,114 +3903,104 @@
    "articulacion": "Cadera",
    "plano": "frontal",
    "rango": "30° en el simulador (AAOS en Norkin; Kapandji, solo combinada); 25° en Neumann; 20° en la AMA",
-   "partida": "de pie sobre la otra pierna, desde la abducción",
+   "partida": "medida en supino con la pierna contraria abducida; en la app, de pie sobre la otra pierna, cruzando por delante con 15° de flexión de cadera (aducción combinada con flexión, Kapandji II p. 20)",
    "cadena": "abierta",
-   "gravedad": "a favor",
-   "trabajan": "antagonistas",
-   "contr_ag": "pas",
-   "contr_ant": "exc",
-   "nota": "al bajar la pierna desde la abducción, la gravedad la aduce y la frenan el glúteo medio, el glúteo menor y el tensor de la fascia lata",
+   "gravedad": "casi perpendicular",
+   "trabajan": "agonistas",
+   "contr_ag": "con",
+   "contr_ant": "pas",
+   "nota": "con la pierna colgando, llevarla hacia dentro por delante de la de apoyo apenas la sube: la producen los aductores (concéntrica) y el glúteo medio y el menor se alargan; el glúteo medio y el menor de la pierna de apoyo sostienen la pelvis (isométrica)",
    "ag": [
     {
      "en": "Adductor longus",
      "es": "Músculo aductor largo",
      "papel": "agonista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Adductor brevis",
      "es": "Músculo aductor corto",
      "papel": "agonista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Adductor magnus",
      "es": "Músculo aductor mayor",
      "papel": "agonista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Gracilis muscle",
      "es": "Músculo grácil",
      "papel": "agonista",
-     "contr": "pas",
+     "contr": "con",
      "longitud": "se acorta",
-     "biart": true,
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "biart": true
     },
     {
      "en": "Pectineus muscle",
      "es": "Músculo pectíneo",
      "papel": "agonista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Adductor minimus",
      "es": "Músculo aductor mínimo",
      "papel": "agonista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Quadratus femoris muscle",
      "es": "Músculo cuadrado femoral",
      "papel": "sinergista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Obturator externus",
      "es": "Músculo obturador externo",
      "papel": "sinergista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Gluteus maximus muscle",
      "es": "Músculo glúteo mayor",
      "papel": "sinergista",
-     "contr": "pas",
-     "longitud": "se acorta",
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "contr": "con",
+     "longitud": "se acorta"
     },
     {
      "en": "Long head of biceps femoris",
      "es": "Músculo bíceps femoral, cabeza larga",
      "papel": "sinergista",
-     "contr": "pas",
+     "contr": "con",
      "longitud": "se acorta",
-     "biart": true,
-     "nota": "el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia"
+     "biart": true
     }
    ],
    "ant": [
     {
      "en": "Gluteus medius muscle",
      "es": "Músculo glúteo medio",
-     "contr": "exc",
+     "contr": "pas",
      "longitud": "se alarga"
     },
     {
      "en": "Gluteus minimus muscle",
      "es": "Músculo glúteo menor",
-     "contr": "exc",
+     "contr": "pas",
      "longitud": "se alarga"
     },
     {
      "en": "Tensor fasciae latae",
      "es": "Músculo tensor de la fascia lata",
-     "contr": "exc",
+     "contr": "pas",
      "longitud": "se alarga",
      "biart": true
     }
@@ -4021,7 +4011,7 @@
    "articulacion": "Cadera",
    "plano": "transversal",
    "rango": "40° en el simulador (AMA); AAOS 45°; 35° de media pasiva (Neumann); 32–37° activos (Roach y Miles; Simoneau, en Norkin)",
-   "partida": "sentado, cadera y rodilla a 90°",
+   "partida": "medida sentado, cadera y rodilla a 90°; en la app, de pie sobre la otra pierna con la cadera y la rodilla a 90°",
    "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
@@ -4137,7 +4127,7 @@
    "articulacion": "Cadera",
    "plano": "transversal",
    "rango": "35° con la cadera a 90° (Neumann: 30–35° activos con la cadera flexionada; Simoneau: 36° sentado, en Norkin)",
-   "partida": "sentado, cadera y rodilla a 90°",
+   "partida": "medida sentado, cadera y rodilla a 90°; en la app, de pie sobre la otra pierna con la cadera y la rodilla a 90°",
    "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
@@ -4233,7 +4223,7 @@
    "articulacion": "Cadera",
    "plano": "transversal",
    "rango": "45° (Neumann; AAOS; Simoneau 45° en prono, en Norkin); AMA 50°; Kapandji hasta 60° en prono",
-   "partida": "prono, cadera a 0° y rodilla a 90°",
+   "partida": "medida en prono, cadera a 0° y rodilla a 90°; en la app, de pie sobre la otra pierna con la rodilla a 90° y 30° de abducción fija",
    "cadena": "abierta",
    "gravedad": "casi perpendicular",
    "trabajan": "agonistas",
