@@ -91,7 +91,8 @@ const G_FAVOR={
 /* la apertura de la boca la producen el pterigoideo lateral inferior y el digástrico anterior (concéntrica); los elevadores la frenan */
 const ESPECIAL={'atm|Apertura':{gravedad:'a favor',trabajan:'agonistas y antagonistas',contr_ag:'con',contr_ant:'exc',nota:'el pterigoideo lateral (cabeza inferior) adelanta el cóndilo y el digástrico anterior baja la mandíbula (concéntrica); la gravedad ayuda y los elevadores (masetero, temporal, pterigoideo medial) frenan la apertura (excéntrica)'}};
 const PARTIDA={'tobillo|Dorsiflexión':'sentado, pie en el aire (cadena abierta)','tobillo|Flexión plantar':'sentado, pie en el aire (cadena abierta)','tobillo|Inversión':'sentado, pie en el aire','tobillo|Eversión':'sentado, pie en el aire',
- 'cadera|Rotación interna':'sentado, cadera y rodilla a 90°','cadera|Rotación externa':'sentado, cadera y rodilla a 90°','rodilla|Rotación interna':'sentado, rodilla a 90°','rodilla|Rotación externa':'sentado, rodilla a 90°'};
+ 'cadera|Rotación interna':'sentado, cadera y rodilla a 90°','cadera|Rotación externa':'sentado, cadera y rodilla a 90°','cadera|Rotación externa (cadera extendida)':'prono, cadera a 0° y rodilla a 90°',
+ 'cadera|Flexión (rodilla extendida)':'supino, rodilla extendida (elevación de la pierna recta)','cadera|Extensión (rodilla flexionada)':'prono o prueba de Thomas, rodilla flexionada a unos 80°','rodilla|Rotación interna':'sentado, rodilla a 90°','rodilla|Rotación externa':'sentado, rodilla a 90°'};
 /* el tobillo trabaja de otra forma con el pie apoyado (cadena cerrada) */
 const CERRADA={'tobillo|Dorsiflexión':'pie apoyado: la tibia avanza sobre el pie (al agacharse o en el apoyo medio de la marcha) y el sóleo y los gastrocnemios frenan en excéntrica',
  'tobillo|Flexión plantar':'pie apoyado: ponerse de puntillas eleva el peso del cuerpo; el tríceps sural trabaja en concéntrica al subir y en excéntrica al bajar',
@@ -104,9 +105,16 @@ function gravedad(key,n){if(ESPECIAL[key])return {...ESPECIAL[key]};let g=G_FAVO
 
 /* ── Rangos mostrados con su fuente (criterios discutidos) ── */
 const HEN='tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada)';
-const RANGO={'cadera|Extensión':`20° (${HEN}); otras tablas clásicas dan 30°: criterio discutido. Media en adultos sanos 17,4° H y 18,1° M (CDC, Soucie 2011)`,
- 'cadera|Abducción':`45° en el simulador; 40° en la ${HEN}: criterio discutido`,'cadera|Aducción':`30° en el simulador; 20° en la ${HEN}: criterio discutido`,
- 'cadera|Rotación interna':'45° (tablas clásicas; la tabla de Hendriks 2020 no incluye las rotaciones)','cadera|Rotación externa':'45° (tablas clásicas; la tabla de Hendriks 2020 no incluye las rotaciones)',
+/* cadera (2026-12-04): cifras de los libros del usuario (Norkin, Kapandji II, Neumann); páginas en X:/tmp/corpus-v173/cadera/APLICADO.md */
+const RANGO={'cadera|Flexión':'120° activos con la rodilla flexionada (AAOS en Norkin; Kapandji; Neumann 120° de media); pasiva, más de 120° y hasta unos 140° (Kapandji); AMA 100°',
+ 'cadera|Flexión (rodilla extendida)':'80° pasivos, limitada por isquiotibiales y grácil (Neumann); 70–80° = longitud normal de los isquiotibiales (Norkin); activa unos 90° en Kapandji (sin confirmar, hueco del texto escaneado)',
+ 'cadera|Extensión':'20° (AAOS en Norkin; Neumann, pasiva; Kapandji, activa); AMA 30°; Kapandji hasta 30° pasiva con el miembro muy atrás. Media en adultos sanos 17,4° H y 18,1° M (CDC, Soucie 2011)',
+ 'cadera|Extensión (rodilla flexionada)':'10° con la rodilla a 80° y la pelvis en 10° de retroversión (prueba de Thomas, Norkin); casi 0° con la rodilla flexionada del todo (Neumann)',
+ 'cadera|Abducción':'45° en el simulador (Kapandji; Boone y Azen 45,9°); 40° en la AMA y en Neumann; 42° de media en Roach y Miles (Norkin)',
+ 'cadera|Aducción':'30° en el simulador (AAOS en Norkin; Kapandji, solo combinada); 25° en Neumann; 20° en la AMA',
+ 'cadera|Rotación interna':'40° en el simulador (AMA); AAOS 45°; 35° de media pasiva (Neumann); 32–37° activos (Roach y Miles; Simoneau, en Norkin)',
+ 'cadera|Rotación externa':'35° con la cadera a 90° (Neumann: 30–35° activos con la cadera flexionada; Simoneau: 36° sentado, en Norkin)',
+ 'cadera|Rotación externa (cadera extendida)':'45° (Neumann; AAOS; Simoneau 45° en prono, en Norkin); AMA 50°; Kapandji hasta 60° en prono',
  'antebrazo|Supinación':'85° (CDC, Soucie 2011: 85,0° H y 90,6° M)',
  'codo|Flexión':`150° medidos en la malla (${HEN})`,'codo|Extensión':'0° es la extensión completa; el modelo llega a unos 3° de flexión',
  'rodilla|Extensión':'0° (hiperextensión máxima del simulador: 10°; por encima de unos 5–10° se habla de genu recurvatum)',

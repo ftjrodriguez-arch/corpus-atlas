@@ -1,6 +1,6 @@
 {
  "_doc": "Qué hace cada músculo en cada movimiento: papel (agonista, sinergista, antagonista, estabilizador o transmisor), posición de partida y cadena, tipo de contracción según la gravedad con el modelo de pie, y límites de acortamiento, engrosamiento y estiramiento según la arquitectura. Generado por tools/musculos/musculos_mov.js; no editar a mano. Pendiente de revisión profesional.",
- "generado": "2026-12-02",
+ "generado": "2026-12-04",
  "fuentes": {
   "ward09": "Ward SR, Eng CM, Smallwood LH, Lieber RL. Are current measurements of lower extremity muscle architecture accurate? Clin Orthop Relat Res 2009;467:1074-82 (tabla 3; 21 cadáveres, 83 ± 9 años). https://muscle2.ucsd.edu/pubs/pdf/Ward_CORR_2009.pdf",
   "rug16": "Ruggiero M, Cless D, Infantolino B. Upper and lower limb muscle architecture of a 104 year-old cadaver. PLoS ONE 2016;11:e0162963 (tabla 2; un solo cadáver; Lmt incluye el tendón).",
@@ -3418,7 +3418,7 @@
    "n": "Flexión",
    "articulacion": "Cadera",
    "plano": "sagital",
-   "rango": "120°",
+   "rango": "120° activos con la rodilla flexionada (AAOS en Norkin; Kapandji; Neumann 120° de media); pasiva, más de 120° y hasta unos 140° (Kapandji); AMA 100°",
    "partida": "de pie, posición anatómica",
    "cadena": "abierta",
    "gravedad": "en contra",
@@ -3538,11 +3538,99 @@
     }
    ]
   },
+  "cadera|Flexión (rodilla extendida)": {
+   "n": "Flexión (rodilla extendida)",
+   "articulacion": "Cadera",
+   "plano": "sagital",
+   "rango": "80° pasivos, limitada por isquiotibiales y grácil (Neumann); 70–80° = longitud normal de los isquiotibiales (Norkin); activa unos 90° en Kapandji (sin confirmar, hueco del texto escaneado)",
+   "partida": "supino, rodilla extendida (elevación de la pierna recta)",
+   "cadena": "abierta",
+   "gravedad": "en contra",
+   "trabajan": "agonistas",
+   "contr_ag": "con",
+   "contr_ant": "pas",
+   "nota": "los agonistas elevan el segmento contra la gravedad; los antagonistas se alargan pasivamente",
+   "ag": [
+    {
+     "en": "Psoas major",
+     "es": "Músculo psoas mayor",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Iliacus muscle",
+     "es": "Músculo ilíaco",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Rectus femoris muscle",
+     "es": "Músculo recto femoral",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta",
+     "biart": true
+    },
+    {
+     "en": "Sartorius muscle",
+     "es": "Músculo sartorio",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta",
+     "biart": true
+    },
+    {
+     "en": "Tensor fasciae latae",
+     "es": "Músculo tensor de la fascia lata",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta",
+     "biart": true
+    }
+   ],
+   "ant": [
+    {
+     "en": "Gluteus maximus muscle",
+     "es": "Músculo glúteo mayor",
+     "contr": "pas",
+     "longitud": "se alarga"
+    },
+    {
+     "en": "Long head of biceps femoris",
+     "es": "Músculo bíceps femoral, cabeza larga",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "biart": true
+    },
+    {
+     "en": "Semitendinosus muscle",
+     "es": "Músculo semitendinoso",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "biart": true
+    },
+    {
+     "en": "Semimembranosus muscle",
+     "es": "Músculo semimembranoso",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "biart": true
+    },
+    {
+     "en": "Adductor magnus",
+     "es": "Músculo aductor mayor",
+     "contr": "pas",
+     "longitud": "se alarga"
+    }
+   ]
+  },
   "cadera|Extensión": {
    "n": "Extensión",
    "articulacion": "Cadera",
    "plano": "sagital",
-   "rango": "20° (tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada)); otras tablas clásicas dan 30°: criterio discutido. Media en adultos sanos 17,4° H y 18,1° M (CDC, Soucie 2011)",
+   "rango": "20° (AAOS en Norkin; Neumann, pasiva; Kapandji, activa); AMA 30°; Kapandji hasta 30° pasiva con el miembro muy atrás. Media en adultos sanos 17,4° H y 18,1° M (CDC, Soucie 2011)",
    "partida": "de pie, posición anatómica",
    "cadena": "abierta",
    "gravedad": "en contra",
@@ -3633,11 +3721,75 @@
     }
    ]
   },
+  "cadera|Extensión (rodilla flexionada)": {
+   "n": "Extensión (rodilla flexionada)",
+   "articulacion": "Cadera",
+   "plano": "sagital",
+   "rango": "10° con la rodilla a 80° y la pelvis en 10° de retroversión (prueba de Thomas, Norkin); casi 0° con la rodilla flexionada del todo (Neumann)",
+   "partida": "prono o prueba de Thomas, rodilla flexionada a unos 80°",
+   "cadena": "abierta",
+   "gravedad": "en contra",
+   "trabajan": "agonistas",
+   "contr_ag": "con",
+   "contr_ant": "pas",
+   "nota": "los agonistas elevan el segmento contra la gravedad; los antagonistas se alargan pasivamente",
+   "ag": [
+    {
+     "en": "Gluteus maximus muscle",
+     "es": "Músculo glúteo mayor",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Adductor magnus",
+     "es": "Músculo aductor mayor",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    }
+   ],
+   "ant": [
+    {
+     "en": "Psoas major",
+     "es": "Músculo psoas mayor",
+     "contr": "pas",
+     "longitud": "se alarga"
+    },
+    {
+     "en": "Iliacus muscle",
+     "es": "Músculo ilíaco",
+     "contr": "pas",
+     "longitud": "se alarga"
+    },
+    {
+     "en": "Rectus femoris muscle",
+     "es": "Músculo recto femoral",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "biart": true
+    },
+    {
+     "en": "Sartorius muscle",
+     "es": "Músculo sartorio",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "biart": true
+    },
+    {
+     "en": "Tensor fasciae latae",
+     "es": "Músculo tensor de la fascia lata",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "biart": true
+    }
+   ]
+  },
   "cadera|Abducción": {
    "n": "Abducción",
    "articulacion": "Cadera",
    "plano": "frontal",
-   "rango": "45° en el simulador; 40° en la tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada): criterio discutido",
+   "rango": "45° en el simulador (Kapandji; Boone y Azen 45,9°); 40° en la AMA y en Neumann; 42° de media en Roach y Miles (Norkin)",
    "partida": "de pie, posición anatómica",
    "cadena": "abierta",
    "gravedad": "en contra",
@@ -3743,7 +3895,7 @@
    "n": "Aducción",
    "articulacion": "Cadera",
    "plano": "frontal",
-   "rango": "30° en el simulador; 20° en la tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada): criterio discutido",
+   "rango": "30° en el simulador (AAOS en Norkin; Kapandji, solo combinada); 25° en Neumann; 20° en la AMA",
    "partida": "de pie sobre la otra pierna, desde la abducción",
    "cadena": "abierta",
    "gravedad": "a favor",
@@ -3861,7 +4013,7 @@
    "n": "Rotación interna",
    "articulacion": "Cadera",
    "plano": "transversal",
-   "rango": "45° (tablas clásicas; la tabla de Hendriks 2020 no incluye las rotaciones)",
+   "rango": "40° en el simulador (AMA); AAOS 45°; 35° de media pasiva (Neumann); 32–37° activos (Roach y Miles; Simoneau, en Norkin)",
    "partida": "sentado, cadera y rodilla a 90°",
    "cadena": "abierta",
    "gravedad": "casi perpendicular",
@@ -3977,7 +4129,7 @@
    "n": "Rotación externa",
    "articulacion": "Cadera",
    "plano": "transversal",
-   "rango": "45° (tablas clásicas; la tabla de Hendriks 2020 no incluye las rotaciones)",
+   "rango": "35° con la cadera a 90° (Neumann: 30–35° activos con la cadera flexionada; Simoneau: 36° sentado, en Norkin)",
    "partida": "sentado, cadera y rodilla a 90°",
    "cadena": "abierta",
    "gravedad": "casi perpendicular",
@@ -4069,6 +4221,91 @@
     }
    ]
   },
+  "cadera|Rotación externa (cadera extendida)": {
+   "n": "Rotación externa (cadera extendida)",
+   "articulacion": "Cadera",
+   "plano": "transversal",
+   "rango": "45° (Neumann; AAOS; Simoneau 45° en prono, en Norkin); AMA 50°; Kapandji hasta 60° en prono",
+   "partida": "prono, cadera a 0° y rodilla a 90°",
+   "cadena": "abierta",
+   "gravedad": "casi perpendicular",
+   "trabajan": "agonistas",
+   "contr_ag": "con",
+   "contr_ant": "pas",
+   "nota": "el movimiento apenas sube o baja peso: lo producen los agonistas",
+   "ag": [
+    {
+     "en": "Piriformis muscle",
+     "es": "Músculo piriforme",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Obturator internus",
+     "es": "Músculo obturador interno",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Obturator externus",
+     "es": "Músculo obturador externo",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Superior gemellus muscle",
+     "es": "Músculo gemelo superior",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Inferior gemellus muscle",
+     "es": "Músculo gemelo inferior",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Quadratus femoris muscle",
+     "es": "Músculo cuadrado femoral",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Gluteus maximus muscle",
+     "es": "Músculo glúteo mayor",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    }
+   ],
+   "ant": [
+    {
+     "en": "Gluteus minimus muscle",
+     "es": "Músculo glúteo menor",
+     "contr": "pas",
+     "longitud": "se alarga"
+    },
+    {
+     "en": "Gluteus medius muscle",
+     "es": "Músculo glúteo medio",
+     "contr": "pas",
+     "longitud": "se alarga"
+    },
+    {
+     "en": "Tensor fasciae latae",
+     "es": "Músculo tensor de la fascia lata",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "biart": true
+    }
+   ]
+  },
   "rodilla|Flexión": {
    "n": "Flexión",
    "articulacion": "Rodilla",
@@ -4156,6 +4393,118 @@
      "en": "Plantaris muscle",
      "es": "Músculo plantar",
      "papel": "sinergista",
+     "contr": "con",
+     "longitud": "se acorta",
+     "biart": true
+    }
+   ],
+   "ant": [
+    {
+     "en": "Rectus femoris muscle",
+     "es": "Músculo recto femoral",
+     "contr": "pas",
+     "longitud": "se alarga",
+     "biart": true
+    },
+    {
+     "en": "Vastus lateralis muscle",
+     "es": "Músculo vasto lateral",
+     "contr": "pas",
+     "longitud": "se alarga"
+    },
+    {
+     "en": "Vastus medialis muscle",
+     "es": "Músculo vasto medial",
+     "contr": "pas",
+     "longitud": "se alarga"
+    },
+    {
+     "en": "Vastus intermedius muscle",
+     "es": "Músculo vasto intermedio",
+     "contr": "pas",
+     "longitud": "se alarga"
+    }
+   ]
+  },
+  "rodilla|Flexión (cadera a 0°)": {
+   "n": "Flexión (cadera a 0°)",
+   "articulacion": "Rodilla",
+   "plano": "sagital",
+   "rango": "120°",
+   "partida": "de pie, posición anatómica",
+   "cadena": "abierta",
+   "gravedad": "en contra",
+   "trabajan": "agonistas",
+   "contr_ag": "con",
+   "contr_ant": "pas",
+   "nota": "los agonistas elevan el segmento contra la gravedad; los antagonistas se alargan pasivamente",
+   "ag": [
+    {
+     "en": "Long head of biceps femoris",
+     "es": "Músculo bíceps femoral, cabeza larga",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta",
+     "biart": true
+    },
+    {
+     "en": "Short head of biceps femoris",
+     "es": "Músculo bíceps femoral, cabeza corta",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Semitendinosus muscle",
+     "es": "Músculo semitendinoso",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta",
+     "biart": true
+    },
+    {
+     "en": "Semimembranosus muscle",
+     "es": "Músculo semimembranoso",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta",
+     "biart": true
+    },
+    {
+     "en": "Medial head of gastrocnemius",
+     "es": "Músculo gastrocnemio, cabeza medial",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta",
+     "biart": true
+    },
+    {
+     "en": "Lateral head of gastrocnemius",
+     "es": "Músculo gastrocnemio, cabeza lateral",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta",
+     "biart": true
+    },
+    {
+     "en": "Popliteus muscle",
+     "es": "Músculo poplíteo",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta"
+    },
+    {
+     "en": "Gracilis muscle",
+     "es": "Músculo grácil",
+     "papel": "agonista",
+     "contr": "con",
+     "longitud": "se acorta",
+     "biart": true
+    },
+    {
+     "en": "Sartorius muscle",
+     "es": "Músculo sartorio",
+     "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
      "biart": true
