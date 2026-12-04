@@ -46,6 +46,7 @@ function pick(cx,cy){
   const cand=meshes.filter(m=>visibleDeep(m)&&m.material.opacity>0.04);
   const hc=clipArr.length?capHit(ndc):null;/* v172: en la superficie del corte, la pieza que se ve */
   const hits=hc?[hc]:ray.intersectObjects(cand,false).filter(h=>clipArr.every(pl=>pl.distanceToPoint(h.point)>=-0.0005));
+  if(typeof AM!=='undefined'&&AM.on&&AM.sec==='pz'){const h=hits.find(x=>AM.pz.off.has(x.object));if(h)amPzTap(h.object);return;}/* v173: en el taller de piezas, tocar una pieza abre su ficha */
   if(!hits.length){if(!quiz.on&&!exam.on)select(null);return;}
   if(pinMode&&!exam.on&&!quiz.on){addPin(hits[0].object,kpW2L(hits[0].object,hits[0].point.clone()));return;}
   if(exam.on){examPick(hits[0].object);return;}

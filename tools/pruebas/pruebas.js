@@ -65,6 +65,13 @@ const buscar=(p,t)=>p.evaluate(async t=>{const q=document.querySelector('#q');q.
    $('#artCard [data-sec=corte]').click();await z(1500);const cortes=document.querySelectorAll('#artCard [data-cut]').length;
    $('#amTrB').click();await z(1200);const tr=!!$('#amTr p').textContent;$('#amTr [data-a=x]').click();await z(500);const fin=!$('#amTr');$('#amX').click();await z(800);return {n,tipos,prim,op,deg,cortes,tr,fin,igual:est()===antes,fuera:!document.body.classList.contains('am-on')};});
  ok(am.n===14&&am.tipos>=2&&am.prim>0&&am.op>0&&am.deg==='135°'&&am.cortes>0&&am.tr&&am.fin&&am.igual&&am.fuera,'Módulos de articulaciones: tipo, músculos, movimiento, corte, tráiler y salida',JSON.stringify(am));
+ /* v173: taller de piezas de la cadera: despiece al 100 %, ficha del rodete, Solo esta / Todas y todo a su sitio al salir */
+ const pz=await p.evaluate(async()=>{const z=ms=>new Promise(r=>setTimeout(r,ms)),$=s=>document.querySelector(s),M=()=>__corpus.meshes;__corpus.showTab('mov');await z(500);$('#artCard [data-am=cadera]').click();for(let i=0;i<40&&!$('#artCard .amart');i++)await z(500);
+   $('#artCard [data-sec=pz]').click();await z(600);const filas=document.querySelectorAll('#artCard [data-pz]').length,s=$('#amPk');s.value=100;s.dispatchEvent(new Event('input'));await z(300);
+   const mov=M().filter(m=>m.userData.offT&&m.userData.offT.length()>.02).length;$('#artCard [data-pz="articular|Acetabular labrum"]').click();await z(400);const ficha=(($('#amPzF h3')||{}).textContent||''),hint=M().filter(m=>m.userData.hint).length;
+   $('#amPzF [data-pzs="1"]').click();await z(400);const solo=M().filter(m=>m.visible).length;$('#amPzF [data-pzs="0"]').click();await z(400);const todas=M().filter(m=>m.visible).length;
+   $('#amX').click();await z(800);const resto=M().filter(m=>m.userData.offT&&m.userData.offT.length()>1e-9).length;return {filas,mov,ficha,hint,solo,todas,resto};});
+ ok(pz.filas>=10&&pz.mov>=8&&/odete/.test(pz.ficha)&&pz.hint>=1&&pz.solo===1&&pz.todas>pz.solo&&pz.resto===0,'Taller de piezas (cadera): despiece, ficha del rodete, Solo esta/Todas y vuelta a su sitio',JSON.stringify(pz));
  ok(!errs.length,'Sin errores de JavaScript (escritorio)',errs.slice(0,2).join(' | '));ok(!bad.length,'Sin descargas fallidas',bad.slice(0,3).join(' | '));
  await p.close();
  /* ── v173: primera visita y segunda con el idioma guardado (en francés y alemán no cargaba ninguna pieza) ── */
