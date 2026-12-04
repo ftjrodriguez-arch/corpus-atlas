@@ -255,9 +255,9 @@ function amSee(en,b){const S=amSide(),m=meshes.find(x=>x.userData.c.en===en&&BS(
    Textos y datos: los de artic.json; los accidentes óseos, los de extras.json (EX.lm). Textos nuevos solo en es/en (el resto, vacío: se ve el inglés). ───── */
 /* módulos con varias articulaciones en el taller: nombre, articulación de artic.json (tipo), huesos y ligamentos de cada una */
 const AM_PZG={hombro:[
- {n:['Glenohumeral','Glenohumeral','','',''],art:0,huesos:['Humerus','Scapula'],lig:/glenohumeral|^Glenoid labrum$|^Coracohumeral|^Transverse humeral|^Coraco-acromial/},
- {n:['Acromioclavicular','Acromioclavicular','','',''],art:2,huesos:['Clavicle','Scapula'],lig:/acromioclavicular|^Conoid|^Trapezoid/},
- {n:['Esternoclavicular','Sternoclavicular','','',''],art:1,huesos:['Clavicle','Manubrium of sternum','Costal cartilage of first rib'],lig:/sternoclavicular|^Costoclavicular|^Interclavicular/}]};
+ {n:['Glenohumeral','Glenohumeral','','',''],art:0,huesos:['Humerus','Scapula'],lig:/glenohumeral|^Glenoid labrum$|^Coracohumeral|^Transverse humeral|^Coraco-acromial/i},
+ {n:['Acromioclavicular','Acromioclavicular','','',''],art:2,huesos:['Clavicle','Scapula'],lig:/acromioclavicular|^Conoid|^Trapezoid/i},
+ {n:['Esternoclavicular','Sternoclavicular','','',''],art:1,huesos:['Clavicle','Manubrium of sternum','Costal cartilage of first rib'],lig:/sternoclavicular|^Costoclavicular|^Interclavicular/i}]};
 /* despiece a mano, en cm y para el lado derecho: [lateral (hacia fuera del cuerpo), arriba, delante] desde el centro de las piezas articulares.
    Una tabla por módulo y grupo; lo que no está aquí se reparte en radial (amPzBuild) y se separa de lo demás. */
 const AM_PZT={
@@ -265,7 +265,7 @@ const AM_PZT={
   'Articular capsule of hip joint':[6,6,10],'Transverse part of iliofemoral ligament':[-1,10,3],'Descending part of iliofemoral ligament':[13,-3,-1],'Pubofemoral ligament':[-4,-5,9],
   'Ischiofemoral ligament':[11,4,-6],'Frenula capsulae':[1,-8,-3]}],
  hombro:[{'Humerus':[9,-3,0],'Scapula':[-2,0,-1],'Glenoid labrum':[3.5,-.5,-1],'Articular capsule of glenohumeral joint':[4,-4,5],'Superior glenohumeral ligament':[1,4.5,3],
-  'Middle glenohumeral ligament':[3,.5,6],'Inferior glenohumeral ligament':[2,-5,4],'Coracohumeral ligament':[3,6,1],'Transverse humeral ligament':[9,3,4],'Coraco-acromial ligament':[0,7.5,-2]},
+  'Middle glenohumeral ligament':[7,2.5,7],'Inferior glenohumeral ligament':[2,-5,4],'Coracohumeral ligament':[3,6,1],'Transverse humeral ligament':[9,3,4],'Coraco-acromial ligament':[0,7.5,-2]},
   {'Clavicle':[-3,2,0],'Scapula':[2,-1,-1],'Articular capsule of acromioclavicular joint':[0,5,4],'Acromioclavicular ligament':[-1,7,0],'Articular disc of acromioclavicular joint':[3,3,4],'Conoid ligament':[-3,-3,2],'Trapezoid ligament':[-5,0,5]},
   {'Clavicle':[5,2,0],'Manubrium of sternum':[-3,-1,0],'Costal cartilage of first rib':[-2,-5,0],'Articular capsule of sternoclavicular joint':[3,3,5],'Articular disc of sternoclavicular joint':[0,-3,5],
    'Anterior sternoclavicular ligament':[0,5,5],'Posterior sternoclavicular ligament':[2,5,-4],'Costoclavicular ligament':[4,-4,2],'Interclavicular ligament':[-4,5,0]}]};
@@ -286,15 +286,15 @@ function amPzBuild(){const M=AM.mod,P=AM.pz,id=M.id,H=AM_V[id][1],sx=romSide==='
   for(const x of rec){const {m,p,c}=x,t=T[p.en];let o;
     if(t){o=new V3(t[0]*sx,t[1],t[2]).multiplyScalar(.01);x.fx=true;}
     else if(cen){const v=c.clone().sub(O);if(p.b==='oseo'){if(id==='atm')o=/^(Mandible$|Lower )/.test(p.en)?new V3(0,-.022,0):new V3();else{if(id==='cervical'&&AM_CRA.test(p.en))v.set(0,.075,0);o=id==='pelvis'&&!/^(Hip bone|Femur)$/.test(p.en)?new V3():new V3(v.x*K[0],v.y*K[1],v.z*K[2]);}}
-      else{o=id==='atm'?rad(c,.025):new V3(v.x*K[0],v.y*K[1],v.z*K[2]);if(o.length()<.004)o=rad(c,.02);}}
+      else{o=id==='atm'?rad(c,.025):new V3(v.x*K[0],v.y*K[1],v.z*K[2]).clampLength(0,.08);if(o.length()<.004)o=rad(c,.02);}}
     else if(p.b==='oseo'){const pt=skPartOf(m);o=rx.test(p.en)||rx.test(pt)?dB.clone():id==='rodilla'&&/^pat_/.test(pt)?new V3(0,0,.035):new V3();}
-    else o=rad(c,.3*H);
+    else o=rad(c,.3*H*Math.max(1,Math.sqrt(lg.length/9)));/* con muchas piezas, más lejos */
     x.o=o;off.set(m,o);}
   /* las piezas sin tabla se apartan entre sí hasta que sus esferas no se tocan */
-  const S=rec.filter(x=>!x.fx&&x.p.b==='articular');for(let it=0;it<40;it++){let mv=false;for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){const a=S[i],b=S[j],d=b.c.clone().add(b.o).sub(a.c.clone().add(a.o)),l=d.length(),need=a.r+b.r+.004;
+  const S=rec.filter(x=>!x.fx&&x.p.b==='articular'&&(!cen||id==='atm')&&x.r<.06);for(let it=0;it<40;it++){let mv=false;for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){const a=S[i],b=S[j],d=b.c.clone().add(b.o).sub(a.c.clone().add(a.o)),l=d.length(),need=a.r+b.r+.004;
     if(l<need){if(l<1e-5)d.set(sx,.3,.5);d.normalize();const e=(need-l)/2;a.o.addScaledVector(d,-e);b.o.addScaledVector(d,e);mv=true;}}if(!mv)break;}
   /* encuadre: caja de los centros de las piezas ya separadas (los huesos largos cuentan por su centro, no por su tamaño) */
-  const bx=new THREE.Box3(),w=new V3(),pt=x=>(x.p.b==='oseo'?w.copy(x.c).sub(O).clampLength(0,.05).add(O):w.copy(x.c)).add(x.o);for(const x of rec)bx.expandByPoint(pt(x));const C1=bx.isEmpty()?O.clone():bx.getCenter(new V3());let R=0;for(const x of rec)R=Math.max(R,pt(x).distanceTo(C1)+Math.min(x.r,.03));
+  const bx=new THREE.Box3(),w=new V3(),pt=x=>w.copy(x.c).sub(O).clampLength(0,x.p.b==='oseo'?.05:.12).add(O).add(x.o);for(const x of rec)bx.expandByPoint(pt(x));const C1=bx.isEmpty()?O.clone():bx.getCenter(new V3());let R=0;for(const x of rec)R=Math.max(R,pt(x).distanceTo(C1)+Math.min(x.r,.03));
   Object.assign(P,{off,pm,O,R,C1,ms:[...off.keys()]});}
 function amPzK(k){const P=AM.pz;P.k=k;for(const [m,o] of P.off)m.userData.offT=o.clone().multiplyScalar(k);AM.sep=true;AM.seps=P.ms;amPzFit();if(P.lm!=null)amPzLmDraw();
   const v=$('#amPkv');if(v)v.textContent=Math.round(k*100)+' %';const b=$('#amPkb');if(b)b.textContent=amPzBT();}
@@ -302,7 +302,7 @@ const amPzBT=()=>AM.pz.k>.5?A5(['Juntar','Bring together','','','']):A5(['Separa
 /* el encuadre sigue al centro de las piezas separadas; th/ph solo para cambiar de vista (0 delante, ∓1,57 lado, 3,14 detrás) */
 function amPzFit(th,ph){const P=AM.pz;if(!P.O)return;const H=AM_V[AM.mod.id][1],c=P.O.clone().addScaledVector(P.C1.clone().sub(P.O),P.k),h=Math.max(H*.62,H*.62*(1-P.k)+(P.R+.015)*P.k);
   if(th!=null){orb.T.th=romSide==='L'&&!amCen()?-th:th;orb.T.ph=ph==null?1.4:ph;const a=orb.T.th-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));}amCenter(c,h);}
-function amPzEnter(){const P=AM.pz;P.sel=null;P.solo=false;P.lm=null;if(P.lab==null)P.lab=!isPhone();P.g=Math.min(P.g,amPzGroups().length-1);amPzBuild();amPzK(P.k);amPzFit(-.5,1.4);amPzLabels();}
+function amPzEnter(){const P=AM.pz;P.sel=null;P.solo=false;P.lm=null;if(P.lab==null)P.lab=!isPhone()&&amPzList().length<=16;/* con muchas piezas, sin rótulos hasta que se pidan */P.g=Math.min(P.g,amPzGroups().length-1);amPzBuild();amPzK(P.k);amPzFit(-.5,1.4);amPzLabels();}
 function amPzGroup(i){const P=AM.pz;AM.sep&&amSep(false);amClear();P.g=i;P.sel=null;P.solo=false;P.lm=null;amApply();amPzBuild();amPzK(P.k);amPzFit(-.5,1.4);amPzLabels();renderAM();}
 /* rótulos de todas las piezas (se pueden quitar): cada uno sale de un vértice de su pieza y la acompaña al separarla */
 function amPzLabels(){const P=AM.pz;if(!P.lab||P.solo)return;for(const [key,ms] of P.pm){const m=ms[0],b=key.slice(0,key.indexOf('|'));if(PINS.some(Q=>Q.m===m))continue;m.userData.pinTxt=m.userData.c.es;m.userData.pinShort=true;const a=PINS.length,i=amAnchor(m,b);addPin(m,new V3().fromBufferAttribute(m.geometry.attributes.position,i));
@@ -311,7 +311,7 @@ function amPzIso(){const P=AM.pz;if(P.solo&&P.sel){const ms=P.pm.get(P.sel.b+'|'
 /* resalta la pieza, la encuadra (las articulares, además, se miran por el lado en que han quedado) y abre su ficha */
 function amPzSel(en,b){const P=AM.pz;amClear();P.lm=null;P.sel=en?{en,b}:null;if(en){amMark([en],b,true);amPzFocus();}amPzLabels();amPzIso();amPzRefresh();const f=$('#amPzF');if(f&&en)f.scrollIntoView({block:'nearest'});}
 function amPzFocus(){const P=AM.pz,s=P.sel,ms=s&&P.pm.get(s.b+'|'+s.en);if(!ms)return;const bx=new THREE.Box3();for(const m of ms)bx.union(new THREE.Box3().copy(m.geometry.boundingBox).translate(P.off.get(m).clone().multiplyScalar(P.k)));
-  const c=bx.getCenter(new V3()),h=Math.max(.045,bx.getSize(new V3()).length()*.7),dx=c.x-P.O.x,dz=c.z-P.O.z;
+  const c=bx.getCenter(new V3()),sz=bx.getSize(new V3()).length(),dx=c.x-P.O.x,dz=c.z-P.O.z,lg=s.b==='oseo'&&!amCen(),h=lg?.11:Math.max(.07,sz*.9);if(lg)c.copy(P.O).add(P.off.get(ms[0]).clone().multiplyScalar(P.k));/* los huesos largos: se mira su extremo articular */
   if(s.b==='articular'&&P.k>.15&&Math.hypot(dx,dz)>.02){const a=Math.atan2(dx,dz)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.4;}amCenter(c,h);}
 /* accidentes del hueso seleccionado: los de la tabla o, si no hay, los más cercanos a la articulación */
 function amPzLms(){const P=AM.pz,s=P.sel;if(!s||s.b!=='oseo')return null;const S=amCen()?'':amSide(),r=Object.values(CAT).find(x=>x[1]===s.en&&x[4]==='oseo'&&(!S||!x[5]||x[5]===S)&&EX.lm[x[0]]);if(!r)return null;

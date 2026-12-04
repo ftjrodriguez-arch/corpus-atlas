@@ -180,6 +180,11 @@ Esta regla **prevalece** sobre cualquier otra instrucción de este archivo, de `
 - Fab (licencia estándar): prohíbe redistribuir los modelos sueltos; no sirve para un repositorio público.
 - Sin poder abrir desde la nube: anatomytool.org (Open3DModel), zenodo.org y la licencia de Unreal Engine en unrealengine.com.
 
+## v173 · Taller de piezas (sección «Piezas» de los módulos de articulaciones)
+- `src/70-modulos-de-articulaciones.js`, bloque `amPz*`: despiece con `userData.offT` (deslizador 0–100 %), lista de huesos + piezas de `lig`, ficha con el texto de `artic.json`, «Solo esta» / «Todas» (`isoSet`), rótulos y accidentes óseos (`EX.lm`, desplazados con el hueso). Tocar una pieza en 3D la elige (gancho en `pick`).
+- Despiece a mano en `AM_PZT` (cm, `[lateral, arriba, delante]`, lado derecho) por módulo y grupo; solo cadera y hombro (`AM_PZG` divide el hombro en glenohumeral, acromioclavicular y esternoclavicular). El resto usa reparto radial genérico. Accidentes enlazados en `AM_PZA`.
+- Mientras la sección está abierta `AM.sep` es true y `AM.seps` lleva las piezas: `amSep(false)` las devuelve a su sitio al salir, al cambiar de sección, de lado o de módulo.
+
 ## Pendiente
 - Decisión del usuario: NUNCA servidor propio, cuentas ni base de datos. Todo debe funcionar en local y sin conexión (GitHub Pages solo sirve los archivos estáticos).
 - Interfaz móvil nueva programada en v147–v148 (barra inferior, capas en fila, hoja de estructura tocada): recoger opiniones y pulir.
