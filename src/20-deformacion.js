@@ -1223,6 +1223,6 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
   if(KP.only){if(KP.tch)for(const m of touched)KP.tch.add(m);GXL=null;return;}
   for(const m of deformed){if(!touched.has(m)){const u=m.userData,g=m.geometry;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}}
   deformed.clear();touched.forEach(m=>deformed.add(m));
-  if(!deformed.size)GXLP=null;/* en reposo no hay nada provisional a la vista */GXL=null;shpEnd();if(!KP.busy&&(KP.bad||KP.dirty.size))kpFlush();
+  if(!deformed.size)GXLP=null;/* en reposo no hay nada provisional a la vista */GXL=null;if(FZ)FZ.g=GXLP?-1:GEOV;/* copia fija del cambio de malla (12-alta-resolucion): esta postura ya está completa con las mallas actuales */shpEnd();if(!KP.busy&&(KP.bad||KP.dirty.size))kpFlush();
 }
 

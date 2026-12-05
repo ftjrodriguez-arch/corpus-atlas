@@ -1841,6 +1841,34 @@ function hra14Load(){if(!HRA14.p)HRA14.p=fetch('data/hra14.glb').then(r=>{if(!r.
        const geo=o.geometry;if(id==='h27')trqAdj(geo);setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;geo.userData.hra=true;G[id]=geo;});HRA14.geo=G;})
    .catch(e=>{console.warn('HRA14',e);HRA14.p=null;});
   return (HRA14.p||Promise.resolve()).then(()=>hra14Apply());}
+/* Cambio de malla con una postura a la vista (Movimiento). Al llegar (o quitarse) la alta resolución cambian los huesos (BONEV): todas
+   las regiones se vuelven a preparar por partes y, mientras tanto, se verían con la forma provisional (sin grafo ni contacto: trapecio
+   sin deformar, dorsal y serrato en tiras) durante 2–3 s, o más en un equipo lento. Desde d9fe956 era así; antes se preparaba de golpe
+   y la página se bloqueaba. Ahora se conserva a la vista una copia fija de las piezas colocadas tal como estaban (FZ; también
+   los huesos: los nuevos esperan sus pesos en reposo, GXH) y las piezas reales
+   no se dibujan (capa vacía, sin tocar visible: el resto del código las sigue tratando igual) hasta que la postura vuelve a estar
+   completa con las mallas nuevas. Si la postura cambia antes, se quita la copia: es el caso de moverse antes de tiempo (forma provisional) */
+var FZ=null;
+function fzLoading(){for(const k in HR)if(HR[k].state==='loading')return true;return false;}
+function fzOn(){if(FZ||currentTab!=='mov'||!deformed.size||GXLP||GXH||typeof gxCan!=='function'||!gxCan())return;
+  try{if(KP.show)kpSync();}catch(e){}if(GXLP||!deformed.size)return;const l=[];
+  for(const m of deformed){const u=m.userData,g=m.geometry;if(!u.c||!visibleDeep(m)||!g.attributes.position||!g.attributes.normal)continue;
+    const q=new THREE.BufferGeometry(),sh=[];if(g.index){q.setIndex(g.index);sh.push('index');}
+    for(const n in g.attributes){if(n==='position'||n==='normal')q.setAttribute(n,new THREE.BufferAttribute(g.attributes[n].array.slice(),3));else{q.setAttribute(n,g.attributes[n]);sh.push(n);}}
+    q.computeBoundingSphere();m.updateMatrixWorld();const p=new THREE.Mesh(q,m.material);p.matrixAutoUpdate=false;p.matrix.copy(m.matrixWorld);p.raycast=()=>{};p.castShadow=m.castShadow;p.receiveShadow=m.receiveShadow;p.renderOrder=m.renderOrder;p.userData.fz=true;
+    scene.add(p);l.push([m,p,sh,m.layers.mask]);m.layers.mask=0;}
+  if(!l.length)return;FZ={l,A:MUS_LAST,body:BODY,t:performance.now()};try{DRAW.force=true;}catch(e){}}
+/* ¿es la misma postura? Con los huesos nuevos, el contacto de la escápula con el tórax (stcApply) la cambia unas centésimas de grado:
+   eso no es moverse. Tolerancia: 1° por articulación */
+function fzSame(A,B){if(A===B)return true;if(!A||!B||A.length!==B.length)return false;for(let i=0;i<A.length;i++){const a=A[i],b=B[i];if(a.jn!==b.jn)return false;if(!a.q||!b.q){if(a.q!==b.q)return false;continue;}
+  if(Math.abs(a.q.x*b.q.x+a.q.y*b.q.y+a.q.z*b.q.z+a.q.w*b.q.w)<0.999962)return false;}return true;}
+function fzOff(){const F=FZ;if(!F)return;FZ=null;for(const [m,p,sh,mk] of F.l){m.layers.mask=mk;scene.remove(p);const q=p.geometry;for(const n of sh)if(n==='index')q.setIndex(null);else q.deleteAttribute(n);q.dispose();}
+  /* la transición de la forma provisional a la completa se ha hecho con las piezas ocultas: se termina ya en la completa */
+  if(SHP){try{shpPut(0);}catch(e){}SHP=null;}try{DRAW.force=true;}catch(e){}}
+/* cada fotograma: se quita cuando la postura ya está completa con las mallas nuevas, si cambia la postura, la pestaña o el cuerpo */
+function fzTick(){const F=FZ;if(!F)return;if(currentTab!=='mov'||BODY!==F.body||!fzSame(MUS_LAST,F.A)||performance.now()-F.t>60000)return fzOff();
+  for(const [m,p] of F.l){p.visible=visibleDeep(m);p.material=m.material;}
+  if(F.g===GEOV&&!fzLoading()&&!GXLP&&!GXH&&!(GXW&&GXW.want.length)&&!KP.skipT&&!KP.cj)fzOff();}
 function loadHR(r){const h=HR[r];if(h.state==='loaded'||h.state==='loading')return h.promise;h.state='loading';renderHR();
   const parts=['loc','nv'];
   h.promise=Promise.all(parts.map(lv=>{const key='hr_'+r+'_'+lv;loadQueue.parts[key]={l:0,t:0,name:h.n,hr:1};showLoad();
@@ -1848,19 +1876,19 @@ function loadHR(r){const h=HR[r];if(h.state==='loaded'||h.state==='loading')retu
       .then(buf=>Promise.all([SEAM_P,NUEVOS_P]).then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
       .then(async g=>{const L=[];g.scene.traverse(o=>{if(o.isMesh&&o.geometry.index)L.push(o);});let t0=performance.now();
           for(const o of L){const geo=o.geometry;seamFix('hr/'+r+'_'+lv,o.name,geo.attributes.position.array);setVattr(geo,geo.attributes.color);sumGeo(o.name,geo);tenFix(o.name,geo);cartFix(o.name,geo,'b');geo.computeVertexNormals();geo.computeBoundingSphere();
-          geo.userData.hr=true;if(HRA.ids.has(o.name)||OCULTAS.has(o.name))continue;HRGEO[o.name]=geo;h.ids.push(o.name);const m=byId[o.name];if(m)swapGeo(m,geo);
+          geo.userData.hr=true;if(HRA.ids.has(o.name)||OCULTAS.has(o.name))continue;HRGEO[o.name]=geo;h.ids.push(o.name);const m=byId[o.name];if(m){if(m.geometry!==geo)fzOn();swapGeo(m,geo);}
           if(performance.now()-t0>12){if(currentTab==='mov'&&performance.now()-(loadHR.pt||0)>250){loadHR.pt=performance.now();try{applyPose();}catch(e){}}await new Promise(z=>setTimeout(z,0));t0=performance.now();}}})/* v154: por tandas de ~12 ms */
       .finally(()=>{delete loadQueue.parts[key];showLoad();});}))
     .then(()=>{h.state='loaded';renderHR();applyPose();},()=>{h.state='error';h.promise=null;renderHR();});
   return h.promise;}
-function unloadHR(r){const h=HR[r];for(const id of h.ids){const m=byId[id];if(m)unswapGeo(m);const g=HRGEO[id];delete HRGEO[id];if(g)g.dispose();}h.ids=[];h.state='idle';h.promise=null;renderHR();applyPose();}
+function unloadHR(r){const h=HR[r];if(h.ids.length)fzOn();for(const id of h.ids){const m=byId[id];if(m)unswapGeo(m);const g=HRGEO[id];delete HRGEO[id];if(g)g.dispose();}h.ids=[];h.state='idle';h.promise=null;renderHR();applyPose();}
 function renderHR(){const el=$('#hrList');if(!el)return;
   el.innerHTML=Object.entries(HR).map(([k,h])=>`<div class="hrrow"><span><b>${h.n}</b><small>${h.state==='loading'?'descargando…':h.state==='loaded'?h.tris+' triángulos activos':h.state==='error'?'error, toca para reintentar':h.mb.toString().replace('.',',')+' MB · '+h.tris+' triángulos'}</small></span><button class="sw" role="switch" aria-checked="${h.state==='loaded'||h.state==='loading'}" data-hr="${k}" aria-label="Alta resolución ${h.n}"></button></div>`).join('');
   el.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{const k=b.dataset.hr;HR[k].state==='loaded'?unloadHR(k):loadHR(k);});}
 function regionAt(v){if(!RIG)return null;const sx=Math.abs(RIG.shoulder_R[0])*0.85;
   if(v.y>1.47)return 'cabeza';if(Math.abs(v.x)>sx&&v.y>0.62)return 'superior';if(v.y<0.9)return 'inferior';return 'tronco';}
 let hrTick=0;
-function autoHRTick(dt){hrTick+=dt;if(hrTick<1)return;hrTick=0;if(BODY==='vh'||!autoHR||orb.r>1.05)return;const r=regionAt(orb.tgt);if(BODY==='f'&&(r==='inferior'||r==='tronco'))return;if(r&&HR[r].state==='idle'){
+function autoHRTick(dt){if(FZ)fzTick();hrTick+=dt;if(hrTick<1)return;hrTick=0;if(BODY==='vh'||!autoHR||orb.r>1.05)return;const r=regionAt(orb.tgt);if(BODY==='f'&&(r==='inferior'||r==='tronco'))return;if(r&&HR[r].state==='idle'){
   const loaded=Object.keys(HR).filter(k=>HR[k].state==='loaded');if(loaded.length>=2)unloadHR(loaded[0]);loadHR(r);}}
 
 /* ───────── Materiales realistas (shaders) ───────── */
@@ -3963,7 +3991,7 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
   if(KP.only){if(KP.tch)for(const m of touched)KP.tch.add(m);GXL=null;return;}
   for(const m of deformed){if(!touched.has(m)){const u=m.userData,g=m.geometry;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}}
   deformed.clear();touched.forEach(m=>deformed.add(m));
-  if(!deformed.size)GXLP=null;/* en reposo no hay nada provisional a la vista */GXL=null;shpEnd();if(!KP.busy&&(KP.bad||KP.dirty.size))kpFlush();
+  if(!deformed.size)GXLP=null;/* en reposo no hay nada provisional a la vista */GXL=null;if(FZ)FZ.g=GXLP?-1:GEOV;/* copia fija del cambio de malla (12-alta-resolucion): esta postura ya está completa con las mallas actuales */shpEnd();if(!KP.busy&&(KP.bad||KP.dirty.size))kpFlush();
 }
 
 /* ───────── Rango articular ───────── */
