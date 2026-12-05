@@ -70,16 +70,16 @@ function fitUsable(){const r=stage.getBoundingClientRect(),W=r.width,H=r.height,
   if(ph){const sh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheet'))||SHEET.peek;y1=Math.min(y1,innerHeight-sh-r.top-6);}
   const at=$('#amTr');if(at){const bt=at.querySelector('.top').getBoundingClientRect(),bb=at.querySelector('.bot').getBoundingClientRect();y0=Math.max(y0,bt.bottom-r.top);y1=Math.min(y1,bb.top-r.top);}const ins=$('#phyInset');if(PHY.on&&vis(ins)){const b=ins.getBoundingClientRect();if(b.width>0.5*W&&b.bottom-r.top<H*0.45)y0=Math.max(y0,b.bottom-r.top+4);}
   return {W,H,x0,x1,y0,y1};}
-function fitNow(c,hx,hy){const U=fitUsable();const sh=isPhone()?parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheet'))||SHEET.peek:0;const off=sh>0?Math.min(U.H*0.36,sh/2):0;
+function fitNow(c,hx,hy,o){o=o||{};const U=fitUsable();const sh=isPhone()?parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheet'))||SHEET.peek:0;const off=sh>0?Math.min(U.H*0.36,sh/2):0;
   const f=(U.H/2)/Math.tan(camera.fov*Math.PI/360),uw=Math.max(90,U.x1-U.x0),uh=Math.max(90,U.y1-U.y0);
-  const kf=isPhone()?0.32:0.34,d=Math.min(12,Math.max(0.25,hx*f/(kf*uw),hy*f/(kf*uh)));/* v158: la estructura ocupa ~2/3 del espacio libre (antes casi todo) y nunca más cerca de 25 cm */
+  const kf=o.kf||(isPhone()?0.32:0.34),d=Math.min(12,Math.max(o.dmin||0.25,hx*f/(kf*uw),hy*f/(kf*uh)));/* v173: o.kf y o.dmin, del taller de piezas (más lleno y más cerca) *//* v158: la estructura ocupa ~2/3 del espacio libre (antes casi todo) y nunca más cerca de 25 cm */
   const px=(U.x0+U.x1)/2-U.W/2,py=(U.y0+U.y1)/2-(U.H/2-off);const th=orb.T.th,phi=orb.T.ph;
   const fw=new V3(-Math.sin(phi)*Math.sin(th),-Math.cos(phi),-Math.sin(phi)*Math.cos(th)),right=new V3().crossVectors(fw,new V3(0,1,0)).normalize(),up=new V3().crossVectors(right,fw);
   const k=d/f;orb.T.tgt.copy(c).addScaledVector(right,-px*k).addScaledVector(up,py*k);orb.T.r=d;}
-var LAST_FIT=null;function refitSheet(){if(LAST_FIT&&!FIT_USER&&isPhone()){const L=LAST_FIT,id=++FIT_ID;setTimeout(()=>{if(id===FIT_ID&&!FIT_USER)fitNow(L[0],L[1],L[2]);},320);}}
-function fitSoon(c,hx,hy,rough){const id=++FIT_ID;FIT_USER=false;LAST_FIT=[c.clone(),hx,hy];orb.T.tgt.copy(c);if(rough)orb.T.r=rough;try{fitNow(c,hx,hy);}catch(e){}
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id===FIT_ID)fitNow(c,hx,hy);}));
-  setTimeout(()=>{if(id===FIT_ID&&!FIT_USER)fitNow(c,hx,hy);},450);}
+var LAST_FIT=null;function refitSheet(){if(LAST_FIT&&!FIT_USER&&isPhone()){const L=LAST_FIT,id=++FIT_ID;setTimeout(()=>{if(id===FIT_ID&&!FIT_USER)fitNow(L[0],L[1],L[2],L[4]);},320);}}
+function fitSoon(c,hx,hy,rough,o){const id=++FIT_ID;FIT_USER=false;LAST_FIT=[c.clone(),hx,hy,undefined,o];orb.T.tgt.copy(c);if(rough)orb.T.r=rough;try{fitNow(c,hx,hy,o);}catch(e){}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id===FIT_ID)fitNow(c,hx,hy,o);}));
+  setTimeout(()=>{if(id===FIT_ID&&!FIT_USER)fitNow(c,hx,hy,o);},450);}
 function fitMeshes(ms){const b=new THREE.Box3();for(const m of ms){m.updateMatrixWorld(true);b.expandByObject(m);}if(b.isEmpty())return;const s=b.getSize(new V3());fitSoon(b.getCenter(new V3()),Math.max(s.x,s.z)/2*1.05,s.y/2*1.05);}
 
 /* ───── Nombres al pasar: ratón encima, o mantener pulsado y deslizar el dedo ───── */
