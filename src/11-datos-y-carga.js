@@ -160,10 +160,25 @@ function gltfMeshes(g,cb,file){g.scene.updateMatrixWorld(true);g.scene.traverse(
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
   setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo);cartFix(o.name,geo,'f');geo.computeVertexNormals();nrmNull(geo);geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
+/* v173 (auditoría de imagen del taller): los huesos propios de la mujer (m2/oseo__f.txt: lumbares, costillas 9–12, pelvis, fémur, húmero, cúbito,
+   radio…) salieron de una reducción de la malla que dejó agujeros pequeños (de 7 a 335 aristas de borde por hueso; los del hombre, 0–12). Por un agujero
+   se veía el fondo negro (mancha negra del húmero). El original para regenerar el archivo no está y aquí no hay codificador Draco, así que se cierran al
+   cargar: cada lazo de borde (vértices soldados por posición) se cubre con un abanico desde su primer vértice, con la orientación de las caras vecinas
+   y sin vértices nuevos. Solo lazos de 3 a 40 aristas y de menos de 1 cm de radio; los lazos que se ramifican se dejan (no se inventa forma).
+   Sonda y recuento: X:/tmp/corpus-v173/taller/sonda_fem_agujeros.js */
+function femHoleFill(geo){const P=geo.attributes.position,I=geo.index&&geo.index.array;if(!I)return 0;const key=new Map(),rep=new Int32Array(P.count);
+  for(let i=0;i<P.count;i++){const k=Math.round(P.getX(i)*1e5)+','+Math.round(P.getY(i)*1e5)+','+Math.round(P.getZ(i)*1e5);let r=key.get(k);if(r===undefined){r=i;key.set(k,i);}rep[i]=r;}
+  const H=new Map();for(let t=0;t<I.length;t+=3)for(let j=0;j<3;j++){const a=rep[I[t+j]],b=rep[I[t+(j+1)%3]];if(a===b)continue;const r=b+','+a;if(H.has(r))H.delete(r);else H.set(a+','+b,[a,b]);}
+  const nx=new Map(),bad=new Set();for(const [a,b] of H.values()){if(nx.has(b))bad.add(b);nx.set(b,a);}/* la tapa recorre cada borde al revés */
+  const add=[],seen=new Set(),v=new V3(),c=new V3();
+  for(const s of nx.keys()){if(seen.has(s)||bad.has(s))continue;const L=[s];let x=nx.get(s),ok=true;while(x!==s){if(x===undefined||bad.has(x)||seen.has(x)||L.length>40){ok=false;break;}L.push(x);x=nx.get(x);}
+    for(const q of L)seen.add(q);if(!ok||L.length<3)continue;c.set(0,0,0);for(const q of L)c.add(v.fromBufferAttribute(P,q));c.divideScalar(L.length);let R=0;for(const q of L)R=Math.max(R,v.fromBufferAttribute(P,q).distanceTo(c));if(R>.01)continue;
+    for(let i=1;i<L.length-1;i++)add.push(L[0],L[i],L[i+1]);}
+  if(!add.length)return 0;const N=new (P.count<65536?Uint16Array:Uint32Array)(I.length+add.length);N.set(I);N.set(add,I.length);geo.setIndex(new THREE.BufferAttribute(N,1));geo.computeVertexNormals();nrmNull(geo);return add.length/3;}
 function loadFemOvr(k){if(FOVR[k])return FOVR[k];
   FOVR[k]=fetchB64('m2/'+k+'__f.txt',()=>{}).then(buf=>SEAM_P.then(()=>buf)).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).then(g=>{
     const grp=SYS[k].group;
-    gltfMeshes(g,(id,geo)=>{const m=byId[id];
+    gltfMeshes(g,(id,geo)=>{const m=byId[id];if(BS(k)==='oseo')femHoleFill(geo);
       if(m){m.userData.geoF=geo;if(BS(k)==='muscular'){const t=m.geometry;m.geometry=geo;delete geo.attributes.fdir;addFiberDir(m);m.geometry=t;}else if(TUBE_SYS.includes(BS(k))){const t=m.geometry;m.geometry=geo;addAxisDir(m);m.geometry=t;}}
       else{const c=entry(id)||{id,en:id,es:id,la:'',sys:k,side:'',ins:''};const nm=new THREE.Mesh(geo,matFor(k,'',''));nm.userData={c,sys:k,state:'',fonly:true};
         applyTint(nm);if(BS(k)==='muscular')addFiberDir(nm);grp.add(nm);meshes.push(nm);byId[id]=nm;}},'m2/'+k+'__f');

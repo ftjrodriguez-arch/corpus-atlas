@@ -98,7 +98,7 @@ function amApply(){const CUT=AM.cutAll&&AM.layer>2,M=AM.mod,S=amSide(),sx=romSid
   const PZ=AM.sec==='pz'&&!cen&&!AM.tr,PZP=PZ?amPzList():[],PZB=new Set(PZP.filter(p=>p.b==='oseo').map(p=>p.en)),PZL=new Set(PZP.filter(p=>p.b!=='oseo').map(p=>p.en));/* v173: en el taller de piezas solo los huesos y las piezas del grupo */
   const lig=new Set(M.lig.map(x=>x.en)),pr=new Set(M.capas.prof),su=new Set(M.capas.sup),own=new Set([...M.huesos.map(x=>x.en),...M.arts.flatMap(a=>a.huesos)]);
   const limb=up?/^(clav|scap|hum|uln|rad|hand)_/:/^(fem|pat|leg|foot)_/,c0=L>3||CUT?amP0():null,R=AM_V[M.id][1]*(L>3?1.9:1.25),x0={hombro:.09,codo:.165,muneca:.165,dedos:.165,pulgar:.165}[M.id]||.015,x1=up?9:.2,y1=M.id==='cadera'?1.06:9,sp=c0?new THREE.Sphere(c0,R):null,near=m=>{const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const x=cen?1:g.boundingSphere.center.x*(sx==='R'?-1:1);if((!cen&&(x<x0||x>x1))||(!cen&&g.boundingSphere.center.y>y1)||/sheath|fascia/i.test(m.userData.c.en)||!sp.intersectsSphere(g.boundingSphere))return false;/* alguna parte de la pieza cae de verdad cerca de la articulación (no basta con que la esfera de una pieza larga pase por ahí) */const A=m.userData.rest||g.attributes.position.array,st=3*Math.max(1,A.length/3/400|0),r2=R*R;for(let i=0;i<A.length;i+=st){const dx=A[i]-c0.x,dy=A[i+1]-c0.y,dz=A[i+2]-c0.z;if(dx*dx+dy*dy+dz*dz<r2)return true;}return false;};
-  for(const m of meshes){const u=m.userData,c=u.c,b=BS(u.sys);if(!sexOk(u.sys)||(u.fonly&&BODY!=='f'))continue;const ok=cen||!c.side||c.side===S;
+  const HID=PZ&&AM.pz.hide;for(const m of meshes){const u=m.userData,c=u.c,b=BS(u.sys);if(!sexOk(u.sys)||(u.fonly&&BODY!=='f')||(HID&&HID.has(c.id)))continue;const ok=cen||!c.side||c.side===S;
     if(b==='oseo'){if(cen){if((L>1&&!CUT&&(AM_CENX[M.id].test(c.en)||(M.id==='torax'&&AM_CRA.test(c.en))))||own.has(c.en)||(CE[1]?CE[1].test(c.en)||(M.id==='cervical'&&AM_CRA.test(c.en)):AM_CRA.test(c.en)||/^(Atlas|Axis) \(|^Hyoid/.test(c.en)))ids.add(c.id);continue;}if(PZ){if(ok&&PZB.has(c.en))ids.add(c.id);continue;}const pt=skPartOf(m);if((limb.test(pt)&&pt.endsWith('_'+sx))||(ok&&own.has(c.en))||(!up&&ok&&/^Hip bone$/.test(c.en))||(M.id==='cadera'&&/^(Hip bone|Sacrum|Vertebra (L\d|T12))$/.test(c.en))||(M.id==='hombro'&&/ rib$|^Rib|sternum|^Vertebra [CT]\d|^(Atlas|Axis) \(|^Occipital bone$/i.test(c.en)))ids.add(c.id);}
     else if(b==='articular'){if(L>0&&ok&&((PZ?PZL.has(c.en):lig.has(c.en))||(CUT&&near(m))))ids.add(c.id);}
     else if(b==='muscular'){if(ok&&((L>1&&pr.has(c.en))||(L>2&&su.has(c.en))||(CUT&&near(m))))ids.add(c.id);}
@@ -274,7 +274,42 @@ const AM_PZT={
   'Middle glenohumeral ligament':[3.5,-1,8],'Inferior glenohumeral ligament':[3.5,-3.5,7],'Coracohumeral ligament':[3,3,1],'Transverse humeral ligament':[9,-3,2],'Coraco-acromial ligament':[0,4,-1]},
   {'Clavicle':[-3,2,0],'Scapula':[2,-1,-1],'Articular capsule of acromioclavicular joint':[-.5,3.5,1.5],'Acromioclavicular ligament':[-.5,5,0],'Articular disc of acromioclavicular joint':[-.5,.5,-.5],'Conoid ligament':[-3.5,-2.5,-1.5],'Trapezoid ligament':[-1,-2.5,1.5]},
   {'Clavicle':[5,2,0],'Manubrium of sternum':[-3,-1,0],'Costal cartilage of first rib':[-2,-5,0],'Articular capsule of sternoclavicular joint':[1,3,4],'Articular disc of sternoclavicular joint':[1,.5,0],
-   'Anterior sternoclavicular ligament':[1,1,6],'Posterior sternoclavicular ligament':[1,1,-5],'Costoclavicular ligament':[-1.5,-3.5,0],'Interclavicular ligament':[-2,4,0]}]};
+   'Anterior sternoclavicular ligament':[1,1,6],'Posterior sternoclavicular ligament':[1,1,-5],'Costoclavicular ligament':[-1.5,-3.5,0],'Interclavicular ligament':[-2,4,0]}],
+ /* v173 (segunda auditoría de imagen): rodilla, tobillo, codo y muñeca a mano, con la misma regla. El hueso proximal sube, los distales bajan; cada ligamento
+    queda en el hueco entre los huesos que une y se aparta hacia su cara (colaterales hacia los lados, capsulares delante o detrás); las piezas intraarticulares
+    (meniscos, cruzados, discos) se quedan en el hueco, separadas entre sí. Rodilla: Kapandji II p. 102 (meniscos y sus ligamentos), 114 (laterales), 128
+    (cruzados); tobillo: Neumann p. 492–496 (sindesmosis, deltoideo, colaterales laterales, subastragalina, ligamento en hamaca); codo y radiocubital distal:
+    Kapandji I (PDF p. 94 y 128); muñeca: Kapandji I (PDF p. 174), filas del carpo y ligamentos extrínsecos palmares y dorsales */
+ rodilla:[{'Femur':[0,4,0],'Tibia':[0,-5,0],'Fibula':[1.5,-5,0],'Patella':[0,3,7],'Anterior cruciate ligament':[.5,-.5,1.5],'Posterior cruciate ligament':[-.5,-.5,-2.5],
+  'Medial meniscus':[-1.5,-2.5,0],'Lateral meniscus':[1.5,-2.5,0],'Anterior meniscotibial ligament (Medial meniscus)':[-1.5,-3.5,1],'Posterior meniscotibial ligament (Medial meniscus)':[-1.5,-3.5,-1],
+  'Anterior meniscotibial ligament (Lateral meniscus)':[1.5,-3.5,1],'Posterior meniscotibial ligament (Lateral meniscus)':[1.5,-3.5,-1],'Transverse ligament of knee':[0,-2.5,1.5],
+  'Meniscopatellar ligament':[0,0,5],'Infrapatellar fat pad':[0,-1.5,4.5],'Superficial part of tibial collateral ligament':[-6,-.5,.5],'Deep part of tibial collateral ligament':[-4,-.5,0],
+  'Fibular collateral ligament':[5.5,-1,0],'Anterolateral ligament of knee':[5,-.5,2.5],'Popliteofibular ligament':[3.5,-3,-3],'Oblique popliteal ligament':[-.5,-.5,-5],
+  'Arcuate popliteal ligament':[2,-.5,-5],'Articular capsule of knee joint':[0,-.5,-9],'Medial patellofemoral ligament':[-4,2.5,4],
+  'Articular capsule of superior tibiofibular joint':[1,-5,0],'Anterior ligament of fibular head':[1,-5,1.5],'Posterior ligament of fibular head':[1,-5,-1.5]}],
+ tobillo:[{'Tibia':[0,2,0],'Fibula':[1.5,2,0],'Talus':[0,-2,0],'Calcaneus':[0,-5,-1],'Navicular bone':[0,-3,2.5],'Cuboid bone':[1,-5,2.5],
+  'Anterior tibiofibular ligament':[.75,2,2],'Posterior tibiofibular ligament':[.75,2,-2],'Transverse tibiofibular ligament':[0,2,-2.5],'Interosseous membrane of leg':[.75,2,0],
+  'Posterior tibiotalar ligament':[-2.5,0,-1],'Tibiocalcaneal ligament':[-2.5,-1.5,0],'Tibionavicular ligament':[-2.5,-.5,1.5],
+  'Anterior talofibular ligament':[2.5,0,1.5],'Calcaneofibular ligament':[2.5,-1.5,-1],'Posterior talofibular ligament':[2.5,0,-2],
+  'Talocalcaneal interosseous ligament':[0,-3.5,0],'Lateral talocalcaneal ligament':[2,-3.5,-.5],'Medial talocalcaneal ligament':[-2,-3.5,-.5],'Posterior talocalcaneal ligament':[-.5,-3.5,-2.5],
+  'Anterior talocalcaneal ligament':[.5,-3.5,1.5],'Talonavicular ligament':[0,-1.5,2],'Plantar calcaneonavicular ligament':[-1,-5.5,1.5],'Calcaneonavicular ligament':[.5,-4,2],
+  'Calcaneocuboid ligament':[1,-4.5,2],'Dorsal calcaneocuboid ligament':[2,-4.5,2],'Plantar calcaneocuboid ligament':[.5,-6.5,1.5],'Long plantar ligament':[.5,-7.5,1],
+  'Dorsal cuboideonavicular ligament':[.5,-3.5,3.5],'Plantar cuboideonavicular ligament':[.5,-5.5,3]}],
+ codo:[{'Humerus':[0,3,0],'Ulna':[0,-3,0],'Radius':[1.5,-3,0],'Articular capsule of elbow joint':[0,1,-5],'Ulnar collateral ligament':[-3,0,0],'Radial collateral ligament':[3,0,0],
+  'Annular ligament of radius':[2.5,-1.5,0],'Quadrate ligament':[1,-2.5,-1.5],'Oblique cord':[1,-3,2],'Interosseous membrane of forearm':[.75,-3,0],
+  'Articular disc of distal radio-ulnar joint':[.75,-3,0],'Palmar radio-ulnar ligament':[.75,-3,1.5],'Dorsal radio-ulnar ligament':[.75,-3,-1.5]}],
+ muneca:[{'Radius':[0,3,0],'Ulna':[-.8,3,0],'Scaphoid bone':[.6,-2.5,0],'Lunate bone':[0,-2.5,0],'Triquetrum bone':[-.6,-2.5,0],'Pisiform bone':[-.6,-2.5,1.5],
+  'Trapezium bone':[.9,-5.5,0],'Trapezoid bone':[.45,-5.5,0],'Capitate bone':[0,-5.5,0],'Hamate bone':[-.45,-5.5,0],
+  'Articular disc of distal radio-ulnar joint':[-.4,1,0],'Palmar radio-ulnar ligament':[-.4,1.5,2.5],'Dorsal radio-ulnar ligament':[-.4,1.5,-2.5],'Articular capsule of radiocarpal joint':[0,0,-6],
+  'Radioscaphocapitate ligament':[.3,0,3.5],'Radiocapitate ligament':[.3,0,3.5],'Ulnocapitate ligament':[-.3,0,3.5],'Ulnolunate ligament':[-.3,0,3.5],'Ulnotriquetral ligament':[-.6,0,3],
+  'Ulnopisiform ligament':[-.6,0,3.5],'Dorsal radiocarpal ligament':[0,0,-3.5],'Dorsal ulnocarpal ligament':[-.3,0,-3.5],'Ulnar collateral ligament of wrist joint':[-3,0,0],
+  'Radial collateral ligament of wrist joint':[3,0,0],'Scapholunate interosseous ligament':[.3,-2.5,-1.5],'Lunotriquetral interosseous ligament':[-.3,-2.5,-1.5],'Palmar lunotriquetral ligament':[-.3,-2.5,2.5],
+  'Dorsal scaphotriquetral ligament':[0,-4,-3.5],'Palmar scaphotriquetral ligament':[0,-4,3.5],'Dorsal intercarpal ligaments':[0,-4,-5],'Scaphocapitate ligament':[.3,-4,3],
+  'Triquetrocapitate ligament':[-.3,-4,3],'Triquetrohamate ligament':[-.5,-4,3],'Scaphotrapeziotrapezoidal ligament':[.9,-4,2.5],'Radiate carpal ligament':[0,-4.5,4.5],
+  'Capitohamate interosseous ligament':[-.2,-5.5,-1.5],'Palmar capitohamate ligament':[-.2,-5.5,2.5],'Trapeziotrapezoidal interosseous ligament':[.7,-5.5,-1.5],
+  'Trapezoideocapitate interosseous ligament':[.2,-5.5,-1.5],'Palmar trapezoideocapitate ligament':[.2,-5.5,2.5],'Pisotriquetral ligament':[-.6,-2.5,3],'Pisohamate ligament':[-.5,-4,3.5],
+  'Pisometacarpal ligament':[-.6,-6,3.5],'Dorsal carpometacarpal ligaments':[0,-7.5,-2.5],'Palmar carpometacarpal ligaments':[0,-7.5,2.5],'Dorsal metacarpal ligaments':[0,-8.5,-2.5],
+  'Palmar metacarpal ligaments':[0,-8.5,2.5],'Interosseous metacarpal ligaments':[0,-8.5,0]}]};
 /* desde dónde se mira cada pieza al tocarla (lado derecho; th 0 delante, −1,57 lado, 3,14 detrás; ph desde la vertical, >1,57 desde abajo) */
 const AM_PZV={cadera:{'Acetabular labrum':[-1.2,1.55],'Ligament of head of femur':[0,1.85],'Transverse acetabular ligament':[-.4,1.95],'Articular capsule of hip joint':[-.5,1.3],
   'Transverse part of iliofemoral ligament':[-.6,1.4],'Descending part of iliofemoral ligament':[-.6,1.4],'Pubofemoral ligament':[.5,1.55],'Ischiofemoral ligament':[3.14,1.45],'Frenula capsulae':[-.8,1.7]},
@@ -314,7 +349,7 @@ function amPzBuild(){const M=AM.mod,P=AM.pz,id=M.id,H=AM_V[id][1],sx=romSide==='
   /* encuadre: caja de los centros de las piezas ya separadas (los huesos largos cuentan por su centro, no por su tamaño) */
   const bx=new THREE.Box3(),w=new V3(),pt=x=>w.copy(x.c).sub(O).clampLength(0,x.p.b==='oseo'?.05:.12).add(O).add(x.o);for(const x of rec)bx.expandByPoint(pt(x));const C1=bx.isEmpty()?O.clone():bx.getCenter(new V3());let R=0;for(const x of rec)R=Math.max(R,pt(x).distanceTo(C1)+Math.min(x.r,.03));
   Object.assign(P,{off,pm,O,R,C1,ms:[...off.keys()]});}
-function amPzK(k){const P=AM.pz;P.k=k;for(const [m,o] of P.off)m.userData.offT=o.clone().multiplyScalar(k);AM.sep=true;AM.seps=P.ms;amPzFit();if(P.lm!=null)amPzLmDraw();
+function amPzK(k){const P=AM.pz;P.k=k;if(P.hide){P.hide=null;amPzIso();}for(const [m,o] of P.off)m.userData.offT=o.clone().multiplyScalar(k);AM.sep=true;AM.seps=P.ms;amPzFit();if(P.lm!=null)amPzLmDraw();
   const v=$('#amPkv');if(v)v.textContent=Math.round(k*100)+' %';const b=$('#amPkb');if(b)b.textContent=amPzBT();const s=$('#amPk');if(s&&+s.value!==Math.round(k*100))s.value=Math.round(k*100);/* v173: el deslizador sigue al despiece aunque se cambie desde el código */}
 const amPzBT=()=>AM.pz.k>.5?A5(['Juntar','Bring together','','','']):A5(['Separar todo','Separate all','','','']);
 /* el encuadre sigue al centro de las piezas separadas; th/ph solo para cambiar de vista (0 delante, ∓1,57 lado, 3,14 detrás) */
@@ -323,18 +358,18 @@ function amPzFit(th,ph){const P=AM.pz;if(!P.O)return;const H=AM_V[AM.mod.id][1],
 /* v173 (auditoría): en el taller el modelo llena más la zona visible, sobre todo en el teléfono, y la cámara puede acercarse más a una pieza pequeña */
 const amPzFO=dmin=>({kf:isPhone()?.47:.4,dmin:dmin||.18});
 function amPzView(th,ph){const a=(romSide==='L'&&!amCen()?-th:th)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=ph;}
-function amPzEnter(){const P=AM.pz;P.sel=null;P.solo=false;P.lm=null;if(P.lab==null)P.lab=amPzList().length<=(isPhone()?12:16);/* con muchas piezas, sin rótulos hasta que se pidan */P.g=Math.min(P.g,amPzGroups().length-1);amPzBuild();amPzK(P.k);amPzFit(-.5,1.4);amPzLabels();}
-function amPzGroup(i){const P=AM.pz;AM.sep&&amSep(false);amClear();P.g=i;P.sel=null;P.solo=false;P.lm=null;amApply();amPzBuild();amPzK(P.k);amPzFit(-.5,1.4);amPzLabels();renderAM();}
+function amPzEnter(){const P=AM.pz;P.sel=null;P.hide=null;P.solo=false;P.lm=null;if(P.lab==null)P.lab=!isPhone()&&amPzList().length<=16;/* con muchas piezas, sin rótulos hasta que se pidan. v173 (segunda auditoría): en el teléfono, nunca de entrada: once rótulos en 200 px tapaban el modelo; al tocar una pieza sale el suyo */P.g=Math.min(P.g,amPzGroups().length-1);amPzBuild();amPzK(P.k);amPzFit(-.5,1.4);amPzLabels();}
+function amPzGroup(i){const P=AM.pz;AM.sep&&amSep(false);amClear();P.g=i;P.sel=null;P.hide=null;P.solo=false;P.lm=null;amApply();amPzBuild();amPzK(P.k);amPzFit(-.5,1.4);amPzLabels();renderAM();}
 /* rótulos de todas las piezas (se pueden quitar): cada uno sale de un vértice de su pieza y la acompaña al separarla */
 function amPzLabels(){const P=AM.pz;if(!P.lab||P.solo)return;for(const [key,ms] of P.pm){const m=ms[0],b=key.slice(0,key.indexOf('|'));if(PINS.some(Q=>Q.m===m))continue;m.userData.pinTxt=m.userData.c.es;m.userData.pinShort=true;const a=PINS.length,i=amAnchor(m,b);addPin(m,new V3().fromBufferAttribute(m.geometry.attributes.position,i));
     if(PINS.length>a){const Q=PINS[PINS.length-1];Q.amI=i;Q.amB=b;Q.amG=m.geometry;Q.amN=m.geometry.attributes.position.count;AM.pins.push(Q);}}}
 function amPzIso(){const P=AM.pz;if(P.solo&&P.sel){const ms=P.pm.get(P.sel.b+'|'+P.sel.en)||[];isoOnly=true;isoSet=new Set(ms.map(m=>m.userData.c.id));applySystems();}else amApply();}
 /* resalta la pieza, la encuadra (las articulares, además, se miran por el lado en que han quedado) y abre su ficha */
-function amPzSel(en,b){const P=AM.pz;amClear();P.lm=null;P.sel=en?{en,b}:null;if(en){amMark([en],b,true);amPzFocus();}amPzLabels();amPzIso();amPzRefresh();const f=$('#amPzF');if(f&&en)f.scrollIntoView({block:'nearest'});}
+function amPzSel(en,b){const P=AM.pz;amClear();P.lm=null;P.hide=null;P.sel=en?{en,b}:null;if(en){amMark([en],b,true);amPzFocus();}amPzLabels();amPzIso();amPzRefresh();const f=$('#amPzF');if(f&&en)f.scrollIntoView({block:'nearest'});}
 function amPzFocus(){const P=AM.pz,s=P.sel,ms=s&&P.pm.get(s.b+'|'+s.en);if(!ms)return;const bx=new THREE.Box3();for(const m of ms)bx.union(new THREE.Box3().copy(m.geometry.boundingBox).translate(P.off.get(m).clone().multiplyScalar(P.k)));
   const c=bx.getCenter(new V3()),sz=bx.getSize(new V3()).length(),dx=c.x-P.O.x,dz=c.z-P.O.z,lg=s.b==='oseo'&&!amCen(),h=lg?.11:Math.max(.075,sz*1.1);if(lg)c.copy(P.O).add(P.off.get(ms[0]).clone().multiplyScalar(P.k));/* los huesos largos: se mira su extremo articular */
   const V=(AM_PZV[AM.mod.id]||{})[s.en];/* v173: cada pieza de la cadera y del hombro se mira desde la cara que la enseña (tabla AM_PZV) */
-  if(V)amPzView(V[0],V[1]);else if(s.b==='articular'&&P.k>.15&&Math.hypot(dx,dz)>.02){const a=Math.atan2(dx,dz)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.4;}amCenter(c,h,amPzFO(.17));}
+  if(V)amPzView(V[0],V[1]);else if(s.b==='articular'&&P.k>.15&&Math.hypot(dx,dz)>.02){const a=Math.atan2(dx,dz)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.4;}amCenter(c,h,amPzFO(.17));amPzHide(c,ms,Math.max(.01,Math.min(.025,sz*.25)),.02);}
 /* accidentes del hueso seleccionado: los de la tabla o, si no hay, los más cercanos a la articulación */
 function amPzLms(){const P=AM.pz,s=P.sel;if(!s||s.b!=='oseo')return null;const S=amCen()?'':amSide(),r=Object.values(CAT).find(x=>x[1]===s.en&&x[4]==='oseo'&&(!S||!x[5]||x[5]===S)&&EX.lm[x[0]]);if(!r)return null;
   const ms=P.pm.get('oseo|'+s.en)||[],m=ms.find(x=>x.userData.c.id===r[0])||ms[0],A=(AM_PZA[AM.mod.id]||{})[s.en],all=EX.lm[r[0]];
@@ -346,7 +381,14 @@ function amPzLmDraw(){const P=AM.pz,r=amPzLms();if(!r){clearLm();return;}const o
    (el acetábulo, desde su cara lateral y con la cavidad a la vista) */
 function amPzLmFocus(){const P=AM.pz,r=amPzLms();if(!r||typeof P.lm!=='number')return;const l=r.L[P.lm];if(!l)return;const o=P.off.get(r.m).clone().multiplyScalar(P.k),g=r.m.geometry,A=g.attributes.position,N=g.attributes.normal;if(!N)return;
   const q=new V3(...l[2]),p=q.clone().add(o),u=new V3(),v=new V3();for(const R of [.015,.03]){for(let i=0;i<A.count;i++){v.fromBufferAttribute(A,i);if(v.distanceTo(q)<R)u.add(v.fromBufferAttribute(N,i));}if(u.length()>1e-6)break;}if(u.length()<1e-6)return;u.normalize();
-  const a=Math.atan2(u.x,u.z)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=Math.min(2.2,Math.max(.6,Math.acos(Math.max(-1,Math.min(1,u.y)))));amCenter(p,.06,amPzFO(.14));}
+  const a=Math.atan2(u.x,u.z)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=Math.min(2.2,Math.max(.6,Math.acos(Math.max(-1,Math.min(1,u.y)))));amCenter(p,.06,amPzFO(.14));amPzHide(p,P.pm.get('oseo|'+P.sel.en)||[r.m],.012,.01);amPzIso();amPzRefresh();}
+/* v173 (segunda auditoría de imagen): si otra pieza queda entre la cámara y lo que se mira (el coxal delante de la fóvea, vista a través del agujero obturador;
+   las dos porciones del iliofemoral delante del ligamento transverso), se oculta mientras se mira esa pieza o ese accidente y la ficha lo dice. Se cuentan
+   los vértices de cada pieza que caen en un cilindro entre el punto y la cámara, a partir de 1–2 cm (las vecinas, como el rodete junto al transverso, se quedan) (dirección final orb.T); se vuelve a mostrar al elegir otra cosa o mover el despiece */
+function amPzHide(p,keep,r,t0){const P=AM.pz,th=orb.T.th,ph=orb.T.ph,d=new V3(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th)),K=new Set(keep),H=new Set(),v=new V3(),w=new V3();
+  for(const m of P.ms){if(K.has(m)||!m.visible)continue;const o=(P.off.get(m)||new V3()).clone().multiplyScalar(P.k),A=m.geometry.attributes.position,st=Math.max(1,A.count/1500|0);let n=0;
+    for(let i=0;i<A.count&&n<3;i+=st){v.fromBufferAttribute(A,i).add(o).sub(p);const t=v.dot(d);if(t<t0||t>.6)continue;w.copy(d).multiplyScalar(t);if(v.distanceTo(w)<r)n++;}if(n>=3)H.add(m.userData.c.id);}
+  P.hide=H.size?H:null;}
 function amPzTap(m){amPzSel(m.userData.c.en,BS(m.userData.sys));}
 /* ── tarjeta ── */
 /* v173: una pieza sin texto en artic.json (el cartílago de la 1.ª costilla) usa la descripción de su ficha general (info.json) */
@@ -354,7 +396,7 @@ function amPzInfo(r){if(!r)return '';if(!INFO_READY){loadInfoMain();return '';}c
 function amPzFicha(){const P=AM.pz,s=P.sel,tx=['Toca una pieza de la lista o del modelo para ver su ficha.','Tap a part in the list or on the model to see its card.','','',''];if(!s)return `<p class="small muted">${amT(tx)}</p>`;
   const r=Object.values(CAT).find(x=>x[1]===s.en&&x[4]===s.b&&(amCen()||!x[5]||x[5]===amSide())),p=amPzList().find(x=>x.en===s.en&&x.b===s.b),nm=r?nameL(r):s.en,otros=r?[r[2],r[1],r[3]].filter((x,i,a)=>x&&x!==nm&&a.indexOf(x)===i):[],lm=amPzLms();
   return `<div class="amfi"><h3>${esc(nm)}</h3>${otros.length?`<p class="small muted">${otros.map(esc).join(' · ')}</p>`:''}${p&&p.t?`<p>${amT(p.t)}</p>`:amPzInfo(r)}
-   <div class="row"><button class="btn" data-pzs="1" aria-pressed="${P.solo}">${A5(['Solo esta','Only this','','',''])}</button><button class="btn" data-pzs="0" aria-pressed="${!P.solo}">${A5(['Todas','All','','',''])}</button></div>
+   <div class="row"><button class="btn" data-pzs="1" aria-pressed="${P.solo}">${A5(['Solo esta','Only this','','',''])}</button><button class="btn" data-pzs="0" aria-pressed="${!P.solo}">${A5(['Todas','All','','',''])}</button></div>${P.hide&&!P.solo?`<p class="small muted">${A5(['Ocultas para que se vea: ','Hidden so that it can be seen: ','','',''])}${[...new Set([...P.hide].map(id=>{const r=CAT[id];return r?nameL(r):id;}))].map(esc).join(', ')} <button class="link" data-pzh>${A5(['Mostrar','Show','','',''])}</button></p>`:''}
    ${lm?`<h4>${A5(['Accidentes óseos','Bone landmarks','','',''])}</h4><div class="chips">${lm.L.map((l,i)=>`<button data-pzl="${i}" aria-pressed="${P.lm===i}">${esc(lmT(l))}</button>`).join('')}<button data-pzl="all" aria-pressed="${P.lm==='all'}">${A5(['Todos','All','','',''])}</button></div>`:''}</div>`;}
 function amPzBody(){const M=AM.mod,P=AM.pz,G=amPzGroups(),g=amPzG(),a=M.arts[g.art]||M.arts[0],L=amPzList(),row=p=>`<button class="amrow" data-pz="${p.b}|${esc(p.en)}" aria-pressed="${!!P.sel&&P.sel.b===p.b&&P.sel.en===p.en}"><b>${esc(amName(p.en,p.b))}</b></button>`;
   const V=[[0,['Delante','Front','','','']],[amCen()?-1.57:-1.57,['Lado','Side','','','']],[3.14,['Detrás','Back','','','']]];
@@ -365,7 +407,7 @@ function amPzBody(){const M=AM.mod,P=AM.pz,G=amPzGroups(),g=amPzG(),a=M.arts[g.a
    +`<div id="amPzF">${amPzFicha()}</div>`
    +`<h3>${A5(['Huesos','Bones','Ossos','Os','Knochen'])}</h3>${L.filter(p=>p.b==='oseo').map(row).join('')}<h3>${A5(['Piezas articulares','Joint parts','','',''])}</h3>${L.filter(p=>p.b!=='oseo').map(row).join('')||`<p class="small muted">${A5(['Esta articulación no tiene piezas articulares en el modelo.','This joint has no joint parts in the model.','','',''])}</p>`}`;}
 function amPzRefresh(){const el=$('#artCard'),f=$('#amPzF'),P=AM.pz;if(!el||!f)return;f.innerHTML=amPzFicha();el.querySelectorAll('[data-pz]').forEach(b=>b.setAttribute('aria-pressed',!!P.sel&&b.dataset.pz===P.sel.b+'|'+P.sel.en));amPzBindF(f);}
-function amPzBindF(f){f.querySelectorAll('[data-pzs]').forEach(b=>b.onclick=()=>{AM.pz.solo=b.dataset.pzs==='1';amPzIso();amPzRefresh();});f.querySelectorAll('[data-pzl]').forEach(b=>b.onclick=()=>amPzLmShow(b.dataset.pzl==='all'?'all':+b.dataset.pzl));}
+function amPzBindF(f){const h=f.querySelector('[data-pzh]');if(h)h.onclick=()=>{AM.pz.hide=null;amPzIso();amPzRefresh();};f.querySelectorAll('[data-pzs]').forEach(b=>b.onclick=()=>{AM.pz.solo=b.dataset.pzs==='1';amPzIso();amPzRefresh();});f.querySelectorAll('[data-pzl]').forEach(b=>b.onclick=()=>amPzLmShow(b.dataset.pzl==='all'?'all':+b.dataset.pzl));}
 function amPzBind(el){const on=(q,f)=>el.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b)),k=$('#amPk');if(k)k.oninput=()=>amPzK(+k.value/100);
   on('[data-pzb]',()=>{const v=AM.pz.k>.5?0:1,s=$('#amPk');if(s)s.value=v*100;amPzK(v);});on('[data-pzv]',b=>amPzFit(+b.dataset.pzv,1.4));const lb=$('#amPzLab');if(lb)lb.onchange=()=>{AM.pz.lab=lb.checked;const s=AM.pz.sel;amClear();if(s)amMark([s.en],s.b,true);amPzLabels();};on('[data-pzg]',b=>amPzGroup(+b.dataset.pzg));
   on('[data-pz]',b=>{const i=b.dataset.pz.indexOf('|');amPzSel(b.dataset.pz.slice(i+1),b.dataset.pz.slice(0,i));});const f=$('#amPzF');if(f)amPzBindF(f);}
