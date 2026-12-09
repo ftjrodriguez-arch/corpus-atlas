@@ -123,7 +123,7 @@ function pinCanto(P){const t=performance.now();if(P.canT&&t-P.canT<350)return !!
   const pr=(i,o)=>{o.fromBufferAttribute(pa,i).applyMatrix4(m.matrixWorld).project(camera);o.x*=hw;o.y*=hh;};let A=0,k=0;
   for(let q=0;q<nt;q+=st){const i0=ix?ix.getX(q*3):q*3,i1=ix?ix.getX(q*3+1):q*3+1,i2=ix?ix.getX(q*3+2):q*3+2;pr(i0,_pcA);pr(i1,_pcB);pr(i2,_pcC);
     A+=Math.abs((_pcB.x-_pcA.x)*(_pcC.y-_pcA.y)-(_pcC.x-_pcA.x)*(_pcB.y-_pcA.y))/2;k++;}
-  return P.can=A*(nt/k)/2<PIN_AREA;}
+  P.ar=A*(nt/k)/2;return P.can=P.ar<PIN_AREA;}
 function layoutPins(r){if(!PINS.length)return;const items=[];const cx=r.width/2,teach=document.body.classList.contains('teach'),gap=teach?40:26,pad=10;
   for(const P of PINS){const t=P.m.userData.pinTxt&&currentTab==='mov'?P.m.userData.pinTxt:P.m.userData.pinShort&&JV?P.m.userData.c.es:label(P.m.userData.c);if(t!==P.txt){P.txt=t;P.el.textContent=t;P.w=P.el.offsetWidth;P.h=P.el.offsetHeight;}
     const v=(P.amB?P.m.localToWorld(P.local.clone()):kpL2W(P.m,P.local.clone())).project(camera);/* v173: en los módulos el vértice es de la propia pieza y la matriz de la pieza lleva la postura (kpL2W lo dejaba en reposo con las posturas en la GPU) */const ok=visibleDeep(P.m)&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&!(P.amB&&typeof amPzOcc==='function'&&amPzOcc(P))&&!(P.amB&&pinCanto(P));
@@ -132,6 +132,8 @@ function layoutPins(r){if(!PINS.length)return;const items=[];const cx=r.width/2,
     /* v173: si el punto señalado cae bajo su propio rótulo (teléfono: la pieza queda en el centro), el rótulo sube para no taparla */
     let dy=0;if(P.amB){const sd=ix>=cx,lx0=sd?r.width-pad-P.w-(isPhone()?58:62):pad;if(ix>lx0-8&&ix<lx0+P.w+8)dy=-(P.h/2+26);}
     items.push({P,x:ix,y:iy,dy});}
+  /* v173: una pieza que casi no se ve (< 10 px²) no se rotula si su punto cae a menos de 6 px del de otra pieza: serían dos rótulos para el mismo sitio (disco articular del codo sobre el radiocubital palmar) */
+  for(let n=items.length-1;n>=0;n--){const a=items[n];if(!(a.P.amB&&a.P.ar<10))continue;if(items.some(o=>o!==a&&!(o.P.amB&&o.P.ar<10)&&Math.hypot(o.x-a.x,o.y-a.y)<6)){a.P.ok=false;a.P.el.hidden=true;a.P.ln.style.display=a.P.dot.style.display='none';items.splice(n,1);}}
   /* v173: la caja de un rótulo no puede tapar ningún punto señalado (el suyo ni el de otras piezas): si su banda vertical cae sobre un punto
      que queda dentro de su ancho, la caja se desplaza en vertical (hacia abajo, o hacia arriba si no cabe) y su línea guía la une con el punto. */
   const lxOf=(i,side)=>side?r.width-pad-i.P.w-(isPhone()?58:62):pad;
