@@ -2936,6 +2936,15 @@ function weightsFor(m,jn){if(PP.ok&&!(m.userData.W&&jn in m.userData.W))ppPesos(
   /* tendón del dorsal ancho: origen fijo en el tronco y tendón clavado al húmero (surco intertubercular); el vientre solo se alarga entre ambos */
   if(u.shS&&u.shS.pin&&/^(shoulder|acr|sc)_/.test(jn)&&u.shS.S===jn.split('_')[1]){const s=u.shS.s,n=s.length,V=W||new Float32Array(n);for(let i=0;i<n;i++){let t=(s[i]-0.8)/0.15;t=t<0?0:t>1?1:t*t*(3-2*t);if(t>V[i])V[i]=t;}u.W[jn]=V;u.lin=u.lin||{};u.lin[jn]=true;return V;}
   return W;}
+/* v173: reparto del giro de la columna entre segmentos. Posición de cada vértebra como fracción de la altura S1→C7 (cuerpo masculino medido) y
+   fracción del giro total que lleva ya (acumulada desde el pivote). Lumbar (50°, Neumann fig. 9.54: más movimiento abajo): L5-S1 20, L4-L5 17, L3-L4 15,
+   L2-L3 14, L1-L2 12, T12-L1 12 (en la misma proporción). Torácica (35°): los 11 segmentos T1-T2…T11-T12 a partes iguales. */
+const VP_U={L5:.033,L4:.0993,L3:.1566,L2:.2217,L1:.2828,T12:.3552,T11:.4167,T10:.475,T9:.5395,T8:.5987,T7:.659,T6:.7167,T5:.7852,T4:.8434,T3:.8924,T2:.9355,T1:.9731};
+const VP_L={S1:0,L5:20,L4:37,L3:52,L2:66,L1:78,T12:90},VP_T={T12:0,T11:1,T10:2,T9:3,T8:4,T7:5,T6:6,T5:7,T4:8,T3:9,T2:10,T1:11};
+function vertProf(jn){if(jn!=='lumb'&&jn!=='thor')return null;if(!RIG||!RIG.s1||!RIG.c7)return null;const y0=RIG.s1[1],H=RIG.c7[1]-y0;if(!(H>0.1))return null;const T=jn==='lumb'?VP_L:VP_T,tot=jn==='lumb'?90:11;
+  const pts=[];for(const k in T)pts.push([k==='S1'?0:VP_U[k],T[k]/tot]);pts.sort((a,b)=>a[0]-b[0]);
+  const top=jn==='lumb'?VP_U.T12:VP_U.T1;
+  return y=>{const u=(y-y0)/H;if(u>=top)return 1;if(u<=pts[0][0])return 0;for(let i=1;i<pts.length;i++)if(u<=pts[i][0]){const a=pts[i-1],b=pts[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}return 1;};}
 function weightsFor0(m,jn){
   const u=m.userData;u.W=u.W||{};if(jn in u.W) return u.W[jn];if(/^(subt|mdt)_/.test(jn))return u.W[jn]=footW(m,jn);
   const J=JOINTS[jn];
@@ -2964,6 +2973,14 @@ function weightsFor0(m,jn){
   if(/^(sc|acr)_/.test(jn)&&/^Serratus posterior/.test(u.c?u.c.en:'')){u.W[jn]=null;return null;}
   if(J.vert){/* Tronco: la columna se curva de forma progresiva por encima del pivote y todo el tórax (costillas, escápulas, músculos de la espalda y del hombro) gira junto; la pelvis queda fija */
     const nm=u.c?u.c.en:'';if(VERT_FIX.test(nm)){u.W[jn]=null;return null;}const pos=(u.rest||m.geometry.attributes.position.array),n=pos.length/3,W=new Float32Array(n),lo=J.pivot.y+J.vert[0],hi=J.pivot.y+J.vert[1];
+    const PF=vertProf(jn);if(PF){/* v173: el giro de la columna se reparte entre todos los segmentos (Neumann, fig. 9.54); cada vértebra es rígida y lleva el giro acumulado de su nivel; el resto de tejidos sigue la misma curva */
+      const vm=/^Vertebra [TL]\d+$/.test(nm);let any=false;
+      if(vm){let cy=0;for(let i=0;i<n;i++)cy+=pos[i*3+1];cy/=n;const w=PF(cy);if(w>0.001){W.fill(w);u.W[jn]=W;return W;}u.W[jn]=null;return null;}
+      const segW=u.home==='U'||/^(head|neck|jaw|maxilla)$/.test(u.homeSeg||''),child=J.child.map(k=>SEGS[k]),other=Object.keys(SEGS).filter(k=>!J.child.includes(k)&&segLimb(k)!=='T').map(k=>SEGS[k]);
+      for(let i=0;i<n;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];let w=PF(y);
+        if(segW&&w<1){let a=Infinity,b=Infinity;for(const sg of child){const d=segDist(x,y,z,sg[0],sg[1]);if(d<a)a=d;}for(const sg of other){const d=segDist(x,y,z,sg[0],sg[1]);if(d<b)b=d;}let ws=(b-a)/(2*J.blend)+.5;ws=ws<0?0:ws>1?1:ws*ws*(3-2*ws);if(ws>w)w=ws;}
+        W[i]=w;if(w>0.001)any=true;}
+      u.W[jn]=any?W:null;return u.W[jn];}
     const segW=u.home==='U'||/^(head|neck|jaw|maxilla)$/.test(u.homeSeg||''),child=J.child.map(k=>SEGS[k]),other=Object.keys(SEGS).filter(k=>!J.child.includes(k)&&segLimb(k)!=='T').map(k=>SEGS[k]);let any=false;
     for(let i=0;i<n;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];let w=(y-lo)/(hi-lo);w=w<0?0:w>1?1:w*w*(3-2*w);
       if(segW&&w<1){let a=Infinity,b=Infinity;for(const sg of child){const d=segDist(x,y,z,sg[0],sg[1]);if(d<a)a=d;}for(const sg of other){const d=segDist(x,y,z,sg[0],sg[1]);if(d<b)b=d;}let ws=(b-a)/(2*J.blend)+.5;ws=ws<0?0:ws>1?1:ws*ws*(3-2*ws);if(ws>w)w=ws;}
