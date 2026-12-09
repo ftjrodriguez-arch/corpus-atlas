@@ -165,7 +165,7 @@ function weightsFor(m,jn){if(VC_SUB.test(jn)){const u=m.userData;u.W=u.W||{};if(
    White y Panjabi: T1-T2…T5-T6 4, T6-T7 5, T7-T8…T9-T10 6, T10-T11 9, T11-T12 12.
    OJO (auditoría 7): esas proporciones son de flexión + extensión, no de flexión sola; usarlas como reparto de la flexión es una
    simplificación. La tabla de White y Panjabi no está en el disco y queda PENDIENTE de comprobar en el libro (si se consigue, guardarlo en
-   X:eferencias-corpus\libros\). La fuente comprobada es Neumann p. 290 del libro (tabla 9.11): 30-40° de flexión torácica, creciente
+   X:/referencias-corpus/libros/). La fuente comprobada es Neumann p. 290 del libro (tabla 9.11): 30-40° de flexión torácica, creciente
    de craneal a caudal; la app usa 35° y un reparto creciente, coherente con ese texto.
    VC_C: centro de giro de cada segmento (y, z en mm; x = 0) medido en el disco de cada cuerpo; en L5-S1, disco en cuña de 29 mm,
    5 mm por encima de su centro. VP_U: altura del centro de cada vértebra como fracción de S1→C7 (cuerpo masculino medido). */
