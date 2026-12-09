@@ -146,20 +146,44 @@ const PXB=[['wrist',/^(Extensor|Flexor (carpi|digitorum|pollicis longus|retinacu
 function pxPrep(m,ops){const u=m.userData,c=u.c;if(!c||!/muscular|articular/.test(u.sys))return null;let out=null;for(let k=0;k<ops.length;k++){const r=/^(wrist|knee)_([RL])$/.exec(ops[k].jn);if(!r||c.side!==(r[2]==='R'?'derecho':'izquierdo'))continue;const P=PXB.find(p=>p[0]===r[1]&&p[1].test(c.en));if(!P)continue;
     const F=P[2].map(b=>bsdf(b,r[2]));if(F.some(f=>!f))continue;if(!u.px||u.pxG!==m.geometry){const R=u.rest||m.geometry.attributes.position.array,n=R.length/3;u.pxG=m.geometry;u.px=F.map(f=>{const a=new Float32Array(n);for(let i=0;i<n;i++){const d=bsdfAt(f,R[i*3],R[i*3+1],R[i*3+2]);a[i]=d===null?0.001:Math.min(d,0.001);}return a;});}
     out={k,F,B:u.px};}return out;}
-function weightsFor(m,jn){if(PP.ok&&!(m.userData.W&&jn in m.userData.W))ppPesos(m,jn);/* preparación guardada */{const D=digRank(jn),P=D&&digP(m);if(P&&!(m.userData.W&&jn in m.userData.W)){const foot=jn.startsWith('mtp'),W=new Float32Array(P.of.length);let any=false;if(foot===P.foot&&m.userData.c.side===(jn.endsWith('_R')?'derecho':'izquierdo'))for(let i=0;i<W.length;i++)if(P.f[P.of[i]]===D[0]&&D[1]<=P.lv){W[i]=1;any=true;}
+function weightsFor(m,jn){if(VC_SUB.test(jn)){const u=m.userData;u.W=u.W||{};if(jn in u.W)return u.W[jn];return u.W[jn]=vcSubW(m,jn);}/* segmento de la cadena de la columna */if(PP.ok&&!(m.userData.W&&jn in m.userData.W))ppPesos(m,jn);/* preparación guardada */{const D=digRank(jn),P=D&&digP(m);if(P&&!(m.userData.W&&jn in m.userData.W)){const foot=jn.startsWith('mtp'),W=new Float32Array(P.of.length);let any=false;if(foot===P.foot&&m.userData.c.side===(jn.endsWith('_R')?'derecho':'izquierdo'))for(let i=0;i<W.length;i++)if(P.f[P.of[i]]===D[0]&&D[1]<=P.lv){W[i]=1;any=true;}
     m.userData.W=m.userData.W||{};return m.userData.W[jn]=any?W:null;}}
   if(m.userData.sys==='insercion'&&!(m.userData.W&&jn in m.userData.W)){const I=insBones(m);if(I){const v=I.bone.map(b=>{const w=b&&weightsFor(b,jn);return w?w[0]:0;}),W=v.some(x=>x>0)?Float32Array.from(I.of,k=>v[k]):null;m.userData.W=m.userData.W||{};m.userData.W[jn]=W;return W;}}const u=m.userData;if(u.W&&jn in u.W)return u.W[jn];const W=wClean(m,jn,weightsFor0(m,jn));
   /* tendón del dorsal ancho: origen fijo en el tronco y tendón clavado al húmero (surco intertubercular); el vientre solo se alarga entre ambos */
   if(u.shS&&u.shS.pin&&/^(shoulder|acr|sc)_/.test(jn)&&u.shS.S===jn.split('_')[1]){const s=u.shS.s,n=s.length,V=W||new Float32Array(n);for(let i=0;i<n;i++){let t=(s[i]-0.8)/0.15;t=t<0?0:t>1?1:t*t*(3-2*t);if(t>V[i])V[i]=t;}u.W[jn]=V;u.lin=u.lin||{};u.lin[jn]=true;return V;}
   return W;}
-/* v173: reparto del giro de la columna entre segmentos. Posición de cada vértebra como fracción de la altura S1→C7 (cuerpo masculino medido) y
-   fracción del giro total que lleva ya (acumulada desde el pivote). Lumbar (50°, Neumann fig. 9.54: más movimiento abajo): L5-S1 20, L4-L5 17, L3-L4 15,
-   L2-L3 14, L1-L2 12, T12-L1 12 (en la misma proporción). Torácica (35°): los 11 segmentos T1-T2…T11-T12 a partes iguales. */
+/* v173: la columna lumbar y la torácica son una cadena cinemática (AUDITORIA6). Cada segmento gira sobre su propio centro, en el disco
+   (a media altura y en su tercio posterior: a un 20 % de su profundidad desde el borde posterior, junto a la parte posterior del núcleo,
+   donde la literatura sitúa el centro instantáneo de la flexión), y el giro se acumula de abajo arriba: cada vértebra lleva la
+   transformación de la de abajo y le añade el de su segmento. poseOps parte el giro de 'lumb' o 'thor' en un giro por segmento
+   ('lumb1' = L5-S1 … 'lumb6' = T12-L1; 'thor1' = T11-T12 … 'thor11' = T1-T2) y los pesos de cada uno salen del peso acumulado de
+   la articulación (vcSubW): las vértebras llevan entero el giro de los segmentos de debajo y nada de los de encima; el resto de
+   tejidos, la fracción de su altura.
+   Reparto (proporción de cada segmento en el total, que no cambia: 50° lumbar, 35° torácica, Neumann tabla 9.11 y 9.12).
+   Lumbar: L5-S1 20, L4-L5 17, L3-L4 15, L2-L3 14, L1-L2 12, T12-L1 12 (crece hacia abajo, máximo en L5-S1; Neumann p. 298, Norkin).
+   Torácica: crece de arriba abajo (Neumann p. 300); proporciones de los valores representativos de flexoextensión por segmento de
+   White y Panjabi: T1-T2…T5-T6 4, T6-T7 5, T7-T8…T9-T10 6, T10-T11 9, T11-T12 12.
+   VC_C: centro de giro de cada segmento (y, z en mm; x = 0) medido en el disco de cada cuerpo; en L5-S1, disco en cuña de 29 mm,
+   5 mm por encima de su centro. VP_U: altura del centro de cada vértebra como fracción de S1→C7 (cuerpo masculino medido). */
+const VC_SEG={lumb:[['L5','S1',20],['L4','L5',17],['L3','L4',15],['L2','L3',14],['L1','L2',12],['T12','L1',12]],
+  thor:[['T11','T12',12],['T10','T11',9],['T9','T10',6],['T8','T9',6],['T7','T8',6],['T6','T7',5],['T5','T6',4],['T4','T5',4],['T3','T4',4],['T2','T3',4],['T1','T2',4]]};
+const VC_C={m:{'L5-S1':[967.1,-27.3],'L4-L5':[997.8,-16.7],'L3-L4':[1031.2,-11.5],'L2-L3':[1066.5,-12.1],'L1-L2':[1099.4,-16.2],'T12-L1':[1132.1,-24.8],'T11-T12':[1164.2,-33.8],'T10-T11':[1195.0,-41.4],'T9-T10':[1224.3,-48.3],'T8-T9':[1253.8,-54.4],'T7-T8':[1280.3,-59.2],'T6-T7':[1308.8,-61.5],'T5-T6':[1334.8,-59.2],'T4-T5':[1361.2,-56.4],'T3-T4':[1384.1,-48.9],'T2-T3':[1405.2,-39.5],'T1-T2':[1425.6,-31.8]},
+  f:{'L5-S1':[965.5,-28.6],'L4-L5':[991.4,-21.5],'L3-L4':[1023.6,-17.2],'L2-L3':[1062.1,-15.4],'L1-L2':[1098.7,-16.6],'T12-L1':[1131.8,-24.7],'T11-T12':[1164.1,-33.7],'T10-T11':[1195.3,-41.4],'T9-T10':[1224.2,-48.4],'T8-T9':[1253.6,-54.5],'T7-T8':[1280.1,-59.2],'T6-T7':[1308.6,-61.4],'T5-T6':[1335.0,-59.2],'T4-T5':[1360.8,-56.3],'T3-T4':[1383.9,-48.9],'T2-T3':[1405.3,-39.5],'T1-T2':[1425.2,-31.7]}};
 const VP_U={L5:.033,L4:.0993,L3:.1566,L2:.2217,L1:.2828,T12:.3552,T11:.4167,T10:.475,T9:.5395,T8:.5987,T7:.659,T6:.7167,T5:.7852,T4:.8434,T3:.8924,T2:.9355,T1:.9731};
-const VP_L={S1:0,L5:20,L4:37,L3:52,L2:66,L1:78,T12:90},VP_T={T12:0,T11:1,T10:2,T9:3,T8:4,T7:5,T6:6,T5:7,T4:8,T3:9,T2:10,T1:11};
-function vertProf(jn){if(jn!=='lumb'&&jn!=='thor')return null;if(!RIG||!RIG.s1||!RIG.c7)return null;const y0=RIG.s1[1],H=RIG.c7[1]-y0;if(!(H>0.1))return null;const T=jn==='lumb'?VP_L:VP_T,tot=jn==='lumb'?90:11;
-  const pts=[];for(const k in T)pts.push([k==='S1'?0:VP_U[k],T[k]/tot]);pts.sort((a,b)=>a[0]-b[0]);
-  const top=jn==='lumb'?VP_U.T12:VP_U.T1;
+/* cadena de una articulación de la columna: segmentos de abajo arriba con su centro, su fracción del giro y el peso acumulado
+   debajo (F0) y encima (F1); Fv: peso acumulado de cada vértebra (la de abajo del todo, 0; la de arriba y las de encima, 1) */
+const VC_CACHE={};
+function vcChain(jn){const S=VC_SEG[jn];if(!S||!JOINTS[jn])return null;const k=jn+'|'+(BODY==='f'?'f':'m');if(VC_CACHE[k])return VC_CACHE[k];
+  const C=VC_C[BODY==='f'?'f':'m'],tot=S.reduce((a,x)=>a+x[2],0),Fv={[S[0][1]]:0};let F=0;
+  const segs=S.map(([u,d,sh],i)=>{const c=C[u+'-'+d],F0=F;F+=sh/tot;Fv[u]=F;return {jn:jn+(i+1),p:new V3(0,c[0]/1000,c[1]/1000),f:sh/tot,F0,F1:F};});
+  return VC_CACHE[k]={segs,Fv,top:S[S.length-1][0]};}
+/* pesos de un segmento de la cadena a partir del peso acumulado de la articulación */
+const VC_SUB=/^(lumb|thor)(\d+)$/;
+function vcSubW(m,jn){const r=VC_SUB.exec(jn),C=r&&vcChain(r[1]),sg=C&&C.segs[+r[2]-1];if(!sg)return null;const B=weightsFor(m,r[1]);if(!B)return null;
+  const W=new Float32Array(B.length),a=sg.F0,d=sg.F1-sg.F0;let any=false;for(let i=0;i<B.length;i++){let w=(B[i]-a)/d;w=w<0?0:w>1?1:w;if(w<1e-6)w=0;else if(w>1-1e-6)w=1;W[i]=w;if(w>0.001)any=true;}return any?W:null;}
+function vertProf(jn){const C=vcChain(jn);if(!C)return null;if(!RIG||!RIG.s1||!RIG.c7)return null;const y0=RIG.s1[1],H=RIG.c7[1]-y0;if(!(H>0.1))return null;
+  const pts=[];for(const k in C.Fv)pts.push([k==='S1'?0:VP_U[k],C.Fv[k]]);pts.sort((a,b)=>a[0]-b[0]);
+  const top=VP_U[C.top];
   return y=>{const u=(y-y0)/H;if(u>=top)return 1;if(u<=pts[0][0])return 0;for(let i=1;i<pts.length;i++)if(u<=pts[i][0]){const a=pts[i-1],b=pts[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}return 1;};}
 function weightsFor0(m,jn){
   const u=m.userData;u.W=u.W||{};if(jn in u.W) return u.W[jn];if(/^(subt|mdt)_/.test(jn))return u.W[jn]=footW(m,jn);
@@ -191,7 +215,7 @@ function weightsFor0(m,jn){
     const nm=u.c?u.c.en:'';if(VERT_FIX.test(nm)){u.W[jn]=null;return null;}const pos=(u.rest||m.geometry.attributes.position.array),n=pos.length/3,W=new Float32Array(n),lo=J.pivot.y+J.vert[0],hi=J.pivot.y+J.vert[1];
     const PF=vertProf(jn);if(PF){/* v173: el giro de la columna se reparte entre todos los segmentos (Neumann, fig. 9.54); cada vértebra es rígida y lleva el giro acumulado de su nivel; el resto de tejidos sigue la misma curva */
       const vm=/^Vertebra [TL]\d+$/.test(nm);let any=false;
-      if(vm){let cy=0;for(let i=0;i<n;i++)cy+=pos[i*3+1];cy/=n;const w=PF(cy);if(w>0.001){W.fill(w);u.W[jn]=W;return W;}u.W[jn]=null;return null;}
+      if(vm){const C=vcChain(jn),v=nm.slice(9);let w;if(C&&v in C.Fv)w=C.Fv[v];else{let cy=0;for(let i=0;i<n;i++)cy+=pos[i*3+1];cy/=n;w=PF(cy);}/* el peso acumulado de su nivel, exacto */if(w>0.001){W.fill(w);u.W[jn]=W;return W;}u.W[jn]=null;return null;}
       const segW=u.home==='U'||/^(head|neck|jaw|maxilla)$/.test(u.homeSeg||''),child=J.child.map(k=>SEGS[k]),other=Object.keys(SEGS).filter(k=>!J.child.includes(k)&&segLimb(k)!=='T').map(k=>SEGS[k]);
       for(let i=0;i<n;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];let w=PF(y);
         if(segW&&w<1){let a=Infinity,b=Infinity;for(const sg of child){const d=segDist(x,y,z,sg[0],sg[1]);if(d<a)a=d;}for(const sg of other){const d=segDist(x,y,z,sg[0],sg[1]);if(d<b)b=d;}let ws=(b-a)/(2*J.blend)+.5;ws=ws<0?0:ws>1?1:ws*ws*(3-2*ws);if(ws>w)w=ws;}
@@ -1167,8 +1191,10 @@ function shpTick(){if(!SHP)return;const n=performance.now();SHP.a=Math.min(1,SHP
 function poseOps(active){
   active=active.map(a=>{if(a.tr||!/^(knee|cmc)_/.test(a.jn))return a;if(a.jn[0]==='c'){const t=cmcTr(a.q,a.jn);return t?Object.assign({},a,{tr:t}):a;}const t=kneeTr(a.q,a.jn);return t?Object.assign({},a,{tr:t}):a;});
   return active.map(a=>{const q=a.q;let ang=2*Math.acos(Math.min(1,Math.abs(q.w)));const s=Math.sqrt(Math.max(0,1-q.w*q.w));
-    let ax=s>1e-6?new V3(q.x/s,q.y/s,q.z/s):new V3(1,0,0);if(q.w<0){ax.negate();}return {jn:a.jn,ang,ax,p:JOINTS[a.jn].pivot,cl:a.cl,rep:a.rep,tr:a.tr?a.tr.clone().applyQuaternion(a.q):null};}).filter(o=>o.ang>1e-4||o.tr);
+    let ax=s>1e-6?new V3(q.x/s,q.y/s,q.z/s):new V3(1,0,0);if(q.w<0){ax.negate();}return {jn:a.jn,ang,ax,p:JOINTS[a.jn].pivot,cl:a.cl,rep:a.rep,tr:a.tr?a.tr.clone().applyQuaternion(a.q):null};}).flatMap(vcSplit).filter(o=>o.ang>1e-4||o.tr);
 }
+/* columna lumbar o torácica: un giro por segmento, cada uno sobre su centro, de arriba (distal) abajo (proximal), como el resto de ops */
+function vcSplit(o){const C=!o.tr&&vcChain(o.jn);if(!C)return [o];return C.segs.slice().reverse().map(sg=>({jn:sg.jn,ang:o.ang*sg.f,ax:o.ax,p:sg.p,cl:o.cl,rep:o.rep,tr:null,vc:o.jn}));}
 /* piezas sin ningún caso especial (la mayoría): las mismas operaciones que el bucle general de deform y en el mismo orden, sin sus
    comprobaciones. El resultado es idéntico bit a bit: si cambia una fórmula allí, hay que cambiarla aquí */
 function skinPlain(R,RN,P,N,n,ops,Ws,LINs,CS){const K=[];for(let k=0;k<ops.length;k++)if(Ws[k])K.push(k);const q=K.length,F=new Float64Array(q*12),WW=K.map(k=>Ws[k]);
