@@ -5701,9 +5701,15 @@ function layoutPins(r){if(!PINS.length)return;const items=[];const cx=r.width/2,
     /* v173: si el punto señalado cae bajo su propio rótulo (teléfono: la pieza queda en el centro), el rótulo sube para no taparla */
     let dy=0;if(P.amB){const sd=ix>=cx,lx0=sd?r.width-pad-P.w-(isPhone()?58:62):pad;if(ix>lx0-8&&ix<lx0+P.w+8)dy=-(P.h/2+26);}
     items.push({P,x:ix,y:iy,dy});}
-  for(const side of [0,1]){const col=items.filter(i=>(i.x>=cx)===!!side).sort((a,b)=>a.y-b.y);let y=-1e9;
-    let ph=0;for(const i of col){const h2=Math.max(gap,(ph+i.P.h)/2+4);i.ly=Math.max(i.y+(i.dy||0),y+h2,gap/2);y=i.ly;ph=i.P.h;}
-    let over=y-(r.height-gap/2);if(over>0)for(let k=col.length-1;k>=0;k--){col[k].ly-=over;if(k>0)over=Math.max(0,col[k-1].ly+gap-col[k].ly);}
+  /* v173: la caja de un rótulo no puede tapar ningún punto señalado (el suyo ni el de otras piezas): si su banda vertical cae sobre un punto
+     que queda dentro de su ancho, la caja se desplaza en vertical (hacia abajo, o hacia arriba si no cabe) y su línea guía la une con el punto. */
+  const lxOf=(i,side)=>side?r.width-pad-i.P.w-(isPhone()?58:62):pad;
+  const blk=(i,side,ly,dir)=>{const lx=lxOf(i,side),h=i.P.h;let o=null;for(const q of items){if(q.x>lx-8&&q.x<lx+i.P.w+8&&Math.abs(q.y-ly)<h/2+10){const e=dir>0?q.y+h/2+10.5:q.y-h/2-10.5;if(o===null||(dir>0?e>o:e<o))o=e;}}return o;};
+  for(const side of [0,1]){const col=items.filter(i=>(i.x>=cx)===!!side).sort((a,b)=>a.y-b.y);
+    const down=()=>{let y=-1e9,ph=0;for(const i of col){const h2=Math.max(gap,(ph+i.P.h)/2+4);let ly=Math.max(i.y+(i.dy||0),y+h2,gap/2);for(let n=0;n<30;n++){const o=blk(i,side,ly,1);if(o===null)break;ly=o;}i.ly=ly;y=ly;ph=i.P.h;}return y;};
+    const up=()=>{let y=1e9,ph=0;for(let k=col.length-1;k>=0;k--){const i=col[k];const h2=Math.max(gap,(ph+i.P.h)/2+4);let ly=Math.min(i.y+(i.dy||0),y-h2,r.height-gap/2);for(let n=0;n<30;n++){const o=blk(i,side,ly,-1);if(o===null)break;ly=o;}i.ly=ly;y=ly;ph=i.P.h;}return y;};
+    let y=down();
+    if(y>r.height-gap/2){const y2=up();if(y2>=gap/2)y=-1e9;else{down();let over=y-(r.height-gap/2);if(over>0)for(let k=col.length-1;k>=0;k--){col[k].ly-=over;if(k>0)over=Math.max(0,col[k-1].ly+gap-col[k].ly);}}}
     for(const i of col){const P=i.P;const lx=side?r.width-pad-P.w-(isPhone()?58:62):pad;P.side=side;P.ax=i.x;P.ay=i.y;P.lx=lx;P.ly=i.ly;
       P.el.style.left=lx+'px';P.el.style.top=(i.ly-P.h/2)+'px';const ex=side?lx-2:lx+P.w+2;
       P.ln.setAttribute('x1',ex);P.ln.setAttribute('y1',i.ly);P.ln.setAttribute('x2',i.x);P.ln.setAttribute('y2',i.y);P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);}}}
