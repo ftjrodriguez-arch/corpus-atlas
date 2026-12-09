@@ -111,9 +111,23 @@ function addPin(m,local){if(PINS.some(p=>p.m===m))return;const el=document.creat
   const P={m,local,el,ln,dot,txt:''};el.onclick=()=>removePin(P);PINS.push(P);}
 function removePin(P){P.el.remove();P.ln.remove();P.dot.remove();PINS.splice(PINS.indexOf(P),1);}
 function clearPins(){while(PINS.length)removePin(PINS[0]);}
+/* v173: una lámina (p. ej. un ligamento interóseo) vista de canto parece un rótulo en el vacío: si su normal es casi perpendicular a la cámara (|cos| < 0,22), no se rotula.
+   La normal es el eje de menor extensión de los vértices (análisis de componentes principales, una vez por malla). */
+function pinCanto(P){const m=P.m,u=m.userData;if(u.pzFlat===undefined||u.pzFlatG!==m.geometry){u.pzFlatG=m.geometry;u.pzFlat=null;const pa=u.rest?{a:u.rest,n:u.rest.length/3}:{a:m.geometry.attributes.position.array,n:m.geometry.attributes.position.count};
+    const st=Math.max(1,Math.floor(pa.n/3000));let cx=0,cy=0,cz=0,k=0;for(let i=0;i<pa.n;i+=st){cx+=pa.a[i*3];cy+=pa.a[i*3+1];cz+=pa.a[i*3+2];k++;}cx/=k;cy/=k;cz/=k;
+    const C=[0,0,0,0,0,0];for(let i=0;i<pa.n;i+=st){const x=pa.a[i*3]-cx,y=pa.a[i*3+1]-cy,z=pa.a[i*3+2]-cz;C[0]+=x*x;C[1]+=x*y;C[2]+=x*z;C[3]+=y*y;C[4]+=y*z;C[5]+=z*z;}
+    /* autovalores por el método de Jacobi (3×3 simétrica) */
+    let A=[[C[0],C[1],C[2]],[C[1],C[3],C[4]],[C[2],C[4],C[5]]],Vv=[[1,0,0],[0,1,0],[0,0,1]];
+    for(let it=0;it<24;it++){let p=0,q=1,mx=Math.abs(A[0][1]);if(Math.abs(A[0][2])>mx){p=0;q=2;mx=Math.abs(A[0][2]);}if(Math.abs(A[1][2])>mx){p=1;q=2;mx=Math.abs(A[1][2]);}if(mx<1e-18)break;
+      const th=0.5*Math.atan2(2*A[p][q],A[q][q]-A[p][p]),c=Math.cos(th),s=Math.sin(th);
+      for(let r=0;r<3;r++){const a=A[r][p],b=A[r][q];A[r][p]=c*a-s*b;A[r][q]=s*a+c*b;}for(let r=0;r<3;r++){const a=A[p][r],b=A[q][r];A[p][r]=c*a-s*b;A[q][r]=s*a+c*b;}
+      for(let r=0;r<3;r++){const a=Vv[r][p],b=Vv[r][q];Vv[r][p]=c*a-s*b;Vv[r][q]=s*a+c*b;}}
+    const ev=[A[0][0],A[1][1],A[2][2]].map((v,i)=>[Math.max(v,0),i]).sort((a,b)=>a[0]-b[0]);
+    if(Math.sqrt(ev[0][0])<0.2*Math.sqrt(ev[1][0])){const j=ev[0][1];u.pzFlat=new THREE.Vector3(Vv[0][j],Vv[1][j],Vv[2][j]).normalize();}}
+  if(!u.pzFlat)return false;const n=u.pzFlat.clone().transformDirection(m.matrixWorld),w=P.m.localToWorld(P.local.clone()),d=camera.position.clone().sub(w).normalize();return Math.abs(n.dot(d))<0.22;}
 function layoutPins(r){if(!PINS.length)return;const items=[];const cx=r.width/2,teach=document.body.classList.contains('teach'),gap=teach?40:26,pad=10;
   for(const P of PINS){const t=P.m.userData.pinTxt&&currentTab==='mov'?P.m.userData.pinTxt:P.m.userData.pinShort&&JV?P.m.userData.c.es:label(P.m.userData.c);if(t!==P.txt){P.txt=t;P.el.textContent=t;P.w=P.el.offsetWidth;P.h=P.el.offsetHeight;}
-    const v=(P.amB?P.m.localToWorld(P.local.clone()):kpL2W(P.m,P.local.clone())).project(camera);/* v173: en los módulos el vértice es de la propia pieza y la matriz de la pieza lleva la postura (kpL2W lo dejaba en reposo con las posturas en la GPU) */const ok=visibleDeep(P.m)&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&!(P.amB&&typeof amPzOcc==='function'&&amPzOcc(P));
+    const v=(P.amB?P.m.localToWorld(P.local.clone()):kpL2W(P.m,P.local.clone())).project(camera);/* v173: en los módulos el vértice es de la propia pieza y la matriz de la pieza lleva la postura (kpL2W lo dejaba en reposo con las posturas en la GPU) */const ok=visibleDeep(P.m)&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&!(P.amB&&typeof amPzOcc==='function'&&amPzOcc(P))&&!(P.amB&&pinCanto(P));
     P.ok=ok;P.el.hidden=!ok;P.ln.style.display=P.dot.style.display=ok?'':'none';if(!ok)continue;
     const ix=(v.x+1)/2*r.width,iy=(1-v.y)/2*r.height;
     /* v173: si el punto señalado cae bajo su propio rótulo (teléfono: la pieza queda en el centro), el rótulo sube para no taparla */
