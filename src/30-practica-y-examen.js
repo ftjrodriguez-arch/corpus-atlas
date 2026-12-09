@@ -113,11 +113,14 @@ function removePin(P){P.el.remove();P.ln.remove();P.dot.remove();PINS.splice(PIN
 function clearPins(){while(PINS.length)removePin(PINS[0]);}
 function layoutPins(r){if(!PINS.length)return;const items=[];const cx=r.width/2,teach=document.body.classList.contains('teach'),gap=teach?40:26,pad=10;
   for(const P of PINS){const t=P.m.userData.pinTxt&&currentTab==='mov'?P.m.userData.pinTxt:P.m.userData.pinShort&&JV?P.m.userData.c.es:label(P.m.userData.c);if(t!==P.txt){P.txt=t;P.el.textContent=t;P.w=P.el.offsetWidth;P.h=P.el.offsetHeight;}
-    const v=kpL2W(P.m,P.local.clone()).project(camera);const ok=visibleDeep(P.m)&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
+    const v=kpL2W(P.m,P.local.clone()).project(camera);const ok=visibleDeep(P.m)&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&!(P.amB&&typeof amPzOcc==='function'&&amPzOcc(P));
     P.ok=ok;P.el.hidden=!ok;P.ln.style.display=P.dot.style.display=ok?'':'none';if(!ok)continue;
-    items.push({P,x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height});}
+    const ix=(v.x+1)/2*r.width,iy=(1-v.y)/2*r.height;
+    /* v173: si el punto señalado cae bajo su propio rótulo (teléfono: la pieza queda en el centro), el rótulo sube para no taparla */
+    let dy=0;if(P.amB){const sd=ix>=cx,lx0=sd?r.width-pad-P.w-(isPhone()?58:62):pad;if(ix>lx0-8&&ix<lx0+P.w+8)dy=-(P.h/2+26);}
+    items.push({P,x:ix,y:iy,dy});}
   for(const side of [0,1]){const col=items.filter(i=>(i.x>=cx)===!!side).sort((a,b)=>a.y-b.y);let y=-1e9;
-    let ph=0;for(const i of col){const h2=Math.max(gap,(ph+i.P.h)/2+4);i.ly=Math.max(i.y,y+h2,gap/2);y=i.ly;ph=i.P.h;}
+    let ph=0;for(const i of col){const h2=Math.max(gap,(ph+i.P.h)/2+4);i.ly=Math.max(i.y+(i.dy||0),y+h2,gap/2);y=i.ly;ph=i.P.h;}
     let over=y-(r.height-gap/2);if(over>0)for(let k=col.length-1;k>=0;k--){col[k].ly-=over;if(k>0)over=Math.max(0,col[k-1].ly+gap-col[k].ly);}
     for(const i of col){const P=i.P;const lx=side?r.width-pad-P.w-(isPhone()?58:62):pad;P.side=side;P.ax=i.x;P.ay=i.y;P.lx=lx;P.ly=i.ly;
       P.el.style.left=lx+'px';P.el.style.top=(i.ly-P.h/2)+'px';const ex=side?lx-2:lx+P.w+2;

@@ -117,10 +117,11 @@ function baseMat(kk,variant,noTint){
 function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
   if(MAT[key]) return MAT[key];
-  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||/^lv/.test(state||''));
+  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||''));
   if(state==='sel'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.5;}
   if(state==='ag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}
   if(state==='sq'){m.color=lin('#e23fbf');m.emissive=lin('#ff1fb4');m.emissiveIntensity=.45;}/* sentadilla: músculos activos en magenta */
+  if(state==='pzh'){m.color=lin('#19c3d6');m.emissive=lin('#00a8c8');m.emissiveIntensity=.45;}/* v173: pieza elegida en el taller de piezas: color propio (el brillo húmedo de los ligamentos la lavaba hasta el blanco) */
   if(state==='hint'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.6;}
   /* v168: escala continua (activación muscular o limitación de movilidad), de amarillo pálido a rojo */
   if(/^lv[1-5]$/.test(state||'')){const i=+state[2]-1,C=['#ffe680','#ffc533','#ff8f1f','#f2559a','#d42ac0'],E=['#ffd000','#ffa000','#ff6a00','#ff2a80','#ff1fb4'];m.color=lin(C[i]);m.emissive=lin(E[i]);m.emissiveIntensity=.3+.05*i;}
