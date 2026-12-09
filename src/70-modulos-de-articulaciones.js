@@ -331,7 +331,7 @@ const amPzGroups=()=>AM_PZG[AM.mod.id]||[{n:null,art:Math.max(0,AM.art),huesos:n
 /* muñeca: de lado puro los ligamentos (láminas) se ven de canto; se mira a tres cuartos desde el lado radial */
 const AM_PZLADO={muneca:-1.15,tobillo:-.95};
 /* tobillo: con tantas piezas pequeñas no se rotulan todas; se rotulan los huesos y los ligamentos principales (deltoideo medial, colaterales laterales y sindesmosis) */
-const AM_PZLAB={tobillo:/^(Tibia|Fibula|Talus|Calcaneus)$|^(Posterior tibiotalar|Tibiocalcaneal|Tibionavicular|Anterior talofibular|Calcaneofibular|Posterior talofibular|Anterior tibiofibular|Posterior tibiofibular|Transverse tibiofibular) ligament$/};
+const AM_PZLAB={muneca:/^(Radius|Ulna|(Scaphoid|Lunate|Triquetrum|Pisiform|Capitate|Hamate|Trapezium|Trapezoid) bone)$|^Articular disc of distal radio-ulnar joint$|^(Ulnar|Radial) collateral ligament of wrist joint$|^(Dorsal radiocarpal|Radioscaphocapitate|Scapholunate interosseous|Lunotriquetral interosseous) ligament$/,tobillo:/^(Tibia|Fibula|Talus|Calcaneus)$|^(Posterior tibiotalar|Tibiocalcaneal|Tibionavicular|Anterior talofibular|Calcaneofibular|Posterior talofibular|Anterior tibiofibular|Posterior tibiofibular|Transverse tibiofibular) ligament$/};
 const AM_PZX={muneca:/metacarp/i};
 const amPzG=()=>{const G=amPzGroups();return G[Math.min(AM.pz.g,G.length-1)];};
 /* piezas del grupo: huesos del módulo y todas las de «lig» (rodete, cápsula, ligamentos, discos) */
