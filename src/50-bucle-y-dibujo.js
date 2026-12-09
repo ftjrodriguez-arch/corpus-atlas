@@ -151,6 +151,11 @@ function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;las
     if(show){p=p||L.getPos();const v=p.clone().project(camera);if(v.z>1)show=false;else{const X=(v.x+1)/2*r.width,Y=(1-v.y)/2*r.height;if(L.co){L.ax=X;L.ay=Y;if(X<-20||X>r.width+20||Y<-20||Y>r.height+20)show=false;}else{L.el.style.left=X+'px';L.el.style.top=Y+'px';if(L.group==='tag'){/* la etiqueta de la estructura seleccionada nunca se sale de la pantalla: si no cabe a la derecha, se coloca a la izquierda del punto */const room=r.width-X-28;L.el.style.maxWidth=Math.max(130,Math.min(520,room))+'px';}}}}
     if(L.show!==show){L.el.hidden=!show;L.show=show;}}
   cullLabels();
-  layoutPins(r);}animTick&&animTick(dt);phyTick(dt);
+  layoutPins(r);
+  /* v173: en las vistas de lado el eje cae sobre la columna y su rótulo tapaba un punto de vértebra o su línea guía: si hay un punto cerca, el rótulo pasa a la izquierda de todos los puntos */
+  if(axisLbl&&axisLbl.show&&PINS.length){const X=parseFloat(axisLbl.el.style.left),Y=parseFloat(axisLbl.el.style.top),hw=axisLbl.el.offsetWidth/2+8,hh=axisLbl.el.offsetHeight/2+8;let hit=false,mn=1e9;
+    for(const P of PINS){if(!P.ok||isNaN(P.ax))continue;mn=Math.min(mn,P.ax);if(Math.abs(P.ay-Y)<hh+4&&P.ax<X+hw+4)hit=true;}
+    if(hit)axisLbl.el.style.left=Math.max(hw,mn-hw-14)+'px';}
+  }animTick&&animTick(dt);phyTick(dt);
   }
 
