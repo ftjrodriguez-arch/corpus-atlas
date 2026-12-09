@@ -25,6 +25,7 @@ const MEZCLA=[['m','hombro','Flexión','R'],['m','hombro','Abducción','L'],['f'
 const MZ=(id,mv,la)=>`(()=>{KP.on=false;setSide('${la}');const j=ROM.find(x=>x.id==='${id}');curJ=j;curM=j.moves.find(x=>x.n==='${mv}');angle=0;applyPose();
  const act=(s,rk)=>{angle=s;const A=kpSort(Object.entries(comps(s)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})));if(rk)A.rk=romRK(s);return A;};
  const run=(s,rk)=>{const A=act(s,rk);const sv=MUS_HQ;MUS_HQ=true;MUS_PREV='#';try{deform(A);}finally{MUS_HQ=sv;}};
+ run(curM.max*0.5,false);/* v173: gxOn solo se marca al deformar; en reposo ninguna pieza lo tenía y la lista L quedaba vacía (la prueba no medía nada y daba 0 mm) */
  const L=meshes.filter(m=>visibleDeep(m)&&m.userData.c&&/^(muscular|articular)$/.test(BS(m.userData.sys||''))&&m.userData.gxOn),CAP=L.map(m=>BS(m.userData.sys)==='articular');
  const snap=()=>L.map(m=>Float32Array.from(m.geometry.attributes.position.array)),clamp=s=>Math.max(0,Math.min(curM.max,s)),Dc={},Mc={},dir=s=>{s=clamp(s);return Dc[s]||(run(s,false),Dc[s]=snap());},mix=s=>{s=clamp(s);return Mc[s]||(run(s,true),Mc[s]=snap());};
  const dif=(a,b)=>{let r=0;for(let k=0;k<a.length;k+=3)r=Math.max(r,Math.hypot(a[k]-b[k],a[k+1]-b[k+1],a[k+2]-b[k+2]));return r*1e3;};
@@ -42,9 +43,9 @@ const MZ=(id,mv,la)=>`(()=>{KP.on=false;setSide('${la}');const j=ROM.find(x=>x.i
      if(k){if(d>R.nudo)R.nudo=d;if(d>0.5)R.fallos.push(s+'° (postura fija) '+n+' '+d.toFixed(2)+' mm');}
      else if(!CAP[i]){const osc=Math.max(...mids.map(x=>lap(dir,i,x,H))),tol=Math.min(3,Math.max(1,osc));if(tol>R.tolMax)R.tolMax=tol;if(d>R.entre)R.entre=d;if(d>tol)R.fallos.push(s+'° '+n+' '+d.toFixed(2)+' mm > tolerancia '+tol.toFixed(2));}
      if(CAP[i]){const c=lap(mix,i,s,0.625);if(c>R.capCont)R.capCont=c;if(c>0.5)R.fallos.push(s+'° '+n+' continuidad '+c.toFixed(2)+' mm');const p=pico(m,B[i]);if(p)R.picos.push(s+'° '+n+' pico '+p.toFixed(1)+' mm');}});}
- for(const x of ['nudo','entre','tolMax','capCont'])R[x]=+R[x].toFixed(2);return R;})()`.replace(/\n/g,' ');
+ for(const x of ['nudo','entre','tolMax','capCont'])R[x]=+R[x].toFixed(2);R.nL=L.length;return R;})()`.replace(/\n/g,' ');
 async function mezcla(){let mal=0;for(const [cu,id,mv,la] of MEZCLA){const S=await abrir(URL,{vista:{width:480,height:640}});await preparar(S,{cuerpo:cu,lado:la});const r=await S.ev(MZ(id,mv,la));await S.b.close();
-  const ok=!r.fallos.length&&!r.picos.length;if(!ok)mal++;console.log((ok?'✔ ':'✘ ')+`mezcla frente al directo · ${cu} ${id} ${mv} ${la}: posturas fijas ≤ ${r.nudo} mm · músculos entre ellas ≤ ${r.entre} mm (tolerancia máxima usada ${r.tolMax}) · cápsula y ligamentos: continuidad ≤ ${r.capCont} mm, ${r.picos.length} picos`+(r.fallos.length?' · '+r.fallos.length+' fuera de límite: '+r.fallos.slice(0,10).join('; '):'')+(r.picos.length?' · picos: '+r.picos.slice(0,6).join('; '):''));}
+  const ok=!r.fallos.length&&!r.picos.length&&r.nL>0;if(!ok)mal++;console.log((ok?'✔ ':'✘ ')+`mezcla frente al directo · ${cu} ${id} ${mv} ${la} (${r.nL} piezas medidas): posturas fijas ≤ ${r.nudo} mm · músculos entre ellas ≤ ${r.entre} mm (tolerancia máxima usada ${r.tolMax}) · cápsula y ligamentos: continuidad ≤ ${r.capCont} mm, ${r.picos.length} picos`+(r.fallos.length?' · '+r.fallos.length+' fuera de límite: '+r.fallos.slice(0,10).join('; '):'')+(r.picos.length?' · picos: '+r.picos.slice(0,6).join('; '):''));}
  return mal;}
 let HASH='';(async()=>{let mal=0;if(process.env.SOLO_MEZCLA){mal=await mezcla();console.log(mal?mal+' movimientos con la mezcla fuera de límite':'mezcla dentro de límite');process.exit(mal?1:0);}const ver=(t,r)=>{if(r.distintas||r.ej.length)mal++;console.log((r.distintas||r.ej.length?'✘ ':'✔ ')+t,JSON.stringify(r));};
  const ref={};for(const id of IDS){const {b,p,hash}=await nueva();HASH=hash();ref[id]=await ct(p,id);await b.close();}
