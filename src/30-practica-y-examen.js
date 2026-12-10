@@ -135,11 +135,12 @@ function pinCanto(P){const t=performance.now();if(P.canT&&(t-P.canT<350||PLY.rf>
    las cajas y los puntos vecinos) o intercambiando dos rótulos, hasta que nada mejora. Si el punto queda bajo la columna, la línea sale del
    borde de arriba o de abajo de la caja.
    Tiempo: mientras la imagen se mueve se parte de la colocación anterior (sin saltos) y el cálculo se corta a los PIN_BM ms (también en el
-   bucle de intercambios). Con la imagen quieta (200 ms) se hace el cálculo completo desde el reparto de
+   bucle de intercambios); un punto que pasa cerca del centro no cambia de columna hasta alejarse PIN_HYS del ancho, y un rótulo solo pasa a
+   la otra columna si eso baja el coste en más de PIN_SW (histéresis: al girar la muñeca los rótulos saltaban de lado a cada fotograma). Con la imagen quieta (200 ms) se hace el cálculo completo desde el reparto de
    partida y desde la colocación que traía el movimiento, repartido en trozos de PIN_BQ ms por fotograma (antes era de una vez: 0,4 s de
    bloqueo con la CPU frenada ×4); se queda el de menor coste.
    En el teléfono solo se usa la parte del lienzo que no tapa la hoja inferior, y un punto que queda detrás de la hoja no se rotula. */
-const PLY={sig:'',sigT:0,done:false,vb:0,vbT:-1e9,mv:{k:0,q:0,a:0,b:1,sw:false,it:0},cs:null,rm:0,rmT:-1e9},PIN_BM=3,PIN_BQ=5,PIN_HYS=0;
+const PLY={sig:'',sigT:0,done:false,vb:0,vbT:-1e9,mv:{k:0,q:0,a:0,b:1,sw:false,it:0},cs:null,rm:0,rmT:-1e9},PIN_BM=3,PIN_BQ=5,PIN_HYS=.1,PIN_SW=3000;
 function pinVisBot(r){const t=performance.now();if(t-PLY.vbT>250||t<PLY.vbT){PLY.vbT=t;let b=r.height;
     if(isPhone()){const pn=document.getElementById('panel');if(pn){const pt=pn.getBoundingClientRect().top-r.top;if(pt<b)b=Math.max(0,pt);}}PLY.vb=b;}return PLY.vb;}
 /* margen derecho de la columna de la derecha: el ancho de la barra de herramientas de la vista si está dentro del lienzo y a la vista
@@ -160,7 +161,7 @@ function layoutPins(r){if(!PINS.length)return;PLY.rf=0;const items=[];const cx=r
   if(!items.length)return;
   const rm=pinRm(r),W=r.width;let sig=Math.round(W)+'|'+Math.round(vb)+'|'+(teach?1:0);for(const i of items)sig+='|'+i.P.txt.length+','+i.w+','+i.h+','+Math.round(i.x/2)+','+Math.round(i.y/2);
   const now=performance.now(),still=sig===PLY.sig;if(!still){PLY.sig=sig;PLY.sigT=now;PLY.done=false;PLY.cs=null;}
-  /* lado de cada rótulo: el de su punto */
+  /* lado de cada rótulo: el de su punto; en movimiento, un punto a menos de PIN_HYS·W del centro sigue en la columna que tenía */
   for(const i of items){const n=i.x>=cx?1:0,P=i.P;i.nat=!still&&P._nat!=null&&Math.abs(i.x-cx)<PIN_HYS*W?P._nat:n;}
   const sv=(k,l)=>{for(const i of items){i.P[k]=i.s;i.P[l]=i.ly;}},ld=(k,l)=>{for(const i of items){i.s=i.P[k];i.ly=i.P[l];}};
   if(!still){/* en movimiento: parte de la colocación anterior y como mucho PIN_BM ms */
@@ -187,8 +188,8 @@ function pinStart(it,H,gap){for(const s of [0,1]){const col=it.filter(i=>i.nat==
     for(const i of col){const h2=Math.max(gap,(ph+i.h)/2+4);i.ly=Math.max(i.y,y+h2,pinYLo(i,H));y=i.ly;ph=i.h;}
     let over=col.length?col[col.length-1].ly-pinYHi(col[col.length-1],H):0;if(over>0)for(let k=col.length-1;k>=0;k--){col[k].ly-=over;if(k>0)over=Math.max(0,col[k-1].ly+Math.max(gap,(col[k-1].h+col[k].h)/2+4)-col[k].ly);}
     for(const i of col){i.s=s;i.ly=Math.min(pinYHi(i,H),Math.max(pinYLo(i,H),i.ly));}}}
-/* en movimiento: la colocación anterior, con la caja desplazada lo que se movió su punto y en la columna de su lado */
-function pinWarm(it,H){for(const i of it){const P=i.P;if(P._s!=null&&P._ly!=null){i.ly=P._ly+(i.y-(P._py!=null?P._py:i.y));}else i.ly=i.y;i.s=i.nat;i.ly=Math.min(pinYHi(i,H),Math.max(pinYLo(i,H),i.ly));P._py=i.y;}}
+/* en movimiento: la colocación anterior, con la caja desplazada lo que se movió su punto; si el lado de su punto cambió, en la columna de su lado */
+function pinWarm(it,H){for(const i of it){const P=i.P;if(P._s!=null&&P._ly!=null){i.ly=P._ly+(i.y-(P._py!=null?P._py:i.y));}else i.ly=i.y;i.s=P._s!=null&&P._nat===i.nat?P._s:i.nat;i.ly=Math.min(pinYHi(i,H),Math.max(pinYLo(i,H),i.ly));P._py=i.y;}}
 /* mejora la colocación (i.s, i.ly) de los rótulos. st guarda por dónde iba (se puede seguir en el fotograma siguiente); devuelve true
    si ya no mejora nada y false si se cortó por tiempo (budget, ms). Sin st, devuelve el coste total de la colocación */
 function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=it.length,WC=2000,WP=600,WPA=400,WS=1e4;
@@ -230,8 +231,8 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
     const lo=yLo(i),hi=yHi(i),C=new Set();const add=y=>{if(y>=lo&&y<=hi)C.add(Math.round(y*2)/2);};
     const mv=budget===PIN_BM,R=mv?120:300;add(i.y);add(lo);add(hi);for(let y=Math.max(lo,i.y-R);y<=Math.min(hi,i.y+R);y+=6)add(y);if(mv)for(let y=Math.max(lo,i.ly-R);y<=Math.min(hi,i.ly+R);y+=6)add(y);
     for(let j=0;j<n;j++){if(j===k)continue;const q=it[j],sep=Math.max(gap,(i.h+q.h)/2+4)+.5;add(G[j].y-sep);add(G[j].y+sep);add(q.y-i.h/2-4);add(q.y+i.h/2+4);}
-    for(const s of [i.nat,1-i.nat]){if(s!==i.nat&&best<WS*.25)continue;/* la columna del otro lado solo si en la suya queda un defecto de ese tamaño */const lx=lxOf(i,s);let c8=0;
-      for(const y of C){if(s===i.s&&y===i.ly)continue;if((++c8&7)===0&&out()){cut=true;break;}pinGeo(i,s,y,lx,tmp);const c=costOf(k,tmp,best-0.5);if(c<best-0.5){best=c;bs=s;by=y;}}if(cut)break;}
+    for(const s of [i.nat,1-i.nat]){if(s!==i.nat&&best<(mv&&PIN_SW?1e5:WS*.25))continue;/* la columna del otro lado solo si en la suya queda un defecto de ese tamaño (en movimiento, solo para no solapar cajas) */const lx=lxOf(i,s);let c8=0;
+      for(const y of C){if(s===i.s&&y===i.ly)continue;if((++c8&7)===0&&out()){cut=true;break;}pinGeo(i,s,y,lx,tmp);const c=costOf(k,tmp,best-0.5)+(mv&&s!==i.s?PIN_SW:0);if(c<best-0.5){best=c;bs=s;by=y;}}if(cut)break;}
     if(bs!==i.s||by!==i.ly){i.s=bs;i.ly=by;pinGeo(i,bs,by,lxOf(i,bs),G[k]);st.q=0;}else if(!cut)st.q++;}}
 function setPinMode(on){pinMode=on;$('#pinModeBtn').setAttribute('aria-pressed',on);$('#hintTxt').hidden=!on;if(on)$('#hintTxt').textContent='Toca estructuras para etiquetarlas · toca una etiqueta para quitarla';}
 $('#pinModeBtn').onclick=()=>setPinMode(!pinMode);$('#pinClearBtn').onclick=()=>{clearPins();setPinMode(false);};
