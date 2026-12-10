@@ -315,6 +315,9 @@ header{position:relative}
 .pin{position:absolute;top:0;white-space:normal;max-width:min(38%,260px);font:500 12.5px/1.2 var(--f-display);color:var(--ink);background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:6px;padding:3px 7px;pointer-events:auto;cursor:pointer}
 .pin:hover{border-color:var(--bad)}
 body.teach .pin{font-size:20px;padding:5px 10px}body.teach .lbl.tag{font-size:22px}
+/* v173 (AUDITORIA9): en el teléfono, los rótulos de los módulos algo más compactos (11,5 px). Con cada rótulo obligado a la columna de su lado,
+   la columna llena acababa tapando puntos; así caben más sin tapar nada (en la ronda del teléfono: cajas sobre puntos 8 → 4, líneas por cajas 13 → 6) */
+@media (max-width:879px){body.am-on:not(.teach) .pin{font-size:11.5px;line-height:1.12;padding:2px 6px}}
 body.teach .pinsvg line{stroke-width:2}
 .laser{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:radial-gradient(circle,#ff3b30 0 35%,#ff3b3066 36% 60%,transparent 61%);pointer-events:none;z-index:6;box-shadow:0 0 14px #ff3b30}
 body.teach .stage canvas{cursor:none}
