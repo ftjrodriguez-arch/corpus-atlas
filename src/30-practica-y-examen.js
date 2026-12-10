@@ -127,17 +127,24 @@ function pinCanto(P){const t=performance.now();if(P.canT&&t-P.canT<350)return !!
 /* v173 (AUDITORIA8): colocación de los rótulos con líneas guía por coste. Cada rótulo va en una de las dos columnas (izquierda o
    derecha del lienzo) y a una altura; se busca la colocación de menor coste. Coste: cajas solapadas (prohibido), caja sobre un punto
    señalado (el suyo o el de otra pieza), líneas que se cruzan, línea que atraviesa otra caja, línea que pasa a menos de 6 px de otro
-   punto, dos líneas juntas en paralelo (< 8 px en su tramo central), caja a más de 110 px en vertical de su punto, rótulo en la columna
-   del otro lado, y la distancia vertical y la longitud de la línea. Se parte del reparto de siempre (cada columna ordenada por la
+   punto, dos líneas juntas en paralelo (< 8 px en su tramo central), rótulo en la columna del otro lado, la distancia vertical (castigo
+   progresivo, sin el escalón de 110 px) y la longitud de la línea. v173 (AUDITORIA9): el lado es una restricción: la columna del otro lado
+   cuesta más que cualquier defecto salvo dos cajas solapadas (antes costaba menos que un cruce y el peroneoastragalino anterior del tobillo
+   acababa entre las porciones del ligamento medial). Se parte del reparto de siempre (cada columna ordenada por la
    altura de su punto) y se mejora moviendo un rótulo cada vez (alturas candidatas cada 6 px y junto a las cajas y los puntos vecinos)
    o intercambiando dos rótulos, hasta que nada mejora. Si el punto queda bajo la columna, la línea sale del borde de arriba o de abajo
    de la caja. Con la imagen quieta (200 ms) se calcula también desde el reparto de partida, se queda la mejor y se guarda (no se
    recalcula hasta que algo se mueve; rodilla con 26 rótulos: unos 45 ms una vez); mientras se mueve, parte de la colocación anterior
    (sin saltos) y no gasta más de unos 6 ms por cálculo. En el teléfono solo se usa la parte del lienzo que no tapa la hoja
    inferior, y un punto que queda detrás de la hoja no se rotula. */
-const PLY={sig:'',sigT:0,done:false,vb:0,vbT:-1e9};
+const PLY={sig:'',sigT:0,done:false,vb:0,vbT:-1e9,rm:0,rmT:-1e9};
 function pinVisBot(r){const t=performance.now();if(t-PLY.vbT>250||t<PLY.vbT){PLY.vbT=t;let b=r.height;
     if(isPhone()){const pn=document.getElementById('panel');if(pn){const pt=pn.getBoundingClientRect().top-r.top;if(pt<b)b=Math.max(0,pt);}}PLY.vb=b;}return PLY.vb;}
+/* v173 (AUDITORIA9): margen derecho de la columna de la derecha: el ancho de la barra de herramientas de la vista si está dentro del lienzo y a la vista
+   (antes, siempre 58–62 px; en el teléfono y en el escritorio esa barra no está en el lienzo y la columna derecha quedaba 60 px más adentro, sobre la pieza) */
+function pinRm(r){const t=performance.now();if(t-PLY.rmT<500&&t>=PLY.rmT)return PLY.rm;PLY.rmT=t;let m=0;const cv=renderer.domElement.getBoundingClientRect();
+  for(const e of document.querySelectorAll('.tools,.legend')){if(e.offsetParent===null)continue;const q=e.getBoundingClientRect();if(q.width<1||q.left>=cv.right||q.right<=cv.right-120||q.bottom<=cv.top||q.top>=cv.bottom)continue;m=Math.max(m,cv.right-q.left+4);}
+  return PLY.rm=m;}
 function layoutPins(r){if(!PINS.length)return;const items=[];const cx=r.width/2,teach=document.body.classList.contains('teach'),gap=teach?40:26,pad=10,vb=pinVisBot(r);
   for(const P of PINS){const t=P.m.userData.pinTxt&&currentTab==='mov'?P.m.userData.pinTxt:P.m.userData.pinShort&&JV?P.m.userData.c.es:label(P.m.userData.c);if(t!==P.txt){P.txt=t;P.el.textContent=t;P.w=P.el.offsetWidth;P.h=P.el.offsetHeight;}
     const v=(P.amB?P.m.localToWorld(P.local.clone()):kpL2W(P.m,P.local.clone())).project(camera);/* v173: en los módulos el vértice es de la propia pieza y la matriz de la pieza lleva la postura (kpL2W lo dejaba en reposo con las posturas en la GPU) */let ok=visibleDeep(P.m)&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&!(P.amB&&typeof amPzOcc==='function'&&amPzOcc(P))&&!(P.amB&&pinCanto(P));
@@ -147,7 +154,7 @@ function layoutPins(r){if(!PINS.length)return;const items=[];const cx=r.width/2,
   /* v173: una pieza que casi no se ve (< 10 px²) no se rotula si su punto cae a menos de 6 px del de otra pieza: serían dos rótulos para el mismo sitio (disco articular del codo sobre el radiocubital palmar) */
   for(let n=items.length-1;n>=0;n--){const a=items[n];if(!(a.P.amB&&a.P.ar<10))continue;if(items.some(o=>o!==a&&!(o.P.amB&&o.P.ar<10)&&Math.hypot(o.x-a.x,o.y-a.y)<6)){a.P.ok=false;a.P.el.hidden=true;a.P.ln.style.display=a.P.dot.style.display='none';items.splice(n,1);}}
   if(!items.length)return;
-  const rm=isPhone()?58:62,W=r.width;let sig=Math.round(W)+'|'+Math.round(vb)+'|'+(teach?1:0);for(const i of items)sig+='|'+i.P.txt.length+','+i.w+','+i.h+','+Math.round(i.x/2)+','+Math.round(i.y/2);
+  const rm=pinRm(r),W=r.width;let sig=Math.round(W)+'|'+Math.round(vb)+'|'+(teach?1:0);for(const i of items)sig+='|'+i.P.txt.length+','+i.w+','+i.h+','+Math.round(i.x/2)+','+Math.round(i.y/2);
   const now=performance.now(),still=sig===PLY.sig;if(!still){PLY.sig=sig;PLY.sigT=now;}
   if(!still||(!PLY.done&&now-PLY.sigT>200)){
     if(still){/* imagen quieta: reparto calculado desde el principio; se queda el mejor entre ese y el que venía del movimiento */
@@ -162,7 +169,7 @@ function layoutPins(r){if(!PINS.length)return;const items=[];const cx=r.width/2,
 /* geometría de un rótulo: caja y punto de salida de la línea (borde interior de la caja; si el punto queda bajo la caja, borde de arriba o de abajo) */
 function pinGeo(i,s,y,lx,g){g=g||{};const l=lx,rr=l+i.w,t=y-i.h/2,b=y+i.h/2;g.l=l;g.r=rr;g.t=t;g.b=b;g.y=y;g.s=s;g.px=i.x;g.py=i.y;
   if(s?i.x<l-2:i.x>rr+2){g.ax=s?l-2:rr+2;g.ay=y;g.at=0;}else{g.ax=Math.min(rr-4,Math.max(l+4,i.x));g.ay=i.y<y?t-2:b+2;g.at=i.y<y?-1:1;}return g;}
-function pinSolve(it,W,H,cx,gap,pad,rm,warm,maxPass,budget){const T0=performance.now(),n=it.length,WC=2000,WP=600,WPA=400,WF=1500,WS=250;
+function pinSolve(it,W,H,cx,gap,pad,rm,warm,maxPass,budget){const T0=performance.now(),n=it.length,WC=2000,WP=600,WPA=400,WS=1e4;
   const lxOf=(i,s)=>s?W-pad-i.w-rm:pad,yLo=i=>Math.min(i.h/2+3,H/2),yHi=i=>Math.max(H-i.h/2-3,yLo(i));
   /* utilidades geométricas */
   const sx=(ax,ay,bx,by,cx_,cy,dx,dy)=>{const d=(px,py,qx,qy,rx,ry)=>(rx-px)*(qy-py)-(qx-px)*(ry-py);const d1=d(cx_,cy,dx,dy,ax,ay),d2=d(cx_,cy,dx,dy,bx,by),d3=d(ax,ay,bx,by,cx_,cy),d4=d(ax,ay,bx,by,dx,dy);return ((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0));};
@@ -179,7 +186,9 @@ function pinSolve(it,W,H,cx,gap,pad,rm,warm,maxPass,budget){const T0=performance
     if(sx(a.ax,a.ay,a.px,a.py,c.ax,c.ay,c.px,c.py))k+=WC;if(sr(a,c))k+=WC;if(sr(c,a))k+=WC;
     if(Math.hypot(i.x-j.x,i.y-j.y)>4){if(sp(a.ax,a.ay,a.px,a.py,j.x,j.y)<6)k+=WP;if(sp(c.ax,c.ay,c.px,c.py,i.x,i.y)<6)k+=WP;}
     if(par(a,c))k+=WPA;return k;};
-  const un=(g,i)=>{const d=Math.abs(g.y-i.y);return d+(d>108?WF:0)+(g.s!==i.nat?WS:0)+0.05*Math.hypot(g.px-g.ax,g.py-g.ay)+(cov(g,i.x,i.y)?WC:0);};
+  /* coste propio: distancia vertical (sin escalón: crece con el cuadrado de lo que pasa de 50 px; 110 px ≈ 540, 150 px ≈ 1350, 180 px ≈ 2200,
+     más que un cruce), columna del otro lado (AUDITORIA9: más que cualquier defecto salvo el solape), longitud de la línea y caja sobre su propio punto */
+  const un=(g,i)=>{const d=Math.abs(g.y-i.y),e=d<60?0:d>160?1:(d-60)/100;return d+1500*e*e*(3-2*e)+(d>160?2*(d-160):0)+(g.s!==i.nat?WS*(.25+.75*Math.min(1,Math.abs(i.x-cx)/(.25*W))):0)+0.05*Math.hypot(g.px-g.ax,g.py-g.ay)+(cov(g,i.x,i.y)?WC:0);};
   for(const i of it){i.nat=i.x>=cx?1:0;}
   /* reparto de partida: el de siempre (cada columna ordenada por la altura de su punto, sin pasar del borde) o el anterior */
   for(const s of [0,1]){const col=it.filter(i=>i.nat===s).sort((a,b)=>a.y-b.y);let y=-1e9,ph=0;
@@ -194,14 +203,14 @@ function pinSolve(it,W,H,cx,gap,pad,rm,warm,maxPass,budget){const T0=performance
       const lo=yLo(i),hi=yHi(i),C=new Set();const add=y=>{if(y>=lo&&y<=hi)C.add(Math.round(y*2)/2);};
       const R=budget?120:300;add(i.y);add(lo);add(hi);for(let y=Math.max(lo,i.y-R);y<=Math.min(hi,i.y+R);y+=6)add(y);if(budget)for(let y=Math.max(lo,i.ly-R);y<=Math.min(hi,i.ly+R);y+=6)add(y);
       for(let j=0;j<n;j++){if(j===k)continue;const q=it[j],sep=Math.max(gap,(i.h+q.h)/2+4)+.5;add(G[j].y-sep);add(G[j].y+sep);add(q.y-i.h/2-4);add(q.y+i.h/2+4);}
-      for(const s of [i.nat,1-i.nat]){const lx=lxOf(i,s);for(const y of C){if(s===i.s&&y===i.ly)continue;pinGeo(i,s,y,lx,tmp);const c=costOf(k,tmp,best-0.5);if(c<best-0.5){best=c;bs=s;by=y;}}}
+      for(const s of [i.nat,1-i.nat]){if(s!==i.nat&&best<WS*.25)continue;/* la columna del otro lado solo si en la suya no cabe sin solapes */const lx=lxOf(i,s);for(const y of C){if(s===i.s&&y===i.ly)continue;pinGeo(i,s,y,lx,tmp);const c=costOf(k,tmp,best-0.5);if(c<best-0.5){best=c;bs=s;by=y;}}}
       if(bs!==i.s||by!==i.ly){i.s=bs;i.ly=by;pinGeo(i,bs,by,lxOf(i,bs),G[k]);moved=true;}}
     /* intercambio de dos rótulos (desata los cruces que un solo movimiento no puede quitar sin solapar cajas) */
-    if(!(budget&&performance.now()-T0>budget))for(let k=0;k<n;k++)for(let j=k+1;j<n;j++){const a=it[k],b=it[j];if(a.s===b.s&&a.ly===b.ly)continue;
+    if(!(budget&&performance.now()-T0>budget))for(let k=0;k<n;k++)for(let j=k+1;j<n;j++){const a=it[k],b=it[j];if(a.s!==b.s||a.ly===b.ly)continue;/* solo dentro de la misma columna */
       const old=costOf(k,G[k],1e12)+costOf(j,G[j],1e12)-pc(G[k],a,G[j],b);
       const gk=pinGeo(a,b.s,b.ly,lxOf(a,b.s)),gj=pinGeo(b,a.s,a.ly,lxOf(b,a.s)),sk=G[k],sj=G[j];G[k]=gk;G[j]=gj;
       const nw=costOf(k,gk,1e12)+costOf(j,gj,1e12)-pc(gk,a,gj,b);
-      if(nw<old-0.5){const t=a.s,u=a.ly;a.s=b.s;a.ly=b.ly;b.s=t;b.ly=u;moved=true;}else{G[k]=sk;G[j]=sj;}}
+      if(nw<old-0.5){const u=a.ly;a.ly=b.ly;b.ly=u;moved=true;}else{G[k]=sk;G[j]=sj;}}
     if(!moved||(budget&&performance.now()-T0>budget))break;}
   return total();}
 function setPinMode(on){pinMode=on;$('#pinModeBtn').setAttribute('aria-pressed',on);$('#hintTxt').hidden=!on;if(on)$('#hintTxt').textContent='Toca estructuras para etiquetarlas · toca una etiqueta para quitarla';}
