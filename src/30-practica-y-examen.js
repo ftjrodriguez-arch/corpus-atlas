@@ -261,6 +261,14 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
     for(const s of [i.nat,1-i.nat]){if(s!==i.nat&&best<(mv&&PIN_SW?1e5:sw(i)))continue;/* la columna del otro lado solo si en la suya queda un defecto de ese tamaño (en movimiento, solo para no solapar cajas) */const lx=lxOf(i,s);let c8=0;
       for(const y of C){if(s===i.s&&y===i.ly)continue;if((++c8&7)===0&&out()){cut=true;break;}pinGeo(i,s,y,lx,tmp);const c=costOf(k,tmp,best-0.5)+(mv&&s!==i.s?PIN_SW:0);if(c<best-0.5){best=c;bs=s;by=y;}}if(cut)break;}
     if(bs!==i.s||by!==i.ly){i.s=bs;i.ly=by;pinGeo(i,bs,by,lxOf(i,bs),G[k]);st.q=0;}else if(!cut)st.q++;}}
+/* v173 (AUDITORIA12): el rótulo del eje («Eje laterolateral») no se monta sobre las cajas de los rótulos (dedos de lado en el teléfono: la caja del 2.º metacarpiano lo tapaba).
+   Si se monta, prueba otras posiciones (a la derecha de la columna izquierda, a la izquierda de la derecha, más arriba o más abajo) y se queda con la que menos tapa */
+function pinAxisFit(r){const L=axisLbl,el=L.el,hw=el.offsetWidth/2,hh=el.offsetHeight/2,X0=parseFloat(el.style.left),Y0=parseFloat(el.style.top);if(isNaN(X0)||isNaN(Y0)||!hw)return;
+  const B=[],D=[];let lm=0,rm=r.width;for(const P of PINS){if(!P.ok||isNaN(P.ax))continue;D.push([P.ax,P.ay]);if(P.el.hidden||isNaN(P.lx))continue;B.push({l:P.lx,r:P.lx+P.w,t:P.ly-P.h/2,b:P.ly+P.h/2});if(P.side)rm=Math.min(rm,P.lx);else lm=Math.max(lm,P.lx+P.w);}
+  const sc=(x,y)=>{let k=Math.hypot(x-X0,y-Y0)*.02;const l=x-hw,rr=x+hw,t=y-hh,b=y+hh;for(const q of B)if(l<q.r+2&&rr>q.l-2&&t<q.b+2&&b>q.t-2)k+=10;for(const d of D)if(d[0]>l-4&&d[0]<rr+4&&d[1]>t-4&&d[1]<b+4)k+=4;if(l<2||rr>r.width-2||t<2||b>r.height-2)k+=20;return k;};
+  let best=sc(X0,Y0);if(best<10)return;let bx=X0,by=Y0;
+  for(const x of [X0,lm+hw+8,rm-hw-8])for(const dy of [0,-(hh*2+4),hh*2+4,-(hh*4+8),hh*4+8]){const c=sc(x,Y0+dy);if(c<best-.01){best=c;bx=x;by=Y0+dy;}}
+  if(bx!==X0||by!==Y0){el.style.left=bx+'px';el.style.top=by+'px';}}
 /* punto sin caja más cercano al toque (cx, cy en la ventana) dentro del radio de toque; null si no hay */
 function pinDotAt(cx,cy){if(!PLY.ob||!PLY.ob.length)return null;const r=cv.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,R=isPhone()?22:10;let b=null,bd=R;
   for(const o of PLY.ob){const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b={m:o.P.m,P:o.P};}}return b;}

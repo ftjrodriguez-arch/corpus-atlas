@@ -155,7 +155,7 @@ function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;las
   /* v173: en las vistas de lado el eje cae sobre la columna y su rótulo tapaba un punto de vértebra o su línea guía: si hay un punto cerca, el rótulo pasa a la izquierda de todos los puntos */
   if(axisLbl&&axisLbl.show&&PINS.length){const X=parseFloat(axisLbl.el.style.left),Y=parseFloat(axisLbl.el.style.top),hw=axisLbl.el.offsetWidth/2+8,hh=axisLbl.el.offsetHeight/2+8;let hit=false,mn=1e9;
     for(const P of PINS){if(!P.ok||isNaN(P.ax))continue;mn=Math.min(mn,P.ax);if(Math.abs(P.ay-Y)<hh+4&&P.ax<X+hw+4)hit=true;}
-    if(hit)axisLbl.el.style.left=Math.max(hw,mn-hw-14)+'px';}
+    if(hit)axisLbl.el.style.left=Math.max(hw,mn-hw-14)+'px';pinAxisFit(r);}
   }animTick&&animTick(dt);phyTick(dt);
   }
 
