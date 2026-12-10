@@ -89,7 +89,7 @@ function hitAt(cx,cy){const r=cv.getBoundingClientRect();if(clipArr.length){cons
   const h=ray.intersectObjects(meshes.filter(m=>visibleDeep(m)&&m.material.opacity>0.04),false).filter(h=>clipArr.every(pl=>pl.distanceToPoint(h.point)>=-0.0005));return h[0]||null;}
 function hovSet(m){if(hovM===m)return;if(hovM){hovM.userData.hint=hovM.userData._ph;refreshState(hovM);}hovM=m;if(m&&!PHY.on){m.userData._ph=m.userData.hint;m.userData.hint=true;refreshState(m);}else hovM=PHY.on?null:m;}
 function hovHide(){hovTip.hidden=true;hovSet(null);}
-function hovShow(cx,cy,touch){if(quiz.on||exam.on){hovHide();return;}const now=performance.now();if(now-hovLast<70)return;hovLast=now;const h=hitAt(cx,cy),r=stage.getBoundingClientRect();
+function hovShow(cx,cy,touch){if(quiz.on||exam.on){hovHide();return;}const now=performance.now();if(now-hovLast<70)return;hovLast=now;const q=typeof AM!=='undefined'&&AM.on&&AM.sec==='pz'?pinDotAt(cx,cy):null,h=q?{object:q.m}:hitAt(cx,cy),r=stage.getBoundingClientRect();/* v173 (AUDITORIA11): sobre un anillo (punto sin caja) sale el nombre de su pieza */
   if(!h){hovTip.hidden=true;hovSet(null);return;}hovSet(h.object);hovTip.textContent=label(h.object.userData.c);hovTip.hidden=false;
   const x=Math.min(r.width-8,Math.max(8,cx-r.left));hovTip.style.left=x+'px';hovTip.style.top=Math.max(14,cy-r.top-(touch?64:20))+'px';}
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(ptrs.size){hovHide();return;}hovShow(e.clientX,e.clientY,false);});

@@ -169,7 +169,7 @@ function layoutPins(r){if(!PINS.length)return;PLY.rf=0;PLY.ob=[];const items=[];
      cuenta como si se viera 2,5 veces más, para que no se cambien a cada fotograma. Las demás se quedan con su punto */
   const mx=typeof amPzMax==='function'?amPzMax():0;
   if(mx&&items.length>mx){const sel=typeof amPzSelM==='function'?amPzSelM():null,sc=i=>i.P.m===sel?1e12:(i.P.ar||0)*(i.P._full?2.5:1);items.sort((a,b)=>sc(b)-sc(a));
-    for(const i of items.splice(mx)){const P=i.P;P._full=false;P.ok=false;P.el.hidden=true;P.ln.style.display='none';P.dot.style.display='';P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);P.dot.setAttribute('class','hu');P.dot.setAttribute('r','4.4');PLY.ob.push({x:i.x,y:i.y,P,sm:i.sm});}
+    for(const i of items.splice(mx)){const P=i.P;P._full=false;P.ok=false;P.el.hidden=true;P.ln.style.display='none';P.dot.style.display='';P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);P.dot.setAttribute('class','hu');P.dot.setAttribute('r','3.6');PLY.ob.push({x:i.x,y:i.y,P,sm:i.sm});}
     items.sort((a,b)=>PINS.indexOf(a.P)-PINS.indexOf(b.P));}
   for(const i of items){const P=i.P;P._full=true;P.el.hidden=false;P.ln.style.display=P.dot.style.display='';P.dot.removeAttribute('class');P.dot.setAttribute('r','3.2');}
   if(!items.length)return;
@@ -235,7 +235,7 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
   /* caja sobre la pieza de otro rótulo o la propia (WQ por punto de muestra tapado, hasta 4) y sobre un punto sin caja o línea a < 6 px de él */
   const qc=(g,k)=>{let c=0,m=0,f=0;for(let j=0;j<n;j++){const S=it[j].sm;if(!S||S.x1<g.l-2||S.x0>g.r+2||S.y1<g.t-2||S.y0>g.b+2)continue;const p=S.p;let mj=0;for(let q=0;q<p.length;q+=2)if(p[q]>g.l-2&&p[q]<g.r+2&&p[q+1]>g.t-2&&p[q+1]<g.b+2)mj++;m+=mj;if(mj>=.2*(p.length/2))f+=WQ*5;}/* una caja sobre el 40 % o más de una pieza (la cinta del colateral cubital en la muñeca del teléfono) cuesta más que cambiar de columna (el 20 %: colateral tibial) */
     for(const o of OB){const S=o.sm;if(!S||S.x1<g.l-2||S.x0>g.r+2||S.y1<g.t-2||S.y0>g.b+2)continue;const p=S.p;let mj=0;for(let q=0;q<p.length;q+=2)if(p[q]>g.l-2&&p[q]<g.r+2&&p[q+1]>g.t-2&&p[q+1]<g.b+2)mj++;m+=mj;if(mj>=.35*(p.length/2))f+=WQ;}/* también las piezas de los puntos sin caja */
-    c=Math.min(m,4)*WQ+f;for(const o of OB){if(cov(g,o.x,o.y))c+=WC;else if(sp(g.ax,g.ay,g.px,g.py,o.x,o.y)<6)c+=WP;}return c;};
+    c=Math.min(m,4)*WQ+f;for(const o of OB){if(cov(g,o.x,o.y))c+=WC;else{const d=sp(g.ax,g.ay,g.px,g.py,o.x,o.y);if(d<3)c+=WP*3;else if(d<6)c+=WP;}}return c;};
   const costOf=(k,g,lim)=>{const i=it[k];let c=un(g,i);if(c>=lim)return c;c+=qc(g,k);for(let j=0;j<n;j++){if(j===k)continue;if(c>=lim)return c;c+=pc(g,i,G[j],it[j]);}return c;};
   const total=()=>{let c=0;for(let k=0;k<n;k++){c+=un(G[k],it[k])+qc(G[k],k);for(let j=k+1;j<n;j++)c+=pc(G[k],it[k],G[j],it[j]);}return c;};
   if(!st)return total();if(!n)return true;
@@ -260,9 +260,8 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
 /* punto sin caja más cercano al toque (cx, cy en la ventana) dentro del radio de toque; null si no hay */
 function pinDotAt(cx,cy){if(!PLY.ob||!PLY.ob.length)return null;const r=cv.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,R=isPhone()?22:10;let b=null,bd=R;
   for(const o of PLY.ob){const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b={m:o.P.m,P:o.P};}}return b;}
-/* escritorio: al pasar el ratón por un punto sin caja sale su nombre y el cursor cambia */
-cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const q=typeof AM!=='undefined'&&AM.on&&AM.sec==='pz'?pinDotAt(e.clientX,e.clientY):null;
-  if(q){if(cv.title!==q.P.txt)cv.title=q.P.txt;cv.style.cursor='pointer';}else if(cv.title){cv.title='';cv.style.cursor='';}});
+/* escritorio: al pasar el ratón por un punto sin caja el cursor cambia y su nombre sale en el aviso de siempre (`hovShow`, en 51-interfaz) */
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const q=typeof AM!=='undefined'&&AM.on&&AM.sec==='pz'?pinDotAt(e.clientX,e.clientY):null;cv.style.cursor=q?'pointer':'';});
 function setPinMode(on){pinMode=on;$('#pinModeBtn').setAttribute('aria-pressed',on);$('#hintTxt').hidden=!on;if(on)$('#hintTxt').textContent='Toca estructuras para etiquetarlas · toca una etiqueta para quitarla';}
 $('#pinModeBtn').onclick=()=>setPinMode(!pinMode);$('#pinClearBtn').onclick=()=>{clearPins();setPinMode(false);};
 $('#aPin').onclick=()=>{if(selected)addPin(selected.m,selected.local.clone());};
