@@ -5813,7 +5813,7 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
   /* caja sobre la pieza de otro rótulo o la propia (WQ por punto de muestra tapado, hasta 4) y sobre un punto sin caja o línea a < 6 px de él */
   const qc=(g,k)=>{let c=0,m=0,f=0;for(let j=0;j<n;j++){const S=it[j].sm;if(!S||S.x1<g.l-2||S.x0>g.r+2||S.y1<g.t-2||S.y0>g.b+2)continue;const p=S.p;let mj=0;for(let q=0;q<p.length;q+=2)if(p[q]>g.l-2&&p[q]<g.r+2&&p[q+1]>g.t-2&&p[q+1]<g.b+2)mj++;m+=mj;if(mj>=.2*(p.length/2))f+=WQ*4;}/* una caja sobre el 40 % o más de una pieza (la cinta del colateral cubital en la muñeca del teléfono) cuesta más que cambiar de columna (el 20 %: colateral tibial) */
     for(const o of OB){const S=o.sm;if(!S||S.x1<g.l-2||S.x0>g.r+2||S.y1<g.t-2||S.y0>g.b+2)continue;const p=S.p;let mj=0;for(let q=0;q<p.length;q+=2)if(p[q]>g.l-2&&p[q]<g.r+2&&p[q+1]>g.t-2&&p[q+1]<g.b+2)mj++;m+=mj;if(mj>=.2*(p.length/2))f+=WQ*1.8;}/* también las piezas de los puntos sin caja (v173, AUDITORIA12: el 20 % y 450, como en 5498d96; fe6735a lo había aflojado y el colateral tibial de «Todas» en el teléfono volvió a quedar tapado) */
-    c=Math.min(m,4)*WQ+f;for(const o of OB){if(cov(g,o.x,o.y))c+=WC;else{const d=sp(g.ax,g.ay,g.px,g.py,o.x,o.y);if(d<3)c+=WP*3;else if(d<6)c+=WP;}}return c;};
+    c=Math.min(m,4)*WQ+Math.min(Math.max(m-4,0),12)*WQ/4+f;/* v173 (AUDITORIA12): más allá de 4 puntos tapados sigue costando (WQ/4 por punto, hasta 16): la caja de la porción superficial del colateral tibial tapaba el origen femoral de las dos cintas en el escritorio */for(const o of OB){if(cov(g,o.x,o.y))c+=WC;else{const d=sp(g.ax,g.ay,g.px,g.py,o.x,o.y);if(d<3)c+=WP*3;else if(d<6)c+=WP;}}return c;};
   const costOf=(k,g,lim)=>{const i=it[k];let c=un(g,i);if(c>=lim)return c;c+=qc(g,k);for(let j=0;j<n;j++){if(j===k)continue;if(c>=lim)return c;c+=pc(g,i,G[j],it[j]);}return c;};
   const total=()=>{let c=0;for(let k=0;k<n;k++){c+=un(G[k],it[k])+qc(G[k],k);for(let j=k+1;j<n;j++)c+=pc(G[k],it[k],G[j],it[j]);}return c;};
   if(!st)return total();if(!n)return true;
@@ -5824,7 +5824,11 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
         const old=costOf(k,G[k],1e12)+costOf(j,G[j],1e12)-pc(G[k],a,G[j],b);
         const gk=pinGeo(a,b.s,b.ly,lxOf(a,b.s)),gj=pinGeo(b,a.s,a.ly,lxOf(b,a.s)),sk=G[k],sj=G[j];G[k]=gk;G[j]=gj;
         const nw=costOf(k,gk,1e12)+costOf(j,gj,1e12)-pc(gk,a,gj,b);
-        if(nw<old-0.5){const u=a.ly;a.ly=b.ly;b.ly=u;st.sw=true;}else{G[k]=sk;G[j]=sj;}}
+        if(nw<old-0.5){const u=a.ly;a.ly=b.ly;b.ly=u;st.sw=true;continue;}G[k]=sk;G[j]=sj;
+        /* v173 (AUDITORIA12): dos rótulos contiguos de la misma columna se mueven juntos (un solo movimiento no puede quitar una caja de encima de una pieza si el vecino la deja sin sitio: caja del colateral tibial superficial sobre el origen de las cintas) */
+        if(Math.abs(a.ly-b.ly)<Math.max(gap,(a.h+b.h)/2+4)+12){const oa=a.ly,ob=b.ly;for(const d of [-32,-24,-16,-10,-5,5,10,16,24,32]){const ya=oa+d,yb=ob+d;if(ya<yLo(a)||ya>yHi(a)||yb<yLo(b)||yb>yHi(b))continue;
+          const g1=pinGeo(a,a.s,ya,lxOf(a,a.s)),g2=pinGeo(b,b.s,yb,lxOf(b,b.s));G[k]=g1;G[j]=g2;const n2=costOf(k,g1,1e12)+costOf(j,g2,1e12)-pc(g1,a,g2,b);
+          if(n2<old-0.5){a.ly=ya;b.ly=yb;st.sw=true;break;}G[k]=sk;G[j]=sj;}}}
       st.a=0;st.b=1;if(!st.sw)return true;st.sw=false;st.q=0;}
     if(st.it++>=lim)return true;
     /* mover un rótulo (por turnos: el fotograma siguiente sigue por el siguiente) */
