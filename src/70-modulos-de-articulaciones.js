@@ -343,6 +343,7 @@ const amPzFam=()=>{const F=AM_PZFAM[AM.mod&&AM.mod.id],i=AM.pz.fam;return F&&i>=
    el resto, su punto (anillo, se toca para ver su nombre) */
 function amPzMax(){if(!(AM.on&&AM.sec==='pz'&&AM.pz.lab))return 0;if(AM_PZFAM[AM.mod.id])return amPzFam()?0:AM_PZMAX;return isPhone()?AM_PZMAXP[AM.mod.id]||0:0;}
 const AM_PZMAXP={tobillo:7};
+const AM_PZPRI={tobillo:/^(Anterior talofibular|Calcaneofibular) ligament$/};
 function amPzSelM(){const P=AM.pz,s=P.sel,ms=s&&P.pm.get(s.b+'|'+s.en);return ms?ms[0]:null;}
 const amPzG=()=>{const G=amPzGroups();return G[Math.min(AM.pz.g,G.length-1)];};
 /* piezas del grupo: huesos del módulo y todas las de «lig» (rodete, cápsula, ligamentos, discos) */
