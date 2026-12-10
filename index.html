@@ -5788,7 +5788,7 @@ function pinStart(it,H,gap){for(const s of [0,1]){const col=it.filter(i=>i.nat==
 function pinWarm(it,H){for(const i of it){const P=i.P;if(P._s!=null&&P._ly!=null){i.ly=P._ly+(i.y-(P._py!=null?P._py:i.y));}else i.ly=i.y;i.s=P._s!=null&&P._nat===i.nat?P._s:i.nat;i.ly=Math.min(pinYHi(i,H),Math.max(pinYLo(i,H),i.ly));P._py=i.y;}}
 /* mejora la colocación (i.s, i.ly) de los rótulos. st guarda por dónde iba (se puede seguir en el fotograma siguiente); devuelve true
    si ya no mejora nada y false si se cortó por tiempo (budget, ms). Sin st, devuelve el coste total de la colocación */
-function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=it.length,WC=2000,WP=600,WPA=400,WS=1e4,WQ=450,OB=PLY.ob||[];
+function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=it.length,WC=2000,WP=600,WPA=400,WS=1e4,WQ=250,OB=PLY.ob||[];
   const lxOf=(i,s)=>s?W-pad-i.w-rm:pad,yLo=i=>pinYLo(i,H),yHi=i=>pinYHi(i,H),out=()=>budget>0&&performance.now()-T0>budget;
   /* utilidades geométricas */
   const sx=(ax,ay,bx,by,cx_,cy,dx,dy)=>{const d=(px,py,qx,qy,rx,ry)=>(rx-px)*(qy-py)-(qx-px)*(ry-py);const d1=d(cx_,cy,dx,dy,ax,ay),d2=d(cx_,cy,dx,dy,bx,by),d3=d(ax,ay,bx,by,cx_,cy),d4=d(ax,ay,bx,by,dx,dy);return ((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0));};
@@ -5811,7 +5811,7 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
   const un=(g,i)=>{const d=Math.abs(g.y-i.y),e=d<60?0:d>160?1:(d-60)/100;return d+1500*e*e*(3-2*e)+(d>160?2*(d-160):0)+(g.s!==i.nat?sw(i):0)+0.05*Math.hypot(g.px-g.ax,g.py-g.ay)+(cov(g,i.x,i.y)?WC:0);};
   const G=it.map(i=>pinGeo(i,i.s,i.ly,lxOf(i,i.s)));const tmp={};
   /* caja sobre la pieza de otro rótulo o la propia (WQ por punto de muestra tapado, hasta 4) y sobre un punto sin caja o línea a < 6 px de él */
-  const qc=(g,k)=>{let c=0,m=0,f=0;for(let j=0;j<n;j++){const S=it[j].sm;if(!S||S.x1<g.l-2||S.x0>g.r+2||S.y1<g.t-2||S.y0>g.b+2)continue;const p=S.p;let mj=0;for(let q=0;q<p.length;q+=2)if(p[q]>g.l-2&&p[q]<g.r+2&&p[q+1]>g.t-2&&p[q+1]<g.b+2)mj++;m+=mj;if(mj>=.2*(p.length/2))f+=WQ*5;}/* una caja sobre el 40 % o más de una pieza (la cinta del colateral cubital en la muñeca del teléfono) cuesta más que cambiar de columna (el 20 %: colateral tibial) */
+  const qc=(g,k)=>{let c=0,m=0,f=0;for(let j=0;j<n;j++){const S=it[j].sm;if(!S||S.x1<g.l-2||S.x0>g.r+2||S.y1<g.t-2||S.y0>g.b+2)continue;const p=S.p;let mj=0;for(let q=0;q<p.length;q+=2)if(p[q]>g.l-2&&p[q]<g.r+2&&p[q+1]>g.t-2&&p[q+1]<g.b+2)mj++;m+=mj;if(mj>=.2*(p.length/2))f+=WQ*4;}/* una caja sobre el 40 % o más de una pieza (la cinta del colateral cubital en la muñeca del teléfono) cuesta más que cambiar de columna (el 20 %: colateral tibial) */
     for(const o of OB){const S=o.sm;if(!S||S.x1<g.l-2||S.x0>g.r+2||S.y1<g.t-2||S.y0>g.b+2)continue;const p=S.p;let mj=0;for(let q=0;q<p.length;q+=2)if(p[q]>g.l-2&&p[q]<g.r+2&&p[q+1]>g.t-2&&p[q+1]<g.b+2)mj++;m+=mj;if(mj>=.35*(p.length/2))f+=WQ;}/* también las piezas de los puntos sin caja */
     c=Math.min(m,4)*WQ+f;for(const o of OB){if(cov(g,o.x,o.y))c+=WC;else{const d=sp(g.ax,g.ay,g.px,g.py,o.x,o.y);if(d<3)c+=WP*3;else if(d<6)c+=WP;}}return c;};
   const costOf=(k,g,lim)=>{const i=it[k];let c=un(g,i);if(c>=lim)return c;c+=qc(g,k);for(let j=0;j<n;j++){if(j===k)continue;if(c>=lim)return c;c+=pc(g,i,G[j],it[j]);}return c;};
