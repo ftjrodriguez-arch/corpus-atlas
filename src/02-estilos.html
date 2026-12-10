@@ -267,6 +267,8 @@ header{position:relative}
 .vreset[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .pinsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .pinsvg line{stroke:var(--pin,#e9edf2);stroke-width:1.2;opacity:.9}.pinsvg circle{fill:var(--accent);stroke:#0008;stroke-width:1}
+/* v173 (AUDITORIA10): punto sin caja (rodilla «Todas»): anillo hueco, distinto de los rotulados; se toca para ver su nombre */
+.pinsvg circle.hu{fill:#0d1117aa;stroke:var(--accent);stroke-width:1.8}
 .pin{position:absolute;top:0;white-space:normal;max-width:min(38%,260px);font:500 12.5px/1.2 var(--f-display);color:var(--ink);background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:6px;padding:3px 7px;pointer-events:auto;cursor:pointer}
 .pin:hover{border-color:var(--bad)}
 body.teach .pin{font-size:20px;padding:5px 10px}body.teach .lbl.tag{font-size:22px}

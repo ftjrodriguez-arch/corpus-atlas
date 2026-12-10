@@ -169,9 +169,9 @@ function layoutPins(r){if(!PINS.length)return;PLY.rf=0;PLY.ob=[];const items=[];
      cuenta como si se viera un 50 % más, para que no se cambien a cada fotograma. Las demás se quedan con su punto */
   const mx=typeof amPzMax==='function'?amPzMax():0;
   if(mx&&items.length>mx){const sel=typeof amPzSelM==='function'?amPzSelM():null,sc=i=>i.P.m===sel?1e12:(i.P.ar||0)*(i.P._full?1.5:1);items.sort((a,b)=>sc(b)-sc(a));
-    for(const i of items.splice(mx)){const P=i.P;P._full=false;P.ok=false;P.el.hidden=true;P.ln.style.display='none';P.dot.style.display='';P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);}
+    for(const i of items.splice(mx)){const P=i.P;P._full=false;P.ok=false;P.el.hidden=true;P.ln.style.display='none';P.dot.style.display='';P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);P.dot.setAttribute('class','hu');P.dot.setAttribute('r','4.4');PLY.ob.push({x:i.x,y:i.y,P});}
     items.sort((a,b)=>PINS.indexOf(a.P)-PINS.indexOf(b.P));}
-  for(const i of items){const P=i.P;P._full=true;P.el.hidden=false;P.ln.style.display=P.dot.style.display='';}
+  for(const i of items){const P=i.P;P._full=true;P.el.hidden=false;P.ln.style.display=P.dot.style.display='';P.dot.removeAttribute('class');P.dot.setAttribute('r','3.2');}
   if(!items.length)return;
   const rm=pinRm(r),W=r.width;let sig=Math.round(W)+'|'+Math.round(vb)+'|'+(teach?1:0);for(const i of items)sig+='|'+i.P.txt.length+','+i.w+','+i.h+','+Math.round(i.x/2)+','+Math.round(i.y/2);
   const now=performance.now(),still=sig===PLY.sig;if(!still){PLY.sig=sig;PLY.sigT=now;PLY.done=false;PLY.cs=null;}
@@ -251,6 +251,12 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
     for(const s of [i.nat,1-i.nat]){if(s!==i.nat&&best<(mv&&PIN_SW?1e5:WS*.25))continue;/* la columna del otro lado solo si en la suya queda un defecto de ese tamaño (en movimiento, solo para no solapar cajas) */const lx=lxOf(i,s);let c8=0;
       for(const y of C){if(s===i.s&&y===i.ly)continue;if((++c8&7)===0&&out()){cut=true;break;}pinGeo(i,s,y,lx,tmp);const c=costOf(k,tmp,best-0.5)+(mv&&s!==i.s?PIN_SW:0);if(c<best-0.5){best=c;bs=s;by=y;}}if(cut)break;}
     if(bs!==i.s||by!==i.ly){i.s=bs;i.ly=by;pinGeo(i,bs,by,lxOf(i,bs),G[k]);st.q=0;}else if(!cut)st.q++;}}
+/* punto sin caja más cercano al toque (cx, cy en la ventana) dentro del radio de toque; null si no hay */
+function pinDotAt(cx,cy){if(!PLY.ob||!PLY.ob.length)return null;const r=cv.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,R=isPhone()?22:10;let b=null,bd=R;
+  for(const o of PLY.ob){const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;b={m:o.P.m,P:o.P};}}return b;}
+/* escritorio: al pasar el ratón por un punto sin caja sale su nombre y el cursor cambia */
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const q=typeof AM!=='undefined'&&AM.on&&AM.sec==='pz'?pinDotAt(e.clientX,e.clientY):null;
+  if(q){if(cv.title!==q.P.txt)cv.title=q.P.txt;cv.style.cursor='pointer';}else if(cv.title){cv.title='';cv.style.cursor='';}});
 function setPinMode(on){pinMode=on;$('#pinModeBtn').setAttribute('aria-pressed',on);$('#hintTxt').hidden=!on;if(on)$('#hintTxt').textContent='Toca estructuras para etiquetarlas · toca una etiqueta para quitarla';}
 $('#pinModeBtn').onclick=()=>setPinMode(!pinMode);$('#pinClearBtn').onclick=()=>{clearPins();setPinMode(false);};
 $('#aPin').onclick=()=>{if(selected)addPin(selected.m,selected.local.clone());};
