@@ -373,7 +373,7 @@ function amPzLabels(){const P=AM.pz;if(!P.lab||P.solo)return;for(const [key,ms] 
     if(PINS.length>a){const Q=PINS[PINS.length-1];Q.amI=i;Q.amB=b;Q.amG=m.geometry;Q.amN=m.geometry.attributes.position.count;AM.pins.push(Q);}}}
 /* v173 (tercera auditoría): un rótulo de una pieza que queda detrás de un hueso (visto desde la cámara) no se enseña: señalaría el hueso de delante. Se comprueba con un rayo cámara→ancla contra los huesos de las piezas, como mucho cada 0,35 s */
 const AM_RC=new THREE.Raycaster();
-function amPzOcc(P){const Z=AM.pz;if(!AM.on||AM.sec!=='pz'||!Z||!Z.pm)return false;const t=performance.now();if(P.occT&&t-P.occT<350)return !!P.occ;P.occT=t;
+function amPzOcc(P){const Z=AM.pz;if(!AM.on||AM.sec!=='pz'||!Z||!Z.pm)return false;const t=performance.now();if(P.occT&&(t-P.occT<350||PLY.rf>2))return !!P.occ;P.occT=t;PLY.rf++;/* v173 (AUDITORIA9): como mucho 3 rayos por fotograma, compartido con pinCanto */
   const bs=[];for(const [k,ms] of Z.pm)if(k.startsWith('oseo|'))for(const m of ms)if(m!==P.m&&m.visible)bs.push(m);
   const w=kpL2W(P.m,P.local.clone()),o=camera.position,d=w.clone().sub(o),L=d.length();AM_RC.set(o,d.normalize());AM_RC.near=0;AM_RC.far=Math.max(0,L-.012);
   P.occ=bs.length>0&&AM_RC.intersectObjects(bs,false).length>0;return P.occ;}
