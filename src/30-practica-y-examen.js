@@ -225,7 +225,7 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
   const pc=(a,i,c,j)=>{let k=0;const sep=Math.max(gap,(i.h+j.h)/2+4);if(a.l<c.r+2&&c.l<a.r+2&&Math.abs(a.y-c.y)<sep)k+=1e5+(sep-Math.abs(a.y-c.y))*100;
     if(cov(a,j.x,j.y))k+=WC;if(cov(c,i.x,i.y))k+=WC;
     if(sx(a.ax,a.ay,a.px,a.py,c.ax,c.ay,c.px,c.py))k+=WC;if(sr(a,c))k+=WC;if(sr(c,a))k+=WC;
-    if(Math.hypot(i.x-j.x,i.y-j.y)>4){if(sp(a.ax,a.ay,a.px,a.py,j.x,j.y)<6)k+=WP;if(sp(c.ax,c.ay,c.px,c.py,i.x,i.y)<6)k+=WP;}
+    if(Math.hypot(i.x-j.x,i.y-j.y)>4){const d1=sp(a.ax,a.ay,a.px,a.py,j.x,j.y),d2=sp(c.ax,c.ay,c.px,c.py,i.x,i.y);/* v173 (AUDITORIA12): una línea a < 3 px del punto de otro rótulo (la del colateral tibial profundo por el de «Peroné», rodilla de lado en el teléfono) cuesta el triple, como con los anillos */k+=(d1<3?WP*3:d1<6?WP:0)+(d2<3?WP*3:d2<6?WP:0);}
     if(par(a,c))k+=WPA;return k;};
   /* coste propio: distancia vertical (sin escalón: rampa suave de 0 a 1500 entre 60 y 160 px y luego 2 por píxel), columna del otro lado (de 2500,
      punto junto al centro, a 10 000, punto a un cuarto del ancho o más: siempre más que un cruce), longitud de la línea y caja sobre su propio punto */
