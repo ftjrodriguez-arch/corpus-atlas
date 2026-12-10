@@ -133,13 +133,15 @@ function pinCanto(P){const t=performance.now();if(P.canT&&t-P.canT<350)return !!
    o intercambiando dos rótulos, hasta que nada mejora. Si el punto queda bajo la columna, la línea sale del borde de arriba o de abajo
    de la caja. Con la imagen quieta (200 ms) se calcula también desde el reparto de partida, se queda la mejor y se guarda (no se
    recalcula hasta que algo se mueve; rodilla con 26 rótulos: unos 45 ms una vez); mientras se mueve, parte de la colocación anterior
-   (sin saltos) y no gasta más de unos 6 ms por cálculo. */
+   (sin saltos) y no gasta más de unos 6 ms por cálculo. En el teléfono solo se usa la parte del lienzo que no tapa la hoja
+   inferior, y un punto que queda detrás de la hoja no se rotula. */
 const PLY={sig:'',sigT:0,done:false,vb:0,vbT:-1e9};
-function pinVisBot(r){return r.height;}
+function pinVisBot(r){const t=performance.now();if(t-PLY.vbT>250||t<PLY.vbT){PLY.vbT=t;let b=r.height;
+    if(isPhone()){const pn=document.getElementById('panel');if(pn){const pt=pn.getBoundingClientRect().top-r.top;if(pt<b)b=Math.max(0,pt);}}PLY.vb=b;}return PLY.vb;}
 function layoutPins(r){if(!PINS.length)return;const items=[];const cx=r.width/2,teach=document.body.classList.contains('teach'),gap=teach?40:26,pad=10,vb=pinVisBot(r);
   for(const P of PINS){const t=P.m.userData.pinTxt&&currentTab==='mov'?P.m.userData.pinTxt:P.m.userData.pinShort&&JV?P.m.userData.c.es:label(P.m.userData.c);if(t!==P.txt){P.txt=t;P.el.textContent=t;P.w=P.el.offsetWidth;P.h=P.el.offsetHeight;}
     const v=(P.amB?P.m.localToWorld(P.local.clone()):kpL2W(P.m,P.local.clone())).project(camera);/* v173: en los módulos el vértice es de la propia pieza y la matriz de la pieza lleva la postura (kpL2W lo dejaba en reposo con las posturas en la GPU) */let ok=visibleDeep(P.m)&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&!(P.amB&&typeof amPzOcc==='function'&&amPzOcc(P))&&!(P.amB&&pinCanto(P));
-    const ix=(v.x+1)/2*r.width,iy=(1-v.y)/2*r.height;
+    const ix=(v.x+1)/2*r.width,iy=(1-v.y)/2*r.height;if(ok&&vb<r.height-1&&iy>vb-4)ok=false;/* punto detrás de la hoja inferior del teléfono */
     P.ok=ok;P.el.hidden=!ok;P.ln.style.display=P.dot.style.display=ok?'':'none';if(!ok)continue;
     items.push({P,x:ix,y:iy,w:P.w,h:P.h});}
   /* v173: una pieza que casi no se ve (< 10 px²) no se rotula si su punto cae a menos de 6 px del de otra pieza: serían dos rótulos para el mismo sitio (disco articular del codo sobre el radiocubital palmar) */
