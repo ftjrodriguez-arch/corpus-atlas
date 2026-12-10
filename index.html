@@ -13345,10 +13345,10 @@ const AM_PZX={muneca:/metacarp/i};
 const AM_PZFAM={rodilla:[[['Huesos','Bones','','',''],/^(Femur|Tibia|Patella|Fibula)$/],[['Cruzados y meniscos','Cruciates and menisci','','',''],/cruciate|menisc|^Transverse ligament of knee$/i],
  [['Colaterales y cápsula','Collaterals and capsule','','',''],/collateral|^Articular capsule of knee joint$|anterolateral|patellofemoral|fat pad/i],[['Posteriores y peroné','Posterior and fibular','','',''],/popliteal|popliteofibular|tibiofibular|fibular head/i]]},AM_PZMAX=12;
 const amPzFam=()=>{const F=AM_PZFAM[AM.mod&&AM.mod.id],i=AM.pz.fam;return F&&i>=0?F[i]:null;};
-/* v173 (AUDITORIA10): en el teléfono, el tobillo (11–12 rótulos en una columna de 148 px bajo la que caen los puntos: cruces y líneas por cajas) enseña como mucho 8 con caja: los huesos y las piezas que más se ven;
+/* v173 (AUDITORIA10): en el teléfono, el tobillo (11–12 rótulos en una columna de 148 px bajo la que caen los puntos: cruces y líneas por cajas) enseña como mucho 7 con caja: los huesos y las piezas que más se ven;
    el resto, su punto (anillo, se toca para ver su nombre) */
 function amPzMax(){if(!(AM.on&&AM.sec==='pz'&&AM.pz.lab))return 0;if(AM_PZFAM[AM.mod.id])return amPzFam()?0:AM_PZMAX;return isPhone()?AM_PZMAXP[AM.mod.id]||0:0;}
-const AM_PZMAXP={tobillo:8};
+const AM_PZMAXP={tobillo:7};
 function amPzSelM(){const P=AM.pz,s=P.sel,ms=s&&P.pm.get(s.b+'|'+s.en);return ms?ms[0]:null;}
 const amPzG=()=>{const G=amPzGroups();return G[Math.min(AM.pz.g,G.length-1)];};
 /* piezas del grupo: huesos del módulo y todas las de «lig» (rodete, cápsula, ligamentos, discos) */
