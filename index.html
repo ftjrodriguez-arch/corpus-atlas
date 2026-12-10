@@ -5747,7 +5747,7 @@ function layoutPins(r){if(!PINS.length)return;PLY.rf=0;PLY.ob=[];const items=[];
      cuenta como si se viera 2,5 veces más, para que no se cambien a cada fotograma. Las demás se quedan con su punto */
   const mx=typeof amPzMax==='function'?amPzMax():0;
   if(mx&&items.length>mx){const sel=typeof amPzSelM==='function'?amPzSelM():null,sc=i=>i.P.m===sel?1e12:(i.P.ar||0)*(i.P._full?2.5:1);items.sort((a,b)=>sc(b)-sc(a));
-    for(const i of items.splice(mx)){const P=i.P;P._full=false;P.ok=false;P.el.hidden=true;P.ln.style.display='none';P.dot.style.display='';P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);P.dot.setAttribute('class','hu');P.dot.setAttribute('r','4.4');PLY.ob.push({x:i.x,y:i.y,P});}
+    for(const i of items.splice(mx)){const P=i.P;P._full=false;P.ok=false;P.el.hidden=true;P.ln.style.display='none';P.dot.style.display='';P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);P.dot.setAttribute('class','hu');P.dot.setAttribute('r','4.4');PLY.ob.push({x:i.x,y:i.y,P,sm:i.sm});}
     items.sort((a,b)=>PINS.indexOf(a.P)-PINS.indexOf(b.P));}
   for(const i of items){const P=i.P;P._full=true;P.el.hidden=false;P.ln.style.display=P.dot.style.display='';P.dot.removeAttribute('class');P.dot.setAttribute('r','3.2');}
   if(!items.length)return;
@@ -5811,7 +5811,8 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
   const un=(g,i)=>{const d=Math.abs(g.y-i.y),e=d<60?0:d>160?1:(d-60)/100;return d+1500*e*e*(3-2*e)+(d>160?2*(d-160):0)+(g.s!==i.nat?sw(i):0)+0.05*Math.hypot(g.px-g.ax,g.py-g.ay)+(cov(g,i.x,i.y)?WC:0);};
   const G=it.map(i=>pinGeo(i,i.s,i.ly,lxOf(i,i.s)));const tmp={};
   /* caja sobre la pieza de otro rótulo o la propia (WQ por punto de muestra tapado, hasta 4) y sobre un punto sin caja o línea a < 6 px de él */
-  const qc=(g,k)=>{let c=0,m=0,f=0;for(let j=0;j<n;j++){const S=it[j].sm;if(!S||S.x1<g.l-2||S.x0>g.r+2||S.y1<g.t-2||S.y0>g.b+2)continue;const p=S.p;let mj=0;for(let q=0;q<p.length;q+=2)if(p[q]>g.l-2&&p[q]<g.r+2&&p[q+1]>g.t-2&&p[q+1]<g.b+2)mj++;m+=mj;if(mj>=.4*(p.length/2))f+=WQ*5;}/* una caja sobre el 40 % o más de una pieza (la cinta del colateral cubital en la muñeca del teléfono) cuesta más que cambiar de columna */
+  const qc=(g,k)=>{let c=0,m=0,f=0;for(let j=0;j<n;j++){const S=it[j].sm;if(!S||S.x1<g.l-2||S.x0>g.r+2||S.y1<g.t-2||S.y0>g.b+2)continue;const p=S.p;let mj=0;for(let q=0;q<p.length;q+=2)if(p[q]>g.l-2&&p[q]<g.r+2&&p[q+1]>g.t-2&&p[q+1]<g.b+2)mj++;m+=mj;if(mj>=.2*(p.length/2))f+=WQ*5;}/* una caja sobre el 40 % o más de una pieza (la cinta del colateral cubital en la muñeca del teléfono) cuesta más que cambiar de columna (el 20 %: colateral tibial) */
+    for(const o of OB){const S=o.sm;if(!S||S.x1<g.l-2||S.x0>g.r+2||S.y1<g.t-2||S.y0>g.b+2)continue;const p=S.p;let mj=0;for(let q=0;q<p.length;q+=2)if(p[q]>g.l-2&&p[q]<g.r+2&&p[q+1]>g.t-2&&p[q+1]<g.b+2)mj++;m+=mj;if(mj>=.35*(p.length/2))f+=WQ;}/* también las piezas de los puntos sin caja */
     c=Math.min(m,4)*WQ+f;for(const o of OB){if(cov(g,o.x,o.y))c+=WC;else if(sp(g.ax,g.ay,g.px,g.py,o.x,o.y)<6)c+=WP;}return c;};
   const costOf=(k,g,lim)=>{const i=it[k];let c=un(g,i);if(c>=lim)return c;c+=qc(g,k);for(let j=0;j<n;j++){if(j===k)continue;if(c>=lim)return c;c+=pc(g,i,G[j],it[j]);}return c;};
   const total=()=>{let c=0;for(let k=0;k<n;k++){c+=un(G[k],it[k])+qc(G[k],k);for(let j=k+1;j<n;j++)c+=pc(G[k],it[k],G[j],it[j]);}return c;};
