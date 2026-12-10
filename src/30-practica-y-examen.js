@@ -139,7 +139,9 @@ function pinCanto(P){const t=performance.now();if(P.canT&&(t-P.canT<350||PLY.rf>
    la otra columna si eso baja el coste en más de PIN_SW (histéresis: al girar la muñeca los rótulos saltaban de lado a cada fotograma). Con la imagen quieta (200 ms) se hace el cálculo completo desde el reparto de
    partida y desde la colocación que traía el movimiento, repartido en trozos de PIN_BQ ms por fotograma (antes era de una vez: 0,4 s de
    bloqueo con la CPU frenada ×4); se queda el de menor coste.
-   En el teléfono solo se usa la parte del lienzo que no tapa la hoja inferior, y un punto que queda detrás de la hoja no se rotula. */
+   En el teléfono solo se usa la parte del lienzo que no tapa la hoja inferior, y un punto que queda detrás de la hoja no se rotula.
+   Si el módulo limita los rótulos (amPzMax: rodilla), los que pasan del límite se quedan en su punto, sin caja ni línea; tocar la pieza
+   la selecciona y saca su rótulo. */
 const PLY={sig:'',sigT:0,done:false,vb:0,vbT:-1e9,mv:{k:0,q:0,a:0,b:1,sw:false,it:0},cs:null,rm:0,rmT:-1e9},PIN_BM=3,PIN_BQ=5,PIN_HYS=.1,PIN_SW=3000;
 function pinVisBot(r){const t=performance.now();if(t-PLY.vbT>250||t<PLY.vbT){PLY.vbT=t;let b=r.height;
     if(isPhone()){const pn=document.getElementById('panel');if(pn){const pt=pn.getBoundingClientRect().top-r.top;if(pt<b)b=Math.max(0,pt);}}PLY.vb=b;}return PLY.vb;}
@@ -157,7 +159,13 @@ function layoutPins(r){if(!PINS.length)return;PLY.rf=0;const items=[];const cx=r
     items.push({P,x:ix,y:iy,w:P.w,h:P.h});}
   /* v173: una pieza que casi no se ve (< 10 px²) no se rotula si su punto cae a menos de 6 px del de otra pieza: serían dos rótulos para el mismo sitio (disco articular del codo sobre el radiocubital palmar) */
   for(let n=items.length-1;n>=0;n--){const a=items[n];if(!(a.P.amB&&a.P.ar<10))continue;if(items.some(o=>o!==a&&!(o.P.amB&&o.P.ar<10)&&Math.hypot(o.x-a.x,o.y-a.y)<6)){a.P.ok=false;pinHide(a.P);items.splice(n,1);}}
-  for(const i of items){const P=i.P;P.el.hidden=false;P.ln.style.display=P.dot.style.display='';}
+  /* v173 (AUDITORIA9): límite de rótulos con caja (rodilla: 12). Van primero la pieza elegida y luego las que más se ven en pantalla; la que ya tenía caja
+     cuenta como si se viera un 50 % más, para que no se cambien a cada fotograma. Las demás se quedan con su punto */
+  const mx=typeof amPzMax==='function'?amPzMax():0;
+  if(mx&&items.length>mx){const sel=typeof amPzSelM==='function'?amPzSelM():null,sc=i=>i.P.m===sel?1e12:(i.P.ar||0)*(i.P._full?1.5:1);items.sort((a,b)=>sc(b)-sc(a));
+    for(const i of items.splice(mx)){const P=i.P;P._full=false;P.ok=false;P.el.hidden=true;P.ln.style.display='none';P.dot.style.display='';P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);}
+    items.sort((a,b)=>PINS.indexOf(a.P)-PINS.indexOf(b.P));}
+  for(const i of items){const P=i.P;P._full=true;P.el.hidden=false;P.ln.style.display=P.dot.style.display='';}
   if(!items.length)return;
   const rm=pinRm(r),W=r.width;let sig=Math.round(W)+'|'+Math.round(vb)+'|'+(teach?1:0);for(const i of items)sig+='|'+i.P.txt.length+','+i.w+','+i.h+','+Math.round(i.x/2)+','+Math.round(i.y/2);
   const now=performance.now(),still=sig===PLY.sig;if(!still){PLY.sig=sig;PLY.sigT=now;PLY.done=false;PLY.cs=null;}
