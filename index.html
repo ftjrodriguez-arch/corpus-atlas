@@ -13385,8 +13385,8 @@ const amPzFam=()=>{const F=AM_PZFAM[AM.mod&&AM.mod.id],i=AM.pz.fam;return F&&i>=
    el resto, su punto (anillo, se toca para ver su nombre) */
 function amPzMax(){if(!(AM.on&&AM.sec==='pz'&&AM.pz.lab))return 0;if(AM_PZFAM[AM.mod.id])return amPzFam()?0:AM_PZMAX;return isPhone()?AM_PZMAXP[AM.mod.id]||0:0;}
 const AM_PZMAXP={tobillo:7};
-/* v173 (AUDITORIA15): rango clínico de las piezas que conservan su caja antes que las demás (por debajo de AM_PZPRI, por encima del área visible) y que pasan a anillo las últimas: colaterales de la rodilla, cápsula de la cadera, ligamentos sacroilíaco posterior, sacrotuberoso y sacroespinoso */
-const AM_PZRNK={rodilla:/^(Superficial part of tibial|Fibular) collateral ligament$/,cadera:/^Articular capsule of hip joint$/,pelvis:/^(Posterior sacro-iliac|Sacrotuberous|Sacrospinous) ligament$/};
+/* v173 (AUDITORIA15): rango clínico de las piezas que conservan su caja antes que las demás (por debajo de AM_PZPRI, por encima del área visible) y que pasan a anillo las últimas: cápsula de la cadera, ligamentos sacroilíaco posterior, sacrotuberoso y sacroespinoso */
+const AM_PZRNK={cadera:/^Articular capsule of hip joint$/,pelvis:/^(Posterior sacro-iliac|Sacrotuberous|Sacrospinous) ligament$/};
 const AM_PZPRI={tobillo:/^(Anterior talofibular|Calcaneofibular) ligament$/};
 function amPzSelM(){const P=AM.pz,s=P.sel,ms=s&&P.pm.get(s.b+'|'+s.en);return ms?ms[0]:null;}
 const amPzG=()=>{const G=amPzGroups();return G[Math.min(AM.pz.g,G.length-1)];};
