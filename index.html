@@ -5784,16 +5784,18 @@ function layoutPins(r){if(!PINS.length)return;PLY.rf=0;PLY.ob=[];const items=[];
 /* v173 (AUDITORIA14): rótulos cuya línea pasa por el punto o por debajo de la caja de otro (con la colocación terminada). Devuelve los que se quedan en anillo: primero el que más líneas así tiene
    (con empate, la pieza que menos se ve); nunca la pieza elegida, las de prioridad clínica (AM_PZPRI) ni, en el tobillo, el tibioperoneo anterior. Quitar un rótulo quita las líneas suyas y las que pasaban bajo su caja */
 const PIN_RG=!/[?&]norg\b/.test(location.search),PIN_BN=!/[?&]nobone\b/.test(location.search);
+/* 1 si la pieza es de rango clínico en el módulo abierto (AM_PZRNK) */
+const pinRk=i=>{const r=typeof AM_PZRNK!=='undefined'&&AM.on&&AM.mod?AM_PZRNK[AM.mod.id]:null;return r&&r.test(i.P.m.userData.c.en)?1:0;};
 function pinRingPick(it){const sel=typeof amPzSelM==='function'?amPzSelM():null,pri=typeof AM_PZPRI!=='undefined'&&AM.mod?AM_PZPRI[AM.mod.id]:null,prot=i=>i.P.m===sel||(PIN_BN&&i.P.amB==='oseo')/* v173 (AUDITORIA15): los huesos de la articulación nunca pasan a anillo (la tibia en la rodilla) */||(pri&&pri.test(i.P.m.userData.c.en))||(AM.mod&&AM.mod.id==='tobillo'&&/^Anterior tibiofibular ligament$/.test(i.P.m.userData.c.en));/* tobillo: el tibioperoneo anterior (sindesmosis) tampoco pasa a anillo */
   const sp=(g,px,py)=>{const vx=g.px-g.ax,vy=g.py-g.ay,L2=vx*vx+vy*vy||1;let t=((px-g.ax)*vx+(py-g.ay)*vy)/L2;t=t<0?0:t>1?1:t;return Math.hypot(g.ax+t*vx-px,g.ay+t*vy-py);};
   const sr=(g,q)=>{let t0=0,t1=1;const dx=g.px-g.ax,dy=g.py-g.ay,P=[-dx,dx,-dy,dy],Q=[g.ax-(q.l-1),(q.r+1)-g.ax,g.ay-(q.t-1),(q.b+1)-g.ay];for(let k=0;k<4;k++){if(P[k]===0){if(Q[k]<0)return false;}else{const t=Q[k]/P[k];if(P[k]<0){if(t>t1)return false;if(t>t0)t0=t;}else{if(t<t0)return false;if(t<t1)t1=t;}}}return t1-t0>1e-6;};
   const sx=(a,b)=>{const d=(p,q,r)=>(r.x-p.x)*(q.y-p.y)-(q.x-p.x)*(r.y-p.y),A={x:a.g.ax,y:a.g.ay},B={x:a.x,y:a.y},C={x:b.g.ax,y:b.g.ay},D={x:b.x,y:b.y},d1=d(C,D,A),d2=d(C,D,B),d3=d(A,B,C),d4=d(A,B,D);return((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0));};
   let E=[];for(const a of it){if(!a.g)continue;for(const c of it){if(a===c||!c.g||Math.hypot(a.x-c.x,a.y-c.y)<=4)continue;const bx=sr(a.g,c.g);if(bx||sp(a.g,c.x,c.y)<3)E.push({a,c,bx});}}
   /* dos líneas que se cruzan: se queda en anillo la de la pieza que menos se ve (si es de las que no se tocan, la otra) */
-  for(let k=0;k<it.length;k++)for(let j=k+1;j<it.length;j++){const a=it[k],c=it[j];if(!a.g||!c.g||!sx(a,c))continue;let lo=(a.P.ar||0)<=(c.P.ar||0)?a:c,hi=lo===a?c:a;if(prot(lo)){if(prot(hi))continue;[lo,hi]=[hi,lo];}E.push({a:lo,c:hi,bx:false,cr:true});}
+  for(let k=0;k<it.length;k++)for(let j=k+1;j<it.length;j++){const a=it[k],c=it[j];if(!a.g||!c.g||!sx(a,c))continue;let lo=(pinRk(a)-pinRk(c)||(a.P.ar||0)-(c.P.ar||0))<=0?a:c,hi=lo===a?c:a;if(prot(lo)){if(prot(hi))continue;[lo,hi]=[hi,lo];}E.push({a:lo,c:hi,bx:false,cr:true});}
   const out=[];
-  while(E.length){const n=new Map();for(const e of E)n.set(e.a,(n.get(e.a)||0)+1);let best=null;
-    for(const [a,k] of n){if(prot(a))continue;if(!best||k>best.k||(k===best.k&&(a.P.ar||0)<(best.a.P.ar||0)))best={a,k};}
+  while(E.length){const n=new Map(),ad=(x)=>n.set(x,(n.get(x)||0)+1);for(const e of E){ad(e.a);if(e.bx&&!e.cr&&pinRk(e.a)>pinRk(e.c))ad(e.c);/* la línea es de una pieza de rango clínico y la caja de otra que no lo es: se puede quitar la caja */}let best=null;
+    for(const [a,k] of n){if(prot(a))continue;const r=pinRk(a);if(!best||r<best.r||(r===best.r&&(k>best.k||(k===best.k&&(a.P.ar||0)<(best.a.P.ar||0)))))best={a,k,r};}
     if(!best){/* el rótulo de la línea es de los que no se tocan: se quita el de la caja si se puede */const e=E.find(e=>e.bx&&!prot(e.c));if(!e)break;best={a:e.c};}
     out.push(best.a.P);const x=best.a;E=E.filter(e=>e.a!==x&&!(e.c===x&&(e.bx||e.cr)));}
   return out;}
@@ -13383,6 +13385,8 @@ const amPzFam=()=>{const F=AM_PZFAM[AM.mod&&AM.mod.id],i=AM.pz.fam;return F&&i>=
    el resto, su punto (anillo, se toca para ver su nombre) */
 function amPzMax(){if(!(AM.on&&AM.sec==='pz'&&AM.pz.lab))return 0;if(AM_PZFAM[AM.mod.id])return amPzFam()?0:AM_PZMAX;return isPhone()?AM_PZMAXP[AM.mod.id]||0:0;}
 const AM_PZMAXP={tobillo:7};
+/* v173 (AUDITORIA15): rango clínico de las piezas que conservan su caja antes que las demás (por debajo de AM_PZPRI, por encima del área visible) y que pasan a anillo las últimas: colaterales de la rodilla, cápsula de la cadera, ligamentos sacroilíaco posterior, sacrotuberoso y sacroespinoso */
+const AM_PZRNK={rodilla:/^(Superficial part of tibial|Fibular) collateral ligament$/,cadera:/^Articular capsule of hip joint$/,pelvis:/^(Posterior sacro-iliac|Sacrotuberous|Sacrospinous) ligament$/};
 const AM_PZPRI={tobillo:/^(Anterior talofibular|Calcaneofibular) ligament$/};
 function amPzSelM(){const P=AM.pz,s=P.sel,ms=s&&P.pm.get(s.b+'|'+s.en);return ms?ms[0]:null;}
 const amPzG=()=>{const G=amPzGroups();return G[Math.min(AM.pz.g,G.length-1)];};
