@@ -3023,18 +3023,41 @@ function vcTri(m){const u=m.userData,L=[];for(const b of meshes){const c=b.userD
   const cs=0.004,H=new Map(),key=(x,y,z)=>Math.floor(x/cs)*73856093^Math.floor(y/cs)*19349663^Math.floor(z/cs)*83492791,VT=L.map(([b])=>{const a=b.userData.rest||b.geometry.attributes.position.array,I=b.geometry.index.array,n=a.length/3,c=new Int32Array(n+1);
       for(let t=0;t<I.length;t++)c[I[t]+1]++;for(let i=0;i<n;i++)c[i+1]+=c[i];const f=new Int32Array(I.length),p=c.slice(0,n);for(let t=0;t<I.length;t++)f[p[I[t]]++]=(t/3)|0;return {a,I,c,f};});
   VT.forEach((V,k)=>{const a=V.a,x=V.x=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=3){for(let e=0;e<3;e++){if(a[i+e]<x[e])x[e]=a[i+e];if(a[i+e]>x[e+3])x[e+3]=a[i+e];}if(L[k][1]<0)continue;const q=key(a[i],a[i+1],a[i+2]);let l=H.get(q);if(!l)H.set(q,l=[]);l.push(k,i/3);}});
-  const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,pc=new Int16Array(n).fill(-1),vi=new Int32Array(n*3),bc=new Float32Array(n*3),p=[0,0,0],o=[0,0,0],A=[0,0,0],B=[0,0,0],C=[0,0,0];
+  const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,pc=new Int16Array(n).fill(-1),vi=new Int32Array(n*3),bc=new Float32Array(n*3),tie=[],p=[0,0,0],o=[0,0,0],A=[0,0,0],B=[0,0,0],C=[0,0,0];
   for(let i=0;i<n;i++){p[0]=R[i*3];p[1]=R[i*3+1];p[2]=R[i*3+2];const X=Math.floor(p[0]/cs),Y=Math.floor(p[1]/cs),Z=Math.floor(p[2]/cs);
     /* los vértices más cercanos: anillos de celdas hasta tener alguno y haber cubierto su distancia */
     let near=[];for(let r=0;r<6;r++){near=[];for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(let c=-r;c<=r;c++){const l=H.get((X+a)*73856093^(Y+b)*19349663^(Z+c)*83492791);if(!l)continue;for(let j=0;j<l.length;j+=2){const V=VT[l[j]],v=l[j+1]*3,d=(V.a[v]-p[0])**2+(V.a[v+1]-p[1])**2+(V.a[v+2]-p[2])**2;near.push([d,l[j],l[j+1]]);}}
       if(near.length){near.sort((x,y)=>x[0]-y[0]);if(Math.sqrt(near[0][0])<=r*cs)break;}}
-    let best=Infinity;for(const [,k,v] of near.slice(0,12)){const V=VT[k];for(let q=V.c[v];q<V.c[v+1];q++){const t=V.f[q]*3,i0=V.I[t],i1=V.I[t+1],i2=V.I[t+2];for(let e=0;e<3;e++){A[e]=V.a[i0*3+e];B[e]=V.a[i1*3+e];C[e]=V.a[i2*3+e];}
-        const d=vcTriClosest(p,A,B,C,o);if(d<best){best=d;pc[i]=k;vi[i*3]=i0;vi[i*3+1]=i1;vi[i*3+2]=i2;bc[i*3]=o[0];bc[i*3+1]=o[1];bc[i*3+2]=o[2];}}}
+    let best=Infinity;const cand=[];for(const [,k,v] of near.slice(0,12)){const V=VT[k];for(let q=V.c[v];q<V.c[v+1];q++){const t=V.f[q]*3,i0=V.I[t],i1=V.I[t+1],i2=V.I[t+2];for(let e=0;e<3;e++){A[e]=V.a[i0*3+e];B[e]=V.a[i1*3+e];C[e]=V.a[i2*3+e];}
+        const d=vcTriClosest(p,A,B,C,o);cand.push([d,k,i0,i1,i2,o[0],o[1],o[2]]);if(d<best){best=d;pc[i]=k;vi[i*3]=i0;vi[i*3+1]=i1;vi[i*3+2]=i2;bc[i*3]=o[0];bc[i*3+1]=o[1];bc[i*3+2]=o[2];}}}
     /* los discos tienen triángulos grandes (de placa a placa): sus vértices pueden quedar lejos aunque la superficie esté al lado; se miran todos sus triángulos */
     const bd=Math.sqrt(best);for(let k=0;k<VT.length;k++){if(L[k][1]>=0)continue;const V=VT[k],x=V.x;if(Math.hypot(Math.max(x[0]-p[0],0,p[0]-x[3]),Math.max(x[1]-p[1],0,p[1]-x[4]),Math.max(x[2]-p[2],0,p[2]-x[5]))>=bd)continue;
       for(let t=0;t<V.I.length;t+=3){const i0=V.I[t],i1=V.I[t+1],i2=V.I[t+2];for(let e=0;e<3;e++){A[e]=V.a[i0*3+e];B[e]=V.a[i1*3+e];C[e]=V.a[i2*3+e];}
-        const d=vcTriClosest(p,A,B,C,o);if(d<best){best=d;pc[i]=k;vi[i*3]=i0;vi[i*3+1]=i1;vi[i*3+2]=i2;bc[i*3]=o[0];bc[i*3+1]=o[1];bc[i*3+2]=o[2];}}}}
-  const T=pc.every(k=>k>=0)?{L,pc,vi,bc}:null;u.vcT={g:m.geometry,sig,T};return T;}
+        const d=vcTriClosest(p,A,B,C,o);cand.push([d,k,i0,i1,i2,o[0],o[1],o[2]]);if(d<best){best=d;pc[i]=k;vi[i*3]=i0;vi[i*3+1]=i1;vi[i*3+2]=i2;bc[i*3]=o[0];bc[i*3+1]=o[1];bc[i*3+2]=o[2];}}}
+    /* empates: el punto más cercano está en una arista o un vértice compartido por varios triángulos (de la misma pieza) */
+    {const sb=Math.sqrt(best),E=cand.filter(c=>c[1]===pc[i]&&Math.sqrt(c[0])-sb<1e-7),U=new Map();for(const c of E){const key=[c[2],c[3],c[4]].sort((a,b)=>a-b).join();if(!U.has(key))U.set(key,c.slice(1));}if(U.size>1)tie[i]=[...U.values()];}}
+  const T=pc.every(k=>k>=0)?{L,pc,vi,bc,tie}:null;u.vcT={g:m.geometry,sig,T};return T;}
+/* W9: con la cadena de la columna, cada punto de los ligamentos longitudinales se recoloca sobre su triángulo de anclaje (vcTri) ya movido: el
+   triángulo se mueve con los pesos de su pieza (disco o vértebra), calculado aquí mismo (no depende del orden en que se deforman las piezas), y
+   el punto conserva su desplazamiento de reposo en el marco del triángulo (dos tangentes y la normal). Así no se separa ni se desliza sobre el
+   disco cuando este se acuña. Solo con giros de la cadena (lumb/thor): la marcha, la sentadilla y el resto no cambian */
+function vcGlue(m,ops){const u=m.userData,T=u.vcT&&u.vcT.T;if(!T)return;const R=u.rest,n=R.length/3,P=m.geometry.attributes.position.array;
+  /* anclajes de cada punto: su triángulo o, si está sobre una arista o un vértice compartidos, todos los que empatan (se promedian) */
+  if(!T.anc){T.anc=[];for(let i=0;i<n;i++){const L0=T.tie[i]||[[T.pc[i],T.vi[i*3],T.vi[i*3+1],T.vi[i*3+2],T.bc[i*3],T.bc[i*3+1],T.bc[i*3+2]]];
+      T.anc.push(L0.map(([k,i0,i1,i2,b0,b1,b2])=>{const Lm=T.L[k][0],A=Lm.userData.rest||Lm.geometry.attributes.position.array,f=vcFrame(A,i0,i1,i2),x=[0,1,2].map(e=>b0*f.p[0][e]+b1*f.p[1][e]+b2*f.p[2][e]),d=[R[i*3]-x[0],R[i*3+1]-x[1],R[i*3+2]-x[2]];
+        return [k,i0,i1,i2,b0,b1,b2,f.F.map(F=>d[0]*F[0]+d[1]*F[1]+d[2]*F[2])];}));}}
+  const WP=T.L.map(([b])=>ops.map(o=>weightsFor(b,o.jn))),sk=(k,b,vi)=>{const A=b.userData.rest||b.geometry.attributes.position.array;let x=A[vi*3],y=A[vi*3+1],z=A[vi*3+2];const Ws=WP[k];
+    for(let j=0;j<ops.length;j++){const W=Ws[j];if(!W)continue;const w=W[vi];if(w<0.001)continue;const o=ops[j],th=o.ang*w,c=Math.cos(th),s=Math.sin(th),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z,d=(kx*vx+ky*vy+kz*vz)*(1-c);
+      x=vx*c+(ky*vz-kz*vy)*s+kx*d+o.p.x;y=vy*c+(kz*vx-kx*vz)*s+ky*d+o.p.y;z=vz*c+(kx*vy-ky*vx)*s+kz*d+o.p.z;if(o.tr){x+=o.tr.x*w;y+=o.tr.y*w;z+=o.tr.z*w;}}return [x,y,z];};
+  const memo=new Map();const pt=(k,vi)=>{const key=k*1e7+vi;let p=memo.get(key);if(!p){p=sk(k,T.L[k][0],vi);memo.set(key,p);}return p;};
+  for(let i=0;i<n;i++){const L0=T.anc[i];let X=0,Y=0,Z=0;for(const [k,i0,i1,i2,b0,b1,b2,o] of L0){const a=pt(k,i0),b=pt(k,i1),c=pt(k,i2),f=vcFrame(null,0,0,0,a,b,c);
+      X+=b0*a[0]+b1*b[0]+b2*c[0]+o[0]*f.F[0][0]+o[1]*f.F[1][0]+o[2]*f.F[2][0];Y+=b0*a[1]+b1*b[1]+b2*c[1]+o[0]*f.F[0][1]+o[1]*f.F[1][1]+o[2]*f.F[2][1];Z+=b0*a[2]+b1*b[2]+b2*c[2]+o[0]*f.F[0][2]+o[1]*f.F[1][2]+o[2]*f.F[2][2];}
+    const h=L0.length;P[i*3]=X/h;P[i*3+1]=Y/h;P[i*3+2]=Z/h;}
+  m.geometry.computeVertexNormals();}
+/* marco de un triángulo: tangente por la primera arista, normal y la tangente que falta (F[0], F[1], F[2]) */
+function vcFrame(A,i0,i1,i2,a,b,c){a=a||[A[i0*3],A[i0*3+1],A[i0*3+2]];b=b||[A[i1*3],A[i1*3+1],A[i1*3+2]];c=c||[A[i2*3],A[i2*3+1],A[i2*3+2]];
+  const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],nn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l1=Math.hypot(...e1)||1,ln=Math.hypot(...nn)||1;
+  const t1=e1.map(v=>v/l1),N=nn.map(v=>v/ln),t2=[N[1]*t1[2]-N[2]*t1[1],N[2]*t1[0]-N[0]*t1[2],N[0]*t1[1]-N[1]*t1[0]];return {p:[a,b,c],x:[0,0,0],F:[t1,t2,N]};}
 function vertProf(jn){const C=vcChain(jn);if(!C)return null;if(!RIG||!RIG.s1||!RIG.c7)return null;const y0=RIG.s1[1],H=RIG.c7[1]-y0;if(!(H>0.1))return null;
   const pts=[];for(const k in C.Fv)pts.push([k==='S1'?0:VP_U[k],C.Fv[k]]);pts.sort((a,b)=>a[0]-b[0]);
   const top=VP_U[C.top];
@@ -4151,6 +4174,7 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
         if(PX&&PX.k===k){KXO[0]=x;KXO[1]=y;KXO[2]=z;for(let b=0;b<PX.F.length;b++)sdfPush(PX.F[b],PX.B[b][i],0.005);x=KXO[0];y=KXO[1];z=KXO[2];}}
       if(FP&&!RX&&FP.k===opsM.length){forePush(FP,i,x,y,z);x=KXO[0];y=KXO[1];z=KXO[2];}
       P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z;N[i*3]=nx;N[i*3+1]=ny;N[i*3+2]=nz;}
+    if(!GG&&u.vcT&&u.c&&VC_AN.tri.test(u.c.en)&&opsM.some(o=>o.vc)){try{vcGlue(m,opsM);}catch(e){}}/* W9: ligamentos longitudinales pegados a su anclaje */
     if(!GG&&u.c&&u.sys==='muscular'&&SHM.test(u.c.en)){try{musPost(m,ops);}catch(e){}}
     if((FIB&&!ACH)||RX||SK){/* músculos por fibra: sombreado recalculado con la forma estirada (si no, la fibra estirada brilla pálida como si mirara a la luz) */g.computeVertexNormals();}
     pa.needsUpdate=true;na.needsUpdate=true;g.computeBoundingSphere();touched.add(m);
