@@ -2959,6 +2959,8 @@ function weightsFor(m,jn){{const W=m.userData.W;if(W&&jn in W)return W[jn];}/* W
    simplificación. La tabla de White y Panjabi no está en el disco y queda PENDIENTE de comprobar en el libro (si se consigue, guardarlo en
    X:/referencias-corpus/libros/). La fuente comprobada es Neumann p. 290 del libro (tabla 9.11): 30-40° de flexión torácica, creciente
    de craneal a caudal; la app usa 35° y un reparto creciente, coherente con ese texto.
+   W9 paso 2c: los centros que se usan son data/rom_ajustes.json → columna.centros: lumbar al 40 % de la profundidad del disco desde atrás
+   (Kapandji III p. 32: el eje pasa por el centro del núcleo) y torácica al 55 % (sin cita); VC_C (al 20 %) queda como respaldo y como base.
    VC_C: centro de giro de cada segmento (y, z en mm; x = 0) medido en el disco de cada cuerpo; en L5-S1, disco en cuña de 29 mm,
    5 mm por encima de su centro. VP_U: altura del centro de cada vértebra como fracción de S1→C7 (cuerpo masculino medido). */
 const VC_SEG={lumb:[['L5','S1',18],['L4','L5',24],['L3','L4',18],['L2','L3',12],['L1','L2',11],['T12','L1',12]],
@@ -2970,7 +2972,7 @@ const VP_U={L5:.033,L4:.0993,L3:.1566,L2:.2217,L1:.2828,T12:.3552,T11:.4167,T10:
    debajo (F0) y encima (F1); Fv: peso acumulado de cada vértebra (la de abajo del todo, 0; la de arriba y las de encima, 1) */
 const VC_CACHE={};
 function vcChain(jn){const S=VC_SEG[jn];if(!S||!JOINTS[jn])return null;const k=jn+'|'+(BODY==='f'?'f':'m');if(VC_CACHE[k])return VC_CACHE[k];
-  const C=VC_C[BODY==='f'?'f':'m'],tot=S.reduce((a,x)=>a+x[2],0),Fv={[S[0][1]]:0};let F=0;
+  const C=((ROM_AJ&&ROM_AJ.columna&&ROM_AJ.columna.centros)||VC_C)[BODY==='f'?'f':'m']/* W9 paso 2c: centros como dato (data/rom_ajustes.json → columna) */,tot=S.reduce((a,x)=>a+x[2],0),Fv={[S[0][1]]:0};let F=0;
   const segs=S.map(([u,d,sh],i)=>{const c=C[u+'-'+d],F0=F;F+=sh/tot;Fv[u]=F;return {jn:jn+(i+1),p:new V3(0,c[0]/1000,c[1]/1000),f:sh/tot,F0,F1:F};});
   return VC_CACHE[k]={segs,Fv,top:S[S.length-1][0]};}
 /* pesos de un segmento de la cadena a partir del peso acumulado de la articulación */
