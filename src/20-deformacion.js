@@ -196,7 +196,7 @@ function vcSubW(m,jn){const r=VC_SUB.exec(jn),C=r&&vcChain(r[1]),sg=C&&C.segs[+r
    (r < VC_AN.a o r > 1 − VC_AN.a) va rígido con ella; en el disco pasa de una a otra con una curva suave. Peso = peso acumulado de la vértebra
    inferior + (el de la superior − el de la inferior) · curva(r): el disco se acuña y el ligamento no se separa de su anclaje. */
 const VC_ORD=['S1','L5','L4','L3','L2','L1','T12','T11','T10','T9','T8','T7','T6','T5','T4','T3','T2','T1','C7','C6','C5','C4','C3','C2','C1'];
-const VC_AN={re:/^(Anterior longitudinal ligament|Posterior longitudinal ligament|Ligamenta flava|Interspinous ligaments|Supraspinous ligament|Intervertebral disc [CTL]\d+-[CTLS]\d+)$/,a:0.1,aDisco:0,lejos:0.04};
+const VC_AN={re:/^(Anterior longitudinal ligament|Posterior longitudinal ligament|Ligamenta flava|Interspinous ligaments|Supraspinous ligament|Intervertebral disc [CTL]\d+-[CTLS]\d+)$/,a:0.1,aDisco:0,lejos:0.04,suave:{it:8,l:0.5,anillos:1}};
 function vcKey(en){const r=/^Vertebra ([CTL]\d+)$/.exec(en);return r?r[1]:en==='Sacrum'?'S1':/^Atlas/.test(en)?'C1':/^Axis/.test(en)?'C2':null;}
 function vcAnchor(m){const u=m.userData,V=[];for(const b of meshes){const c=b.userData.c;if(!c||BS(b.userData.sys)!=='oseo'||!sexOk(b.userData.sys))continue;const k=vcKey(c.en),o=k&&VC_ORD.indexOf(k);if(k&&o>=0)V[o]=b;}
   const sig=V.map(b=>b?b.geometry.uuid:'').join();if(u.vcA&&u.vcA.g===m.geometry&&u.vcA.sig===sig)return u.vcA.A;
@@ -254,19 +254,46 @@ function vcTri(m){const u=m.userData,L=[];for(const b of meshes){const c=b.userD
    triángulo se mueve con los pesos de su pieza (disco o vértebra), calculado aquí mismo (no depende del orden en que se deforman las piezas), y
    el punto conserva su desplazamiento de reposo en el marco del triángulo (dos tangentes y la normal). Así no se separa ni se desliza sobre el
    disco cuando este se acuña. Solo con giros de la cadena (lumb/thor): la marcha, la sentadilla y el resto no cambian */
-function vcGlue(m,ops){const u=m.userData,T=u.vcT&&u.vcT.T;if(!T)return;const R=u.rest,n=R.length/3,P=m.geometry.attributes.position.array;
+/* W9 (rendimiento): esfera envolvente de la caja en una sola pasada (computeBoundingSphere recorre los puntos dos veces). Es algo mayor que la
+   exacta: el recorte por la cámara y los rayos siguen siendo correctos */
+function bsFast(g){const P=g.attributes.position.array;let a=Infinity,b=Infinity,c=Infinity,d=-Infinity,e=-Infinity,f=-Infinity;for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2];if(x<a)a=x;if(x>d)d=x;if(y<b)b=y;if(y>e)e=y;if(z<c)c=z;if(z>f)f=z;}
+  const s=g.boundingSphere||(g.boundingSphere=new THREE.Sphere());s.center.set((a+d)/2,(b+e)/2,(c+f)/2);s.radius=Math.hypot(d-a,e-b,f-c)/2;}
+/* un punto llevado por los giros ops con un peso por giro (Wv) */
+function vcXf(ops,Wv,p){let x=p[0],y=p[1],z=p[2];for(let j=0;j<ops.length;j++){const w=Wv[j];if(!w)continue;const o=ops[j],th=o.ang*w,c=Math.cos(th),s=Math.sin(th),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z,d=(kx*vx+ky*vy+kz*vz)*(1-c);
+    x=vx*c+(ky*vz-kz*vy)*s+kx*d+o.p.x;y=vy*c+(kz*vx-kx*vz)*s+ky*d+o.p.y;z=vz*c+(kx*vy-ky*vx)*s+kz*d+o.p.z;if(o.tr){x+=o.tr.x*w;y+=o.tr.y*w;z+=o.tr.z*w;}}return [x,y,z];}
+function vcGlue(m,ops){const u=m.userData,T=vcTri(m);if(!T)return;const R=u.rest,n=R.length/3,P=m.geometry.attributes.position.array,S0=P.slice();/* S0: la posición con los pesos (antes de pegar) */
   /* anclajes de cada punto: su triángulo o, si está sobre una arista o un vértice compartidos, todos los que empatan (se promedian) */
   if(!T.anc){T.anc=[];for(let i=0;i<n;i++){const L0=T.tie[i]||[[T.pc[i],T.vi[i*3],T.vi[i*3+1],T.vi[i*3+2],T.bc[i*3],T.bc[i*3+1],T.bc[i*3+2]]];
       T.anc.push(L0.map(([k,i0,i1,i2,b0,b1,b2])=>{const Lm=T.L[k][0],A=Lm.userData.rest||Lm.geometry.attributes.position.array,f=vcFrame(A,i0,i1,i2),x=[0,1,2].map(e=>b0*f.p[0][e]+b1*f.p[1][e]+b2*f.p[2][e]),d=[R[i*3]-x[0],R[i*3+1]-x[1],R[i*3+2]-x[2]];
         return [k,i0,i1,i2,b0,b1,b2,f.F.map(F=>d[0]*F[0]+d[1]*F[1]+d[2]*F[2])];}));}}
+  const CS1=new Float64Array(ops.length*2);ops.forEach((o,j)=>{CS1[j*2]=Math.cos(o.ang);CS1[j*2+1]=Math.sin(o.ang);});/* giros enteros: seno y coseno una vez */
   const WP=T.L.map(([b])=>ops.map(o=>weightsFor(b,o.jn))),sk=(k,b,vi)=>{const A=b.userData.rest||b.geometry.attributes.position.array;let x=A[vi*3],y=A[vi*3+1],z=A[vi*3+2];const Ws=WP[k];
-    for(let j=0;j<ops.length;j++){const W=Ws[j];if(!W)continue;const w=W[vi];if(w<0.001)continue;const o=ops[j],th=o.ang*w,c=Math.cos(th),s=Math.sin(th),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z,d=(kx*vx+ky*vy+kz*vz)*(1-c);
+    for(let j=0;j<ops.length;j++){const W=Ws[j];if(!W)continue;const w=W[vi];if(w<0.001)continue;const o=ops[j],th=o.ang*w,c=w===1?CS1[j*2]:Math.cos(th),s=w===1?CS1[j*2+1]:Math.sin(th),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z,d=(kx*vx+ky*vy+kz*vz)*(1-c);
       x=vx*c+(ky*vz-kz*vy)*s+kx*d+o.p.x;y=vy*c+(kz*vx-kx*vz)*s+ky*d+o.p.y;z=vz*c+(kx*vy-ky*vx)*s+kz*d+o.p.z;if(o.tr){x+=o.tr.x*w;y+=o.tr.y*w;z+=o.tr.z*w;}}return [x,y,z];};
-  const memo=new Map();const pt=(k,vi)=>{const key=k*1e7+vi;let p=memo.get(key);if(!p){p=sk(k,T.L[k][0],vi);memo.set(key,p);}return p;};
+  /* una vértebra lleva el mismo peso en todos sus puntos: su movimiento es rígido y se calcula una vez (vcXf sobre el origen y tres ejes) */
+  const AF=new Map(),aff=k=>{let M=AF.get(k);if(M)return M;const Wv=WP[k].map(W=>W?W[0]:0),o=vcXf(ops,Wv,[0,0,0]),ex=vcXf(ops,Wv,[1,0,0]),ey=vcXf(ops,Wv,[0,1,0]),ez=vcXf(ops,Wv,[0,0,1]);M=[ex[0]-o[0],ey[0]-o[0],ez[0]-o[0],ex[1]-o[1],ey[1]-o[1],ez[1]-o[1],ex[2]-o[2],ey[2]-o[2],ez[2]-o[2],o[0],o[1],o[2]];AF.set(k,M);return M;};
+  const memo=new Map();const pt=(k,vi)=>{const key=k*1e7+vi;let p=memo.get(key);if(!p){const b=T.L[k][0];if(T.L[k][1]>=0){const A=b.userData.rest||b.geometry.attributes.position.array,M=aff(k),x=A[vi*3],y=A[vi*3+1],z=A[vi*3+2];p=[M[0]*x+M[1]*y+M[2]*z+M[9],M[3]*x+M[4]*y+M[5]*z+M[10],M[6]*x+M[7]*y+M[8]*z+M[11]];}else p=sk(k,b,vi);memo.set(key,p);}return p;};
   for(let i=0;i<n;i++){const L0=T.anc[i];let X=0,Y=0,Z=0;for(const [k,i0,i1,i2,b0,b1,b2,o] of L0){const a=pt(k,i0),b=pt(k,i1),c=pt(k,i2),f=vcFrame(null,0,0,0,a,b,c);
       X+=b0*a[0]+b1*b[0]+b2*c[0]+o[0]*f.F[0][0]+o[1]*f.F[1][0]+o[2]*f.F[2][0];Y+=b0*a[1]+b1*b[1]+b2*c[1]+o[0]*f.F[0][1]+o[1]*f.F[1][1]+o[2]*f.F[2][1];Z+=b0*a[2]+b1*b[2]+b2*c[2]+o[0]*f.F[0][2]+o[1]*f.F[1][2]+o[2]*f.F[2][2];}
     const h=L0.length;P[i*3]=X/h;P[i*3+1]=Y/h;P[i*3+2]=Z/h;}
-  m.geometry.computeVertexNormals();}
+  /* AUDITORIA_W9: sobre el disco, el ligamento no copia cada pliegue de la pared que se aplasta. Lo que el pegado añade a la posición con
+     los pesos (unos milímetros) se alisa entre vecinos; los puntos pegados a una vértebra quedan fijos. Así el paso de un anclaje al siguiente
+     es suave a lo alto del disco. (Se alisa la corrección, no el desplazamiento total, que lleva el giro de toda la columna) */
+  const SV=VC_AN.suave;if(SV&&SV.it>0){if(!T.adj){const I=m.geometry.index.array,nb=Array.from({length:n},()=>new Set());for(let q=0;q<I.length;q+=3)for(let e=0;e<3;e++){const a=I[q+e],b=I[q+(e+1)%3];nb[a].add(b);nb[b].add(a);}
+      T.adj=nb.map(s=>Int32Array.from(s));T.libre=Uint8Array.from({length:n},(_,i)=>T.anc[i].some(([k])=>T.L[k][1]<0)?1:0);
+      /* y SV.anillos anillos de vecinos sobre la vértebra junto al disco: el doblez no se queda en el borde */for(let r=0;r<(SV.anillos||0);r++){const L=T.libre.slice();for(let i=0;i<n;i++)if(!L[i]&&T.adj[i].some(j=>L[j]))T.libre[i]=1;}}
+    const D=new Float64Array(n*3),D2=new Float64Array(n*3);for(let i=0;i<n*3;i++)D[i]=P[i]-S0[i];
+    const NIT=Math.round(SV.it*Math.max(1,n/1650));/* la alta resolución tiene el doble de puntos: más pasadas para alisar la misma distancia */for(let it=0;it<NIT;it++){D2.set(D);for(let i=0;i<n;i++){if(!T.libre[i])continue;const A=T.adj[i];if(!A.length)continue;let x=0,y=0,z=0;for(const j of A){x+=D2[j*3];y+=D2[j*3+1];z+=D2[j*3+2];}const k=A.length;
+        D[i*3]=D2[i*3]*(1-SV.l)+x/k*SV.l;D[i*3+1]=D2[i*3+1]*(1-SV.l)+y/k*SV.l;D[i*3+2]=D2[i*3+2]*(1-SV.l)+z/k*SV.l;}}
+    for(let i=0;i<n*3;i++)P[i]=S0[i]+D[i];}
+  m.geometry.computeVertexNormals();vcNrm(u.c.id,m.geometry);}
+/* AUDITORIA_W9: normales del ligamento longitudinal anterior alisadas entre vecinos (solo el sombreado; la forma no cambia). La malla
+   subdividida de W9 conserva las facetas de la de W2 y, con la normal de cada trocito, se veían costuras rectangulares */
+const VC_NRM={ids:/^n100[89]$/,it:3};/* ligamento longitudinal anterior y posterior */
+function vcNrm(id,g){if(!VC_NRM.ids.test(id)||!g.index)return;const N=g.attributes.normal.array,I=g.index.array,n=N.length/3,u=g.userData;
+  if(!u.vcNb||u.vcNbI!==I){const nb=Array.from({length:n},()=>new Set());for(let q=0;q<I.length;q+=3)for(let e=0;e<3;e++){const a=I[q+e],b=I[q+(e+1)%3];nb[a].add(b);nb[b].add(a);}u.vcNb=nb.map(s=>Int32Array.from(s));u.vcNbI=I;}
+  const A=u.vcNb,M=new Float32Array(n*3),NIT=Math.round(VC_NRM.it*Math.max(1,n/1650));for(let it=0;it<NIT;it++){M.set(N);for(let i=0;i<n;i++){let x=M[i*3],y=M[i*3+1],z=M[i*3+2];for(const j of A[i]){x+=M[j*3];y+=M[j*3+1];z+=M[j*3+2];}const l=Math.hypot(x,y,z)||1;N[i*3]=x/l;N[i*3+1]=y/l;N[i*3+2]=z/l;}}
+  g.attributes.normal.needsUpdate=true;}
 /* marco de un triángulo: tangente por la primera arista, normal y la tangente que falta (F[0], F[1], F[2]) */
 function vcFrame(A,i0,i1,i2,a,b,c){a=a||[A[i0*3],A[i0*3+1],A[i0*3+2]];b=b||[A[i1*3],A[i1*3+1],A[i1*3+2]];c=c||[A[i2*3],A[i2*3+1],A[i2*3+2]];
   const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],nn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l1=Math.hypot(...e1)||1,ln=Math.hypot(...nn)||1;
@@ -1387,10 +1414,10 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
         if(PX&&PX.k===k){KXO[0]=x;KXO[1]=y;KXO[2]=z;for(let b=0;b<PX.F.length;b++)sdfPush(PX.F[b],PX.B[b][i],0.005);x=KXO[0];y=KXO[1];z=KXO[2];}}
       if(FP&&!RX&&FP.k===opsM.length){forePush(FP,i,x,y,z);x=KXO[0];y=KXO[1];z=KXO[2];}
       P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z;N[i*3]=nx;N[i*3+1]=ny;N[i*3+2]=nz;}
-    if(!GG&&u.vcT&&u.c&&VC_AN.tri.test(u.c.en)&&opsM.some(o=>o.vc)){try{vcGlue(m,opsM);}catch(e){}}/* W9: ligamentos longitudinales pegados a su anclaje */
+    if(!GG&&u.c&&VC_AN.tri.test(u.c.en)&&opsM.some(o=>o.vc)){try{vcGlue(m,opsM);}catch(e){}}/* el anclaje se calcula aquí si hace falta: con los pesos de la preparación guardada no se calcula al pedirlos *//* W9: ligamentos longitudinales pegados a su anclaje */
     if(!GG&&u.c&&u.sys==='muscular'&&SHM.test(u.c.en)){try{musPost(m,ops);}catch(e){}}
     if((FIB&&!ACH)||RX||SK){/* músculos por fibra: sombreado recalculado con la forma estirada (si no, la fibra estirada brilla pálida como si mirara a la luz) */g.computeVertexNormals();}
-    pa.needsUpdate=true;na.needsUpdate=true;g.computeBoundingSphere();touched.add(m);
+    pa.needsUpdate=true;na.needsUpdate=true;bsFast(g);touched.add(m);
   }
   if(!GXL)try{latHug(touched,ops);}catch(e){}
   try{boneContact(touched,ops);}catch(e){}

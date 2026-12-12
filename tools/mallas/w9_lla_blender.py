@@ -34,6 +34,21 @@ M = lig.matrix_world; Mi = M.inverted()
 me = lig.data
 bm = bmesh.new(); bm.from_mesh(me)
 res = {'ligamento': LIG, 'vertices_antes': len(bm.verts), 'caras_antes': len(bm.faces), 'discos': {}}
+# superficie lisa (corrección de AUDITORIA_W9): los vértices nuevos caen sobre las aristas de la malla de W2, que es facetada; con la normal
+# de la cara plana se veían costuras rectangulares de sombreado. Se guardan las normales suaves de los vértices originales (las mismas que
+# calcula la app: media de las caras ponderada por área) para llevar después cada vértice nuevo a la curva de su arista (triángulos PN,
+# Vlachos 2001: Bézier cúbica que pasa por los dos extremos y es tangente a su plano)
+V_ORIG = np.array([v.co[:] for v in bm.verts]); bm.normal_update()
+F_ORIG = [[v.index for v in f.verts] for f in bm.faces]
+N_ORIG = np.zeros_like(V_ORIG)
+for fv in F_ORIG:
+    for k in range(1, len(fv) - 1):
+        a_, b_, c_ = V_ORIG[fv[0]], V_ORIG[fv[k]], V_ORIG[fv[k + 1]]
+        n_ = np.cross(b_ - a_, c_ - a_)
+        for i_ in (fv[0], fv[k], fv[k + 1]): N_ORIG[i_] += n_
+N_ORIG /= (np.linalg.norm(N_ORIG, axis=1, keepdims=True) + 1e-30)
+E_ORIG = sorted({tuple(sorted((fv[k], fv[(k + 1) % len(fv)]))) for fv in F_ORIG for k in range(len(fv))})
+ORIG = set(range(len(V_ORIG)))
 # centro de la banda (para saber qué lado es anterior): el ligamento va por delante de los discos
 for did in sorted(discos):
     o = discos[did]
@@ -62,6 +77,21 @@ for did in sorted(discos):
         hechos += 1
     res['discos'][did] = {'altura_anterior_mm': round((h1 - h0) * 1000, 2), 'cortes': hechos}
 bmesh.ops.triangulate(bm, faces=bm.faces[:])
+# vértices nuevos a la curva PN de su arista original
+bm.verts.ensure_lookup_table()
+EA = np.array([V_ORIG[a_] for a_, b_ in E_ORIG]); EB = np.array([V_ORIG[b_] for a_, b_ in E_ORIG])
+mov = []
+for v in bm.verts:
+    if v.index < len(V_ORIG) and np.allclose(v.co[:], V_ORIG[v.index], atol=1e-9): continue
+    p = np.array(v.co[:]); d = EB - EA; L2 = (d * d).sum(axis=1); t = np.clip(((p - EA) * d).sum(axis=1) / L2, 0, 1)
+    q = EA + d * t[:, None]; e = np.linalg.norm(q - p, axis=1); j = int(np.argmin(e))
+    if e[j] > 1e-6: continue                                   # no está sobre una arista original
+    i1, i2 = E_ORIG[j]; P1, P2, N1, N2, u = V_ORIG[i1], V_ORIG[i2], N_ORIG[i1], N_ORIG[i2], float(t[j])
+    b1 = (2 * P1 + P2 - np.dot(P2 - P1, N1) * N1) / 3; b2 = (2 * P2 + P1 - np.dot(P1 - P2, N2) * N2) / 3
+    x = (1 - u) ** 3 * P1 + 3 * (1 - u) ** 2 * u * b1 + 3 * (1 - u) * u * u * b2 + u ** 3 * P2
+    mov.append(float(np.linalg.norm(x - p))); v.co = Vector(x)
+res['lisa_vertices_movidos'] = len(mov); res['lisa_desp_max_mm'] = round(max(mov) * 1000, 3) if mov else 0
+res['lisa_desp_medio_mm'] = round(float(np.mean(mov)) * 1000, 3) if mov else 0
 res['vertices_despues'] = len(bm.verts); res['caras_despues'] = len(bm.faces)
 # calidad: triángulos muy pequeños o casi degenerados
 ar = np.array([f.calc_area() for f in bm.faces]) * 1e6

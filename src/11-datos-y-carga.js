@@ -116,7 +116,7 @@ function loadSys(k){
         const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
         const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
         setVattr(geo,o.geometry.attributes.color);sumGeo(o.name,geo);tenFix(o.name,geo);cartFix(o.name,geo,'b');
-        geo.computeVertexNormals();nrmNull(geo);geo.computeBoundingSphere();
+        geo.computeVertexNormals();nrmNull(geo);vcNrm(o.name,geo);geo.computeBoundingSphere();
         const c=entry(o.name)||{id:o.name,en:o.name,es:o.name,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,MEMB.test(c.en)?'memb':SEMI.test(c.en)?'semi':''));m.userData={c,sys:k,state:''};
         applyTint(m);if(HRGEO[c.id]) swapGeo(m,HRGEO[c.id]);
@@ -159,7 +159,7 @@ function gltfMeshes(g,cb,file){g.scene.updateMatrixWorld(true);g.scene.traverse(
   if(file)seamFix(file,o.name,pos);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
-  setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo);cartFix(o.name,geo,'f');geo.computeVertexNormals();nrmNull(geo);geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
+  setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo);cartFix(o.name,geo,'f');geo.computeVertexNormals();nrmNull(geo);vcNrm(o.name,geo);geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
 /* v173 (auditoría de imagen del taller): los huesos propios de la mujer (m2/oseo__f.txt: lumbares, costillas 9–12, pelvis, fémur, húmero, cúbito,
    radio…) salieron de una reducción de la malla que dejó agujeros pequeños (de 7 a 335 aristas de borde por hueso; los del hombre, 0–12). Por un agujero
    se veía el fondo negro (mancha negra del húmero). El original para regenerar el archivo no está y aquí no hay codificador Draco, así que se cierran al
