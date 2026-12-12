@@ -5785,7 +5785,7 @@ function layoutPins(r){if(!PINS.length)return;PLY.rf=0;PLY.ob=[];const items=[];
   if(rgOn&&fresh&&PLY.done&&PLY.tw&&now-PLY.tw>=300&&(PLY.rgN||0)<3){const bad=pinRingPick(items);if(bad.length){for(const P of bad)P._rg=true;PLY.rgN=(PLY.rgN||0)+1;PLY.sig='';PLY.done=false;}}}
 /* v173 (AUDITORIA14): rótulos cuya línea pasa por el punto o por debajo de la caja de otro (con la colocación terminada). Devuelve los que se quedan en anillo: primero el que más líneas así tiene
    (con empate, la pieza que menos se ve); nunca la pieza elegida, las de prioridad clínica (AM_PZPRI) ni, en el tobillo, el tibioperoneo anterior. Quitar un rótulo quita las líneas suyas y las que pasaban bajo su caja */
-const PIN_RG=!/[?&]norg\b/.test(location.search),PIN_BN=!/[?&]nobone\b/.test(location.search);
+const PIN_MD=9,PIN_RG=!/[?&]norg\b/.test(location.search),PIN_BN=!/[?&]nobone\b/.test(location.search);
 /* 1 si la pieza es de rango clínico en el módulo abierto (AM_PZRNK) */
 const pinRk=i=>{const r=typeof AM_PZRNK!=='undefined'&&AM.on&&AM.mod?AM_PZRNK[AM.mod.id]:null;return r&&r.test(i.P.m.userData.c.en)?1:0;};
 function pinRingPick(it){const sel=typeof amPzSelM==='function'?amPzSelM():null,pri=typeof AM_PZPRI!=='undefined'&&AM.mod?AM_PZPRI[AM.mod.id]:null,prot=i=>i.P.m===sel||(PIN_BN&&i.P.amB==='oseo')/* v173 (AUDITORIA15): los huesos de la articulación nunca pasan a anillo (la tibia en la rodilla) */||(pri&&pri.test(i.P.m.userData.c.en))||(AM.mod&&AM.mod.id==='tobillo'&&/^Anterior tibiofibular ligament$/.test(i.P.m.userData.c.en));/* tobillo: el tibioperoneo anterior (sindesmosis) tampoco pasa a anillo */
@@ -5795,6 +5795,8 @@ function pinRingPick(it){const sel=typeof amPzSelM==='function'?amPzSelM():null,
   let E=[];for(const a of it){if(!a.g)continue;for(const c of it){if(a===c||!c.g||Math.hypot(a.x-c.x,a.y-c.y)<=4)continue;const bx=sr(a.g,c.g);if(bx||sp(a.g,c.x,c.y)<3)E.push({a,c,bx});}}
   /* dos líneas que se cruzan: se queda en anillo la de la pieza que menos se ve (si es de las que no se tocan, la otra) */
   for(let k=0;k<it.length;k++)for(let j=k+1;j<it.length;j++){const a=it[k],c=it[j];if(!a.g||!c.g||!sx(a,c))continue;let lo=(pinRk(a)-pinRk(c)||(a.P.ar||0)-(c.P.ar||0))<=0?a:c,hi=lo===a?c:a;if(prot(lo)){if(prot(hi))continue;[lo,hi]=[hi,lo];}E.push({a:lo,c:hi,bx:false,cr:true});}
+  /* v173 (AUDITORIA18): dos puntos con caja a menos de PIN_MD px (9) no se distinguen (rodilla de lado en el teléfono: LCA a 6 y 7 px de las dos porciones del colateral tibial, con dos líneas que parecían una sola). Pasa a anillo el de la pieza que menos se ve, con el mismo orden que en los cruces */
+  for(let k=0;k<it.length;k++)for(let j=k+1;j<it.length;j++){const a=it[k],c=it[j];if(!a.g||!c.g||Math.hypot(a.x-c.x,a.y-c.y)>=PIN_MD)continue;let lo=(pinRk(a)-pinRk(c)||(a.P.ar||0)-(c.P.ar||0))<=0?a:c,hi=lo===a?c:a;if(prot(lo)){if(prot(hi))continue;[lo,hi]=[hi,lo];}E.push({a:lo,c:hi,bx:false,cr:true});}
   const out=[];
   while(E.length){const n=new Map(),ad=(x)=>n.set(x,(n.get(x)||0)+1);for(const e of E){ad(e.a);if(e.bx&&!e.cr&&pinRk(e.a)>pinRk(e.c))ad(e.c);/* la línea es de una pieza de rango clínico y la caja de otra que no lo es: se puede quitar la caja */}let best=null;
     for(const [a,k] of n){if(prot(a))continue;const r=pinRk(a);if(!best||r<best.r||(r===best.r&&(k>best.k||(k===best.k&&(a.P.ar||0)<(best.a.P.ar||0)))))best={a,k,r};}
