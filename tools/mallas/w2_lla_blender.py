@@ -12,6 +12,16 @@ from mathutils.bvhtree import BVHTree
 a = sys.argv[sys.argv.index('--') + 1:]
 LIG, OUT, INFORME, CLEAR = a[0], a[1], a[2], float(a[3]) / 1000.0
 HUESOS = a[4:]
+# Holgura local (auditoría 2): en estos tramos (altura z de Blender = y del atlas, en m) la deformación de la app mueve el ligamento
+# ~1 mm respecto al hueso y 0,1 mm no basta (raya de hueso en T12-L1 con 25 grados de extensión): holgura mayor, en mm.
+ZONAS = [(1.04, 1.06, 0.35), (1.09, 1.15, 0.35)]
+if os.environ.get('W2_ZONAS') is not None:
+    ZONAS = [tuple(float(x) for x in z.split(':')) for z in os.environ['W2_ZONAS'].split(',') if z]
+def clr(z):
+    c = CLEAR
+    for z0, z1, mm in ZONAS:
+        if z0 <= z <= z1: c = max(c, mm / 1000.0)
+    return c
 SOLO_ID = lambda o: o.name.split('.')[0]
 VERT = {f'n{i}' for i in list(range(43, 65)) + [156]}        # huesos: vértebras y sacro
 DISCO = {f'n{i}' for i in range(1014, 1037)}                   # discos intervertebrales
@@ -222,10 +232,11 @@ if OUT != '-':
             p_ = Vector(P[k]); d_ = Vector(vn[k])
             h = T_HUESO.ray_cast(p_, d_, 0.03)
             if h[0] is not None and h[1].dot(d_) > 0:
-                out[k] = h[3] + CLEAR; continue
-            g = T_HUESO.ray_cast(p_ - d_ * 0.0001, -d_, CLEAR + 0.0001)
+                out[k] = h[3] + clr(P[k][2]); continue
+            ck = clr(P[k][2])
+            g = T_HUESO.ray_cast(p_ - d_ * 0.0001, -d_, ck + 0.0001)
             if g[0] is not None and g[1].dot(d_) > 0:
-                out[k] = max(0.0, CLEAR - (g[3] - 0.0001))
+                out[k] = max(0.0, ck - (g[3] - 0.0001))
         return out
     # --- Corrección por campo suave: s[v] (m) es el desplazamiento de cada vértice a lo largo de su normal fija n0.
     # Cada muestra con hueso por dentro impone  sum_c w_c * s[v_c] * (n0_c . vn) >= elevación necesaria  (restricción lineal).
@@ -245,7 +256,7 @@ if OUT != '-':
             r_ = T_HUESO.find_nearest(Vector(Pc[k]))
             if r_[0] is not None:
                 dv = np.array(r_[0]) - Pc[k]; dl = np.linalg.norm(dv)
-                if dl > 1e-9 and np.dot(dv / dl, vnc[k]) > 0.3: vnc[k] = dv / dl; lf[k] = dl + CLEAR
+                if dl > 1e-9 and np.dot(dv / dl, vnc[k]) > 0.3: vnc[k] = dv / dl; lf[k] = dl + clr(Pc[k][2])
         return Pc, vnc, lf
     vec = [set() for _ in range(nv)]
     for t in F:
