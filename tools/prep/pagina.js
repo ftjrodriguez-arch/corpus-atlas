@@ -38,8 +38,8 @@ async function ppGenerar(){
   for(const r in GX_REG)for(const b of GX_REG[r].b)HU.add(b[0]);for(const p of PXB)for(const b of p[2])HU.add(b);for(const x of BP_T)for(const b of x[1])HU.add(b[0]);
   for(const b of HU)for(const S of ['R','L'])bsdf(b,S);
   /* pesos: todas las piezas y todas las articulaciones, en el orden de gxIdleGen (el tobillo antes que subt y mdt) */
-  const ord=['trunk'];for(const j of ['hip','knee','ankle','subt','mdt','shoulder','elbow','fore','mtp1','mtp2','mtp3','mtp4','mtp5'])for(const S of ['R','L']){const k=j+'_'+S;if(JOINTS[k]||/^(subt|mdt)_/.test(k))ord.push(k);}
-  for(const k of Object.keys(JOINTS))if(!ord.includes(k))ord.push(k);
+  const ord=['trunk','lumb','thor'];for(const j of ['hip','knee','ankle','subt','mdt','shoulder','elbow','fore','mtp1','mtp2','mtp3','mtp4','mtp5'])for(const S of ['R','L']){const k=j+'_'+S;if(JOINTS[k]||/^(subt|mdt)_/.test(k))ord.push(k);}
+  for(const k of Object.keys(JOINTS))if(!ord.includes(k))ord.push(k);/* W9: los segmentos de la cadena de la columna (lumb1…lumb6, thor1…thor11; vcSubW) */for(const j of ['lumb','thor']){const C=vcChain(j);if(C)for(const s of C.segs)ord.push(s.jn);}
   /* primero se calculan todos (con su tiempo) y después se guardan solo las familias (capa y articulación sin lado) que tardan bastante
      para lo que ocupan: PESO_MS milisegundos a 1× por kB sin comprimir. Las demás se calculan al vuelo, igual de exactas */
   const RT=+(window.PESO_MS||0.4),ent=[],agg={};

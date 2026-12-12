@@ -75,15 +75,32 @@ function amSetCut(on){AM.cutOn=!!on;if(!on){if(typeof sectLocalOff==='function')
 /* el corte conserva el lado con menor coordenada: se mira desde el lado retirado, igual en los dos miembros */
 function amCutView(){const c=AM.mod.cortes[AM.cut],v={sag:[1.5,1.45],fro:[0,1.45],tra:[0,.28]}[c.pl];amFit();const a=v[0]-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=v[1];const p=amCutC(),h=AM_V[AM.mod.id][1]*(c.pl==='tra'?.55:.85);amCenter(p.clone(),h);}
 function amClear(){for(const m of AM.hl){m.userData.hint=false;m.userData.pzh=false;refreshState(m);}AM.hl=[];for(const P of AM.pins){if(PINS.includes(P))removePin(P);delete P.m.userData.pinTxt;}AM.pins=[];clearLm();}
-function amMark(ens,b,hint){let n=0;for(const en of ens){const L=meshes.filter(m=>m.userData.c.en===en&&BS(m.userData.sys)===b&&sexOk(m.userData.sys)&&amOwn(m.userData.c));
+const amIdCmp=(a,b)=>{const x=a.userData.c.id,y=b.userData.c.id;return x<y?-1:x>y?1:0;};
+function amMark(ens,b,hint){let n=0;for(const en of ens){const L=meshes.filter(m=>m.userData.c.en===en&&BS(m.userData.sys)===b&&sexOk(m.userData.sys)&&amOwn(m.userData.c)).sort(amIdCmp);
     for(const m of L)if(hint){m.userData.hint=true;m.userData.pzh=AM.sec==='pz';refreshState(m);AM.hl.push(m);}
-    const m=L.find(x=>x.visible)||L[0];if(m&&n<(isPhone()?4:7)&&!PINS.some(P=>P.m===m)){n++;m.userData.pinTxt=m.userData.c.es;m.userData.pinShort=true;const a=PINS.length,i=amAnchor(m,b);addPin(m,new V3().fromBufferAttribute(m.geometry.attributes.position,i));if(PINS.length>a){const P=PINS[PINS.length-1];P.amI=i;P.amB=b;P.amG=m.geometry;P.amN=m.geometry.attributes.position.count;AM.pins.push(P);}}}}
+    const m=L.find(x=>x.visible)||L[0];if(m&&n<(isPhone()?(AM.mod&&AM.mod.id==='lumbar'?6:4):7)/* v173 (AUDITORIA15): la columna lumbar del teléfono nombra de T12 a L5, no solo hasta L3 */&&!PINS.some(P=>P.m===m)){n++;m.userData.pinTxt=m.userData.c.es;m.userData.pinShort=true;const a=PINS.length,i=amAnchor(m,b);addPin(m,new V3().fromBufferAttribute(m.geometry.attributes.position,i));if(PINS.length>a){const P=PINS[PINS.length-1];P.amI=i;P.amB=b;P.amG=m.geometry;P.amN=m.geometry.attributes.position.count;AM.pins.push(P);}}}}
 /* la etiqueta se apoya en un vértice de la propia pieza, que la acompaña al moverse; en los huesos, cerca de la articulación */
 function amAnchor(m,b){const P=m.geometry.attributes.position,n=P.count,st=Math.max(1,n/1500|0),v=new V3(),c=new V3();m.geometry.computeBoundingBox();m.geometry.boundingBox.getCenter(c);
   if(b==='oseo'){const p=AM.piv||amPivot(),R=AM_V[AM.mod.id][1]*.45;if(p&&c.distanceTo(p)>R)c.sub(p).setLength(R).add(p);}
   let bi=0,bd=1e9;for(let i=0;i<n;i+=st){const d=v.fromBufferAttribute(P,i).distanceToSquared(c);if(d<bd){bd=d;bi=i;}}return bi;}
 /* si llega la alta resolución cambia la malla y hay que buscar otro vértice */
-function amPins(){for(const P of AM.pins){const G=P.m.geometry;if(P.amG!==G||P.amN!==G.attributes.position.count){P.amI=amAnchor(P.m,P.amB);P.amG=G;P.amN=G.attributes.position.count;}P.local.fromBufferAttribute(G.attributes.position,P.amI);}}
+/* v173 (AUDITORIA16): ancla que depende de la cámara. En unos huesos (L5 de lado, tibia de lado) el vértice más cercano al centro queda detrás de otro hueso: su punto señalaba el hueso de delante (el ala ilíaca) o se ocultaba. Si el ancla fija está tapada, se toma el vértice libre más cercano a ella
+   (rayo cámara→vértice contra los demás huesos y contra la propia pieza); si no hay ninguno, el rótulo no se enseña (`P.camOcc`). `?nocam` lo apaga para medir */
+const AM_ANCAM={lumbar:/^Vertebra L5$/,rodilla:/^Tibia$/},PIN_CA=!/[?&]nocam\b/.test(location.search),AM_CRC=new THREE.Raycaster();
+function amCamAnchor(P){const now=performance.now(),G=P.m.geometry,k=Math.round(orb.th*10)+'|'+Math.round(orb.ph*10)+'|'+P.amI0+'|'+(AM.sec==='pz'&&AM.pz?Math.round(AM.pz.k*10):0)+'|'+(AM.sep?1:0);
+  /* v173 (AUDITORIA17): con la misma clave redondeada, se vuelve a calcular una vez con la cámara exacta (a los 250 ms): si el cálculo se había hecho durante el giro, el ancla dependía del fotograma en que cayó */
+  const kx=orb.th.toFixed(4)+'|'+orb.ph.toFixed(4)+'|'+(AM.sec==='pz'&&AM.pz?(+AM.pz.k||0).toFixed(3):0);
+  if(P._camK===k&&!(AM.play&&now-P._camT>700)&&!(P._camX!==kx&&now-P._camT>250))return false;P._camK=k;P._camT=now;P._camX=kx;
+  const pa=G.attributes.position,n=pa.count,P0=new V3().fromBufferAttribute(pa,P.amI0),bs=[];P.m.updateWorldMatrix(true,false);
+  for(const m of meshes)if(m!==P.m&&m.visible&&BS(m.userData.sys)==='oseo')bs.push(m);
+  const o=camera.position,w=new V3(),d=new V3(),free=(i,own)=>{w.fromBufferAttribute(pa,i).applyMatrix4(P.m.matrixWorld);d.copy(w).sub(o);const L=d.length();AM_CRC.set(o,d.normalize());AM_CRC.near=0;
+    AM_CRC.far=Math.max(0,L-.012);if(bs.length&&AM_CRC.intersectObjects(bs,false).length)return 0;if(!own)return 1;AM_CRC.far=Math.max(0,L-.004);return AM_CRC.intersectObject(P.m,false).length?1:2;};/* 0 tapado por otro hueso, 1 libre pero de espaldas a la cámara, 2 libre y de cara */
+  let bi=-1;if(free(P.amI0))bi=P.amI0;else{const st=Math.max(1,n/300|0),c=[],v=new V3();for(let i=0;i<n;i+=st)c.push([v.fromBufferAttribute(pa,i).distanceToSquared(P0),i]);c.sort((a,b)=>a[0]-b[0]);let b1=-1;
+    for(let q=0;q<c.length&&q<150;q++){const f=free(c[q][1],1);if(f===2){bi=c[q][1];break;}if(f===1&&b1<0)b1=c[q][1];}if(bi<0)bi=b1;}
+  P.camOcc=bi<0;const ch=bi>=0&&bi!==P.amI;if(bi>=0)P.amI=bi;P.occT=0;P.canT=0;return ch;}
+function amPins(){let nc=0;for(const P of AM.pins){const G=P.m.geometry;if(P.amG!==G||P.amN!==G.attributes.position.count){P.amI=amAnchor(P.m,P.amB);P.amI0=P.amI;P.amG=G;P.amN=G.attributes.position.count;P._camK=null;}
+    if(P.amI0==null)P.amI0=P.amI;const ca=AM.mod&&AM_ANCAM[AM.mod.id];if(PIN_CA&&ca&&P.amB==='oseo'&&ca.test(P.m.userData.c.en)&&nc<1&&P.m.visible){amCamAnchor(P);nc++;}
+    P.local.fromBufferAttribute(G.attributes.position,P.amI);}}
 function amSep(on){if(on===AM.sep)return;AM.sep=on;for(const m of AM.seps)m.userData.offT=new V3();AM.seps=[];if(!on)return;
   if(amCen()){/* columna: las vértebras se separan a lo largo del eje; pelvis: los coxales, hacia los lados; ATM: baja la mandíbula */const id0=AM.mod.id,K=AM_CEN[id0][2],c0=amP0(),b=new THREE.Box3(),v=new V3();
     for(const m of meshes){if(BS(m.userData.sys)!=='oseo'||!m.visible)continue;const en=m.userData.c.en;let o;if(id0==='atm')o=/^(Mandible$|Lower )/.test(en)?new V3(0,-.022,0):null;
@@ -342,14 +359,16 @@ const amPzFam=()=>{const F=AM_PZFAM[AM.mod&&AM.mod.id],i=AM.pz.fam;return F&&i>=
 /* v173 (AUDITORIA10): en el teléfono, el tobillo (11–12 rótulos en una columna de 148 px bajo la que caen los puntos: cruces y líneas por cajas) enseña como mucho 7 con caja: los huesos y las piezas que más se ven;
    el resto, su punto (anillo, se toca para ver su nombre) */
 function amPzMax(){if(!(AM.on&&AM.sec==='pz'&&AM.pz.lab))return 0;if(AM_PZFAM[AM.mod.id])return amPzFam()?0:AM_PZMAX;return isPhone()?AM_PZMAXP[AM.mod.id]||0:0;}
-const AM_PZMAXP={tobillo:7};
+const AM_PZMAXP={tobillo:8};/* v173 (AUDITORIA18): 7 → 8 en el tobillo del teléfono: con 7 (6 cajas, una plaza la guarda el anillo del peroneoastragalino posterior) se quedaba sin nombre la porción tibionavicular y ninguna porción del deltoideo tenía nombre (Neumann, pág. 493) */
+/* v173 (AUDITORIA15): rango clínico de las piezas que conservan su caja antes que las demás (por debajo de AM_PZPRI, por encima del área visible) y que pasan a anillo las últimas: cápsula de la cadera, ligamentos sacroilíaco posterior, sacrotuberoso y sacroespinoso */
+const AM_PZRNK={tobillo:/^Tibionavicular ligament$/,/* v173 (AUDITORIA18): la porción tibionavicular del deltoideo conserva su caja en los conflictos */rodilla:/^Lateral meniscus$/,/* v173 (AUDITORIA17): el menisco lateral conserva su caja antes que el anterolateral o el femoropatelar medial (en c3 quedaba sin nombre en todo el teléfono) */cadera:/^(Articular capsule of hip joint|(Transverse|Descending) part of iliofemoral ligament)$/,/* v173 (AUDITORIA16): el iliofemoral (las dos porciones) es de rango clínico, por encima del pubofemoral (Neumann, pág. 405: uno de los ligamentos más gruesos y fuertes del cuerpo) */pelvis:/^(Posterior sacro-iliac|Sacrotuberous|Sacrospinous) ligament$/};
 const AM_PZPRI={tobillo:/^(Anterior talofibular|Calcaneofibular) ligament$/};
 function amPzSelM(){const P=AM.pz,s=P.sel,ms=s&&P.pm.get(s.b+'|'+s.en);return ms?ms[0]:null;}
 const amPzG=()=>{const G=amPzGroups();return G[Math.min(AM.pz.g,G.length-1)];};
 /* piezas del grupo: huesos del módulo y todas las de «lig» (rodete, cápsula, ligamentos, discos) */
 function amPzList(){const M=AM.mod,g=amPzG();return (g.huesos?g.huesos.map(en=>({en,b:'oseo',t:(M.huesos.find(x=>x.en===en)||{}).t})):M.huesos.map(h=>({en:h.en,b:'oseo',t:h.t}))).concat(M.lig.filter(l=>(!g.lig||g.lig.test(l.en))&&!(AM_PZX[M.id]&&AM_PZX[M.id].test(l.en))).map(l=>({en:l.en,b:'articular',t:l.f})));}
 function amPzBuild(){const M=AM.mod,P=AM.pz,id=M.id,H=AM_V[id][1],sx=romSide==='L'?1:-1,cen=amCen(),T=(AM_PZT[id]||[])[P.g]||{},K=cen?AM_CEN[id][2]:null,off=new Map(),pm=new Map(),rec=[];
-  for(const p of amPzList()){const ms=meshes.filter(m=>m.userData.c.en===p.en&&BS(m.userData.sys)===p.b&&sexOk(m.userData.sys)&&amOwn(m.userData.c));if(!ms.length)continue;pm.set(p.b+'|'+p.en,ms);ms.forEach(m=>{m.geometry.computeBoundingBox();rec.push({m,p,c:m.geometry.boundingBox.getCenter(new V3()),r:m.geometry.boundingBox.getSize(new V3()).length()*.35});});}
+  for(const p of amPzList()){const ms=meshes.filter(m=>m.userData.c.en===p.en&&BS(m.userData.sys)===p.b&&sexOk(m.userData.sys)&&amOwn(m.userData.c)).sort(amIdCmp);/* v173 (AUDITORIA17): por id (el orden de «meshes» cambia con el orden de carga; en la pelvis el rótulo del intercornual iba a un lado u otro según la sesión) */if(!ms.length)continue;pm.set(p.b+'|'+p.en,ms);ms.forEach(m=>{m.geometry.computeBoundingBox();rec.push({m,p,c:m.geometry.boundingBox.getCenter(new V3()),r:m.geometry.boundingBox.getSize(new V3()).length()*.35});});}
   const lg=rec.filter(x=>x.p.b==='articular'),O=cen?amP0().clone():(lg.length?lg.reduce((a,x)=>a.add(x.c),new V3()).divideScalar(lg.length):(AM.piv||amPivot()).clone());
   const rad=(c,r)=>{const u=c.clone().sub(O);if(u.length()<.012)u.set(sx,.35,.6);return u.normalize().multiplyScalar(r);};
   const dB=new V3(...(id==='hombro'||id==='cadera'?[sx*1.4,-.4,0]:id==='dedospie'?[0,0,.6]:id==='pulgar'?[sx*.5,-.5,0]:[0,-(id==='dedos'?.5:1),0])).normalize().multiplyScalar(.42*H),rx=AM_V[id][2];

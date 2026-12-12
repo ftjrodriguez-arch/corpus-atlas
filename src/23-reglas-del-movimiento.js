@@ -110,7 +110,14 @@ function physio(c,side){
 function comps(t){const c={};const add=(k,ax,deg)=>{c[k]=c[k]||{x:0,y:0,z:0,w:0};c[k][ax]+=deg;};
   const flip=ax=>(ax==='x'?1:sideSign());const help=curM.helpFn?curM.helpFn(angle):(curM.help||{});
   for(const k in help){const [ax,d]=help[k];add(k,ax,d*flip(ax));}
-  add(curM.mainNode||curJ.node,curM.ax,(curM.sg*t+(curM.off||0))*flip(curM.ax));return physio(c,romSide);}
+  const k0=curM.mainNode||curJ.node,v0=(curM.sg*t+(curM.off||0))*flip(curM.ax),sp=romSplit();
+  /* W9: con reparto (data/rom_ajustes.json → «reparto» del rango), el giro va a varias articulaciones (tronco: cadena lumbar y torácica) en lugar
+     de a la principal; el total pedido queda en c.$tot (no enumerable) para el arco y el goniómetro (compK) */
+  if(sp){for(const n in sp)add(n,curM.ax,v0*sp[n]);Object.defineProperty(c,'$tot',{value:{[k0]:{x:0,y:0,z:0,w:0,[curM.ax]:v0}}});}else add(k0,curM.ax,v0);return physio(c,romSide);}
+/* W9: reparto del movimiento actual entre articulaciones ({articulación: fracción}) o null; clave «eje:signo» */
+function romSplit(){const R=curJ&&curM&&!curM.mainNode&&ROM_AJ&&ROM_AJ[curJ.id],r=R&&R.reparto&&R.reparto[curM.ax+':'+curM.sg];return r&&r.nodos||null;}
+/* componente de la articulación k en el resultado de comps (si el movimiento se reparte, el total pedido) */
+const compK=(c,k)=>c[k]||(c.$tot&&c.$tot[k]);
 /* v173: en la lateralidad, la mandíbula gira cerca del cóndilo del lado al que va la barbilla y el contrario avanza (girando sobre el punto medio,
    ese cóndilo retrocedía unos 8 mm hacia el conducto auditivo). Aproximación: no reproduce el descenso del cóndilo que avanza */
 function tmjSide(a){const y=a.q.y;if(Math.abs(y)<1e-5||!RIG.tmj_R)return;const W=new V3(...RIG[y<0?'tmj_R':'tmj_L']).sub(JOINTS.tmj.pivot),d=W.clone().sub(W.clone().applyQuaternion(a.q));a.tr=d.applyQuaternion(a.q.clone().invert());}
@@ -146,7 +153,7 @@ function updateArc(active){
   const piv=J.pivot.clone();
   for(const pk of proxK){const a=active.find(x=>x.k===pk);const pv=JOINTS[a.jn].pivot;piv.sub(pv).applyQuaternion(a.q).add(pv);}
   const pq=new Q();[...proxK].reverse().forEach(pk=>pq.multiply(active.find(x=>x.k===pk).q));
-  const base=comps(0)[k],full=comps(angle)[k];
+  const base=compK(comps(0),k),full=compK(comps(angle),k);
   /* el arco va del 0 real (sin el giro de la escápula) a la posición final del hueso, que sí lo incluye: así mide el movimiento total, como el goniómetro */
   const pq0=new Q();[...proxK].filter(p=>p!=='acr'&&p!=='sc').reverse().forEach(pk=>pq0.multiply(active.find(x=>x.k===pk).q));
   const N=40,pts=[],dir=new V3(...curM.dir),R=curJ.R;
@@ -158,7 +165,7 @@ function updateArc(active){
   arcRays.geometry.setFromPoints([piv,piv.clone().add(pts[0].clone().sub(piv).multiplyScalar(1.25)),piv,piv.clone().add(pts[N].clone().sub(piv).multiplyScalar(1.25))]);
   const col=new THREE.Color(cssVar(angle>curM.max?'--warn':'--ok'));
   [arcLine,arcFan,arcRays].forEach(o=>{o.material.color.copy(col);o.visible=true;});mvAxis(k,piv,pq,R);mvLigTick();
-  {const u0=pts[0].clone().sub(piv).normalize(),u1=pts[N].clone().sub(piv).normalize();const hc=comps(Math.max(curM.max*0.5,10))[k];const uh=hc?dir.clone().applyQuaternion(pq.clone().multiply(qOf(jname(k),hc))).normalize():null;let n=uh?new V3().crossVectors(u0,uh):null;n=n&&n.lengthSq()>1e-6?n.normalize():null;
+  {const u0=pts[0].clone().sub(piv).normalize(),u1=pts[N].clone().sub(piv).normalize();const hc=compK(comps(Math.max(curM.max*0.5,10)),k);const uh=hc?dir.clone().applyQuaternion(pq.clone().multiply(qOf(jname(k),hc))).normalize():null;let n=uh?new V3().crossVectors(u0,uh):null;n=n&&n.lengthSq()>1e-6?n.normalize():null;
     let uf=u0;const rk=GON_REF[k];if(rk&&curM.pl!=='tra'&&!(curM.pl==='fro'&&(k==='hip'||k==='ankle'))){const rp=posedPivot(rk,active);if(rp){const d=rp.sub(piv);if(d.lengthSq()>1e-8)uf=d.normalize();}}
     gonUpdate(piv,uf,u1,n,R,col);}
 }

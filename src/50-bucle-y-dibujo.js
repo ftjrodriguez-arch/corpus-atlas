@@ -132,6 +132,8 @@ function cvRect(now){if(!CVR||now-CVRt>250||now<CVRt){CVR=cv.getBoundingClientRe
 function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;last=now;return;}/* lienzo oculto o sin tamaño: no se dibuja (evita búferes de tamaño cero) */const raw=(now-last)/1000;const dt=Math.min(0.05,raw);last=now;dprTick(raw);if(typeof shadowsTick==='function')try{shadowsTick(dt);}catch(_){}const k=1-Math.pow(0.0008,dt);
   planeInvSync();
   orb.th+=(orb.T.th-orb.th)*k;orb.ph+=(orb.T.ph-orb.ph)*k;orb.r+=(orb.T.r-orb.r)*k;orb.tgt.lerp(orb.T.tgt,k);
+  /* v173 (AUDITORIA17): al llegar casi al objetivo, la cámara se pone exactamente en él (el salto es de milésimas de píxel). Antes se quedaba a 1e-7 de él, en un sitio distinto en cada sesión según los fotogramas, y los rótulos del taller, que dependen de diferencias de milésimas de píxel, cambiaban de una sesión a otra */
+  if(Math.abs(orb.T.th-orb.th)<2e-5)orb.th=orb.T.th;if(Math.abs(orb.T.ph-orb.ph)<2e-5)orb.ph=orb.T.ph;if(Math.abs(orb.T.r-orb.r)<1e-5)orb.r=orb.T.r;if(orb.tgt.distanceToSquared(orb.T.tgt)<1e-10)orb.tgt.copy(orb.T.tgt);
   camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.tgt.y+orb.r*Math.cos(orb.ph),orb.tgt.z+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));camera.lookAt(orb.tgt);
   camLight.position.copy(camera.position);
   if(spin) orb.T.th+=dt*0.5;

@@ -215,7 +215,7 @@ function setMvView(v){mvView=v;store.set('mvView',v);document.querySelectorAll('
   if(v!=='mus'){for(const k of [ko,ka])if(k){SYS[k].on=true;if(SYS[k].state!=='loaded')loadSys(k).then(()=>{mvLigSetup();applyPose();});}}
   if(km){SYS[km].on=v!=='lig';SYS[km].op=v==='both'?0.3:1;}if(v==='lig'&&ka)SYS[ka].op=1;
   applySystems();renderSysList();mvLigSetup();applyPose();}
-function mvAxis(k,piv,pq,R){const jn=jname(k);const base=comps(0)[k],full=comps(Math.max(angle,curM.max*0.5))[k];if(!base||!full){axisLine.visible=false;return;}
+function mvAxis(k,piv,pq,R){const jn=jname(k);const base=compK(comps(0),k),full=compK(comps(Math.max(angle,curM.max*0.5)),k);if(!base||!full){axisLine.visible=false;return;}
   const dq=qOf(jn,full).multiply(qOf(jn,base).invert());const s=Math.sqrt(Math.max(0,1-dq.w*dq.w));let ax=s>1e-4?new V3(dq.x/s,dq.y/s,dq.z/s):new V3(curM.ax==='x'?1:0,curM.ax==='y'||curM.ax==='w'?1:0,curM.ax==='z'?1:0);
   ax.applyQuaternion(pq).normalize();const L=Math.max(0.05,R*1.4);axisLine.geometry.setFromPoints([piv.clone().addScaledVector(ax,-L),piv.clone().addScaledVector(ax,L)]);axisLine.computeLineDistances();axisLine.visible=true;
   if(!axisLbl){axisLbl=addLabel('','',null,'mvaxis');axisLbl.el.className='lbl phyl axl';}axisLbl.pos=piv.clone().addScaledVector(ax,L*1.05);axisLbl.on=true;

@@ -57,5 +57,28 @@
   },
   "_doc": "Nodo del simulador (elbow.x, grados; negativo = flexión) → ángulo de flexión medido en la malla: 180° menos el ángulo entre (centro de la cabeza humeral − punto medio de los epicóndilos) y (punto medio de los epicóndilos − punto medio de las estiloides). Media de hombre y mujer, derecha e izquierda (diferencia máxima entre ellos 0,93°). Ajuste rígido de cada hueso (RMS 0,00 mm).",
   "fuente": "X:/tmp/corpus-v173/musculos/medidas/codo_tabla.json, 2026-12-02"
+ },
+ "tronco": {
+  "_doc": "Rango de flexión y extensión de la columna toracolumbar (W9, 2026-12-12; pendiente de revisión profesional). El giro pedido no va a la bisagra única «trunk» (pivote en L3): se reparte entre la cadena lumbar «lumb» (T12–S1) y la torácica «thor» (T1–T12), que lo parten a su vez por segmentos (VC_SEG, vcSplit). La pelvis queda fija: la cifra del rango es solo de la columna toracolumbar y no incluye la cadera (ritmo lumbopélvico en el ejercicio «Inclinarse», fase 2). La inclinación lateral y la rotación siguen en «trunk» (fase 2: reparto propio por eje).",
+  "reparto": {
+   "x:1": {
+    "movimiento": "flexión",
+    "nodos": {
+     "lumb": 0.62,
+     "thor": 0.38
+    },
+    "motivo": "a 80°: cadena lumbar T12–S1 49,6° (L1–S1 43,3°, entre los 40° de Kapandji III p. 128 y los 50° de Neumann tabla 9.12) y torácica 30,4° (Neumann fig. 9.54: 85° = 35° torácica + 50° lumbar)"
+   },
+   "x:-1": {
+    "movimiento": "extensión",
+    "nodos": {
+     "lumb": 0.45,
+     "thor": 0.55
+    },
+    "motivo": "Neumann tablas 9.11 y 9.12: 15° lumbar frente a 20–25° torácica; Kapandji III p. 38: 20° frente a 40° (por resta)"
+   }
+  },
+  "fuente": "X:/tmp/corpus-v173/W9/ESPEC_W9.md §3 y §4.2 (biomecanico-jefe, con citas de Kapandji III y Neumann)",
+  "estado": "fracciones sin cita directa por nivel (simplificación declarada); pendiente de revisión profesional"
  }
 }

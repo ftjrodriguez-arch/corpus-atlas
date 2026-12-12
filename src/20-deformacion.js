@@ -160,7 +160,10 @@ function weightsFor(m,jn){if(VC_SUB.test(jn)){const u=m.userData;u.W=u.W||{};if(
    la articulación (vcSubW): las vértebras llevan entero el giro de los segmentos de debajo y nada de los de encima; el resto de
    tejidos, la fracción de su altura.
    Reparto (proporción de cada segmento en el total, que no cambia: 50° lumbar, 35° torácica, Neumann tabla 9.11 y 9.12).
-   Lumbar: L5-S1 20, L4-L5 17, L3-L4 15, L2-L3 14, L1-L2 12, T12-L1 12 (crece hacia abajo, máximo en L5-S1; Neumann p. 298, Norkin).
+   Lumbar (W9): L5-S1 18, L4-L5 24, L3-L4 18, L2-L3 12, L1-L2 11, T12-L1 12: proporciones de la flexoextensión por nivel de David y Albrook
+   (Kapandji III, p. 128: L1-L2 11°, L2-L3 12°, L3-L4 18°, L4-L5 24°, L5-S1 18°), con el máximo en L4-L5; T12-L1 = 12 sin cita (continuidad con
+   T11-T12). Usar en la flexión sola las proporciones de la flexoextensión es una simplificación declarada (ESPEC_W9 §3); pendiente de revisión
+   profesional. Antes: L5-S1 20, L4-L5 17, L3-L4 15, L2-L3 14, L1-L2 12, T12-L1 12 (máximo en L5-S1).
    Torácica: crece de arriba abajo (Neumann p. 300); proporciones de los valores representativos de flexoextensión por segmento de
    White y Panjabi: T1-T2…T5-T6 4, T6-T7 5, T7-T8…T9-T10 6, T10-T11 9, T11-T12 12.
    OJO (auditoría 7): esas proporciones son de flexión + extensión, no de flexión sola; usarlas como reparto de la flexión es una
@@ -169,7 +172,7 @@ function weightsFor(m,jn){if(VC_SUB.test(jn)){const u=m.userData;u.W=u.W||{};if(
    de craneal a caudal; la app usa 35° y un reparto creciente, coherente con ese texto.
    VC_C: centro de giro de cada segmento (y, z en mm; x = 0) medido en el disco de cada cuerpo; en L5-S1, disco en cuña de 29 mm,
    5 mm por encima de su centro. VP_U: altura del centro de cada vértebra como fracción de S1→C7 (cuerpo masculino medido). */
-const VC_SEG={lumb:[['L5','S1',20],['L4','L5',17],['L3','L4',15],['L2','L3',14],['L1','L2',12],['T12','L1',12]],
+const VC_SEG={lumb:[['L5','S1',18],['L4','L5',24],['L3','L4',18],['L2','L3',12],['L1','L2',11],['T12','L1',12]],
   thor:[['T11','T12',12],['T10','T11',9],['T9','T10',6],['T8','T9',6],['T7','T8',6],['T6','T7',5],['T5','T6',4],['T4','T5',4],['T3','T4',4],['T2','T3',4],['T1','T2',4]]};
 const VC_C={m:{'L5-S1':[967.1,-27.3],'L4-L5':[997.8,-16.7],'L3-L4':[1031.2,-11.5],'L2-L3':[1066.5,-12.1],'L1-L2':[1099.4,-16.2],'T12-L1':[1132.1,-24.8],'T11-T12':[1164.2,-33.8],'T10-T11':[1195.0,-41.4],'T9-T10':[1224.3,-48.3],'T8-T9':[1253.8,-54.4],'T7-T8':[1280.3,-59.2],'T6-T7':[1308.8,-61.5],'T5-T6':[1334.8,-59.2],'T4-T5':[1361.2,-56.4],'T3-T4':[1384.1,-48.9],'T2-T3':[1405.2,-39.5],'T1-T2':[1425.6,-31.8]},
   f:{'L5-S1':[965.5,-28.6],'L4-L5':[991.4,-21.5],'L3-L4':[1023.6,-17.2],'L2-L3':[1062.1,-15.4],'L1-L2':[1098.7,-16.6],'T12-L1':[1131.8,-24.7],'T11-T12':[1164.1,-33.7],'T10-T11':[1195.3,-41.4],'T9-T10':[1224.2,-48.4],'T8-T9':[1253.6,-54.5],'T7-T8':[1280.1,-59.2],'T6-T7':[1308.6,-61.4],'T5-T6':[1335.0,-59.2],'T4-T5':[1360.8,-56.3],'T3-T4':[1383.9,-48.9],'T2-T3':[1405.3,-39.5],'T1-T2':[1425.2,-31.7]}};
@@ -185,6 +188,64 @@ function vcChain(jn){const S=VC_SEG[jn];if(!S||!JOINTS[jn])return null;const k=j
 const VC_SUB=/^(lumb|thor)(\d+)$/;
 function vcSubW(m,jn){const r=VC_SUB.exec(jn),C=r&&vcChain(r[1]),sg=C&&C.segs[+r[2]-1];if(!sg)return null;const B=weightsFor(m,r[1]);if(!B)return null;
   const W=new Float32Array(B.length),a=sg.F0,d=sg.F1-sg.F0;let any=false;for(let i=0;i<B.length;i++){let w=(B[i]-a)/d;w=w<0?0:w>1?1:w;if(w<1e-6)w=0;else if(w>1-1e-6)w=1;W[i]=w;if(w>0.001)any=true;}return any?W:null;}
+/* W9 (ESPEC_W9 §4.3): los discos y los ligamentos de la columna siguen a la pieza a la que están pegados, no a la altura. Cada punto toma las
+   dos vértebras entre las que está (el disco, las de su nombre; un ligamento, la más cercana y la vecina más cercana de las dos) y la fracción
+   r = d(inferior) / (d(inferior) + d(superior)), con d la distancia a los vértices de cada vértebra en reposo. Sobre el cuerpo de una vértebra
+   (r < VC_AN.a o r > 1 − VC_AN.a) va rígido con ella; en el disco pasa de una a otra con una curva suave. Peso = peso acumulado de la vértebra
+   inferior + (el de la superior − el de la inferior) · curva(r): el disco se acuña y el ligamento no se separa de su anclaje. */
+const VC_ORD=['S1','L5','L4','L3','L2','L1','T12','T11','T10','T9','T8','T7','T6','T5','T4','T3','T2','T1','C7','C6','C5','C4','C3','C2','C1'];
+const VC_AN={re:/^(Anterior longitudinal ligament|Posterior longitudinal ligament|Ligamenta flava|Interspinous ligaments|Supraspinous ligament|Intervertebral disc [CTL]\d+-[CTLS]\d+)$/,a:0.1,aDisco:0,lejos:0.04};
+function vcKey(en){const r=/^Vertebra ([CTL]\d+)$/.exec(en);return r?r[1]:en==='Sacrum'?'S1':/^Atlas/.test(en)?'C1':/^Axis/.test(en)?'C2':null;}
+function vcAnchor(m){const u=m.userData,V=[];for(const b of meshes){const c=b.userData.c;if(!c||BS(b.userData.sys)!=='oseo'||!sexOk(b.userData.sys))continue;const k=vcKey(c.en),o=k&&VC_ORD.indexOf(k);if(k&&o>=0)V[o]=b;}
+  const sig=V.map(b=>b?b.geometry.uuid:'').join();if(u.vcA&&u.vcA.g===m.geometry&&u.vcA.sig===sig)return u.vcA.A;
+  const BB=V.map(b=>{if(!b)return null;const a=b.userData.rest||b.geometry.attributes.position.array,x=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=3)for(let k=0;k<3;k++){const v=a[i+k];if(v<x[k])x[k]=v;if(v>x[k+3])x[k+3]=v;}return {a,x};});
+  const dist=(o,x,y,z)=>{const B=BB[o];if(!B)return Infinity;const a=B.a;let d=Infinity;for(let i=0;i<a.length;i+=3){const e=(a[i]-x)**2+(a[i+1]-y)**2+(a[i+2]-z)**2;if(e<d)d=e;}return Math.sqrt(d);};
+  const bbd=(o,x,y,z)=>{const B=BB[o];if(!B)return Infinity;const b=B.x,dx=Math.max(b[0]-x,0,x-b[3]),dy=Math.max(b[1]-y,0,y-b[4]),dz=Math.max(b[2]-z,0,z-b[5]);return Math.hypot(dx,dy,dz);};
+  const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,lo=new Uint8Array(n),up=new Uint8Array(n),T=new Float32Array(n),dm=/^Intervertebral disc ([CTL]\d+)-([CTLS]\d+)$/.exec(u.c.en);
+  let A=null;const fix=dm&&[VC_ORD.indexOf(dm[2]),VC_ORD.indexOf(dm[1])];
+  if(!fix||(fix[0]>=0&&fix[1]>=0&&BB[fix[0]]&&BB[fix[1]])){A={lo,up,t:T};
+    for(let i=0;i<n;i++){const x=R[i*3],y=R[i*3+1],z=R[i*3+2];let l,h;
+      if(fix){l=fix[0];h=fix[1];}else{let o=-1,d=Infinity;for(let k=0;k<BB.length;k++)if(BB[k]&&bbd(k,x,y,z)<Math.min(d,VC_AN.lejos)){const e=dist(k,x,y,z);if(e<d){d=e;o=k;}}
+        if(o<0){A=null;break;}const dl=o>0?dist(o-1,x,y,z):Infinity,dh=o+1<BB.length?dist(o+1,x,y,z):Infinity;if(dl<dh){l=o-1;h=o;}else{l=o;h=o+1;}if(!BB[l]){l=h;}if(!BB[h]){h=l;}}
+      const dl=dist(l,x,y,z),dh=dist(h,x,y,z),r=l===h?0:dl/(dl+dh+1e-9),ea=fix?VC_AN.aDisco:VC_AN.a;let s=(r-ea)/(1-2*ea);s=s<0?0:s>1?1:s*s*(3-2*s);lo[i]=l;up[i]=h;T[i]=s;}}
+  u.vcA={g:m.geometry,sig,A};return A;}
+/* W9: el ligamento longitudinal anterior y el posterior van pegados a cuerpos y discos: cada punto toma el triángulo más cercano de las vértebras
+   y los discos en reposo (sus baricéntricas) y, en cada articulación, el peso de esa pieza en ese punto (vértebra: el de su nivel; disco: el suyo
+   por vcAnchor). Así sigue exactamente a su anclaje. Las piezas del arco posterior (amarillos, interespinosos, supraespinoso) no tocan discos y
+   usan vcAnchor directamente */
+VC_AN.tri=/^(Anterior|Posterior) longitudinal ligament$/;
+function vcTriClosest(p,a,b,c,o){/* punto más cercano del triángulo abc a p (Ericson, Real-Time Collision Detection 5.1.5): baricéntricas en o, devuelve la distancia² */
+  const abx=b[0]-a[0],aby=b[1]-a[1],abz=b[2]-a[2],acx=c[0]-a[0],acy=c[1]-a[1],acz=c[2]-a[2],apx=p[0]-a[0],apy=p[1]-a[1],apz=p[2]-a[2];
+  const d1=abx*apx+aby*apy+abz*apz,d2=acx*apx+acy*apy+acz*apz,bpx=p[0]-b[0],bpy=p[1]-b[1],bpz=p[2]-b[2],d3=abx*bpx+aby*bpy+abz*bpz,d4=acx*bpx+acy*bpy+acz*bpz,
+    cpx=p[0]-c[0],cpy=p[1]-c[1],cpz=p[2]-c[2],d5=abx*cpx+aby*cpy+abz*cpz,d6=acx*cpx+acy*cpy+acz*cpz,vc=d1*d4-d3*d2,vb=d5*d2-d1*d6,va=d3*d6-d5*d4;
+  let u,v,w;
+  if(d1<=0&&d2<=0){u=1;v=0;w=0;}
+  else if(d3>=0&&d4<=d3){u=0;v=1;w=0;}
+  else if(vc<=0&&d1>=0&&d3<=0){const s=d1/(d1-d3);u=1-s;v=s;w=0;}
+  else if(d6>=0&&d5<=d6){u=0;v=0;w=1;}
+  else if(vb<=0&&d2>=0&&d6<=0){const s=d2/(d2-d6);u=1-s;v=0;w=s;}
+  else if(va<=0&&d4-d3>=0&&d5-d6>=0){const s=(d4-d3)/((d4-d3)+(d5-d6));u=0;v=1-s;w=s;}
+  else{const dn=1/(va+vb+vc);v=vb*dn;w=vc*dn;u=1-v-w;}
+  o[0]=u;o[1]=v;o[2]=w;const x=u*a[0]+v*b[0]+w*c[0]-p[0],y=u*a[1]+v*b[1]+w*c[1]-p[1],z=u*a[2]+v*b[2]+w*c[2]-p[2];return x*x+y*y+z*z;}
+function vcTri(m){const u=m.userData,L=[];for(const b of meshes){const c=b.userData.c;if(!c||!sexOk(b.userData.sys)||!b.geometry.index)continue;const s=BS(b.userData.sys);
+    if(s==='oseo'){const k=vcKey(c.en),o=k?VC_ORD.indexOf(k):-1;if(o>=0)L.push([b,o]);}else if(s==='articular'&&/^Intervertebral disc /.test(c.en))L.push([b,-1]);}
+  const sig=L.map(x=>x[0].geometry.uuid).join();if(u.vcT&&u.vcT.g===m.geometry&&u.vcT.sig===sig)return u.vcT.T;
+  /* rejilla de los vértices de todas las piezas de anclaje (celdas de 4 mm) y triángulos de cada vértice */
+  const cs=0.004,H=new Map(),key=(x,y,z)=>Math.floor(x/cs)*73856093^Math.floor(y/cs)*19349663^Math.floor(z/cs)*83492791,VT=L.map(([b])=>{const a=b.userData.rest||b.geometry.attributes.position.array,I=b.geometry.index.array,n=a.length/3,c=new Int32Array(n+1);
+      for(let t=0;t<I.length;t++)c[I[t]+1]++;for(let i=0;i<n;i++)c[i+1]+=c[i];const f=new Int32Array(I.length),p=c.slice(0,n);for(let t=0;t<I.length;t++)f[p[I[t]]++]=(t/3)|0;return {a,I,c,f};});
+  VT.forEach((V,k)=>{const a=V.a,x=V.x=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=3){for(let e=0;e<3;e++){if(a[i+e]<x[e])x[e]=a[i+e];if(a[i+e]>x[e+3])x[e+3]=a[i+e];}if(L[k][1]<0)continue;const q=key(a[i],a[i+1],a[i+2]);let l=H.get(q);if(!l)H.set(q,l=[]);l.push(k,i/3);}});
+  const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,pc=new Int16Array(n).fill(-1),vi=new Int32Array(n*3),bc=new Float32Array(n*3),p=[0,0,0],o=[0,0,0],A=[0,0,0],B=[0,0,0],C=[0,0,0];
+  for(let i=0;i<n;i++){p[0]=R[i*3];p[1]=R[i*3+1];p[2]=R[i*3+2];const X=Math.floor(p[0]/cs),Y=Math.floor(p[1]/cs),Z=Math.floor(p[2]/cs);
+    /* los vértices más cercanos: anillos de celdas hasta tener alguno y haber cubierto su distancia */
+    let near=[];for(let r=0;r<6;r++){near=[];for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(let c=-r;c<=r;c++){const l=H.get((X+a)*73856093^(Y+b)*19349663^(Z+c)*83492791);if(!l)continue;for(let j=0;j<l.length;j+=2){const V=VT[l[j]],v=l[j+1]*3,d=(V.a[v]-p[0])**2+(V.a[v+1]-p[1])**2+(V.a[v+2]-p[2])**2;near.push([d,l[j],l[j+1]]);}}
+      if(near.length){near.sort((x,y)=>x[0]-y[0]);if(Math.sqrt(near[0][0])<=r*cs)break;}}
+    let best=Infinity;for(const [,k,v] of near.slice(0,12)){const V=VT[k];for(let q=V.c[v];q<V.c[v+1];q++){const t=V.f[q]*3,i0=V.I[t],i1=V.I[t+1],i2=V.I[t+2];for(let e=0;e<3;e++){A[e]=V.a[i0*3+e];B[e]=V.a[i1*3+e];C[e]=V.a[i2*3+e];}
+        const d=vcTriClosest(p,A,B,C,o);if(d<best){best=d;pc[i]=k;vi[i*3]=i0;vi[i*3+1]=i1;vi[i*3+2]=i2;bc[i*3]=o[0];bc[i*3+1]=o[1];bc[i*3+2]=o[2];}}}
+    /* los discos tienen triángulos grandes (de placa a placa): sus vértices pueden quedar lejos aunque la superficie esté al lado; se miran todos sus triángulos */
+    const bd=Math.sqrt(best);for(let k=0;k<VT.length;k++){if(L[k][1]>=0)continue;const V=VT[k],x=V.x;if(Math.hypot(Math.max(x[0]-p[0],0,p[0]-x[3]),Math.max(x[1]-p[1],0,p[1]-x[4]),Math.max(x[2]-p[2],0,p[2]-x[5]))>=bd)continue;
+      for(let t=0;t<V.I.length;t+=3){const i0=V.I[t],i1=V.I[t+1],i2=V.I[t+2];for(let e=0;e<3;e++){A[e]=V.a[i0*3+e];B[e]=V.a[i1*3+e];C[e]=V.a[i2*3+e];}
+        const d=vcTriClosest(p,A,B,C,o);if(d<best){best=d;pc[i]=k;vi[i*3]=i0;vi[i*3+1]=i1;vi[i*3+2]=i2;bc[i*3]=o[0];bc[i*3+1]=o[1];bc[i*3+2]=o[2];}}}}
+  const T=pc.every(k=>k>=0)?{L,pc,vi,bc}:null;u.vcT={g:m.geometry,sig,T};return T;}
 function vertProf(jn){const C=vcChain(jn);if(!C)return null;if(!RIG||!RIG.s1||!RIG.c7)return null;const y0=RIG.s1[1],H=RIG.c7[1]-y0;if(!(H>0.1))return null;
   const pts=[];for(const k in C.Fv)pts.push([k==='S1'?0:VP_U[k],C.Fv[k]]);pts.sort((a,b)=>a[0]-b[0]);
   const top=VP_U[C.top];
@@ -219,6 +280,10 @@ function weightsFor0(m,jn){
     const nm=u.c?u.c.en:'';if(VERT_FIX.test(nm)){u.W[jn]=null;return null;}const pos=(u.rest||m.geometry.attributes.position.array),n=pos.length/3,W=new Float32Array(n),lo=J.pivot.y+J.vert[0],hi=J.pivot.y+J.vert[1];
     const PF=vertProf(jn);if(PF){/* v173: el giro de la columna se reparte entre todos los segmentos (Neumann, fig. 9.54); cada vértebra es rígida y lleva el giro acumulado de su nivel; el resto de tejidos sigue la misma curva */
       const vm=/^Vertebra [TL]\d+$/.test(nm);let any=false;
+      if(VC_AN.tri.test(nm)){const T=vcTri(m),C=T&&vcChain(jn);if(C){const b=VC_ORD.indexOf(VC_SEG[jn][0][1]),WP=T.L.map(([d,o])=>o>=0?(VC_ORD[o] in C.Fv?C.Fv[VC_ORD[o]]:o<b?0:1):weightsFor(d,jn));
+          for(let i=0;i<n;i++){const P=WP[T.pc[i]];let w;if(typeof P==='number')w=P;else if(!P)w=0;else w=P[T.vi[i*3]]*T.bc[i*3]+P[T.vi[i*3+1]]*T.bc[i*3+1]+P[T.vi[i*3+2]]*T.bc[i*3+2];W[i]=w;if(w>0.001)any=true;}u.W[jn]=any?W:null;return u.W[jn];}}
+      if(VC_AN.re.test(nm)){const A=vcAnchor(m),C=A&&vcChain(jn);if(C){const b=VC_ORD.indexOf(VC_SEG[jn][0][1]),fv=VC_ORD.map((k,o)=>k in C.Fv?C.Fv[k]:o<b?0:1);
+          for(let i=0;i<n;i++){const a=fv[A.lo[i]],w=a+(fv[A.up[i]]-a)*A.t[i];W[i]=w;if(w>0.001)any=true;}u.W[jn]=any?W:null;return u.W[jn];}}/* W9: discos y ligamentos de la columna, por su anclaje (vcAnchor) */
       if(vm){const C=vcChain(jn),v=nm.slice(9);let w;if(C&&v in C.Fv)w=C.Fv[v];else{let cy=0;for(let i=0;i<n;i++)cy+=pos[i*3+1];cy/=n;w=PF(cy);}/* el peso acumulado de su nivel, exacto */if(w>0.001){W.fill(w);u.W[jn]=W;return W;}u.W[jn]=null;return null;}
       const segW=u.home==='U'||/^(head|neck|jaw|maxilla)$/.test(u.homeSeg||''),child=J.child.map(k=>SEGS[k]),other=Object.keys(SEGS).filter(k=>!J.child.includes(k)&&segLimb(k)!=='T').map(k=>SEGS[k]);
       for(let i=0;i<n;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];let w=PF(y);

@@ -21,7 +21,8 @@ const CODIGO=`window.__picos=(()=>{const TP=new Map();
  return {mov(id,i,f,mm,vec,top){curJ=ROM.find(x=>x.id===id);curM=curJ.moves[i];angle=curM.max*f;applyPose();MUS_HQ=true;try{applyPose();}finally{MUS_HQ=false;}clearTimeout(MUS_T);return medir(mm,vec,top);}};})();0`;
 (async()=>{let mal=0,n=0;for(const cu of CU.split(','))for(const ma of MA.split(',')){const S=await abrir(URL);
   for(const la of LA.split(',')){if(la===LA.split(',')[0]){await preparar(S,{cuerpo:cu,lado:la,hr:ma==='hr'});await S.ev(CODIGO);}else await S.ev(`angle=0;setSide('${la}')`);
-   const J=await S.ev("ROM.filter(j=>j.sided).map(j=>({id:j.id,m:j.moves.map(x=>x.n)}))");
+   /* sin lista, los movimientos con lado; con lista de articulaciones, también las que no tienen lado (W9: tronco) */
+   const J=await S.ev("ROM.filter(j=>j.sided"+(AR?"||true":"")+").map(j=>({id:j.id,m:j.moves.map(x=>x.n)}))");
    for(const j of J){if(AR&&!AR.split(',').includes(j.id))continue;for(let i=0;i<j.m.length;i++)for(const f of FR.split(',')){n++;const r=await S.ev(`__picos.mov('${j.id}',${i},${f},${MM},${VEC},${TOP})`),t=`${cu} ${ma} ${la} ${j.id} ${j.m[i]} ${f*100} %`;
      if(r.pic.length||r.nan.length){mal++;console.log('✘ '+t+(r.nan.length?' · NaN/Infinity: '+r.nan.slice(0,4).join('; '):'')+(r.pic.length?' · picos: '+r.pic.slice(0,4).map(x=>`${x[0]} ${x[1]} mm, ×${x[2]} que sus vecinos (${x[3]} vértices) en ${x[4]}`).join('; '):''));}
      if(TOP)for(const x of r.alto)console.log('   '+t+' · '+x.join(' · '));}}}
