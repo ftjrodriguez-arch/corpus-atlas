@@ -56,6 +56,9 @@ def fnorm(V, F):
 Fm = np.array([[corr[x] for x in t] for t in F0])
 cos = np.einsum('ij,ij->i', fnorm(V0, F0), fnorm(V1, Fm))
 res['normales_invertidas'] = int((cos <= 0).sum()); res['giro_max_cara_grados'] = round(float(np.degrees(np.arccos(np.clip(cos.min(), -1, 1)))), 2)
+Af = 0.5 * np.linalg.norm(np.cross(V0[F0[:, 1]] - V0[F0[:, 0]], V0[F0[:, 2]] - V0[F0[:, 0]]), axis=1) * 1e6
+gr = np.degrees(np.arccos(np.clip(cos, -1, 1)))
+res['giro_max_caras_mayores_5mm2_grados'] = round(float(gr[Af > 5].max()), 2); res['caras_giro_mayor_25'] = int((gr > 25).sum()); res['caras_giro_mayor_25_con_area_mayor_5mm2'] = int(((gr > 25) & (Af > 5)).sum())
 res['area_antes_mm2'] = round(float(0.5 * np.linalg.norm(np.cross(V0[F0[:, 1]] - V0[F0[:, 0]], V0[F0[:, 2]] - V0[F0[:, 0]]), axis=1).sum() * 1e6), 1)
 res['area_despues_mm2'] = round(float(0.5 * np.linalg.norm(np.cross(V1[F1[:, 1]] - V1[F1[:, 0]], V1[F1[:, 2]] - V1[F1[:, 0]]), axis=1).sum() * 1e6), 1)
 if C0 is not None and C1 is not None:
