@@ -4085,7 +4085,7 @@ const VCPL=new WeakMap();
 function vcPlan(WW,cb,ce,n){const A=WW.slice(cb,ce+1),o=VCPL.get(WW[cb]);if(o&&o.n===n&&o.A.length===A.length&&o.A.every((x,k)=>x===A[k]))return o;
   const jp=new Int8Array(n),ra=new Int8Array(n),rb=new Int8Array(n);
   for(let i=0;i<n;i++){let st=0,p=-1,r0=-1,r1=-1,bad=false;for(let j=cb;j<=ce;j++){const w=WW[j][i];if(w<0.001){if(st)bad=true;}else if(w===1){if(st<2){r0=j;st=2;}r1=j;}else{if(st===0){p=j;st=1;}else bad=true;}if(bad)break;}
-    jp[i]=bad?-2:p;ra[i]=r0;rb[i]=r1;}
+    jp[i]=bad?-2:p<0?-1:p-cb;ra[i]=r0<0?-1:r0-cb;rb[i]=r1<0?-1:r1-cb;/* relativos al principio del tramo: el mismo plan sirve si delante hay otros giros */}
   const P={n,A,jp,ra,rb};VCPL.set(WW[cb],P);return P;}
 /* piezas sin ningún caso especial (la mayoría): las mismas operaciones que el bucle general de deform y en el mismo orden, sin sus
    comprobaciones. El resultado es idéntico bit a bit: si cambia una fórmula allí, hay que cambiarla aquí (salvo la composición de W9) */
@@ -4106,7 +4106,7 @@ function skinPlain(R,RN,P,N,n,ops,Ws,LINs,CS){const K=[];for(let k=0;k<ops.lengt
       const vx=x-px,vy=y-py,vz=z-pz;let d=kx*vx+ky*vy+kz*vz;let rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c),ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c),rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c);
       if(LIN){x=x+(rx+px-x)*w;y=y+(ry+py-y)*w;z=z+(rz+pz-z)*w;}else{x=rx+px;y=ry+py;z=rz+pz;}if(F[b+10]===1){const t=TR[j];x+=t.x*w;y+=t.y*w;z+=t.z*w;}
       let cn=c,sn=s;if(LIN){const tn=F[b+8]*w;cn=Math.cos(tn);sn=Math.sin(tn);}d=kx*nx+ky*ny+kz*nz;rx=nx*cn+(ky*nz-kz*ny)*sn+kx*d*(1-cn);ry=ny*cn+(kz*nx-kx*nz)*sn+ky*d*(1-cn);rz=nz*cn+(kx*ny-ky*nx)*sn+kz*d*(1-cn);nx=rx;ny=ry;nz=rz;}}
-      const jp=JP[i],ra=RA[i],rb=RB[i];if(jp>=0){/* segmento a medias de la cadena: sin interpolación lineal ni desplazamiento (lo comprueba vcPlan/PL); seno y coseno por serie de Taylor (error < 1e-12) */
+      const jp=JP[i]<0?-1:JP[i]+cb,ra=RA[i]<0?-1:RA[i]+cb,rb=RB[i]<0?-1:RB[i]+cb;if(jp>=0){/* segmento a medias de la cadena: sin interpolación lineal ni desplazamiento (lo comprueba vcPlan/PL); seno y coseno por serie de Taylor (error < 1e-12) */
         const w=WW[jp][i],b=jp*12,kx=F[b],ky=F[b+1],kz=F[b+2],px=F[b+3],py=F[b+4],pz=F[b+5],th=F[b+8]*w;let c,s;if(th<0.6&&th>-0.6){const h=th*th;c=1-h/2*(1-h/12*(1-h/30*(1-h/56*(1-h/90*(1-h/132)))));s=th*(1-h/6*(1-h/20*(1-h/42*(1-h/72*(1-h/110*(1-h/156))))));}else{c=Math.cos(th);s=Math.sin(th);}
         const c1=1-c,vx=x-px,vy=y-py,vz=z-pz;let d=(kx*vx+ky*vy+kz*vz)*c1;x=vx*c+(ky*vz-kz*vy)*s+kx*d+px;y=vy*c+(kz*vx-kx*vz)*s+ky*d+py;z=vz*c+(kx*vy-ky*vx)*s+kz*d+pz;
         d=(kx*nx+ky*ny+kz*nz)*c1;const rx=nx*c+(ky*nz-kz*ny)*s+kx*d,ry=ny*c+(kz*nx-kx*nz)*s+ky*d;nz=nz*c+(kx*ny-ky*nx)*s+kz*d;nx=rx;ny=ry;}
