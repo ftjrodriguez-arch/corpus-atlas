@@ -5,13 +5,14 @@
      node posturas.js URL [m|f] [marcha,sentadilla,rango:<id>|<movimiento>:<lado>,prueba:<id de CTESTS>,...] [n]
 
    n = posturas intermedias por movimiento (23 por defecto). Límites: partes blandas p99 ≤ 1 mm y máximo ≤ 3 mm; huesos ≤ 0,1 mm;
-   huesos que deform dobla (no rígidos: costillas bajas y vértebras al girar el tronco) p99 ≤ 0,5 mm y máximo ≤ 1 mm.
+   huesos que deform dobla (no rígidos: costillas bajas) p99 ≤ 0,5 mm y máximo ≤ 1 mm. Las vértebras cuentan siempre como hueso (W9;
+   la inclinación lateral y la rotación del tronco aún las doblan hasta la fase 2 de W9).
    Los puntos que pasan de 3 mm se listan por pieza: hay que comprobar que el cálculo directo ya salta ahí (ver LEEME.md).
    Sale con 0 si todo está dentro, 1 si algo se pasa y 2 si no puede terminar. */
 const {abrir,preparar,espera}=require('./comun_mov.js');
 const NMAX=+(process.env.NORMAL_MAX||30)/* máximo error de la normal (grados) */,URL=process.argv[2],CUERPO=process.argv[3]||'m',QUE=(process.argv[4]||'marcha,sentadilla').split(','),N=+(process.argv[5]||23);
 if(!URL&&require.main===module){console.log('Uso: node posturas.js URL [m|f] [marcha,sentadilla,rango:shoulder|Flexión:R] [n]');process.exit(2);}
-const EN_PAGINA=`window.__kpCmp=function(s,excl){excl=new Set(excl||[]);const T=KP.trk;if(!T||!kpReady(T,s))return null;const R={};const cl=m=>{const b=BS(m.userData.sys);if(b!=='oseo'&&m.userData.sys!=='insercion')return excl.has(m.userData.c.id)?'salto':'blando';/* huesos que el propio deform dobla (costillas bajas y vértebras al girar el tronco): no son rígidos y van con claves, como las partes blandas */const e=T.em.get(m);return e&&!e.rig&&e.K.length>1?'hueso no rígido':'hueso';};
+const EN_PAGINA=`window.__kpCmp=function(s,excl){excl=new Set(excl||[]);const T=KP.trk;if(!T||!kpReady(T,s))return null;const R={};const cl=m=>{const b=BS(m.userData.sys);if(b!=='oseo'&&m.userData.sys!=='insercion')return excl.has(m.userData.c.id)?'salto':'blando';/* huesos que el propio deform dobla (costillas bajas y vértebras al girar el tronco): no son rígidos y van con claves, como las partes blandas */const e=T.em.get(m);/* W9: las vértebras ya no se doblan con la flexión y la extensión del tronco: siempre «hueso» */if(/^(Vertebra |Sacrum$)/.test(m.userData.c.en))return 'hueso';return e&&!e.rig&&e.K.length>1?'hueso no rígido':'hueso';};
   const add=(k,d,m,nd)=>{const r=R[k]||(R[k]={d:[],n:[],w:new Map(),bad:0});if(!(d>=0)){r.bad++;return;}r.d.push(d);if(nd!=null){r.n.push(nd);if(!r.wn||nd>r.wn[1])r.wn=[m,nd];}if(d>(r.w.get(m)||0))r.w.set(m,d);};
   kpPoseCPU(T,s,(A,E)=>{const cache=new Map(),seen=new Set();
     for(const e of T.es){const m=e.m;seen.add(m);const br=kpBr(T,e,s,true),rg=e.rig&&!br.a.a,a=rg?null:br.a.a.array,b=rg?null:br.b.a.array,t=br.t,C=kpCar(E,e.set,cache).elements,P=m.geometry.attributes.position.array,Nn=m.geometry.attributes.normal.array,k=cl(m),q=e.q;
