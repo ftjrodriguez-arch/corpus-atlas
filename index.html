@@ -5782,7 +5782,7 @@ function layoutPins(r){if(!PINS.length)return;PLY.rf=0;PLY.ob=[];const items=[];
     const g=pinGeo(i,s,ly,lx);i.g=g;P._nat=i.nat;P.side=s;P.ax=i.x;P.ay=i.y;P.lx=lx;P.ly=ly;P.at=g.at;
     P.el.style.left=lx+'px';P.el.style.top=(ly-P.h/2)+'px';
     P.ln.setAttribute('x1',g.ax);P.ln.setAttribute('y1',g.ay);P.ln.setAttribute('x2',i.x);P.ln.setAttribute('y2',i.y);P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);}
-  if(rgOn&&fresh&&PLY.done&&PLY.tw&&now-PLY.tw>=300&&(PLY.rgN||0)<3){const bad=pinRingPick(items);if(bad.length){for(const P of bad)P._rg=true;PLY.rgN=(PLY.rgN||0)+1;PLY.sig='';PLY.done=false;}}}
+  if(rgOn&&fresh&&PLY.done&&PLY.tw&&now-PLY.tw>=300){const bad=(PLY.rgN||0)<3?pinRingPick(items):[];if(bad.length){for(const P of bad)P._rg=true;PLY.rgN=(PLY.rgN||0)+1;PLY.sig='';PLY.done=false;}else pinNearFix(items,vb,gap);/* el ajuste de la línea junto a un punto va después de la regla de los anillos, con esta ya estable */}}
 /* v173 (AUDITORIA14): rótulos cuya línea pasa por el punto o por debajo de la caja de otro (con la colocación terminada). Devuelve los que se quedan en anillo: primero el que más líneas así tiene
    (con empate, la pieza que menos se ve); nunca la pieza elegida, las de prioridad clínica (AM_PZPRI) ni, en el tobillo, el tibioperoneo anterior. Quitar un rótulo quita las líneas suyas y las que pasaban bajo su caja */
 const PIN_MD=9,PIN_RG=!/[?&]norg\b/.test(location.search),PIN_BN=!/[?&]nobone\b/.test(location.search);
@@ -5803,6 +5803,15 @@ function pinRingPick(it){const sel=typeof amPzSelM==='function'?amPzSelM():null,
     if(!best){/* el rótulo de la línea es de los que no se tocan: se quita el de la caja si se puede */const e=E.find(e=>e.bx&&!prot(e.c));if(!e)break;best={a:e.c};}
     out.push(best.a.P);const x=best.a;E=E.filter(e=>e.a!==x&&!(e.c===x&&(e.bx||e.cr)));}
   return out;}
+/* v173 (AUDITORIA19): con la colocación terminada, si la línea de un rótulo pasa a menos de 6 px del punto de otro rótulo, su caja se lleva al hueco libre de la misma columna más cercano a la altura de su punto, y que menos piezas tape, donde su línea no pase junto a ningún punto, no cruce otra línea ni atraviese otra caja (pelvis de frente en el teléfono: la línea del sacroespinoso pasaba a 4,8 px del punto del sacrotuberoso y parecía acabar en él). Devuelve true si movió alguna caja */
+function pinNearFix(it,H,gap){const key=PLY.s0+'#'+PLY.sig+'#'+it.map(i=>i.g?Math.round(i.g.y):'-').join(',');if(PLY.nfK===key)return false;/* sin nada que arreglar con esta colocación: no se vuelve a buscar en cada fotograma */const sp=(ax,ay,bx,by,px,py)=>{const vx=bx-ax,vy=by-ay,L2=vx*vx+vy*vy||1;let t=((px-ax)*vx+(py-ay)*vy)/L2;t=t<0?0:t>1?1:t;return Math.hypot(ax+t*vx-px,ay+t*vy-py);};
+  const nr=(g,x,y)=>sp(g.ax,g.ay,g.px,g.py,x,y),cr=(g,h)=>{const d=(p,q,r,s,t,u)=>(t-p)*(s-q)-(r-p)*(u-q);const d1=d(h.ax,h.ay,h.px,h.py,g.ax,g.ay),d2=d(h.ax,h.ay,h.px,h.py,g.px,g.py),d3=d(g.ax,g.ay,g.px,g.py,h.ax,h.ay),d4=d(g.ax,g.ay,g.px,g.py,h.px,h.py);return((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0));};
+  const thr=(g,q)=>{const L=Math.hypot(g.px-g.ax,g.py-g.ay),n=Math.max(2,Math.ceil(L/2));for(let k=1;k<n;k++){const x=g.ax+(g.px-g.ax)*k/n,y=g.ay+(g.py-g.ay)*k/n;if(x>q.l-1&&x<q.r+1&&y>q.t-1&&y<q.b+1)return true;}return false;};
+  const bad=(a,g)=>{for(const o of it){if(o===a||!o.g)continue;if(Math.hypot(a.x-o.x,a.y-o.y)>4&&nr(g,o.x,o.y)<6)return true;if(cr(g,o.g)||thr(g,o.g))return true;}return false;};
+  for(const a of it){if(!a.g)continue;if(!it.some(c=>c!==a&&c.g&&Math.hypot(a.x-c.x,a.y-c.y)>4&&nr(a.g,c.x,c.y)<6))continue;
+    const col=it.filter(o=>o!==a&&o.g&&o.g.s===a.g.s),lo=pinYLo(a,H),hi=pinYHi(a,H);let best=null;
+    for(let y=Math.ceil(lo);y<=hi;y++){if(col.some(o=>Math.abs(o.g.y-y)<Math.max(gap,(a.h+o.h)/2+4)))continue;const g=pinGeo(a,a.g.s,y,a.g.l);if(bad(a,g)||col.some(o=>thr(o.g,g)))continue;let m=0;for(const S of it.map(o=>o.sm).concat((PLY.ob||[]).map(o=>o.sm))){if(!S||S.x1<g.l||S.x0>g.r||S.y1<g.t||S.y0>g.b)continue;for(let q=0;q<S.p.length;q+=2)if(S.p[q]>g.l&&S.p[q]<g.r&&S.p[q+1]>g.t&&S.p[q+1]<g.b)m++;}const d=Math.abs(y-a.y)+60*m;/* mejor un hueco que no tape piezas (60 por punto de muestra tapado) */if(!best||d<best.d)best={y,d,g};}
+    if(best){a.P._ly=best.y;a.ly=best.y;a.g=best.g;return true;}}PLY.nfK=key;return false;}
 /* geometría de un rótulo: caja y punto de salida de la línea (borde interior de la caja; si el punto queda bajo la caja, borde de arriba o de abajo) */
 function pinGeo(i,s,y,lx,g){g=g||{};const l=lx,rr=l+i.w,t=y-i.h/2,b=y+i.h/2;g.l=l;g.r=rr;g.t=t;g.b=b;g.y=y;g.s=s;g.px=i.x;g.py=i.y;
   if(s?i.x<l-2:i.x>rr+2){g.ax=s?l-2:rr+2;g.ay=y;g.at=0;}else{g.ax=Math.min(rr-4,Math.max(l+4,i.x));g.ay=i.y<y?t-2:b+2;g.at=i.y<y?-1:1;}return g;}
