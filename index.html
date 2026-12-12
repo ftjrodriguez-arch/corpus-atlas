@@ -5728,6 +5728,8 @@ function pinVisBot(r){const t=performance.now();if(t-PLY.vbT>250||t<PLY.vbT){PLY
 function pinRm(r){const t=performance.now();if(t-PLY.rmT<500&&t>=PLY.rmT)return PLY.rm;PLY.rmT=t;let m=0;const cv=renderer.domElement.getBoundingClientRect();
   for(const e of document.querySelectorAll('.tools,.legend')){if(e.offsetParent===null)continue;const q=e.getBoundingClientRect();if(q.width<1||q.left>=cv.right||q.right<=cv.right-120||q.bottom<=cv.top||q.top>=cv.bottom)continue;m=Math.max(m,cv.right-q.left+4);}
   return PLY.rm=m;}
+/* v173 (AUDITORIA17): 1 si la cámara está exactamente en su objetivo y las piezas separadas del taller en su sitio. Va en las firmas de la colocación: el cálculo quieto se rehace al llegar, con las posiciones finales */
+function pinCamQuiet(){if(orb.th!==orb.T.th||orb.ph!==orb.T.ph||orb.r!==orb.T.r||!orb.tgt.equals(orb.T.tgt))return 0;if(typeof AM!=='undefined'&&AM.on&&AM.seps)for(const m of AM.seps){const t=m.userData.offT;if(t&&!m.position.equals(t))return 0;}return 1;}
 function pinHide(P){P.el.hidden=true;P.ln.style.display=P.dot.style.display='none';}
 /* v173 (AUDITORIA10): puntos de la propia pieza en pantalla (14 vértices repartidos, índices fijos por pieza) para que ninguna caja de rótulo tape una lámina o un ligamento
    (colateral tibial: las cajas de sus dos porciones quedaban encima de las propias porciones). Solo las piezas articulares; los huesos son grandes y las cajas van en los bordes */
@@ -5748,21 +5750,21 @@ function layoutPins(r){if(!PINS.length)return;PLY.rf=0;PLY.ob=[];const items=[];
   const mx=typeof amPzMax==='function'?amPzMax():0;
   /* v173 (AUDITORIA13): tobillo de frente en el teléfono: el peroneoastragalino anterior queda como anillo sin caja (su punto está casi bajo el del calcaneoperoneo y las dos cajas juntas no dejaban ver cuál es cuál; con el calcaneoperoneo como anillo la línea del anterior seguía pasando a 2 px de su punto); de lado conserva su nombre */
   /* v173 (AUDITORIA14): regla de los anillos. Si la línea de un rótulo pasa por el punto o por debajo de la caja de otro, ese rótulo se queda en anillo (sin caja): se decide con la colocación terminada (`pinRingPick`) y se repite la colocación sin él; la marca `_rg` se borra cuando cambia la firma de los puntos (`PLY.s0`) */
-  const rgOn=typeof AM!=='undefined'&&AM.on&&AM.sec==='pz'&&!!AM.mod&&PIN_RG;let s0=Math.round(r.width)+'|'+Math.round(vb)+'|'+(teach?1:0)+'|'+(rgOn?1:0);for(const i of items)s0+='|'+i.P.txt.length+','+i.w+','+i.h+','+Math.round(i.x/2)+','+Math.round(i.y/2);
-  if(s0!==PLY.s0){PLY.s0=s0;PLY.rgN=0;for(const P of PINS)P._rg=false;}
+  const rgOn=typeof AM!=='undefined'&&AM.on&&AM.sec==='pz'&&!!AM.mod&&PIN_RG;const cq=pinCamQuiet();let s0=Math.round(r.width)+'|'+Math.round(vb)+'|'+(teach?1:0)+'|'+(rgOn?1:0)+'|'+cq;for(const i of items)s0+='|'+i.P.txt.length+','+i.w+','+i.h+','+Math.round(i.x*10)+','+Math.round(i.y*10);
+  if(s0!==PLY.s0){PLY.s0=s0;PLY.s0T=performance.now();PLY.rgN=0;for(const P of PINS)P._rg=false;}const fresh=items.every(i=>!i.P.amB||(i.P.canT||0)>PLY.s0T),calm=fresh&&performance.now()-(PLY.s0T||0)>250;/* v173 (AUDITORIA17): «fresh»: el área de cada pieza (pinCanto, cada 350 ms) ya se midió con los puntos quietos; el límite y la regla de los anillos desempatan por el área y, medida a media vuelta de la cámara, el desempate cambiaba según la sesión (popliteoperoneo 202 px² frente a cápsula tibioperonea 200 px² en la rodilla de frente) */
   const fz=mx&&AM.mod&&AM.mod.id==='tobillo'&&Math.abs(Math.sin(orb.th))<.5?items.filter(i=>/^Anterior talofibular ligament$/.test(i.P.m.userData.c.en)):[];if(rgOn)for(const i of items)if(i.P._rg&&!fz.includes(i))fz.push(i);const nrg=rgOn?fz.filter(i=>i.P._rg).length:0;/* la caja que deja un rótulo pasado a anillo no la ocupa otra pieza (volvía a cambiar el reparto de la rodilla) */for(const i of fz)items.splice(items.indexOf(i),1);
-  if((mx&&items.length>mx-nrg)||fz.length){const sel=typeof amPzSelM==='function'?amPzSelM():null,pri=typeof AM!=='undefined'&&AM.on&&AM.mod&&typeof AM_PZPRI!=='undefined'?AM_PZPRI[AM.mod.id]:null,/* v173 (AUDITORIA12): los ligamentos que se lesionan más (tobillo del teléfono: peroneoastragalino anterior y calcaneoperoneo) conservan su caja antes que los huesos */sc=i=>i.P.m===sel?1e12:(pri&&pri.test(i.P.m.userData.c.en)?1e9:0)+(i.P.ar||0)*(i.P._full?2.5:1);items.sort((a,b)=>sc(b)-sc(a));
+  if((mx&&items.length>mx-nrg)||fz.length){const sel=typeof amPzSelM==='function'?amPzSelM():null,pri=typeof AM!=='undefined'&&AM.on&&AM.mod&&typeof AM_PZPRI!=='undefined'?AM_PZPRI[AM.mod.id]:null,/* v173 (AUDITORIA12): los ligamentos que se lesionan más (tobillo del teléfono: peroneoastragalino anterior y calcaneoperoneo) conservan su caja antes que los huesos */sc=i=>i.P.m===sel?1e12:(pri&&pri.test(i.P.m.userData.c.en)?1e9:0)+(i.P.ar||0)*(i.P._full&&!calm?2.5:1);/* v173 (AUDITORIA17): la ventaja de la que ya tenía caja (2,5) solo vale mientras los puntos se mueven; quietos (250 ms sin cambiar), manda el área: antes el reparto final dependía de qué piezas tenían caja durante el giro de la cámara */items.sort((a,b)=>sc(b)-sc(a)||PINS.indexOf(a.P)-PINS.indexOf(b.P));
     for(const i of fz.concat(mx?items.splice(Math.max(1,mx-nrg)):[])){const P=i.P;P._full=false;P.ok=false;P.el.hidden=true;P.ln.style.display='none';P.dot.style.display='';P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);P.dot.setAttribute('class','hu');P.dot.setAttribute('r','3.6');PLY.ob.push({x:i.x,y:i.y,P,sm:i.sm});}
     items.sort((a,b)=>PINS.indexOf(a.P)-PINS.indexOf(b.P));}
   for(const i of items){const P=i.P;P._full=true;P.el.hidden=false;P.ln.style.display=P.dot.style.display='';P.dot.removeAttribute('class');P.dot.setAttribute('r','3.2');}
   if(!items.length)return;
-  const rm=pinRm(r),W=r.width;let sig=Math.round(W)+'|'+Math.round(vb)+'|'+(teach?1:0);for(const i of items)sig+='|'+i.P.txt.length+','+i.w+','+i.h+','+Math.round(i.x/2)+','+Math.round(i.y/2);
+  const rm=pinRm(r),W=r.width;let sig=Math.round(W)+'|'+Math.round(vb)+'|'+(teach?1:0)+'|'+cq;for(const i of items)sig+='|'+i.P.txt.length+','+i.w+','+i.h+','+Math.round(i.x*10)+','+Math.round(i.y*10);/* v173 (AUDITORIA17): firmas a 0,1 px (antes, 2 px): la cámara y las piezas separadas se acercan a su sitio poco a poco, y con 2 px el cálculo quieto empezaba con los puntos aún moviéndose por debajo del píxel; el resultado dependía del fotograma en que empezaba */
   const now=performance.now();let still=sig===PLY.sig;/* v173 (AUDITORIA11): rótulos nuevos con la misma firma que los anteriores (se quitan y se vuelven a crear al cambiar de sección y volver) no tienen colocación guardada: cada caja caía a la altura de su punto y se solapaban (dedos de lado, teléfono) */if(still&&items.some(i=>i.P._s==null))still=false;if(!still){PLY.sig=sig;PLY.sigT=now;PLY.done=false;PLY.cs=null;PLY.tw=0;}
   /* lado de cada rótulo: el de su punto; en movimiento, un punto a menos de PIN_HYS·W del centro sigue en la columna que tenía */
   for(const i of items){const n=i.x>=cx+(i.P.amB==='oseo'&&typeof AM!=='undefined'&&AM.on&&AM.mod&&AM.mod.id==='muneca'&&Math.abs(Math.sin(orb.th))<.5?Math.max(6,.012*W):0)?1:0,P=i.P;/* un hueso de la muñeca a menos de 6 px (1,2 % del ancho) a la derecha del centro (el radio) cuenta como central y va a la izquierda: su línea cruzaba el cúbito. Solo ese caso: con cualquier punto la columna contraria sube en el escritorio */i.nat=!still&&P._nat!=null&&Math.abs(i.x-cx)<PIN_HYS*W?P._nat:n;}
   const sv=(k,l)=>{for(const i of items){i.P[k]=i.s;i.P[l]=i.ly;}},ld=(k,l)=>{for(const i of items){i.s=i.P[k];i.ly=i.P[l];}};
   if(!still){/* en movimiento: parte de la colocación anterior y como mucho PIN_BM ms */
-    pinWarm(items,vb);const st=PLY.mv;st.q=0;st.it=0;st.lim=null;pinSolve(items,W,vb,cx,gap,pad,rm,st,PIN_BM);sv('_s','_ly');}
+    pinWarm(items,vb);const st=PLY.mv;st.q=0;st.it=0;st.lim=null;st.pr=null;pinSolve(items,W,vb,cx,gap,pad,rm,st,PIN_BM);sv('_s','_ly');}
   else if(!PLY.done&&now-PLY.sigT>200){/* quieta: cálculo completo en trozos de PIN_BQ ms por fotograma, primero desde el reparto de partida y luego
       desde la colocación que traía el movimiento; se queda la de menor coste (con empate, la del reparto de partida) */
     if(!PLY.cs){pinStart(items,vb,gap);sv('_cs','_cly');for(const i of items){i.s=i.nat;i.ly=Math.min(pinYHi(i,vb),Math.max(pinYLo(i,vb),i.y));}sv('_ws','_wly');
@@ -5780,7 +5782,7 @@ function layoutPins(r){if(!PINS.length)return;PLY.rf=0;PLY.ob=[];const items=[];
     const g=pinGeo(i,s,ly,lx);i.g=g;P._nat=i.nat;P.side=s;P.ax=i.x;P.ay=i.y;P.lx=lx;P.ly=ly;P.at=g.at;
     P.el.style.left=lx+'px';P.el.style.top=(ly-P.h/2)+'px';
     P.ln.setAttribute('x1',g.ax);P.ln.setAttribute('y1',g.ay);P.ln.setAttribute('x2',i.x);P.ln.setAttribute('y2',i.y);P.dot.setAttribute('cx',i.x);P.dot.setAttribute('cy',i.y);}
-  if(rgOn&&PLY.done&&PLY.tw&&now-PLY.tw>=300&&(PLY.rgN||0)<3){const bad=pinRingPick(items);if(bad.length){for(const P of bad)P._rg=true;PLY.rgN=(PLY.rgN||0)+1;PLY.sig='';PLY.done=false;}}}
+  if(rgOn&&fresh&&PLY.done&&PLY.tw&&now-PLY.tw>=300&&(PLY.rgN||0)<3){const bad=pinRingPick(items);if(bad.length){for(const P of bad)P._rg=true;PLY.rgN=(PLY.rgN||0)+1;PLY.sig='';PLY.done=false;}}}
 /* v173 (AUDITORIA14): rótulos cuya línea pasa por el punto o por debajo de la caja de otro (con la colocación terminada). Devuelve los que se quedan en anillo: primero el que más líneas así tiene
    (con empate, la pieza que menos se ve); nunca la pieza elegida, las de prioridad clínica (AM_PZPRI) ni, en el tobillo, el tibioperoneo anterior. Quitar un rótulo quita las líneas suyas y las que pasaban bajo su caja */
 const PIN_RG=!/[?&]norg\b/.test(location.search),PIN_BN=!/[?&]nobone\b/.test(location.search);
@@ -5854,14 +5856,18 @@ function pinSolve(it,W,H,cx,gap,pad,rm,st,budget){const T0=performance.now(),n=i
           const g1=pinGeo(a,a.s,ya,lxOf(a,a.s)),g2=pinGeo(b,b.s,yb,lxOf(b,b.s));G[k]=g1;G[j]=g2;const n2=costOf(k,g1,1e12)+costOf(j,g2,1e12)-pc(g1,a,g2,b);
           if(n2<old-0.5){a.ly=ya;b.ly=yb;st.sw=true;break;}G[k]=sk;G[j]=sj;}}}
       st.a=0;st.b=1;if(!st.sw)return true;st.sw=false;st.q=0;}
-    if(st.it++>=lim)return true;
-    /* mover un rótulo (por turnos: el fotograma siguiente sigue por el siguiente) */
-    const k=st.k%n;st.k=k+1;const i=it[k];let best=costOf(k,G[k],1e12),bs=i.s,by=i.ly,cut=false;
+    if(st.it>=lim)return true;
+    /* mover un rótulo (por turnos: el fotograma siguiente sigue por el siguiente).
+       v173 (AUDITORIA17): con la imagen quieta, si el tiempo corta el barrido de alturas de un rótulo, no se aplica lo hallado a medias: el fotograma siguiente
+       sigue el mismo barrido desde donde se cortó (`st.pr`). Antes se aplicaba la mejor altura parcial y se pasaba al rótulo siguiente, y el resultado dependía
+       de dónde caía el corte (de la velocidad de la máquina en ese momento): la misma toma daba rótulos distintos según la sesión */
+    const mv=st===PLY.mv,k=st.k%n,i=it[k],R0=!mv&&st.pr&&st.pr.k===k?st.pr:null;let best=R0?R0.best:costOf(k,G[k],1e12),bs=R0?R0.bs:i.s,by=R0?R0.by:i.ly,cut=false,ci=0;
     const lo=yLo(i),hi=yHi(i),C=new Set();const add=y=>{if(y>=lo&&y<=hi)C.add(Math.round(y*2)/2);};
-    const mv=budget===PIN_BM,R=mv?120:300;add(i.y);add(lo);add(hi);for(let y=Math.max(lo,i.y-R);y<=Math.min(hi,i.y+R);y+=6)add(y);if(mv)for(let y=Math.max(lo,i.ly-R);y<=Math.min(hi,i.ly+R);y+=6)add(y);
+    const R=mv?120:300;add(i.y);add(lo);add(hi);for(let y=Math.max(lo,i.y-R);y<=Math.min(hi,i.y+R);y+=6)add(y);if(mv)for(let y=Math.max(lo,i.ly-R);y<=Math.min(hi,i.ly+R);y+=6)add(y);
     for(let j=0;j<n;j++){if(j===k)continue;const q=it[j],sep=Math.max(gap,(i.h+q.h)/2+4)+.5;add(G[j].y-sep);add(G[j].y+sep);add(q.y-i.h/2-4);add(q.y+i.h/2+4);}
     for(const s of [i.nat,1-i.nat]){if(s!==i.nat&&best<(mv&&PIN_SW?1e5:sw(i)))continue;/* la columna del otro lado solo si en la suya queda un defecto de ese tamaño (en movimiento, solo para no solapar cajas) */const lx=lxOf(i,s);let c8=0;
-      for(const y of C){if(s===i.s&&y===i.ly)continue;if((++c8&7)===0&&out()){cut=true;break;}pinGeo(i,s,y,lx,tmp);const c=costOf(k,tmp,best-0.5)+(mv&&s!==i.s?PIN_SW:0);if(c<best-0.5){best=c;bs=s;by=y;}}if(cut)break;}
+      for(const y of C){if(s===i.s&&y===i.ly)continue;ci++;if(R0&&ci<=R0.ci)continue;if((++c8&7)===0&&out()){cut=true;ci--;break;}pinGeo(i,s,y,lx,tmp);const c=costOf(k,tmp,best-0.5)+(mv&&s!==i.s?PIN_SW:0);if(c<best-0.5){best=c;bs=s;by=y;}}if(cut)break;}
+    if(cut&&!mv){st.pr={k,best,bs,by,ci};return false;}st.pr=null;st.it++;st.k=k+1;
     if(bs!==i.s||by!==i.ly){i.s=bs;i.ly=by;pinGeo(i,bs,by,lxOf(i,bs),G[k]);st.q=0;}else if(!cut)st.q++;}}
 /* v173 (AUDITORIA12): el rótulo del eje («Eje laterolateral») no se monta sobre las cajas de los rótulos (dedos de lado en el teléfono: la caja del 2.º metacarpiano lo tapaba).
    Si se monta, prueba otras posiciones (a la derecha de la columna izquierda, a la izquierda de la derecha, más arriba o más abajo) y se queda con la que menos tapa */
@@ -11159,6 +11165,8 @@ function cvRect(now){if(!CVR||now-CVRt>250||now<CVRt){CVR=cv.getBoundingClientRe
 function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;last=now;return;}/* lienzo oculto o sin tamaño: no se dibuja (evita búferes de tamaño cero) */const raw=(now-last)/1000;const dt=Math.min(0.05,raw);last=now;dprTick(raw);if(typeof shadowsTick==='function')try{shadowsTick(dt);}catch(_){}const k=1-Math.pow(0.0008,dt);
   planeInvSync();
   orb.th+=(orb.T.th-orb.th)*k;orb.ph+=(orb.T.ph-orb.ph)*k;orb.r+=(orb.T.r-orb.r)*k;orb.tgt.lerp(orb.T.tgt,k);
+  /* v173 (AUDITORIA17): al llegar casi al objetivo, la cámara se pone exactamente en él (el salto es de milésimas de píxel). Antes se quedaba a 1e-7 de él, en un sitio distinto en cada sesión según los fotogramas, y los rótulos del taller, que dependen de diferencias de milésimas de píxel, cambiaban de una sesión a otra */
+  if(Math.abs(orb.T.th-orb.th)<2e-5)orb.th=orb.T.th;if(Math.abs(orb.T.ph-orb.ph)<2e-5)orb.ph=orb.T.ph;if(Math.abs(orb.T.r-orb.r)<1e-5)orb.r=orb.T.r;if(orb.tgt.distanceToSquared(orb.T.tgt)<1e-10)orb.tgt.copy(orb.T.tgt);
   camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.tgt.y+orb.r*Math.cos(orb.ph),orb.tgt.z+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));camera.lookAt(orb.tgt);
   camLight.position.copy(camera.position);
   if(spin) orb.T.th+=dt*0.5;
@@ -13117,7 +13125,8 @@ function amSetCut(on){AM.cutOn=!!on;if(!on){if(typeof sectLocalOff==='function')
 /* el corte conserva el lado con menor coordenada: se mira desde el lado retirado, igual en los dos miembros */
 function amCutView(){const c=AM.mod.cortes[AM.cut],v={sag:[1.5,1.45],fro:[0,1.45],tra:[0,.28]}[c.pl];amFit();const a=v[0]-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=v[1];const p=amCutC(),h=AM_V[AM.mod.id][1]*(c.pl==='tra'?.55:.85);amCenter(p.clone(),h);}
 function amClear(){for(const m of AM.hl){m.userData.hint=false;m.userData.pzh=false;refreshState(m);}AM.hl=[];for(const P of AM.pins){if(PINS.includes(P))removePin(P);delete P.m.userData.pinTxt;}AM.pins=[];clearLm();}
-function amMark(ens,b,hint){let n=0;for(const en of ens){const L=meshes.filter(m=>m.userData.c.en===en&&BS(m.userData.sys)===b&&sexOk(m.userData.sys)&&amOwn(m.userData.c));
+const amIdCmp=(a,b)=>{const x=a.userData.c.id,y=b.userData.c.id;return x<y?-1:x>y?1:0;};
+function amMark(ens,b,hint){let n=0;for(const en of ens){const L=meshes.filter(m=>m.userData.c.en===en&&BS(m.userData.sys)===b&&sexOk(m.userData.sys)&&amOwn(m.userData.c)).sort(amIdCmp);
     for(const m of L)if(hint){m.userData.hint=true;m.userData.pzh=AM.sec==='pz';refreshState(m);AM.hl.push(m);}
     const m=L.find(x=>x.visible)||L[0];if(m&&n<(isPhone()?(AM.mod&&AM.mod.id==='lumbar'?6:4):7)/* v173 (AUDITORIA15): la columna lumbar del teléfono nombra de T12 a L5, no solo hasta L3 */&&!PINS.some(P=>P.m===m)){n++;m.userData.pinTxt=m.userData.c.es;m.userData.pinShort=true;const a=PINS.length,i=amAnchor(m,b);addPin(m,new V3().fromBufferAttribute(m.geometry.attributes.position,i));if(PINS.length>a){const P=PINS[PINS.length-1];P.amI=i;P.amB=b;P.amG=m.geometry;P.amN=m.geometry.attributes.position.count;AM.pins.push(P);}}}}
 /* la etiqueta se apoya en un vértice de la propia pieza, que la acompaña al moverse; en los huesos, cerca de la articulación */
@@ -13129,7 +13138,9 @@ function amAnchor(m,b){const P=m.geometry.attributes.position,n=P.count,st=Math.
    (rayo cámara→vértice contra los demás huesos y contra la propia pieza); si no hay ninguno, el rótulo no se enseña (`P.camOcc`). `?nocam` lo apaga para medir */
 const AM_ANCAM={lumbar:/^Vertebra L5$/,rodilla:/^Tibia$/},PIN_CA=!/[?&]nocam\b/.test(location.search),AM_CRC=new THREE.Raycaster();
 function amCamAnchor(P){const now=performance.now(),G=P.m.geometry,k=Math.round(orb.th*10)+'|'+Math.round(orb.ph*10)+'|'+P.amI0+'|'+(AM.sec==='pz'&&AM.pz?Math.round(AM.pz.k*10):0)+'|'+(AM.sep?1:0);
-  if(P._camK===k&&!(AM.play&&now-P._camT>700))return false;P._camK=k;P._camT=now;
+  /* v173 (AUDITORIA17): con la misma clave redondeada, se vuelve a calcular una vez con la cámara exacta (a los 250 ms): si el cálculo se había hecho durante el giro, el ancla dependía del fotograma en que cayó */
+  const kx=orb.th.toFixed(4)+'|'+orb.ph.toFixed(4)+'|'+(AM.sec==='pz'&&AM.pz?(+AM.pz.k||0).toFixed(3):0);
+  if(P._camK===k&&!(AM.play&&now-P._camT>700)&&!(P._camX!==kx&&now-P._camT>250))return false;P._camK=k;P._camT=now;P._camX=kx;
   const pa=G.attributes.position,n=pa.count,P0=new V3().fromBufferAttribute(pa,P.amI0),bs=[];P.m.updateWorldMatrix(true,false);
   for(const m of meshes)if(m!==P.m&&m.visible&&BS(m.userData.sys)==='oseo')bs.push(m);
   const o=camera.position,w=new V3(),d=new V3(),free=(i,own)=>{w.fromBufferAttribute(pa,i).applyMatrix4(P.m.matrixWorld);d.copy(w).sub(o);const L=d.length();AM_CRC.set(o,d.normalize());AM_CRC.near=0;
@@ -13407,7 +13418,7 @@ const amPzG=()=>{const G=amPzGroups();return G[Math.min(AM.pz.g,G.length-1)];};
 /* piezas del grupo: huesos del módulo y todas las de «lig» (rodete, cápsula, ligamentos, discos) */
 function amPzList(){const M=AM.mod,g=amPzG();return (g.huesos?g.huesos.map(en=>({en,b:'oseo',t:(M.huesos.find(x=>x.en===en)||{}).t})):M.huesos.map(h=>({en:h.en,b:'oseo',t:h.t}))).concat(M.lig.filter(l=>(!g.lig||g.lig.test(l.en))&&!(AM_PZX[M.id]&&AM_PZX[M.id].test(l.en))).map(l=>({en:l.en,b:'articular',t:l.f})));}
 function amPzBuild(){const M=AM.mod,P=AM.pz,id=M.id,H=AM_V[id][1],sx=romSide==='L'?1:-1,cen=amCen(),T=(AM_PZT[id]||[])[P.g]||{},K=cen?AM_CEN[id][2]:null,off=new Map(),pm=new Map(),rec=[];
-  for(const p of amPzList()){const ms=meshes.filter(m=>m.userData.c.en===p.en&&BS(m.userData.sys)===p.b&&sexOk(m.userData.sys)&&amOwn(m.userData.c));if(!ms.length)continue;pm.set(p.b+'|'+p.en,ms);ms.forEach(m=>{m.geometry.computeBoundingBox();rec.push({m,p,c:m.geometry.boundingBox.getCenter(new V3()),r:m.geometry.boundingBox.getSize(new V3()).length()*.35});});}
+  for(const p of amPzList()){const ms=meshes.filter(m=>m.userData.c.en===p.en&&BS(m.userData.sys)===p.b&&sexOk(m.userData.sys)&&amOwn(m.userData.c)).sort(amIdCmp);/* v173 (AUDITORIA17): por id (el orden de «meshes» cambia con el orden de carga; en la pelvis el rótulo del intercornual iba a un lado u otro según la sesión) */if(!ms.length)continue;pm.set(p.b+'|'+p.en,ms);ms.forEach(m=>{m.geometry.computeBoundingBox();rec.push({m,p,c:m.geometry.boundingBox.getCenter(new V3()),r:m.geometry.boundingBox.getSize(new V3()).length()*.35});});}
   const lg=rec.filter(x=>x.p.b==='articular'),O=cen?amP0().clone():(lg.length?lg.reduce((a,x)=>a.add(x.c),new V3()).divideScalar(lg.length):(AM.piv||amPivot()).clone());
   const rad=(c,r)=>{const u=c.clone().sub(O);if(u.length()<.012)u.set(sx,.35,.6);return u.normalize().multiplyScalar(r);};
   const dB=new V3(...(id==='hombro'||id==='cadera'?[sx*1.4,-.4,0]:id==='dedospie'?[0,0,.6]:id==='pulgar'?[sx*.5,-.5,0]:[0,-(id==='dedos'?.5:1),0])).normalize().multiplyScalar(.42*H),rx=AM_V[id][2];
