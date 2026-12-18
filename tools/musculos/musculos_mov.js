@@ -120,7 +120,7 @@ const RANGO={'cadera|Flexión':'120° activos con la rodilla flexionada (AAOS en
  'antebrazo|Supinación':'85° (CDC, Soucie 2011: 85,0° H y 90,6° M)',
  'codo|Flexión':`150° medidos en la malla (${HEN})`,'codo|Extensión':'0° es la extensión completa; el modelo llega a unos 3° de flexión',
  'rodilla|Extensión':'0° (hiperextensión máxima del simulador: 10°; por encima de unos 5–10° se habla de genu recurvatum)',
- 'dedos|Flexión':'MCF 0–90°, IFP 0–100°, IFD 0–90° (AAOS) o 0–70° (AMA) según Norkin y White, tabla 7-1; el modelo llega a 80° en la IFD',
+ 'pulgar|Flexión':'CMC 15°, MCF 50°, IF 80° (Norkin y White, tabla 7-1)','dedos|Flexión':'MCF 0–90°, IFP 0–100°, IFD 0–90° (AAOS) o 0–70° (AMA) según Norkin y White, tabla 7-1; el modelo llega a 80° en la IFD',
  'dedos|Extensión':`MCF 45° en el simulador; 0° en la ${HEN} (dedos de Richard y Parry); otras fuentes describen hiperextensión de la MCF (sin confirmar). Fuera del perfil de movilidad`,
  'pulgar|Extensión':`IF 20° de hiperextensión en el simulador; 0° en MCF e IF en la ${HEN}. Fuera del perfil de movilidad`,
  'atm|Apertura':'40–50 mm entre incisivos (el simulador muestra 30° de rotación, sin el deslizamiento del cóndilo)'};
@@ -192,7 +192,7 @@ const MANO={'dedos|Flexión':{
      'Extensor indicis':{nota:'se alarga pasivamente (sin confirmar si frena la MCF como el extensor de los dedos)'},'Extensor digiti minimi':{nota:'se alarga pasivamente (sin confirmar si frena la MCF como el extensor de los dedos)'}},
    estab:[['Extensor carpi radialis brevis','sinérgico de los flexores: mantiene la muñeca en ligera extensión; sin él, cerrar el puño flexiona la muñeca y el puño pierde fuerza (Kapandji I, fig. 73; Neumann, fig. 8.61). Que trabaje en isométrica es una inferencia (sin confirmar)'],
      ['Extensor carpi radialis longus','sinérgico de los flexores, como el corto (Kapandji I, fig. 73). Que trabaje en isométrica es una inferencia (sin confirmar)']]},
- 'pulgar|Flexión':{estab:[['Extensor pollicis longus','posible estabilizador del pulgar (suposición, sin confirmar); el abductor largo estabilizaría la trapeciometacarpiana (sin confirmar)']]}};
+ 'pulgar|Flexión':{ant:{'Extensor pollicis longus':{nota:'se alarga; posible estabilizador del pulgar (suposición, sin confirmar). El abductor largo estabilizaría la trapeciometacarpiana (sin confirmar)'}}}};
 for(const k in MANO){const M=MOV[k],X=MANO[k];if(!M)throw new Error('falta '+k);
   for(const en in X.saca||{}){const i=M.ag.findIndex(a=>a.en===en);if(i<0)throw new Error('falta '+en);const a=M.ag.splice(i,1)[0];M.ant.unshift({en,es:a.es,...X.saca[en]});}
   for(const en in X.nota||{}){const a=M.ag.find(a=>a.en===en);if(a)a.nota=X.nota[en];}

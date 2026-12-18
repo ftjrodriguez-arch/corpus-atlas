@@ -7041,7 +7041,7 @@
    "n": "Flexión",
    "articulacion": "Pulgar",
    "plano": "frontal",
-   "rango": "50°",
+   "rango": "CMC 15°, MCF 50°, IF 80° (Norkin y White, tabla 7-1)",
    "partida": "de pie, posición anatómica",
    "cadena": "abierta",
    "gravedad": "en contra",
@@ -7100,7 +7100,8 @@
      "es": "Músculo extensor largo del pulgar",
      "contr": "pas",
      "longitud": "se alarga",
-     "biart": true
+     "biart": true,
+     "nota": "se alarga; posible estabilizador del pulgar (suposición, sin confirmar). El abductor largo estabilizaría la trapeciometacarpiana (sin confirmar)"
     },
     {
      "en": "Extensor pollicis brevis",
@@ -7113,16 +7114,6 @@
      "es": "Músculo abductor largo del pulgar",
      "contr": "pas",
      "longitud": "se alarga"
-    }
-   ],
-   "estabilizadores": [
-    {
-     "en": "Extensor pollicis longus",
-     "es": "Músculo extensor largo del pulgar",
-     "papel": "sinergista estabilizador",
-     "contr": "sin confirmar",
-     "longitud": "casi constante",
-     "nota": "posible estabilizador del pulgar (suposición, sin confirmar); el abductor largo estabilizaría la trapeciometacarpiana (sin confirmar)"
     }
    ],
    "revision": "pendiente de revisión profesional"
