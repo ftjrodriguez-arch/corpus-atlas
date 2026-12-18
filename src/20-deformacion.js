@@ -133,6 +133,24 @@ const DIGP=[[/^(Palmar metacarpophalangeal ligaments|Annular pulleys? A1 of (fin
 function digP(m){const u=m.userData;if(u.dpG===m.geometry)return u.dp;u.dpG=m.geometry;u.dp=null;const T=u.c&&!/oseo|insercion/.test(u.sys)&&DIGP.find(t=>t[0].test(u.c.en));if(!T)return null;const I=insBones(m);if(!I){u.dpG=null;return null;}
   const f=I.bone.map(b=>{const r=b&&/(first|second|third|fourth|fifth) (?:metacarpal|metatarsal|finger)/i.exec(b.userData.c.en);return r?DIG_N[r[1].toLowerCase()]:0;});return u.dp={f,of:I.of,lv:T[1],sl:T[2],foot:/foot|great toe|Plantar inter/.test(u.c.en)};}
 const DIG_RK={mcp:1,pip:2,dip:3,mtp:1};
+/* B2b (2026-12-18): tendones flexores largos de los dedos (superficial, profundo y flexor largo del pulgar). Lo que en reposo está pegado
+   (≤ 4 mm) a una falange distal a la articulación sigue entero a esa falange, como el tendón dentro de su vaina y sus poleas. Con el reparto
+   por cercanía, la punta del superficial entraba en la falange media al flexionar la IFP (hasta 3,5 mm) */
+const DIGT=/^(Flexor digitorum profundus|Humero-ulnar head of flexor digitorum superficialis|Flexor pollicis longus)$/,DIGT_R=0.004,DIGT_IT=+(new URLSearchParams(location.search).get('digtit')||12);
+function digTenNear(m){const u=m.userData;if(u.dtG===m.geometry)return u.dt;u.dtG=m.geometry;u.dt=null;const sd=u.c.side,B=[];
+  for(const b of meshes){const c=b.userData.c;if(!c||BS(b.userData.sys)!=='oseo'||c.side!==sd||!sexOk(b.userData.sys))continue;const r=/^(Proximal|Middle|Distal) phalanx of (\w+) finger of hand$/.exec(c.en);if(r)B.push([b,DIG_N[r[2]],{Proximal:1,Middle:2,Distal:3}[r[1]]]);}
+  if(!B.length){u.dtG=null;return null;}const cs=DIGT_R,G=new Map();B.forEach(([b],k)=>{const a=b.userData.rest||b.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){const q=Math.floor(a[i]/cs)+','+Math.floor(a[i+1]/cs)+','+Math.floor(a[i+2]/cs);let l=G.get(q);if(!l)G.set(q,l=[]);l.push(a[i],a[i+1],a[i+2],k);}});
+  const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,f=new Uint8Array(n),lv=new Uint8Array(n),r2=cs*cs;
+  for(let i=0;i<n;i++){const x=R[i*3],y=R[i*3+1],z=R[i*3+2],X=Math.floor(x/cs),Y=Math.floor(y/cs),Z=Math.floor(z/cs);let bd=r2,bk=-1;
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const l=G.get((X+a)+','+(Y+b)+','+(Z+c));if(l)for(let j=0;j<l.length;j+=4){const d=(l[j]-x)**2+(l[j+1]-y)**2+(l[j+2]-z)**2;if(d<bd){bd=d;bk=l[j+3];}}}
+    if(bk>=0){f[i]=B[bk][1];lv[i]=B[bk][2];}}return u.dt={f,lv};}
+function digTen(m,jn,W){const u=m.userData;if(!u.c||!DIGT.test(u.c.en))return W;const J=DIG_J.exec(jn);if(!J||J[1]==='mtp'||J[3]==='cmc'||u.c.side!==(J[4]==='R'?'derecho':'izquierdo'))return W;
+  const D=digRank(jn),T=digTenNear(m);if(!T)return W;const L=D[0]===1?(J[3]==='ip1'?3:1):D[1];/* pulgar: la IF solo lleva la falange distal */let out=W;
+  for(let i=0;i<T.f.length;i++)if(T.f[i]===D[0]&&T.lv[i]>=L&&(!out||out[i]<1)){if(!out)out=new Float32Array(T.f.length);else if(out===W)out=Float32Array.from(W);out[i]=1;}
+  if(out!==W&&m.geometry.index){/* el salto de peso en el borde rasgaba la malla (aristas ×11): la diferencia se suaviza sobre la malla soldada */const T=frxTopo(m),K=new Map(T.ids.map((v,k)=>[v,k])),nk=T.ids.length;let d=new Float32Array(nk),e=new Float32Array(nk);
+    for(let k=0;k<nk;k++){const v=T.ids[k];d[k]=out[v]-(W?W[v]:0);}for(let it=0;it<DIGT_IT;it++){for(let k=0;k<nk;k++){const L=T.NB[k];let sm=0;for(const v of L)sm+=d[K.get(v)];e[k]=L.length?.5*d[k]+.5*sm/L.length:d[k];}const t=d;d=e;e=t;}
+    for(let i=0;i<out.length;i++){const w=(W?W[i]:0)+d[K.get(T.rep[i])];out[i]=w<0?0:w>1?1:w;}}
+  if(out!==W){u.W=u.W||{};u.W[jn]=out;}return out;}
 function digRank(jn){const r=DIG_J.exec(jn);return r?(r[3]?(r[3]==='cmc'?[1,0]:[1,2]):[+r[2],DIG_RK[r[1]]]):null;}
 /* correa en torno a la articulación: a, eje; d, dirección distal; solo en flexión (palmar, +z). Deja el punto en KXO o devuelve falso */
 function slideX(o,x,y,z){const J=JOINTS[o.jn],sg=SEGS[J.child[0]];if(!sg)return false;let dx=sg[1].x-sg[0].x,dy=sg[1].y-sg[0].y,dz=sg[1].z-sg[0].z;const a=o.ax,q=dx*a.x+dy*a.y+dz*a.z;dx-=q*a.x;dy-=q*a.y;dz-=q*a.z;const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
@@ -148,7 +166,7 @@ function pxPrep(m,ops){const u=m.userData,c=u.c;if(!c||!/muscular|articular/.tes
     out={k,F,B:u.px};}return out;}
 function weightsFor(m,jn){{const W=m.userData.W;if(W&&jn in W)return W[jn];}/* W9: ya calculado (todas las ramas de abajo devuelven lo guardado) */if(VC_SUB.test(jn)){const u=m.userData;u.W=u.W||{};if(jn in u.W)return u.W[jn];return u.W[jn]=vcSubW(m,jn);}/* segmento de la cadena de la columna */if(PP.ok&&!(m.userData.W&&jn in m.userData.W))ppPesos(m,jn);/* preparación guardada */{const D=digRank(jn),P=D&&digP(m);if(P&&!(m.userData.W&&jn in m.userData.W)){const foot=jn.startsWith('mtp'),W=new Float32Array(P.of.length);let any=false;if(foot===P.foot&&m.userData.c.side===(jn.endsWith('_R')?'derecho':'izquierdo'))for(let i=0;i<W.length;i++)if(P.f[P.of[i]]===D[0]&&D[1]<=P.lv){W[i]=1;any=true;}
     m.userData.W=m.userData.W||{};return m.userData.W[jn]=any?W:null;}}
-  if(m.userData.sys==='insercion'&&!(m.userData.W&&jn in m.userData.W)){const I=insBones(m);if(I){const v=I.bone.map(b=>{const w=b&&weightsFor(b,jn);return w?w[0]:0;}),W=v.some(x=>x>0)?Float32Array.from(I.of,k=>v[k]):null;m.userData.W=m.userData.W||{};m.userData.W[jn]=W;return W;}}const u=m.userData;if(u.W&&jn in u.W)return u.W[jn];const W=wClean(m,jn,weightsFor0(m,jn));
+  if(m.userData.sys==='insercion'&&!(m.userData.W&&jn in m.userData.W)){const I=insBones(m);if(I){const v=I.bone.map(b=>{const w=b&&weightsFor(b,jn);return w?w[0]:0;}),W=v.some(x=>x>0)?Float32Array.from(I.of,k=>v[k]):null;m.userData.W=m.userData.W||{};m.userData.W[jn]=W;return W;}}const u=m.userData;if(u.W&&jn in u.W)return u.W[jn];const W=digTen(m,jn,wClean(m,jn,weightsFor0(m,jn)));
   /* tendón del dorsal ancho: origen fijo en el tronco y tendón clavado al húmero (surco intertubercular); el vientre solo se alarga entre ambos */
   if(u.shS&&u.shS.pin&&/^(shoulder|acr|sc)_/.test(jn)&&u.shS.S===jn.split('_')[1]){const s=u.shS.s,n=s.length,V=W||new Float32Array(n);for(let i=0;i<n;i++){let t=(s[i]-0.8)/0.15;t=t<0?0:t>1?1:t*t*(3-2*t);if(t>V[i])V[i]=t;}u.W[jn]=V;u.lin=u.lin||{};u.lin[jn]=true;return V;}
   return W;}
