@@ -410,6 +410,10 @@
       "Humero-ulnar head of flexor digitorum superficialis": "ag",
       "Flexor digitorum profundus": "azul"
      },
+     "color2": {
+      "Flexor digitorum profundus": "fant"
+     },
+     "tc": 7,
      "pose0": {
       "mcp": 0,
       "pip": 0,
@@ -437,6 +441,10 @@
        "txt": [
         "Superficial (naranja) · profundo (violeta)",
         "Superficialis (orange) · profundus (violet)"
+       ],
+       "t": [
+        0,
+        7
        ]
       },
       {

@@ -10,7 +10,7 @@ Qué hace, en cada dedo largo (2.º-5.º) y en cada lado:
 2. Mide con rayos el FDP (centro, anchura y grosor) y la cara palmar del hueso a lo largo del dedo.
 3. Borra el tendón del FDS desde el 22 % de P1 hasta su punta (en ese dedo) y cierra el corte.
 4. Construye dos lengüetas (tubos de 6 vértices por anillo, cada ~2,4 mm): salen dentro del muñón, rodean al FDP por los lados,
-   se juntan por detrás del FDP entre el 70 % y el 86 % de P1 y terminan aplanadas sobre los bordes palmares de la falange media.
+   se cruzan por detrás del FDP entre el 64 % y el 78 % de P1 y terminan aplanadas sobre los bordes palmares de la falange media.
    Holgura de 0,12 mm con el FDP y con el hueso; si detrás del FDP no cabe la lengüeta se adelgaza (mínimo 0,25 mm de semigrosor)
    y, si aun así no cabe, se separa el FDP hacia palmar lo justo (como mucho 0,6 mm, con caída suave).
 5. Colores (vattr) copiados del vértice de tendón más cercano que se borró. Mide en reposo: vértices del FDS dentro del hueso y
