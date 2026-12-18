@@ -117,7 +117,7 @@ function baseMat(kk,variant,noTint){
 function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
   if(MAT[key]) return MAT[key];
-  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|t|p|o|n)$/.test(state||''));
+  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|t|p|o|n|b)$/.test(state||''));
   if(state==='sel'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.5;}
   if(state==='ag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}
   if(state==='sq'){m.color=lin('#e23fbf');m.emissive=lin('#ff1fb4');m.emissiveIntensity=.45;}/* sentadilla: músculos activos en magenta */
@@ -127,7 +127,7 @@ function matFor(k,ins,state){
   if(/^lv[1-5]$/.test(state||'')){const i=+state[2]-1,C=['#ffe680','#ffc533','#ff8f1f','#f2559a','#d42ac0'],E=['#ffd000','#ffa000','#ff6a00','#ff2a80','#ff1fb4'];m.color=lin(C[i]);m.emissive=lin(E[i]);m.emissiveIntensity=.3+.05*i;}
   /* módulos explicativos (data/explica.json): agonista naranja, su tendón naranja claro, poleas nacaradas, hueso clave dorado, nervio amarillo y fantasma al 15 % (sin rojo) */
   if(state==='exag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}if(state==='ext'){m.color=lin('#ffc98a');m.emissive=lin('#ff9a3c');m.emissiveIntensity=.25;}
-  if(state==='exp'){m.color=lin('#eef6ff');m.emissive=lin('#9fd2ff');m.emissiveIntensity=.35;}if(state==='exo'){m.color=lin('#e8b93c');m.emissive=lin('#c98a00');m.emissiveIntensity=.35;}if(state==='exn'){m.color=lin('#ffe066');m.emissive=lin('#ffcc00');m.emissiveIntensity=.35;}if(state==='exf'){m.userData.exf=true;}
+  if(state==='exp'){m.color=lin('#eef6ff');m.emissive=lin('#9fd2ff');m.emissiveIntensity=.35;}if(state==='exo'){m.color=lin('#e8b93c');m.emissive=lin('#c98a00');m.emissiveIntensity=.35;}if(state==='exn'){m.color=lin('#ffe066');m.emissive=lin('#ffcc00');m.emissiveIntensity=.35;}if(state==='exb'){m.color=lin('#5b8cff');m.emissive=lin('#1f5bff');m.emissiveIntensity=.45;}if(state==='exf'){m.userData.exf=true;}
   if(state==='an'){m.color=lin('#4f8df5');m.emissive=lin('#1457ff');m.emissiveIntensity=.12;}
   if(state==='memb'){m.userData.memb=true;}
   if(state==='semi'){m.userData.semi=true;}

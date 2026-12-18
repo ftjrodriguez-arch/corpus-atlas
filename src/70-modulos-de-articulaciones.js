@@ -473,7 +473,7 @@ setTimeout(()=>amLoad().then(()=>{renderAM();amLinkTxt();exLoad().then(()=>{if(A
    exo dorado, exn amarillo, exf fantasma al 15 %), rótulos, subtítulos y voz. La postura sale del simulador: pose libre por articulación
    (exMove crea un movimiento con helpFn, como fingAll) y applyPose; aquí no hay otra biomecánica. Pendiente de revisión profesional. ───── */
 var EXP={on:false,d:null,e:null,i:0,t:0,play:false,man:false,vox:false,el:null,mv:new Map(),cam:null,last:null,ids:null,key:''};
-const EX_ST={ag:'exag',tend:'ext',ant:'an',polea:'exp',oro:'exo',nervio:'exn',fant:'exf'};
+const EX_ST={ag:'exag',tend:'ext',ant:'an',azul:'exb',polea:'exp',oro:'exo',nervio:'exn',fant:'exf'};
 /* eje y signo de la flexión de cada articulación (los mismos que ROM: dedos 'x' negativo; pulgar 'z' positivo en el lado derecho) */
 const EX_AX=k=>/^(mcp1|ip1|cmc)$/.test(k)?['z',1]:['x',-1];
 function exLoad(){if(EXP.d)return Promise.resolve(EXP.d);return fetch('data/explica.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>EXP.d=d);}
@@ -506,14 +506,17 @@ function exCam(P,t){const a=exCamAt(P.cam),b=P.cam2?exCamAt(P.cam2):a;if(!a||!b)
 function exOverlay(){if(EXP.el)return EXP.el;const d=document.createElement('div');d.id='exOv';d.innerHTML=`<div class="exfade"></div><div class="extop"><b></b><span></span></div><div class="exlab"></div><div class="exsub"><p aria-live="polite"></p><small></small></div>`;stage.appendChild(d);return EXP.el=d;}
 function exLabels(P,t){camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.tgt.y+orb.r*Math.cos(orb.ph),orb.tgt.z+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));camera.lookAt(orb.tgt);camera.updateMatrixWorld();const box=EXP.el.querySelector('.exlab'),r=cv.getBoundingClientRect(),L=(P.rot||[]).filter(x=>!x.t||(t>=x.t[0]&&t<x.t[1]));
   while(box.children.length<L.length){const s=document.createElement('span');s.innerHTML='<i></i><em></em>';box.appendChild(s);}while(box.children.length>L.length)box.lastChild.remove();
-  L.forEach((x,i)=>{const s=box.children[i],p=exAt(x.at,x.off);if(!p){s.hidden=true;return;}p.project(camera);const X=(p.x*.5+.5)*r.width,Y=(-p.y*.5+.5)*r.height;s.hidden=p.z>1;const tt=E2(x.txt);if(s.lastChild.textContent!==tt)s.lastChild.textContent=tt;
+  const sb=EXP.el.querySelector('.exsub').getBoundingClientRect(),tb=EXP.el.querySelector('.extop').getBoundingClientRect(),yMax=sb.top-r.top-14,yMin=tb.bottom-r.top+12;
+  L.forEach((x,i)=>{const s=box.children[i],p=exAt(x.at,x.off);if(!p){s.hidden=true;return;}p.project(camera);let X=(p.x*.5+.5)*r.width,Y=(-p.y*.5+.5)*r.height;const fuera=Y>yMax||Y<yMin;Y=Math.min(yMax,Math.max(yMin,Y));X=Math.min(r.width-12,Math.max(12,X));s.classList.toggle('nodot',fuera);s.hidden=p.z>1;const tt=E2(x.txt);if(s.lastChild.textContent!==tt)s.lastChild.textContent=tt;
     const a=x.t?Math.min(1,(t-x.t[0])/.5,(x.t[1]-t)/.4):Math.min(1,t/.6);s.style.opacity=Math.max(0,a).toFixed(2);const iz=X>r.width*.62;s.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)${iz?' translateX(-100%)':''}`;s.classList.toggle('izq',iz);});}
+/* subtítulo: «txt» y, desde «tt», «txt2» (un subtítulo largo tapaba lo que el plano enseña) */
+function exSub(P,t){const q=EXP.el.querySelector('.exsub p'),x=E2(P.txt2&&t>=P.tt?P.txt2:P.txt);if(q.textContent!==x){q.textContent=x;if(EXP.vox&&!EXP.man&&P.txt2&&t>=P.tt)voxSay(x);}}
 function exScene(i){const e=EXP.e,P=e.planos[i];if(!P)return;EXP.c0=EXP.cam?{tgt:EXP.cam.tgt.clone(),th:EXP.cam.th,ph:EXP.cam.ph,r:EXP.cam.r}:null;EXP.i=i;EXP.t=0;exApply(P);exPose(P,0);exCam(P,0);
   const el=exOverlay();el.querySelector('.extop b').textContent=E2(e.titulo);el.querySelector('.extop span').textContent=(i+1)+' / '+e.planos.length;el.querySelector('.exsub p').textContent=E2(P.txt);el.querySelector('.exsub small').textContent=E2(EXP.d.aviso);
   if(EXP.vox&&!EXP.man)voxSay(E2(P.txt));const b=$('#artCard');if(b)b.querySelectorAll('[data-exp]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.exp===i));}
 /* t avanza con el reloj de la app o, en la grabación, a saltos fijos (exStep) */
 function exStep(dt){const P=EXP.e.planos[EXP.i];EXP.t+=dt;if(EXP.t>=P.dur){if(EXP.i+1<EXP.e.planos.length){exScene(EXP.i+1);return;}EXP.t=P.dur;EXP.play=false;renderAM();}
-  exPose(P,EXP.t);exCam(P,EXP.t);exLabels(P,EXP.t);const f=EXP.el.querySelector('.exfade'),a=EXP.t<.45?1-EXP.t/.45:P.dur-EXP.t<.3&&EXP.i+1<EXP.e.planos.length?1-(P.dur-EXP.t)/.3:0;f.style.opacity=(EXP.i===0&&EXP.t<.45?0:a).toFixed(3);}
+  exPose(P,EXP.t);exCam(P,EXP.t);exSub(P,EXP.t);exLabels(P,EXP.t);const f=EXP.el.querySelector('.exfade'),a=EXP.t<.45?1-EXP.t/.45:P.dur-EXP.t<.3&&EXP.i+1<EXP.e.planos.length?1-(P.dur-EXP.t)/.3:0;f.style.opacity=(EXP.i===0&&EXP.t<.45?0:a).toFixed(3);}
 function exTick(dt){if(!EXP.on)return;if(EXP.play&&!EXP.man)exStep(dt);else{const P=EXP.e.planos[EXP.i];exLabels(P,EXP.t);}}
 async function exStart(){if(!AM.on)return;let d;try{d=await exLoad();}catch(e){return;}const e=exFor(AM.mod.id);if(!e)return;const q=AM.seq;
   for(const b of ['bolsas','nervioso_periferico','arterial','piel']){const k=amKs(b);if(k&&SYS[k].state!=='loaded'){try{await loadSys(k);}catch(x){}if(!AM.on||q!==AM.seq)return;}}

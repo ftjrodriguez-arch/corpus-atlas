@@ -1,5 +1,5 @@
 {
- "_doc": "Módulos explicativos con tráiler (motor ex* de src/70-modulos-de-articulaciones.js). Cada entrada: id, mod (módulo de artic.json donde aparece la pestaña), tab [es,en], planos y fichas. Plano: dur (s); cam y cam2 (inicio y final del plano: tgt = articulación «pip3»…, hueso por su nombre en inglés o [x,y,z]; off [m]; th, ph, r como la cámara orbital, para el lado derecho); ver (piezas que se ven: nombre en inglés o «re:» + expresión); color {pieza: ag | tend | ant | polea | oro | nervio | fant}; pose0 y mov [{t:[inicio,fin], a:{articulación: grados de flexión}}] con articulaciones mcp/pip/dip (todos los dedos 2.º–5.º), mcp2…dip5, mcp1, ip1 y cmc; rot [{at, off, txt:[es,en], t:[inicio,fin]}]; txt [es,en] (subtítulo y voz). Fuente: X:/tmp/corpus-v173/MANO/ESPEC_MANO.md (biomecanico-jefe) con las correcciones de REVISION_CLINICA_MANO.md (director-clinico), 2026-12-18. Solo español e inglés. «inicio» {módulo: plano} elige el plano con el que se abre la pestaña en ese módulo.",
+ "_doc": "Módulos explicativos con tráiler (motor ex* de src/70-modulos-de-articulaciones.js). Cada entrada: id, mod (módulo de artic.json donde aparece la pestaña), tab [es,en], planos y fichas. Plano: dur (s); cam y cam2 (inicio y final del plano: tgt = articulación «pip3»…, hueso por su nombre en inglés o [x,y,z]; off [m]; th, ph, r como la cámara orbital, para el lado derecho); ver (piezas que se ven: nombre en inglés o «re:» + expresión); color {pieza: ag | tend | ant | azul | polea | oro | nervio | fant}; pose0 y mov [{t:[inicio,fin], a:{articulación: grados de flexión}}] con articulaciones mcp/pip/dip (todos los dedos 2.º–5.º), mcp2…dip5, mcp1, ip1 y cmc; rot [{at, off, txt:[es,en], t:[inicio,fin]}]; txt [es,en] (subtítulo y voz). Fuente: X:/tmp/corpus-v173/MANO/ESPEC_MANO.md (biomecanico-jefe) con las correcciones de REVISION_CLINICA_MANO.md (director-clinico), 2026-12-18. Solo español e inglés. «inicio» {módulo: plano} elige el plano con el que se abre la pestaña en ese módulo. «txt2» y «tt»: segundo subtítulo desde el segundo tt.",
  "revision": "pendiente de revisión profesional",
  "aviso": [
   "Contenido educativo, pendiente de revisión profesional. Los ángulos son los del modelo (Norkin y White, tabla 7-1).",
@@ -77,7 +77,10 @@
        "a": {
         "mcp": 90,
         "pip": 100,
-        "dip": 80
+        "dip": 80,
+        "cmc": 10,
+        "mcp1": 45,
+        "ip1": 60
        }
       },
       {
@@ -88,7 +91,10 @@
        "a": {
         "mcp": 0,
         "pip": 0,
-        "dip": 0
+        "dip": 0,
+        "cmc": 0,
+        "mcp1": 0,
+        "ip1": 0
        }
       }
      ],
@@ -255,8 +261,8 @@
       {
        "at": "Middle phalanx of third finger of hand",
        "txt": [
-        "→ falange media → IFP",
-        "→ middle phalanx → PIP"
+        "Flexor superficial → falange media → IFP",
+        "Flexor digitorum superficialis → middle phalanx → PIP"
        ],
        "t": [
         5,
@@ -324,7 +330,10 @@
        "a": {
         "mcp": 90,
         "pip": 100,
-        "dip": 80
+        "dip": 80,
+        "cmc": 10,
+        "mcp1": 45,
+        "ip1": 60
        }
       }
      ],
@@ -343,8 +352,8 @@
       {
        "at": "Distal phalanx of third finger of hand",
        "txt": [
-        "→ falange distal: único flexor de la IFD",
-        "→ distal phalanx: the only DIP flexor"
+        "Flexor profundo → falange distal: único flexor de la IFD",
+        "Flexor digitorum profundus → distal phalanx: the only DIP flexor"
        ],
        "t": [
         3.5,
@@ -353,9 +362,14 @@
       }
      ],
      "txt": [
-      "El flexor profundo nace en el cúbito y la membrana interósea y llega a la falange distal: es el único que flexiona la interfalángica distal. Su mitad lateral la inerva el interóseo anterior, del mediano; la medial, el cubital.",
-      "Flexor digitorum profundus arises from the ulna and interosseous membrane and reaches the distal phalanx: it is the only flexor of the distal interphalangeal joint. Its lateral half is supplied by the anterior interosseous branch of the median nerve, its medial half by the ulnar nerve."
-     ]
+      "El flexor profundo nace en el cúbito y la membrana interósea y llega a la falange distal: es el único que flexiona la interfalángica distal.",
+      "Flexor digitorum profundus arises from the ulna and interosseous membrane and reaches the distal phalanx: it is the only flexor of the distal interphalangeal joint."
+     ],
+     "txt2": [
+      "Su mitad lateral la inerva el interóseo anterior, del mediano; la medial, el cubital.",
+      "Its lateral half is supplied by the anterior interosseous branch of the median nerve, its medial half by the ulnar nerve."
+     ],
+     "tt": 7
     },
     {
      "dur": 10,
@@ -363,23 +377,23 @@
       "tgt": "Proximal phalanx of third finger of hand",
       "off": [
        0,
-       0,
+       0.008,
        0.006
       ],
       "th": -0.7,
       "ph": 1.6,
-      "r": 0.12
+      "r": 0.13
      },
      "cam2": {
       "tgt": "Proximal phalanx of third finger of hand",
       "off": [
        0,
-       0,
+       0.008,
        0.006
       ],
-      "th": -0.35,
+      "th": -0.4,
       "ph": 1.58,
-      "r": 0.1
+      "r": 0.11
      },
      "ver": [
       "@huesos",
@@ -388,7 +402,7 @@
      ],
      "color": {
       "Humero-ulnar head of flexor digitorum superficialis": "ag",
-      "Flexor digitorum profundus": "tend"
+      "Flexor digitorum profundus": "azul"
      },
      "pose0": {
       "mcp": 0,
@@ -409,16 +423,58 @@
      "rot": [
       {
        "at": "Proximal phalanx of third finger of hand",
+       "off": [
+        0,
+        0.006,
+        0.008
+       ],
        "txt": [
-        "Quiasma de Camper: el profundo perfora, el superficial es perforado",
-        "Camper's chiasm: profundus perforates, superficialis is perforated"
+        "Superficial (naranja) · profundo (azul)",
+        "Superficialis (orange) · profundus (blue)"
+       ]
+      },
+      {
+       "at": "Middle phalanx of third finger of hand",
+       "off": [
+        0,
+        0,
+        0.006
+       ],
+       "txt": [
+        "Lengüetas del superficial → bordes de la falange media",
+        "Superficialis slips → sides of the middle phalanx"
+       ],
+       "t": [
+        4,
+        10
+       ]
+      },
+      {
+       "at": "pip3",
+       "off": [
+        0,
+        0.02,
+        0.02
+       ],
+       "txt": [
+        "Quiasma de Camper: aún no modelado",
+        "Camper's chiasm: not yet modelled"
+       ],
+       "t": [
+        2,
+        10
        ]
       }
      ],
      "txt": [
-      "Sobre la base de la falange proximal, el tendón superficial se abre en dos y deja pasar al profundo: es el quiasma de Camper.",
-      "At the base of the proximal phalanx the superficialis tendon splits and lets profundus through: this is Camper's chiasm."
-     ]
+      "Cerca de la base de la falange proximal, el tendón superficial se abre en dos lengüetas que dejan pasar al profundo y se reúnen por detrás de él sobre la falange proximal: es el quiasma de Camper. Después se separan de nuevo para fijarse en los bordes de la falange media.",
+      "Near the base of the proximal phalanx the superficialis tendon splits into two slips that let profundus through and rejoin behind it over the proximal phalanx: this is Camper's chiasm. They then part again to attach to the sides of the middle phalanx."
+     ],
+     "txt2": [
+      "El quiasma todavía no está modelado en esta malla: aquí se ven el superficial y el profundo con colores distintos.",
+      "The chiasm is not yet modelled in this mesh: here superficialis and profundus are shown in different colours."
+     ],
+     "tt": 6
     },
     {
      "dur": 10,
@@ -461,9 +517,11 @@
       "Median nerve"
      ],
      "color": {
-      "Flexor retinaculum of wrist": "polea",
+      "Annular pulleys A3 of fingers": "fant",
+      "Annular pulleys A5 of fingers": "fant",
+      "Cruciform part of fibrous sheath of digit of hand": "fant",
+      "Flexor retinaculum of wrist": "fant",
       "re:^Annular pulleys A[1-5] of fingers$": "polea",
-      "Cruciform part of fibrous sheath of digit of hand": "polea",
       "Humero-ulnar head of flexor digitorum superficialis": "tend",
       "Flexor digitorum profundus": "tend",
       "Flexor pollicis longus": "tend",
@@ -483,7 +541,10 @@
        "a": {
         "mcp": 90,
         "pip": 100,
-        "dip": 80
+        "dip": 80,
+        "cmc": 10,
+        "mcp1": 45,
+        "ip1": 60
        }
       }
      ],
@@ -491,8 +552,8 @@
       {
        "at": "Flexor retinaculum of wrist",
        "txt": [
-        "Túnel carpiano: 9 tendones + nervio mediano",
-        "Carpal tunnel: 9 tendons + median nerve"
+        "Túnel carpiano (retináculo translúcido): 9 tendones + nervio mediano (amarillo)",
+        "Carpal tunnel (see-through retinaculum): 9 tendons + median nerve (yellow)"
        ],
        "t": [
         0,
@@ -571,12 +632,17 @@
       {
        "at": "ip1",
        "txt": [
-        "El pulgar: una sola IF",
-        "The thumb: a single IP joint"
+        "Una sola IF · flexor largo del pulgar",
+        "A single IP joint · flexor pollicis longus"
        ]
       },
       {
-       "at": "Flexor pollicis longus",
+       "at": "First metacarpal bone",
+       "off": [
+        0,
+        0,
+        0.01
+       ],
        "txt": [
         "Flexor largo del pulgar",
         "Flexor pollicis longus"
@@ -625,9 +691,9 @@
      ],
      "color": {
       "Lumbrical muscles of hand": "ag",
-      "Dorsal interossei muscles of hand": "ag",
-      "Palmar interossei muscles": "ag",
-      "Extensor digitorum": "ant"
+      "Dorsal interossei muscles of hand": "azul",
+      "Palmar interossei muscles": "azul",
+      "Extensor digitorum": "fant"
      },
      "pose0": {
       "mcp": 0,
@@ -647,26 +713,26 @@
      ],
      "rot": [
       {
-       "at": "mcp2",
+       "at": "Lumbrical muscles of hand",
        "txt": [
-        "Lumbricales e interóseos: flexionan la MCF y extienden las IF",
-        "Lumbricals and interossei: flex the MCP and extend the IP joints"
+        "Lumbricales (naranja) · interóseos (azul)",
+        "Lumbricals (orange) · interossei (blue)"
        ]
       },
       {
        "at": "Third metacarpal bone",
-       "txt": [
-        "Extensor de los dedos",
-        "Extensor digitorum"
-       ],
-       "t": [
-        2,
-        10
-       ],
        "off": [
         0,
         0,
         -0.014
+       ],
+       "txt": [
+        "Extensor de los dedos (atenuado) · aparato extensor no modelado",
+        "Extensor digitorum (faded) · extensor apparatus not modelled"
+       ],
+       "t": [
+        2,
+        10
        ]
       }
      ],
@@ -731,7 +797,10 @@
        "a": {
         "mcp": 90,
         "pip": 100,
-        "dip": 80
+        "dip": 80,
+        "cmc": 10,
+        "mcp1": 45,
+        "ip1": 60
        }
       }
      ],
@@ -744,8 +813,8 @@
         0.012
        ],
        "txt": [
-        "N. mediano (flexor superficial y mitad lateral del profundo, por el interóseo anterior)",
-        "Median nerve (superficialis and lateral half of profundus, via anterior interosseous)"
+        "N. mediano (flexor superficial; mitad lateral del profundo por su rama interósea anterior)",
+        "Median nerve (superficialis; lateral half of profundus via its anterior interosseous branch)"
        ]
       },
       {
@@ -764,8 +833,8 @@
        "at": "mcp3",
        "off": [
         0,
-        0.03,
-        0.01
+        0.045,
+        0.012
        ],
        "txt": [
         "Arcos palmares (aa. radial y cubital)",
@@ -774,8 +843,8 @@
       }
      ],
      "txt": [
-      "Arterias radial y cubital, a través de los arcos palmares. Contenido educativo, pendiente de revisión profesional.",
-      "Radial and ulnar arteries, through the palmar arches. Educational content, pending professional review."
+      "Arterias radial y cubital, a través de los arcos palmares.",
+      "Radial and ulnar arteries, through the palmar arches."
      ]
     }
    ],
@@ -791,8 +860,8 @@
       "Palmar surface of the base of the distal phalanx of digits 2–5."
      ],
      "rec": [
-      "Plano profundo del antebrazo; cuatro tendones por el túnel carpiano, por detrás de los del superficial; en la palma dan origen a los lumbricales. En la base de la falange proximal pasa por el ojal del superficial (quiasma de Camper) y, a la altura de la falange media, sigue entre sus dos lengüetas hasta la falange distal, bajo las poleas.",
-      "Deep layer of the forearm; four tendons through the carpal tunnel, deep to those of superficialis; in the palm they give origin to the lumbricals. At the base of the proximal phalanx it passes through the superficialis split (Camper's chiasm) and, at the middle phalanx, runs between its two slips to the distal phalanx, under the pulleys."
+      "Plano profundo del antebrazo; cuatro tendones por el túnel carpiano, por detrás de los del superficial; en la palma dan origen a los lumbricales. En la base de la falange proximal pasa por el ojal del superficial, cuyas lengüetas se cruzan por detrás de él (quiasma de Camper); en la falange media va por delante de las bandas de inserción del superficial y sigue, bajo las poleas, hasta la falange distal.",
+      "Deep layer of the forearm; four tendons through the carpal tunnel, deep to those of superficialis; in the palm they give origin to the lumbricals. At the base of the proximal phalanx it passes through the superficialis split, whose slips cross behind it (Camper's chiasm); at the middle phalanx it runs in front of the superficialis insertion bands and continues, under the pulleys, to the distal phalanx."
      ],
      "n": [
       "Mitad lateral (índice y medio): nervio interóseo anterior, rama del mediano. Mitad medial (anular y meñique): nervio cubital.",
@@ -803,12 +872,12 @@
       "C8–T1 (Gray); C7–T1 (Latarjet)"
      ],
      "a": [
-      "Ramas de la arteria interósea anterior y de la arteria cubital (Latarjet).",
-      "Branches of the anterior interosseous and ulnar arteries (Latarjet)."
+      "Ramas de la arteria interósea (Latarjet p. 621; «anterior» es una inferencia) y de la arteria cubital.",
+      "Branches of the interosseous artery (Latarjet p. 621; «anterior» is an inference) and of the ulnar artery."
      ],
      "acc": [
-      "Único flexor de la IFD; también flexiona la IFP, la MCF y la muñeca. Con la MCF y la IFP flexionadas a 90° de forma pasiva, casi no flexiona la IFD: queda «demasiado distendido» (Kapandji I, fig. 72; el tipo de insuficiencia está pendiente de revisión profesional).",
-      "The only DIP flexor; it also flexes the PIP, the MCP and the wrist. With the MCP and PIP passively flexed to 90° it can hardly flex the DIP: it is left too slack (Kapandji I, fig. 72; the type of insufficiency is pending professional review)."
+      "Único flexor de la IFD; también flexiona la IFP, la MCF y la muñeca. Con la MCF y la IFP flexionadas a 90° de forma pasiva, casi no flexiona la IFD: queda «demasiado distendido» (laxo: demasiado corto para seguir tirando) (Kapandji I, fig. 72; el tipo de insuficiencia está pendiente de revisión profesional).",
+      "The only DIP flexor; it also flexes the PIP, the MCP and the wrist. With the MCP and PIP passively flexed to 90° it can hardly flex the DIP: it is left too slack (too short to keep pulling) (Kapandji I, fig. 72; the type of insufficiency is pending professional review)."
      ],
      "fuente": [
       "Gray p. 781, tabla 7.12",
@@ -828,8 +897,8 @@
       "Sides of the palmar surface of the middle phalanx of digits 2–5. It does not reach the distal phalanx."
      ],
      "rec": [
-      "Plano intermedio; el nervio mediano y la arteria cubital pasan entre sus dos cabezas. En el túnel carpiano, los tendones del medio y del anular van por delante de los del índice y el meñique. En la base de la falange proximal cada tendón se abre en dos cintillas que rodean al profundo y se cruzan por detrás de él (quiasma de Camper) antes de insertarse.",
-      "Intermediate layer; the median nerve and ulnar artery pass between its two heads. In the carpal tunnel the middle and ring tendons lie in front of the index and little finger tendons. At the base of the proximal phalanx each tendon splits into two slips that surround profundus and cross behind it (Camper's chiasm) before inserting."
+      "Plano intermedio; el nervio mediano y la arteria cubital pasan entre sus dos cabezas. En el túnel carpiano, los tendones del medio y del anular van por delante de los del índice y el meñique. Cerca de la base de la falange proximal cada tendón se abre en dos lengüetas que dejan pasar al profundo y se reúnen por detrás de él sobre la falange proximal (quiasma de Camper); después se separan de nuevo hacia los bordes de la falange media.",
+      "Intermediate layer; the median nerve and ulnar artery pass between its two heads. In the carpal tunnel the middle and ring tendons lie in front of the index and little finger tendons. Near the base of the proximal phalanx each tendon splits into two slips that let profundus through and rejoin behind it over the proximal phalanx (Camper's chiasm); they then part again towards the sides of the middle phalanx."
      ],
      "n": [
       "Nervio mediano.",
@@ -865,8 +934,8 @@
       "Palmar surface of the base of the distal phalanx of the thumb."
      ],
      "rec": [
-      "Por el túnel carpiano, lateral a los tendones de los flexores de los dedos, en su propia vaina (bolsa radial); en la eminencia tenar pasa entre las dos cabezas del flexor corto. Poleas A1, oblicua y A2 del pulgar. La arteria interósea anterior pasa entre él y el flexor profundo.",
-      "Through the carpal tunnel, lateral to the finger flexor tendons, in its own sheath (radial bursa); in the thenar eminence it passes between the two heads of flexor pollicis brevis. Thumb pulleys A1, oblique and A2. The anterior interosseous artery runs between it and flexor digitorum profundus."
+      "Por el túnel carpiano, lateral a los tendones de los flexores de los dedos, en su propia vaina (bolsa radial); transcurre por el lado medial de los músculos tenares (Latarjet p. 621). Poleas A1, oblicua y A2 del pulgar. La arteria interósea anterior pasa entre él y el flexor profundo.",
+      "Through the carpal tunnel, lateral to the finger flexor tendons, in its own sheath (radial bursa); it runs along the medial side of the thenar muscles (Latarjet p. 621). Thumb pulleys A1, oblique and A2. The anterior interosseous artery runs between it and flexor digitorum profundus."
      ],
      "n": [
       "Nervio interóseo anterior, rama del mediano.",
