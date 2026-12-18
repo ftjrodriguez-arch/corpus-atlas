@@ -411,7 +411,9 @@
       "Flexor digitorum profundus": "azul"
      },
      "color2": {
-      "Flexor digitorum profundus": "fant"
+      "Flexor digitorum profundus": "fant",
+      "Proximal phalanx of third finger of hand": "fant",
+      "Middle phalanx of third finger of hand": "fant"
      },
      "tc": 7,
      "pose0": {
@@ -464,12 +466,12 @@
        ]
       },
       {
-       "at": "Proximal phalanx of third finger of hand",
+       "at": "Humero-ulnar head of flexor digitorum superficialis",
        "near": "pip3",
        "off": [
         0,
-        0.012,
-        0.004
+        0.011,
+        0
        ],
        "txt": [
         "Quiasma de Camper: las lengüetas se cruzan por detrás del profundo",
