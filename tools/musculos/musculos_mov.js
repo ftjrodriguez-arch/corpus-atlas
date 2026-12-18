@@ -120,7 +120,7 @@ const RANGO={'cadera|Flexión':'120° activos con la rodilla flexionada (AAOS en
  'antebrazo|Supinación':'85° (CDC, Soucie 2011: 85,0° H y 90,6° M)',
  'codo|Flexión':`150° medidos en la malla (${HEN})`,'codo|Extensión':'0° es la extensión completa; el modelo llega a unos 3° de flexión',
  'rodilla|Extensión':'0° (hiperextensión máxima del simulador: 10°; por encima de unos 5–10° se habla de genu recurvatum)',
- 'dedos|Flexión':`MCF 90°, IFP 100°, IFD 0–65° según la ${HEN}, que toma los dedos de Richard y Parry; otras fuentes dan 70–90°; el modelo llega a 80° en la IFD`,
+ 'dedos|Flexión':'MCF 0–90°, IFP 0–100°, IFD 0–90° (AAOS) o 0–70° (AMA) según Norkin y White, tabla 7-1; el modelo llega a 80° en la IFD',
  'dedos|Extensión':`MCF 45° en el simulador; 0° en la ${HEN} (dedos de Richard y Parry); otras fuentes describen hiperextensión de la MCF (sin confirmar). Fuera del perfil de movilidad`,
  'pulgar|Extensión':`IF 20° de hiperextensión en el simulador; 0° en MCF e IF en la ${HEN}. Fuera del perfil de movilidad`,
  'atm|Apertura':'40–50 mm entre incisivos (el simulador muestra 30° de rotación, sin el deslizamiento del cóndilo)'};
@@ -181,6 +181,25 @@ for(const j of ROM)for(const m of j.moves){const key=j.id+'|'+m.n,o=j.moves.find
     ...(tr.length?{transmisores:tr.map(en=>({en,es:esN(en),nota:'transmite la fuerza; no es agonista ni antagonista'}))}:{})};
   if(gv.trabajan==='antagonistas')MOV[key].ag.forEach(a=>{if(!a.nota)a.nota='el movimiento lo produce la gravedad: este músculo solo inicia el movimiento o trabaja si se hace contra resistencia';});}
 
+/* ── Mano (ESPEC_MANO §4 y REVISION_CLINICA_MANO, 2026-12-18; pendiente de revisión profesional) ──
+   Puño completo (Neumann fig. 8.61; Kapandji I fig. 73): el lumbrical está casi inactivo y se estira por los dos extremos; el extensor
+   de los dedos frena la MCF (excéntrica) y además estabiliza; los extensores radiales del carpo son sinérgicos de los flexores (fijan la
+   muñeca en ligera extensión: sin ellos el puño pierde fuerza). En el pulgar, el extensor largo como estabilizador es una suposición. */
+const MANO={'dedos|Flexión':{
+   saca:{'Lumbrical muscles of hand':{contr:'pas',longitud:'se alarga por los dos extremos',nota:'en el puño completo está casi inactivo y se estira: su origen (tendón del flexor profundo) va hacia proximal y su inserción (aparato extensor) hacia distal (Neumann, fig. 8.61). Solo es agonista de la MCF con las interfalángicas extendidas (posición intrínseca plus)'}},
+   nota:{'Palmar interossei muscles':'agonistas de la MCF; se acortan respecto a la MCF y se alargan respecto a las interfalángicas: cambio neto pequeño (sin confirmar)','Dorsal interossei muscles of hand':'agonistas de la MCF; se acortan respecto a la MCF y se alargan respecto a las interfalángicas: cambio neto pequeño (sin confirmar)'},
+   ant:{'Extensor digitorum':{contr:'exc',nota:'frena la flexión de la MCF en contracción excéntrica y estabiliza el dedo (Neumann, fig. 8.61); también es sinergista'},
+     'Extensor indicis':{nota:'se alarga pasivamente (sin confirmar si frena la MCF como el extensor de los dedos)'},'Extensor digiti minimi':{nota:'se alarga pasivamente (sin confirmar si frena la MCF como el extensor de los dedos)'}},
+   estab:[['Extensor carpi radialis brevis','sinérgico de los flexores: mantiene la muñeca en ligera extensión; sin él, cerrar el puño flexiona la muñeca y el puño pierde fuerza (Kapandji I, fig. 73; Neumann, fig. 8.61). Que trabaje en isométrica es una inferencia (sin confirmar)'],
+     ['Extensor carpi radialis longus','sinérgico de los flexores, como el corto (Kapandji I, fig. 73). Que trabaje en isométrica es una inferencia (sin confirmar)']]},
+ 'pulgar|Flexión':{estab:[['Extensor pollicis longus','posible estabilizador del pulgar (suposición, sin confirmar); el abductor largo estabilizaría la trapeciometacarpiana (sin confirmar)']]}};
+for(const k in MANO){const M=MOV[k],X=MANO[k];if(!M)throw new Error('falta '+k);
+  for(const en in X.saca||{}){const i=M.ag.findIndex(a=>a.en===en);if(i<0)throw new Error('falta '+en);const a=M.ag.splice(i,1)[0];M.ant.unshift({en,es:a.es,...X.saca[en]});}
+  for(const en in X.nota||{}){const a=M.ag.find(a=>a.en===en);if(a)a.nota=X.nota[en];}
+  for(const en in X.ant||{}){const a=M.ant.find(a=>a.en===en);if(!a)throw new Error('falta '+en);Object.assign(a,X.ant[en]);}
+  if(X.estab)M.estabilizadores=X.estab.map(([en,nota])=>({en,es:esN(en),papel:'sinergista estabilizador',contr:'sin confirmar',longitud:'casi constante',nota}));
+  M.revision='pendiente de revisión profesional';}
+
 /* ── Ejercicios (CTESTS fx): contracción de los músculos que trabajan en cada fase ── */
 const ESTAB=/Iliocostalis|Longissimus|Multifidus|Transversus abdominis|Rectus abdominis|Gluteus medius|Gluteus minimus|External abdominal oblique|Internal abdominal oblique|Spinalis/;
 const FASES={/* [ida (de la postura inicial a la de la prueba), vuelta]; con: concéntrica, exc: excéntrica, iso: isométrica */
@@ -211,7 +230,7 @@ for(const c of CT.filter(c=>c.fx)){const f=FASES[c.id]||['con','exc'];const list
   EJ[c.id]={n:c.n[0],tipo:c.r,ida:f[0],vuelta:f[1],...(f[2]?{nota:f[2]}:{}),musculos:mus};}
 
 /* ── Músculos que aparecen ── */
-const usados=new Set();for(const k in MOV){MOV[k].ag.forEach(a=>usados.add(a.en));MOV[k].ant.forEach(a=>usados.add(a.en));(MOV[k].transmisores||[]).forEach(a=>usados.add(a.en));}for(const k in EJ)EJ[k].musculos.forEach(a=>usados.add(a.en));
+const usados=new Set();for(const k in MOV){MOV[k].ag.forEach(a=>usados.add(a.en));MOV[k].ant.forEach(a=>usados.add(a.en));(MOV[k].transmisores||[]).forEach(a=>usados.add(a.en));(MOV[k].estabilizadores||[]).forEach(a=>usados.add(a.en));}for(const k in EJ)EJ[k].musculos.forEach(a=>usados.add(a.en));
 const MUS={};for(const en of [...usados].sort()){const b=biart(en);MUS[en]={es:esN(en),...arquitectura(en),...(b?{biart:b}:{})};}
 
 const out={_doc:'Qué hace cada músculo en cada movimiento: papel (agonista, sinergista, antagonista, estabilizador o transmisor), posición de partida y cadena, tipo de contracción según la gravedad con el modelo de pie, y límites de acortamiento, engrosamiento y estiramiento según la arquitectura. Generado por tools/musculos/musculos_mov.js; no editar a mano. Pendiente de revisión profesional.',

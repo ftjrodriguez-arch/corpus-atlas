@@ -1,6 +1,6 @@
 {
  "_doc": "Qué hace cada músculo en cada movimiento: papel (agonista, sinergista, antagonista, estabilizador o transmisor), posición de partida y cadena, tipo de contracción según la gravedad con el modelo de pie, y límites de acortamiento, engrosamiento y estiramiento según la arquitectura. Generado por tools/musculos/musculos_mov.js; no editar a mano. Pendiente de revisión profesional.",
- "generado": "2026-12-04",
+ "generado": "2026-12-18",
  "fuentes": {
   "ward09": "Ward SR, Eng CM, Smallwood LH, Lieber RL. Are current measurements of lower extremity muscle architecture accurate? Clin Orthop Relat Res 2009;467:1074-82 (tabla 3; 21 cadáveres, 83 ± 9 años). https://muscle2.ucsd.edu/pubs/pdf/Ward_CORR_2009.pdf",
   "rug16": "Ruggiero M, Cless D, Infantolino B. Upper and lower limb muscle architecture of a 104 year-old cadaver. PLoS ONE 2016;11:e0162963 (tabla 2; un solo cadáver; Lmt incluye el tendón).",
@@ -6791,7 +6791,7 @@
    "n": "Flexión",
    "articulacion": "Dedos de la mano",
    "plano": "sagital",
-   "rango": "MCF 90°, IFP 100°, IFD 0–65° según la tabla «Normal ROM values according to AAOS» de Hendriks et al. 2020 (contenido suplementario 1; fuente secundaria, sin edición indicada), que toma los dedos de Richard y Parry; otras fuentes dan 70–90°; el modelo llega a 80° en la IFD",
+   "rango": "MCF 0–90°, IFP 0–100°, IFD 0–90° (AAOS) o 0–70° (AMA) según Norkin y White, tabla 7-1; el modelo llega a 80° en la IFD",
    "partida": "de pie, posición anatómica",
    "cadena": "abierta",
    "gravedad": "en contra",
@@ -6825,20 +6825,12 @@
      "biart": true
     },
     {
-     "en": "Lumbrical muscles of hand",
-     "es": "Músculos lumbricales de la mano",
-     "papel": "agonista",
-     "contr": "con",
-     "longitud": "se acorta",
-     "nota": "flexiona la MCF pero extiende las IFP e IFD: en el puño completo solo es agonista en la MCF"
-    },
-    {
      "en": "Palmar interossei muscles",
      "es": "Músculos interóseos palmares",
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "flexiona la MCF pero extiende las IFP e IFD: en el puño completo solo es agonista en la MCF"
+     "nota": "agonistas de la MCF; se acortan respecto a la MCF y se alargan respecto a las interfalángicas: cambio neto pequeño (sin confirmar)"
     },
     {
      "en": "Dorsal interossei muscles of hand",
@@ -6846,7 +6838,7 @@
      "papel": "agonista",
      "contr": "con",
      "longitud": "se acorta",
-     "nota": "flexiona la MCF pero extiende las IFP e IFD: en el puño completo solo es agonista en la MCF"
+     "nota": "agonistas de la MCF; se acortan respecto a la MCF y se alargan respecto a las interfalángicas: cambio neto pequeño (sin confirmar)"
     },
     {
      "en": "Flexor digiti minimi of hand",
@@ -6865,27 +6857,56 @@
    ],
    "ant": [
     {
+     "en": "Lumbrical muscles of hand",
+     "es": "Músculos lumbricales de la mano",
+     "contr": "pas",
+     "longitud": "se alarga por los dos extremos",
+     "nota": "en el puño completo está casi inactivo y se estira: su origen (tendón del flexor profundo) va hacia proximal y su inserción (aparato extensor) hacia distal (Neumann, fig. 8.61). Solo es agonista de la MCF con las interfalángicas extendidas (posición intrínseca plus)"
+    },
+    {
      "en": "Extensor digitorum",
      "es": "Músculo extensor de los dedos",
-     "contr": "pas",
+     "contr": "exc",
      "longitud": "se alarga",
-     "biart": true
+     "biart": true,
+     "nota": "frena la flexión de la MCF en contracción excéntrica y estabiliza el dedo (Neumann, fig. 8.61); también es sinergista"
     },
     {
      "en": "Extensor indicis",
      "es": "Músculo extensor del índice",
      "contr": "pas",
      "longitud": "se alarga",
-     "biart": true
+     "biart": true,
+     "nota": "se alarga pasivamente (sin confirmar si frena la MCF como el extensor de los dedos)"
     },
     {
      "en": "Extensor digiti minimi",
      "es": "Músculo extensor del dedo meñique",
      "contr": "pas",
      "longitud": "se alarga",
-     "biart": true
+     "biart": true,
+     "nota": "se alarga pasivamente (sin confirmar si frena la MCF como el extensor de los dedos)"
     }
-   ]
+   ],
+   "estabilizadores": [
+    {
+     "en": "Extensor carpi radialis brevis",
+     "es": "Músculo extensor radial corto del carpo",
+     "papel": "sinergista estabilizador",
+     "contr": "sin confirmar",
+     "longitud": "casi constante",
+     "nota": "sinérgico de los flexores: mantiene la muñeca en ligera extensión; sin él, cerrar el puño flexiona la muñeca y el puño pierde fuerza (Kapandji I, fig. 73; Neumann, fig. 8.61). Que trabaje en isométrica es una inferencia (sin confirmar)"
+    },
+    {
+     "en": "Extensor carpi radialis longus",
+     "es": "Músculo extensor radial largo del carpo",
+     "papel": "sinergista estabilizador",
+     "contr": "sin confirmar",
+     "longitud": "casi constante",
+     "nota": "sinérgico de los flexores, como el corto (Kapandji I, fig. 73). Que trabaje en isométrica es una inferencia (sin confirmar)"
+    }
+   ],
+   "revision": "pendiente de revisión profesional"
   },
   "dedos|Extensión": {
    "n": "Extensión",
@@ -7093,7 +7114,18 @@
      "contr": "pas",
      "longitud": "se alarga"
     }
-   ]
+   ],
+   "estabilizadores": [
+    {
+     "en": "Extensor pollicis longus",
+     "es": "Músculo extensor largo del pulgar",
+     "papel": "sinergista estabilizador",
+     "contr": "sin confirmar",
+     "longitud": "casi constante",
+     "nota": "posible estabilizador del pulgar (suposición, sin confirmar); el abductor largo estabilizaría la trapeciometacarpiana (sin confirmar)"
+    }
+   ],
+   "revision": "pendiente de revisión profesional"
   },
   "pulgar|Extensión": {
    "n": "Extensión",
