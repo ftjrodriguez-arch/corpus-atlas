@@ -486,7 +486,7 @@ function exSeg(P,t){let cur=exExpand(P.pose0);for(const s of P.mov||[]){const a=
 /* movimiento del simulador entre dos posturas (0–100 %): un objeto por pareja, para que las claves de la GPU se reutilicen */
 function exMove(A,B){const k=JSON.stringify([A,B]);let m=EXP.mv.get(k);if(m)return m;const ks=[...new Set([...Object.keys(A),...Object.keys(B)])];
   m={n:'',ax:'x',sg:0,max:100,u:'%',pl:'sag',dir:[0,-1,0],mainNode:ks[0]||'mcp3',ag:[],ant:[],lig:[],libre:1,helpFn:t=>{const f=t/100,h={};for(const j of ks){const [ax,s]=EX_AX(j),a=A[j]||0,b=B[j]||0;h[j]=[ax,s*(a+(b-a)*f)];}return h;}};EXP.mv.set(k,m);return m;}
-function exPose(P,t){const [A,B,f]=exSeg(P,t),m=exMove(A,B),J=ROM.find(j=>j.id==='dedos');if(curJ!==J)curJ=J;if(curM!==m)curM=m;const a=Math.round(f*1000)/10;if(a!==angle||EXP.key!==curM.mainNode+a){angle=a;EXP.key=curM.mainNode+a;applyPose();}}
+function exPose(P,t){const [A,B,f]=exSeg(P,t),m=exMove(A,B),J=ROM.find(j=>j.id==='dedos');if(curJ!==J)curJ=J;if(curM!==m)curM=m;const a=Math.round(f*1000)/10,k=kpOid(m)+'|'+a;if(a!==angle||EXP.key!==k){angle=a;EXP.key=k;applyPose();}}
 /* piezas: nombre en inglés, «re:…» o «@huesos» (expresión del módulo), del lado del módulo */
 function exMatch(sp,en){if(sp==='@huesos')return new RegExp(EXP.e.huesos.slice(3)).test(en);return sp.startsWith('re:')?new RegExp(sp.slice(3)).test(en):sp===en;}
 function exMeshes(sp){const S=amSide();return meshes.filter(m=>{const c=m.userData.c;return c&&(!c.side||c.side===S)&&sexOk(m.userData.sys)&&exMatch(sp,c.en);});}
