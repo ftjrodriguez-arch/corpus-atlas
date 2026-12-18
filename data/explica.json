@@ -1,5 +1,5 @@
 {
- "_doc": "Módulos explicativos con tráiler (motor ex* de src/70-modulos-de-articulaciones.js). Cada entrada: id, mod (módulo de artic.json donde aparece la pestaña), tab [es,en], planos y fichas. Plano: dur (s); cam y cam2 (inicio y final del plano: tgt = articulación «pip3»…, hueso por su nombre en inglés o [x,y,z]; off [m]; th, ph, r como la cámara orbital, para el lado derecho); ver (piezas que se ven: nombre en inglés o «re:» + expresión); color {pieza: ag | tend | ant | azul | polea | oro | nervio | fant}; pose0 y mov [{t:[inicio,fin], a:{articulación: grados de flexión}}] con articulaciones mcp/pip/dip (todos los dedos 2.º–5.º), mcp2…dip5, mcp1, ip1 y cmc; rot [{at, off, txt:[es,en], t:[inicio,fin]}]; txt [es,en] (subtítulo y voz). Fuente: X:/tmp/corpus-v173/MANO/ESPEC_MANO.md (biomecanico-jefe) con las correcciones de REVISION_CLINICA_MANO.md (director-clinico), 2026-12-18. Solo español e inglés. «inicio» {módulo: plano} elige el plano con el que se abre la pestaña en ese módulo. «txt2» y «tt»: segundo subtítulo desde el segundo tt.",
+ "_doc": "Módulos explicativos con tráiler (motor ex* de src/70-modulos-de-articulaciones.js). Cada entrada: id, mod (módulo de artic.json donde aparece la pestaña), rom (articulación de ROM que mueve el simulador: «dedos», «rodilla»…), aviso [es,en] opcional (si falta, el general), tab [es,en], planos y fichas. Plano: dur (s); cam y cam2 (inicio y final del plano: tgt = articulación «pip3»…, hueso por su nombre en inglés o [x,y,z]; off [m]; th, ph, r como la cámara orbital, para el lado derecho); ver (piezas que se ven: nombre en inglés o «re:» + expresión); color {pieza: ag | tend | ant | azul | polea | oro | nervio | fant}; pose0 y mov [{t:[inicio,fin], a:{articulación: grados de flexión}}] con articulaciones mcp/pip/dip (todos los dedos 2.º–5.º), mcp2…dip5, mcp1, ip1 y cmc; en el miembro inferior hip (flexión +), knee (flexión +), kneeR (rotación de la tibia, interna +), kneeAR (rotación automática de la tibia, externa −, sin el límite de la rotación voluntaria), ankle (flexión plantar +, dorsal −), mtp (los cinco dedos) y mtp1…mtp5 (flexión +, extensión −); rot [{at, off, txt:[es,en], t:[inicio,fin]}]; txt [es,en] (subtítulo y voz). Fuente: X:/tmp/corpus-v173/MANO/ESPEC_MANO.md (biomecanico-jefe) con las correcciones de REVISION_CLINICA_MANO.md (director-clinico), 2026-12-18. Solo español e inglés. «inicio» {módulo: plano} elige el plano con el que se abre la pestaña en ese módulo. «txt2» y «tt»: segundo subtítulo desde el segundo tt.",
  "revision": "pendiente de revisión profesional",
  "aviso": [
   "Contenido educativo, pendiente de revisión profesional. Los ángulos son los del modelo (Norkin y White, tabla 7-1).",
@@ -12,6 +12,7 @@
     "dedos",
     "pulgar"
    ],
+   "rom": "dedos",
    "tab": [
     "Flexores (explicación)",
     "Flexors (explained)"

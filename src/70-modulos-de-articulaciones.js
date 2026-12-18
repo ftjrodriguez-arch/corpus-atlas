@@ -474,19 +474,24 @@ setTimeout(()=>amLoad().then(()=>{renderAM();amLinkTxt();exLoad().then(()=>{if(A
    (exMove crea un movimiento con helpFn, como fingAll) y applyPose; aquí no hay otra biomecánica. Pendiente de revisión profesional. ───── */
 var EXP={on:false,d:null,e:null,i:0,t:0,play:false,man:false,vox:false,el:null,mv:new Map(),cam:null,last:null,ids:null,key:''};
 const EX_ST={ag:'exag',agp:'exagp',tend:'ext',ant:'an',azul:'exb',polea:'exp',oro:'exo',nervio:'exn',fant:'exf'};
-/* eje y signo de la flexión de cada articulación (los mismos que ROM: dedos 'x' negativo; pulgar 'z' positivo en el lado derecho) */
-const EX_AX=k=>/^(mcp1|ip1|cmc)$/.test(k)?['z',1]:['x',-1];
+/* eje y signo de la flexión de cada articulación (los mismos que ROM: dedos 'x' negativo; pulgar 'z' positivo en el lado derecho;
+   cadera 'x' negativo; rodilla, tobillo —flexión plantar +, dorsal −— y MTF del pie 'x' positivo). E1: «kneeR» es la rotación de la tibia
+   (interna +) y «kneeAR» la rotación automática (externa −), las dos en el eje y de la rodilla; el tercer valor es el nodo real */
+const EX_AX=k=>/^(mcp1|ip1|cmc)$/.test(k)?['z',1]:k==='hip'?['x',-1]:/^(knee|ankle|mtp[1-5])$/.test(k)?['x',1]:k==='kneeR'?['y',1,'knee']:k==='kneeAR'?['yA',1,'knee']:['x',-1];
 function exLoad(){if(EXP.d)return Promise.resolve(EXP.d);return fetch('data/explica.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>EXP.d=d);}
 const exFor=id=>EXP.d?EXP.d.mods.find(e=>(Array.isArray(e.mod)?e.mod:[e.mod]).includes(id)):null;
 const E2=a=>Array.isArray(a)?(LANG==='es'?a[0]:a[1]||a[0]):'';
 /* «mcp»/«pip»/«dip» valen para los cuatro dedos largos; «pip3» solo para el medio */
-function exExpand(p){const o={};for(const k in p||{}){if(/^(mcp|pip|dip)$/.test(k)){for(const f of FING)o[k+f]=p[k];}}for(const k in p||{})if(!/^(mcp|pip|dip)$/.test(k))o[k]=p[k];return o;}
+/* E1: «mtp» vale para los cinco dedos del pie */
+function exExpand(p){const o={};for(const k in p||{}){if(/^(mcp|pip|dip)$/.test(k)){for(const f of FING)o[k+f]=p[k];}else if(k==='mtp'){for(const f of TOES)o[k+f]=p[k];}}for(const k in p||{})if(!/^(mcp|pip|dip|mtp)$/.test(k))o[k]=p[k];return o;}
 /* postura de un plano en el instante t: de pose0, cada tramo lleva a su «a» con una curva en S; devuelve [desde, hasta, fracción] */
 function exSeg(P,t){let cur=exExpand(P.pose0);for(const s of P.mov||[]){const a={...cur,...exExpand(s.a)};if(t<s.t[0])return [cur,cur,0];if(t<s.t[1]){const x=(t-s.t[0])/(s.t[1]-s.t[0]);return [cur,a,x*x*(3-2*x)];}cur=a;}return [cur,cur,1];}
 /* movimiento del simulador entre dos posturas (0–100 %): un objeto por pareja, para que las claves de la GPU se reutilicen */
 function exMove(A,B){const k=JSON.stringify([A,B]);let m=EXP.mv.get(k);if(m)return m;const ks=[...new Set([...Object.keys(A),...Object.keys(B)])];
-  m={n:'',ax:'x',sg:0,max:100,u:'%',pl:'sag',dir:[0,-1,0],mainNode:ks[0]||'mcp3',ag:[],ant:[],lig:[],libre:1,helpFn:t=>{const f=t/100,h={};for(const j of ks){const [ax,s]=EX_AX(j),a=A[j]||0,b=B[j]||0;h[j]=[ax,s*(a+(b-a)*f)];}return h;}};EXP.mv.set(k,m);return m;}
-function exPose(P,t){const [A,B,f]=exSeg(P,t),m=exMove(A,B),J=ROM.find(j=>j.id==='dedos');if(curJ!==J)curJ=J;if(curM!==m)curM=m;const a=Math.round(f*1000)/10,k=kpOid(m)+'|'+a;if(a!==angle||EXP.key!==k){angle=a;EXP.key=k;applyPose();}}
+  /* E1: varios ejes en un mismo nodo (rodilla: flexión y rotación) salen como lista de pares [eje, grados] (comps los suma) */
+  m={n:'',ax:'x',sg:0,max:100,u:'%',pl:'sag',dir:[0,-1,0],mainNode:ks.length?(EX_AX(ks[0])[2]||ks[0]):'mcp3',ag:[],ant:[],lig:[],libre:1,helpFn:t=>{const f=t/100,h={};for(const j of ks){const [ax,s,nd]=EX_AX(j),a=A[j]||0,b=B[j]||0,n=nd||j,v=[ax,s*(a+(b-a)*f)];h[n]=!h[n]?v:Array.isArray(h[n][0])?[...h[n],v]:[h[n],v];}return h;}};EXP.mv.set(k,m);return m;}
+/* E1: la articulación del simulador es la de la entrada («rom»; la mano usa «dedos») */
+function exPose(P,t){const [A,B,f]=exSeg(P,t),m=exMove(A,B),rid=EXP.e&&EXP.e.rom||'dedos',J=ROM.find(j=>j.id===rid);if(curJ!==J)curJ=J;if(curM!==m)curM=m;const a=Math.round(f*1000)/10,k=kpOid(m)+'|'+a;if(a!==angle||EXP.key!==k){angle=a;EXP.key=k;applyPose();}}
 /* piezas: nombre en inglés, «re:…» o «@huesos» (expresión del módulo), del lado del módulo */
 function exMatch(sp,en){if(sp==='@huesos')return new RegExp(EXP.e.huesos.slice(3)).test(en);return sp.startsWith('re:')?new RegExp(sp.slice(3)).test(en):sp===en;}
 function exMeshes(sp){const S=amSide();return meshes.filter(m=>{const c=m.userData.c;return c&&(!c.side||c.side===S)&&sexOk(m.userData.sys)&&exMatch(sp,c.en);});}
@@ -514,7 +519,7 @@ function exLabels(P,t){camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math
 /* subtítulo: «txt» y, desde «tt», «txt2» (un subtítulo largo tapaba lo que el plano enseña) */
 function exSub(P,t){const q=EXP.el.querySelector('.exsub p'),x=E2(P.txt2&&t>=P.tt?P.txt2:P.txt);if(q.textContent!==x){q.textContent=x;if(EXP.vox&&!EXP.man&&P.txt2&&t>=P.tt)voxSay(x);}}
 function exScene(i){const e=EXP.e,P=e.planos[i];if(!P)return;EXP.c0=EXP.cam?{tgt:EXP.cam.tgt.clone(),th:EXP.cam.th,ph:EXP.cam.ph,r:EXP.cam.r}:null;EXP.i=i;EXP.t=0;EXP.c2=false;exApply(P);exPose(P,0);exCam(P,0);
-  const el=exOverlay();el.querySelector('.extop b').textContent=E2(e.titulo);el.querySelector('.extop span').textContent=(i+1)+' / '+e.planos.length;el.querySelector('.exsub p').textContent=E2(P.txt);el.querySelector('.exsub small').textContent=E2(EXP.d.aviso);
+  const el=exOverlay();el.querySelector('.extop b').textContent=E2(e.titulo);el.querySelector('.extop span').textContent=(i+1)+' / '+e.planos.length;el.querySelector('.exsub p').textContent=E2(P.txt);el.querySelector('.exsub small').textContent=E2(e.aviso||EXP.d.aviso);
   if(EXP.vox&&!EXP.man)voxSay(E2(P.txt));const b=$('#artCard');if(b)b.querySelectorAll('[data-exp]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.exp===i));}
 /* t avanza con el reloj de la app o, en la grabación, a saltos fijos (exStep) */
 function exStep(dt){const P=EXP.e.planos[EXP.i];EXP.t+=dt;if(EXP.t>=P.dur){if(EXP.i+1<EXP.e.planos.length){exScene(EXP.i+1);return;}EXP.t=P.dur;EXP.play=false;renderAM();}
@@ -530,7 +535,7 @@ function exBody(){const e=EXP.d&&exFor(AM.mod.id);if(!e)return `<p class="muted 
   return `<p class="small">${T(e.lead)}</p><div class="amctl"><button class="btn" data-exa aria-label="${EXP.play?E2(['Pausa','Pause']):E2(['Reproducir','Play'])}">${EXP.play?'❚❚':'▶'}</button><button class="btn" data-exr>${E2(['Desde el principio','From the start'])}</button><button class="btn" data-exv aria-pressed="${EXP.vox}">${E2(['Voz','Voice'])}</button></div>
    <div class="chips">${e.planos.map((P,i)=>`<button data-exp="${i}" aria-pressed="${i===EXP.i}" title="${T(P.txt)}">${i+1}</button>`).join('')}</div>
    <h3>${E2(['Músculos','Muscles'])}</h3>${F.map(f=>`<details class="ammus"><summary><i class="p"></i>${esc(amName(f.en,'muscular'))}</summary><dl class="kv">${li(E2(['Origen','Origin']),f.o)}${li(E2(['Inserción','Insertion']),f.i)}${li(E2(['Recorrido','Course']),f.rec)}${li(E2(['Nervio','Nerve']),f.n)}${li(E2(['Raíces','Roots']),f.raiz)}${li(E2(['Arteria','Artery']),f.a)}${li(E2(['Acción','Action']),f.acc)}</dl><p class="muted small">${esc(f.fuente.join(' · '))}</p></details>`).join('')}
-   <p class="muted small">${T(e.pendiente)}</p><p class="muted small">${T(EXP.d.aviso)}</p>`;}
+   <p class="muted small">${T(e.pendiente)}</p><p class="muted small">${T(e.aviso||EXP.d.aviso)}</p>`;}
 function exBind(el){const on=(q,f)=>el.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
   on('[data-exa]',()=>{if(!EXP.on)return;const P=EXP.e.planos[EXP.i];if(!EXP.play&&EXP.i===EXP.e.planos.length-1&&EXP.t>=P.dur)exScene(0);EXP.play=!EXP.play;if(EXP.play&&EXP.vox&&EXP.t<.5)voxSay(E2(P.txt));if(!EXP.play)voxStop();renderAM();});
   on('[data-exr]',()=>{if(!EXP.on)return;EXP.cam=null;exScene(0);EXP.play=true;renderAM();});on('[data-exv]',b=>{EXP.vox=!EXP.vox;b.setAttribute('aria-pressed',EXP.vox);if(!EXP.vox)voxStop();});

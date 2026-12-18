@@ -109,11 +109,14 @@ function physio(c,side){
   return c;}
 function comps(t){const c={};const add=(k,ax,deg)=>{c[k]=c[k]||{x:0,y:0,z:0,w:0};c[k][ax]+=deg;};
   const flip=ax=>(ax==='x'?1:sideSign());const help=curM.helpFn?curM.helpFn(angle):(curM.help||{});
-  for(const k in help){const [ax,d]=help[k];add(k,ax,d*flip(ax));}
+  /* E1: un nodo puede traer varios pares [eje, grados]; «yA» es la rotación automática de la rodilla (explicación de la rodilla): se suma al eje y
+     después de los límites, porque el límite de la rotación voluntaria (LIM.knee.y × flexión/60) la anularía con la rodilla extendida */
+  for(const k in help){const v=help[k];for(const [ax,d] of (Array.isArray(v[0])?v:[v]))add(k,ax,d*flip(ax==='yA'?'y':ax));}
   const k0=curM.mainNode||curJ.node,v0=(curM.sg*t+(curM.off||0))*flip(curM.ax),sp=romSplit();
   /* W9: con reparto (data/rom_ajustes.json → «reparto» del rango), el giro va a varias articulaciones (tronco: cadena lumbar y torácica) en lugar
      de a la principal; el total pedido queda en c.$tot (no enumerable) para el arco y el goniómetro (compK) */
-  if(sp){for(const n in sp)add(n,curM.ax,v0*sp[n]);Object.defineProperty(c,'$tot',{value:{[k0]:{x:0,y:0,z:0,w:0,[curM.ax]:v0}}});}else add(k0,curM.ax,v0);return physio(c,romSide);}
+  if(sp){for(const n in sp)add(n,curM.ax,v0*sp[n]);Object.defineProperty(c,'$tot',{value:{[k0]:{x:0,y:0,z:0,w:0,[curM.ax]:v0}}});}else add(k0,curM.ax,v0);
+  const r=physio(c,romSide);for(const k in r){const v=r[k];if(v&&v.yA){v.y=(v.y||0)+v.yA;delete v.yA;}}return r;}
 /* W9: reparto del movimiento actual entre articulaciones ({articulación: fracción}) o null; clave «eje:signo» */
 function romSplit(){const R=curJ&&curM&&!curM.mainNode&&ROM_AJ&&ROM_AJ[curJ.id],r=R&&R.reparto&&R.reparto[curM.ax+':'+curM.sg];return r&&r.nodos||null;}
 /* componente de la articulación k en el resultado de comps (si el movimiento se reparte, el total pedido) */
