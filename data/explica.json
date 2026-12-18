@@ -580,12 +580,12 @@
        ]
       },
       {
-       "at": "Annular pulleys A4 of fingers",
-       "near": "Middle phalanx of third finger of hand",
+       "at": "Annular pulleys A2 of fingers",
+       "near": "Proximal phalanx of third finger of hand",
        "off": [
         0,
         0,
-        0.008
+        0
        ],
        "txt": [
         "A2 y A4: poleas principales",
