@@ -473,7 +473,7 @@ setTimeout(()=>amLoad().then(()=>{renderAM();amLinkTxt();exLoad().then(()=>{if(A
    exo dorado, exn amarillo, exf fantasma al 15 %), rótulos, subtítulos y voz. La postura sale del simulador: pose libre por articulación
    (exMove crea un movimiento con helpFn, como fingAll) y applyPose; aquí no hay otra biomecánica. Pendiente de revisión profesional. ───── */
 var EXP={on:false,d:null,e:null,i:0,t:0,play:false,man:false,vox:false,el:null,mv:new Map(),cam:null,last:null,ids:null,key:''};
-const EX_ST={ag:'exag',tend:'ext',ant:'an',azul:'exb',polea:'exp',oro:'exo',nervio:'exn',fant:'exf'};
+const EX_ST={ag:'exag',agp:'exagp',tend:'ext',ant:'an',azul:'exb',polea:'exp',oro:'exo',nervio:'exn',fant:'exf'};
 /* eje y signo de la flexión de cada articulación (los mismos que ROM: dedos 'x' negativo; pulgar 'z' positivo en el lado derecho) */
 const EX_AX=k=>/^(mcp1|ip1|cmc)$/.test(k)?['z',1]:['x',-1];
 function exLoad(){if(EXP.d)return Promise.resolve(EXP.d);return fetch('data/explica.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>EXP.d=d);}
