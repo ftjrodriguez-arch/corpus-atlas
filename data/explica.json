@@ -464,8 +464,8 @@
         0.004
        ],
        "txt": [
-        "Quiasma de Camper: aún no modelado",
-        "Camper's chiasm: not yet modelled"
+        "Quiasma de Camper: las lengüetas se cruzan por detrás del profundo",
+        "Camper's chiasm: the slips cross behind profundus"
        ],
        "t": [
         2,
@@ -478,8 +478,8 @@
       "Near the base of the proximal phalanx, superficialis splits into two slips that let profundus through and rejoin behind it: this is Camper's chiasm."
      ],
      "txt2": [
-      "Después van a los bordes de la falange media. El quiasma aún no está modelado en esta malla.",
-      "They then go to the sides of the middle phalanx. The chiasm is not yet modelled in this mesh."
+      "Después de cruzarse van a los bordes de la falange media. El profundo sigue por el ojal hasta la falange distal.",
+      "After crossing they go to the sides of the middle phalanx. Profundus continues through the opening to the distal phalanx."
      ],
      "tt": 6
     },
