@@ -473,7 +473,7 @@ setTimeout(()=>amLoad().then(()=>{renderAM();amLinkTxt();exLoad().then(()=>{if(A
    exo dorado, exn amarillo, exf fantasma al 15 %), rótulos, subtítulos y voz. La postura sale del simulador: pose libre por articulación
    (exMove crea un movimiento con helpFn, como fingAll) y applyPose; aquí no hay otra biomecánica. Pendiente de revisión profesional. ───── */
 var EXP={on:false,d:null,e:null,i:0,t:0,play:false,man:false,vox:false,el:null,mv:new Map(),cam:null,last:null,ids:null,key:''};
-const EX_ST={ag:'exag',agp:'exagp',tend:'ext',ant:'an',azul:'exb',polea:'exp',oro:'exo',nervio:'exn',fant:'exf'};
+const EX_ST={ag:'exag',agp:'exagp',tend:'ext',ant:'an',azul:'exb',polea:'exp',oro:'exo',nervio:'exn',fant:'exf',gris:'exg'};
 /* eje y signo de la flexión de cada articulación (los mismos que ROM: dedos 'x' negativo; pulgar 'z' positivo en el lado derecho;
    cadera 'x' negativo; rodilla, tobillo —flexión plantar +, dorsal −— y MTF del pie 'x' positivo). E1: «kneeR» es la rotación de la tibia
    (interna +) y «kneeAR» la rotación automática (externa −), las dos en el eje y de la rodilla; el tercer valor es el nodo real */
@@ -501,7 +501,10 @@ function exApply(P,col){col=col||P.color;const ids=new Set(),sy=new Set();for(co
   for(const k in SYS){SYS[k].on=sy.has(k)||BS(k)==='oseo';SYS[k].op=1;}isoOnly=true;isoSet=ids;EXP.ids=ids;applySystems();}
 /* punto de una articulación (pivote con la postura) o centro de una pieza, en el mundo */
 /* con «near», el punto es el vértice de la pieza «at» más cercano a near (+off): el rótulo cae sobre la pieza, no en el vacío */
-function exAt(at,off,near){if(near){const q=exAt(near,off);const m=q&&(exMeshes(at).find(x=>x.visible)||exMeshes(at)[0]);if(!m)return q;const a=m.geometry.attributes.position,v=new V3(),b=new V3();let bd=1e9;for(let i=0;i<a.count;i++){kpL2W(m,v.fromBufferAttribute(a,i));const d=v.distanceToSquared(q);if(d<bd){bd=d;b.copy(v);}}return b;}let p=null;if(JOINTS[jname(at)]){const act=Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));p=posedPivot(at,act);if(p)body.localToWorld(p);}
+/* vértice de la pieza «at» más cercano al punto q (en el mundo) */
+function exNear(at,q){const m=exMeshes(at).find(x=>x.visible)||exMeshes(at)[0];if(!m)return null;const a=m.geometry.attributes.position,v=new V3(),b=new V3();let bd=1e9;for(let i=0;i<a.count;i++){kpL2W(m,v.fromBufferAttribute(a,i));const d=v.distanceToSquared(q);if(d<bd){bd=d;b.copy(v);}}return b;}
+/* E1b: near «@cam» = vértice de la pieza más cercano a un punto 0,3 m hacia la cámara desde su centro: el rótulo cae en la cara que se ve */
+function exAt(at,off,near){if(near==='@cam'){const c=exAt(at,off);if(!c)return c;const q=c.clone().add(camera.position.clone().sub(c).normalize().multiplyScalar(0.3));return exNear(at,q)||c;}if(near){const q=exAt(near,off);return q&&exNear(at,q)||q;}let p=null;if(JOINTS[jname(at)]){const act=Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));p=posedPivot(at,act);if(p)body.localToWorld(p);}
   else if(Array.isArray(at))p=new V3(...at);else{const m=exMeshes(at).find(x=>x.visible)||exMeshes(at)[0];if(m){p=kpL2W(m,kpCenter(m,new V3()));}}
   if(p&&off)p.add(new V3(romSide==='L'?-off[0]:off[0],off[1],off[2]));return p;}
 function exCamAt(c){const p=exAt(c.tgt,c.off);return p?{tgt:p,th:romSide==='L'?-c.th:c.th,ph:c.ph,r:c.r}:null;}
