@@ -78,9 +78,9 @@
         "mcp": 90,
         "pip": 100,
         "dip": 80,
-        "cmc": 10,
-        "mcp1": 45,
-        "ip1": 60
+        "cmc": 0,
+        "mcp1": 20,
+        "ip1": 40
        }
       },
       {
@@ -213,9 +213,14 @@
      },
      "cam2": {
       "tgt": "pip3",
-      "th": -0.9,
+      "off": [
+       0,
+       0.025,
+       0.01
+      ],
+      "th": -0.2,
       "ph": 1.5,
-      "r": 0.2
+      "r": 0.22
      },
      "ver": [
       "@huesos",
@@ -259,7 +264,7 @@
        ]
       },
       {
-       "at": "Middle phalanx of third finger of hand",
+       "at": "Humero-ulnar head of flexor digitorum superficialis",
        "txt": [
         "Flexor superficial → falange media → IFP",
         "Flexor digitorum superficialis → middle phalanx → PIP"
@@ -267,7 +272,8 @@
        "t": [
         5,
         11
-       ]
+       ],
+       "near": "Middle phalanx of third finger of hand"
       }
      ],
      "txt": [
@@ -331,9 +337,9 @@
         "mcp": 90,
         "pip": 100,
         "dip": 80,
-        "cmc": 10,
-        "mcp1": 45,
-        "ip1": 60
+        "cmc": 0,
+        "mcp1": 20,
+        "ip1": 40
        }
       }
      ],
@@ -377,7 +383,7 @@
       "tgt": "Proximal phalanx of third finger of hand",
       "off": [
        0,
-       0.008,
+       -0.012,
        0.006
       ],
       "th": -0.7,
@@ -388,7 +394,7 @@
       "tgt": "Proximal phalanx of third finger of hand",
       "off": [
        0,
-       0.008,
+       -0.012,
        0.006
       ],
       "th": -0.4,
@@ -429,8 +435,8 @@
         0.008
        ],
        "txt": [
-        "Superficial (naranja) · profundo (azul)",
-        "Superficialis (orange) · profundus (blue)"
+        "Superficial (naranja) · profundo (violeta)",
+        "Superficialis (orange) · profundus (violet)"
        ]
       },
       {
@@ -450,11 +456,12 @@
        ]
       },
       {
-       "at": "pip3",
+       "at": "Proximal phalanx of third finger of hand",
+       "near": "pip3",
        "off": [
         0,
-        0.02,
-        0.02
+        0.012,
+        0.004
        ],
        "txt": [
         "Quiasma de Camper: aún no modelado",
@@ -467,12 +474,12 @@
       }
      ],
      "txt": [
-      "Cerca de la base de la falange proximal, el tendón superficial se abre en dos lengüetas que dejan pasar al profundo y se reúnen por detrás de él sobre la falange proximal: es el quiasma de Camper. Después se separan de nuevo para fijarse en los bordes de la falange media.",
-      "Near the base of the proximal phalanx the superficialis tendon splits into two slips that let profundus through and rejoin behind it over the proximal phalanx: this is Camper's chiasm. They then part again to attach to the sides of the middle phalanx."
+      "Cerca de la base de la falange proximal, el superficial se abre en dos lengüetas que dejan pasar al profundo y se reúnen por detrás de él: es el quiasma de Camper.",
+      "Near the base of the proximal phalanx, superficialis splits into two slips that let profundus through and rejoin behind it: this is Camper's chiasm."
      ],
      "txt2": [
-      "El quiasma todavía no está modelado en esta malla: aquí se ven el superficial y el profundo con colores distintos.",
-      "The chiasm is not yet modelled in this mesh: here superficialis and profundus are shown in different colours."
+      "Después van a los bordes de la falange media. El quiasma aún no está modelado en esta malla.",
+      "They then go to the sides of the middle phalanx. The chiasm is not yet modelled in this mesh."
      ],
      "tt": 6
     },
@@ -542,18 +549,24 @@
         "mcp": 90,
         "pip": 100,
         "dip": 80,
-        "cmc": 10,
-        "mcp1": 45,
-        "ip1": 60
+        "cmc": 0,
+        "mcp1": 20,
+        "ip1": 40
        }
       }
      ],
      "rot": [
       {
        "at": "Flexor retinaculum of wrist",
+       "near": "wrist",
+       "off": [
+        0,
+        -0.015,
+        0.02
+       ],
        "txt": [
-        "Túnel carpiano (retináculo translúcido): 9 tendones + nervio mediano (amarillo)",
-        "Carpal tunnel (see-through retinaculum): 9 tendons + median nerve (yellow)"
+        "Túnel carpiano bajo el retináculo (translúcido): 9 tendones flexores",
+        "Carpal tunnel under the (see-through) retinaculum: 9 flexor tendons"
        ],
        "t": [
         0,
@@ -606,8 +619,8 @@
      "color": {
       "Flexor pollicis longus": "ag",
       "Annular pulley A1 of thumb": "polea",
-      "Oblique pulley of thumb": "polea",
-      "Annular pulley A2 of thumb": "polea"
+      "Oblique pulley of thumb": "fant",
+      "Annular pulley A2 of thumb": "fant"
      },
      "pose0": {
       "mcp": 0,
@@ -715,8 +728,8 @@
       {
        "at": "Lumbrical muscles of hand",
        "txt": [
-        "Lumbricales (naranja) · interóseos (azul)",
-        "Lumbricals (orange) · interossei (blue)"
+        "Lumbricales (naranja) · interóseos (violeta)",
+        "Lumbricals (orange) · interossei (violet)"
        ]
       },
       {
@@ -798,9 +811,9 @@
         "mcp": 90,
         "pip": 100,
         "dip": 80,
-        "cmc": 10,
-        "mcp1": 45,
-        "ip1": 60
+        "cmc": 0,
+        "mcp1": 20,
+        "ip1": 40
        }
       }
      ],
