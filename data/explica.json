@@ -524,8 +524,6 @@
       "Median nerve"
      ],
      "color": {
-      "Annular pulleys A3 of fingers": "fant",
-      "Annular pulleys A5 of fingers": "fant",
       "Cruciform part of fibrous sheath of digit of hand": "fant",
       "Flexor retinaculum of wrist": "fant",
       "re:^Annular pulleys A[1-5] of fingers$": "polea",

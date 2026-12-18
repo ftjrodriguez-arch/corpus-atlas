@@ -2957,11 +2957,17 @@ function digTen(m,jn,W){const u=m.userData;if(!u.c||!DIGT.test(u.c.en))return W;
     for(let i=0;i<out.length;i++){const w=(W?W[i]:0)+d[K.get(T.rep[i])];out[i]=w<0?0:w>1?1:w;}}
   if(out!==W){u.W=u.W||{};u.W[jn]=out;}return out;}
 function digRank(jn){const r=DIG_J.exec(jn);return r?(r[3]?(r[3]==='cmc'?[1,0]:[1,2]):[+r[2],DIG_RK[r[1]]]):null;}
-/* correa en torno a la articulación: a, eje; d, dirección distal; solo en flexión (palmar, +z). Deja el punto en KXO o devuelve falso */
-function slideX(o,x,y,z){const J=JOINTS[o.jn],sg=SEGS[J.child[0]];if(!sg)return false;let dx=sg[1].x-sg[0].x,dy=sg[1].y-sg[0].y,dz=sg[1].z-sg[0].z;const a=o.ax,q=dx*a.x+dy*a.y+dz*a.z;dx-=q*a.x;dy-=q*a.y;dz-=q*a.z;const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
-  const vx=a.y*dz-a.z*dy,vy=a.z*dx-a.x*dz,vz=a.x*dy-a.y*dx;if(vz<0.5)return false;const px=x-o.p.x,py=y-o.p.y,pz=z-o.p.z,U=px*dx+py*dy+pz*dz,V=px*vx+py*vy+pz*vz,A=px*a.x+py*a.y+pz*a.z;if(V<=0)return false;
-  let u,v;if(U<=0){u=U-V*o.ang;v=V;}else{const r=Math.hypot(U,V),al=Math.atan2(U,V)-o.ang;if(al>=0){u=r*Math.sin(al);v=r*Math.cos(al);}else{u=r*al;v=r;}}
-  KXO[0]=o.p.x+A*a.x+u*dx+v*vx;KXO[1]=o.p.y+A*a.y+u*dy+v*vy;KXO[2]=o.p.z+A*a.z+u*dz+v*vz;return true;}
+/* correa en torno a la articulación: a, eje; d, dirección distal; solo en flexión (palmar, +z). Deja el punto en KXO o devuelve falso.
+   B4 (2026-12-18): la pieza (la parte de un dedo) se mueve entera, rígida: gira con la falange distal hasta que su centro C queda por la
+   cara palmar de la cabeza (ángulo atan2(Uc,Vc)) y desde ahí se desliza recta hacia proximal lo que recorrería su centro (radio de C × resto
+   del ángulo). Antes cada punto se deslizaba con su propio radio y el anillo se abría en lámina (A3: aristas p95 ×1,76 en el puño) */
+function slideFr(o){const J=JOINTS[o.jn],sg=SEGS[J.child[0]];if(!sg)return null;let dx=sg[1].x-sg[0].x,dy=sg[1].y-sg[0].y,dz=sg[1].z-sg[0].z;const a=o.ax,q=dx*a.x+dy*a.y+dz*a.z;dx-=q*a.x;dy-=q*a.y;dz-=q*a.z;const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
+  const vx=a.y*dz-a.z*dy,vy=a.z*dx-a.x*dz,vz=a.x*dy-a.y*dx;return vz<0.5?null:{dx,dy,dz,vx,vy,vz};}
+function slideC(o,R,W){const F=slideFr(o);if(!F||!W)return null;let su=0,sv=0,n=0;for(let i=0;i<W.length;i++)if(W[i]>0.5){const px=R[i*3]-o.p.x,py=R[i*3+1]-o.p.y,pz=R[i*3+2]-o.p.z;su+=px*F.dx+py*F.dy+pz*F.dz;sv+=px*F.vx+py*F.vy+pz*F.vz;n++;}
+  if(!n)return null;const U=su/n,V=sv/n;if(V<=0)return null;const ph=Math.atan2(U,V),rot=Math.min(o.ang,Math.max(ph,0));return {F,c:Math.cos(rot),s:Math.sin(rot),sl:Math.hypot(U,V)*(o.ang-rot)};}
+function slideX(o,x,y,z,C){if(!C)return false;const F=C.F,a=o.ax,px=x-o.p.x,py=y-o.p.y,pz=z-o.p.z,U=px*F.dx+py*F.dy+pz*F.dz,V=px*F.vx+py*F.vy+pz*F.vz,A=px*a.x+py*a.y+pz*a.z;
+  const u=U*C.c-V*C.s-C.sl,v=U*C.s+V*C.c;/* giro rígido (lo distal va hacia palmar) y deslizamiento hacia proximal */
+  KXO[0]=o.p.x+A*a.x+u*F.dx+v*F.vx;KXO[1]=o.p.y+A*a.y+u*F.dy+v*F.vy;KXO[2]=o.p.z+A*a.z+u*F.dz+v*F.vz;return true;}
 /* ───── Contacto con el hueso proximal ─────
    Las articulaciones se aplican de distal a proximal: tras girar una, el punto está en el marco de reposo del hueso proximal y basta
    con mirar su campo de distancias. PXB: [articulación, piezas, huesos]; solo corrige lo que ha entrado más que en reposo (hasta 5 mm) */
@@ -4217,7 +4223,7 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
     const FP=GG&&GG.some((g,k)=>g&&opsM[k].jn[0]==='f')?null:forePrep(m,opsM);let KX=null,kxi=-1;if(u.c&&(PAT||(u.sys!=='insercion'&&(KX_P.test(u.c.en)||KX_RE.test(u.c.en)))))for(let k=0;k<opsM.length;k++)if((KX=kxInit(m,opsM[k]))){kxi=k;break;}
     /* ACH: el tendón de Aquiles sigue recto hasta el calcáneo; cada punto toma la fracción de su altura del desplazamiento de la inserción y solo junto al hueso gira con él (antes hacía un escalón encima del talón) */
     let ACH=false;if(!FIB&&u.ach){const S=/der/.test(u.c.side)?'R':'L';if(opsM.some(o=>o.jn==='ankle_'+S)){ACH=true;FIB=[];let I=new V3(RIG['heel_'+S][0],0.045,RIG['heel_'+S][2]+0.003);for(const o of opsM){if(o.jn!=='ankle_'+S&&o.jn!=='subt_'+S){FIB.push(null);continue;}const q=I.clone().sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);FIB.push([q.x-I.x,q.y-I.y,q.z-I.z]);I=q;}}}
-    const DP=digP(m),SK=DP&&DP.sl?opsM.map(o=>{const r=digRank(o.jn);return !!r&&r[1]===DP.lv;}):null,PX=pxPrep(m,opsM);const RX=FP&&FRX.test(u.c.en)?foreRelax(m,FP,opsM,WsM):null,RP=RX?u.frx.rep:null;
+    const DP=digP(m),SK=DP&&DP.sl?opsM.map((o,k)=>{const r=digRank(o.jn);return !!r&&r[1]===DP.lv&&slideC(o,R,WsM[k]);}):null,PX=pxPrep(m,opsM);const RX=FP&&FRX.test(u.c.en)?foreRelax(m,FP,opsM,WsM):null,RP=RX?u.frx.rep:null;
     if(!GG&&!FP&&!FIB&&kxi<0&&!SK&&!PX)skinPlain(R,RN,P,N,n,opsM,WsM,LINs,CS);else
     for(let i=0;i<n;i++){let x=R[i*3],y=R[i*3+1],z=R[i*3+2],nx=RN[i*3],ny=RN[i*3+1],nz=RN[i*3+2];if(RX){const q=RP[i]*3;x=RX[q];y=RX[q+1];z=RX[q+2];}
       for(let k=RX?FP.k:0;k<opsM.length;k++){const gk=GG&&GG[k];if(gk){if(k===gk.k0){const MM=gk.bd.MM,r=gk.bd.tp.rep[i]*3,A=gk.bd.A;let m0=0;if(MM)m0=r*4;else gxM(gk.bd,gk.G.M,i);const M=MM||KXM,a=x,b=y,c=z,p=nx,q=ny,e=nz;x=M[m0+0]*a+M[m0+1]*b+M[m0+2]*c+M[m0+9]+A[r];y=M[m0+3]*a+M[m0+4]*b+M[m0+5]*c+M[m0+10]+A[r+1];z=M[m0+6]*a+M[m0+7]*b+M[m0+8]*c+M[m0+11]+A[r+2];
@@ -4228,7 +4234,7 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
           const rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c)+o.p.x,ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c)+o.p.y,rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c)+o.p.z,q=ACH?Math.pow(w,10):w*w*w;
           const tx=x+w*F[0],ty=y+w*F[1],tz=z+w*F[2];x=tx+(rx-tx)*q;y=ty+(ry-ty)*q;z=tz+(rz-tz)*q;
           const tn=o.ang*q,cn=Math.cos(tn),sn=Math.sin(tn);d=kx*nx+ky*ny+kz*nz;const ax2=nx*cn+(ky*nz-kz*ny)*sn+kx*d*(1-cn),ay2=ny*cn+(kz*nx-kx*nz)*sn+ky*d*(1-cn),az2=nz*cn+(kx*ny-ky*nx)*sn+kz*d*(1-cn);nx=ax2;ny=ay2;nz=az2;continue;}
-        if(SK&&SK[k]&&slideX(opsM[k],x,y,z)){x=KXO[0];y=KXO[1];z=KXO[2];continue;}
+        if(SK&&SK[k]&&WsM[k]&&WsM[k][i]>0.5&&slideX(opsM[k],x,y,z,SK[k])){x=KXO[0];y=KXO[1];z=KXO[2];continue;}
         const o=opsM[k],LIN=LINs[k]&&w<0.999,FULL=LIN||w===1,th=o.ang*w,c=FULL?CS[k*2]:Math.cos(th),s=FULL?CS[k*2+1]:Math.sin(th),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z;
         let vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z;let d=kx*vx+ky*vy+kz*vz;
         let rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c),ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c),rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c);
