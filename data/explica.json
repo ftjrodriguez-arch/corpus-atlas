@@ -1488,6 +1488,10 @@
        "txt": [
         "Bíceps femoral",
         "Biceps femoris"
+       ],
+       "t": [
+        2.4,
+        8.4
        ]
       },
       {
@@ -1496,6 +1500,10 @@
        "txt": [
         "Semitendinoso",
         "Semitendinosus"
+       ],
+       "t": [
+        2.4,
+        8.4
        ]
       },
       {
@@ -1671,6 +1679,7 @@
      "rot": [
       {
        "at": "Tibia",
+       "near": "Popliteus muscle",
        "txt": [
         "Al extender, la tibia gira hacia fuera: bloqueo",
         "On extension the tibia turns outwards: locking"
