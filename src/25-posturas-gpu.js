@@ -47,7 +47,7 @@ function kpCtx(){if(currentTab!=='mov'||contraction||clipArr.length||(typeof PHY
     const k=['p','cur','root','lastPitch','lv'],v=k.map(x=>SQ[x]),q0=body.quaternion.clone(),p0=body.position.clone();let A;
     try{SQ.canon=true;SQ.lv=null;SQ.lastPitch=0;SQ.p=p;A=sqActive();A.root=SQ.root?{q:SQ.root.q.clone(),pos:SQ.root.pos.clone()}:null;}finally{SQ.canon=false;k.forEach((x,i)=>SQ[x]=v[i]);body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);}return A;}};
   if(!curM||!(curM.max>0))return null;
-  return {id:'r|'+kpOid(curJ)+'|'+kpOid(curM)+'|'+romSide,s:angle,lo:0,hi:curM.max,cyc:false,play:playing||(typeof AM!=='undefined'&&AM.on&&!!(AM.play||AM.tr)),kn:kpRomKn(),at:s=>{const a0=angle;angle=s;try{const A=Object.entries(comps(s)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));A.rk=romRK(s);return A;}finally{angle=a0;}}};}
+  return {id:'r|'+kpOid(curJ)+'|'+kpOid(curM)+'|'+romSide,s:angle,lo:0,hi:curM.max,cyc:false,play:playing||(typeof AM!=='undefined'&&AM.on&&!!(AM.play||AM.tr))||(typeof EXP!=='undefined'&&EXP.on&&EXP.play),kn:kpRomKn(),at:s=>{const a0=angle;angle=s;try{const A=Object.entries(comps(s)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));A.rk=romRK(s);return A;}finally{angle=a0;}}};}
 /* en el rango articular del hombro la forma de los músculos se mezcla entre posturas fijas cada GX_RD grados (gxKnotsR): ahí la velocidad
    cambia, así que son nudos, como los de la marcha (una clave en cada uno) */
 function kpRomKn(){try{const c=comps(curM.max);return Object.keys(c).some(k=>/^(shoulder|sc|acr)(_|$)/.test(k))?GX_RD:0;}catch(e){return 0;}}

@@ -46,6 +46,18 @@ html body.amtr #stage :is(#qbar,.tools,#actbar,.hovtip),body.amtr #legend,body.a
 @media (min-width:880px){body.amtr main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}body.amtr .panel{display:none}}
 @media (max-width:879px){body.am-on .panel .search{display:none}body.amtr .panel,body.amtr nav.mnav,body.amtr #mnav{visibility:hidden!important}#amTr{position:fixed;z-index:9000}#amTr .ambar{padding:10px 12px}#amTr .bot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){#amTr .amfade.go{animation:none}}
+/* módulos explicativos (data/explica.json): capa del reproductor con título, rótulos y subtítulos */
+#exOv{position:absolute;inset:0;z-index:29;pointer-events:none;color:#f4f1ea;font-family:"Public Sans",system-ui,sans-serif}
+#exOv .exfade{position:absolute;inset:0;background:#000;opacity:0}
+#exOv .extop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:linear-gradient(#000c,#0000)}#exOv .extop b{font-size:17px}#exOv .extop span{font-size:13px;opacity:.8}
+#exOv .exsub{position:absolute;left:0;right:0;bottom:0;padding:26px 18px 10px;background:linear-gradient(#0000,#000d 38%);text-align:center}
+#exOv .exsub p{margin:0 auto;max-width:52ch;font-size:clamp(15px,1.9vw,21px);line-height:1.35;text-wrap:balance}#exOv .exsub small{display:block;margin-top:6px;font-size:11px;opacity:.7}
+#exOv .exlab span{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;white-space:nowrap;will-change:transform}
+#exOv .exlab i{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0009;flex:none}
+#exOv .exlab em{font-style:normal;font-size:13px;font-weight:600;padding:3px 8px;border-radius:6px;background:#000b;margin-top:-4px}
+#exOv .exlab span.izq{flex-direction:row-reverse}#exOv .exlab span.izq i{margin:-4.5px -4.5px 0 0}
+#exOv .exlab span[hidden]{display:none}
+body.am-on #stage:has(#exOv) :is(#qbar,.tools,#actbar,.hovtip){visibility:hidden}
 /* ◆ fin de los estilos de los módulos */
 /* v158 · Recorridos visibles en la barra (computadora y tableta) */
 header .tools #phyBtn{width:auto!important;padding:0 11px 0 9px!important;gap:6px!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;border-radius:999px}

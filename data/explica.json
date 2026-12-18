@@ -1,0 +1,1009 @@
+{
+ "_doc": "Módulos explicativos con tráiler (motor ex* de src/70-modulos-de-articulaciones.js). Cada entrada: id, mod (módulo de artic.json donde aparece la pestaña), tab [es,en], planos y fichas. Plano: dur (s); cam y cam2 (inicio y final del plano: tgt = articulación «pip3»…, hueso por su nombre en inglés o [x,y,z]; off [m]; th, ph, r como la cámara orbital, para el lado derecho); ver (piezas que se ven: nombre en inglés o «re:» + expresión); color {pieza: ag | tend | ant | polea | oro | nervio | fant}; pose0 y mov [{t:[inicio,fin], a:{articulación: grados de flexión}}] con articulaciones mcp/pip/dip (todos los dedos 2.º–5.º), mcp2…dip5, mcp1, ip1 y cmc; rot [{at, off, txt:[es,en], t:[inicio,fin]}]; txt [es,en] (subtítulo y voz). Fuente: X:/tmp/corpus-v173/MANO/ESPEC_MANO.md (biomecanico-jefe) con las correcciones de REVISION_CLINICA_MANO.md (director-clinico), 2026-12-18. Solo español e inglés. «inicio» {módulo: plano} elige el plano con el que se abre la pestaña en ese módulo.",
+ "revision": "pendiente de revisión profesional",
+ "aviso": [
+  "Contenido educativo, pendiente de revisión profesional. Los ángulos son los del modelo (Norkin y White, tabla 7-1).",
+  "Educational content, pending professional review. Angles are the model's (Norkin & White, table 7-1)."
+ ],
+ "mods": [
+  {
+   "id": "mano_flexores",
+   "mod": [
+    "dedos",
+    "pulgar"
+   ],
+   "tab": [
+    "Flexores (explicación)",
+    "Flexors (explained)"
+   ],
+   "titulo": [
+    "Flexión de los dedos: IFP e IFD",
+    "Finger flexion: PIP and DIP"
+   ],
+   "lead": [
+    "Qué músculo dobla cada articulación del dedo y por qué. La falange media es la clave: el flexor superficial se inserta en ella; el profundo sigue hasta la falange distal.",
+    "Which muscle bends each finger joint, and why. The middle phalanx is the key: flexor digitorum superficialis inserts on it; profundus goes on to the distal phalanx."
+   ],
+   "huesos": "re:phalanx of (first|second|third|fourth|fifth) finger of hand$|metacarpal bone$|^(Scaphoid|Lunate|Triquetrum|Pisiform|Trapezium|Trapezoid|Capitate|Hamate) bone$",
+   "planos": [
+    {
+     "dur": 8,
+     "cam": {
+      "tgt": "mcp3",
+      "off": [
+       0,
+       0.005,
+       0.01
+      ],
+      "th": -1.45,
+      "ph": 1.5,
+      "r": 0.34
+     },
+     "cam2": {
+      "tgt": "mcp3",
+      "off": [
+       0,
+       0,
+       0.015
+      ],
+      "th": -1.45,
+      "ph": 1.5,
+      "r": 0.27
+     },
+     "ver": [
+      "@huesos",
+      "Palm",
+      "Palmar surfaces of digits of hand",
+      "Dorsal surfaces of digits of hand",
+      "Dorsum of hand"
+     ],
+     "color": {
+      "Palm": "fant",
+      "Palmar surfaces of digits of hand": "fant",
+      "Dorsal surfaces of digits of hand": "fant",
+      "Dorsum of hand": "fant"
+     },
+     "pose0": {
+      "mcp": 0,
+      "pip": 0,
+      "dip": 0
+     },
+     "mov": [
+      {
+       "t": [
+        1.2,
+        3.7
+       ],
+       "a": {
+        "mcp": 90,
+        "pip": 100,
+        "dip": 80
+       }
+      },
+      {
+       "t": [
+        4.6,
+        7.1
+       ],
+       "a": {
+        "mcp": 0,
+        "pip": 0,
+        "dip": 0
+       }
+      }
+     ],
+     "rot": [
+      {
+       "at": "mcp2",
+       "txt": [
+        "MCF",
+        "MCP"
+       ]
+      },
+      {
+       "at": "pip2",
+       "txt": [
+        "IFP",
+        "PIP"
+       ]
+      },
+      {
+       "at": "dip2",
+       "txt": [
+        "IFD",
+        "DIP"
+       ]
+      }
+     ],
+     "txt": [
+      "Cerrar el puño dobla tres articulaciones en cada dedo: la metacarpofalángica, la interfalángica proximal y la distal.",
+      "Making a fist bends three joints in each finger: the metacarpophalangeal, the proximal and the distal interphalangeal joints."
+     ]
+    },
+    {
+     "dur": 8,
+     "cam": {
+      "tgt": "pip3",
+      "th": -1.5,
+      "ph": 1.52,
+      "r": 0.2
+     },
+     "cam2": {
+      "tgt": "pip3",
+      "off": [
+       0,
+       0,
+       0.01
+      ],
+      "th": -1.4,
+      "ph": 1.5,
+      "r": 0.16
+     },
+     "ver": [
+      "Third metacarpal bone",
+      "Proximal phalanx of third finger of hand",
+      "Middle phalanx of third finger of hand",
+      "Distal phalanx of third finger of hand"
+     ],
+     "color": {
+      "Middle phalanx of third finger of hand": "oro"
+     },
+     "pose0": {
+      "mcp": 0,
+      "pip": 0,
+      "dip": 0
+     },
+     "mov": [
+      {
+       "t": [
+        3.2,
+        6.2
+       ],
+       "a": {
+        "pip3": 60
+       }
+      }
+     ],
+     "rot": [
+      {
+       "at": "Middle phalanx of third finger of hand",
+       "txt": [
+        "Falange media: entre la IFP y la IFD",
+        "Middle phalanx: between PIP and DIP"
+       ]
+      },
+      {
+       "at": "pip3",
+       "txt": [
+        "IFP",
+        "PIP"
+       ]
+      },
+      {
+       "at": "dip3",
+       "txt": [
+        "IFD",
+        "DIP"
+       ]
+      }
+     ],
+     "txt": [
+      "La falange media queda entre las dos interfalángicas. Es la clave para saber qué músculo mueve cada una.",
+      "The middle phalanx sits between the two interphalangeal joints. It is the key to which muscle moves each one."
+     ]
+    },
+    {
+     "dur": 11,
+     "cam": {
+      "tgt": "wrist",
+      "off": [
+       0,
+       0.07,
+       0
+      ],
+      "th": -0.35,
+      "ph": 1.5,
+      "r": 0.46
+     },
+     "cam2": {
+      "tgt": "pip3",
+      "th": -0.9,
+      "ph": 1.5,
+      "r": 0.2
+     },
+     "ver": [
+      "@huesos",
+      "Radius",
+      "Ulna",
+      "Humero-ulnar head of flexor digitorum superficialis",
+      "Radial head of flexor digitorum superficialis",
+      "Flexor digitorum profundus"
+     ],
+     "color": {
+      "Humero-ulnar head of flexor digitorum superficialis": "ag",
+      "Radial head of flexor digitorum superficialis": "ag",
+      "Flexor digitorum profundus": "fant"
+     },
+     "pose0": {
+      "mcp": 0,
+      "pip": 0,
+      "dip": 0
+     },
+     "mov": [
+      {
+       "t": [
+        5.5,
+        9.5
+       ],
+       "a": {
+        "pip": 100
+       }
+      }
+     ],
+     "rot": [
+      {
+       "at": "Radial head of flexor digitorum superficialis",
+       "txt": [
+        "Flexor superficial",
+        "Flexor digitorum superficialis"
+       ],
+       "t": [
+        0,
+        5.5
+       ]
+      },
+      {
+       "at": "Middle phalanx of third finger of hand",
+       "txt": [
+        "→ falange media → IFP",
+        "→ middle phalanx → PIP"
+       ],
+       "t": [
+        5,
+        11
+       ]
+      }
+     ],
+     "txt": [
+      "El flexor superficial nace en el epicóndilo medial, el cúbito y el radio, y se inserta en la falange media: flexiona la interfalángica proximal. Lo inerva el nervio mediano.",
+      "Flexor digitorum superficialis arises from the medial epicondyle, ulna and radius and inserts on the middle phalanx: it flexes the proximal interphalangeal joint. It is supplied by the median nerve."
+     ]
+    },
+    {
+     "dur": 11,
+     "cam": {
+      "tgt": "wrist",
+      "off": [
+       0,
+       0.07,
+       0
+      ],
+      "th": -0.35,
+      "ph": 1.5,
+      "r": 0.46
+     },
+     "cam2": {
+      "tgt": "dip3",
+      "th": -1,
+      "ph": 1.5,
+      "r": 0.2
+     },
+     "ver": [
+      "@huesos",
+      "Radius",
+      "Ulna",
+      "Humero-ulnar head of flexor digitorum superficialis",
+      "Radial head of flexor digitorum superficialis",
+      "Flexor digitorum profundus"
+     ],
+     "color": {
+      "Flexor digitorum profundus": "ag",
+      "Humero-ulnar head of flexor digitorum superficialis": "fant",
+      "Radial head of flexor digitorum superficialis": "fant"
+     },
+     "pose0": {
+      "mcp": 0,
+      "pip": 0,
+      "dip": 0
+     },
+     "mov": [
+      {
+       "t": [
+        4,
+        6.5
+       ],
+       "a": {
+        "dip": 80
+       }
+      },
+      {
+       "t": [
+        7.5,
+        10.2
+       ],
+       "a": {
+        "mcp": 90,
+        "pip": 100,
+        "dip": 80
+       }
+      }
+     ],
+     "rot": [
+      {
+       "at": "Flexor digitorum profundus",
+       "txt": [
+        "Flexor profundo",
+        "Flexor digitorum profundus"
+       ],
+       "t": [
+        0,
+        4
+       ]
+      },
+      {
+       "at": "Distal phalanx of third finger of hand",
+       "txt": [
+        "→ falange distal: único flexor de la IFD",
+        "→ distal phalanx: the only DIP flexor"
+       ],
+       "t": [
+        3.5,
+        11
+       ]
+      }
+     ],
+     "txt": [
+      "El flexor profundo nace en el cúbito y la membrana interósea y llega a la falange distal: es el único que flexiona la interfalángica distal. Su mitad lateral la inerva el interóseo anterior, del mediano; la medial, el cubital.",
+      "Flexor digitorum profundus arises from the ulna and interosseous membrane and reaches the distal phalanx: it is the only flexor of the distal interphalangeal joint. Its lateral half is supplied by the anterior interosseous branch of the median nerve, its medial half by the ulnar nerve."
+     ]
+    },
+    {
+     "dur": 10,
+     "cam": {
+      "tgt": "Proximal phalanx of third finger of hand",
+      "off": [
+       0,
+       0,
+       0.006
+      ],
+      "th": -0.7,
+      "ph": 1.6,
+      "r": 0.12
+     },
+     "cam2": {
+      "tgt": "Proximal phalanx of third finger of hand",
+      "off": [
+       0,
+       0,
+       0.006
+      ],
+      "th": -0.35,
+      "ph": 1.58,
+      "r": 0.1
+     },
+     "ver": [
+      "@huesos",
+      "Humero-ulnar head of flexor digitorum superficialis",
+      "Flexor digitorum profundus"
+     ],
+     "color": {
+      "Humero-ulnar head of flexor digitorum superficialis": "ag",
+      "Flexor digitorum profundus": "tend"
+     },
+     "pose0": {
+      "mcp": 0,
+      "pip": 0,
+      "dip": 0
+     },
+     "mov": [
+      {
+       "t": [
+        3,
+        8.5
+       ],
+       "a": {
+        "pip": 45
+       }
+      }
+     ],
+     "rot": [
+      {
+       "at": "Proximal phalanx of third finger of hand",
+       "txt": [
+        "Quiasma de Camper: el profundo perfora, el superficial es perforado",
+        "Camper's chiasm: profundus perforates, superficialis is perforated"
+       ]
+      }
+     ],
+     "txt": [
+      "Sobre la base de la falange proximal, el tendón superficial se abre en dos y deja pasar al profundo: es el quiasma de Camper.",
+      "At the base of the proximal phalanx the superficialis tendon splits and lets profundus through: this is Camper's chiasm."
+     ]
+    },
+    {
+     "dur": 10,
+     "cam": {
+      "tgt": "wrist",
+      "off": [
+       0,
+       -0.01,
+       0
+      ],
+      "th": -0.25,
+      "ph": 1.5,
+      "r": 0.3
+     },
+     "cam2": {
+      "tgt": "pip3",
+      "off": [
+       0,
+       0.01,
+       0
+      ],
+      "th": -1.15,
+      "ph": 1.5,
+      "r": 0.2
+     },
+     "ver": [
+      "@huesos",
+      "Radius",
+      "Ulna",
+      "Flexor retinaculum of wrist",
+      "Annular pulleys A1 of fingers",
+      "Annular pulleys A2 of fingers",
+      "Annular pulleys A3 of fingers",
+      "Annular pulleys A4 of fingers",
+      "Annular pulleys A5 of fingers",
+      "Cruciform part of fibrous sheath of digit of hand",
+      "Humero-ulnar head of flexor digitorum superficialis",
+      "Flexor digitorum profundus",
+      "Flexor pollicis longus",
+      "Median nerve"
+     ],
+     "color": {
+      "Flexor retinaculum of wrist": "polea",
+      "re:^Annular pulleys A[1-5] of fingers$": "polea",
+      "Cruciform part of fibrous sheath of digit of hand": "polea",
+      "Humero-ulnar head of flexor digitorum superficialis": "tend",
+      "Flexor digitorum profundus": "tend",
+      "Flexor pollicis longus": "tend",
+      "Median nerve": "nervio"
+     },
+     "pose0": {
+      "mcp": 0,
+      "pip": 0,
+      "dip": 0
+     },
+     "mov": [
+      {
+       "t": [
+        4.5,
+        8.5
+       ],
+       "a": {
+        "mcp": 90,
+        "pip": 100,
+        "dip": 80
+       }
+      }
+     ],
+     "rot": [
+      {
+       "at": "Flexor retinaculum of wrist",
+       "txt": [
+        "Túnel carpiano: 9 tendones + nervio mediano",
+        "Carpal tunnel: 9 tendons + median nerve"
+       ],
+       "t": [
+        0,
+        5
+       ]
+      },
+      {
+       "at": "pip3",
+       "txt": [
+        "A2 y A4: poleas principales",
+        "A2 and A4: main pulleys"
+       ],
+       "t": [
+        4.5,
+        10
+       ]
+      }
+     ],
+     "txt": [
+      "Los nueve tendones flexores cruzan el túnel carpiano con el nervio mediano. En el dedo, las poleas anulares los mantienen pegados al hueso; sin ellas, el tendón se separaría como la cuerda de un arco.",
+      "The nine flexor tendons cross the carpal tunnel with the median nerve. In the finger, the annular pulleys hold them against the bone; without them the tendon would bowstring."
+     ]
+    },
+    {
+     "dur": 8,
+     "cam": {
+      "tgt": "mcp1",
+      "th": 0.1,
+      "ph": 1.5,
+      "r": 0.22
+     },
+     "cam2": {
+      "tgt": "mcp1",
+      "off": [
+       0.01,
+       -0.01,
+       0
+      ],
+      "th": 0.2,
+      "ph": 1.5,
+      "r": 0.17
+     },
+     "ver": [
+      "@huesos",
+      "Flexor pollicis longus",
+      "Annular pulley A1 of thumb",
+      "Oblique pulley of thumb",
+      "Annular pulley A2 of thumb"
+     ],
+     "color": {
+      "Flexor pollicis longus": "ag",
+      "Annular pulley A1 of thumb": "polea",
+      "Oblique pulley of thumb": "polea",
+      "Annular pulley A2 of thumb": "polea"
+     },
+     "pose0": {
+      "mcp": 0,
+      "pip": 0,
+      "dip": 0,
+      "mcp1": 0,
+      "ip1": 0,
+      "cmc": 0
+     },
+     "mov": [
+      {
+       "t": [
+        2.5,
+        5.5
+       ],
+       "a": {
+        "ip1": 80
+       }
+      }
+     ],
+     "rot": [
+      {
+       "at": "ip1",
+       "txt": [
+        "El pulgar: una sola IF",
+        "The thumb: a single IP joint"
+       ]
+      },
+      {
+       "at": "Flexor pollicis longus",
+       "txt": [
+        "Flexor largo del pulgar",
+        "Flexor pollicis longus"
+       ],
+       "t": [
+        3,
+        8
+       ]
+      }
+     ],
+     "txt": [
+      "El pulgar solo tiene una interfalángica. La flexiona el flexor largo del pulgar, inervado por el interóseo anterior.",
+      "The thumb has a single interphalangeal joint. It is flexed by flexor pollicis longus, supplied by the anterior interosseous nerve."
+     ]
+    },
+    {
+     "dur": 10,
+     "cam": {
+      "tgt": "mcp3",
+      "off": [
+       0,
+       0.02,
+       0
+      ],
+      "th": -1.5,
+      "ph": 1.5,
+      "r": 0.27
+     },
+     "cam2": {
+      "tgt": "mcp3",
+      "off": [
+       0,
+       0.015,
+       0.01
+      ],
+      "th": -1.8,
+      "ph": 1.45,
+      "r": 0.23
+     },
+     "ver": [
+      "@huesos",
+      "Lumbrical muscles of hand",
+      "Dorsal interossei muscles of hand",
+      "Palmar interossei muscles",
+      "Extensor digitorum"
+     ],
+     "color": {
+      "Lumbrical muscles of hand": "ag",
+      "Dorsal interossei muscles of hand": "ag",
+      "Palmar interossei muscles": "ag",
+      "Extensor digitorum": "ant"
+     },
+     "pose0": {
+      "mcp": 0,
+      "pip": 0,
+      "dip": 0
+     },
+     "mov": [
+      {
+       "t": [
+        3,
+        6.5
+       ],
+       "a": {
+        "mcp": 70
+       }
+      }
+     ],
+     "rot": [
+      {
+       "at": "mcp2",
+       "txt": [
+        "Lumbricales e interóseos: flexionan la MCF y extienden las IF",
+        "Lumbricals and interossei: flex the MCP and extend the IP joints"
+       ]
+      },
+      {
+       "at": "Third metacarpal bone",
+       "txt": [
+        "Extensor de los dedos",
+        "Extensor digitorum"
+       ],
+       "t": [
+        2,
+        10
+       ],
+       "off": [
+        0,
+        0,
+        -0.014
+       ]
+      }
+     ],
+     "txt": [
+      "Lumbricales e interóseos flexionan la metacarpofalángica y, a través del aparato extensor, extienden las interfalángicas. Al cerrar el puño, el lumbrical casi no trabaja: se estira.",
+      "Lumbricals and interossei flex the metacarpophalangeal joint and, through the extensor apparatus, extend the interphalangeal joints. In a full fist the lumbrical is nearly silent: it is stretched."
+     ]
+    },
+    {
+     "dur": 8,
+     "cam": {
+      "tgt": "wrist",
+      "off": [
+       0,
+       0.02,
+       0
+      ],
+      "th": -0.4,
+      "ph": 1.5,
+      "r": 0.4
+     },
+     "cam2": {
+      "tgt": "wrist",
+      "off": [
+       0,
+       0,
+       0
+      ],
+      "th": -0.7,
+      "ph": 1.5,
+      "r": 0.34
+     },
+     "ver": [
+      "@huesos",
+      "Radius",
+      "Ulna",
+      "Median nerve",
+      "Anterior interosseous nerve of forearm",
+      "Common palmar digital branches of median nerve",
+      "Proper palmar digital branches of median nerve",
+      "Ulnar nerve",
+      "Deep branch of ulnar nerve",
+      "Radial artery",
+      "Ulnar artery",
+      "Superficial palmar arch",
+      "Deep palmar arch",
+      "Common palmar digital arteries",
+      "Proper palmar digital arteries"
+     ],
+     "color": {},
+     "pose0": {
+      "mcp": 0,
+      "pip": 0,
+      "dip": 0
+     },
+     "mov": [
+      {
+       "t": [
+        2,
+        4.5
+       ],
+       "a": {
+        "mcp": 90,
+        "pip": 100,
+        "dip": 80
+       }
+      }
+     ],
+     "rot": [
+      {
+       "at": "wrist",
+       "off": [
+        0.002,
+        0.07,
+        0.012
+       ],
+       "txt": [
+        "N. mediano (flexor superficial y mitad lateral del profundo, por el interóseo anterior)",
+        "Median nerve (superficialis and lateral half of profundus, via anterior interosseous)"
+       ]
+      },
+      {
+       "at": "wrist",
+       "off": [
+        0.03,
+        0.04,
+        0
+       ],
+       "txt": [
+        "N. cubital (mitad medial del profundo, interóseos, lumbricales 3.º y 4.º)",
+        "Ulnar nerve (medial half of profundus, interossei, 3rd and 4th lumbricals)"
+       ]
+      },
+      {
+       "at": "mcp3",
+       "off": [
+        0,
+        0.03,
+        0.01
+       ],
+       "txt": [
+        "Arcos palmares (aa. radial y cubital)",
+        "Palmar arches (radial and ulnar aa.)"
+       ]
+      }
+     ],
+     "txt": [
+      "Arterias radial y cubital, a través de los arcos palmares. Contenido educativo, pendiente de revisión profesional.",
+      "Radial and ulnar arteries, through the palmar arches. Educational content, pending professional review."
+     ]
+    }
+   ],
+   "fichas": [
+    {
+     "en": "Flexor digitorum profundus",
+     "o": [
+      "Caras anterior y medial del cúbito y mitad medial de la cara anterior de la membrana interósea.",
+      "Anterior and medial surfaces of the ulna and medial half of the anterior interosseous membrane."
+     ],
+     "i": [
+      "Cara palmar de la base de la falange distal de los dedos 2.º a 5.º.",
+      "Palmar surface of the base of the distal phalanx of digits 2–5."
+     ],
+     "rec": [
+      "Plano profundo del antebrazo; cuatro tendones por el túnel carpiano, por detrás de los del superficial; en la palma dan origen a los lumbricales. En la base de la falange proximal pasa por el ojal del superficial (quiasma de Camper) y, a la altura de la falange media, sigue entre sus dos lengüetas hasta la falange distal, bajo las poleas.",
+      "Deep layer of the forearm; four tendons through the carpal tunnel, deep to those of superficialis; in the palm they give origin to the lumbricals. At the base of the proximal phalanx it passes through the superficialis split (Camper's chiasm) and, at the middle phalanx, runs between its two slips to the distal phalanx, under the pulleys."
+     ],
+     "n": [
+      "Mitad lateral (índice y medio): nervio interóseo anterior, rama del mediano. Mitad medial (anular y meñique): nervio cubital.",
+      "Lateral half (index and middle): anterior interosseous nerve, a branch of the median. Medial half (ring and little): ulnar nerve."
+     ],
+     "raiz": [
+      "C8–T1 (Gray); C7–T1 (Latarjet)",
+      "C8–T1 (Gray); C7–T1 (Latarjet)"
+     ],
+     "a": [
+      "Ramas de la arteria interósea anterior y de la arteria cubital (Latarjet).",
+      "Branches of the anterior interosseous and ulnar arteries (Latarjet)."
+     ],
+     "acc": [
+      "Único flexor de la IFD; también flexiona la IFP, la MCF y la muñeca. Con la MCF y la IFP flexionadas a 90° de forma pasiva, casi no flexiona la IFD: queda «demasiado distendido» (Kapandji I, fig. 72; el tipo de insuficiencia está pendiente de revisión profesional).",
+      "The only DIP flexor; it also flexes the PIP, the MCP and the wrist. With the MCP and PIP passively flexed to 90° it can hardly flex the DIP: it is left too slack (Kapandji I, fig. 72; the type of insufficiency is pending professional review)."
+     ],
+     "fuente": [
+      "Gray p. 781, tabla 7.12",
+      "Neumann p. 228",
+      "Kapandji I figs. 61–72",
+      "Latarjet pp. 620–621"
+     ]
+    },
+    {
+     "en": "Humero-ulnar head of flexor digitorum superficialis",
+     "o": [
+      "Cabeza humerocubital: epicóndilo medial y borde medial de la apófisis coronoides. Cabeza radial: línea oblicua del radio.",
+      "Humero-ulnar head: medial epicondyle and medial border of the coronoid process. Radial head: oblique line of the radius."
+     ],
+     "i": [
+      "Bordes de la cara palmar de la falange media de los dedos 2.º a 5.º. No llega a la falange distal.",
+      "Sides of the palmar surface of the middle phalanx of digits 2–5. It does not reach the distal phalanx."
+     ],
+     "rec": [
+      "Plano intermedio; el nervio mediano y la arteria cubital pasan entre sus dos cabezas. En el túnel carpiano, los tendones del medio y del anular van por delante de los del índice y el meñique. En la base de la falange proximal cada tendón se abre en dos cintillas que rodean al profundo y se cruzan por detrás de él (quiasma de Camper) antes de insertarse.",
+      "Intermediate layer; the median nerve and ulnar artery pass between its two heads. In the carpal tunnel the middle and ring tendons lie in front of the index and little finger tendons. At the base of the proximal phalanx each tendon splits into two slips that surround profundus and cross behind it (Camper's chiasm) before inserting."
+     ],
+     "n": [
+      "Nervio mediano.",
+      "Median nerve."
+     ],
+     "raiz": [
+      "C8–T1 (Gray); C7–T1 (Latarjet)",
+      "C8–T1 (Gray); C7–T1 (Latarjet)"
+     ],
+     "a": [
+      "Arterias radial y cubital, a varios niveles (Latarjet).",
+      "Radial and ulnar arteries, at several levels (Latarjet)."
+     ],
+     "acc": [
+      "Flexiona la IFP; ayuda en la MCF y la muñeca. Cada tendón se controla bastante por separado, salvo el del meñique.",
+      "Flexes the PIP; assists at the MCP and wrist. Each tendon is fairly independent, except the little finger's."
+     ],
+     "fuente": [
+      "Gray p. 779, tabla 7.11",
+      "Neumann p. 228",
+      "Kapandji I figs. 67–69",
+      "Latarjet p. 619"
+     ]
+    },
+    {
+     "en": "Flexor pollicis longus",
+     "o": [
+      "Cara anterior del radio y mitad lateral de la membrana interósea.",
+      "Anterior surface of the radius and lateral half of the interosseous membrane."
+     ],
+     "i": [
+      "Cara palmar de la base de la falange distal del pulgar.",
+      "Palmar surface of the base of the distal phalanx of the thumb."
+     ],
+     "rec": [
+      "Por el túnel carpiano, lateral a los tendones de los flexores de los dedos, en su propia vaina (bolsa radial); en la eminencia tenar pasa entre las dos cabezas del flexor corto. Poleas A1, oblicua y A2 del pulgar. La arteria interósea anterior pasa entre él y el flexor profundo.",
+      "Through the carpal tunnel, lateral to the finger flexor tendons, in its own sheath (radial bursa); in the thenar eminence it passes between the two heads of flexor pollicis brevis. Thumb pulleys A1, oblique and A2. The anterior interosseous artery runs between it and flexor digitorum profundus."
+     ],
+     "n": [
+      "Nervio interóseo anterior, rama del mediano.",
+      "Anterior interosseous nerve, a branch of the median."
+     ],
+     "raiz": [
+      "C7–C8 (Gray); C7 (Latarjet)",
+      "C7–C8 (Gray); C7 (Latarjet)"
+     ],
+     "a": [
+      "Arteria radial (Latarjet). La irrigación por la interósea anterior no está confirmada.",
+      "Radial artery (Latarjet). Supply by the anterior interosseous artery is not confirmed."
+     ],
+     "acc": [
+      "Único flexor de la IF del pulgar; ayuda en la MCF.",
+      "The only flexor of the thumb IP joint; assists at the MCP."
+     ],
+     "fuente": [
+      "Gray p. 781, tabla 7.12",
+      "Latarjet pp. 620–622",
+      "Neumann fig. 8.38"
+     ]
+    },
+    {
+     "en": "Lumbrical muscles of hand",
+     "o": [
+      "Tendones del flexor profundo en la palma. Los dos laterales son unipeniformes; los dos mediales, bipeniformes.",
+      "Profundus tendons in the palm. The two lateral ones are unipennate; the two medial ones, bipennate."
+     ],
+     "i": [
+      "Lado radial del aparato extensor (capuchón), por delante del ligamento metacarpiano transverso profundo.",
+      "Radial side of the extensor apparatus (hood), palmar to the deep transverse metacarpal ligament."
+     ],
+     "rec": [
+      "De la palma al lado radial de cada dedo, por delante del eje de la MCF y por detrás del de las IF.",
+      "From the palm to the radial side of each finger, palmar to the MCP axis and dorsal to the IP axes."
+     ],
+     "n": [
+      "1.º y 2.º: ramos digitales del mediano. 3.º y 4.º: ramo profundo del cubital.",
+      "1st and 2nd: digital branches of the median nerve. 3rd and 4th: deep branch of the ulnar nerve."
+     ],
+     "raiz": [
+      "C8–T1 (Gray)",
+      "C8–T1 (Gray)"
+     ],
+     "a": [
+      "Arco palmar superficial (Latarjet p. 643).",
+      "Superficial palmar arch (Latarjet p. 643)."
+     ],
+     "acc": [
+      "Flexionan la MCF y extienden las IF. En el puño completo están casi inactivos y se estiran por los dos extremos (Neumann fig. 8.61).",
+      "Flex the MCP and extend the IP joints. In a full fist they are nearly inactive and are stretched from both ends (Neumann fig. 8.61)."
+     ],
+     "fuente": [
+      "Gray pp. 808–810, tabla 7.15",
+      "Latarjet p. 643",
+      "Neumann fig. 8.61"
+     ]
+    },
+    {
+     "en": "Dorsal interossei muscles of hand",
+     "o": [
+      "Caras enfrentadas de los metacarpianos (dos cabezas).",
+      "Adjacent sides of the metacarpals (two heads)."
+     ],
+     "i": [
+      "Capuchón extensor y base de la falange proximal de los dedos 2.º, 3.º y 4.º.",
+      "Extensor hood and base of the proximal phalanx of digits 2, 3 and 4."
+     ],
+     "rec": [
+      "Entre los metacarpianos, hacia el dorso; pasan por detrás del ligamento metacarpiano transverso profundo.",
+      "Between the metacarpals, towards the dorsum; they pass dorsal to the deep transverse metacarpal ligament."
+     ],
+     "n": [
+      "Ramo profundo del nervio cubital.",
+      "Deep branch of the ulnar nerve."
+     ],
+     "raiz": [
+      "C8–T1 (Gray)",
+      "C8–T1 (Gray)"
+     ],
+     "a": [
+      "Arco palmar profundo y red dorsal del carpo (Latarjet).",
+      "Deep palmar arch and dorsal carpal network (Latarjet)."
+     ],
+     "acc": [
+      "Abducen los dedos en la MCF; flexionan la MCF y extienden las IF.",
+      "Abduct the fingers at the MCP; flex the MCP and extend the IP joints."
+     ],
+     "fuente": [
+      "Gray tabla 7.15",
+      "Latarjet p. 646"
+     ]
+    },
+    {
+     "en": "Palmar interossei muscles",
+     "o": [
+      "Caras de los metacarpianos 2.º, 4.º y 5.º. Son tres según Latarjet; Gray dice «tres (o cuatro)», contando uno del pulgar.",
+      "Sides of metacarpals 2, 4 and 5. Three according to Latarjet; Gray says «three (or four)», counting one for the thumb."
+     ],
+     "i": [
+      "Capuchón extensor de los dedos 2.º, 4.º y 5.º.",
+      "Extensor hood of digits 2, 4 and 5."
+     ],
+     "rec": [
+      "Por la cara palmar de los metacarpianos, hacia el dedo medio.",
+      "Along the palmar side of the metacarpals, towards the middle finger."
+     ],
+     "n": [
+      "Ramo profundo del nervio cubital.",
+      "Deep branch of the ulnar nerve."
+     ],
+     "raiz": [
+      "C8–T1 (Gray)",
+      "C8–T1 (Gray)"
+     ],
+     "a": [
+      "Arco palmar profundo (Latarjet).",
+      "Deep palmar arch (Latarjet)."
+     ],
+     "acc": [
+      "Aducen los dedos hacia el dedo medio; flexionan la MCF y extienden las IF.",
+      "Adduct the fingers towards the middle finger; flex the MCP and extend the IP joints."
+     ],
+     "fuente": [
+      "Gray tabla 7.15",
+      "Latarjet pp. 643 y 646"
+     ]
+    }
+   ],
+   "pendiente": [
+    "Por confirmar (fisioterapeuta): tipo de insuficiencia del flexor profundo con la MCF y la IFP a 90°; prueba clínica del flexor superficial; excursión del tendón profundo; lumbrical activo en intrínseco plus frente a inactivo en el puño; extensor largo del pulgar como estabilizador; nivel del quiasma y paso del profundo entre las lengüetas. Faltan en el modelo los vínculos y el aparato extensor.",
+    "To be confirmed (physiotherapist): type of profundus insufficiency with MCP and PIP at 90°; clinical test for superficialis; profundus tendon excursion; lumbrical active in intrinsic plus versus inactive in a fist; extensor pollicis longus as stabiliser; level of the chiasm and passage of profundus between the slips. The vincula and the extensor apparatus are not yet modelled."
+   ],
+   "inicio": {
+    "pulgar": 6
+   }
+  }
+ ]
+}
