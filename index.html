@@ -5035,7 +5035,7 @@ function physio(c,side){
   try{stcApply(c,side);}catch(e){}
   for(const [k,S,kc,ka,qHT] of HT){const qs=qOf('sc_'+S,c[kc]),qa=qOf('acr_'+S,c[ka]);c[k].q=qs.multiply(qa).invert().multiply(qHT);}
   return c;}
-function comps(t){const c={};const add=(k,ax,deg)=>{c[k]=c[k]||{x:0,y:0,z:0,w:0};c[k][ax]+=deg;};
+function comps(t){const c={};const add=(k,ax,deg)=>{c[k]=c[k]||{x:0,y:0,z:0,w:0};c[k][ax]=(c[k][ax]||0)+deg;};
   const flip=ax=>(ax==='x'?1:sideSign());const help=curM.helpFn?curM.helpFn(angle):(curM.help||{});
   /* E1: un nodo puede traer varios pares [eje, grados]; «yA» es la rotación automática de la rodilla (explicación de la rodilla): se suma al eje y
      después de los límites, porque el límite de la rotación voluntaria (LIM.knee.y × flexión/60) la anularía con la rodilla extendida */
