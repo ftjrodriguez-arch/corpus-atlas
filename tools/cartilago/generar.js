@@ -43,7 +43,7 @@ const [,,URL_='http://localhost:8765/index.html',OUT='data/cartilago.json']=proc
 const FIN=['second','third','fourth','fifth'],ORD=['First','Second','Third','Fourth','Fifth'];
 /* posturas: [id de ROM, movimiento, ángulos] */
 const H=[['hombro','Flexión',[60,120,170]],['hombro','Extensión',[30,60]],['hombro','Abducción',[45,90,135,170]],['hombro','Aducción',[30]],['hombro','Rotación interna',[35,70]],['hombro','Rotación externa',[45,90]],['hombro','Abducción horizontal',[45]],['hombro','Aducción horizontal',[60,120]]];
-const CA=[['cadera','Flexión',[30,60,90,120]],['cadera','Extensión',[15,30]],['cadera','Abducción',[22,45]],['cadera','Aducción',[30]],['cadera','Rotación interna',[45]],['cadera','Rotación externa',[45]]];
+const CA=[['cadera','Flexión',[30,60,90,120]],['cadera','Extensión',[10,20]],['cadera','Abducción',[22,45]],['cadera','Aducción',[30]],['cadera','Rotación interna',[45]],['cadera','Rotación externa',[45]]];
 const R=[['rodilla','Flexión',[15,30,45,60,75,90,105,120,135]]];
 const T=[['tobillo','Dorsiflexión',[8]],['tobillo','Flexión plantar',[15,30]]];/* en los extremos, la tibia topa con el cuello y la apófisis posterior, que no son articulares */
 const C=[['codo','Flexión',[20,40,60,80,100,115]]];/* más allá, la coronoides entra en su fosa, que no es articular */
