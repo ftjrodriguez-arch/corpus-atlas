@@ -109,7 +109,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 | B11.6 | Neurona y glía: soma, dendritas, axón, mielina y nodos de Ranvier, astrocitos, oligodendrocitos, microglía | ⬜ |
 | B11.7 | Médula espinal en cortes por niveles (cervical, torácica, lumbar, sacra) con astas y cordones | 🔎 rama `neuro` 366cf2a→37bb61a: 36 sólidos de Blender, escena 70b, 4 lesiones; auditor SE ACEPTA, clínico 11/14 + retoques; reserva: en el medular anterior la lista incluye la línea «Sin signo propio» del corticoespinal anterior (quitar) |
 | B11.8 | Pares craneales: origen aparente, recorrido y territorio | ⬜ |
-| B11.9 | Irrigación cerebral: polígono de Willis y territorios de las arterias cerebrales en cortes | ⬜ |
+| B11.9 | Irrigación cerebral: polígono de Willis y territorios de las arterias cerebrales en cortes | 🔎 rama `neuro` 3f13fe8→094903a: polígono cerrado en Blender, territorios, cortes, oclusiones con déficit y cita; auditor y clínico aceptan |
 
 ## B12. Más partes interactivas del cuerpo
 | N.º | Tarea | Estado |
