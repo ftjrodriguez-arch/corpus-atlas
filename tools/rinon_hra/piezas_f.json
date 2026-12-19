@@ -1,0 +1,12 @@
+[
+{"id":"n3551","hra":"capsule","lado":"izquierdo","nuevo":false,"tris":6000},
+{"id":"n3552","hra":"capsule","lado":"derecho","nuevo":false,"tris":6000},
+{"id":"n3555","hra":"hilum","lado":"izquierdo","nuevo":false,"tris":3000},
+{"id":"n3556","hra":"hilum","lado":"derecho","nuevo":false,"tris":3000},
+{"id":"h36","hra":"cortex","lado":"izquierdo","nuevo":true,"en":"Renal cortex","es":"Corteza renal","la":"Cortex renalis","tris":6000},
+{"id":"h37","hra":"cortex","lado":"derecho","nuevo":true,"en":"Renal cortex","es":"Corteza renal","la":"Cortex renalis","tris":6000},
+{"id":"h38","hra":"columns","lado":"izquierdo","nuevo":true,"en":"Renal columns","es":"Columnas renales","la":"Columnae renales","tris":6000},
+{"id":"h39","hra":"columns","lado":"derecho","nuevo":true,"en":"Renal columns","es":"Columnas renales","la":"Columnae renales","tris":6000},
+{"id":"h40","hra":"pyramids","lado":"izquierdo","nuevo":true,"en":"Renal pyramids","es":"Pirámides renales","la":"Pyramides renales","tris":6000},
+{"id":"h41","hra":"pyramids","lado":"derecho","nuevo":true,"en":"Renal pyramids","es":"Pirámides renales","la":"Pyramides renales","tris":6000}
+]

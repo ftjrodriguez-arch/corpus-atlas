@@ -3,7 +3,7 @@
 Uso: python3 tools/rinon_hra/fichas.py   (desde la raíz; se puede repetir, no duplica)."""
 import json, os
 AQUI = os.path.dirname(os.path.abspath(__file__))
-P = [p for p in json.load(open(os.path.join(AQUI, 'piezas.json'), encoding='utf-8')) if p['nuevo']]
+P = [p for f in ('piezas.json', 'piezas_f.json') for p in json.load(open(os.path.join(AQUI, f), encoding='utf-8')) if p['nuevo']]
 F = {
  'Renal cortex': {
   'es': ('región renal', 'Capa externa del parénquima renal, bajo la cápsula; contiene los corpúsculos renales y los túbulos contorneados.', 'Filtra la sangre (ultrafiltración glomerular) y reabsorbe la mayor parte del filtrado.', 'El adelgazamiento de la corteza en la ecografía indica enfermedad renal crónica.'),
