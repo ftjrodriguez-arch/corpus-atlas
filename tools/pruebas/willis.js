@@ -21,7 +21,7 @@ const url=(process.argv[2]||'http://localhost:8973/index.html')+'?qa';
    return {giros:giros.length,tot,sin,sinRegla,pre:[dv('n2924'),dv('n3330')],pos:[dv('n2935'),dv('n3341')],par:wilCuenta('n2917').cod};})())`));
  t('(a) las piezas de giros y surcos del catálogo tienen regla de territorio',A.sinRegla.length===0&&A.giros>=120,`${A.giros} piezas, sin regla: ${A.sinRegla.join(' ')}`);
  t('(a) 100 % de los vértices de los giros con territorio',A.sin===0&&A.tot>30000,`${A.tot} vértices, ${A.sin} sin territorio`);
- for(const [n,d,mn] of [['precentral izq',A.pre[0],50],['precentral der',A.pre[1],50],['poscentral izq',A.pos[0],10],['poscentral der',A.pos[1],10]])t(`(a) ${n} partido ACA (medial) / ACM (lateral)`,d.na>mn&&d.nm>50&&d.xa<d.xm,`ACA ${d.na} vértices a ${d.xa.toFixed(1)} mm de la línea media · ACM ${d.nm} a ${d.xm.toFixed(1)} mm`);
+ for(const [n,d,mn] of [['precentral izq',A.pre[0],20],['precentral der',A.pre[1],20],['poscentral izq',A.pos[0],5],['poscentral der',A.pos[1],5]])t(`(a) ${n} partido ACA (medial) / ACM (lateral)`,d.na>mn&&d.nm>50&&d.xa<d.xm,`ACA ${d.na} vértices a ${d.xa.toFixed(1)} mm de la línea media · ACM ${d.nm} a ${d.xm.toFixed(1)} mm`);
  t('(a) paracentral solo ACA',Object.keys(A.par).length===1&&A.par.A>0,JSON.stringify(A.par));
  // (b) oclusión
  const O=JSON.parse(await ev(`JSON.stringify((()=>{const g=ids=>ids.map(id=>{const c=wilCuenta(id);return c?c.gris:-1;}).reduce((a,b)=>a+b,0);const R={};

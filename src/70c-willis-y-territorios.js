@@ -16,11 +16,11 @@ const WIL_COD={A:['#f472b6','Cerebral anterior','Anterior cerebral'],M:['#22c55e
 /* arterias sin territorio propio en la leyenda: colores únicos (la carótida ya no comparte el ámbar de la coroidea anterior) */
 const WIL_COA=[['#ffffff','Carótida interna','Internal carotid'],['#ef4444','Basilar (tronco)','Basilar (trunk)'],['#f0abfc','Comunicante anterior','Anterior communicating'],['#818cf8','Comunicante posterior','Posterior communicating']];
 const WIL_CK=Object.keys(WIL_COD);
-/* regla de cada pieza (id del lado izquierdo o sin lado; el derecho se busca por nombre). 'A' = todo A; 'A|M x19' = A donde |x| < 24 mm (junto a la fisura), M el resto;
+/* regla de cada pieza (id del lado izquierdo o sin lado; el derecho se busca por nombre). 'A' = todo A; 'A|M x16' = A donde |x| < 24 mm (junto a la fisura), M el resto;
    'M|P z-82' = M por delante de z = −82 mm, P por detrás. Límites didácticos aproximados [sin confirmar]. Giros y surcos: PRO p. 378 (A: polo frontal y borde de la fisura interhemisférica; M: superficie lateral;
    P: polo occipital y partes inferiores del temporal). Núcleos: PRO p. 379 (lenticuloestriadas de la ACM; centrales posteromediales de la ACP al tálamo). Tronco y cerebelo: PRO pp. 380–381 (el reparto por lóbulo es didáctico [sin confirmar]). */
-const WIL_R={n2904:'M',n2905:'P',n2906:'A|M x19',n2907:'P',n2908:'A',n2909:'A',n2910:'M',n2911:'P',n2912:'M',n2913:'M',n2914:'M',n2915:'M',n2916:'A|M x20',n2917:'A',n2918:'A',n2919:'A',n2920:'M',n2921:'M',n2922:'M',
- n2923:'A|M x20',n2924:'A|M x19',n2925:'A|M x21',n2926:'A|M x21',n2927:'A',n2928:'A|M x20',n2929:'M',n2930:'A',n2931:'M',n2932:'A|M x19',n2933:'M',n2934:'M',n2935:'A|M x19',n2936:'A|M x19',n2937:'A',n2938:'A|M x14',n2939:'M',
+const WIL_R={n2904:'M',n2905:'P',n2906:'A|M x16',n2907:'P',n2908:'A',n2909:'A',n2910:'M',n2911:'P',n2912:'M',n2913:'M',n2914:'M',n2915:'M',n2916:'A|M x17',n2917:'A',n2918:'A',n2919:'A',n2920:'M',n2921:'M',n2922:'M',
+ n2923:'A|M x17',n2924:'A|M x16',n2925:'A|M x18',n2926:'A|M x18',n2927:'A',n2928:'A|M x17',n2929:'M',n2930:'A',n2931:'M',n2932:'A|M x16',n2933:'M',n2934:'M',n2935:'A|M x16',n2936:'A|M x16',n2937:'A',n2938:'A|M x12',n2939:'M',
  n2940:'P',n2941:'P',n2942:'M|P z-82',n2943:'P',n2944:'P',n2945:'P',n2946:'P',n2947:'M|P z-82',n2948:'M',n2949:'M',n2950:'M',n2951:'P',n2952:'P',n2953:'P',n2954:'P',n2955:'M',n2956:'M',n2957:'P',n2958:'M',
  n2959:'A',n2960:'A',n2961:'A',n2962:'A',n2987:'M',n2988:'M',n2989:'P',n2990:'M',
  n2969:'L',n2971:'L',n2973:'L',n2975:'L',n2995:'P',n2964:'P',n2966:'C',n2976:'A|P z-33',
@@ -244,11 +244,12 @@ function wilCentro(id){const m=byId[id];if(!m)return null;if(m.userData.wilC)ret
 /* cada rótulo: [pieza, es, en, desplazamiento de la caja en píxeles (dx, dy), ¿también en el teléfono?]. Se ancla en un punto de la propia pieza (el vértice visible más cercano a su centro) y lleva una línea guía */
 const WIL_LAB=[['n2312','Carótida int.','Internal carotid',-60,14,1,-70,66],['n2313','Carótida int.','Internal carotid',60,14,0,70,66],['n2309','M1','M1',-40,-6,1,-28,-34],['n2311','M1','M1',40,-6,0,28,-34],['n2282','M2','M2',-12,44,0],['n2283','M2','M2',12,44,0],
  ['n2715','A1–A2','A1–A2',-62,-22,1],['n2717','A1–A2','A1–A2',62,-22,0],['n2314','Com. ant.','Ant. comm.',0,-52,1],['n2315','Com. post.','Post. comm.',-66,44,1,-84,-8],['n2316','Com. post.','Post. comm.',66,44,0,84,-8],
- ['n2329','Cerebral post.','Posterior cerebral',-70,26,1],['n2331','Cerebral post.','Posterior cerebral',70,26,0],['n2333','Basilar','Basilar',54,30,1],['n2337','PICA','PICA',-50,18,0],['n2319','AICA','AICA',-52,2,0],['n2334','SCA','SCA',-52,26,0]];
+ ['n2329','Cerebral post.','Posterior cerebral',-70,26,1],['n2331','Cerebral post.','Posterior cerebral',70,26,0],['n2333','Basilar','Basilar',54,30,1],['n2337','PICA','PICA',-50,18,0],['n2319','AICA','AICA',-52,2,0],['n2334','SCA','SCA',-52,52,0]];
 /* anclaje: vértice de la pieza, por encima del recorte del cuello, más cercano al centro de los vértices visibles */
-function wilAnc(id){const m=byId[id];if(!m)return null;const u=m.userData,cl=WIL.clipY||1.565;if(u.wilAn&&u.wilAnY===cl)return u.wilAn;m.updateMatrixWorld(true);const P=m.geometry.attributes.position.array,E=m.matrixWorld.elements,pts=[];let cx=0,cy=0,cz=0;
-  for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2],wy=E[1]*x+E[5]*y+E[9]*z+E[13];if(wy<cl+.004)continue;const wx=E[0]*x+E[4]*y+E[8]*z+E[12],wz=E[2]*x+E[6]*y+E[10]*z+E[14];pts.push(wx,wy,wz);cx+=wx;cy+=wy;cz+=wz;}
-  const n=pts.length/3;if(!n)return null;cx/=n;cy/=n;cz/=n;let bi=0,bd=1e9;for(let i=0;i<n;i++){const d=(pts[i*3]-cx)**2+(pts[i*3+1]-cy)**2+(pts[i*3+2]-cz)**2;if(d<bd){bd=d;bi=i;}}
+const WIL_ANC={n2329:[-35,-28],n2331:[35,-28]};/* objetivo (x, z en mm) de rótulos cuyo centro cae sobre otra arteria en la vista basal */
+function wilAnc(id){const m=byId[id];if(!m)return null;const u=m.userData,cl=(WIL.clipY||1.565)+(WIL.vis==='det'?1:0);if(u.wilAn&&u.wilAnY===cl)return u.wilAn;m.updateMatrixWorld(true);const P=m.geometry.attributes.position.array,E=m.matrixWorld.elements,pts=[];let cx=0,cy=0,cz=0;
+  for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2],wy=E[1]*x+E[5]*y+E[9]*z+E[13];if(wy<(WIL.clipY||1.565)+.004)continue;const wx=E[0]*x+E[4]*y+E[8]*z+E[12],wz=E[2]*x+E[6]*y+E[10]*z+E[14];pts.push(wx,wy,wz);cx+=wx;cy+=wy;cz+=wz;}
+  const n=pts.length/3;if(!n)return null;cx/=n;cy/=n;cz/=n;const AN=WIL_ANC[id]?(WIL.vis==='det'?[WIL_ANC[id][0]*.6,-48]:WIL_ANC[id]):null;if(AN){cx=AN[0]/1000;cz=AN[1]/1000;}let bi=0,bd=1e9;for(let i=0;i<n;i++){const d=AN?(pts[i*3]-cx)**2+(pts[i*3+2]-cz)**2:(pts[i*3]-cx)**2+(pts[i*3+1]-cy)**2+(pts[i*3+2]-cz)**2;if(d<bd){bd=d;bi=i;}}
   u.wilAnY=cl;return u.wilAn=new V3(pts[bi*3],pts[bi*3+1],pts[bi*3+2]);}
 /* zona libre para los rótulos: fuera de la barra de botones de arriba y del panel */
 function wilSafe(r){const ph=isPhone();let x0=6,x1=r.width-6,y0=8,y1=r.height-8;
