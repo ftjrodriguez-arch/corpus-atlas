@@ -41,7 +41,7 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B3.1 | Nervio femoral lateral a la arteria en el triángulo femoral (Blender) | 🔎 ae59d79→05821d3; validador y auditor aceptan con reservas (FINAL\B3) |
 | B3.2 | Ligamento poplíteo arqueado con forma real (Y desde la cabeza del peroné) | 🔎 igual que B3.1; sigue a Netter (Latarjet añade fascículo a la tibia) |
 | B3.3 | Pata de ganso: inserción sin abanico desflecado (enlaza con M4c C2) | ⬜ |
-| B3.4 | Flexor largo de los dedos dentro del hueso a 50° de flexión plantar; planos a 50° | ⬜ |
+| B3.4 | Flexor largo de los dedos dentro del hueso a 50° de flexión plantar; planos a 50° | 🔎 era artefacto de la medida, sin cambio de malla; planos 5 y 6 a 50° (FINAL\B3\ESTADO_B34.md) |
 | B3.5 | Retináculos extensores del tobillo y puntillas en cadena cerrada en el motor ex* (pies fijos) | ⬜ |
 | B3.6 | Bíceps femoral de la mujer 13–20 mm dentro del fémur a 120–140° (N1m) | ⬜ |
 | B3.7 | Mano: poleas del pulgar, vínculos, aparato extensor, lengüetas del quiasma ≤1,3 mm en la IFP | ⬜ |

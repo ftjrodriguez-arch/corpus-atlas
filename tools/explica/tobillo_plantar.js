@@ -1,3 +1,4 @@
+/* B3.4: los planos 5 y 6 llegan a 50° (la penetración del FDL a 50° era un artefacto de la medida, ver FINAL/B3/ESTADO_B34.md). */
 /* E2: entrada «tobillo_plantar» de data/explica.json (pestaña «Flexión plantar (explicación)» del módulo tobillo). Uso: node tools/explica/tobillo_plantar.js
    Fuente: X:/tmp/corpus-v173/RODILLA_TOBILLO/ESPEC_RODILLA_TOBILLO.md (biomecanico-jefe, §0, §2 y §5.2) con las correcciones de
    REVISION_CLINICA_RT.md (director-clinico, C2, 2026-12-18):
@@ -45,12 +46,12 @@ const E={
    rot:[{at:CT,near:'Calcaneus',txt:['Tendón calcáneo → tuberosidad del calcáneo','Calcaneal tendon → calcaneal tuberosity']},{at:'Plantaris muscle',near:'Calcaneus',txt:['Tendón del plantar (borde medial)','Plantaris tendon (medial edge)'],t:[2,10]}],
    txt:['El tendón calcáneo se inserta en la tuberosidad del calcáneo; el fino tendón del plantar se une a su borde medial.','The calcaneal tendon inserts on the calcaneal tuberosity; the thin plantaris tendon joins its medial edge.']},
   {dur:12,cam:{tgt:'ankle',off:[0,-0.035,0.01],th:1.57,ph:1.42,r:0.34},ver:[H,...PR,...VM,'Tibial nerve','Posterior tibial artery'],color:{...col(PR,'tend'),...col(VM,'polea'),'Flexor hallucis longus':'ag','Tendon sheath of flexor hallucis longus':'fant','Tibial nerve':'nervio',Tibia:'oro'},
-   pose0:{knee:0,ankle:-10},mov:[{t:[1,9],a:{ankle:40}}],
+   pose0:{knee:0,ankle:-10},mov:[{t:[1,9],a:{ankle:50}}],
    rot:[{at:'Tibia',near:'ankle',off:[0.03,0,-0.01],txt:['Maléolo medial: polea','Medial malleolus: pulley'],t:[0,6]},{at:'Tibialis posterior muscle',near:'Navicular bone',off:[0,0.02,0],txt:['Tibial posterior','Tibialis posterior'],t:[1,12]},{at:'Flexor digitorum longus',near:'ankle',txt:['Flexor largo de los dedos','Flexor digitorum longus'],t:[2,12]},
     {at:'Flexor hallucis longus',near:'Calcaneus',txt:['Flexor largo del dedo gordo, bajo el sustentáculo','Flexor hallucis longus, under the sustentaculum tali'],t:[5,12]},{at:'Tibial nerve',near:'ankle',txt:['Nervio tibial','Tibial nerve'],t:[7,12]}],
    txt:['El tibial posterior y el flexor largo de los dedos usan el maléolo medial como polea. El flexor largo del dedo gordo va más lateral, por el surco del astrágalo y bajo el sustentáculo.','Tibialis posterior and flexor digitorum longus use the medial malleolus as a pulley. Flexor hallucis longus runs more laterally, along the groove of the talus and under the sustentaculum tali.']},
   {dur:10,cam:{tgt:'ankle',off:[0,-0.01,0],th:-2.1,ph:1.3,r:0.34},ver:[H,...FI,'Superior fibular retinaculum','Common tendon sheath of fibularis muscles','Superficial fibular nerve'],color:{...col(FI,'tend'),'Superior fibular retinaculum':'polea','Common tendon sheath of fibularis muscles':'polea','Superficial fibular nerve':'nervio',Fibula:'oro'},
-   pose0:{knee:0,ankle:-10},mov:[{t:[1,8],a:{ankle:40}}],
+   pose0:{knee:0,ankle:-10},mov:[{t:[1,8],a:{ankle:50}}],
    rot:[{at:'Fibula',near:'ankle',off:[-0.03,0,-0.01],txt:['Maléolo lateral: polea','Lateral malleolus: pulley'],t:[0,5]},{at:'Fibularis longus muscle',near:'ankle',off:[-0.025,0.045,-0.02],txt:['Peroneo largo','Fibularis longus'],t:[5,10]},{at:'Fibularis brevis muscle',near:'ankle',off:[-0.03,-0.02,0.03],txt:['Peroneo corto','Fibularis brevis'],t:[1,10]},{at:'Superior fibular retinaculum',txt:['Retináculo peroneo superior','Superior fibular retinaculum'],t:[5,10]}],
    txt:['Los peroneos pasan por detrás del maléolo lateral, sujetos por el retináculo peroneo. Gray y Latarjet describen el largo como eversor y también como flexor plantar.','The fibular muscles pass behind the lateral malleolus, held by the fibular retinaculum. Gray and Latarjet describe fibularis longus as an evertor and also as a plantar flexor.']},
   /* E3 (R1d, error clínico): con el pie libre y la pierna vertical, la vuelta a neutro la hace el tibial anterior en concéntrica y el tríceps
