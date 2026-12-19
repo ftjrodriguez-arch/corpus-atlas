@@ -107,7 +107,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 | B11.4 | Sinapsis (`micro/sinapsis.html`, como el acino): potencial de acción, vesículas, fusión por SNARE, liberación, receptor, recaptación; química y eléctrica | ⬜ |
 | B11.5 | Proteínas que se unen: receptor de acetilcolina con su ligando, complejo SNARE, canal de sodio (estructuras PDB citadas), animación del acoplamiento | ⬜ |
 | B11.6 | Neurona y glía: soma, dendritas, axón, mielina y nodos de Ranvier, astrocitos, oligodendrocitos, microglía | ⬜ |
-| B11.7 | Médula espinal en cortes por niveles (cervical, torácica, lumbar, sacra) con astas y cordones | ⬜ |
+| B11.7 | Médula espinal en cortes por niveles (cervical, torácica, lumbar, sacra) con astas y cordones | 🔎 rama `neuro` 366cf2a→37bb61a: 36 sólidos de Blender, escena 70b, 4 lesiones; auditor SE ACEPTA, clínico 11/14 + retoques; reserva: en el medular anterior la lista incluye la línea «Sin signo propio» del corticoespinal anterior (quitar) |
 | B11.8 | Pares craneales: origen aparente, recorrido y territorio | ⬜ |
 | B11.9 | Irrigación cerebral: polígono de Willis y territorios de las arterias cerebrales en cortes | ⬜ |
 
@@ -138,3 +138,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
   se bajan las estructuras del PDB (datos libres) desde rcsb.org, comprobando cada código; NeuroMorpho no, por licencia sin confirmar;
   las escenas micro con primitivas (`microNeuron`, `microNephron`, `microSarc`) se sustituyen por mallas de Blender. El trabajo de
   neurociencia va en la rama `neuro` (worktree `X:\corpus-web-neuro`) para no cruzarse con el riñón. **Sigue:** B11.7 médula.
+- **2026-12-19 · Riñón (B2.3a) y médula (B11.7).** Riñón HRA en hombre y mujer, mallas NC retiradas, excepción del riñón quitada
+  (web-final 2d94d2b→5de9d63; auditoría: hombre aceptado con reservas, mujer con 3 NO en curso). Médula por niveles en la rama `neuro`
+  aceptada por imagen y clínica con reservas (37bb61a). Los tractos antiguos n3420–n3447 y f350–f378 están mal colocados: retirar o sustituir.
+  Ojo al unir ramas: el agente del riñón editó `index.html` sin pasar por `src/`. **Sigue:** oído interno (B2.3b) y Willis (B11.9).
