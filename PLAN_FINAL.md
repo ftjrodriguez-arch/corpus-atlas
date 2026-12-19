@@ -109,7 +109,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 | B11.5 | Proteínas que se unen: receptor de acetilcolina con su ligando, complejo SNARE, canal de sodio (estructuras PDB citadas), animación del acoplamiento | ⬜ |
 | B11.6 | Neurona y glía: soma, dendritas, axón, mielina y nodos de Ranvier, astrocitos, oligodendrocitos, microglía | ⬜ |
 | B11.7 | Médula espinal en cortes por niveles (cervical, torácica, lumbar, sacra) con astas y cordones | 🔎 rama `neuro` 366cf2a→37bb61a: 36 sólidos de Blender, escena 70b, 4 lesiones; auditor SE ACEPTA, clínico 11/14 + retoques; reserva: en el medular anterior la lista incluye la línea «Sin signo propio» del corticoespinal anterior (quitar) |
-| B11.8 | Pares craneales: origen aparente, recorrido y territorio | ⬜ |
+| B11.8 | Pares craneales: origen aparente, recorrido y territorio | 🔎 rama `neuro` 20c5f0b→229af12; auditor y clínico aceptan (reservas en el teléfono) |
 | B11.9 | Irrigación cerebral: polígono de Willis y territorios de las arterias cerebrales en cortes | 🔎 rama `neuro` 3f13fe8→094903a: polígono cerrado en Blender, territorios, cortes, oclusiones con déficit y cita; auditor y clínico aceptan |
 
 ## B12. Más partes interactivas del cuerpo
@@ -147,3 +147,6 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
   cuerpos y oído interno de NIH 3D (CC BY) separado en cóclea, vestíbulo y canales, con cóclea propia de 2,5 vueltas (Snell, Drake,
   Latarjet) y canales reorientados. Reservas en las fichas (cálices esquemáticos, pirámides en bloque, sin utrículo/sáculo, ángulos de
   30°/45° sin cita). Falta un corte por el canal posterior. **Sigue:** B3 (rodilla, tobillo, mano) y, en la rama `neuro`, Willis.
+- **2026-12-19 · Neuro: médula, Willis y pares craneales hechos y revisados** (rama `neuro`, 37bb61a, 094903a, 229af12). Rodilla:
+  nervio femoral y ligamento arqueado aceptados (05821d3); el pico del flexor largo de los dedos era un error de medida (0f4514d).
+  **Sigue:** vías con cortes (B11.3) y bíceps femoral de la mujer (B3.6).
