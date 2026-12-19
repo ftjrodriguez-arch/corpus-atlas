@@ -38,8 +38,8 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 ## B3. Rodilla, tobillo y mano (lo que quedó de N0–N2)
 | N.º | Tarea | Estado |
 |---|---|---|
-| B3.1 | Nervio femoral lateral a la arteria en el triángulo femoral (Blender) | ⬜ |
-| B3.2 | Ligamento poplíteo arqueado con forma real (Y desde la cabeza del peroné) | ⬜ |
+| B3.1 | Nervio femoral lateral a la arteria en el triángulo femoral (Blender) | 🔎 ae59d79→05821d3; validador y auditor aceptan con reservas (FINAL\B3) |
+| B3.2 | Ligamento poplíteo arqueado con forma real (Y desde la cabeza del peroné) | 🔎 igual que B3.1; sigue a Netter (Latarjet añade fascículo a la tibia) |
 | B3.3 | Pata de ganso: inserción sin abanico desflecado (enlaza con M4c C2) | ⬜ |
 | B3.4 | Flexor largo de los dedos dentro del hueso a 50° de flexión plantar; planos a 50° | ⬜ |
 | B3.5 | Retináculos extensores del tobillo y puntillas en cadena cerrada en el motor ex* (pies fijos) | ⬜ |
@@ -52,6 +52,7 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B4.1 | Interfaz móvil (barra inferior, capas en fila, hoja de estructura): repaso completo en móvil simulado (375×812 y 768×1024), lista de defectos y arreglos | ⬜ |
 | B4.2 | W1 sin resolver: cadera de lado en escritorio, caja del ATFL de lado, «Vértebra L5» tras el ala ilíaca; hombro y rodilla con cámara quieta | ⬜ |
 | B4.3 | Rendimiento en móvil lento (5.1): primera imagen 21 s con CPU ×6 | ⬜ |
+| B4.6 | Esquirlas blancas sueltas sobre el acetábulo en los cuerpos izquierdos (visto en la auditoría de B3) | ⬜ |
 | B4.5 | Petición 404 de `m2/importado.txt` (sistema «importado», sin archivo) en los cinco idiomas: crear el archivo vacío o no pedirlo | ⬜ |
 | B4.4 | Prueba en un móvil real (5.5) y voz real de los tráileres (5.2) | 👤 |
 
