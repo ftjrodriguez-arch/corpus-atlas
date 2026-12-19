@@ -53,7 +53,22 @@ const url=(process.argv[2]||'http://localhost:8973/index.html')+'?qa';
  // (d) citas
  const T=JSON.parse(await ev(`JSON.stringify(Object.entries(WIL_TX).map(([k,v])=>({k,cita:v[6],sc:/sin confirmar/.test(v[4]+v[2]),unconf:/unconfirmed/.test(v[5]+v[3])})))`));
  t('(d) cada arteria tiene cita exacta de PRO o SNE',T.every(x=>/(PRO|SNE) /.test(x.cita)),T.map(x=>x.k+': '+x.cita).join(' | '));
- t('(d) lo que no está en los libros va «sin confirmar» en español e inglés (Wallenberg, SCA, comunicante posterior)',['PICA','SCA','PCOA'].every(k=>{const x=T.find(y=>y.k===k);return x.sc&&x.unconf;}));
+ t('(d) lo que no está en los libros va «sin confirmar» en español e inglés (Wallenberg, SCA, basilar)',['PICA','SCA','BAS'].every(k=>{const x=T.find(y=>y.k===k);return x.sc&&x.unconf;}));
+ const X=JSON.parse(await ev(`JSON.stringify((()=>{const p=WIL_TX.PCOA,a=WIL_TX.ACOA;wilOcluir('M1','izq');const inf=document.getElementById('wilInfo').textContent,df=document.getElementById('wilDef').textContent;wilOcluir('');
+   return {gray:/Gray p\\. 901/.test(p[4]+p[6])&&/Gray p\\. 901/.test(p[5]),sc:/sin confirmar/.test(p[4]),tec:/tools\\/willis|rehízo|rebuilt/.test(p.join(' ')+a.join(' ')),cing:WIL.R.n2962.a,esp:wilCuenta('n2976').cod,col:/garantiza en muchos casos el aporte|guarantees the blood supply/.test(inf),def:/Déficit:|Deficit:/.test(df),
+    var:/40 %/.test(document.querySelector('.wvar').textContent)&&/apartado b|item b/.test(document.querySelector('.wvar').textContent)};})())`));
+ t('(d) comunicante posterior: el III par cita a Gray p. 901 y ya no va «sin confirmar»; las fichas no llevan notas técnicas de Blender',X.gray&&!X.sc&&!X.tec,JSON.stringify([X.gray,X.sc,X.tec]));
+ t('(d) giro del cíngulo posteroventral (n2962) es de la cerebral anterior y el esplenio mezcla anterior y posterior',X.cing==='A'&&X.esp.A>0&&X.esp.P>0,`n2962 ${X.cing} · esplenio ${JSON.stringify(X.esp)}`);
+ t('(d) la oclusión dice que el polígono compensa en muchos casos y el déficit va aparte, arriba; variantes con su frecuencia',X.col&&X.def&&X.var,JSON.stringify(X));
+ // vista basal y detalle: aislado y rótulos dentro de la zona libre
+ const V=JSON.parse(await ev(`JSON.stringify((()=>{WIL.ter=false;WIL.occ=null;wilVista('bas');return {m2:byId.n2290.visible,m1:byId.n2309.visible,lent:byId.n2278.visible,vert:byId.n2336.visible,cor:byId.n2924.visible};})())`));
+ t('(vista basal) el polígono sin las ramas distales de la cerebral media (M1 y M2 proximal sí)',V.m2===false&&V.lent===false&&V.m1===true&&V.cor===true,JSON.stringify(V));
+ await w(900);
+ const Lb=JSON.parse(await ev(`JSON.stringify((()=>{const st=stage.getBoundingClientRect(),pn=document.getElementById('wilPanel').getBoundingClientRect(),B=[...document.querySelectorAll('.lbl.wlx:not([hidden]) .wt')].map(e=>{const q=e.getBoundingClientRect();return [e.textContent,q.left,q.top,q.right,q.bottom];});let sol=0,fuera=0;const nom2=[];for(let i=0;i<B.length;i++){if(B[i][1]<st.left||B[i][3]>pn.left||B[i][2]<st.top||B[i][4]>st.bottom)fuera++;for(let j=i+1;j<B.length;j++)if(B[i][1]<B[j][3]&&B[i][3]>B[j][1]&&B[i][2]<B[j][4]&&B[i][4]>B[j][2]){sol++;nom2.push(B[i][0]+'/'+B[j][0]);}}return {n:B.length,sol,fuera,solap:nom2};})())`));
+ t('(vista basal) los rótulos con línea guía están dentro de la zona libre (ni bajo el panel ni fuera) y no se solapan entre sí',Lb.n>=8&&Lb.fuera===0&&Lb.sol===0,JSON.stringify(Lb));
+ const Dt=JSON.parse(await ev(`JSON.stringify((()=>{wilVista('det');return {cor:byId.n2924.visible,vert:byId.n2336.visible,bas:byId.n2333.visible,acoa:byId.n2314.visible,min:WIL.min};})())`));
+ t('(detalle) solo el polígono: sin encéfalo ni vertebrales, con la basilar, la comunicante anterior y el panel plegado',Dt.cor===false&&Dt.vert===false&&Dt.bas===true&&Dt.acoa===true&&Dt.min===true,JSON.stringify(Dt));
+ await ev("wilVista('bas')");
  // (e) ventana 2D
  const G=JSON.parse(await ev(`JSON.stringify((()=>{wilCorte('tra');wilOcluir('M1','izq');wilDraw();const cv=WIL.cv,g=cv.getContext('2d'),W=cv.width,H=cv.height,D=g.getImageData(0,0,W,H).data;let gi=0,gd=0,col=0;
    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4;const r=D[o],gg=D[o+1],b=D[o+2];if(Math.abs(r-107)<3&&Math.abs(gg-114)<3&&Math.abs(b-128)<3){if(x>W/2)gi++;else gd++;}if(r>180&&gg<120&&b>120)col++;}
