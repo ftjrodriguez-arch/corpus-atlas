@@ -1060,7 +1060,9 @@ header .tools #phyBtn span{display:inline!important;font:600 12.5px var(--f-ui);
 #medPanel input[type=range]{width:100%}
 #medPanel canvas,.stage #medPanel canvas{position:static;inset:auto;width:100%;height:auto;border-radius:10px;display:block;margin:4px 0;border:1px solid rgba(160,180,210,.2);touch-action:auto}
 #medPanel p{margin:5px 0}#medPanel .mm{color:#b8c5db}#medPanel ul{margin:4px 0 4px 16px;padding:0}#medPanel .mnote{display:block;color:#8fa0ba;margin-top:6px}
-@media (max-width:879px){html body.mnav #stage #medPanel{top:auto;left:8px;right:8px;width:auto;height:54%;bottom:calc(var(--mnav-h,64px) + 8px)}}
+.lbl.medl{transform:translate(calc(-100% - 5px),-50%);background:rgba(11,17,32,.82)}.lbl.medl.medc{transform:translate(-50%,-125%)}
+@media (min-width:880px){body.medon #toast{z-index:40;left:calc((100% - 468px)/2);max-width:calc(100% - 500px)}}
+@media (max-width:879px){html body.mnav #stage #medPanel{top:auto;left:6px;right:6px;width:auto;height:50%;bottom:calc(var(--mnav-h,64px) + 42px)}html body.mnav #stage #medPanel canvas{max-height:none}}
 #embFrame{position:absolute;inset:8px;z-index:30;pointer-events:none}
 #embFrame iframe{position:absolute;left:0;right:0;top:0;bottom:48px;width:100%;height:calc(100% - 48px);border:0;display:block;border-radius:14px;background:#0b1120;border:1px solid rgba(127,127,127,.28);box-shadow:0 10px 40px rgba(0,0,0,.45);pointer-events:auto}
 #embFrame .acx{position:absolute;right:0;bottom:4px;pointer-events:auto}
@@ -2746,9 +2748,10 @@ function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u
   else if(u.medp)kind=2;/* B11.7: piezas de la médula por niveles: color propio de cada tracto en el corte */
   else if(it.b==='arterial'&&/atrium|ventric|auricle|leaflet|valve|papillary|septum|chordae|heart|myocard|pericard/i.test(c))kind=7;
   const T=/^(ag|sq|lv)/.test(u.state||''),vt=g.attributes.vtint;_cC.copy(mt.color);
-  if(vt&&vt.array&&!T){const a=vt.array,n=vt.count,st=Math.max(1,n/12|0);let r=0,gg=0,b=0,w=0,k=0;for(let i=0;i<n;i+=st){r+=a[i*4];gg+=a[i*4+1];b+=a[i*4+2];w+=a[i*4+3];k++;}w/=k*255;
+  if(vt&&vt.array&&!T&&!u.medp){const a=vt.array,n=vt.count,st=Math.max(1,n/12|0);let r=0,gg=0,b=0,w=0,k=0;for(let i=0;i<n;i+=st){r+=a[i*4];gg+=a[i*4+1];b+=a[i*4+2];w+=a[i*4+3];k++;}w/=k*255;
     if(kind===1&&at){const tv=(r+gg+b)/(k*765);_cC.setRGB(.30,.040,.026).multiplyScalar(.8+.38*tv+.12);}
     else if(w>0){const f=x=>Math.pow(x/(k*255),2.2);_cC.r+=(f(r)-_cC.r)*w;_cC.g+=(f(gg)-_cC.g)*w;_cC.b+=(f(b)-_cC.b)*w;}}
+  if(u.medG)_cC.copy(MED_GC);/* B11.7: tramo lesionado de una vía de la médula: gris también en la tapa */
   if(at){if(kind===3){_cC.r*=.82;_cC.g*=.62;_cC.b*=.62;}else if(kind===4){_cC.r+=(.03-_cC.r)*.75;_cC.g+=(.13-_cC.g)*.75;_cC.b+=(.30-_cC.b)*.75;}else if(kind===5){_cC.r+=(.82-_cC.r)*.78;_cC.g+=(.58-_cC.g)*.78;_cC.b+=(.12-_cC.b)*.78;}}
   if(it.ct)_cC.setRGB(.56,.68,.77);
   let lum=0,thk=kind===0?Math.min(I.sh?.0011:.002,Math.max(.0005,.028*Math.cbrt(I.V))):kind===1?.0005:kind===3?.0007:kind===4?.0004:kind===5?.0003:0;
@@ -6380,7 +6383,7 @@ function applySheet(px){const p=$('#panel');if(!isPhone()){p.style.height='';doc
   const nv=(typeof window.MNAV_H==='number'&&document.body.classList.contains('mnav'))?window.MNAV_H:0;p.style.height=px+'px';p.style.bottom=nv+'px';document.documentElement.style.setProperty('--sheet',(px+nv)+'px');viewOffset();}
 var SHEET_PX=-1;function setSheet(st){sheetState=st;const px=sheetH(st);applySheet(px);if(px!==SHEET_PX){SHEET_PX=px;if(typeof refitSheet==='function')refitSheet();}}
 function viewOffset(){const r=stage.getBoundingClientRect();const sh=isPhone()?parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheet'))||SHEET.peek:0;
-  if(sh>0){const off=Math.min(r.height*0.36,sh/2);camera.setViewOffset(r.width,r.height,0,off,r.width,r.height);}else camera.clearViewOffset();}
+  if(sh>0){const mo=typeof medOff==='function'?medOff(r):0,off=mo||Math.min(r.height*0.36,sh/2);camera.setViewOffset(r.width,r.height,0,off,r.width,r.height);}else camera.clearViewOffset();}
 (()=>{const h=$('#sheetH'),p=$('#panel');let y0=null,h0=0,moved=false;
   const start=e=>{if(!isPhone())return;y0=e.clientY;h0=p.getBoundingClientRect().height;moved=false;p.classList.add('dragging');h.setPointerCapture(e.pointerId);};
   const move=e=>{if(y0==null)return;const d=y0-e.clientY;if(Math.abs(d)>4)moved=true;applySheet(Math.max(PHY.on?30:110,Math.min(sheetH('full'),h0+d)));};
@@ -11615,7 +11618,7 @@ renderQbar=function(){_renderQbar0();const el=$('#qbar');if(!el)return;
   el.querySelector('[data-x="all"]').onclick=()=>{if(SOLO||SOLO_SAVE)soloExit();else setView('reset');};};
 
 /* ───── Descarga en segundo plano: tras la carga visible baja todas las capas (hombre y mujer), la alta resolución y los textos a la caché local, de uno en uno y cediendo el paso a lo que pida el usuario ───── */
-const BG_FILES=[["data/medula.glb",70064],["data/medula.json",14037],["data/info.json",1026062],["data/bio.json",1143857],["data/rc.json",419302],["data/nuevos.json",1776530],["data/glossary.json",1447436],["m2/oseo.txt",2136288],["m2/muscular.txt",4036232],["m2/piel.txt",437568],["m2/arterial.txt",1426728],["m2/venoso.txt",677148],["m2/nervioso_periferico.txt",758908],["m2/nervioso_central.txt",1060188],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1137072],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",36636],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",383432],["m2/muscular__f.txt",2083952],["m2/arterial__f.txt",300268],["m2/venoso__f.txt",282600],["m2/nervioso_periferico__f.txt",223356],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",115072],["m2/articular__f.txt",273036],["m2/insercion__f.txt",196480],["m2/fascia__f.txt",189068],["m2/urinario__f.txt",36584],["m2/linfatico__f.txt",126104],["m2/bolsas__f.txt",48432],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1038832],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4678972],["hr/tronco_nv.txt",2894376],["hr/superior_loc.txt",4400060],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4063968],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4806344]];
+const BG_FILES=[["data/medula.glb",82452],["data/medula.json",14027],["data/info.json",1040979],["data/bio.json",1143857],["data/rc.json",419302],["data/nuevos.json",1776530],["data/glossary.json",1447436],["m2/oseo.txt",2136288],["m2/muscular.txt",4036232],["m2/piel.txt",437568],["m2/arterial.txt",1426728],["m2/venoso.txt",677148],["m2/nervioso_periferico.txt",758908],["m2/nervioso_central.txt",1060188],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1137072],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",36636],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",383432],["m2/muscular__f.txt",2083952],["m2/arterial__f.txt",300268],["m2/venoso__f.txt",282600],["m2/nervioso_periferico__f.txt",223356],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",115072],["m2/articular__f.txt",273036],["m2/insercion__f.txt",196480],["m2/fascia__f.txt",189068],["m2/urinario__f.txt",36584],["m2/linfatico__f.txt",126104],["m2/bolsas__f.txt",48432],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1038832],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4678972],["hr/tronco_nv.txt",2894376],["hr/superior_loc.txt",4400060],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4063968],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4806344]];
 const BG={on:store.get('bgdl',!(navigator.connection&&(navigator.connection.saveData||/(^|-)(2g|3g)$/.test(navigator.connection.effectiveType||'')))),i:0,done:0,bytes:0,total:BG_FILES.reduce((a,f)=>a+f[1],0),run:false,fin:false,err:0};
 function bgUI(){const el=$('#bgdlRow');if(!el)return;const mb=x=>(x/1e6).toFixed(0);
   el.querySelector('.sw').setAttribute('aria-checked',BG.on);
@@ -13850,6 +13853,7 @@ function amLinkTxt(){const b=document.querySelector('.artlink');if(b)b.innerHTML
    (pág. PDF). Todo el contenido clínico: pendiente de revisión profesional; «[sin confirmar]» = sin cita en los libros del usuario. ───── */
 var MED={on:false,p:null,d:null,geo:null,ids:[],lv:14,les:'',lado:'der',sw:0,saved:null,vert:null,lab:[],cv:null,hit:null};
 const MT=(es,en)=>LANG==='es'?es:en;
+const MED_GC=lin('#6b7280');/* gris de las vías interrumpidas (también en la tapa del corte: capRow) */
 const MED_VERT=/^(Vertebra [CTL]\d+|Atlas \(C1\)|Axis \(C2\)|Sacrum|Coccyx)$/;
 /* PRO p. 395 (tabla C): segmento → cuerpo vertebral / apófisis espinosa. LAT pág. PDF 149: L1 ↔ espinosa de T10, S1 ↔ T12 */
 const MED_PRO={8:['borde inferior de C6 / superior de C7','C6'],14:['T5','T4'],20:['T10','T9'],25:['T11','T10'],26:['T12','T12'],31:['L1','']};
@@ -13859,12 +13863,16 @@ const MED_SIG={
  n3421:[['Pérdida de propiocepción consciente, vibración y discriminación de dos puntos (pierna)','Loss of conscious proprioception, vibration and two-point discrimination (leg)'],'ip','PRO pp. 404–405, 471'],
  n3422:[['Pérdida de propiocepción consciente y vibración (brazo)','Loss of conscious proprioception and vibration (arm)'],'ip','PRO pp. 404–405'],
  n3429:[['Parálisis espástica por debajo de la lesión','Spastic paralysis below the lesion'],'ip','PRO pp. 408, 473'],
- n3434:[['Parálisis espástica por debajo de la lesión','Spastic paralysis below the lesion'],'ip','PRO pp. 409, 473'],
+ n3434:[['Sin signo propio: se lesiona junto con el lateral','No sign of its own: it is damaged together with the lateral tract'],'ip','PRO p. 410'],
  n3435:[['Pérdida de tacto grueso (no se detecta por separado)','Loss of crude touch (not detected on its own)'],'co','PRO pp. 403, 473'],
- n3436:[['Pérdida de dolor y temperatura desde 1–2 segmentos por debajo del nivel','Loss of pain and temperature starting 1–2 segments below the level'],'co','PRO pp. 403, 473'],
+ n3436:[['Pérdida de dolor y temperatura desde el nivel de la lesión','Loss of pain and temperature starting at the level of the lesion'],'co','PRO pp. 403, 473'],
  asta:[['Disfunción simpática ipsilateral (sudoración y vasomotora)','Ipsilateral sympathetic dysfunction (sweating and vasomotor)'],'ip','PRO pp. 397, 472'],
- n3438:[['Ataxia (propiocepción inconsciente)','Ataxia (unconscious proprioception)'],'ip','PRO pp. 406, 473'],
- n3439:[['Ataxia (propiocepción inconsciente)','Ataxia (unconscious proprioception)'],'ip','PRO pp. 406, 473']};
+ n3438:[['Ataxia (espinocerebeloso posterior: propiocepción inconsciente)','Ataxia (posterior spinocerebellar: unconscious proprioception)'],'ip','PRO pp. 406, 473'],
+ n3439:[['Ataxia (espinocerebeloso anterior, solo parcialmente ipsilateral)','Ataxia (anterior spinocerebellar, only partly ipsilateral)'],'ip','PRO pp. 406–407, 473']};
+/* signos que no se listan en cada lesión (síndrome medular anterior: cuadro «sin confirmar»; centromedular: solo dolor y temperatura) */
+const MED_SKIP={ant:['n3435','n3438','n3439'],cen:['n3435']};
+/* nombres cortos para la ventana 2D [es, en] */
+const MED_CORTO={n3421:['Fascículo grácil','Gracile fasciculus'],n3422:['Fascículo cuneiforme','Cuneate fasciculus'],n3429:['Corticoespinal lateral','Lateral corticospinal'],n3434:['Corticoespinal anterior','Anterior corticospinal'],n3430:['Rubroespinal','Rubrospinal'],n3431:['Reticuloespinal lateral','Lateral reticulospinal'],n3433:['Reticuloespinal medial','Medial reticulospinal'],n3432:['Vestibuloespinal lateral','Lateral vestibulospinal'],n3424:['Vestibuloespinal medial','Medial vestibulospinal'],n3440:['Tectoespinal','Tectospinal'],n3447:['Espinotectal','Spinotectal'],n3435:['Espinotalámico anterior','Anterior spinothalamic'],n3436:['Espinotalámico lateral','Lateral spinothalamic'],n3437:['Posterolateral (Lissauer)','Posterolateral (Lissauer)'],n3438:['Espinocerebeloso posterior','Posterior spinocerebellar'],n3439:['Espinocerebeloso anterior','Anterior spinocerebellar']};
 const MED_LES={
  bs:['Hemisección (Brown-Séquard)','Hemisection (Brown-Séquard)','PRO p. 473 (E)'],
  ant:['Síndrome medular anterior (arteria espinal anterior)','Anterior cord syndrome (anterior spinal artery)','PRO p. 415 (territorio); cuadro clínico [sin confirmar]'],
@@ -13877,11 +13885,22 @@ const MED_ALT=[[1,3,'Tetraplejía; parálisis respiratoria (el frénico sale de 
  [9,13,'Paraplejía; menos volumen respiratorio; vejiga e intestino solo reflejos','Paraplegia; reduced respiratory volume; bladder and bowel reflex only'],
  [14,18,'Paraplejía con espasticidad; pérdida sensitiva desde la altura del dermatoma','Paraplegia with spasticity; sensory loss from the level of the dermatome'],
  [19,23,'Paraplejía; pérdida desde la ingle o la cara anterior del muslo (T11–L3)','Paraplegia; loss from the groin or anterior thigh (T11–L3)'],
- [24,28,'Paraplejía distal, parálisis flácida de vejiga e intestino, sin erección: síndrome del epicono (L4–S2)','Distal paraplegia, flaccid bladder and bowel, no erection: epiconus syndrome (L4–S2)'],
- [29,31,'Cono medular (S3 y por debajo): sin pérdidas motoras en las piernas; pérdida perianal y de la cara medial del muslo; trastorno vegetativo','Conus medullaris (S3 and below): no leg motor loss; perianal and medial-thigh sensory loss; autonomic disorder']];
+ [24,27,'Paraplejía distal, parálisis flácida de vejiga e intestino, sin erección: síndrome del epicono (L4–S2)','Distal paraplegia, flaccid bladder and bowel, no erection: epiconus syndrome (L4–S2)'],
+ [28,31,'Cono medular (S3 y por debajo): sin pérdidas motoras en las piernas; pérdida perianal y de la cara medial del muslo; trastorno vegetativo','Conus medullaris (S3 and below): no leg motor loss; perianal and medial-thigh sensory loss; autonomic disorder']];
 function medNom(c){return (LANG==='es'?c.es:c.en).replace(/ \((por niveles|by level)\)$/,'').replace(/ \(([^()]*)(, by level|, por niveles)\)$/,' ($1)');}
 function medY(lv){const S=MED.d.seg,i=Math.max(1,Math.min(31,lv)),a=Math.floor(i),b=Math.min(31,a+1);return S[a-1].yc+(S[b-1].yc-S[a-1].yc)*(i-a);}
 function medEje(y){const E=MED.d.eje;let k=0;while(k<E.length-2&&E[k+1][0]<y)k++;const a=E[k],b=E[k+1],t=Math.max(0,Math.min(1,(y-a[0])/(b[0]-a[0])));return [a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+/* pendiente dz/dy del eje del conducto a la altura y (las filas de corte de cada pieza son perpendiculares al eje) */
+function medEjeD(y){const E=MED.d.eje;let k=0;while(k<E.length-2&&E[k+1][0]<y)k++;return (E[k+1][2]-E[k][2])/(E[k+1][0]-E[k][0]);}
+/* altura de la fila de corte de cada vértice (caché por pieza): la fila es perpendicular al eje, así que y = yfila − (dz)(a) y z = zc + a */
+function medYr(m){const u=m.userData;if(u.medYr)return u.medYr;const g=m.geometry,P=g.attributes.position.array,n=P.length/3,a=new Float32Array(n);m.updateMatrixWorld(true);const E=m.matrixWorld.elements;
+  for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],wy=E[1]*x+E[5]*y+E[9]*z+E[13],wz=E[2]*x+E[6]*y+E[10]*z+E[14];let yr=wy;for(let k=0;k<4;k++){const e=medEje(yr);yr=wy+medEjeD(yr)*(wz-e[1]);}a[i]=yr;}
+  u.medYr=a;return a;}
+/* pinta de gris solo el tramo (segmento del corte) de una pieza: las filas de cada frontera de segmento están duplicadas a 0,05 mm (tools/medula/construir.py), así que el borde es nítido */
+function medTramo(m,seg,on){const u=m.userData,t=m.geometry.attributes.vtint;if(!t)return;if(!on&&!u.medG)return;const a=t.array,n=a.length/4;
+  if(on){const yr=medYr(m),y0=seg.i===1?seg.y0+1e-4:seg.y0-2.5e-5,y1=seg.y1-5e-6;for(let i=0;i<n;i++){const d=yr[i]<=y0&&yr[i]>=y1;a[i*4]=d?107:0;a[i*4+1]=d?114:0;a[i*4+2]=d?128:0;a[i*4+3]=d?255:0;}}
+  else a.fill(0);
+  t.needsUpdate=true;u.medG=!!on;}
 function medData(){if(MED.p)return MED.p;
   MED.p=Promise.all([fetch('data/medula.json').then(r=>{if(!r.ok)throw 0;return r.json();}),fetch('data/medula.glb').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((res,rej)=>loader.parse(b,'',res,rej)))])
    .then(([d,g])=>{MED.d=d;const G={};g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const id=CAT[o.name]?o.name:(o.parent&&CAT[o.parent.name]?o.parent.name:null);if(!id)return;const geo=o.geometry;
@@ -13891,10 +13910,11 @@ function medBuild(){const s=SYS.nervioso_central;if(!MED.geo||!s||s.state!=='loa
   if(ch){s.count=s.group.children.length;try{renderSysList();}catch(e){}}return true;}
 function medOpen(){if(MED.on){medFront();return;}
   try{if(typeof amStop==='function')amStop();}catch(e){}
-  MED.on=true;MED.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),iso:[isoSet,isoOnly],hid:new Set(hiddenIds),sel:selected&&selected.m};
+  MED.on=true;document.body.classList.add('medon');if(isPhone()){MED.sheet0=sheetState;setSheet('mini');}/* teléfono: la hoja inferior baja a su barra para no tapar la ventana 2D ni el selector */
+  MED.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),iso:[isoSet,isoOnly],hid:new Set(hiddenIds),sel:selected&&selected.m};
   const p=medData();SYS.nervioso_central.on=true;SYS.oseo.on=true;const l=loadSys('nervioso_central');
   Promise.all([p,Promise.resolve(l),Promise.resolve(loadSys('oseo'))]).then(()=>{if(!MED.on)return;if(!MED.d){toast(MT('No se pudo cargar la médula por niveles','Could not load the spinal cord by levels'));medClose();return;}
-    medBuild();medScene();medUI();medLevel(MED.lv,true);});}
+    medBuild();medScene();medUI();medLevel(MED.lv,true);try{viewOffset();}catch(e){}});}
 function medFront(){const el=document.getElementById('medPanel');if(el)el.hidden=false;}
 /* capa: columna en fantasma, médula opaca y de colores; se esconden la lámina antigua de Z-Anatomy (24,6 mm, solo un nivel), los segmentos de la mujer y el resto del sistema nervioso */
 function medScene(){select&&select(null);
@@ -13906,16 +13926,25 @@ function medScene(){select&&select(null);
   const col={m1:'#e8e2d0',m2:'#7d8594',m3:'#38bdf8',m4:'#4b5563'};
   for(const p of MED.d.piezas){const m=byId[p.id];if(!m)continue;const h=col[p.id]||p.color;m.userData.ex='mc'+h.slice(1);refreshState(m);}
   applySystems();try{renderSysList();}catch(e){}medLabels();}
-/* rótulos anclados en la pieza (sobre la sustancia blanca, a la derecha del paciente) */
+/* rótulos 3D: junto a la médula, a su derecha (la del paciente), con el texto hacia fuera de la pieza (clase medl) para no tapar el corte.
+   Vista general: un rótulo por nivel. Con el corte, mirando desde arriba, los rótulos de niveles lejanos caen encima de la médula: solo queda uno, a la altura del plano de corte y detrás de su borde posterior (fuera de la cara de corte),
+   con el nivel y, si procede, la intumescencia o el cono. */
+const MED_ZONAS=[[5,9,'Intumescencia cervical','Cervical enlargement'],[21,27,'Intumescencia lumbar','Lumbar enlargement'],[30,31,'Cono medular','Conus medullaris']];
+function medZona(i){const z=MED_ZONAS.find(q=>i>=q[0]&&i<=q[1]);return z?MT(z[2],z[3]):'';}
 function medLabels(){removeLabels('med');MED.lab=[];
-  const add=(t,y,dx)=>{const L=addLabel(t,()=>{if(!MED.on)return null;const e=medEje(y),S=MED.d.seg,i=S.findIndex(s=>y<=s.y0&&y>=s.y1)+1||1,w=S[i-1].w/2000;return new V3(e[0]-(dx||1)*w,y,e[1]);},'','med');MED.lab.push(L);return L;};
-  const S=MED.d.seg;for(const n of ['C1','C5','T1','T6','T12','L1','L4','S1','Co1']){const s=S.find(x=>x.n===n);if(s)add(n,s.yc,1);}
-  add(MT('Intumescencia cervical','Cervical enlargement'),S[6].yc,1);add(MT('Intumescencia lumbar','Lumbar enlargement'),S[23].yc,1);add(MT('Cono medular','Conus medullaris'),S[30].y1+.002,1);}
+  const pos=(y,dx)=>{const e=medEje(y),S=MED.d.seg,i=S.findIndex(s=>y<=s.y0&&y>=s.y1)+1||1,w=S[i-1].w/2000;return new V3(e[0]-(dx||1)*w-.0035,y,e[1]);};
+  const add=(t,y)=>{const L=addLabel(t,()=>MED.on&&MED.over?pos(y):null,'medl','med');MED.lab.push(L);return L;};
+  const S=MED.d.seg;for(const n of ['C1','C5','T1','T6','T12','L1','L4','S1','Co1']){const s=S.find(x=>x.n===n);if(s)add(n,s.yc);}
+  add(MT('Intumescencia cervical','Cervical enlargement'),S[6].yc);add(MT('Intumescencia lumbar','Lumbar enlargement'),S[23].yc);add(MT('Cono medular','Conus medullaris'),S[30].y1+.002);
+  MED.cutL=addLabel('',()=>{if(!MED.on||MED.over||!MED.d)return null;const y=medY(MED.lv),e=medEje(y),S=MED.d.seg,i=S.findIndex(s=>y<=s.y0&&y>=s.y1)+1||1;return new V3(e[0],y,e[1]-S[i-1].ap/2000-.004);},'medl medc','med');}
+function medCutTxt(){if(!MED.cutL)return;const i=Math.round(MED.lv),s=MED.d.seg[i-1],z=medZona(i);MED.cutL.el.textContent=s.n+(z?' · '+z:'');}
 function medClose(){if(!MED.on)return;MED.on=false;sw_stop();const s=MED.saved;MED.saved=null;
-  try{sectLocalOff();}catch(e){}removeLabels('med');MED.lab=[];
+  try{sectLocalOff();}catch(e){}removeLabels('med');MED.lab=[];MED.cutL=null;
   if(s){for(const k in s.sys)if(SYS[k]){SYS[k].on=s.sys[k].on;SYS[k].op=s.sys[k].op;}isoSet=s.iso[0];isoOnly=s.iso[1];hiddenIds.clear();s.hid.forEach(x=>hiddenIds.add(x));}
-  for(const id of MED.ids){const m=byId[id];if(m){m.userData.ex='';refreshState(m);}}
+  for(const id of MED.ids){const m=byId[id];if(m){medTramo(m,null,false);m.userData.ex='';refreshState(m);}}document.body.classList.remove('medon');if(MED.sheet0){setSheet(MED.sheet0);MED.sheet0=null;}
   const el=document.getElementById('medPanel');if(el)el.remove();MED.cv=null;MED.les='';applySystems();try{renderSysList();}catch(e){}try{setView('reset');}catch(e){}DRAW.force=true;}
+/* teléfono: el panel ocupa la parte baja y la escena 3D se centra en el hueco de arriba (viewOffset, en 31-idiomas-e-interfaz.js) */
+function medOff(r){if(!MED||!MED.on||!isPhone())return 0;const el=document.getElementById('medPanel');if(!el)return 0;const q=el.getBoundingClientRect();return Math.max(0,(r.bottom-q.top)/2);}
 /* ───── corte en 2D: el plano horizontal a la altura Y cortado en las mallas (mismas que ve el 3D) ───── */
 function medSlice(Y){const out={};Y+=1e-6;for(const id of MED.ids){const m=byId[id];if(!m)continue;const g=m.geometry,P=g.attributes.position.array,I=g.index.array;m.updateMatrixWorld(true);
     const W=m.userData.mw||(m.userData.mw=(()=>{const e=m.matrixWorld.elements,a=new Float32Array(P.length);for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2];a[i]=e[0]*x+e[4]*y+e[8]*z+e[12];a[i+1]=e[1]*x+e[5]*y+e[9]*z+e[13];a[i+2]=e[2]*x+e[6]*y+e[10]*z+e[14];}return a;})());
@@ -13944,18 +13973,23 @@ function medRegion(k,W,A,lado){const hw=W/2,ha=A/2;
   if(k==='post')return (u,a)=>a<-.3*ha&&Math.abs(u)<.6*hw;
   return null;}
 function medLesion(M){if(!MED.les||!M)return null;const f=medRegion(MED.les,M.ancho,M.ap,MED.lado);if(!f)return null;
-  const afect=[],lz=new Map();for(const p of MED.d.piezas){const L=M.S[p.id];if(!L||!L.length||!(p.clave[0]==='n'||p.clave==='asta'))continue;
-    L.forEach((l,k)=>{const n=l.length;let dentro=0;for(const q of l)if(f((q[0]-M.cx)*1000,(q[1]-M.cz)*1000))dentro++;if(dentro/n>=(MED.les==='cen'?.85:.6)){if(!afect.includes(p.id))afect.push(p.id);(lz.get(p.id)||lz.set(p.id,[]).get(p.id)).push([k,medCen(l)[0]<M.cx?'der':'izq']);}});}
+  const afect=[],lz=new Map();
+  if(MED.les==='cen'){/* centromedular: solo los espinotalámicos (anterior y lateral), los que cruzan por delante del canal, en los dos lados */
+    for(const p of MED.d.piezas)if((p.clave==='n3435'||p.clave==='n3436')&&M.S[p.id]&&M.S[p.id].length){afect.push(p.id);lz.set(p.id,M.S[p.id].map((l,k)=>[k,p.lado==='derecho'?'der':'izq']));}
+    return {f,afect,lz};}
+  for(const p of MED.d.piezas){const L=M.S[p.id];if(!L||!L.length||!(p.clave[0]==='n'||p.clave==='asta'))continue;
+    L.forEach((l,k)=>{const n=l.length;let dentro=0;for(const q of l)if(f((q[0]-M.cx)*1000,(q[1]-M.cz)*1000))dentro++;if(dentro/n>=.6){if(!afect.includes(p.id))afect.push(p.id);(lz.get(p.id)||lz.set(p.id,[]).get(p.id)).push([k,medCen(l)[0]<M.cx?'der':'izq']);}});}
   return {f,afect,lz};}
 /* signos por lado del cuerpo: lado = 'der' | 'izq' (lado del paciente; x < 0 es el derecho) */
 function medSignos(les){const S={der:new Set(),izq:new Set()},cita=new Set();
   for(const id of les.afect){const p=MED.d.piezas.find(x=>x.id===id),sg=MED_SIG[p.clave];if(!sg)continue;
+    if((MED_SKIP[MED.les]||[]).includes(p.clave))continue;
     for(const lt of (p.lado?[p.lado==='derecho'?'der':'izq']:[...new Set(les.lz.get(id).map(z=>z[1]))])){const cuerpo=sg[1]==='ip'?lt:(lt==='der'?'izq':'der');S[cuerpo].add(MT(sg[0][0],sg[0][1]));cita.add(sg[2]);}}
   const i=Math.round(MED.lv);if(MED.d.seg[i-1]){const lat=MED.d.seg[i-1].n;}
   return {S,cita:[...cita]};}
 function medColor(M,id){return MED.d.piezas.find(p=>p.id===id).color;}
 /* ───── dibujo del corte ───── */
-function medDraw(M){const cv=MED.cv;if(!cv||!M)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height,sc=16;g.clearRect(0,0,W,H);g.fillStyle='#0d1320';g.fillRect(0,0,W,H);
+function medDraw(M){const cv=MED.cv;if(!cv||!M)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height,sc=13;g.clearRect(0,0,W,H);g.fillStyle='#0d1320';g.fillRect(0,0,W,H);
   const cx=W/2,cy=H/2+4,X=x=>cx+(x-M.cx)*1000*sc,Z=z=>cy-(z-M.cz)*1000*sc;
   const les=medLesion(M),af=new Set(les?les.afect:[]);
   const orden=['m1','m2','m3','m4'];const resto=MED.d.piezas.filter(p=>!orden.includes(p.id)&&M.S[p.id]&&M.S[p.id].length).sort((a,b)=>M.S[b.id].reduce((s,l)=>s+Math.abs(medArea(l)),0)-M.S[a.id].reduce((s,l)=>s+Math.abs(medArea(l)),0)).map(p=>p.id);
@@ -13969,21 +14003,22 @@ function medDraw(M){const cv=MED.cv;if(!cv||!M)return;const g=cv.getContext('2d'
     else if(MED.les==='cen'){g.beginPath();g.ellipse(X(M.cx),Z(M.cz),.3*M.ancho*sc,.3*M.ap*sc,0,0,7);g.stroke();}
     else if(MED.les==='post'){g.strokeRect(X(M.cx)-.6*hw*sc,Z(M.cz)+.3*ha*sc,1.2*hw*sc,.7*ha*sc+6);}
     g.restore();}
-  /* rótulos: ascendentes a la izquierda (instancia derecha del paciente), descendentes a la derecha */
-  g.font='12px system-ui,sans-serif';g.textBaseline='middle';
-  const lab=(lista,izq)=>{const it=[];for(const k of lista){const ps=MED.d.piezas.filter(p=>p.clave===k&&(izq?p.lado==='derecho':p.lado==='izquierdo')&&M.S[p.id]&&M.S[p.id].length);if(!ps.length)continue;const c=medCen(M.S[ps[0].id][0]);const e=entry(ps[0].id);it.push({k,id:ps[0].id,px:X(c[0]),py:Z(c[1]),t:medNom(e),col:ps[0].color});}
-    it.sort((a,b)=>a.py-b.py);let last=-9;for(const o of it){o.ty=Math.max(o.py,last+15);last=o.ty;}const sh=Math.max(0,last-(H-24));for(const o of it)o.ty-=sh;
-    for(const o of it){const tx=izq?6:W-6;g.strokeStyle=o.col;g.lineWidth=1;g.beginPath();g.moveTo(o.px,o.py);g.lineTo(izq?168:W-168,o.ty);g.stroke();g.fillStyle=o.col;g.beginPath();g.arc(o.px,o.py,2.5,0,7);g.fill();
-      g.fillStyle='#e5ecf6';g.textAlign=izq?'left':'right';g.fillText(o.t.length>30?o.t.slice(0,29)+'…':o.t,tx,o.ty);}};
+  /* rótulos: ascendentes a la izquierda (instancia derecha del paciente), descendentes a la derecha; nombres cortos y, si aun así no caben en la columna, se reduce la letra (nunca se corta el texto) */
+  const colW=Math.floor((W-M.ancho*sc)/2)-14;
+  const lab=(lista,izq)=>{const it=[];for(const k of lista){const ps=MED.d.piezas.filter(p=>p.clave===k&&(izq?p.lado==='derecho':p.lado==='izquierdo')&&M.S[p.id]&&M.S[p.id].length);if(!ps.length)continue;const c=medCen(M.S[ps[0].id][0]);const nm=MED_CORTO[k];it.push({k,id:ps[0].id,px:X(c[0]),py:Z(c[1]),t:nm?MT(nm[0],nm[1]):medNom(entry(ps[0].id)),col:ps[0].color});}
+    it.sort((a,b)=>a.py-b.py);let last=-9;for(const o of it){o.ty=Math.max(o.py,last+17);last=o.ty;}const sh=Math.max(0,last-(H-26));for(const o of it)o.ty-=sh;
+    for(const o of it){const tx=izq?5:W-5,ex=izq?5+colW+4:W-5-colW-4;g.strokeStyle=o.col;g.lineWidth=1;g.beginPath();g.moveTo(o.px,o.py);g.lineTo(ex,o.ty);g.stroke();g.fillStyle=o.col;g.beginPath();g.arc(o.px,o.py,2.5,0,7);g.fill();
+      let fs=12;g.font=fs+'px system-ui,sans-serif';while(fs>9&&g.measureText(o.t).width>colW){fs-=.5;g.font=fs+'px system-ui,sans-serif';}
+      g.fillStyle='#e5ecf6';g.textAlign=izq?'left':'right';g.fillText(o.t,tx,o.ty);}g.font='12px system-ui,sans-serif';};
   lab(MED_ASC,true);lab(MED_DES,false);
   g.fillStyle='#9fb0c8';g.textAlign='center';g.fillText(MT('Anterior','Anterior'),cx,10);g.fillText(MT('Posterior','Posterior'),cx,H-8);g.textAlign='left';g.fillText(MT('D (derecha del paciente)','R (patient\'s right)'),cx-W/2+6,H-8-14*0);}
 /* ───── panel ───── */
 function medSegTxt(i){const s=MED.d.seg[i-1];
   if(i<=4)return [`Parte alta de la médula cervical: corte ovalado, casi todo sustancia blanca. Ya llevan las fibras del miembro superior (fascículo cuneiforme); el frénico sale de C3–C5 (raíz principal C4). PRO pp. 397, 404, 474.`,`Upper cervical cord: oval section, almost all white matter. The upper-limb fibres (cuneate fasciculus) are already here; the phrenic nerve comes from C3–C5 (main root C4). PRO pp. 397, 404, 474.`];
-  if(i<=9)return [`Intumescencia cervical (C5–T1 para el plexo braquial; LAT pág. PDF 148 la sitúa de C3 a T2): astas anteriores anchas para la inervación del miembro superior. La sustancia gris es mayor. PRO pp. 397–398.`,`Cervical enlargement (C5–T1 for the brachial plexus; LAT PDF p. 148 places it from C3 to T2): wide anterior horns for the upper limb. The grey matter is larger. PRO pp. 397–398.`];
+  if(i<=9)return [`Intumescencia cervical (C5–T1 para el plexo braquial; LAT pág. PDF 148 la sitúa de C3 a T2 o T3: sin confirmar, la lectura del texto es dudosa): astas anteriores anchas para la inervación del miembro superior. La sustancia gris es mayor. PRO pp. 397–398.`,`Cervical enlargement (C5–T1 for the brachial plexus; LAT PDF p. 148 places it from C3 to T2 or T3: unconfirmed, the text reading is doubtful): wide anterior horns for the upper limb. The grey matter is larger. PRO pp. 397–398.`];
   if(i<=20)return [`Médula torácica: la sustancia gris es pequeña (no hay extremidades) y hay asta lateral simpática; el fascículo cuneiforme desaparece por debajo de T3. PRO pp. 397, 404.`,`Thoracic cord: the grey matter is small (no limbs) and there is a sympathetic lateral horn; the cuneate fasciculus disappears below T3. PRO pp. 397, 404.`];
   if(i<=25)return [`Intumescencia lumbar: más sustancia gris (inervación del miembro inferior); el asta lateral llega hasta L2. PRO p. 397. Sus segmentos están a la altura de T10–T12 (PRO p. 395).`,`Lumbar enlargement: more grey matter (lower-limb innervation); the lateral horn reaches L2. PRO p. 397. Its segments lie at T10–T12 (PRO p. 395).`];
-  if(i<=30)return [`Médula sacra: casi todo es sustancia gris, porque abajo quedan pocas vías en la blanca (PRO p. 397). El cono medular termina a la altura de L1–L2 (PRO p. 395; LAT pág. PDF 148).`,`Sacral cord: almost all grey matter, because few tracts remain in the white matter (PRO p. 397). The conus medullaris ends at L1–L2 (PRO p. 395; LAT PDF p. 148).`];
+  if(i<=30)return [`Médula sacra: tiene la mayor proporción de sustancia gris de la médula (valor didáctico del modelo). El cono medular termina a la altura de L1 en el adulto (PRO p. 419; Snell p. 158) o de L2 (LAT pág. PDF 148).`,`Sacral cord: it has the largest proportion of grey matter of the cord (teaching value of the model). The conus medullaris ends at L1 in the adult (PRO p. 419; Snell p. 158) or at L2 (LAT PDF p. 148).`];
   return [`Segmento coccígeo, el más bajo, a la altura del cuerpo de L1 (PRO p. 395). Más abajo siguen el filum terminal y la cola de caballo.`,`Coccygeal segment, the lowest, at the level of the L1 vertebral body (PRO p. 395). Below it come the filum terminale and the cauda equina.`];}
 function medVert(yc){if(!MED.vert||!MED.vert.length)return '';let b=MED.vert[0];for(const v of MED.vert)if(Math.abs(v.y-yc)<Math.abs(b.y-yc))b=v;return b.n;}
 function medUI(){let el=document.getElementById('medPanel');if(el)el.remove();el=document.createElement('div');el.id='medPanel';
@@ -14008,7 +14043,8 @@ let MED_T=0;
 function medOver(){if(!MED.on)return;sw_stop();try{sectLocalOff();}catch(e){}const e=medEje(1.33),sh=matchMedia('(min-width:880px)').matches?.16:0;orb.T.tgt.set(0,1.33,e[1]+sh);orb.tgt.set(0,1.33,e[1]+sh);orb.T.r=orb.r=.78;orb.T.th=orb.th=-Math.PI/2;orb.T.ph=orb.ph=Math.PI/2;FIT_USER=false;MED.over=true;DRAW.force=true;}
 function medLevel(lv,cam,force){if(!MED.on||!MED.d)return;MED.over=false;lv=Math.max(1,Math.min(31,lv));MED.lv=lv;const y=medY(lv),i=Math.round(lv),s=MED.d.seg[i-1],e=medEje(y);
   try{sectLocal('tra',new V3(0,y,0),0);}catch(x){}
-  if(cam!==false&&(cam||!FIT_USER)){const sh=matchMedia('(min-width:880px)').matches?.13*(cam?.06:orb.T.r):0;orb.T.tgt.set(e[0]+sh,y,e[1]);if(cam){orb.tgt.set(e[0]+sh,y,e[1]);orb.T.r=orb.r=.06;orb.T.th=orb.th=0;orb.T.ph=orb.ph=.5;}else orb.tgt.copy(orb.T.tgt);FIT_USER=false;}
+  medCutTxt();
+  if(cam!==false&&(cam||!FIT_USER)){const sh=matchMedia('(min-width:880px)').matches?.13*(cam?.06:orb.T.r):0;orb.T.tgt.set(e[0]+sh,y,e[1]);if(cam){orb.tgt.set(e[0]+sh,y,e[1]);orb.T.r=orb.r=isPhone()?.1:.06;orb.T.th=orb.th=0;orb.T.ph=orb.ph=.5;}else orb.tgt.copy(orb.T.tgt);FIT_USER=false;}
   const now=performance.now();if(!force&&MED.sw&&now-MED_T<66)return;MED_T=now;
   const el=document.getElementById('medPanel');if(!el)return;const rg=el.querySelector('#medRg'),sel=el.querySelector('#medSel');if(document.activeElement!==rg)rg.value=lv;sel.value=i;
   const M=medMedidas(y);MED.M=M;medDraw(M);
@@ -14016,8 +14052,9 @@ function medLevel(lv,cam,force){if(!MED.on||!MED.d)return;MED.over=false;lv=Math
   el.querySelector('#medInfo').innerHTML=`<p><b>${s.n}</b> · ${MT('a la altura del cuerpo de','at the level of vertebral body')} <b>${vv}</b> (${MT('modelo','model')})${pro?` · PRO p. 395: ${MT('cuerpo','body')} ${esc(pro[0])}${pro[1]?`, ${MT('espinosa','spinous')} ${pro[1]}`:''}`:''}</p>
    ${M?`<p class="mm">${MT('Corte','Section')}: ${M.ancho.toFixed(1)} × ${M.ap.toFixed(1)} mm · ${MT('gris','grey')} ${(M.razon*100).toFixed(0)} % · ${MT('asta lateral','lateral horn')}: ${M.asta?MT('sí','yes'):MT('no','no')} · ${M.tractos.length} ${MT('tractos','tracts')}</p>`:''}
    <p>${esc(MT(t[0],t[1]))}</p>${alt?`<p class="mm"><b>${MT('Lesión a este nivel','Lesion at this level')}</b>: ${esc(MT(alt[2],alt[3]))} <i>(PRO p. 474)</i></p>`:''}`;
-  /* lesión: pinta de gris en 3D las piezas afectadas y escribe los signos */
-  const les=medLesion(M),af=new Set(les?les.afect:[]);for(const p of MED.d.piezas){const m=byId[p.id];if(!m)continue;const st=af.has(p.id)?'mc6b7280':('mc'+(({m1:'#e8e2d0',m2:'#7d8594',m3:'#38bdf8',m4:'#4b5563'})[p.id]||p.color).slice(1));if(m.userData.ex!==st){m.userData.ex=st;refreshState(m);}}
+  /* lesión: pinta de gris en 3D solo el tramo afectado (el segmento del corte) de las piezas afectadas y escribe los signos */
+  const sg=MED.d.seg.find(q=>y<=q.y0&&y>=q.y1)||s,les=medLesion(M),af=new Set(les?les.afect:[]);for(const p of MED.d.piezas){const m=byId[p.id];if(!m)continue;const st='mc'+(({m1:'#e8e2d0',m2:'#7d8594',m3:'#38bdf8',m4:'#4b5563'})[p.id]||p.color).slice(1);if(m.userData.ex!==st){m.userData.ex=st;refreshState(m);}
+    medTramo(m,sg,af.has(p.id));}
   const lt=el.querySelector('#medLesTxt');if(!les){lt.innerHTML='';}else{const sg=medSignos(les),L=MED_LES[MED.les];const fila=(lado,tx)=>[...tx].length?`<li><b>${lado}</b>: ${[...tx].map(esc).join('; ')}</li>`:'';
     lt.innerHTML=`<p><b>${MT(L[0],L[1])}</b> <i>(${esc(L[2])})</i>${MED.les==='bs'?` · ${MT('lesión','lesion')} ${MED.lado==='der'?MT('derecha','right'):MT('izquierda','left')}`:''}</p><ul>${fila(MT('Lado derecho del cuerpo','Right side of the body'),sg.S.der)}${fila(MT('Lado izquierdo del cuerpo','Left side of the body'),sg.S.izq)}</ul>
      ${MED.les==='bs'?`<p class="mm">${MT('Por debajo de la lesión: parálisis espástica y pérdida de propiocepción en el lado de la lesión; pérdida de dolor y temperatura en el lado contrario. En el segmento lesionado: parálisis flácida ipsilateral (asta anterior). PRO p. 473.','Below the lesion: spastic paralysis and loss of proprioception on the side of the lesion; loss of pain and temperature on the opposite side. At the lesioned segment: ipsilateral flaccid paralysis (anterior horn). PRO p. 473.')}</p>`:''}

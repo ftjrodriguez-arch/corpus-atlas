@@ -12,10 +12,10 @@ CFG = dict(ensure_ascii=False, separators=(',', ':'))
 # nombre inglés (sin « (by level)») → (descripción es, función es, clínica es, descripción en, función en, clínica en)
 F = {
  'Spinal cord': (
-  'Cordón nervioso que va del bulbo (decusación de las pirámides) al cono medular, a la altura de L1–L2 (PRO p. 395; LAT pág. PDF 148). Tiene 31 segmentos: 8 cervicales, 12 torácicos, 5 lumbares, 5 sacros y 1 coccígeo. Las intumescencias cervical y lumbar tienen más sustancia gris (PRO p. 397). Modelo didáctico: el contorno de cada nivel parte de la lámina de Z-Anatomy; las dimensiones por nivel no son mediciones de un cuerpo real.',
+  'Cordón nervioso que va del bulbo (decusación de las pirámides) al cono medular, que en el adulto termina hacia L1 (PRO p. 419; Snell p. 158) o L2 (LAT pág. PDF 148). Tiene 31 segmentos: 8 cervicales, 12 torácicos, 5 lumbares, 5 sacros y 1 coccígeo. Las intumescencias cervical y lumbar tienen más sustancia gris (PRO p. 397). Modelo didáctico: el contorno de cada nivel parte de la lámina de Z-Anatomy; las dimensiones por nivel no son mediciones de un cuerpo real.',
   'Conduce las vías ascendentes y descendentes y contiene los centros de los reflejos espinales (PRO pp. 396 y 400). La sustancia blanca aumenta de caudal a craneal, porque arriba van también las vías del miembro superior (PRO p. 397).',
   'Lesión completa: parálisis y pérdida sensitiva por debajo del nivel (PRO p. 474). Hemisección: síndrome de Brown-Séquard (PRO p. 473). Pendiente de revisión profesional.',
-  'Nerve cord from the medulla (pyramidal decussation) to the conus medullaris, at the level of L1–L2 (PRO p. 395; LAT PDF p. 148). It has 31 segments: 8 cervical, 12 thoracic, 5 lumbar, 5 sacral and 1 coccygeal. The cervical and lumbar enlargements contain more grey matter (PRO p. 397). Teaching model: the outline at each level starts from the Z-Anatomy slice; the dimensions per level are not measurements of a real body.',
+  'Nerve cord from the medulla (pyramidal decussation) to the conus medullaris, which in the adult ends at about L1 (PRO p. 419; Snell p. 158) or L2 (LAT PDF p. 148). It has 31 segments: 8 cervical, 12 thoracic, 5 lumbar, 5 sacral and 1 coccygeal. The cervical and lumbar enlargements contain more grey matter (PRO p. 397). Teaching model: the outline at each level starts from the Z-Anatomy slice; the dimensions per level are not measurements of a real body.',
   'Carries the ascending and descending tracts and holds the centres of the spinal reflexes (PRO pp. 396 and 400). White matter increases from caudal to cranial because the upper-limb tracts are added at the top (PRO p. 397).',
   'Complete lesion: paralysis and sensory loss below the level (PRO p. 474). Hemisection: Brown-Séquard syndrome (PRO p. 473). Pending professional review.'),
  'Grey matter of spinal cord': (
@@ -62,11 +62,11 @@ F = {
   'Its section causes ipsilateral spastic paralysis below the lesion (PRO p. 473). Pending professional review.'),
  'Anterior corticospinal tract': (
   'Fibras piramidales que no cruzan en el bulbo (≈ 20 %); está junto a la fisura media anterior, es más marcado en la médula cervical y termina en la torácica media (PRO p. 409). La mayoría de sus fibras cruzan después a nivel segmentario.',
-  'Motricidad voluntaria del tronco y de la musculatura proximal (PRO p. 409). [Función por confirmar]',
-  'Su lesión aislada no se detecta; se lesiona junto con el lateral. Pendiente de revisión profesional.',
+  'Motricidad voluntaria del tronco y de la musculatura proximal. [Función sin confirmar en los libros del usuario]',
+  'Sin signo propio: se lesiona junto con el lateral (PRO p. 410). Pendiente de revisión profesional.',
   'Pyramidal fibres that do not cross in the medulla (≈ 20 %); it lies against the anterior median fissure, is most developed in the cervical cord and ends in the mid-thoracic cord (PRO p. 409). Most of its fibres cross later at segmental level.',
-  'Voluntary movement of the trunk and proximal muscles (PRO p. 409). [Function to be confirmed]',
-  'An isolated lesion is not detected; it is damaged together with the lateral tract. Pending professional review.'),
+  'Voluntary movement of the trunk and proximal muscles. [Function unconfirmed in the user\'s books]',
+  'No sign of its own: it is damaged together with the lateral tract (PRO p. 410). Pending professional review.'),
  'Rubrospinal tract': (
   'Vía del sistema motor lateral. En el ser humano probablemente solo llega a la médula cervical superior (PRO p. 410).',
   'Motricidad fina de la mano y del brazo, junto con el corticoespinal lateral (PRO p. 410).',
@@ -75,17 +75,17 @@ F = {
   'Fine movement of the hand and arm, together with the lateral corticospinal tract (PRO p. 410).',
   'It is damaged together with the pyramidal tract; isolated lesions practically do not occur (PRO p. 410). Pending professional review.'),
  'Lateral reticulospinal tract': (
-  'Vía descendente de la formación reticular. [Sin confirmar: PRO p. 410 solo cita el reticuloespinal anterior; la distinción lateral/medial no está en los libros del usuario.]',
-  'Motricidad del tronco y postura (sistema medial, PRO p. 410). [Sin confirmar]',
+  'Vía descendente de la formación reticular; LAT pág. PDF 316 (fig. 331 bis) distingue un haz lateral y otro paramediano o medio. [Sin confirmar: PRO p. 410 solo cita el reticuloespinal anterior.]',
+  '[Función sin confirmar en los libros del usuario.]',
   'Sin signo clínico específico en los libros del usuario. Pendiente de revisión profesional.',
-  'Descending tract from the reticular formation. [Unconfirmed: PRO p. 410 names only the anterior reticulospinal tract; the lateral/medial distinction is not in the user\'s books.]',
-  'Trunk movement and posture (medial system, PRO p. 410). [Unconfirmed]',
+  'Descending tract from the reticular formation; LAT PDF p. 316 (fig. 331 bis) distinguishes a lateral bundle and a paramedian or medial one. [Unconfirmed: PRO p. 410 names only the anterior reticulospinal tract.]',
+  '[Function unconfirmed in the user\'s books.]',
   'No specific clinical sign in the user\'s books. Pending professional review.'),
  'Medial reticulospinal tract': (
-  'Tracto reticuloespinal (anterior en PRO p. 410): vía descendente del sistema medial.',
+  'Tracto reticuloespinal medial («anterior» en PRO p. 410; paramediano o medio en LAT pág. PDF 316, fig. 331 bis): vía descendente del sistema medial.',
   'Motricidad del tronco y posición de pie (PRO p. 410).',
   'Se lesiona junto con las vías piramidales (PRO p. 410). Pendiente de revisión profesional.',
-  'Reticulospinal tract (anterior in PRO p. 410): descending tract of the medial system.',
+  'Medial reticulospinal tract ("anterior" in PRO p. 410; paramedian or medial in LAT PDF p. 316, fig. 331 bis): descending tract of the medial system.',
   'Trunk movement and standing posture (PRO p. 410).',
   'It is damaged together with the pyramidal tracts (PRO p. 410). Pending professional review.'),
  'Lateral vestibulospinal tract': (
@@ -117,19 +117,19 @@ F = {
   'Visual orienting reflexes to painful stimuli [unconfirmed].',
   'No specific clinical sign. Pending professional review.'),
  'Anterior spinothalamic tract': (
-  'Cordón anterolateral. La 1.ª neurona sube 2–15 segmentos antes de hacer sinapsis; la 2.ª cruza por la comisura blanca anterior y asciende por el lado contrario (PRO p. 403).',
+  'Cordón anterolateral. La 1.ª neurona sube 2–15 segmentos y 1–2 hacia abajo antes de hacer sinapsis; la 2.ª cruza por la comisura blanca anterior y asciende por el lado contrario (PRO p. 403).',
   'Tacto grueso (mecanorrecepción) (PRO p. 403).',
   'Su lesión no se detecta clínicamente por separado; las pérdidas son contralaterales por debajo de la lesión (PRO pp. 403 y 473). Pendiente de revisión profesional.',
-  'Anterolateral column. The first neuron rises 2–15 segments before synapsing; the second crosses in the anterior white commissure and ascends on the opposite side (PRO p. 403).',
+  'Anterolateral column. The first neuron rises 2–15 segments and 1–2 segments downward before synapsing; the second crosses in the anterior white commissure and ascends on the opposite side (PRO p. 403).',
   'Crude touch (mechanoreception) (PRO p. 403).',
   'Its lesion is not detected clinically on its own; losses are contralateral below the lesion (PRO pp. 403 and 473). Pending professional review.'),
  'Lateral spinothalamic tract': (
   'Cordón anterolateral. La 1.ª neurona hace sinapsis a la altura del segmento por el que entra; la 2.ª cruza por la comisura blanca anterior y asciende por el lado contrario (PRO p. 403).',
   'Dolor y temperatura (PRO p. 403).',
-  'Su lesión da pérdida de dolor y temperatura contralateral desde 1–2 segmentos por debajo del nivel (PRO pp. 403 y 473). Pendiente de revisión profesional.',
+  'Su lesión da pérdida de dolor y temperatura contralateral desde el nivel de la lesión (PRO pp. 403 y 473). Pendiente de revisión profesional.',
   'Anterolateral column. The first neuron synapses at the segment where it enters; the second crosses in the anterior white commissure and ascends on the opposite side (PRO p. 403).',
   'Pain and temperature (PRO p. 403).',
-  'Its lesion causes contralateral loss of pain and temperature starting 1–2 segments below the level (PRO pp. 403 and 473). Pending professional review.'),
+  'Its lesion causes contralateral loss of pain and temperature starting at the level of the lesion (PRO pp. 403 and 473). Pending professional review.'),
  'Posterolateral tract': (
   'Tracto posterolateral (zona de Lissauer), en el vértice del asta posterior (PRO p. 397; LAT pág. PDF 150).',
   '[Función sin confirmar en los libros del usuario.]',
@@ -147,10 +147,10 @@ F = {
  'Anterior spinocerebellar tract': (
   'Cordón lateral anterior. 2.ª neurona en la parte media de la columna posterior; parte de sus fibras cruza y vuelve a cruzar en el velo medular superior; llega al cerebelo por el pedúnculo cerebeloso superior (PRO pp. 406 y 407).',
   'Propiocepción inconsciente para la coordinación de la motricidad (PRO p. 406).',
-  'Su lesión contribuye a la ataxia (PRO p. 473). Pendiente de revisión profesional.',
+  'Su lesión contribuye a la ataxia (PRO p. 473); el tracto es solo parcialmente ipsilateral, porque parte de sus fibras cruza (PRO p. 407). Pendiente de revisión profesional.',
   'Anterior lateral column. Second neuron in the middle of the posterior column; part of its fibres cross and cross back in the superior medullary velum; it reaches the cerebellum through the superior cerebellar peduncle (PRO pp. 406 and 407).',
   'Unconscious proprioception for coordination of movement (PRO p. 406).',
-  'Its lesion contributes to ataxia (PRO p. 473). Pending professional review.'),
+  'Its lesion contributes to ataxia (PRO p. 473); the tract is only partly ipsilateral, because part of its fibres cross (PRO p. 407). Pending professional review.'),
 }
 
 filas = []

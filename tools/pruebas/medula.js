@@ -18,6 +18,25 @@ const url=(process.argv[2]||'http://localhost:8972/index.html')+'?qa';
  const ORD=[...Array(7).keys()].map(i=>'C'+(i+1)).concat([...Array(12).keys()].map(i=>'T'+(i+1)),[...Array(5).keys()].map(i=>'L'+(i+1)));const oi=n=>ORD.indexOf(n)+1;
  const PRO=[['C8',6.5,'borde inferior de C6 / superior de C7'],['T6',12,'T5'],['T12',17,'T10'],['L5',18,'T11'],['S1',19,'T12'],['Co1',20,'L1']];
  for(const [n,o,d] of PRO){const v=R(n).vert;t(`(c) ${n} ↔ cuerpo ${v} (PRO p. 395: ${d})`,Math.abs(oi(v)-o)<=1,`distancia ${Math.abs(oi(v)-o)} nivel(es)`);}
+ // (d) ningún tracto asoma por la pared de la blanca: en 60 alturas, todo vértice de los lazos de tractos cae dentro del lazo de la blanca (m1)
+ const D=JSON.parse(await ev(`JSON.stringify((()=>{let mal=0,tot=0,ej=[];const ys=[];for(let k=0;k<60;k++)ys.push(MED.d.seg[0].y0-(MED.d.seg[0].y0-MED.d.seg[30].y1)*(k+.37)/60);
+   for(const y of ys){const S=medSlice(y),bl=(S.m1||[])[0];if(!bl)continue;for(const p of MED.d.piezas){if(p.clave[0]!=='n'||!S[p.id])continue;for(const l of S[p.id])for(const q of l){tot++;if(!medIn(bl,q[0],q[1])){mal++;if(ej.length<4)ej.push(p.clave+'@'+y.toFixed(3));}}}}return {mal,tot,ej};})())`));
+ t('(d) los tractos no asoman por la pared de la blanca',D.mal===0,`${D.mal} de ${D.tot} puntos fuera ${D.ej.join(' ')}`);
+ // (e) lesión: centromedular apaga solo los espinotalámicos (4 piezas); Brown-Séquard derecho apaga solo piezas derechas; el tinte cubre solo un tramo
+ const E=JSON.parse(await ev(`JSON.stringify((()=>{const r={};const set=(l,les,lado)=>{MED.les=les;MED.lado=lado||'der';medLevel(MED.d.seg.find(x=>x.n===l).i,false,true);};
+   set('C6','cen');r.cen=medLesion(MED.M).afect.map(id=>MED.d.piezas.find(p=>p.id===id).clave).sort();
+   set('T10','bs','der');const l=medLesion(MED.M);r.bsLados=[...new Set(l.afect.map(id=>MED.d.piezas.find(p=>p.id===id).lado))];
+   const m=byId['m30'],t=m.geometry.attributes.vtint.array,yr=medYr(m);let a=0,b=0;for(let i=0;i<yr.length;i++){if(t[i*4+3]){a++;}else b++;}r.tinte=[a,b];
+   const sg=MED.d.seg.find(x=>x.n==='T10');let fuera=0;for(let i=0;i<yr.length;i++)if(t[i*4+3]&&(yr[i]>sg.y0||yr[i]<sg.y1-1e-5))fuera++;r.fuera=fuera;
+   set('C6','cen');r.cenSig=JSON.stringify([[...medSignos(medLesion(MED.M)).S.der],[...medSignos(medLesion(MED.M)).S.izq]]);
+   set('T6','ant');r.ant=JSON.stringify([...medSignos(medLesion(MED.M)).S.der,...medSignos(medLesion(MED.M)).S.izq]);
+   MED.les='';medLevel(MED.lv,false,true);r.limpio=byId['m30'].userData.medG===false;return r;})())`));
+ t('(e) centromedular: solo los espinotalámicos (anterior y lateral, ambos lados)',JSON.stringify(E.cen)==='["n3435","n3435","n3436","n3436"]',E.cen.join(' '));
+ t('(e) centromedular: la lista solo dice dolor y temperatura (bilateral)',!/propiocep|proprioception|Ataxia|tacto|touch/i.test(E.cenSig)&&/dolor y temperatura|pain and temperature/.test(E.cenSig),E.cenSig);
+ t('(e) medular anterior: sin ataxia ni tacto grueso en la lista',!/Ataxia|tacto grueso|crude touch/i.test(E.ant),'');
+ t('(e) Brown-Séquard derecho: solo piezas del lado derecho (y asta)',E.bsLados.every(x=>x==='derecho'||x===''),E.bsLados.join(','));
+ t('(e) el tinte gris cubre solo el segmento del corte',E.tinte[0]>0&&E.tinte[1]>E.tinte[0]&&E.fuera===0,`${E.tinte[0]} vértices grises, ${E.tinte[1]} en color, ${E.fuera} fuera del tramo`);
+ t('(e) al quitar la lesión se borra el tinte',E.limpio);
  t('sin errores de página',errs.length===0,errs.join(' | '));
  if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify({fecha:new Date().toISOString(),niveles:T,resultados:ok},null,1));
  await b.close();process.exit(ok.every(x=>x[0])?0:1);})().catch(e=>{console.error(e);process.exit(1)});

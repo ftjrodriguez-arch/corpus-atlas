@@ -389,9 +389,10 @@ function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u
   else if(u.medp)kind=2;/* B11.7: piezas de la médula por niveles: color propio de cada tracto en el corte */
   else if(it.b==='arterial'&&/atrium|ventric|auricle|leaflet|valve|papillary|septum|chordae|heart|myocard|pericard/i.test(c))kind=7;
   const T=/^(ag|sq|lv)/.test(u.state||''),vt=g.attributes.vtint;_cC.copy(mt.color);
-  if(vt&&vt.array&&!T){const a=vt.array,n=vt.count,st=Math.max(1,n/12|0);let r=0,gg=0,b=0,w=0,k=0;for(let i=0;i<n;i+=st){r+=a[i*4];gg+=a[i*4+1];b+=a[i*4+2];w+=a[i*4+3];k++;}w/=k*255;
+  if(vt&&vt.array&&!T&&!u.medp){const a=vt.array,n=vt.count,st=Math.max(1,n/12|0);let r=0,gg=0,b=0,w=0,k=0;for(let i=0;i<n;i+=st){r+=a[i*4];gg+=a[i*4+1];b+=a[i*4+2];w+=a[i*4+3];k++;}w/=k*255;
     if(kind===1&&at){const tv=(r+gg+b)/(k*765);_cC.setRGB(.30,.040,.026).multiplyScalar(.8+.38*tv+.12);}
     else if(w>0){const f=x=>Math.pow(x/(k*255),2.2);_cC.r+=(f(r)-_cC.r)*w;_cC.g+=(f(gg)-_cC.g)*w;_cC.b+=(f(b)-_cC.b)*w;}}
+  if(u.medG)_cC.copy(MED_GC);/* B11.7: tramo lesionado de una vía de la médula: gris también en la tapa */
   if(at){if(kind===3){_cC.r*=.82;_cC.g*=.62;_cC.b*=.62;}else if(kind===4){_cC.r+=(.03-_cC.r)*.75;_cC.g+=(.13-_cC.g)*.75;_cC.b+=(.30-_cC.b)*.75;}else if(kind===5){_cC.r+=(.82-_cC.r)*.78;_cC.g+=(.58-_cC.g)*.78;_cC.b+=(.12-_cC.b)*.78;}}
   if(it.ct)_cC.setRGB(.56,.68,.77);
   let lum=0,thk=kind===0?Math.min(I.sh?.0011:.002,Math.max(.0005,.028*Math.cbrt(I.V))):kind===1?.0005:kind===3?.0007:kind===4?.0004:kind===5?.0003:0;

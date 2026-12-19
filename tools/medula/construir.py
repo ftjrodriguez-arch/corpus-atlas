@@ -25,6 +25,7 @@ EJE = json.load(open(os.path.join(RAIZ, 'eje.json')))['y_x_z_ancho_ap']
 Z0 = -45.9  # centro (z, mm) de la lámina de Z-Anatomy
 W0, AP0 = 24.52, 16.83  # ancho y profundidad de la lámina
 NSEG = 31
+EPS = 0.00005  # 0,05 mm
 SEG = [f'C{i}' for i in range(1, 9)] + [f'T{i}' for i in range(1, 13)] + [f'L{i}' for i in range(1, 6)] + [f'S{i}' for i in range(1, 6)] + ['Co1']
 
 
@@ -212,6 +213,62 @@ def canal(y):
     return [escala(centrar(l, 1.7), sx, sz) for l in lazos('n3423')]
 
 
+def dist_borde(P, x, z):
+    """Distancia mínima (mm) de un punto a las aristas del contorno P."""
+    d = 1e9
+    for i in range(len(P)):
+        ax, az = P[i]; bx, bz = P[(i + 1) % len(P)]
+        vx, vz = bx - ax, bz - az
+        L2 = vx * vx + vz * vz or 1e-12
+        t = max(0.0, min(1.0, ((x - ax) * vx + (z - az) * vz) / L2))
+        d = min(d, math.hypot(x - ax - t * vx, z - az - t * vz))
+    return d
+
+
+FUERA = [0]
+FUERA_ID = {}
+MARGEN = 0.30  # mm que queda entre cada tracto y la pared de la blanca (antes asomaban por la superficie y por la fisura anterior)
+
+
+def en_blanca(W, x, z, margen=MARGEN):
+    return dentro(W, x, z) and dist_borde(W, x, z) >= margen
+
+
+def punto_cercano(P, x, z):
+    """(distancia, punto más cercano del contorno P)."""
+    mejor = (1e9, x, z)
+    for i in range(len(P)):
+        ax, az = P[i]; bx, bz = P[(i + 1) % len(P)]
+        vx, vz = bx - ax, bz - az
+        L2 = vx * vx + vz * vz or 1e-12
+        t = max(0.0, min(1.0, ((x - ax) * vx + (z - az) * vz) / L2))
+        px, pz = ax + t * vx, az + t * vz
+        d = math.hypot(x - px, z - pz)
+        if d < mejor[0]: mejor = (d, px, pz)
+    return mejor
+
+
+def hundir(L, W, margen=MARGEN):
+    """Empuja cada vértice del lazo L hacia dentro de la blanca W hasta dejar `margen` mm de pared (los tractos de la lámina
+    llegan hasta la superficie y la fisura anterior: sin esto asoman por la pared)."""
+    o = [tuple(p) for p in L]
+    for _ in range(6):
+        cambio = False
+        for k, (x, z) in enumerate(o):
+            ins = dentro(W, x, z)
+            d, px, pz = punto_cercano(W, x, z)
+            if ins and d >= margen: continue
+            cambio = True
+            if d < 1e-9:  # justo sobre la pared: hacia el centro del lazo
+                c = cen(L); vx, vz = c[0] - x, c[1] - z; n = math.hypot(vx, vz) or 1
+                o[k] = (x + vx / n * margen, z + vz / n * margen); continue
+            ux, uz = (x - px) / d, (z - pz) / d  # de la pared hacia el punto
+            if ins: o[k] = (px + ux * margen, pz + uz * margen)
+            else: o[k] = (px - ux * margen, pz - uz * margen)
+        if not cambio: break
+    return o
+
+
 def tracto(id_, lado):
     cfg = niv['tractos'][id_]
 
@@ -219,7 +276,12 @@ def tracto(id_, lado):
         i, sx, sz, bl, ent, G = nivel(y)
         k = min(1.0, math.sqrt(max(0.05, tabla(cfg['f'], i))))  # la lámina ya cabe en la blanca: solo se encoge
         sel = [l for l in lazos(id_) if (cen(l)[0] < 0) == (lado == 'der')]
-        return [escala(centrar(l, k), sx, sz) for l in sel]
+        R = [hundir(escala(centrar(l, k), sx, sz), bl) for l in sel]
+        for l in R:
+            for x, z in l:
+                if not en_blanca(bl, x, z, MARGEN * 0.9):
+                    FUERA[0] += 1; FUERA_ID[id_] = FUERA_ID.get(id_, 0) + 1
+        return R
     return f
 
 
@@ -228,7 +290,9 @@ def rebanadas(r0, r1):
     """Alturas de los cortes de una pieza que ocupa los segmentos r0..r1: fronteras de segmento y una rejilla de 10 mm."""
     y0, y1 = LIM[r0 - 1], LIM[r1]
     ys = {round(y0, 5), round(y1, 5)}
-    for i in range(r0, r1): ys.add(round(LIM[i], 5))
+    for i in range(r0, r1):
+        ys.add(round(LIM[i], 5))
+        ys.add(round(LIM[i] - EPS, 5))  # fila gemela 0,05 mm más abajo: el borde entre segmentos queda nítido al pintar un tramo
     g = math.floor(y0 * 100) / 100
     while g > y1:
         if y1 + 0.002 < g < y0 - 0.002: ys.add(round(g, 5))
@@ -328,7 +392,7 @@ NOM = {  # id n34xx → (en, es, la, color)
  'n3422': ('Cuneate fasciculus', 'Fascículo cuneiforme', 'Fasciculus cuneatus', '#60a5fa'),
  'n3429': ('Lateral corticospinal tract', 'Tracto corticoespinal lateral', 'Tractus corticospinalis lateralis', '#f59e0b'),
  'n3434': ('Anterior corticospinal tract', 'Tracto corticoespinal anterior', 'Tractus corticospinalis anterior', '#fbbf24'),
- 'n3430': ('Rubrospinal tract', 'Tracto rubroespinal', 'Tractus rubrospinalis', '#f97316'),
+ 'n3430': ('Rubrospinal tract', 'Tracto rubroespinal', 'Tractus rubrospinalis', '#ec4899'),
  'n3431': ('Lateral reticulospinal tract', 'Tracto reticuloespinal lateral', 'Tractus reticulospinalis lateralis', '#fb923c'),
  'n3433': ('Medial reticulospinal tract', 'Tracto reticuloespinal medial', 'Tractus reticulospinalis medialis', '#fdba74'),
  'n3432': ('Lateral vestibulospinal tract', 'Tracto vestibuloespinal lateral', 'Tractus vestibulospinalis lateralis', '#ea580c'),
@@ -360,7 +424,7 @@ for id_, en, es, la, lado, fn, rng, clave in P:
     ob, nv, nt, vol = pieza(id_, rng[0], rng[1], fn)
     out.append({'id': id_, 'en': en, 'es': es, 'la': la, 'lado': lado, 'clave': clave, 'rango': list(rng), 'color': (NOM[clave][3] if clave in NOM else {'blanca': '#e8e2d0', 'gris': '#8a8f9a', 'canal': '#38bdf8', 'asta': '#7c8798'}[clave]), 'verts': nv, 'tris': nt, 'vol_mm3': round(vol * 1e9, 1)})
     tot += nt
-print('piezas', len(out), 'triángulos', tot)
+print('piezas', len(out), 'triángulos', tot, '· vértices de tracto sin margen de pared:', FUERA[0], FUERA_ID)
 
 # ───────── salida ─────────
 os.makedirs(SAL, exist_ok=True)
