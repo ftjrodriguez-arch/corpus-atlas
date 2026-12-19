@@ -5,8 +5,10 @@
 {"id":"n3556","hra":"hilum","lado":"derecho","nuevo":false,"tris":3000},
 {"id":"h36","hra":"cortex","lado":"izquierdo","nuevo":true,"en":"Renal cortex","es":"Corteza renal","la":"Cortex renalis","tris":6000},
 {"id":"h37","hra":"cortex","lado":"derecho","nuevo":true,"en":"Renal cortex","es":"Corteza renal","la":"Cortex renalis","tris":6000},
-{"id":"h38","hra":"columns","lado":"izquierdo","nuevo":true,"en":"Renal columns","es":"Columnas renales","la":"Columnae renales","tris":6000},
-{"id":"h39","hra":"columns","lado":"derecho","nuevo":true,"en":"Renal columns","es":"Columnas renales","la":"Columnae renales","tris":6000},
-{"id":"h40","hra":"pyramids","lado":"izquierdo","nuevo":true,"en":"Renal pyramids","es":"Pirámides renales","la":"Pyramides renales","tris":6000},
-{"id":"h41","hra":"pyramids","lado":"derecho","nuevo":true,"en":"Renal pyramids","es":"Pirámides renales","la":"Pyramides renales","tris":6000}
+{"id":"h38","hra":"columns","lado":"izquierdo","nuevo":true,"en":"Renal columns","es":"Columnas renales","la":"Columnae renales","tris":8000},
+{"id":"h39","hra":"columns","lado":"derecho","nuevo":true,"en":"Renal columns","es":"Columnas renales","la":"Columnae renales","tris":8000},
+{"id":"h40","hra":"pyramids","lado":"izquierdo","nuevo":true,"en":"Renal pyramids","es":"Pirámides renales","la":"Pyramides renales","tris":14000},
+{"id":"h41","hra":"pyramids","lado":"derecho","nuevo":true,"en":"Renal pyramids","es":"Pirámides renales","la":"Pyramides renales","tris":14000},
+{"id":"h44","hra":"calyces","lado":"izquierdo","nuevo":true,"en":"Minor renal calyces","es":"Cálices renales menores","la":"Calyces renales minores","tris":0},
+{"id":"h45","hra":"calyces","lado":"derecho","nuevo":true,"en":"Minor renal calyces","es":"Cálices renales menores","la":"Calyces renales minores","tris":0}
 ]

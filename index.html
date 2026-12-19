@@ -1484,7 +1484,7 @@ const MALE_ONLY=/testicular|of penis|penile|cremaster|spermatic|scrot|prostat|^U
 /* músculos nuevos modelados sobre la pelvis, la columna lumbar y el fémur masculinos (que la mujer tiene con otra forma): en el cuerpo de mujer se ocultan; del periné se usan los suyos (gBsp*, gIsc*, gSTP*) */
 const /* x52–x63 (músculos menores de cuello, laringe, órbita, tórax y codo) quedan fuera de la deformación pélvica femenina:
    el cuerpo de mujer usa ahí el mismo esqueleto, así que se muestran tal cual */
-MALE_NEW=new Set(['x29','x30','x31','x32','x33','x34','x37','x38','h28','h29','h30','h31','h32','h33','h34','h35']);
+MALE_NEW=new Set(['x29','x30','x31','x32','x33','x34','x37','x38','h28','h29','h30','h31','h32','h33','h34','h35','h42','h43']);
 const isFemLayer=k=>!!k&&(k.startsWith('f_')||sexOf(k)==='f');
 const saved=store.get('sys',null);
 if(saved) for(const k in saved) if(SYS[k]){SYS[k].on=!!saved[k].on;SYS[k].op=+saved[k].op||1;}
@@ -1787,7 +1787,7 @@ const TDOM={nervioso_central:'on',nervioso_periferico:'n',arterial:'cV',venoso:'
 /* espacios con líquido cefalorraquídeo (también los usa la superficie de los cortes) */
 const LCR=/\b(lateral|third|fourth) ventricle\b|^Aqueduct of midbrain|^Cerebral aqueduct|^Central canal/i;
 const TINT=[
- [/^Kidney$/,'#8b5a4a',1],[/^Renal pyramids/i,'#7a2a2a',1],[/^Renal papillae/i,'#f0d9c0',1],[/^Renal columns/i,'#d9a37a',1],[/^Renal cortex/i,'#d0705a',1],
+ [/^Kidney$/,'#8b5a4a',1],[/^Renal pyramids/i,'#6e1f22',1],[/^Renal papillae/i,'#f0d9c0',1],[/^Renal columns/i,'#e3b98c',1],[/^Renal cortex/i,'#c9604a',1],[/^Minor renal calyces/i,'#e4c35c',1],
  [/^Macula lutea|^Fovea/i,'#c9a24a',1,0,'o'],[/^Optic disc/i,'#e7c9a8',1,0,'o'],[/^Ciliary (muscle|processes)/i,'#6b3a30',1,0,'o'],[/^Zonular/i,'#e6e2d6',1,0,'o'],[/^Trabecular meshwork|^Schlemm|^Scleral venous sinus/i,'#b9a89a',1,0,'o'],[/^Limbus/i,'#d9d4c8',1,0,'o'],[/^Bulbar conjunctiva/i,'#e9c9c2',1,0,'o'],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
  [/^(Sclera)$/,'#f3efe6',1,0,'o'],[/^Iris/,'#5a3a1f',1,0,'o'],[/^Lens/,'#e6dcae',.9,0,'o'],[/^Cornea/,'#e9eef0',.6,0,'o'],[/^Retina|eyeball/i,'#efe7dd',.8,0,'o'],
  [/tooth|incisor|canine|premolar|molar|dental/i,'#f2ecdc',1,0,'h'],[/costal cartilage|cartilage of|thyroid cartilage|cricoid|arytenoid|corniculate|epiglott|nasal cartilage|septal cartilage|alar cartilage/i,'#c9d7dd',.9,0,'h'],
@@ -1870,7 +1870,7 @@ function trqAdj(g){const a=g.attributes.position,n=a.count,N=12;let y0=9,y1=-9;f
 /* B2.3a: riñón del hombre del HRA v1.2 (CC BY 4.0, data/rinon_hra.glb, tools/rinon_hra): sustituye n3551/n3552 y n3555/n3556 y añade
    corteza, columnas, pirámides y papilas (h28–h35). Va por la misma vía; se carga con el sistema urinario. En el cuerpo de mujer
    (BODY 'f') el riñón es el suyo (geoF): solo se guarda la malla nueva como la de hombre (geoM) para cuando se vuelva a él. */
-const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico','urinario'],files:['data/hra14.glb','data/rinon_hra.glb','data/rinon_hra_f.glb'],fonly:new Set(['h36','h37','h38','h39','h40','h41'])};
+const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico','urinario'],files:['data/hra14.glb','data/rinon_hra.glb','data/rinon_hra_f.glb'],fonly:new Set(['h36','h37','h38','h39','h40','h41','h44','h45'])};
 function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
   for(const id in HRA14.geo){const r=CAT[id];if(!r)continue;const k=r[4],s=SYS[k];if(!s||s.state!=='loaded'||!s.group)continue;const geo=HRA14.geo[id];let m=byId[id];
     if(m&&m.userData.geoF){if(BODY!=='f'&&m.geometry!==geo){HRGEO[id]=geo;HRA.ids.add(id);m.userData.geoM=geo;for(const q in HR){const i=HR[q].ids.indexOf(id);if(i>=0)HR[q].ids.splice(i,1);}swapGeo(m,geo);ch=true;}else if(BODY==='f')m.userData.geoM=geo;continue;}

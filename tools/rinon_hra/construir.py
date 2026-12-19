@@ -70,6 +70,49 @@ def ajustar(Hs, Cs, dh, vref, U=None):
     return mk(r.x)
 
 
+def anillos(O, a, perfil, n=14):
+    """Superficie de revolución alrededor del eje a por O: perfil = [(altura, radio)...]; el radio 0 es un solo vértice."""
+    u = np.cross(a, [0, 0, 1.0]); u = u / np.linalg.norm(u) if np.linalg.norm(u) > 1e-6 else np.array([1.0, 0, 0]); v = np.cross(a, u)
+    V, idx = [], []
+    for h, r in perfil:
+        if r < 1e-9:
+            idx.append([len(V)]); V.append(O + a * h)
+        else:
+            idx.append(list(range(len(V), len(V) + n)))
+            V += [O + a * h + r * (np.cos(2 * np.pi * j / n) * u + np.sin(2 * np.pi * j / n) * v) for j in range(n)]
+    F = []
+    for r0, r1 in zip(idx[:-1], idx[1:]):
+        for j in range(n):
+            if len(r1) == 1: F.append([r0[j], r0[(j + 1) % n], r1[0]])
+            elif len(r0) == 1: F.append([r0[0], r1[(j + 1) % n], r1[j]])
+            else: F += [[r0[j], r0[(j + 1) % n], r1[(j + 1) % n]], [r0[j], r1[(j + 1) % n], r1[j]]]
+    return np.array(V), np.array(F), idx
+
+
+def calices(piras, hilio):
+    """Cálices menores esquemáticos: una copa con grosor (pared de 0,6 mm) abierta hacia la pirámide, con la cúpula hacia el seno, y un
+    infundíbulo que va al centro del hilio. El eje de cada copa va del centro de la pirámide a su vértice (el punto más cercano al seno)."""
+    hc = np.asarray(hilio.vertices).mean(0); R, ri = 0.0045, 0.0039; Ms = []
+    for pm in piras:
+        pv = np.asarray(pm.vertices); d = np.linalg.norm(pv - hc, axis=1); near = pv[d < d.min() + 0.002]; apex = near.mean(0)
+        a = apex - pv.mean(0); a /= np.linalg.norm(a)
+        O = apex - a * 0.0005
+        ext = [(-0.002, R)] + [(R * np.sin(f), R * np.cos(f)) for f in np.radians([0, 25, 50, 70, 85])] + [(R, 0.0)]
+        inte = [(-0.002, ri)] + [(ri * np.sin(f), ri * np.cos(f)) for f in np.radians([0, 25, 50, 70, 85])] + [(ri, 0.0)]
+        Ve, Fe, ie = anillos(O, a, ext); Vi, Fi, ii = anillos(O, a, inte)
+        n = 14; V = np.vstack([Ve, Vi]); off = len(Ve); F = [Fe, Fi[:, ::-1] + off]
+        # borde de la copa: se une la primera corona exterior con la interior
+        for j in range(n):
+            F.append(np.array([[ie[0][j], ie[0][(j + 1) % n], ii[0][(j + 1) % n] + off], [ie[0][j], ii[0][(j + 1) % n] + off, ii[0][j] + off]])[:, ::-1])
+        # infundíbulo: tubo cerrado de 1,4 mm de radio desde la cúpula hasta el centro del hilio
+        top = O + a * R; L = np.linalg.norm(hc - top); b = (hc - top) / L
+        nn = max(2, int(L / 0.002)); perf = [(L * t, 0.0014) for t in np.linspace(0, 1, nn + 1)] + [(L, 0.0)]
+        Vt, Ft, it = anillos(top, b, perf)
+        Ms.append(trimesh.Trimesh(np.vstack([V, Vt]), np.vstack(F + [Ft + len(V)]), process=False))
+    m = trimesh.util.concatenate(Ms)
+    return trimesh.Trimesh(np.asarray(m.vertices, np.float32), m.faces, process=False)
+
+
 LADOS = {'izquierdo': ('L', 'n3551', 'n3555', 'n2172', 'n2593', 'n3557'), 'derecho': ('R', 'n3552', 'n3556', 'n2171', 'n2591', 'n3558')}
 REG = {'fuente': 'HuBMAP Human Reference Atlas, 3D Reference Object Library, VH_Male Kidney v1.2 (CC BY 4.0)', 'lados': {}, 'piezas': {}}
 SAL = {}
@@ -93,8 +136,13 @@ for lado, (suf, kid, pel, art, ven, ure) in LADOS.items():
     for p in PIEZAS:
         if p['lado'] != lado:
             continue
+        if p['hra'] == 'calyces':
+            piras = [tr(H[k]) for k in H if 'pyramid' in k]
+            m = calices(piras, tr(hil)); SAL[p['id']] = m
+            REG['piezas'][p['id']] = {'hra': 'esquemático', 'tris': int(len(m.faces)), 'nuevo': True, 'nota': 'cálices modelados a mano (copas con grosor + infundíbulo) alrededor del vértice de cada pirámide'}
+            continue
         if p['hra'] == 'pyramids':
-            ms = [H[k] for k in H if 'pyramid' in k]
+            ms = [trimesh.smoothing.filter_taubin(H[k].copy(), iterations=12) for k in H if 'pyramid' in k]
         elif p['hra'] == 'papillae':
             ms = [H[k] for k in H if 'papilla' in k]
         else:

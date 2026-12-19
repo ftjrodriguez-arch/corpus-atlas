@@ -5,10 +5,12 @@
 {"id":"n3556","hra":"hilum","lado":"derecho","nuevo":false,"tris":3000},
 {"id":"h28","hra":"cortex","lado":"izquierdo","nuevo":true,"en":"Renal cortex","es":"Corteza renal","la":"Cortex renalis","tris":6000},
 {"id":"h29","hra":"cortex","lado":"derecho","nuevo":true,"en":"Renal cortex","es":"Corteza renal","la":"Cortex renalis","tris":6000},
-{"id":"h30","hra":"columns","lado":"izquierdo","nuevo":true,"en":"Renal columns","es":"Columnas renales","la":"Columnae renales","tris":6000},
-{"id":"h31","hra":"columns","lado":"derecho","nuevo":true,"en":"Renal columns","es":"Columnas renales","la":"Columnae renales","tris":6000},
-{"id":"h32","hra":"pyramids","lado":"izquierdo","nuevo":true,"en":"Renal pyramids","es":"Pirámides renales","la":"Pyramides renales","tris":6000},
-{"id":"h33","hra":"pyramids","lado":"derecho","nuevo":true,"en":"Renal pyramids","es":"Pirámides renales","la":"Pyramides renales","tris":6000},
+{"id":"h30","hra":"columns","lado":"izquierdo","nuevo":true,"en":"Renal columns","es":"Columnas renales","la":"Columnae renales","tris":8000},
+{"id":"h31","hra":"columns","lado":"derecho","nuevo":true,"en":"Renal columns","es":"Columnas renales","la":"Columnae renales","tris":8000},
+{"id":"h32","hra":"pyramids","lado":"izquierdo","nuevo":true,"en":"Renal pyramids","es":"Pirámides renales","la":"Pyramides renales","tris":14000},
+{"id":"h33","hra":"pyramids","lado":"derecho","nuevo":true,"en":"Renal pyramids","es":"Pirámides renales","la":"Pyramides renales","tris":14000},
 {"id":"h34","hra":"papillae","lado":"izquierdo","nuevo":true,"en":"Renal papillae","es":"Papilas renales","la":"Papillae renales","tris":2000},
-{"id":"h35","hra":"papillae","lado":"derecho","nuevo":true,"en":"Renal papillae","es":"Papilas renales","la":"Papillae renales","tris":2000}
+{"id":"h35","hra":"papillae","lado":"derecho","nuevo":true,"en":"Renal papillae","es":"Papilas renales","la":"Papillae renales","tris":2000},
+{"id":"h42","hra":"calyces","lado":"izquierdo","nuevo":true,"en":"Minor renal calyces","es":"Cálices renales menores","la":"Calyces renales minores","tris":0},
+{"id":"h43","hra":"calyces","lado":"derecho","nuevo":true,"en":"Minor renal calyces","es":"Cálices renales menores","la":"Calyces renales minores","tris":0}
 ]

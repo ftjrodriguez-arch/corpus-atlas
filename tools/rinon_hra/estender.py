@@ -72,7 +72,12 @@ for k, m in D.items():
     cerca = np.linalg.norm(P - c0, axis=1); R = np.linalg.norm(P[loop] - c0, axis=1).mean()
     sel = np.setdiff1d(np.where(cerca < 4 * R)[0], loop)
     d = c0 - P[sel].mean(0); d /= np.linalg.norm(d)
-    _, ti = tree.query(c0); Tg = hs[ti]; u = (Tg - c0) / np.linalg.norm(Tg - c0); Tf = Tg + u * 0.0015
+    _, ti = tree.query(c0); Tg = hs[ti]
+    URE = k in ('n3557', 'n3558')
+    if URE:  # unión pieloureteral: el uréter entra por abajo, en la parte baja del seno, y termina dentro (no atraviesa la cápsula)
+        hv = np.asarray(hm.vertices); bajos = hv[hv[:, 1] < np.percentile(hv[:, 1], 15)]
+        Tg = bajos.mean(0) * 0.75 + hv.mean(0) * 0.25
+    u = (Tg - c0) / np.linalg.norm(Tg - c0); Tf = Tg if URE else Tg + u * 0.0015
     ang = np.degrees(np.arccos(np.clip(np.dot(d, u), -1, 1)))
     de = d if ang < 70 else (d + u) / np.linalg.norm(d + u)  # si el eje mira lejos del hilio, la curva sale a medio camino
     Lg = np.linalg.norm(Tf - c0); P0, P3 = c0, Tf; P1 = c0 + de * Lg / 3; P2 = P3 - u * Lg / 3
@@ -83,7 +88,8 @@ for k, m in D.items():
     rel = P[loop] - c0; t_prev = d; rings = []
     for t in tt:
         tg = dB(t); tg /= np.linalg.norm(tg)
-        rings.append(B(t) + np.array([rot(r, d, tg) for r in rel]))
+        esc = 1.0 if not URE else 1.0 - 0.7 * np.clip((t - 0.6) / 0.4, 0, 1)   # el uréter acaba en cono, no en pico plano
+        rings.append(B(t) + np.array([rot(r, d, tg) for r in rel]) * esc)
     m_ = len(loop); nuevos = [np.vstack(rings)]; col = np.tile(C[loop], (n, 1))
     base = len(P); F2 = []
     prev_idx = np.array(loop)
@@ -97,15 +103,32 @@ for k, m in D.items():
     for j in range(m_):
         F2.append([prev_idx[j], prev_idx[(j + 1) % m_], cen_idx])
     F2 = np.array(F2)
+    extra_P, extra_C, extra_F = [], [], []
+    if URE:  # se cierra también el extremo de la vejiga (malla estanca: el corte la rellena bien)
+        otro = [j for j in range(len(L)) if j != i][0]; lo = L[otro]; co = P[lo].mean(0)
+        cerca2 = np.where(np.linalg.norm(P - co, axis=1) < 4 * R)[0]; cerca2 = np.setdiff1d(cerca2, lo)
+        dd = co - P[cerca2].mean(0); ci = len(P) + n * m_ + 1
+        for j in range(m_):
+            extra_F.append([lo[j], lo[(j + 1) % m_], ci])
+        nrm0 = np.cross(P[lo[1]] - P[lo[0]], co - P[lo[0]])
+        if np.dot(nrm0, dd) < 0:
+            extra_F = [f[::-1] for f in extra_F]
+        extra_P.append(co); extra_C.append(C[lo].mean(0))
     # orientación: la normal de las caras nuevas debe apuntar hacia fuera (lejos del eje)
-    Pall = np.vstack([P, nuevos[0], Pc[None]])
+    Pall = np.vstack([P, nuevos[0], Pc[None]] + [np.array(extra_P)] if extra_P else [P, nuevos[0], Pc[None]])
     nrm = np.cross(Pall[F2[:n * m_ * 2, 1]] - Pall[F2[:n * m_ * 2, 0]], Pall[F2[:n * m_ * 2, 2]] - Pall[F2[:n * m_ * 2, 0]])
     ctr = Pall[F2[:n * m_ * 2]].mean(1); eje = np.array([B(np.clip((np.linalg.norm(x - c0) / Lg), 0, 1)) for x in ctr])
     if np.mean(np.sum(nrm * (ctr - eje), 1)) < 0:
         F2 = F2[:, ::-1]
     # misma orientación que la malla original
-    Fall = np.vstack([F, F2]); ok = trimesh.Trimesh(Pall, Fall, process=False)
-    OUT[k] = {'pos': Pall.ravel().tolist(), 'idx': Fall.ravel().tolist(), 'col': np.vstack([C, col, C[loop].mean(0)[None]]).astype(np.uint8).ravel().tolist()}
+    Fall = np.vstack([F, F2] + ([np.array(extra_F)] if extra_F else [])); ok = trimesh.Trimesh(Pall, Fall, process=False)
+    # sentido de las caras coherente en toda la malla (y igual al de la malla original: se compara la primera cara)
+    f0 = Fall[0].copy(); trimesh.repair.fix_winding(ok); Fall = np.asarray(ok.faces)
+    if sorted(Fall[0]) == sorted(f0) and list(np.roll(Fall[0], -list(Fall[0]).index(f0[0]))) != list(f0):
+        Fall = Fall[:, ::-1]
+    if ok.is_watertight and trimesh.Trimesh(Pall, Fall, process=False).volume < 0:
+        Fall = Fall[:, ::-1]
+    OUT[k] = {'pos': Pall.ravel().tolist(), 'idx': Fall.ravel().tolist(), 'col': np.vstack([C, col, C[loop].mean(0)[None]] + ([np.array(extra_C)] if extra_C else [])).astype(np.uint8).ravel().tolist()}
     print(k + recorte, 'borde %d a %.1f mm del hilio; tubo de %.1f mm (%d anillos); radio %.1f mm; ángulo eje-destino %.0f°' % (
         i, dist[i] * 1000, Lg * 1000, n, R * 1000, np.degrees(np.arccos(np.clip(np.dot(d, u), -1, 1)))))
 json.dump(OUT, open(sys.argv[2], 'w'))

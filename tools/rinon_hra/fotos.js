@@ -4,7 +4,7 @@ const {abrir,espera}=require(__dirname+'/../pruebas/comun_mov.js');
 const [url,dir,cuerpo]=[process.argv[2],process.argv[3],process.argv[4]||'m'];
 (async()=>{const S=await abrir(url,{vista:{width:1000,height:800}});const {p,ev,errores}=S;
 await ev(`(async()=>{if(BODY!=='${cuerpo}')setBody('${cuerpo}');for(const k of ['urinario','arterial','venoso','oseo'])await loadSys(k);})()`);
-await espera(9000);
+for(let i=0;i<120&&!(await ev(`!!byId['${cuerpo==='f'?'h44':'h28'}']`));i++)await espera(1000);await espera(4000);
 const cfg=async(vasos,extra='')=>{await ev(`for(const k in SYS){SYS[k].on=${vasos}?['urinario','arterial','venoso'].includes(k):k==='urinario';SYS[k].op=1;}
  if(SYS.arterial)SYS.arterial.op=1;renderSysList();applySystems();${extra}DRAW.force=true;`);};
 const mira=async(th,ph,r,ty,tx)=>{await ev(`orb.T.tgt.set(${tx},${ty},-0.015);orb.T.r=${r};orb.T.th=${th};orb.T.ph=${ph};DRAW.force=true;`);await espera(3500);};
@@ -17,8 +17,8 @@ await mira(0.5,1.5,0.22,1.11,0.06);await foto('2b_riñon_izq_detalle');
 await cfg(true);await mira(0,1.5,0.5,1.10,0);await foto('3_frente_vasos');
 await mira(Math.PI,1.5,0.5,1.10,0);await foto('4_detras_vasos');
 // corte coronal por los riñones, vista desde delante (se quita la mitad anterior)
-await cfg(false,"PLANES.fro.cut=true;PLANES.fro.pos=-0.012;PLANES.fro.inv=false;updatePlanes();");await mira(0,1.5,0.4,1.10,0);await foto('5_corte_urinario');
-await cfg(true,"PLANES.fro.cut=true;PLANES.fro.pos=-0.012;PLANES.fro.inv=false;updatePlanes();");await mira(0,1.5,0.4,1.10,0);await foto('6_corte_vasos');
+await cfg(false,"PLANES.fro.cut=true;PLANES.fro.pos=(()=>{const z=['n3551','n3552'].map(i=>{const b=new THREE.Box3().setFromObject(byId[i]);return (b.min.z+b.max.z)/2;});return (z[0]+z[1])/2;})();PLANES.fro.inv=false;updatePlanes();");await mira(0,1.5,0.4,1.10,0);await foto('5_corte_urinario');
+await cfg(true,"PLANES.fro.cut=true;PLANES.fro.pos=(()=>{const z=['n3551','n3552'].map(i=>{const b=new THREE.Box3().setFromObject(byId[i]);return (b.min.z+b.max.z)/2;});return (z[0]+z[1])/2;})();PLANES.fro.inv=false;updatePlanes();");await mira(0,1.5,0.4,1.10,0);await foto('6_corte_vasos');
 await mira(0,1.5,0.2,1.11,0.06);await foto('7_corte_detalle_izq');
 if(process.argv[5]==='esqueleto'){
  // esqueleto del tronco, psoas, suprarrenales, riñones, uréteres y (con 'v') vasos: de frente, de perfil, por detrás y corte
@@ -28,7 +28,7 @@ if(process.argv[5]==='esqueleto'){
    if(k==='muscular'&&!/Psoas major/i.test(c.en))h=true;if(k==='endocrino'&&!/Suprarenal gland/i.test(c.en))h=true;
    if(k==='oseo'){m.geometry.computeBoundingBox();const b=m.geometry.boundingBox,cy=(b.min.y+b.max.y)/2,cx=(b.min.x+b.max.x)/2;if(cy<0.78||cy>1.45||Math.abs(cx)>0.25)h=true;}
    if(h)hiddenIds.add(c.id);}
-  PLANES.fro.cut=${corte};if(${corte}){PLANES.fro.pos=-0.012;PLANES.fro.inv=false;}updatePlanes();applySystems();`);};
+  PLANES.fro.cut=${corte};if(${corte}){PLANES.fro.pos=(()=>{const z=['n3551','n3552'].map(i=>{const b=new THREE.Box3().setFromObject(byId[i]);return (b.min.z+b.max.z)/2;});return (z[0]+z[1])/2;})();PLANES.fro.inv=false;}updatePlanes();applySystems();`);};
  await esq(false,false);
  await mira(0,1.5,0.7,1.12,0);await foto('8_esq_frente');await mira(Math.PI/2,1.5,0.7,1.12,0);await foto('9_esq_perfil');await mira(Math.PI,1.5,0.7,1.12,0);await foto('10_esq_detras');
  await esq(false,true);await mira(0,1.5,0.5,1.10,0);await foto('11_esq_corte');
