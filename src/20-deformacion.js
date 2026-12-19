@@ -171,15 +171,16 @@ function pxPrep(m,ops){const u=m.userData,c=u.c;if(!c||!/muscular|articular/.tes
     const F=P[2].map(b=>bsdf(b,r[2]));if(F.some(f=>!f))continue;if(!u.px||u.pxG!==m.geometry){const R=u.rest||m.geometry.attributes.position.array,n=R.length/3;u.pxG=m.geometry;u.px=F.map(f=>{const a=new Float32Array(n);for(let i=0;i<n;i++){const d=bsdfAt(f,R[i*3],R[i*3+1],R[i*3+2]);a[i]=d===null?0.001:Math.min(d,0.001);}return a;});}
     out={k,F,B:u.px};}return out;}
 /* E1c: bíceps femoral (cabezas larga y corta) en la rodilla: solo sigue a la pierna lo que está cerca de su inserción en la cabeza del peroné
-   (1 a menos de 2 cm, 0 a más de 5 cm, y solo por debajo de la interlínea). Con el reparto general, a más de ~110° el tendón distal giraba a medias, pasaba por delante del
+   (1 a menos de 2 cm, 0 a más de 6,5 cm, y con una transición de 3,5 cm en altura alrededor de la interlínea; más estrecha daba picos). Con el reparto general, a más de ~110° el tendón distal giraba a medias, pasaba por delante del
    cóndilo lateral y volvía en U a la cabeza del peroné; así va recto, por detrás del eje (Gray PDF 624; validación anatómica N1). */
 const BF_RE=/^(Long|Short) head of biceps femoris$/;
 function bfKneeW(m,jn){const u=m.userData,c=u.c,r=/^knee_([RL])$/.exec(jn);if(!c||!r||!BF_RE.test(c.en)||c.side!==(r[1]==='R'?'derecho':'izquierdo'))return undefined;
   const fb=meshes.find(b=>b.userData.c&&b.userData.c.en==='Fibula'&&b.userData.c.side===c.side&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys));if(!fb)return undefined;
   const F=fb.userData.rest||fb.geometry.attributes.position.array;let ym=-1e9;for(let i=1;i<F.length;i+=3)if(F[i]>ym)ym=F[i];let hx=0,hy=0,hz=0,hn=0;for(let i=0;i<F.length;i+=3)if(F[i+1]>ym-0.012){hx+=F[i];hy+=F[i+1];hz+=F[i+2];hn++;}hx/=hn;hy/=hn;hz/=hn;
   const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,W=new Float32Array(n);let any=false;
-  const py=JOINTS[jn].pivot.y;/* además, por altura: por encima de la interlínea sigue al muslo (la transición, de 5 mm por encima a 12 mm por debajo del pivote) */
-  for(let i=0;i<n;i++){const d=Math.hypot(R[i*3]-hx,R[i*3+1]-hy,R[i*3+2]-hz);let t=(d-0.02)/0.03;t=t<=0?1:t>=1?0:1-t*t*(3-2*t);let h=(py+0.005-R[i*3+1])/0.017;h=h<=0?0:h>=1?1:h*h*(3-2*h);t*=h;W[i]=t;if(t>0.002)any=true;}
+  const py=JOINTS[jn].pivot.y;/* además, por altura: por encima de la interlínea sigue al muslo (transición de 12 mm por encima a 23 mm por debajo del pivote) */
+  for(let i=0;i<n;i++){const d=Math.hypot(R[i*3]-hx,R[i*3+1]-hy,R[i*3+2]-hz);let t=(d-0.02)/0.045;t=t<=0?1:t>=1?0:1-t*t*(3-2*t);let h=(py+0.012-R[i*3+1])/0.035;h=h<=0?0:h>=1?1:h*h*(3-2*h);t*=h;W[i]=t;if(t>0.002)any=true;}
+  if(any&&m.geometry.index){frxSmooth(m,W,0.012);wClean(m,jn,W);}/* suavizado sobre la malla soldada: sin él quedaban vértices sueltos con picos de 8–14 mm */
   u.W=u.W||{};return u.W[jn]=any?W:null;}
 function weightsFor(m,jn){{const W=m.userData.W;if(W&&jn in W)return W[jn];}{const b=bfKneeW(m,jn);if(b!==undefined)return b;}/* W9: ya calculado (todas las ramas de abajo devuelven lo guardado) */if(VC_SUB.test(jn)){const u=m.userData;u.W=u.W||{};if(jn in u.W)return u.W[jn];return u.W[jn]=vcSubW(m,jn);}/* segmento de la cadena de la columna */if(PP.ok&&!(m.userData.W&&jn in m.userData.W))ppPesos(m,jn);/* preparación guardada */{const D=digRank(jn),P=D&&digP(m);if(P&&!(m.userData.W&&jn in m.userData.W)){const foot=jn.startsWith('mtp'),W=new Float32Array(P.of.length);let any=false;if(foot===P.foot&&m.userData.c.side===(jn.endsWith('_R')?'derecho':'izquierdo'))for(let i=0;i<W.length;i++)if(P.f[P.of[i]]===D[0]&&D[1]<=P.lv){W[i]=1;any=true;}
     m.userData.W=m.userData.W||{};return m.userData.W[jn]=any?W:null;}}
