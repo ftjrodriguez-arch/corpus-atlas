@@ -38,4 +38,12 @@ for p in P: vistos[p['en']] = p
 rw('data/catalog.json', cat)
 rw('data/info.json', lambda j: [j['rest'].__setitem__(en, ficha(en, 'es', p)) for en, p in vistos.items()])
 rw('data/info_en.json', lambda j: [j.__setitem__('rest|' + en, ficha(en, 'en', p)) for en, p in vistos.items()])
+# Reservas del modelo del riñón (B2.3a, auditoría): se añaden a la ficha del riñón, una sola vez.
+RES = {'es': ' Reservas del modelo: cálices menores esquemáticos (no proceden de HRA); pirámides en bloque, como vienen en HRA; en la mujer, sin papilas; troncos de la arteria y la vena renales y uréter alargados con un tubo hasta el hilio.',
+       'en': ' Model caveats: schematic minor calyces (not from HRA); pyramids as blocks, as supplied by HRA; no papillae in the female; renal artery and vein trunks and ureter extended with a tube up to the hilum.'}
+def res(j, k, l):
+    d = j[k] if k in j else None
+    if d and RES[l] not in d['descripcion']: d['descripcion'] += RES[l]
+rw('data/info.json', lambda j: res(j['rest'], 'Kidney', 'es'))
+rw('data/info_en.json', lambda j: res(j, 'rest|Kidney', 'en'))
 print('catálogo y fichas escritos:', [p['id'] for p in P])

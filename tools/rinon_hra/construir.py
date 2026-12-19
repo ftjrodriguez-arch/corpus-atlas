@@ -15,7 +15,7 @@ Ajuste (por lado): semejanza (escala uniforme + giro + traslación) de cápsula+
 distancia media bidireccional entre superficies más un término que orienta el hilio hacia la entrada de los vasos renales de Corpus.
 """
 import json, os, sys
-import numpy as np, trimesh, fast_simplification
+import numpy as np, trimesh, fast_simplification, scipy.sparse
 from scipy.spatial import cKDTree
 from scipy.optimize import minimize
 from scipy.spatial.transform import Rotation as Rot
@@ -32,6 +32,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 PIEZAS = json.load(open(os.path.join(AQUI, 'piezas%s.json' % SUF), encoding='utf-8'))
 A = json.load(open(os.path.join(OUT, 'anclas%s.json' % SUF)))
 LAM = 0.02  # peso de la orientación del hilio
+# hinchado de la cápsula hacia fuera (mm): la corteza está justo debajo y los dos dibujos no deben parpadear.
+INFLA = 0.0004
 np.random.seed(0)
 
 
@@ -120,7 +122,7 @@ for lado, (suf, kid, pel, art, ven, ure) in LADOS.items():
     H = cargar(os.path.join(SRC, PRE + 'Kidney_%s.glb' % suf))
     cap, hil = H[PRE + 'kidney_capsule_' + suf], H[PRE + 'hilum_of_kidney_' + suf]
     ck, cp = anc(kid), anc(pel)
-    Hs = np.vstack([cap.sample(1200), hil.sample(600)]); Cs = np.vstack([ck.sample(1200), cp.sample(600)])
+    Hs = np.vstack([cap.sample(1200, seed=0), hil.sample(600, seed=0)]); Cs = np.vstack([ck.sample(1200, seed=0), cp.sample(600, seed=0)])  # con semilla: el ajuste se repite igual
     dh = hil.bounds.mean(0) - cap.bounds.mean(0)
     vref = np.vstack([anc(art).vertices, anc(ven).vertices]).mean(0) - ck.bounds.mean(0); vref /= np.linalg.norm(vref)
     UR_W = UR_W_LADO[lado]
@@ -150,13 +152,47 @@ for lado, (suf, kid, pel, art, ven, ure) in LADOS.items():
                      'columns': PRE + 'renal_column_'}[p['hra']] + suf]]
         m = trimesh.util.concatenate(ms) if len(ms) > 1 else ms[0]
         m = limpiar(tr(m), p['tris'])
+        if p['hra'] == 'capsule' and m.volume < 0:   # el riñón derecho de HRA (VH Female) viene con las caras al revés: de frente no se veía la cápsula (solo su cara de atrás)
+            m = trimesh.Trimesh(m.vertices, m.faces[:, ::-1], process=False)
         if p['hra'] == 'capsule':  # la cápsula cubre la corteza: se hincha 0,4 mm hacia fuera para que no parpadeen las dos superficies
-            n = np.asarray(trimesh.Trimesh(m.vertices, m.faces, process=False).vertex_normals)
-            if np.mean(np.sum(n * (m.vertices - m.vertices.mean(0)), 1)) < 0:
-                n = -n
-            m = trimesh.Trimesh(np.asarray(m.vertices) + n * 0.0004, m.faces, process=False)
+            n = np.asarray(trimesh.Trimesh(m.vertices, m.faces, process=False).vertex_normals)   # caras hacia fuera: ya se corrigió arriba
+            m = trimesh.Trimesh(np.asarray(m.vertices) + n * INFLA, m.faces, process=False)
         SAL[p['id']] = m
         REG['piezas'][p['id']] = {'hra': p['hra'], 'tris': int(len(m.faces)), 'nuevo': p['nuevo']}
+
+def hundir(V, cap, margen):
+    """Mete bajo la cápsula dibujada los vértices de una pieza interna que la atraviesan o quedan a menos de `margen` de su superficie:
+    cada uno va por la normal exterior (el sentido de las caras, ya corregido) del punto más cercano hasta `margen` de profundidad. Solo usa geometría local (el volumen de la
+    cápsula simplificada no es fiable para decidir dentro/fuera)."""
+    cp, _, tid = trimesh.proximity.closest_point(cap, V)
+    n = np.asarray(cap.face_normals)[tid]
+    prof = -np.sum((V - cp) * n, 1)                              # > 0 dentro
+    if os.environ.get('DEPURA'): print('  profundidad mm p0/5/50/95', np.round(np.percentile(prof * 1000, [0, 5, 50, 95]), 2))
+    mal = (prof < margen) & (prof > -0.012)                      # más de 12 mm fuera: es la boca del hilio (la cápsula está abierta), no se toca
+    V2 = V.copy(); V2[mal] = cp[mal] - n[mal] * margen
+    return V2, int(mal.sum()), float(np.max(margen - prof[mal])) if mal.any() else 0.0
+
+
+# B2.3a-h: el ajuste usaba muestras al azar sin semilla fija: la cápsula de los txt y las piezas internas salían de ajustes distintos (1-2 mm)
+# y la corteza asomaba por ella (rombo naranja): la corteza se hunden 0,25 mm bajo la cápsula dibujada.
+if SEXO == 'M' and not os.environ.get('SIN_HUNDIR'):
+    for lado, (suf, kid, pel, art, ven, ure) in LADOS.items():
+        cap = SAL[kid]
+        for p in PIEZAS:
+            if p['lado'] != lado or not p['nuevo'] or p['hra'] != 'cortex':   # solo la corteza toca la cápsula; las piezas profundas tienen la pared del seno por más cerca y daría un signo falso
+                continue
+            m = SAL[p['id']]; V, k, mx = hundir(np.asarray(m.vertices, float), cap, 0.00025)
+            if k:
+                m0 = np.asarray(m.vertices, float); E = m.edges_unique
+                A = scipy.sparse.coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), shape=(len(m0), len(m0))); A = (A + A.T).tocsr()
+                grado = np.maximum(np.asarray(A.sum(1)).ravel(), 1); d = V - m0
+                for _ in range(3):                                   # el hundido se reparte por los vecinos para que no quede escalón
+                    d = 0.5 * d + 0.5 * (A @ d) / grado[:, None]
+                V = m0 + d
+                V, k2, mx2 = hundir(V, cap, 0.0002)
+                m = trimesh.Trimesh(np.asarray(V, np.float32), m.faces, process=False); SAL[p['id']] = m
+            print('hundido', p['id'], k, 'vértices, máx %.2f mm; tras suavizar %d' % (mx * 1000, k2 if k else 0))
+            REG['piezas'][p['id']]['hundidos'] = k
 
 esc = trimesh.Scene()
 for pid, m in SAL.items():
