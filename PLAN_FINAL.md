@@ -20,12 +20,12 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B0.1 | Rama `web-final` desde `modulo-rodilla-tobillo` (512b3dc: web-v173-int + mano + rodilla + tobillo) | ✅ |
 | B0.2 | Integrar 1f51be0 (retira `dev/index.html`, decisión 6.2; declara la excepción NC de 6.1 hasta sustituir las piezas) | ✅ cherry-pick |
 | B0.3 | No integrar: `tronco-pared` (puerta NO pasa, sigue en B5), `web-v173-musculos` (experimentos superados), `ccr-…` (Unreal y diccionario) | ✅ |
-| B0.4 | Pruebas completas sobre `web-final` (pruebas, regresión, prep, picos, tráileres de los 14 módulos y los 3 explicativos) | ⬜ |
+| B0.4 | Pruebas completas sobre `web-final` (pruebas, regresión, prep, picos, tráileres de los 14 módulos y los 3 explicativos) | ✅ `X:\tmp\corpus-v173\FINAL\B0_PRUEBAS.md` |
 
 ## B1. Inventario de modelos que faltan
 | N.º | Tarea | Estado |
 |---|---|---|
-| B1.1 | Recorrer el catálogo por sistema frente a Terminologia Anatomica/Gray: qué estructuras faltan o son de mala calidad, y qué fuente libre podría darlas (HRA CC BY, BodyParts3D CC BY 4.0, NIH 3D CC BY, Brainder CC BY-SA, modelado propio). Sale `MODELOS_FALTAN.md` ordenado por importancia docente | ⬜ |
+| B1.1 | Recorrer el catálogo por sistema frente a Terminologia Anatomica/Gray: qué estructuras faltan o son de mala calidad, y qué fuente libre podría darlas (HRA CC BY, BodyParts3D CC BY 4.0, NIH 3D CC BY, Brainder CC BY-SA, modelado propio). Sale `MODELOS_FALTAN.md` ordenado por importancia docente | 🔎 `X:\tmp\corpus-v173\FINAL\MODELOS_FALTAN.md` (búsqueda en `buscar.py`/`busqueda.txt`; 15 primeros) |
 | B1.2 | Ya conocidos: aparato extensor y vínculos de los dedos, poleas del pulgar (x79–x82), retináculos extensores del tobillo, ligamento poplíteo arqueado (malla plana), segmentos broncopulmonares y carina de HRA (descartados en v169), corteza por regiones (Brainder), órganos internos del embrión | ⬜ |
 
 ## B2. Riñón y oído interno con modelos libres (6.1)
@@ -52,6 +52,7 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B4.1 | Interfaz móvil (barra inferior, capas en fila, hoja de estructura): repaso completo en móvil simulado (375×812 y 768×1024), lista de defectos y arreglos | ⬜ |
 | B4.2 | W1 sin resolver: cadera de lado en escritorio, caja del ATFL de lado, «Vértebra L5» tras el ala ilíaca; hombro y rodilla con cámara quieta | ⬜ |
 | B4.3 | Rendimiento en móvil lento (5.1): primera imagen 21 s con CPU ×6 | ⬜ |
+| B4.5 | Petición 404 de `m2/importado.txt` (sistema «importado», sin archivo) en los cinco idiomas: crear el archivo vacío o no pedirlo | ⬜ |
 | B4.4 | Prueba en un móvil real (5.5) y voz real de los tráileres (5.2) | 👤 |
 
 ## B5. Pendientes técnicos del movimiento
@@ -89,3 +90,8 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B9.3 | Revisión del usuario (`REVISION_USUARIO.md`) y su sí para publicar | 👤 |
 
 ## Registro de bloques
+
+- **2026-12-19 · B0 cerrado.** Rama `web-final` = mano + rodilla + tobillo + retirada de `dev/index.html`. Batería igual que la base:
+  31 pruebas ✔, regresión solo los 3 del hombro, prep 0 distintas, picos 115/1128 idénticos, 14 tráileres y 3 explicativos sin errores,
+  5 idiomas cargan. Nuevo menor: 404 de `m2/importado.txt` (B4.5). B1 en revisión (inventario rehecho tras comprobarlo).
+  **Sigue:** B2 riñón y oído interno (fuentes y licencias en curso), luego B1.2/B3.
