@@ -1,0 +1,91 @@
+# Plan final de la web de Corpus Atlas (2026-12-19)
+
+Pedido del usuario (2026-12-19): la edición Unreal queda en pausa; se termina la web con todos los modelos anatómicos.
+Lista ordenada de todo lo que falta, sacada de `TAREAS.md` (X:\tmp\corpus-v173), `PENDIENTES_WEB.md`, `PENDIENTES.md`,
+`docs/DECISIONES.md`, `TRASPASO.md` y los bloques de la mano, la rodilla y el tobillo.
+
+Reglas:
+- Rama de trabajo `web-final` en `X:\corpus-web-v173-int`, sin push. **No se publica nada sin la revisión del usuario.**
+- Solo español e inglés en lo nuevo. Como mucho dos agentes, registrados en `X:\tmp\corpus-v173\AGENTES.md`, con el modelo más barato que sirva.
+- Cada cambio, medido (pruebas.js, regresion.js, prep/comprobar, picos.js); lo visual pasa por auditor-imagen, lo muscular por
+  validador-anatomia, lo clínico por director-clinico, la deformación por supervisor-movimiento.
+- Lo que necesita la revisión clínica del usuario se anota en `REVISION_USUARIO.md` (en esta carpeta).
+- Al cerrar cada bloque: resumen corto (hecho y lo que sigue) al final de este archivo.
+
+Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · 👤 del usuario.
+
+## B0. Consolidar la rama de trabajo
+| N.º | Tarea | Estado |
+|---|---|---|
+| B0.1 | Rama `web-final` desde `modulo-rodilla-tobillo` (512b3dc: web-v173-int + mano + rodilla + tobillo) | ✅ |
+| B0.2 | Integrar 1f51be0 (retira `dev/index.html`, decisión 6.2; declara la excepción NC de 6.1 hasta sustituir las piezas) | ✅ cherry-pick |
+| B0.3 | No integrar: `tronco-pared` (puerta NO pasa, sigue en B5), `web-v173-musculos` (experimentos superados), `ccr-…` (Unreal y diccionario) | ✅ |
+| B0.4 | Pruebas completas sobre `web-final` (pruebas, regresión, prep, picos, tráileres de los 14 módulos y los 3 explicativos) | ⬜ |
+
+## B1. Inventario de modelos que faltan
+| N.º | Tarea | Estado |
+|---|---|---|
+| B1.1 | Recorrer el catálogo por sistema frente a Terminologia Anatomica/Gray: qué estructuras faltan o son de mala calidad, y qué fuente libre podría darlas (HRA CC BY, BodyParts3D CC BY 4.0, NIH 3D CC BY, Brainder CC BY-SA, modelado propio). Sale `MODELOS_FALTAN.md` ordenado por importancia docente | ⬜ |
+| B1.2 | Ya conocidos: aparato extensor y vínculos de los dedos, poleas del pulgar (x79–x82), retináculos extensores del tobillo, ligamento poplíteo arqueado (malla plana), segmentos broncopulmonares y carina de HRA (descartados en v169), corteza por regiones (Brainder), órganos internos del embrión | ⬜ |
+
+## B2. Riñón y oído interno con modelos libres (6.1)
+| N.º | Tarea | Estado |
+|---|---|---|
+| B2.1 | Identificar qué mallas vienen de los modelos no comerciales (cóclea n3285/n3286, riñones n3551/n3552 y vecinas) | ⬜ |
+| B2.2 | Candidatos: riñón HRA v1.4 (CC BY 4.0) o BodyParts3D (CC BY 4.0); oído interno BodyParts3D o NIH 3D 3DPX-002432 (CC BY). Comprobar licencia en su página oficial y descargar de la fuente oficial | ⬜ |
+| B2.3 | Ajustar al atlas (como `tools/hra14/construir.py`): vasos, uréteres, cortes, cuerpo de mujer; Draco; fichas; `ATTRIBUTION.md` y `LICENSE-DATA.md` sin la excepción | ⬜ |
+
+## B3. Rodilla, tobillo y mano (lo que quedó de N0–N2)
+| N.º | Tarea | Estado |
+|---|---|---|
+| B3.1 | Nervio femoral lateral a la arteria en el triángulo femoral (Blender) | ⬜ |
+| B3.2 | Ligamento poplíteo arqueado con forma real (Y desde la cabeza del peroné) | ⬜ |
+| B3.3 | Pata de ganso: inserción sin abanico desflecado (enlaza con M4c C2) | ⬜ |
+| B3.4 | Flexor largo de los dedos dentro del hueso a 50° de flexión plantar; planos a 50° | ⬜ |
+| B3.5 | Retináculos extensores del tobillo y puntillas en cadena cerrada en el motor ex* (pies fijos) | ⬜ |
+| B3.6 | Bíceps femoral de la mujer 13–20 mm dentro del fémur a 120–140° (N1m) | ⬜ |
+| B3.7 | Mano: poleas del pulgar, vínculos, aparato extensor, lengüetas del quiasma ≤1,3 mm en la IFP | ⬜ |
+
+## B4. Interfaz móvil y rótulos
+| N.º | Tarea | Estado |
+|---|---|---|
+| B4.1 | Interfaz móvil (barra inferior, capas en fila, hoja de estructura): repaso completo en móvil simulado (375×812 y 768×1024), lista de defectos y arreglos | ⬜ |
+| B4.2 | W1 sin resolver: cadera de lado en escritorio, caja del ATFL de lado, «Vértebra L5» tras el ala ilíaca; hombro y rodilla con cámara quieta | ⬜ |
+| B4.3 | Rendimiento en móvil lento (5.1): primera imagen 21 s con CPU ×6 | ⬜ |
+| B4.4 | Prueba en un móvil real (5.5) y voz real de los tráileres (5.2) | 👤 |
+
+## B5. Pendientes técnicos del movimiento
+| N.º | Tarea | Estado |
+|---|---|---|
+| B5.1 | W4: mezcla del hombro (3 fallos de regresion.js) y 1.1 axila a 180° | ⬜ |
+| B5.2 | W9b tronco (rama `tronco-pared`): reparto por fibra, ECM en la clavícula, T5; integrar solo si pasa la puerta | ⬜ |
+| B5.3 | W9 fase 2: inclinación y rotación del tronco, 11 CTESTS y 13 recorridos | ⬜ |
+| B5.4 | 1.2–1.6 (pronación, codo, tobillo, rodilla, roces respecto a la v171) | ⬜ |
+| B5.5 | Músculos del muslo (M4c C2 decisión del jefe, M4b, M5–M8) e integración en la web (M8 D3) | ⬜ |
+| B5.6 | Post-procesos sin pasar (`musPost`, `latHug`, `kneePush`), retináculo patelar medial (picos de la rodilla) | ⬜ |
+
+## B6. Módulos explicativos nuevos
+| N.º | Tarea | Estado |
+|---|---|---|
+| B6.1 | N3 aducción de cadera (espec en `MANO\ESPEC_MANO.md` §7) | ⬜ |
+| B6.2 | N4 aducción glenohumeral | ⬜ |
+
+## B7. Modelos nuevos (según B1)
+| N.º | Tarea | Estado |
+|---|---|---|
+| B7.1 | Integrar por orden de importancia los modelos de `MODELOS_FALTAN.md` | ⬜ |
+
+## B8. Fuentes y datos
+| N.º | Tarea | Estado |
+|---|---|---|
+| B8.1 | 4.1: 104 datos de `artic.json` por contrastar con los libros | ⬜ |
+| B8.2 | W5: fuente libre del reparto torácico | ⬜ |
+
+## B9. Preparar la publicación (sin publicar)
+| N.º | Tarea | Estado |
+|---|---|---|
+| B9.1 | `APP_V`/`V` nuevos, `MV` 3→4 (mallas cambiadas), README «En v173…», `BG_FILES`, atribuciones | ⬜ |
+| B9.2 | Batería completa, actualización desde la v171-1, sin conexión, 5 idiomas cargan | ⬜ |
+| B9.3 | Revisión del usuario (`REVISION_USUARIO.md`) y su sí para publicar | 👤 |
+
+## Registro de bloques

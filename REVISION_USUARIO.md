@@ -1,0 +1,23 @@
+# Para la revisión clínica del usuario (fisioterapeuta)
+
+Se va completando a medida que avanza `PLAN_FINAL.md`. Nada de esto se publica sin su revisión.
+
+## Mano (N0) — `X:\tmp\corpus-v173\MANO\`
+- Seis puntos de `REVISION_CLINICA_MANO.md` §a–f: insuficiencia del flexor profundo (activa o pasiva), prueba clínica del flexor superficial, excursión del FDP 35–45 mm (sin fuente), lumbricales en intrínseca plus, extensor largo del pulgar como estabilizador, nivel del quiasma.
+- Tráiler `video\b4c_es.mp4` y mosaico `mosaico\mosaico_mano.png`.
+
+## Rodilla (N1) y flexión plantar (N2) — `X:\tmp\corpus-v173\RODILLA_TOBILLO\`
+- Puntillas por defecto (cadena cerrada) o pie libre, como ahora.
+- Rotación automática: unos 10° externos en los últimos 30° (Neumann); Norkin da 10–15°.
+- Gemelos como sinergistas débiles de la flexión de rodilla.
+- Topes de dorsiflexión con rodilla extendida y flexionada (sin cifra medida para la extendida).
+- Tráileres `video\n1c_*.mp4`, `n2c_*.mp4`; mosaicos `mosaico\mosaico_n1c.png`, `mosaico_n2.png`.
+
+## Tronco y muslo (bloques anteriores)
+- Lordosis máxima de la mujer en L1–L2 (W9); T5 como vértebra de la cintura escapular.
+- Excepción 7 del bíceps largo (C3); excepciones E-C2-1…6 de la pata de ganso.
+- Eje torácico 55 %, fracciones 62/38 y 45/55, T12–L1 (sin cita).
+
+## Pendientes generales (`PENDIENTES_WEB.md`)
+- 4.4: guía `docs/REVISION_PROFESIONAL.md` (anatomista o fisioterapeuta).
+- 5.5: prueba en un móvil real (`docs/PRUEBA_MOVIL.md`).
