@@ -22,6 +22,9 @@ F = {
 }
 NOTA = {'es': ' Modelo del NIH 3D (3DPX-002432, CC BY): utrículo y sáculo no se separan del vestíbulo; los canales semicirculares son piezas aparte.',
         'en': ' NIH 3D model (3DPX-002432, CC BY): utricle and saccule are not separated from the vestibule; the semicircular canals are separate pieces.'}
+# la cóclea ya no es la del NIH (resonancia: dos masas sin espiral): se modela a partir de los libros (tools/oido_nih/coclea.py)
+NOTA_C = {'es': ' Cóclea modelada a partir de Drake et al., Gray. Anatomía para estudiantes (cap. 8: dos vueltas y media o dos vueltas y tres cuartos), Snell, Anatomía clínica (dos vueltas y media, estructura cónica) y Latarjet, Anatomía humana (tubo óseo de 1,5 a 2 mm de diámetro): 2,5 vueltas, 4,8 mm de alto y 9,1 mm de diámetro en la base, con escala vestibular y escala timpánica separadas por la lámina espiral y unidas en el helicotrema. Esos libros no dan la altura ni el diámetro de la base: se tomaron de la cóclea previa del atlas. Es un esquema: sin membrana basilar, órgano de Corti ni ventana redonda. Su sitio y su eje siguen el oído interno del NIH 3D (3DPX-002432, CC BY), cuya cóclea, de resonancia, no separa las vueltas.',
+          'en': ' Cochlea modelled from Drake et al., Gray\'s Anatomy for Students (ch. 8: two and a half or two and three-quarter turns), Snell, Clinical Anatomy (two and a half turns, conical structure) and Latarjet, Human Anatomy (bony tube 1.5 to 2 mm in diameter): 2.5 turns, 4.8 mm high and 9.1 mm across the base, with a scala vestibuli and a scala tympani separated by the spiral lamina and joined at the helicotrema. Those books do not give the height or the base diameter: they were taken from the atlas\'s previous cochlea. It is a schematic: no basilar membrane, organ of Corti or round window. Its position and axis follow the NIH 3D inner ear (3DPX-002432, CC BY), whose MRI cochlea does not separate the turns.'}
 def rw(f, fn):
     j = json.load(open(f, encoding='utf-8')); fn(j)
     open(f, 'w', encoding='utf-8').write(json.dumps(j, **CFG))
@@ -36,8 +39,11 @@ uni = {en: (es, la) for h, en, es, la, lado in H}
 rw('data/catalog.json', cat)
 rw('data/info.json', lambda j: [j['rest'].__setitem__(en, ficha(en, 'es', *uni[en])) for en in uni])
 rw('data/info_en.json', lambda j: [j.__setitem__('rest|' + en, ficha(en, 'en', *uni[en])) for en in uni])
-def nota(d, l):
-    if NOTA[l] not in d['descripcion']: d['descripcion'] += NOTA[l]
-rw('data/info.json', lambda j: [nota(j['rest'][k], 'es') for k in ('Cochlea', 'Vestibule')])
-rw('data/info_en.json', lambda j: [nota(j['rest|' + k], 'en') for k in ('Cochlea', 'Vestibule')])
+def nota(d, l, k='V'):
+    if k == 'C':
+        d['descripcion'] = d['descripcion'].replace(NOTA[l], '')
+        if NOTA_C[l] not in d['descripcion']: d['descripcion'] += NOTA_C[l]
+    elif NOTA[l] not in d['descripcion']: d['descripcion'] += NOTA[l]
+rw('data/info.json', lambda j: [nota(j['rest'][k], 'es', 'C' if k == 'Cochlea' else 'V') for k in ('Cochlea', 'Vestibule')])
+rw('data/info_en.json', lambda j: [nota(j['rest|' + k], 'en', 'C' if k == 'Cochlea' else 'V') for k in ('Cochlea', 'Vestibule')])
 print('catálogo y fichas escritos:', [h[0] for h in H])
