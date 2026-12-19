@@ -62,6 +62,7 @@ function medBuild(){const s=SYS.nervioso_central;if(!MED.geo||!s||s.state!=='loa
   for(const id of MED.ids){if(byId[id])continue;const c=entry(id);if(!c)continue;const m=new THREE.Mesh(MED.geo[id],matFor('nervioso_central',c.ins,''));m.userData={c,sys:'nervioso_central',state:'',nuevo:true};m.userData.medp=true;/* sin applyTint: el tinte por tejido lavaba el color propio de cada tracto en la tapa del corte */s.group.add(m);meshes.push(m);byId[id]=m;ch=true;}
   if(ch){s.count=s.group.children.length;try{renderSysList();}catch(e){}}return true;}
 function medOpen(){if(MED.on){medFront();return;}
+  try{if(typeof PCR!=='undefined'&&PCR.on)pcrClose();}catch(e){}
   try{if(typeof amStop==='function')amStop();}catch(e){}
   MED.on=true;document.body.classList.add('medon');if(isPhone()){MED.sheet0=sheetState;setSheet('mini');}/* teléfono: la hoja inferior baja a su barra para no tapar la ventana 2D ni el selector */
   MED.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),iso:[isoSet,isoOnly],hid:new Set(hiddenIds),sel:selected&&selected.m};

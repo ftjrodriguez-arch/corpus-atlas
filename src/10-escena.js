@@ -117,7 +117,7 @@ function baseMat(kk,variant,noTint){
 function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
   if(MAT[key]) return MAT[key];
-  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|agp|t|p|o|n|b)$/.test(state||''));
+  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|agp|t|p|o|n|b)$/.test(state||'')||/^pc[0-9a-f]{6}$/.test(state||''));
   if(state==='sel'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.5;}
   if(state==='ag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}
   if(state==='sq'){m.color=lin('#e23fbf');m.emissive=lin('#ff1fb4');m.emissiveIntensity=.45;}/* sentadilla: músculos activos en magenta */
@@ -131,6 +131,8 @@ function matFor(k,ins,state){
   if(state==='an'){m.color=lin('#4f8df5');m.emissive=lin('#1457ff');m.emissiveIntensity=.12;}
   /* B11.7: color propio de una pieza de la médula por niveles: «mc» + hex */
   if(/^mc[0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=.2;}
+  /* B11.8: color plano de una pieza de los pares craneales: «pc» + hex (sin la textura del tejido) */
+  if(/^pc[0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=.45;if(m.isMeshPhysicalMaterial){m.sheen=0;}}
   if(state==='memb'){m.userData.memb=true;}
   if(state==='semi'){m.userData.semi=true;}
   if(state==='ghost'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.25;m.userData.ghost=true;}

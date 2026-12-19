@@ -66,6 +66,7 @@ const PARTES = [
   ['70-modulos-de-articulaciones.js', '/* ◆ módulos de articulaciones */'],
   ['70b-medula-por-niveles.js', '/* ◆ médula espinal por niveles'],
   ['70c-willis-y-territorios.js', '/* ◆ polígono de Willis y territorios'],
+  ['70d-pares-craneales.js', '/* ◆ pares craneales'],
   ['71-tras-los-modulos.js', '/* ◆ fin de los módulos de articulaciones */'],
   ['80-app-instalable.html', '</script>\n\n<style>'],
 ];
