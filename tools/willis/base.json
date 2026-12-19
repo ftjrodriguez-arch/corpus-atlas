@@ -1,0 +1,4 @@
+{"_doc":"Anillos medidos en las mallas de Z-Anatomy ya cargadas en la app (mm, coordenadas del atlas; x<0 = derecha del paciente). Los escribió la medición de B11.9 (X:/tmp/corpus-v173/FINAL/B11/willis/p6.js).",
+ "aca_extremo":{"c":[-3.97,1619.17,30.09],"r":0.92,"dir":[7.62,13.09,7.72],"nota":"extremo distal (apertura) de n2715; n2717 es su espejo en x"},
+ "pcom_inicio":{"c":[-5.09,1606.37,9.38],"r":0.75,"nota":"anillo de n2315 sobre la cerebral posterior (se conserva)"},
+ "cic_terminal":{"c":[-10.56,1603.31,21.87],"r":1.59,"nota":"anillo terminal de la carótida interna n2312 (de donde salen M1 y A1)"}}

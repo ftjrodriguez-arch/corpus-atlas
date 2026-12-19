@@ -58,6 +58,7 @@ const MEMB=/^(Pleura|Spinal dura|Pericardium|Peritoneum)$|cornea|conjunctiva|aqu
 function setState(m,st){m.userData.state=st;m.material=matFor(m.userData.sys,m.userData.c.ins,st===''&&MEMB.test(m.userData.c.en)?'memb':st===''&&SEMI.test(m.userData.c.en)?'semi':st);}
 function refreshState(m){const u=m.userData;const st=u.sel&&u.ghost?'ghost':u.sel?'sel':u.hint?(u.pzh?'pzh':'hint'):u.ex?u.ex:u.lv>0.05?'lv'+Math.min(5,1+Math.floor(u.lv*5)):u.sq?'sq':u.ag?'ag':u.an?'an':'';if(st!==u.state) setState(m,st);}
 function select(m,point){
+  if(m&&typeof WIL!=='undefined'&&WIL.on&&wilPick(m))return;/* B11.9: con el polígono de Willis abierto, tocar una arteria muestra su territorio u ocluye */
   if(m&&!INFO_REQ)loadInfoMain();
   stopTools();clearLm();
   if(selected){selected.m.userData.sel=false;selected.m.userData.ghost=false;refreshState(selected.m);}

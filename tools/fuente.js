@@ -65,6 +65,7 @@ const PARTES = [
   ['63-progreso-ecoe-protocolos.js', '/* ───── Guardar y cargar el progreso en un archivo'],
   ['70-modulos-de-articulaciones.js', '/* ◆ módulos de articulaciones */'],
   ['70b-medula-por-niveles.js', '/* ◆ médula espinal por niveles'],
+  ['70c-willis-y-territorios.js', '/* ◆ polígono de Willis y territorios'],
   ['71-tras-los-modulos.js', '/* ◆ fin de los módulos de articulaciones */'],
   ['80-app-instalable.html', '</script>\n\n<style>'],
 ];
