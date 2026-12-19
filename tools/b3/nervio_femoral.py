@@ -12,6 +12,7 @@ LARGO = 0.080     # m bajo el ligamento inguinal: tramo del triángulo femoral c
 CONO = 0.090      # m: más abajo el desplazamiento vuelve con suavidad (smoothstep) al trazado original; el safeno pasa a la cara anterior de la arteria (Latarjet PDF 884)
 DZ = 0.012        # m: en el cono el nervio se adelanta (+z) con un seno, para pasar por delante de la arteria sin tocarla
 DSUP = 0.008      # m: separación mínima centro a centro nervio-arteria en cualquier altura (radio de la arteria ~5 mm + el nervio ~2 mm + holgura); las mallas originales se solapaban
+SUAVE = 16        # muestras (mm) de la gaussiana que alisa el eje del nervio (sin codos): el eje se alisa y se vuelven a exigir las tres condiciones
 DMIN = 0.013      # m, centro a centro lateral entre nervio y arteria (a la altura del ligamento ya hay 13 mm; la lámina de fascia del iliopsoas los separa)
 PAR = {'n3215': ('n2479', 'n2652', -1.0, 'n1649', 'n1828', 'n1795'), 'n3217': ('n2481', 'n2655', +1.0, 'n1648', 'n1829', 'n1797')}
 CLAR = 0.003      # m: holgura entre el nervio y el sartorio (por detrás de él, sobre el iliaco: Snell PDF 949; Netter PDF 538)
@@ -80,7 +81,31 @@ def main():
                 if len(zi): nuevo = max(nuevo, zi.max() + 0.002)
                 cz[i] = min(0, nuevo - cq[i, 2])
         cz = -gaussian_filter1d(maximum_filter1d(-cz, 7), 3); cz = np.minimum(cz, 0)
-        Q[:, 2] += np.interp(Q[:, 1], ys, cz); out[k] = {'pos': Q.ravel().tolist(), 'idx': raw[k]['idx'], 'col': raw[k]['col']}
+        Q[:, 2] += np.interp(Q[:, 1], ys, cz)
+        # alisado del eje: curvatura continua (sin codos). El eje alisado se corrige otra vez con las tres condiciones (lateral a la arteria en el tramo, 8 mm de la arteria,
+        # por detrás del sartorio) y se vuelve a alisar; el desplazamiento resultante (respecto al eje ya corregido) se aplica a los vértices según la altura.
+        c1 = eje(Q, ys); cx, cz2 = c1[:, 0].copy(), c1[:, 2].copy(); ven = np.clip(1 - np.maximum(0, np.maximum(0.70 - ys, ys - 0.93)) / 0.06, 0, 1)
+        iy_fin = ifin
+        for rep in range(5):
+            cx = cx + ven * (gaussian_filter1d(cx, SUAVE, mode='nearest') - cx); cz2 = cz2 + ven * (gaussian_filter1d(cz2, SUAVE, mode='nearest') - cz2)
+            lat3 = s * (cx - ca[:, 0]); nec = np.where(en & (np.arange(len(ys)) >= iy_fin), np.maximum(0, DMIN - lat3), 0)
+            cx = cx + s * (gaussian_filter1d(maximum_filter1d(nec, 7), 2) + (nec > 1e-4) * 0.0003)
+            v = np.stack([cx - ca[:, 0], cz2 - ca[:, 2]], 1); dd = np.linalg.norm(v, axis=1); u = v / np.maximum(dd, 1e-6)[:, None]; u[dd < 1e-4] = (0, 1)
+            nec = np.where(en, np.maximum(0, DSUP - dd), 0); nec = gaussian_filter1d(maximum_filter1d(nec, 7), 2) + (nec > 1e-4) * 0.0003
+            cx = cx + nec * u[:, 0]; cz2 = cz2 + nec * u[:, 1]
+            for i, y in enumerate(ys):
+                if not (ylig - HASTA <= y <= ylig + 0.01): continue
+                zz = zs(MU[ksa], cx[i], y)
+                if len(zz) >= 2 and zz.min() - CLAR - 0.002 < cz2[i] < zz.max() + CLAR:
+                    nuevo = zz.min() - CLAR - 0.002; zi = zs(MU[kil], cx[i], y)
+                    if len(zi): nuevo = max(nuevo, zi.max() + 0.002)
+                    cz2[i] = min(cz2[i], nuevo)
+        Q[:, 0] += np.interp(Q[:, 1], ys, cx - c1[:, 0]); Q[:, 2] += np.interp(Q[:, 1], ys, cz2 - c1[:, 2])
+        def giro(P_):   # giro máximo (grados) del eje entre tramos de 2 cm, en y 0,66-1,00
+            e = eje(P_, ys); m = (ys > 0.66) & (ys < 1.00); e = e[m][::20][:, [0, 1, 2]]; d = np.diff(e, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]
+            return float(np.degrees(np.arccos(np.clip((d[1:] * d[:-1]).sum(1), -1, 1))).max())
+        inf.append('  [eje] giro máximo del eje entre tramos de 2 cm (y 0,66-1,00): original %.1f°, antes del alisado %.1f°, ahora %.1f°' % (giro(P), giro(P + (Q - P) * 0 + np.stack([np.interp(P[:, 1], ys, c1[:, 0] - cn[:, 0]), 0 * P[:, 1], np.interp(P[:, 1], ys, c1[:, 2] - cn[:, 2])], 1)), giro(Q)))
+        out[k] = {'pos': Q.ravel().tolist(), 'idx': raw[k]['idx'], 'col': raw[k]['col']}
         cn2 = eje(Q, ys)
         inf.append('%s (%s): desplazamiento máximo %.1f mm; vértices movidos %d' % (k, 'der.' if s < 0 else 'izq.', 1000 * f.max(), int((np.abs(Q - P).max(1) > 1e-5).sum())))
         for nom, y in (('nivel del ligamento inguinal', ylig), ('3 cm por debajo', ylig - 0.03), ('6 cm por debajo', ylig - 0.06), ('8 cm por debajo (fin del tramo)', ylig - 0.08), ('9 cm por debajo', ylig - 0.09), ('12 cm por debajo', ylig - 0.12), ('15 cm por debajo', ylig - 0.15), ('20 cm por debajo', ylig - 0.20)):

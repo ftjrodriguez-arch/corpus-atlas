@@ -87,11 +87,15 @@ for a, b, c in tri:
     nb[a] |= {b, c}; nb[b] |= {a, c}; nb[c] |= {a, b}
 Zs0 = Zs.copy(); Zs = np.array([min(Zs0[i], *[Zs0[j] for j in nb[i]]) if nb[i] else Zs0[i] for i in range(len(Zs0))])   # lo más posterior de la vecindad: así no asoma la superficie entre vértices
 Zl = Zs.copy()
-for _ in range(6):
+for _ in range(12):
     Zl = np.array([0.5 * Zl[i] + 0.5 * np.mean([Zl[j] for j in nb[i]]) if nb[i] else Zl[i] for i in range(len(Zl))])
 # anclaje al peroné: en los 10 mm de abajo del tronco la cara anterior se hunde 0,8 mm en el hueso (inserción), subiendo a la holgura normal
-fu = np.interp(P2[:, 1], [0.4045, 0.4165], [-0.0008, FUERA])
-Zf = np.minimum(Zl, Zs) - fu; Zb = Zf - GROSOR
+fu = np.interp(P2[:, 1], [0.4045, 0.4165], [-0.0016, FUERA])
+# extremos de las ramas lateral y medial: el grosor baja a 0,25 mm y la cara anterior se apoya en la superficie en los últimos 8 mm (sin bloque plano ni escalón sobre el oblicuo)
+EXT = np.array([RAMAS['medial'][0][-1], RAMAS['lateral'][0][-1]]); de = np.min([np.linalg.norm(P2 - e_, axis=1) for e_ in EXT], axis=0)
+e1 = np.clip(1 - de / 0.008, 0, 1); e1 = e1 * e1 * (3 - 2 * e1)
+fu = fu * (1 - e1); gro = GROSOR - (GROSOR - 0.00025) * e1
+Zf = np.minimum(Zl, Zs) - fu; Zb = Zf - gro
 n = len(P2)
 Pos = np.vstack([np.stack([X, Y, Zf], 1), np.stack([X, Y, Zb], 1)])
 # la cara anterior (hacia el hueso, normal +z) es antihoraria vista desde +z; la posterior (normal -z), horaria
