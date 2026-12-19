@@ -31,8 +31,8 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 ## B2. Riñón y oído interno con modelos libres (6.1)
 | N.º | Tarea | Estado |
 |---|---|---|
-| B2.1 | Identificar qué mallas vienen de los modelos no comerciales (cóclea n3285/n3286, riñones n3551/n3552 y vecinas) | ⬜ |
-| B2.2 | Candidatos: riñón HRA v1.4 (CC BY 4.0) o BodyParts3D (CC BY 4.0); oído interno BodyParts3D o NIH 3D 3DPX-002432 (CC BY). Comprobar licencia en su página oficial y descargar de la fuente oficial | ⬜ |
+| B2.1 | Identificar qué mallas vienen de los modelos no comerciales (cóclea n3285/n3286, riñones n3551/n3552 y vecinas) | ✅ candidatas: riñón n3551/n3552 + pelvis n3555/n3556; oído n3283–n3286 (`FINAL\B2\FUENTES_B2.md`) |
+| B2.2 | Candidatos: riñón HRA v1.4 (CC BY 4.0) o BodyParts3D (CC BY 4.0); oído interno BodyParts3D o NIH 3D 3DPX-002432 (CC BY). Comprobar licencia en su página oficial y descargar de la fuente oficial | ✅ riñón HRA (CC BY 4.0, LICENSE del repositorio); oído NIH 3D 3DPX-002432 (CC BY), descargados |
 | B2.3 | Ajustar al atlas (como `tools/hra14/construir.py`): vasos, uréteres, cortes, cuerpo de mujer; Draco; fichas; `ATTRIBUTION.md` y `LICENSE-DATA.md` sin la excepción | ⬜ |
 
 ## B3. Rodilla, tobillo y mano (lo que quedó de N0–N2)
@@ -81,6 +81,18 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 |---|---|---|
 | B8.1 | 4.1: 104 datos de `artic.json` por contrastar con los libros | ⬜ |
 | B8.2 | W5: fuente libre del reparto torácico | ⬜ |
+
+## B10. Ideas del vídeo de Instagram (2026-12-19, reel de drcarlosandresgarcia sobre un atlas con IA)
+Visto sin audio, solo fotogramas: silueta del cuerpo con órganos → acercamiento continuo al intestino → vuelo por la luz →
+borde en cepillo del duodeno (rótulo en inglés), iris en primer plano, válvula con cuerdas tendinosas, fibras musculares;
+galería de escenas en cuadrícula. Parece vídeo generado, no un modelo interactivo: Corpus lo haría con mallas reales y rigor.
+| N.º | Tarea | Estado |
+|---|---|---|
+| B10.1 | «Viaje de escala»: del órgano del atlas a su tejido y su célula, como `micro/acino.html`. Primeros: vellosidad intestinal y borde en cepillo, nefrona (con el riñón de B2), sarcómero (fascículo → fibra → miofibrilla), osteona. Modelado en Blender, nada de primitivas | ⬜ |
+| B10.2 | Vista endoscópica: cámara dentro de la luz (tráquea y bronquios, esófago, colon) con las mallas existentes y rótulos | ⬜ |
+| B10.3 | Válvulas cardíacas con cuerdas tendinosas y músculos papilares (enlaza con B1: faltan las cuerdas) | ⬜ |
+| B10.4 | Galería «Explorar»: cuadrícula de escenas con miniatura (módulos, tráileres, micro, cortes) como puerta de entrada | ⬜ |
+| B10.5 | Ojo en primer plano (iris, pupila, capas de la retina) sobre el ojo HRA de v169 | ⬜ |
 
 ## B9. Preparar la publicación (sin publicar)
 | N.º | Tarea | Estado |
