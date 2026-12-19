@@ -94,6 +94,33 @@ galería de escenas en cuadrícula. Parece vídeo generado, no un modelo interac
 | B10.4 | Galería «Explorar»: cuadrícula de escenas con miniatura (módulos, tráileres, micro, cortes) como puerta de entrada | ⬜ |
 | B10.5 | Ojo en primer plano (iris, pupila, capas de la retina) sobre el ojo HRA de v169 | ⬜ |
 
+## B11. Cerebro y neurociencia interactivos (pedido del usuario, 2026-12-19)
+«Un regalo para estudiantes de medicina, fisioterapia y salud»: buenas referencias, análisis e interpretación, fuentes citadas.
+Fuentes libres: OpenStax Anatomy & Physiology 2e (CC BY 4.0), Gray 1918 (dominio público), Brainder (CC BY-SA 3.0), HRA (CC BY 4.0),
+Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos de acceso abierto en PubMed Central; libros del usuario para datos.
+| N.º | Tarea | Estado |
+|---|---|---|
+| B11.0 | Especificación (contenido, fuentes con cita, piezas que existen y faltan, diseño de cada escena) → `X:\tmp\corpus-v173\FINAL\B11\ESPEC_NEURO.md` | ⬜ |
+| B11.1 | Partes del cerebro: lóbulos, giros y surcos, núcleos basales, tálamo por núcleos, tronco del encéfalo, cerebelo, ventrículos; hombre igual que la mujer | ⬜ |
+| B11.2 | Cuerpo calloso y comisuras (anterior, posterior, fórnix) con sus fibras en cortes sagital y coronal | ⬜ |
+| B11.3 | Vías con cortes: corticoespinal (piramidal), columna dorsal–lemnisco medial, espinotalámica, visual, auditiva, cerebelosas; recorrido animado con cortes a cada nivel (corteza, cápsula interna, mesencéfalo, puente, bulbo, médula) | ⬜ |
+| B11.4 | Sinapsis (`micro/sinapsis.html`, como el acino): potencial de acción, vesículas, fusión por SNARE, liberación, receptor, recaptación; química y eléctrica | ⬜ |
+| B11.5 | Proteínas que se unen: receptor de acetilcolina con su ligando, complejo SNARE, canal de sodio (estructuras PDB citadas), animación del acoplamiento | ⬜ |
+| B11.6 | Neurona y glía: soma, dendritas, axón, mielina y nodos de Ranvier, astrocitos, oligodendrocitos, microglía | ⬜ |
+| B11.7 | Médula espinal en cortes por niveles (cervical, torácica, lumbar, sacra) con astas y cordones | ⬜ |
+| B11.8 | Pares craneales: origen aparente, recorrido y territorio | ⬜ |
+| B11.9 | Irrigación cerebral: polígono de Willis y territorios de las arterias cerebrales en cortes | ⬜ |
+
+## B12. Más partes interactivas del cuerpo
+| N.º | Tarea | Estado |
+|---|---|---|
+| B12.1 | Corazón: ciclo cardíaco con válvulas, cuerdas y sistema de conducción (enlaza B10.3) | ⬜ |
+| B12.2 | Nefrona y filtración (enlaza B2 y B10.1) | ⬜ |
+| B12.3 | Digestión: del bolo al borde en cepillo, peristaltismo (enlaza B10.1/B10.2) | ⬜ |
+| B12.4 | Contracción muscular: puentes cruzados actina-miosina (enlaza B10.1) | ⬜ |
+| B12.5 | Visión: del ojo a la corteza occipital (enlaza B10.5 y B11.3) | ⬜ |
+| B12.6 | Audición y equilibrio con el oído interno nuevo (enlaza B2.3b) | ⬜ |
+
 ## B9. Preparar la publicación (sin publicar)
 | N.º | Tarea | Estado |
 |---|---|---|
