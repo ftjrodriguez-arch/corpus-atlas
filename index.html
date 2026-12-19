@@ -1484,7 +1484,7 @@ const MALE_ONLY=/testicular|of penis|penile|cremaster|spermatic|scrot|prostat|^U
 /* músculos nuevos modelados sobre la pelvis, la columna lumbar y el fémur masculinos (que la mujer tiene con otra forma): en el cuerpo de mujer se ocultan; del periné se usan los suyos (gBsp*, gIsc*, gSTP*) */
 const /* x52–x63 (músculos menores de cuello, laringe, órbita, tórax y codo) quedan fuera de la deformación pélvica femenina:
    el cuerpo de mujer usa ahí el mismo esqueleto, así que se muestran tal cual */
-MALE_NEW=new Set(['x29','x30','x31','x32','x33','x34','x37','x38']);
+MALE_NEW=new Set(['x29','x30','x31','x32','x33','x34','x37','x38','h28','h29','h30','h31','h32','h33','h34','h35']);
 const isFemLayer=k=>!!k&&(k.startsWith('f_')||sexOf(k)==='f');
 const saved=store.get('sys',null);
 if(saved) for(const k in saved) if(SYS[k]){SYS[k].on=!!saved[k].on;SYS[k].op=+saved[k].op||1;}
@@ -1770,6 +1770,7 @@ function applyFemGeo(){for(const m of meshes){const u=m.userData;if(!u.geoF)cont
   if(m.geometry===want)continue;if(u.rest){m.geometry.attributes.position.array.set(u.rest);m.geometry.attributes.normal.array.set(u.restN);m.geometry.attributes.position.needsUpdate=true;m.geometry.attributes.normal.needsUpdate=true;}
   if(BODY==='f'&&!u.geoM){if(u.lrGeo){unswapGeo(m);}u.geoM=m.geometry;}
   m.geometry=want;applyTint(m);u.rest=null;u.restN=null;geoChanged(m);deformed.delete(m);}
+  if(BODY!=='f'&&typeof hra14Apply==='function')try{hra14Apply();}catch(e){}
   if(typeof applyPose==='function')applyPose();}
 function setVattr(geo,src){const n=geo.attributes.position.count;let a;
   if(src&&src.count===n){a=new Uint8Array(n*3);const s=src.array;if(s instanceof Uint8Array&&src.itemSize===3)a.set(s);else for(let i=0;i<n;i++){a[i*3]=Math.round(src.getX(i)*255);a[i*3+1]=Math.round(src.getY(i)*255);a[i*3+2]=Math.round(src.getZ(i)*255);}}
@@ -1786,6 +1787,7 @@ const TDOM={nervioso_central:'on',nervioso_periferico:'n',arterial:'cV',venoso:'
 /* espacios con líquido cefalorraquídeo (también los usa la superficie de los cortes) */
 const LCR=/\b(lateral|third|fourth) ventricle\b|^Aqueduct of midbrain|^Cerebral aqueduct|^Central canal/i;
 const TINT=[
+ [/^Renal pyramids/i,'#8a2e2a',1],[/^Renal papillae/i,'#e9c9b0',1],[/^Renal columns/i,'#c8604a',1],[/^Renal cortex/i,'#d9694f',1],
  [/^Macula lutea|^Fovea/i,'#c9a24a',1,0,'o'],[/^Optic disc/i,'#e7c9a8',1,0,'o'],[/^Ciliary (muscle|processes)/i,'#6b3a30',1,0,'o'],[/^Zonular/i,'#e6e2d6',1,0,'o'],[/^Trabecular meshwork|^Schlemm|^Scleral venous sinus/i,'#b9a89a',1,0,'o'],[/^Limbus/i,'#d9d4c8',1,0,'o'],[/^Bulbar conjunctiva/i,'#e9c9c2',1,0,'o'],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
  [/^(Sclera)$/,'#f3efe6',1,0,'o'],[/^Iris/,'#5a3a1f',1,0,'o'],[/^Lens/,'#e6dcae',.9,0,'o'],[/^Cornea/,'#e9eef0',.6,0,'o'],[/^Retina|eyeball/i,'#efe7dd',.8,0,'o'],
  [/tooth|incisor|canine|premolar|molar|dental/i,'#f2ecdc',1,0,'h'],[/costal cartilage|cartilage of|thyroid cartilage|cricoid|arytenoid|corniculate|epiglott|nasal cartilage|septal cartilage|alar cartilage/i,'#c9d7dd',.9,0,'h'],
@@ -1865,17 +1867,21 @@ function trqAdj(g){const a=g.attributes.position,n=a.count,N=12;let y0=9,y1=-9;f
   const L=S.map((s,k)=>[(k+.5)/N,(s[0]+s[1])/2,s[2]-(s[1]-s[0])/2]).filter((r,k)=>S[k][0]<9);
   const fit=j=>{let x=0,y=0,xx=0,xy=0;for(const r of L){x+=r[0];y+=r[j];xx+=r[0]*r[0];xy+=r[0]*r[j];}const m=(L.length*xy-x*y)/(L.length*xx-x*x);return [m,(y-m*x)/L.length];},fx=fit(1),fz=fit(2);
   for(let i=0;i<n;i++){const t=(a.getY(i)-y0)/(y1-y0),dx=a.getX(i)-(fx[0]*t+fx[1]),dz=a.getZ(i)-(fz[0]*t+fz[1]),r=Math.hypot(dx,dz)||1,c=Math.max(0,dz/r)*.0016;a.setXYZ(i,a.getX(i)+dx/r*c,a.getY(i),a.getZ(i)+dz/r*c);}a.needsUpdate=true;}
-const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico']};
+/* B2.3a: riñón del hombre del HRA v1.2 (CC BY 4.0, data/rinon_hra.glb, tools/rinon_hra): sustituye n3551/n3552 y n3555/n3556 y añade
+   corteza, columnas, pirámides y papilas (h28–h35). Va por la misma vía; se carga con el sistema urinario. En el cuerpo de mujer
+   (BODY 'f') el riñón es el suyo (geoF): solo se guarda la malla nueva como la de hombre (geoM) para cuando se vuelva a él. */
+const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico','urinario'],files:['data/hra14.glb','data/rinon_hra.glb']};
 function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
   for(const id in HRA14.geo){const r=CAT[id];if(!r)continue;const k=r[4],s=SYS[k];if(!s||s.state!=='loaded'||!s.group)continue;const geo=HRA14.geo[id];let m=byId[id];
+    if(m&&m.userData.geoF){if(BODY!=='f'&&m.geometry!==geo){HRGEO[id]=geo;HRA.ids.add(id);m.userData.geoM=geo;for(const q in HR){const i=HR[q].ids.indexOf(id);if(i>=0)HR[q].ids.splice(i,1);}swapGeo(m,geo);ch=true;}else if(BODY==='f')m.userData.geoM=geo;continue;}
     if(m){if(HRGEO[id]===geo)continue;for(const q in HR){const i=HR[q].ids.indexOf(id);if(i>=0)HR[q].ids.splice(i,1);}
       HRGEO[id]=geo;HRA.ids.add(id);if(m.geometry!==geo)swapGeo(m,geo);ch=true;}
     else{const c=entry(id);m=new THREE.Mesh(geo,matFor(k,c.ins,MEMB.test(c.en)?'memb':SEMI.test(c.en)?'semi':''));m.userData={c,sys:k,state:'',nuevo:true};
       applyTint(m);s.group.add(m);meshes.push(m);byId[id]=m;HRA.ids.add(id);s.count=s.group.children.length;ch=true;}}
   if(ch){applySystems();renderSysList();if(currentTab==='mov'){try{prepWeights();applyPose();applyAgonists();}catch(e){}}try{DRAW.t=0;}catch(e){}}}
-function hra14Load(){if(!HRA14.p)HRA14.p=fetch('data/hra14.glb').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
-   .then(g=>{const G={};g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const id=CAT[o.name]?o.name:(o.parent&&CAT[o.parent.name]?o.parent.name:null);if(!id)return;
-       const geo=o.geometry;if(id==='h27')trqAdj(geo);setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;geo.userData.hra=true;G[id]=geo;});HRA14.geo=G;})
+function hra14Load(){if(!HRA14.p)HRA14.p=Promise.all(HRA14.files.map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).catch(e=>{console.warn('HRA14',f,e);return null;})))
+   .then(gs=>{const G={};for(const g of gs){if(!g)continue;g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const id=CAT[o.name]?o.name:(o.parent&&CAT[o.parent.name]?o.parent.name:null);if(!id)return;
+       const geo=o.geometry;if(id==='h27')trqAdj(geo);setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;geo.userData.hra=true;G[id]=geo;});}HRA14.geo=G;})
    .catch(e=>{console.warn('HRA14',e);HRA14.p=null;});
   return (HRA14.p||Promise.resolve()).then(()=>hra14Apply());}
 /* Cambio de malla con una postura a la vista (Movimiento). Al llegar (o quitarse) la alta resolución cambian los huesos (BONEV): todas
