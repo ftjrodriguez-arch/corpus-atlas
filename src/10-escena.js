@@ -111,13 +111,13 @@ function baseMat(kk,variant,noTint){
   else if(RICH){m.sheen=0.35;m.sheenRoughness=0.6;m.sheenColor=lin('#ffd8c6');}
   const kind=k==='oseo'?'bone':k==='muscular'?'muscle':(k==='piel'||(SYS[k]&&SYS[k].base==='piel'))?'skin':k==='arterial'?'artery':k==='venoso'?'vein':k==='nervioso_periferico'?'nerve':BS(k)==='articular'?'lig':['digestivo','urinario','respiratorio','reproductor','endocrino'].includes(k)?'visc':'soft';
   if(kind==='skin'){m.roughness=0.58;}
-  if(k!=='importado'){m.extensions={derivatives:true};const gk=GRAYK[k]||GRAYK[kind]||GRAYK.soft;m.onBeforeCompile=sh=>corpusShader(sh,kind,noTint,gk);m.customProgramCacheKey=()=>'ck4_'+kind+(noTint==='a'?'_a':noTint?'_n':'')+gk.join('_')+(clipArr.length?'_c':'');}
+  if(k!=='importado'){m.extensions={derivatives:true};const gk=GRAYK[k]||GRAYK[kind]||GRAYK.soft;m.onBeforeCompile=sh=>corpusShader(sh,kind,noTint,gk);m.customProgramCacheKey=()=>'ck4_'+kind+(noTint==='a'?'_a':noTint==='p'?'_p':noTint?'_n':'')+gk.join('_')+(clipArr.length?'_c':'');}
   if(INS){/* v173: las áreas están pegadas al hueso y de lejos se veían a manchas */m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-8;}m.userData.baseSide=m.side;return m;
 }
 function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
   if(MAT[key]) return MAT[key];
-  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|agp|t|p|o|n|b)$/.test(state||'')||/^pc[0-9a-f]{6}$/.test(state||''));
+  const m=baseMat(k,ins==='origen'?'o':'e',/^p[ct][0-9a-f]{6}$/.test(state||'')?'p':state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|agp|t|p|o|n|b)$/.test(state||'')||/^pc[0-9a-f]{6}$/.test(state||''));
   if(state==='sel'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.5;}
   if(state==='ag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}
   if(state==='sq'){m.color=lin('#e23fbf');m.emissive=lin('#ff1fb4');m.emissiveIntensity=.45;}/* sentadilla: músculos activos en magenta */
@@ -132,14 +132,14 @@ function matFor(k,ins,state){
   /* B11.7: color propio de una pieza de la médula por niveles: «mc» + hex */
   if(/^mc[0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=.2;}
   /* B11.8: color plano de una pieza de los pares craneales: «pc» + hex (sin la textura del tejido) */
-  if(/^pc[0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=.45;if(m.isMeshPhysicalMaterial){m.sheen=0;}}
+  if(/^p[ct][0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=state.slice(2)==='7d838d'?.12:.45;/* gris de «lo que falla»: casi sin brillo propio para no lavarse a blanco */if(m.isMeshPhysicalMaterial){m.sheen=0;}if(state[1]==='t')m.userData.semi2=true;}/* «pc»: color plano; «pt»: color plano semitransparente (territorio que taparía el nervio) */
   if(state==='memb'){m.userData.memb=true;}
   if(state==='semi'){m.userData.semi=true;}
   if(state==='ghost'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.25;m.userData.ghost=true;}
   MAT[key]=m;syncMat(m,key);return m;
 }
 const XRAY_SYS=['muscular','fascia','piel'];/* en la mujer la piel también se aclara en rayos X */let xray=false;
-function syncMat(m,key){const [k,,st]=key.split('|');const s=SYS[k];let op=m.userData.ghost?.32:s.op;if(m.userData.memb)op=Math.min(op,.2);if(m.userData.exf)op=Math.min(op,.15);if(m.userData.semi)op=Math.min(op,.42);if(xray&&XRAY_SYS.includes(BS(k))&&!st)op=Math.min(op,.14);m.opacity=op;m.transparent=op<.99;m.depthWrite=op>=.99;if(studio&&BS(k)==='piel'&&!clipArr.length){m.transparent=true;m.depthWrite=false;}
+function syncMat(m,key){const [k,,st]=key.split('|');const s=SYS[k];let op=m.userData.ghost?.32:s.op;if(m.userData.memb)op=Math.min(op,.2);if(m.userData.exf)op=Math.min(op,.15);if(m.userData.semi)op=Math.min(op,.42);if(m.userData.semi2)op=Math.min(op,.3);if(xray&&XRAY_SYS.includes(BS(k))&&!st)op=Math.min(op,.14);m.opacity=op;m.transparent=op<.99;m.depthWrite=op>=.99;if(studio&&BS(k)==='piel'&&!clipArr.length){m.transparent=true;m.depthWrite=false;}
   const want=clipArr.length?THREE.DoubleSide:m.userData.baseSide;if(m.side!==want){m.side=want;m.needsUpdate=true;}}
 function syncAllMats(){for(const key in MAT) syncMat(MAT[key],key);}
 const autoLite=(navigator.deviceMemory&&navigator.deviceMemory<=3)||((navigator.hardwareConcurrency||8)<=4&&matchMedia('(pointer:coarse)').matches);

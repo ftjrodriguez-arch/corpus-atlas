@@ -1121,7 +1121,10 @@ header .tools #phyBtn span{display:inline!important;font:600 12.5px var(--f-ui);
 #pcrPanel .plg{display:inline-flex;align-items:center;gap:4px}#pcrPanel .plg i{display:inline-block;width:10px;height:10px;border-radius:3px}#pcrPanel .pvar{margin:6px 0}#pcrPanel .pvar summary{cursor:pointer}
 
 #pcrPanel .pnum{flex-wrap:wrap;gap:3px}#pcrPanel .pnum button{min-width:34px;text-align:center;padding:4px 6px;font-weight:600}
-@media (max-width:879px){html body.mnav #stage #pcrPanel canvas{width:auto;max-width:100%;height:118px;margin:2px auto}#pcrPanel .pnum button{min-width:27px;padding:3px 4px;font-size:11px}#pcrPanel .pdef{max-height:92px;overflow:auto}html body.mnav #stage #pcrPanel{max-height:58%}}
+@media (max-width:879px){html body.mnav #stage #pcrPanel canvas{width:100%;max-width:100%;height:auto;max-height:none;margin:2px auto}#pcrPanel .pnum button{min-width:27px;padding:3px 4px;font-size:11px}#pcrPanel .pdef{max-height:92px;overflow:auto}html body.mnav #stage #pcrPanel{max-height:58%}}
+/* teléfono: el 3D ocupa la mitad de arriba; el panel, la de abajo (con desplazamiento propio) */
+@media (max-width:879px){html body.mnav #stage #pcrPanel{top:50%;bottom:calc(var(--mnav-h,64px) + 42px);height:auto;max-height:none}html body.mnav #stage #pcrPanel.pmin{top:auto;bottom:calc(var(--mnav-h,64px) + 42px)}#pcrPanel .pnum{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:2px}#pcrPanel .pnum button{flex:0 0 auto}}
+#pcrPanel .plg i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
 #embFrame{position:absolute;inset:8px;z-index:30;pointer-events:none}
 #embFrame iframe{position:absolute;left:0;right:0;top:0;bottom:48px;width:100%;height:calc(100% - 48px);border:0;display:block;border-radius:14px;background:#0b1120;border:1px solid rgba(127,127,127,.28);box-shadow:0 10px 40px rgba(0,0,0,.45);pointer-events:auto}
 #embFrame .acx{position:absolute;right:0;bottom:4px;pointer-events:auto}
@@ -1615,13 +1618,13 @@ function baseMat(kk,variant,noTint){
   else if(RICH){m.sheen=0.35;m.sheenRoughness=0.6;m.sheenColor=lin('#ffd8c6');}
   const kind=k==='oseo'?'bone':k==='muscular'?'muscle':(k==='piel'||(SYS[k]&&SYS[k].base==='piel'))?'skin':k==='arterial'?'artery':k==='venoso'?'vein':k==='nervioso_periferico'?'nerve':BS(k)==='articular'?'lig':['digestivo','urinario','respiratorio','reproductor','endocrino'].includes(k)?'visc':'soft';
   if(kind==='skin'){m.roughness=0.58;}
-  if(k!=='importado'){m.extensions={derivatives:true};const gk=GRAYK[k]||GRAYK[kind]||GRAYK.soft;m.onBeforeCompile=sh=>corpusShader(sh,kind,noTint,gk);m.customProgramCacheKey=()=>'ck4_'+kind+(noTint==='a'?'_a':noTint?'_n':'')+gk.join('_')+(clipArr.length?'_c':'');}
+  if(k!=='importado'){m.extensions={derivatives:true};const gk=GRAYK[k]||GRAYK[kind]||GRAYK.soft;m.onBeforeCompile=sh=>corpusShader(sh,kind,noTint,gk);m.customProgramCacheKey=()=>'ck4_'+kind+(noTint==='a'?'_a':noTint==='p'?'_p':noTint?'_n':'')+gk.join('_')+(clipArr.length?'_c':'');}
   if(INS){/* v173: las áreas están pegadas al hueso y de lejos se veían a manchas */m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-8;}m.userData.baseSide=m.side;return m;
 }
 function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
   if(MAT[key]) return MAT[key];
-  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|agp|t|p|o|n|b)$/.test(state||'')||/^pc[0-9a-f]{6}$/.test(state||''));
+  const m=baseMat(k,ins==='origen'?'o':'e',/^p[ct][0-9a-f]{6}$/.test(state||'')?'p':state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|agp|t|p|o|n|b)$/.test(state||'')||/^pc[0-9a-f]{6}$/.test(state||''));
   if(state==='sel'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.5;}
   if(state==='ag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}
   if(state==='sq'){m.color=lin('#e23fbf');m.emissive=lin('#ff1fb4');m.emissiveIntensity=.45;}/* sentadilla: músculos activos en magenta */
@@ -1636,14 +1639,14 @@ function matFor(k,ins,state){
   /* B11.7: color propio de una pieza de la médula por niveles: «mc» + hex */
   if(/^mc[0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=.2;}
   /* B11.8: color plano de una pieza de los pares craneales: «pc» + hex (sin la textura del tejido) */
-  if(/^pc[0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=.45;if(m.isMeshPhysicalMaterial){m.sheen=0;}}
+  if(/^p[ct][0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=state.slice(2)==='7d838d'?.12:.45;/* gris de «lo que falla»: casi sin brillo propio para no lavarse a blanco */if(m.isMeshPhysicalMaterial){m.sheen=0;}if(state[1]==='t')m.userData.semi2=true;}/* «pc»: color plano; «pt»: color plano semitransparente (territorio que taparía el nervio) */
   if(state==='memb'){m.userData.memb=true;}
   if(state==='semi'){m.userData.semi=true;}
   if(state==='ghost'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.25;m.userData.ghost=true;}
   MAT[key]=m;syncMat(m,key);return m;
 }
 const XRAY_SYS=['muscular','fascia','piel'];/* en la mujer la piel también se aclara en rayos X */let xray=false;
-function syncMat(m,key){const [k,,st]=key.split('|');const s=SYS[k];let op=m.userData.ghost?.32:s.op;if(m.userData.memb)op=Math.min(op,.2);if(m.userData.exf)op=Math.min(op,.15);if(m.userData.semi)op=Math.min(op,.42);if(xray&&XRAY_SYS.includes(BS(k))&&!st)op=Math.min(op,.14);m.opacity=op;m.transparent=op<.99;m.depthWrite=op>=.99;if(studio&&BS(k)==='piel'&&!clipArr.length){m.transparent=true;m.depthWrite=false;}
+function syncMat(m,key){const [k,,st]=key.split('|');const s=SYS[k];let op=m.userData.ghost?.32:s.op;if(m.userData.memb)op=Math.min(op,.2);if(m.userData.exf)op=Math.min(op,.15);if(m.userData.semi)op=Math.min(op,.42);if(m.userData.semi2)op=Math.min(op,.3);if(xray&&XRAY_SYS.includes(BS(k))&&!st)op=Math.min(op,.14);m.opacity=op;m.transparent=op<.99;m.depthWrite=op>=.99;if(studio&&BS(k)==='piel'&&!clipArr.length){m.transparent=true;m.depthWrite=false;}
   const want=clipArr.length?THREE.DoubleSide:m.userData.baseSide;if(m.side!==want){m.side=want;m.needsUpdate=true;}}
 function syncAllMats(){for(const key in MAT) syncMat(MAT[key],key);}
 const autoLite=(navigator.deviceMemory&&navigator.deviceMemory<=3)||((navigator.hardwareConcurrency||8)<=4&&matchMedia('(pointer:coarse)').matches);
@@ -2079,14 +2082,14 @@ function corpusShader(sh,kind,noTint,gk){
     .replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;vObj=position;\n#ifdef KP_ON\nif(kpA.w!=1.0||kpU.y>0.5){vObj=(kpBI*vec4(vWp,1.0)).xyz;}\n#endif\nvFd=fdir;vVa=vattr;vTn=vtint;');
   const P={bone:{fq:520.0,b:0.0022,c:[0.97,1.02],r:0.12},muscle:{fq:210.0,b:0.016,c:[0.9,1.03],r:0.2},soft:{fq:160.0,b:0.004,c:[0.97,1.02],r:0.0},visc:{fq:160.0,b:0.003,c:[0.96,1.03],r:0.05},artery:{fq:240.0,b:0.002,c:[0.95,1.03],r:0.08},vein:{fq:200.0,b:0.003,c:[0.93,1.04],r:0.06},nerve:{fq:900.0,b:0.007,c:[0.9,1.05],r:0.18},skin:{fq:900.0,b:0.0018,c:[0.985,1.015],r:0.1},lig:{fq:620.0,b:0.004,c:[0.9,1.06],r:0.16}}[kind];
   const map=['muscle','artery','vein','nerve','lig'].includes(kind)?'vec3 ckMap(vec3 p){vec3 f=normalize(vFd+1e-5);return (p-f*dot(p,f))+f*dot(p,f)*'+(kind==='nerve'?'0.03':kind==='muscle'?'0.07':kind==='lig'?'0.05':'0.12')+';}':'vec3 ckMap(vec3 p){return p;}';
-  const h=`float ckAO=clamp(vVa.r*1.2,0.0,1.0);${kind==='skin'?'ckAO=mix(1.0,ckAO,0.3);':''}float ckTen=${kind==='muscle'?'smoothstep(0.15,0.75,vVa.g)':'0.0'};float ckCart=${kind==='bone'?'smoothstep(0.2,0.8,vVa.b)':'0.0'};float ckSt=0.5;float ckFa=0.0;float ckFq=${P.fq.toFixed(1)};float ckFw=length(fwidth(vObj))*ckFq;float ckAmp=1.0-smoothstep(0.12,0.5,ckFw);
+  const h=`float ckAO=clamp(vVa.r*1.2,0.0,1.0);${kind==='skin'?'ckAO=mix(1.0,ckAO,0.3);':''}float ckTen=${kind==='muscle'&&noTint!=='p'?'smoothstep(0.15,0.75,vVa.g)':'0.0'};float ckCart=${kind==='bone'?'smoothstep(0.2,0.8,vVa.b)':'0.0'};float ckSt=0.5;float ckFa=0.0;float ckFq=${P.fq.toFixed(1)};float ckFw=length(fwidth(vObj))*ckFq;float ckAmp=1.0-smoothstep(0.12,0.5,ckFw);
     float H0=ckF(ckMap(vObj)*ckFq);float H=mix(0.5,H0,ckAmp*(1.0+0.6*ckStudio));`+(noTint?'':'diffuseColor.rgb=mix(diffuseColor.rgb,pow(vTn.rgb,vec3(2.2)),vTn.a);');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float ckStudio;\nuniform float ckAtlas;\nuniform float ckLite;\nuniform float ckCut;\n'+(cut?'uniform float ckCap;\n':'')+'uniform float ckImg;\nuniform vec4 ckSlab;\nuniform float ckSlabOn;\nuniform vec4 ckFlow;\nuniform float ckFlowOn;\nvarying vec3 vWp;\nvarying vec3 vObj;\nvarying vec3 vFd;\nvarying vec3 vVa;\nvarying vec4 vTn;\n'+NOISE_GLSL+map)
     .replace('#include <color_fragment>','#include <color_fragment>\n'+h+`diffuseColor.rgb*=mix(${P.c[0].toFixed(2)},${P.c[1].toFixed(2)},H);
       ${kind==='bone'?'diffuseColor.rgb*=mix(vec3(0.90,0.88,0.83),vec3(1.03,1.02,1.0),ckN(vObj*22.0));':''}${kind==='skin'?'diffuseColor.rgb*=mix(vec3(0.95,0.93,0.94),vec3(1.03,1.0,0.97),ckN(vObj*14.0));diffuseColor.rgb*=mix(vec3(1.0),vec3(1.04,0.96,0.95),ckN(vObj*5.0)*0.6);':''}
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.80,0.76,0.66)*mix(0.95,1.04,H),ckTen);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.66,0.76,0.84)*mix(0.97,1.03,H),ckCart*0.85);
-      ${noTint==='a'&&kind==='muscle'?ATLAS_COL.muscle.replace('vec3(0.30,0.040,0.026)','diffuse*0.8').replace('if(vTn.a>0.6)','if(false)'):(ATLAS_COL[kind]||'')}`)
+      ${noTint==='p'?'':noTint==='a'&&kind==='muscle'?ATLAS_COL.muscle.replace('vec3(0.30,0.040,0.026)','diffuse*0.8').replace('if(vTn.a>0.6)','if(false)'):(ATLAS_COL[kind]||'')}`)
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(P.r?`roughnessFactor=clamp(roughnessFactor+(0.5-H)*${P.r.toFixed(2)},0.15,1.0);`:'')+`roughnessFactor=mix(roughnessFactor,0.30,ckTen);roughnessFactor=mix(roughnessFactor,0.22,ckCart);roughnessFactor=mix(roughnessFactor,${kind==='muscle'?'mix(0.52,0.3,ckTen)':kind==='bone'?'0.6':'roughnessFactor'},ckAtlas);`)
     .replace('#include <aomap_fragment>',`#include <aomap_fragment>
       reflectedLight.indirectDiffuse*=ckAO;reflectedLight.indirectSpecular*=ckAO*ckAO;
@@ -14560,7 +14563,7 @@ var PCR={on:false,k:1,lado:'der',vis:'inf',nuc:true,expl:false,les:-1,saved:null
 const PT=(es,en)=>LANG==='es'?es:en;
 /* color por componente (nervio); núcleo y territorio comparten color entre pares; gris = lo que deja de funcionar con la lesión */
 const PCR_C={m:['#f97316','Motor','Motor'],s:['#3b82f6','Sensitivo','Sensory'],p:['#14b8a6','Parasimpático','Parasympathetic'],x:['#d946ef','Mixto (motor y sensitivo)','Mixed (motor and sensory)']};
-const PCR_NU='#fde047',PCR_TE='#84cc16',PCR_GR='#6b7280',PCR_BS='#aab4c4';
+const PCR_NU='#fde047',PCR_TE='#84cc16',PCR_GR='#7d838d',PCR_BS='#aab4c4';/* PCR_GR: gris neutro y claro (sin matiz): se lee como «apagado» sobre el músculo rojo y sobre el verde */
 const PCR_BONES=['n4','n5','n7','n8','n157','n9','n13','n162','n14','n163','n15','n164','n16'];/* base del cráneo y huesos de la cara (fantasma) */
 const PCR_BS_IDS=['n3022','n3025','n3034','n3035','n3038','n3418','n3040','n3041','n3039','n3042','n3023','n3024','n3009','n3010'];/* tronco del encéfalo y sus relieves */
 const PCR_BSV=['n3022','n3025','n3034','n3035','n3038','n3418'];/* piezas contra las que se mide el origen aparente */
@@ -14574,7 +14577,7 @@ const PCR_N=[null,
   rec:['Unas 20 fibras olfatorias de la mucosa olfatoria (2–4 cm² del techo de la cavidad nasal: cornete superior y tabique) pasan por la lámina cribosa del etmoides hasta el bulbo, en la fosa craneal anterior (PRO p. 116).','About 20 olfactory fibres from the olfactory mucosa (2–4 cm² of the roof of the nasal cavity: superior concha and septum) pass through the cribriform plate of the ethmoid to the bulb in the anterior cranial fossa (PRO p. 116).'],
   ter:['Mucosa olfatoria (sensitivo). Sin malla en el atlas: no se pinta.','Olfactory mucosa (sensory). No mesh in the atlas: it is not painted.'],
   exp:['Se aplican sustancias con distintos olores a cada narina (SNE pág. PDF 1217).','Substances with different smells are applied to each nostril (SNE PDF p. 1217).'],
-  les:[{es:'Fractura de la lámina cribosa o tumor frontal',en:'Cribriform plate fracture or frontal tumour',sg:['Pérdida del olfato (anosmia) (GRA p. 901). Las fracturas de la fosa craneal anterior o los tumores de los lóbulos frontales pueden lesionar los nervios olfatorios (SNE pág. PDF 1217). Una lesión de la lámina cribosa puede además dejar salir líquido cefalorraquídeo por la nariz, con riesgo de meningitis (PRO p. 116). El lado afectado: [sin confirmar].','Loss of smell (anosmia) (GRA p. 901). Fractures of the anterior cranial fossa or tumours of the frontal lobes can damage the olfactory nerves (SNE PDF p. 1217). A lesion of the cribriform plate can also let cerebrospinal fluid leak through the nose, with a risk of meningitis (PRO p. 116). The affected side: [unconfirmed].'],gn:1,gnu:0,gt:null}]},
+  les:[{es:'Fractura de la lámina cribosa o tumor frontal',en:'Cribriform plate fracture or frontal tumour',sg:['Pérdida del olfato (anosmia); causas: fractura de la lámina cribosa o ausencia congénita (GRA p. 901). Las fracturas de la fosa craneal anterior o los tumores de los lóbulos frontales pueden lesionar los nervios olfatorios (SNE pág. PDF 1217). Una lesión de la lámina cribosa puede además dejar salir líquido cefalorraquídeo por la nariz, con riesgo de meningitis (PRO p. 116). El lado afectado: [sin confirmar].','Loss of smell (anosmia); causes: cribriform plate fracture or congenital absence (GRA p. 901). Fractures of the anterior cranial fossa or tumours of the frontal lobes can damage the olfactory nerves (SNE PDF p. 1217). A lesion of the cribriform plate can also let cerebrospinal fluid leak through the nose, with a risk of meningitis (PRO p. 116). The affected side: [unconfirmed].'],gn:1,gnu:0,gt:null}]},
  {r:'II',es:'Nervio óptico',en:'Optic nerve',nv:[{c:'s',ids:['n3048','n3049']}],nu:[],te:[{re:/^Retina$/,sys:'nervioso_central'}],ctx:['n3005','n3008','n2992','n2993'],main:['n3048','n3049'],
   fo:[{es:'Conducto óptico (esfenoides)',en:'Optic canal (sphenoid)',pt:[-12.4,1602.1,30.7],pieza:['n3048','n3049']}],
   comp:['Sensitivo: somatoaferente especial (visión) (PRO p. 112).','Sensory: special somatic afferent (vision) (PRO p. 112).'],
@@ -14603,16 +14606,16 @@ const PCR_N=[null,
   rec:['Tiene el recorrido intradural más largo de los tres nervios de los músculos oculares; pasa por la fisura orbitaria superior fuera del anillo tendinoso (PRO pp. 118–119).','It has the longest intradural course of the three nerves of the eye muscles; it passes through the superior orbital fissure outside the tendinous ring (PRO pp. 118–119).'],
   ter:['Un solo músculo: el oblicuo superior (PRO p. 118).','A single muscle: the superior oblique (PRO p. 118).'],
   exp:['Como el III: se pide mover los ojos en todas las direcciones (SNE pág. PDF 1218).','As for the III: the patient is asked to move the eyes in all directions (SNE PDF p. 1218).'],
-  les:[{es:'Lesión del troclear (después del cruce)',en:'Trochlear lesion (after the crossing)',sg:['El ojo afectado queda más elevado y hacia adentro; visión doble (PRO p. 118); no puede mirar hacia abajo con el ojo en aducción (GRA p. 901); diplopía al mirar directamente hacia abajo (SNE pág. PDF 1218). Una lesión del núcleo o de las fibras antes del cruce da paresia del lado contrario (PRO p. 118). «Al bajar escaleras»: [sin confirmar].','The affected eye sits higher and turned in; double vision (PRO p. 118); it cannot look down when the eye is adducted (GRA p. 901); diplopia on looking straight down (SNE PDF p. 1218). A lesion of the nucleus or of the fibres before the crossing gives paresis on the opposite side (PRO p. 118). “When going down stairs”: [unconfirmed].'],gn:1,gnu:0,gt:'ip'}]},
+  les:[{es:'Lesión del troclear (después del cruce)',en:'Trochlear lesion (after the crossing)',sg:['El ojo afectado queda más elevado y hacia adentro; visión doble (PRO p. 118); no puede mirar hacia abajo con el ojo en aducción (GRA p. 901); diplopía al mirar directamente hacia abajo (SNE pág. PDF 1218). Una lesión del núcleo o de las fibras antes del cruce da paresia del lado contrario (PRO p. 118). ','The affected eye sits higher and turned in; double vision (PRO p. 118); it cannot look down when the eye is adducted (GRA p. 901); diplopia on looking straight down (SNE PDF p. 1218). A lesion of the nucleus or of the fibres before the crossing gives paresis on the opposite side (PRO p. 118). '],gn:1,gnu:0,gt:'ip'}]},
  {r:'V',es:'Nervio trigémino',en:'Trigeminal nerve',nv:[{c:'x',ids:['n3054','n3065','n3059','n3069','n3060','n3070','n3055','n3075']},{c:'s',ids:['n3063','n3073','n3062','n3072','n3061','n3071','n3056','n3066','n3058','n3068','n3064','n3074']},{c:'m',ids:['n3057','n3067']}],
-  nu:[{es:'Núcleos sensitivos: principal, espinal y mesencefálico (la pieza «raíz sensorial» del catálogo, columna dentro del tronco)',en:'Sensory nuclei: principal, spinal and mesencephalic (the catalogue piece “sensory root”, a column inside the brainstem)',ids:['n3052','n3053']},{es:'Núcleo motor del trigémino (la pieza «raíz motora» del catálogo)',en:'Motor nucleus of the trigeminal (the catalogue piece “motor root”)',ids:['n3076','n3077']}],
+  nu:[{es:'Columna sensitiva del V (núcleo espinal incluido; el catálogo no separa los tres núcleos) [identificación sin confirmar]',en:'Sensory column of V (spinal nucleus included; the catalogue does not separate the three nuclei) [identification unconfirmed]',ids:['n3052','n3053']},{es:'Núcleo motor del trigémino (la pieza «raíz motora» del catálogo)',en:'Motor nucleus of the trigeminal (the catalogue piece “motor root”)',ids:['n3076','n3077']}],
   te:[{re:/^(Superficial part of masseter|Deep part of masseter|Temporalis muscle|Medial pterygoid muscle|Inferior head of lateral pterygoid muscle|Superior head of lateral pterygoid muscle|Mylohyoid muscle|Anterior belly of digastric muscle)$/,sys:'muscular'}],ctx:[],main:['n3054','n3065'],
   fo:[{es:'V1: fisura orbitaria superior',en:'V1: superior orbital fissure',pt:[-22,1603.2,37.4],pieza:['n3063','n3073']},{es:'V2: foramen redondo mayor',en:'V2: foramen rotundum',pt:[-16.4,1591.6,28.4],pieza:['n3062','n3072']},{es:'V3: foramen oval',en:'V3: foramen ovale',pt:[-22.7,1576.8,15.3],pieza:['n3059','n3069']}],
   comp:['Sobre todo sensitivo (somatoaferente); el único ramo con fibras motoras es el mandibular (V3) (PRO pp. 120–121).','Mostly sensory (somatic afferent); the only branch with motor fibres is the mandibular (V3) (PRO pp. 120–121).'],
-  nuc:['Sensitivos: mesencefálico (propioceptivo de la masticación), principal o pontino (tacto) y espinal (dolor y temperatura); motor: en el puente (PRO p. 120). Las regiones sensitivas llegan hasta la médula cervical (PRO p. 120).','Sensory: mesencephalic (proprioception of mastication), principal or pontine (touch) and spinal (pain and temperature); motor: in the pons (PRO p. 120). The sensory regions reach down to the cervical cord (PRO p. 120).'],
+  nuc:['Sensitivos: mesencefálico (propioceptivo de la masticación), principal o pontino (tacto) y espinal (dolor y temperatura); motor: en el puente (PRO p. 120). Las regiones sensitivas llegan hasta la médula espinal (PRO p. 120).','Sensory: mesencephalic (proprioception of mastication), principal or pontine (touch) and spinal (pain and temperature); motor: in the pons (PRO p. 120). The sensory regions reach down to the spinal cord (PRO p. 120).'],
   ori:['Sale directamente del puente (PRO p. 355): la raíz sensitiva, voluminosa, lateral a la motora, de la cara anteroinferior del puente (LAT pág. archivo 325).','It leaves the pons directly (PRO p. 355): the bulky sensory root, lateral to the motor root, from the anteroinferior surface of the pons (LAT file p. 325).'],
   rec:['Ganglio del trigémino en la fosa craneal media; sale como V1 por la fisura orbitaria superior, V2 por el foramen redondo mayor y V3 por el foramen oval (PRO p. 120). La raíz motora se une al V3 (PRO p. 121). El V3 da el lingual, el alveolar inferior y el mentoniano (PRO p. 123).','Trigeminal ganglion in the middle cranial fossa; it leaves as V1 through the superior orbital fissure, V2 through the foramen rotundum and V3 through the foramen ovale (PRO p. 120). The motor root joins V3 (PRO p. 121). V3 gives the lingual, inferior alveolar and mental nerves (PRO p. 123).'],
-  ter:['Sensitivo: piel de la cara, mucosa nasal y bucal y dos tercios anteriores de la lengua (sin gusto) (PRO pp. 120–121; la piel no se muestra). Motor (V3): temporal, masetero, pterigoideos, milohioideo y vientre anterior del digástrico, además del tensor del tímpano y del tensor del velo del paladar (PRO p. 120); los dos últimos no tienen malla.','Sensory: skin of the face, nasal and oral mucosa and the anterior two thirds of the tongue (no taste) (PRO pp. 120–121; the skin is not shown). Motor (V3): temporalis, masseter, pterygoids, mylohyoid and anterior belly of the digastric, plus tensor tympani and tensor veli palatini (PRO p. 120); the last two have no mesh.'],
+  ter:['Sensitivo: piel de la cara, mucosa de la cavidad nasofaríngea y dos tercios anteriores de la lengua (sin gusto) (PRO pp. 120–121; la piel no se muestra). Motor (V3): temporal, masetero, pterigoideos, milohioideo y vientre anterior del digástrico, además del tensor del tímpano y del tensor del velo del paladar (PRO p. 120); los dos últimos no tienen malla.','Sensory: skin of the face, mucosa of the nasopharyngeal cavity and the anterior two thirds of the tongue (no taste) (PRO pp. 120–121; the skin is not shown). Motor (V3): temporalis, masseter, pterygoids, mylohyoid and anterior belly of the digastric, plus tensor tympani and tensor veli palatini (PRO p. 120); the last two have no mesh.'],
   exp:['Sensibilidad con algodón en cada área de los tres ramos; motor: apretar los dientes y palpar masetero y temporal (SNE pág. PDF 1218). Se presiona en el foramen supraorbitario (V1), infraorbitario (V2) y mentoniano (V3) (PRO p. 123). Reflejo corneal: aferente el trigémino, eferente el facial (GRA p. 901).','Sensation with cotton wool over each area of the three branches; motor: clench the teeth and feel masseter and temporalis (SNE PDF p. 1218). Pressure is applied at the supraorbital (V1), infraorbital (V2) and mental (V3) foramina (PRO p. 123). Corneal reflex: afferent trigeminal, efferent facial (GRA p. 901).'],
   les:[{es:'Lesión periférica del ganglio o de las ramas',en:'Peripheral lesion of the ganglion or branches',sg:['Pérdida de la sensibilidad y del dolor en la cara, en el territorio del ramo lesionado, y pérdida de la función motora de los músculos de la masticación del lado de la lesión (GRA p. 901; PRO p. 121). En una lesión central la falta de sensibilidad es circular, siguiendo las líneas de Sölder (PRO p. 121).','Loss of sensation and pain on the face, in the territory of the damaged branch, and loss of motor function of the masticatory muscles on the side of the lesion (GRA p. 901; PRO p. 121). In a central lesion the sensory loss is circular, following the Sölder lines (PRO p. 121).'],gn:1,gnu:0,gt:'ip'}]},
  {r:'VI',es:'Nervio abducens',en:'Abducens nerve',nv:[{c:'m',ids:['n3096','n3098']}],nu:[{es:'Núcleo del abducens (somatoeferente)',en:'Abducens nucleus (somatic efferent)',ids:['n3028','n3029']}],
@@ -14620,7 +14623,7 @@ const PCR_N=[null,
   fo:[{es:'Fisura orbitaria superior (por el anillo tendinoso)',en:'Superior orbital fissure (through the tendinous ring)',pt:[-16.1,1595.8,29.4],pieza:['n3096','n3098']}],
   comp:['Solo motor (somatoeferente) (PRO p. 118).','Motor only (somatic efferent) (PRO p. 118).'],
   nuc:['Núcleo del abducens, en el puente (PRO p. 118).','Abducens nucleus, in the pons (PRO p. 118).'],
-  ori:['Sus fibras salen del borde inferior del puente (PRO p. 118); su relación exacta con el surco bulbopontino: [sin confirmar].','Its fibres leave the lower border of the pons (PRO p. 118); its exact relation to the bulbopontine sulcus: [unconfirmed].'],
+  ori:['Sus fibras salen del borde inferior del puente (PRO p. 118).','Its fibres leave the lower border of the pons (PRO p. 118).'],
   rec:['Tiene el recorrido extradural más largo; pasa por la fisura orbitaria superior y el anillo tendinoso. Por eso puede paralizarse con hemorragias meníngeas o subaracnoideas, o tras una punción lumbar (PRO p. 119).','It has the longest extradural course; it passes through the superior orbital fissure and the tendinous ring. For that reason it can be paralysed by meningeal or subarachnoid haemorrhage, or after a lumbar puncture (PRO p. 119).'],
   ter:['Un solo músculo: el recto lateral (PRO p. 118).','A single muscle: the lateral rectus (PRO p. 118).'],
   exp:['Se pide mover los ojos a los lados, arriba y abajo (SNE pág. PDF 1218).','The patient is asked to move the eyes sideways, up and down (SNE PDF p. 1218).'],
@@ -14670,7 +14673,7 @@ const PCR_N=[null,
   te:[{re:/^(Descending part of trapezius muscle|Transverse part of trapezius muscle|Ascending part of trapezius muscle|Sternocleidomastoid muscle)$/,sys:'muscular'}],ctx:[],main:['n3092','n3093'],
   fo:[{es:'Foramen yugular (la raíz espinal entra antes por el foramen magno)',en:'Jugular foramen (the spinal root enters earlier through the foramen magnum)',pt:[-29.8,1564.8,-15.6],pieza:['n3092','n3093']}],
   comp:['Motor: visceroeferente especial (raíz craneal) y somatoeferente (raíz espinal) (PRO p. 134).','Motor: special visceral efferent (cranial root) and somatic efferent (spinal root) (PRO p. 134).'],
-  nuc:['Raíz espinal: núcleo espinal del accesorio, en el asta anterior de C2–C5/6; raíz craneal: porción caudal del núcleo ambiguo (PRO p. 134).','Spinal root: spinal accessory nucleus, in the anterior horn of C2–C5/6; cranial root: caudal part of the nucleus ambiguus (PRO p. 134).'],
+  nuc:['Raíz espinal: núcleo espinal del accesorio, en el asta anterior de C2–C5/6 (en la escena, tramo amarillo de la médula cervical; la pieza del catálogo está en el bulbo); raíz craneal: porción caudal del núcleo ambiguo (PRO p. 134).','Spinal root: spinal accessory nucleus, in the anterior horn of C2–C5/6 (in the scene, the yellow stretch of the cervical cord; the catalogue piece lies in the medulla); cranial root: caudal part of the nucleus ambiguus (PRO p. 134).'],
   ori:['Raíces bulbares del surco lateral posterior, bajo el vago, y raíces medulares delante de las raíces posteriores de la médula (LAT pág. archivo 369; PRO p. 134).','Bulbar rootlets from the posterolateral sulcus below the vagus, and spinal rootlets in front of the posterior roots of the cord (LAT file p. 369; PRO p. 134).'],
   rec:['La raíz espinal sube por el foramen magno; con la craneal sale por el foramen yugular. Allí parte la raíz craneal hacia el vago; el ramo externo baja a la nuca (PRO p. 134).','The spinal root climbs through the foramen magnum; with the cranial root it leaves through the jugular foramen. There the cranial fibres go to the vagus; the external branch descends to the neck (PRO p. 134).'],
   ter:['Trapecio y esternocleidomastoideo (PRO p. 134); el trapecio inferior recibe también C2–C4 (PRO p. 134). Raíz craneal: músculos de la laringe salvo el cricotiroideo, por el vago (PRO p. 134).','Trapezius and sternocleidomastoid (PRO p. 134); the lower trapezius also receives C2–C4 (PRO p. 134). Cranial root: muscles of the larynx except cricothyroid, through the vagus (PRO p. 134).'],
@@ -14723,7 +14726,7 @@ function pcrOpen(){if(PCR.on){const el=document.getElementById('pcrPanel');if(el
   pcrData().then(()=>{if(!PCR.on)return;if(!byId.n3050||!byId.n3022||!byId.n7){toast(PT('No se pudieron cargar los pares craneales','Could not load the cranial nerves'));pcrClose();return;}
     PCR.R=null;PCR.anc={};try{select&&select(null);}catch(e){}pcrUI();pcrElige(PCR.k||1,true);try{viewOffset();}catch(e){}});}
 function pcrClose(){if(!PCR.on)return;PCR.on=false;const s=PCR.saved;PCR.saved=null;removeLabels('par');PCR.lab=[];
-  for(const id of PCR.tocadas||[]){const m=byId[id];if(m){m.userData.ex='';}}PCR.tocadas=null;pcrRestoreSys();for(const m of meshes)if(m.userData.state&&/^(pc|exf)/.test(m.userData.state)){m.userData.ex='';refreshState(m);}
+  for(const id of PCR.tocadas||[]){const m=byId[id];if(m){m.userData.ex='';}}PCR.tocadas=null;pcrRestoreSys();for(const m of meshes)if(m.userData.state&&/^(p[ct]|exf)/.test(m.userData.state)){m.userData.ex='';refreshState(m);}pcrCordOff();
   if(s){for(const k in s.sys)if(SYS[k]){SYS[k].on=s.sys[k].on;SYS[k].op=s.sys[k].op;}isoOnly=s.iso[0];isoSet=s.iso[1];hiddenIds.clear();s.hid.forEach(x=>hiddenIds.add(x));}
   document.body.classList.remove('pcron');if(PCR.sheet0){setSheet(PCR.sheet0);PCR.sheet0=null;}
   const el=document.getElementById('pcrPanel');if(el)el.remove();PCR.cv=null;syncAllMats();applySystems();try{renderSysList();}catch(e){}try{setView('reset');}catch(e){}DRAW.force=true;}
@@ -14732,47 +14735,64 @@ function pcrOff(r){if(!PCR||!PCR.on||!isPhone())return 0;const el=document.getEl
 function pcrRGB(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
 function pcrOsc(h){const c=pcrRGB(h);return '#'+c.map(v=>Math.round(v*.3+16).toString(16).padStart(2,'0')).join('');}
 function pcrLes(){const N=PCR_N[PCR.k];return PCR.les>=0&&PCR.expl&&N?N.les[PCR.les]:null;}
+/* lado que se enseña: el de la lesión; en una lesión central (la mitad que se apaga es la del lado contrario) se enseña el lado contrario */
+function pcrVS(){const les=pcrLes();return les&&(les.gt==='co'||les.gt==='coLow')?(PCR.lado==='der'?'izq':'der'):PCR.lado;}
 /* qué se ve y de qué color: base del cráneo y tronco en fantasma (con «Núcleos») o tronco opaco; nervio por componente; núcleos y territorio del lado elegido */
-function pcrEstado(){const k=PCR.k,L=PCR.lado,O=L==='der'?'izq':'der',les=pcrLes(),st={},ids=new Set();
+function pcrEstado(){const k=PCR.k,Ll=PCR.lado,L=pcrVS(),O=L==='der'?'izq':'der',Oc=Ll==='der'?'izq':'der',les=pcrLes(),st={},ids=new Set(),cord=k===11&&!!byId.m2&&!!MED.d;
   for(const s in SYS){SYS[s].on=['oseo','nervioso_central','nervioso_periferico','muscular','digestivo'].includes(s);SYS[s].op=1;}
   SYS.nervioso_central.op=PCR.nuc?.3:1;/* el tronco se ve a través; los núcleos y los territorios de ese sistema pasan a «nervioso_periferico» (opacos) mientras dura la escena */
   for(const id of PCR_BONES)if(byId[id]){ids.add(id);st[id]='exf';}
   for(const id of PCR_BS_IDS)if(byId[id]){ids.add(id);st[id]='pc'+PCR_BS.slice(1);}
-  const col=(id,h)=>{ids.add(id);st[id]='pc'+h.slice(1);};
+  const col=(id,h,t)=>{ids.add(id);st[id]=(t?'pt':'pc')+h.slice(1);};
   const par=k?[k]:[1,2,3,4,5,6,7,8,9,10,11,12];
   for(const q of par){const N=PCR_N[q];
     for(const g of N.nv)for(const id of g.ids){if(!byId[id])continue;const s=pcrSide(id);let h=PCR_C[g.c][0];
-      if(k){if(s&&s!==L)h=pcrOsc(h);else if(les&&les.gn&&s===L)h=PCR_GR;}col(id,h);}
+      if(k){if(s&&s!==L)h=pcrOsc(h);else if(les&&les.gn&&s===Ll)h=PCR_GR;}col(id,h);}
     for(const id of N.ctx)if(byId[id])col(id,k?PCR_C.s[0]:pcrOsc(PCR_C.s[0]));
-    if(k&&PCR.nuc)for(const g of N.nu)for(const id of g.ids){if(!byId[id])continue;const s=pcrSide(id);let h=PCR_NU;if(s&&s!==L)h=pcrOsc(h);else if(les&&les.gnu&&(s===L||!s))h=PCR_GR;col(id,h);}
-    if(k)for(const side of [L,O]){const ter=pcrTer(q,side);let low=[];if(les&&les.gt==='coLow')low=pcrTer(q,O,true);
+    if(k&&PCR.nuc)for(const [gi,g] of N.nu.entries())for(const id of g.ids){if(!byId[id]||(cord&&q===11&&gi===0))continue;const s=pcrSide(id);let h=PCR_NU;if(s&&s!==L)h=pcrOsc(h);else if(les&&les.gnu&&(s===Ll||!s))h=PCR_GR;col(id,h);}
+    if(k)for(const side of [L,O]){const ter=pcrTer(q,side);let low=[];if(les&&les.gt==='coLow')low=pcrTer(q,Oc,true);
       for(const id of ter){const m=byId[id];if(m)m.userData.pcrT=1;let h=side===L?PCR_TE:pcrOsc(PCR_TE);
-        if(les&&((les.gt==='ip'&&side===L)||(les.gt==='co'&&side===O)||(les.gt==='coLow'&&side===O&&low.includes(id))))h=PCR_GR;col(id,h);}}}
+        if(les&&((les.gt==='ip'&&side===Ll)||(les.gt==='co'&&side===Oc)||(les.gt==='coLow'&&side===Oc&&low.includes(id))))h=PCR_GR;col(id,h,q===5||q===11);}}}
+  if(cord&&k===11){ids.add('m1');st.m1='exf';ids.add('m2');st.m2='pcv';}
   isoOnly=true;isoSet=ids;hiddenIds.clear();
   /* todo lo que este escena toca y lo que dejó de tocar */
   const prev=new Set(PCR.tocadas||[]);PCR.tocadas=new Set(ids);
   for(const id of new Set([...prev,...ids])){const m=byId[id];if(!m)continue;const e=st[id]||'';if(e)pcrSwapSys(m);if(m.userData.ex!==e){m.userData.ex=e;}if(m.userData.pcrChg||m.userData.ex!==m.userData.pcrEx){m.userData.state=null;m.userData.pcrEx=m.userData.ex;}refreshState(m);}
-  PCR.ids=ids;applySystems();syncAllMats();try{renderSysList();}catch(e){}DRAW.force=true;}
+  if(cord)pcrCordTint();PCR.ids=ids;applySystems();syncAllMats();try{renderSysList();}catch(e){}DRAW.force=true;}
 /* los núcleos y órganos del sistema «nervioso_central» (retina, cóclea, iris…) se dibujan opacos aunque el tronco esté en fantasma */
 function pcrSwapSys(m){const c=m.userData.c;if(m.userData.sys==='nervioso_central'&&!m.userData.pcrS0&&c&&!PCR_BS_IDS.includes(c.id)){m.userData.pcrS0=1;m.userData.sys='nervioso_periferico';m.userData.state=null;}}
 function pcrRestoreSys(){for(const m of meshes){if(m.userData.pcrS0){m.userData.sys='nervioso_central';m.userData.pcrS0=0;m.userData.state=null;}m.userData.pcrEx=undefined;m.userData.pcrT=0;}}
+/* ───── médula cervical (XI): la pieza «núcleo del accesorio» del catálogo está en el bulbo; el núcleo espinal (asta anterior de C2–C5/6, PRO p. 134) se marca en la médula por niveles (data/medula.glb, B11.7) ───── */
+function pcrCord(){if(PCR.k!==11||PCR.cordP)return;PCR.cordP=true;
+  medData().then(()=>{if(!PCR.on||!MED.d)return;const s=SYS.nervioso_central;if(!s||s.state!=='loaded')return;const nuevos=MED.ids.filter(id=>!byId[id]);medBuild();PCR.cordNew=[...(PCR.cordNew||[]),...nuevos];if(PCR.k===11){pcrEscena();pcrVista();}});}
+function pcrCordTint(){const m=byId.m2;if(!m||!MED.d)return;const t=m.geometry.attributes.vtint;if(!t)return;const S=MED.d.seg,y0=S[1].y0,y1=S[5].y1,yr=medYr(m),a=t.array,n=a.length/4;
+  for(let i=0;i<n;i++){const d=yr[i]<=y0&&yr[i]>=y1;a[i*4]=d?253:105;a[i*4+1]=d?224:118;a[i*4+2]=d?71:140;a[i*4+3]=255;}t.needsUpdate=true;}
+function pcrCordOff(){if(PCR.cordNew&&PCR.cordNew.length&&!(MED&&MED.on)){const s=SYS.nervioso_central;for(const id of PCR.cordNew){const m=byId[id];if(!m)continue;if(s&&s.group)s.group.remove(m);const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);delete byId[id];}if(s&&s.group)s.count=s.group.children.length;}
+  else if(byId.m2){const m=byId.m2,t=m.geometry.attributes.vtint;if(t){t.array.fill(0);t.needsUpdate=true;}}
+  PCR.cordNew=null;PCR.cordP=false;}
+/* punto del asta anterior de la médula entre C2 y C5/6 (mm), del lado elegido */
+function pcrCordPt(lado){const m=byId.m2;if(!m||!MED.d)return null;const A=pcrPts('m2');if(!A)return null;const S=MED.d.seg,yt=(S[1].yc+S[4].yc)/2*1000,e=medEje(yt/1000),xt=(lado==='der'?-1:1)*3,zt=e[1]*1000+2;let b=1e18,bi=-1;
+  for(let i=0;i<A.length;i+=3){const d=(A[i+1]-yt)**2+(A[i]-xt)**2+(A[i+2]-zt)**2;if(d<b){b=d;bi=i;}}return bi<0?null:[A[bi],A[bi+1],A[bi+2]];}
 /* ───── cámara ───── */
 function pcrDesp(r,th){if(isPhone()||PCR.min||!matchMedia('(min-width:880px)').matches)return [0,0];const q=stage.getBoundingClientRect(),asp=q.width/Math.max(1,q.height),hw=Math.tan(camera.fov*Math.PI/360)*r*asp,s=.25*2*hw;return [Math.cos(th)*s,-Math.sin(th)*s];}
 function pcrCam(t,y,z,r,th,ph){const d=pcrDesp(r,th);t+=d[0];z+=d[1];orb.T.tgt.set(t,y,z);orb.tgt.set(t,y,z);orb.T.r=orb.r=r;orb.T.th=orb.th=th;orb.T.ph=orb.ph=ph;FIT_USER=true;DRAW.force=true;}
 /* caja (mm) de lo que se enseña del par elegido: nervio principal, núcleos y territorio del lado */
-function pcrCaja(){const k=PCR.k,L=PCR.lado,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];const add=id=>{const A=pcrPts(id);if(!A)return;for(let i=0;i<A.length;i+=3)for(let j=0;j<3;j++){mn[j]=Math.min(mn[j],A[i+j]);mx[j]=Math.max(mx[j],A[i+j]);}};
+function pcrCaja(){const k=PCR.k,L=pcrVS(),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];const add=id=>{const A=pcrPts(id);if(!A)return;for(let i=0;i<A.length;i+=3)for(let j=0;j<3;j++){mn[j]=Math.min(mn[j],A[i+j]);mx[j]=Math.max(mx[j],A[i+j]);}};
   if(!k){for(const id of ['n3022','n3025','n3034','n3035','n3038','n3418','n7','n4'])add(id);return [mn,mx];}
-  const N=PCR_N[k];for(const g of N.nv)for(const id of pcrIds(g.ids,L))add(id);if(PCR.nuc)for(const g of N.nu)for(const id of pcrIds(g.ids,L))add(id);for(const id of pcrTer(k,L))add(id);for(const id of PCR_BSV)add(id);return [mn,mx];}
+  const N=PCR_N[k];for(const g of N.nv)for(const id of pcrIds(g.ids,L))add(id);const les=PCR.vis==='lat'&&pcrLes();/* con una lesión en vista lateral el encuadre es el del nervio y su territorio: es lo que se apaga */
+  if(PCR.nuc&&!les)for(const g of N.nu)for(const id of pcrIds(g.ids,L))add(id);for(const id of pcrTer(k,L))add(id);if(!les)for(const id of PCR_BSV)add(id);return [mn,mx];}
 function pcrVista(v){if(!PCR.on)return;const ph=isPhone();PCR.vis=v||PCR.vis;const [mn,mx]=pcrCaja(),c=[0,1,2].map(j=>(mn[j]+mx[j])/2/1000),ext=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/1000;
-  const K=PCR.k,r=Math.max(.2,Math.min(1.8,ext*(PCR.vis==='inf'?(ph?4.6:2.3):(ph?3.8:1.8))));
-  const sg=PCR.lado==='der'?-1:1;
+  const K=PCR.k,qs=stage.getBoundingClientRect(),tn=Math.tan(camera.fov*Math.PI/360),asp=qs.width/Math.max(1,qs.height),wide=!ph&&!PCR.min&&matchMedia('(min-width:880px)').matches,fw=wide?.46:.88,fh=ph?.34:.82,
+    dx=mx[0]-mn[0],dy=mx[1]-mn[1],dz=mx[2]-mn[2],hz=PCR.vis==='lat'?dz:dx,vt=PCR.vis==='lat'?dy:dz;/* el radio sale de lo que cabe en la zona libre (a la izquierda del panel en escritorio, arriba en el teléfono) */
+  const r=Math.max(.2,Math.min(2.4,Math.max(hz/(2*tn*asp*fw),vt/(2*tn*fh))/1000*(K?1.08:1.3)));
+  const sg=pcrVS()==='der'?-1:1;
   if(PCR.vis==='inf')pcrCam(c[0]*.5,c[1],c[2],r,0,Math.PI-.4);
   else if(PCR.vis==='lat')pcrCam(c[0],c[1],c[2],r,sg*Math.PI/2,Math.PI/2);
   else pcrCam(c[0],c[1],c[2],r,0,Math.PI/2);
   try{if(ph)viewOffset();}catch(e){}pcrPanelAct();}
 /* ───── rótulos ───── */
 function pcrSafe(r){const ph=isPhone();let x0=6,x1=r.width-6,y0=8,y1=r.height-8;
-  if(ph){for(const e of document.querySelectorAll('#qbar,.tools,#mbar,#topbar,header')){const q=e.getBoundingClientRect();if(q.width&&q.height&&q.bottom>r.top&&q.top<r.top+130&&q.bottom-r.top<170)y0=Math.max(y0,q.bottom-r.top+6);}
+  if(ph){for(const e of document.querySelectorAll('#qbar,.tools,#mbar,#topbar,header')){const q=e.getBoundingClientRect();if(q.width&&q.height&&q.bottom>r.top&&q.top<r.top+130&&q.bottom-r.top<170)y0=Math.max(y0,q.bottom-r.top+16);}
     const el=document.getElementById('pcrPanel');if(el){const q=el.getBoundingClientRect();y1=Math.min(y1,q.top-r.top-6);}}
   else{const el=document.getElementById('pcrPanel');if(el&&!el.hidden){const q=el.getBoundingClientRect();if(q.width>0.12*r.width){if(el.classList.contains('pmin'))y0=Math.max(y0,q.bottom-r.top+8);else x1=Math.min(x1,q.left-r.left-8);}}}
   return {x0,x1,y0,y1};}
@@ -14780,7 +14800,7 @@ function pcrSafe(r){const ph=isPhone();let x0=6,x1=r.width-6,y0=8,y1=r.height-8;
 function pcrLay(r){const sa=pcrSafe(r),vis=[];
   for(const L of PCR.lab){if(!L.wd)continue;const gp=L.getPos();if(!gp){L.ok=false;continue;}const v=gp.clone().project(camera);if(v.z>1){L.ok=false;continue;}L.X=(v.x+1)/2*r.width;L.Y=(1-v.y)/2*r.height;L.ok=L.X>=sa.x0&&L.X<=sa.x1&&L.Y>=sa.y0&&L.Y<=sa.y1;if(L.ok)vis.push(L);}
   const mid=(sa.x0+sa.x1)/2,placed=[];vis.sort((a,b)=>a.Y-b.Y);
-  for(const L of vis){const t=L.el.querySelector('.wt'),w=t.offsetWidth||80,h=(t.offsetHeight||16)+3,s=L.X<mid?-1:1;
+  for(const L of vis){const t=L.el.querySelector('.wt'),w=t.offsetWidth||80,h=(t.offsetHeight||16)+3,s=L.sd||(L.X<mid?-1:1);
     let cx=s<0?L.X-34-w/2:L.X+34+w/2;cx=Math.max(sa.x0+w/2,Math.min(sa.x1-w/2,cx));let cy=L.Y;
     const hit=()=>placed.some(q=>Math.abs(q.cx-cx)<(q.w+w)/2+3&&Math.abs(q.cy-cy)<(q.h+h)/2);
     let n=0;while(hit()&&n++<40)cy+=h/2+1;
@@ -14795,10 +14815,14 @@ function parLblOk(L,X,Y,r){const key=pcrKey(r);if(key!==PCR.lk){PCR.lk=key;pcrLa
   /* la línea guía va del punto al borde de la caja más cercano */
   const w=t.offsetWidth||60,ex=dx>0?dx-w/2:dx+w/2,len=Math.hypot(ex,dy);ln.style.width=Math.max(0,len-2)+'px';ln.style.transform='rotate('+Math.atan2(dy,ex)+'rad)';return true;}
 function pcrLblMk(txt,getPos,kind){const L=addLabel(txt,getPos,'will wlx','par');L.el.innerHTML='<i class="wd"></i><u class="wl"></u><b class="wt"></b>';L.el.querySelector('.wt').textContent=txt;L.wd=1;L.kind=kind;L.wx=0;L.wy=0;return L;}
-function pcrLabels(){removeLabels('par');PCR.lab=[];PCR.lk=null;const k=PCR.k;if(!k)return;const N=PCR_N[k],L=PCR.lado;
+function pcrLabels(){removeLabels('par');PCR.lab=[];PCR.lk=null;const k=PCR.k;
+  if(!k){/* «Todos»: el número de cada par sobre su pieza, en su origen aparente (lado elegido; I y II en el extremo del tracto y el quiasma) */
+    for(let q=1;q<=12;q++){const o=pcrOrigen(q,PCR.lado);if(!o)continue;{const Lb=pcrLblMk(PCR_N[q].r,()=>{if(!PCR.on||PCR.k!==0||!byId[o.id]||!byId[o.id].visible)return null;return pcrV3(o.p);},'n');Lb.sd=q%2?-1:1;PCR.lab.push(Lb);}}
+    return;}
+  const N=PCR_N[k],L=pcrVS();
   const base=(id)=>{const m=byId[id];return m&&m.visible;};
   /* núcleos: un rótulo por grupo, sobre un vértice de su propia pieza */
-  if(PCR.nuc)for(const g of N.nu){const id=pcrIds(g.ids,L)[0];if(!id)continue;PCR.lab.push(pcrLblMk(PT(g.es,g.en).replace(/ \(.*$/,'').replace(/:.*$/,''),()=>{if(!PCR.on||!base(id)||PCR.k!==k)return null;const c=pcrCentroV(id);return c?pcrV3(c):null;},'n'));}
+  if(PCR.nuc)for(const [gi,g] of N.nu.entries()){const id=pcrIds(g.ids,L)[0];if(!id)continue;if(k===11&&gi===0&&byId.m2&&MED.d){const sp=pcrCordPt(L);if(sp)PCR.lab.push(pcrLblMk(PT('Núcleo espinal del accesorio (C2–C5/6)','Spinal accessory nucleus (C2–C5/6)'),()=>{if(!PCR.on||PCR.k!==11||!byId.m2||!byId.m2.visible)return null;return pcrV3(sp);},'n'));continue;}PCR.lab.push(pcrLblMk(PT(g.es,g.en).replace(/ \(.*$/,'').replace(/:.*$/,''),()=>{if(!PCR.on||!base(id)||PCR.k!==k)return null;const c=pcrCentroV(id);return c?pcrV3(c):null;},'n'));}
   /* origen aparente */
   const o=pcrOrigen(k,L);if(o)PCR.lab.push(pcrLblMk(PT(k===1?'Extremo del tracto (SNC)':k===2?'Origen: quiasma':k===4?'Origen aparente (dorsal)':'Origen aparente','Apparent origin'),()=>{if(!PCR.on||PCR.k!==k||!base(o.id))return null;return pcrV3(o.p);},'o'));
   /* orificios */
@@ -14817,17 +14841,17 @@ function pcrDraw(){const cv=PCR.cv;if(!cv||!PCR.on)return;const g=cv.getContext(
     PCR.D.push({k:q,lado,x,y});g.beginPath();g.arc(x,y,sel?6:3.6,0,7);if(hy){g.strokeStyle=c;g.lineWidth=sel?2.5:1.5;g.stroke();}else{g.fillStyle=sel?c:pcrOsc(c);g.fill();}
     if(sel){g.strokeStyle='#fde047';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.stroke();}
     g.fillStyle=sel?'#fff':'#9fb0c8';g.font=(sel?'700 12px':'600 9.5px')+' system-ui';g.textAlign=lado==='der'?'right':'left';g.fillText(PCR_N[q].r+(hy?'*':''),x+(lado==='der'?-9:9),y+3.5);}}
-  if(k&&PCR.nuc&&k>=3){const N=PCR_N[k];for(const gp of N.nu)for(const id of pcrIds(gp.ids,PCR.lado)){const c=pcrCentroV(id);if(!c)continue;g.save();g.translate(X(c[0]),Y(c[1]));g.rotate(.785);g.fillStyle=PCR_NU;g.fillRect(-3,-3,6,6);g.restore();}}
+  if(k&&PCR.nuc&&k>=3){const N=PCR_N[k];for(const [gi,gp] of N.nu.entries())for(const id of pcrIds(gp.ids,PCR.lado)){if(k===11&&gi===0&&byId.m2&&MED.d)continue;const c=pcrCentroV(id);if(!c)continue;g.save();g.translate(X(c[0]),Y(c[1]));g.rotate(.785);g.fillStyle=PCR_NU;g.fillRect(-3,-3,6,6);g.restore();}}
   g.fillStyle='#8fa0ba';g.font='9.5px system-ui';g.textAlign='left';g.fillText(PT('Vista ventral · * IV sale por detrás · ◆ núcleo (en profundidad)','Ventral view · * IV leaves dorsally · ◆ nucleus (deep)'),4,H-3);}
 /* ───── panel ───── */
 const pcrTxt=(a,b)=>esc(PT(a,b));
-function pcrInfoHTML(){const k=PCR.k;if(!k)return `<p class="mm">${pcrTxt('Elige un par (I–XII) para ver su núcleo, su origen aparente, el orificio por el que sale del cráneo, su recorrido y su territorio. Aquí se ven los 24 nervios, coloreados por componente.','Choose a nerve (I–XII) to see its nucleus, apparent origin, the opening through which it leaves the skull, its course and its territory. Here all 24 nerves are shown, coloured by component.')}</p><p class="mm">${pcrTxt('I y II no salen del tronco: son prolongaciones del cerebro (PRO pp. 112, 115). III–XII tienen núcleos en el tronco del encéfalo (PRO p. 115).','I and II do not leave the brainstem: they are outgrowths of the brain (PRO pp. 112, 115). III–XII have nuclei in the brainstem (PRO p. 115).')}</p>`;
+function pcrInfoHTML(){const k=PCR.k;if(!k)return `<p class="mm">${pcrTxt('Elige un par (I–XII) para ver su núcleo, su origen aparente, el orificio por el que sale del cráneo, su recorrido y su territorio. Aquí se ven los 24 nervios, coloreados por componente.','Choose a nerve (I–XII) to see its nucleus, apparent origin, the opening through which it leaves the skull, its course and its territory. Here all 24 nerves are shown, coloured by component.')}</p><p class="mm">${pcrTxt('I y II no salen del tronco: son prolongaciones del cerebro (PRO pp. 112, 115). III–XII tienen núcleos en el tronco del encéfalo (PRO p. 115); el núcleo espinal del XI baja a C1–C5/6 (PRO p. 134).','I and II do not leave the brainstem: they are outgrowths of the brain (PRO pp. 112, 115). III–XII have nuclei in the brainstem (PRO p. 115); the spinal nucleus of XI extends down to C1–C5/6 (PRO p. 134).')}</p>`;
   const N=PCR_N[k],row=(t,a)=>`<p><b>${esc(t)}:</b> ${esc(PT(a[0],a[1]))}</p>`;
   return `<p><b>${esc(N.r)} · ${esc(PT(N.es,N.en))}</b></p>`+row(PT('Componentes','Components'),N.comp)+row(PT('Núcleo (origen real)','Nucleus (real origin)'),N.nuc)+row(PT('Origen aparente','Apparent origin'),N.ori)+row(PT('Orificio de salida del cráneo','Skull opening'),[N.fo.map(f=>f.es).join(' · ')+'.',N.fo.map(f=>f.en).join(' · ')+'.'])+row(PT('Recorrido','Course'),N.rec)+row(PT('Territorio','Territory'),N.ter);}
 function pcrExplHTML(){const k=PCR.k;if(!k||!PCR.expl)return '';const N=PCR_N[k];return `<p><b>${pcrTxt('Exploración','Examination')}:</b> ${pcrTxt(N.exp[0],N.exp[1])}</p>`;}
 function pcrDef(){const el=document.getElementById('pcrDef');if(!el)return;const les=pcrLes(),N=PCR_N[PCR.k];if(!les){el.hidden=true;el.innerHTML='';return;}
   const lado=PCR.lado==='der'?PT('derecho','right'):PT('izquierdo','left');
-  el.hidden=false;el.innerHTML=`<p><b>${pcrTxt('Lesión','Lesion')} · ${esc(N.r)} ${lado}: ${pcrTxt(les.es,les.en)}</b></p><p><b>${pcrTxt('Signo','Sign')}:</b> ${pcrTxt(les.sg[0],les.sg[1])}</p>`;}
+  el.hidden=false;el.innerHTML=`<p><b>${pcrTxt('Lesión','Lesion')} · ${esc(N.r)} ${lado}: ${pcrTxt(les.es,les.en)}</b></p><p><b>${pcrTxt('Signo','Sign')}:</b> ${pcrTxt(les.sg[0],les.sg[1])}</p>`+((les.gt==='co'||les.gt==='coLow')?`<p class="mm">${pcrTxt('Se enseña el lado contrario a la lesión, que es el que se apaga (en gris).','The side opposite the lesion is shown: it is the one that goes off (in grey).')}</p>`:'');}
 function pcrPanelAct(){const el=document.getElementById('pcrPanel');if(!el)return;
   el.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===PCR.k)));el.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===PCR.vis)));
   el.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===PCR.lado)));
@@ -14843,11 +14867,11 @@ function pcrUI(){let el=document.getElementById('pcrPanel');if(el)el.remove();el
   <div class="mrow pr1"><span class="mq"><button type="button" data-l="der">${PT('Derecho','Right')}</button><button type="button" data-l="izq">${PT('Izquierdo','Left')}</button></span><span class="mq"><button type="button" data-v="inf">${PT('Inferior','Inferior')}</button><button type="button" data-v="lat">${PT('Lateral','Lateral')}</button></span><button type="button" id="pcrNuc" aria-pressed="true">${PT('Núcleos','Nuclei')}</button><button type="button" id="pcrExp" aria-pressed="false">${PT('Exploración','Examination')}</button></div>
   <div class="mrow" id="pcrLesRow" hidden><label>${PT('Lesión','Lesion')}: <select id="pcrLes"></select></label></div>
   <div id="pcrDef" class="pdef" hidden></div>
-  <canvas id="pcrCv" width="520" height="330"></canvas>
+  <canvas id="pcrCv" width="${isPhone()?380:520}" height="${isPhone()?250:330}"></canvas>
   <div id="pcrInfo"></div>
   <p class="mm pdis">${PT('Contenido educativo, pendiente de revisión profesional.','Educational content, pending professional review.')}</p>
   <details class="pleg" ${isPhone()?'':'open'}><summary>${PT('Leyenda','Legend')}</summary><div class="plgs">${leg}</div></details>
-  <details class="pvar"><summary>${PT('Avisos y lo que falta','Notes and what is missing')}</summary><p class="mm">${PT('Los orificios del cráneo no son piezas del atlas: su rótulo se ancla en el punto del propio nervio más cercano al orificio, medido en el modelo (posición aproximada). No hay malla del núcleo del tracto solitario, del ganglio ciliar, pterigopalatino, ótico ni submandibular, de las ramas del facial, del recurrente ni del laríngeo superior, ni de los músculos estapedio, tensor del tímpano, tensor del velo, platisma ni de la lengua salvo geniogloso e hiogloso. Las piezas «raíz sensorial» y «raíz motora» del trigémino del catálogo se muestran como núcleos sensitivo y motor por su posición dentro del tronco [identificación sin confirmar]. La piel no se muestra: el territorio sensitivo del V va en el texto. La tabla «Lesiones de los nervios craneales» de Gray (p. 901) se emparejó por el orden de sus filas en el texto extraído, que pierde las columnas [conviene comprobarla en la página].','The skull openings are not atlas pieces: their label is anchored on the point of the nerve itself nearest to the opening, measured in the model (approximate position). There is no mesh for the nucleus of the solitary tract, the ciliary, pterygopalatine, otic or submandibular ganglia, the branches of the facial nerve, the recurrent or superior laryngeal nerves, nor for the stapedius, tensor tympani, tensor veli palatini, platysma or the tongue except genioglossus and hyoglossus. The “sensory root” and “motor root” pieces of the trigeminal nerve in the catalogue are shown as the sensory and motor nuclei because of their position inside the brainstem [identification unconfirmed]. The skin is not shown: the sensory territory of V is given in the text. Gray’s table “Cranial nerve lesions” (p. 901) was matched by the order of its rows in the extracted text, which loses the columns [it should be checked on the page].')}</p></details>`;
+  <details class="pvar"><summary>${PT('Avisos y lo que falta','Notes and what is missing')}</summary><p class="mm">${PT('Los orificios del cráneo no son piezas del atlas: su rótulo se ancla en el punto del propio nervio más cercano al orificio, medido en el modelo (posición aproximada). No hay malla del núcleo del tracto solitario, del ganglio ciliar, pterigopalatino, ótico ni submandibular, de las ramas del facial, del recurrente ni del laríngeo superior, ni de los músculos estapedio, tensor del tímpano, tensor del velo, platisma ni de la lengua salvo geniogloso e hiogloso. Las piezas «raíz sensorial» y «raíz motora» del trigémino del catálogo se muestran como núcleos sensitivo y motor por su posición dentro del tronco [identificación sin confirmar]. La piel no se muestra: el territorio sensitivo del V va en el texto. La tabla «Lesiones de los nervios craneales» de Gray (p. 901) está comprobada contra la página.','The skull openings are not atlas pieces: their label is anchored on the point of the nerve itself nearest to the opening, measured in the model (approximate position). There is no mesh for the nucleus of the solitary tract, the ciliary, pterygopalatine, otic or submandibular ganglia, the branches of the facial nerve, the recurrent or superior laryngeal nerves, nor for the stapedius, tensor tympani, tensor veli palatini, platysma or the tongue except genioglossus and hyoglossus. The “sensory root” and “motor root” pieces of the trigeminal nerve in the catalogue are shown as the sensory and motor nuclei because of their position inside the brainstem [identification unconfirmed]. The skin is not shown: the sensory territory of V is given in the text. Gray’s table “Cranial nerve lesions” (p. 901) has been checked against the page.')}</p></details>`;
   stage.appendChild(el);el.scrollTop=0;PCR.cv=el.querySelector('#pcrCv');
   el.querySelector('.mx').onclick=pcrClose;
   el.querySelector('.pmn').onclick=()=>{PCR.min=!PCR.min;el.classList.toggle('pmin',PCR.min);pcrVista();};
@@ -14859,9 +14883,9 @@ function pcrUI(){let el=document.getElementById('pcrPanel');if(el)el.remove();el
   el.querySelector('#pcrLes').onchange=e=>{PCR.les=+e.target.value;pcrEscena();pcrPanelAct();};
   el.querySelector('#pcrCv').onclick=e=>{const q=e.target.getBoundingClientRect(),sx=e.target.width/q.width,x=(e.clientX-q.left)*sx,y=(e.clientY-q.top)*sx;let b=null,bd=14*14;for(const d of PCR.D||[]){const dd=(d.x-x)**2+(d.y-y)**2;if(dd<bd){bd=dd;b=d;}}if(b){PCR.lado=b.lado;pcrElige(b.k);}};
   pcrPanelAct();}
-function pcrEscena(){if(!PCR.on)return;pcrEstado();pcrLabels();pcrPanelAct();pcrDraw();}
+function pcrEscena(){if(!PCR.on)return;if(PCR.k===11)pcrCord();pcrEstado();pcrLabels();pcrPanelAct();pcrDraw();}
 /* elegir un par: escena y cámara */
-function pcrElige(k,first){if(!PCR.on)return;PCR.k=k;PCR.les=-1;if(k)pcrWait();pcrEscena();pcrVista(first&&!k?'inf':PCR.vis);}
+function pcrElige(k,first){if(!PCR.on)return;PCR.k=k;PCR.les=-1;if(k===11)pcrCord();pcrEscena();pcrVista(first&&!k?'inf':PCR.vis);}
 function pcrWait(){/* las anclas se calculan al pedirlas (la primera vez tarda unos milisegundos) */}
 /* clic en una pieza de un nervio con la escena abierta: elige su par y su lado */
 function pcrPick(m){if(!PCR.on||!m||!m.userData.c)return false;const id=m.userData.c.id;for(let k=1;k<=12;k++){const N=PCR_N[k];for(const g of N.nv)if(g.ids.includes(id)){const s=pcrSide(id);if(s)PCR.lado=s;pcrElige(k);return true;}}return false;}

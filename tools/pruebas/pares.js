@@ -4,7 +4,7 @@
 //  (b) 12/12 con ficha completa en español e inglés (componentes, núcleo, origen aparente, orificio, recorrido, territorio, exploración) y su lesión con signo citado (PRO, SNE, GRA, LAT) o «sin confirmar»;
 //  (c) cada orificio tiene su punto en un vértice del propio nervio, a ≤ 3 mm del punto medido y a ≤ 3 mm del hueso; el territorio y los núcleos existen (se anotan los huecos);
 //  (d) la lesión apaga lo que dice el signo: nervio, núcleo y territorio en gris; la central del VII apaga solo la cara inferior contraria; la central del XII, el lado contrario;
-//  (e) rótulos «núcleo», «origen aparente», «orificio» y «territorio» dentro de la zona libre y sin solaparse (escritorio y teléfono); en el teléfono, selector, dibujo y déficit se ven a la vez;
+//  (e) rótulos «núcleo», «origen aparente», «orificio» y «territorio» dentro de la zona libre y sin solaparse (escritorio y teléfono); en el teléfono, el 3D ocupa la mitad de arriba y el dibujo 2D mide ≥ 300×150 px;
 //  (f) abrir y cerrar restaura capas, aislamiento, ocultos y sistemas de las piezas (hombre y mujer); sin errores de página.
 // Uso (desde la raíz): python -m http.server 8976 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/pares.js http://localhost:8976/index.html
 const {chromium}=require('playwright');
@@ -37,8 +37,8 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
  t('(b) 12/12 con ficha completa en español e inglés',F.length===12&&F.every(x=>x.campos),F.filter(x=>!x.campos).map(x=>x.r).join(' '));
  t('(b) 12/12 con lesión → signo en los dos idiomas y con cita exacta (PRO, SNE, GRA o LAT)',F.every(x=>x.les&&x.cita),F.filter(x=>!x.les||!x.cita).map(x=>x.r).join(' '));
  t('(b) cada campo de la ficha lleva su cita o dice que no hay malla / sin confirmar',F.every(x=>x.cita2),F.filter(x=>!x.cita2).map(x=>x.r).join(' '));
- const S=JSON.parse(await ev(`JSON.stringify({iv:/sin confirmar/.test(PCR_N[4].les[0].sg[0])&&/unconfirmed/.test(PCR_N[4].les[0].sg[1]),n:PCR_N.slice(1).map(n=>n.les.length).join('')})`));
- t('(b) «al bajar escaleras» (IV) va como sin confirmar en es y en',S.iv);
+ const S=JSON.parse(await ev(`JSON.stringify({iv:!/escaleras|stairs/i.test(PCR_N[4].les[0].sg.join(' '))&&PCR_N[4].les[0].sg[0].includes('mirar directamente hacia abajo (SNE')&&PCR_N[4].les[0].sg[1].includes('looking straight down (SNE'),n:PCR_N.slice(1).map(n=>n.les.length).join('')})`));
+ t('(b) IV: sin «al bajar escaleras» (sin cita); la diplopía va con SNE pág. PDF 1218 («al mirar directamente hacia abajo») en es y en',S.iv);
  // (c) orificios, núcleos y territorio
  const C=JSON.parse(await ev(`JSON.stringify((()=>{const o=[];const hue=['n4','n5','n7','n8','n157','n9','n13','n162','n16','n14','n163'].map(id=>pcrPts(id)).filter(Boolean);
   for(let k=1;k<=12;k++)for(const l of ['der','izq'])PCR_N[k].fo.forEach((f,i)=>{const a=pcrOrificio(k,l,i),A=pcrPts(a.id);let ex=false;for(let q=0;q<A.length;q+=3)if(Math.abs(A[q]-a.p[0])<1e-3&&Math.abs(A[q+1]-a.p[1])<1e-3&&Math.abs(A[q+2]-a.p[2])<1e-3){ex=true;break;}
@@ -51,7 +51,7 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
  t('(c) hay territorio pintable en II–XII de los dos lados (el I no tiene malla: hueco)',Object.keys(C.ter).filter(k=>k>1).every(k=>C.ter[k][0]>0&&C.ter[k][1]>0),JSON.stringify(C.ter));
  t('(c) hay núcleos modelados en III–XII, por lado',Object.keys(C.nu).filter(k=>k>2).every(k=>C.nu[k].every(s=>{const [a,b]=s.split(':').map(Number);return a>0&&b>0;})),JSON.stringify(C.nu));
  // (d) lesión
- const D=JSON.parse(await ev(`JSON.stringify((()=>{const R={};const gr=id=>{const m=byId[id];return m&&m.userData.ex==='pc6b7280';};
+ const D=JSON.parse(await ev(`JSON.stringify((()=>{const R={};const gr=id=>{const m=byId[id];return m&&m.userData.ex==='pc7d838d';};
   PCR.expl=true;PCR.lado='der';
   PCR.k=3;PCR.les=0;pcrEscena();R.iii={n:gr('n3050'),nu:gr('n3012'),ter:pcrTer(3,'der').every(gr),opN:gr('n3051'),opT:pcrTer(3,'izq').some(gr)};
   PCR.les=-1;pcrEscena();R.iii0={n:gr('n3050'),ter:pcrTer(3,'der').some(gr)};
@@ -74,13 +74,25 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
   const tx=R.o.map(q=>q.t.toLowerCase());if(!tx.some(s=>/origen|extremo|quiasma/.test(s))||!tx.some(s=>/orificio/.test(s)))faltan.push(k+' '+tx.join('|'));}
  t('(e) escritorio: rótulos «origen aparente» y «orificio» visibles en I–XII, dentro de la zona libre y sin tocar el panel',malR.length===0&&faltan.length===0,malR.concat(faltan).join(' · '));
  t('(e) escritorio: ningún rótulo se solapa con otro',malS.length===0,malS.join(' · '));
+ // (g) correcciones tras la auditoría de imagen
+ const G1=JSON.parse(await ev(`JSON.stringify((()=>{PCR.expl=false;PCR.les=-1;PCR.lado='der';PCR.k=5;pcrEscena();const t=pcrTer(5,'der');return {n:t.length,pt:t.every(id=>/^pt/.test(byId[id].userData.ex)),semi:t.every(id=>byId[id].material.opacity<=.31||(Array.isArray(byId[id].material)))};})())`));
+ t('(g) V: el territorio (temporal, masetero…) va semitransparente («pt») y el origen aparente queda a ≤ 3 mm del puente',G1.n>0&&G1.pt&&(await ev("pcrOrigen(5,'der').d<=3&&/^n3034|n3035$/.test(pcrOrigen(5,'der').j)")),JSON.stringify(G1));
+ await ev("PCR.k=11;pcrEscena();pcrVista('lat')");await w(5000);
+ const G2=JSON.parse(await ev(`JSON.stringify((()=>{const m=byId.m2,S=MED.d&&MED.d.seg,sp=m&&pcrCordPt('der'),l=PCR.lab.find(x=>/C2–C5\\/6/.test(x.el.textContent));return {cord:!!m&&m.visible,lab:!!l,y:sp&&+sp[1].toFixed(0),c2:S&&+(S[1].y0*1000).toFixed(0),c6:S&&+(S[5].y1*1000).toFixed(0),d:sp&&pcrNearPt(pcrPts('m2'),sp)[1]};})())`));
+ t('(g) XI: la médula cervical se ve y el rótulo «núcleo espinal» se ancla en su asta anterior entre C2 y C5/6',G2.cord&&G2.lab&&G2.y<=G2.c2&&G2.y>=G2.c6&&G2.d<1,JSON.stringify(G2));
+ await ev("PCR.k=7;PCR.expl=true;PCR.les=1;PCR.lado='der';pcrEscena();pcrVista('lat')");await w(2500);
+ const G3=JSON.parse(await ev(`JSON.stringify({vs:pcrVS(),lab:PCR.lab.filter(l=>l.ok).map(l=>l.el.textContent)})`));
+ t('(g) VII lateral con lesión central: se enseña el lado contrario (el que se apaga) y se ve el rótulo del orificio',G3.vs==='izq'&&G3.lab.some(x=>/orificio/i.test(x)),JSON.stringify(G3));
+ await ev("PCR.expl=false;PCR.les=-1;PCR.k=0;pcrEscena();pcrVista('inf')");await w(2000);
+ const G4=JSON.parse(await ev(`JSON.stringify({n:PCR.lab.length,t:PCR.lab.map(l=>l.el.textContent).join(' '),ok:PCR.lab.filter(l=>l.ok).length})`));
+ t('(g) «Todos»: los 12 pares numerados sobre sus piezas (I–XII)',G4.n===12&&G4.t==='I II III IV V VI VII VIII IX X XI XII'&&G4.ok>=10,JSON.stringify(G4));
  // aislamiento: solo se ve el par y su contexto
  const I=JSON.parse(await ev(`JSON.stringify((()=>{PCR.k=5;pcrEscena();const vis=meshes.filter(m=>m.visible&&m.userData.c).map(m=>m.userData.c.id);const otros=['n3050','n3096','n3080','n3090','n3094','n3097'].filter(id=>vis.includes(id));const v=['n3054','n3063','n3062','n3059','n3022','n7'].filter(id=>!vis.includes(id));return {otros,faltan:v,n:vis.length};})())`));
  t('(e) con el V elegido solo se ve ese par (ningún otro nervio craneal) y el tronco, el hueso y sus ramas',I.otros.length===0&&I.faltan.length===0,JSON.stringify(I));
  // móvil
  await ev("pcrClose()");await w(1200);
- const despues=JSON.parse(await ev("JSON.stringify({sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,SYS[k].on+'/'+SYS[k].op])),iso:[isoOnly,isoSet?[...isoSet].length:-1],hid:[...hiddenIds].length,sysp:meshes.filter(m=>m.userData.c&&m.userData.c.id==='n3037').map(m=>m.userData.sys),ex:meshes.filter(m=>m.userData.ex&&/^(pc|exf)/.test(m.userData.ex)).length,panel:!!document.getElementById('pcrPanel'),lab:labels.filter(l=>l.group==='par').length})"));
- t('(f) cerrar restaura capas, aislamiento, ocultos, el sistema de las piezas centrales y quita rótulos y panel',JSON.stringify(antes.sys)===JSON.stringify(despues.sys)&&JSON.stringify(antes.iso)===JSON.stringify(despues.iso)&&antes.hid===despues.hid&&despues.ex===0&&!despues.panel&&despues.lab===0&&despues.sysp.every(s=>s==='nervioso_central'),JSON.stringify([Object.keys(antes.sys).filter(k=>antes.sys[k]!==despues.sys[k]).map(k=>k+' '+antes.sys[k]+'→'+despues.sys[k]),antes.iso,despues.iso,antes.hid,despues.hid,antes.sysp,despues.sysp,despues.ex,despues.panel,despues.lab]));
+ const despues=JSON.parse(await ev("JSON.stringify({sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,SYS[k].on+'/'+SYS[k].op])),iso:[isoOnly,isoSet?[...isoSet].length:-1],hid:[...hiddenIds].length,sysp:meshes.filter(m=>m.userData.c&&m.userData.c.id==='n3037').map(m=>m.userData.sys),ex:meshes.filter(m=>m.userData.ex&&/^(p[ct]|exf)/.test(m.userData.ex)).length,cord:!!byId.m2,panel:!!document.getElementById('pcrPanel'),lab:labels.filter(l=>l.group==='par').length})"));
+ t('(f) cerrar restaura capas, aislamiento, ocultos, el sistema de las piezas centrales y quita rótulos y panel',JSON.stringify(antes.sys)===JSON.stringify(despues.sys)&&JSON.stringify(antes.iso)===JSON.stringify(despues.iso)&&antes.hid===despues.hid&&despues.ex===0&&!despues.cord&&!despues.panel&&despues.lab===0&&despues.sysp.every(s=>s==='nervioso_central'),JSON.stringify([Object.keys(antes.sys).filter(k=>antes.sys[k]!==despues.sys[k]).map(k=>k+' '+antes.sys[k]+'→'+despues.sys[k]),antes.iso,despues.iso,antes.hid,despues.hid,antes.sysp,despues.sysp,despues.ex,despues.panel,despues.lab]));
  t('(f) sin errores de página ni recursos que falten (escritorio)',errs.length===0&&r404.length===0,errs.concat(r404).join(' | '));
  await p.close();
  // teléfono
@@ -89,8 +101,8 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
  let tel=[];
  for(const [k,l,les] of [[3,'der',0],[7,'der',1],[12,'izq',1],[5,'der',0]]){await T.ev(`PCR.k=${k};PCR.lado='${l}';PCR.expl=true;PCR.les=${les};pcrEscena();pcrVista('inf')`);await w(1800);
   const M=JSON.parse(await T.ev(`JSON.stringify((()=>{const g=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom];};return {sel:g('#pcrPanel [data-k="5"]'),cv:g('#pcrCv'),def:g('#pcrDef'),pn:g('#pcrPanel'),sw:document.documentElement.scrollWidth,iw:innerWidth,ih:innerHeight,pnsw:document.getElementById('pcrPanel').scrollWidth,pncw:document.getElementById('pcrPanel').clientWidth};})())`));
-  const dentro=q=>q&&q[0]>=0&&q[2]<=M.iw+1&&q[1]>=0&&q[3]<=M.ih+1;tel.push([k,l,dentro(M.sel),dentro(M.cv),dentro(M.def),M.sw<=M.iw,M.pnsw<=M.pncw+1]);}
- t('(e) teléfono 390 px: selector, dibujo y déficit visibles a la vez, sin desbordamiento horizontal (4 casos)',tel.every(x=>x.slice(2).every(Boolean)),JSON.stringify(tel));
+  const dentro=q=>q&&q[0]>=0&&q[2]<=M.iw+1&&q[1]>=0&&q[3]<=M.ih+1;tel.push([k,l,M.sel&&M.sel[0]>=0&&M.sel[2]<=M.iw+1,M.cv&&M.cv[2]-M.cv[0]>=300&&M.cv[3]-M.cv[1]>=150,M.def&&M.def[1]>=M.pn[1]-1&&M.def[3]<=M.pn[3]+1,M.sw<=M.iw,M.pn[1]>=.45*M.ih]);}
+ t('(e) teléfono 390 px: el 3D ocupa la mitad de arriba (panel desde ≥ 45 % de la altura), selector dentro de la pantalla, dibujo 2D de ≥ 300×150 px, déficit dentro del panel, sin desbordamiento horizontal (4 casos)',tel.every(x=>x.slice(2).every(Boolean)),JSON.stringify(tel));
  const RT=JSON.parse(await T.ev(`JSON.stringify((()=>{const st=stage.getBoundingClientRect(),pn=document.getElementById('pcrPanel').getBoundingClientRect(),o=[];document.querySelectorAll('.lbl.wlx').forEach(e=>{if(e.hidden)return;const q=e.querySelector('.wt').getBoundingClientRect();o.push({t:e.textContent,x0:q.left,x1:q.right,y0:q.top,y1:q.bottom});});return {o,pn:[pn.left,pn.top,pn.right,pn.bottom],st:[st.left,st.top,st.right,st.bottom]};})())`));
  let telMal=[];for(let i=0;i<RT.o.length;i++){const q=RT.o[i];if(q.x0<RT.st[0]-1||q.x1>RT.st[2]+1)telMal.push(q.t+' fuera');if(q.y1>RT.pn[1]+1)telMal.push(q.t+' bajo el panel');for(let j=i+1;j<RT.o.length;j++)if(sol(q,RT.o[j]))telMal.push(q.t+'×'+RT.o[j].t);}
  t('(e) teléfono: rótulos dentro de la zona libre (fuera del panel y de los botones) y sin solaparse',telMal.length===0&&RT.o.length>=2,telMal.join(' · ')||`${RT.o.length} rótulos`);
