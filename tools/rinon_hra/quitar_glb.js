@@ -1,7 +1,7 @@
-// Quita de un txt del atlas (GLB Draco en base64) los nodos n3551/n3552/n3555/n3556 SIN recodificar las demás mallas
+// Quita de un txt del atlas (GLB Draco en base64) los nodos pedidos (por defecto n3551/n3552/n3555/n3556) SIN recodificar las demás mallas
 // (se conserva su orden de vértices): se reescribe el JSON y se copian solo los bufferViews que quedan.
-// Uso: node tools/rinon_hra/quitar_glb.js ARCHIVO.txt
-const fs=require('fs');const f=process.argv[2];const ids=new Set(['n3551','n3552','n3555','n3556']);
+// Uso: node tools/rinon_hra/quitar_glb.js ARCHIVO.txt [id1,id2,...]
+const fs=require('fs');const f=process.argv[2];const ids=new Set((process.argv[3]||'n3551,n3552,n3555,n3556').split(','));   // 3.er argumento: ids a quitar (por defecto los del riñón)
 const g=Buffer.from(fs.readFileSync(f,'utf8').trim(),'base64');
 const jl=g.readUInt32LE(12);const J=JSON.parse(g.slice(20,20+jl).toString('utf8'));const bo=20+jl;const bl=g.readUInt32LE(bo);const BIN=g.slice(bo+8,bo+8+bl);
 const rmN=new Set(),rmM=new Set(),rmA=new Set(),rmB=new Set();

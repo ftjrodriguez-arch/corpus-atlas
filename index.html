@@ -1787,6 +1787,7 @@ const TDOM={nervioso_central:'on',nervioso_periferico:'n',arterial:'cV',venoso:'
 /* espacios con líquido cefalorraquídeo (también los usa la superficie de los cortes) */
 const LCR=/\b(lateral|third|fourth) ventricle\b|^Aqueduct of midbrain|^Cerebral aqueduct|^Central canal/i;
 const TINT=[
+ [/^Cochlea$/,'#e69a86',1,0,'n'],[/^Vestibule$/,'#8fc88f',1,0,'n'],[/semicircular canal/i,'#78a8dc',1,0,'n'],
  [/^Kidney$/,'#8b5a4a',1],[/^Renal pyramids/i,'#6e1f22',1],[/^Renal papillae/i,'#f0d9c0',1],[/^Renal columns/i,'#e3b98c',1],[/^Renal cortex/i,'#c9604a',1],[/^Minor renal calyces/i,'#e4c35c',1],
  [/^Macula lutea|^Fovea/i,'#c9a24a',1,0,'o'],[/^Optic disc/i,'#e7c9a8',1,0,'o'],[/^Ciliary (muscle|processes)/i,'#6b3a30',1,0,'o'],[/^Zonular/i,'#e6e2d6',1,0,'o'],[/^Trabecular meshwork|^Schlemm|^Scleral venous sinus/i,'#b9a89a',1,0,'o'],[/^Limbus/i,'#d9d4c8',1,0,'o'],[/^Bulbar conjunctiva/i,'#e9c9c2',1,0,'o'],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
  [/^(Sclera)$/,'#f3efe6',1,0,'o'],[/^Iris/,'#5a3a1f',1,0,'o'],[/^Lens/,'#e6dcae',.9,0,'o'],[/^Cornea/,'#e9eef0',.6,0,'o'],[/^Retina|eyeball/i,'#efe7dd',.8,0,'o'],
@@ -1869,8 +1870,10 @@ function trqAdj(g){const a=g.attributes.position,n=a.count,N=12;let y0=9,y1=-9;f
   for(let i=0;i<n;i++){const t=(a.getY(i)-y0)/(y1-y0),dx=a.getX(i)-(fx[0]*t+fx[1]),dz=a.getZ(i)-(fz[0]*t+fz[1]),r=Math.hypot(dx,dz)||1,c=Math.max(0,dz/r)*.0016;a.setXYZ(i,a.getX(i)+dx/r*c,a.getY(i),a.getZ(i)+dz/r*c);}a.needsUpdate=true;}
 /* B2.3a: riñón del hombre del HRA v1.2 (CC BY 4.0, data/rinon_hra.glb, tools/rinon_hra): sustituye n3551/n3552 y n3555/n3556 y añade
    corteza, columnas, pirámides y papilas (h28–h35). Va por la misma vía; se carga con el sistema urinario. En el cuerpo de mujer
-   (BODY 'f') el riñón es el suyo (geoF): solo se guarda la malla nueva como la de hombre (geoM) para cuando se vuelva a él. */
-const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico','urinario'],files:['data/hra14.glb','data/rinon_hra.glb','data/rinon_hra_f.glb'],fonly:new Set(['h36','h37','h38','h39','h40','h41','h44','h45'])};
+   (BODY 'f') el riñón es el suyo (geoF): solo se guarda la malla nueva como la de hombre (geoM) para cuando se vuelva a él.
+   B2.3b: data/oido_nih.glb (NIH 3D 3DPX-002432, CC BY; tools/oido_nih) sustituye la cóclea n3285/n3286 y el vestíbulo n3283/n3284 y añade los tres
+   canales semicirculares (h46–h51); sirven los dos cuerpos. */
+const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico','urinario'],files:['data/hra14.glb','data/rinon_hra.glb','data/rinon_hra_f.glb','data/oido_nih.glb'],fonly:new Set(['h36','h37','h38','h39','h40','h41','h44','h45'])};
 function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
   for(const id in HRA14.geo){const r=CAT[id];if(!r)continue;const k=r[4],s=SYS[k];if(!s||s.state!=='loaded'||!s.group)continue;const geo=HRA14.geo[id];let m=byId[id];
     if(m&&m.userData.geoF){if(BODY!=='f'&&m.geometry!==geo){HRGEO[id]=geo;HRA.ids.add(id);m.userData.geoM=geo;for(const q in HR){const i=HR[q].ids.indexOf(id);if(i>=0)HR[q].ids.splice(i,1);}swapGeo(m,geo);ch=true;}else if(BODY==='f')m.userData.geoM=geo;continue;}

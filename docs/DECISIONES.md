@@ -2,8 +2,8 @@
 
 Puntos 6.1–6.4 de `PENDIENTES_WEB.md`. Datos comprobados el 2026-11-29. **Solo se ha publicado la v171-1 (6.4); de lo demás no se ha hecho nada.** Cada acción necesita un sí propio: aprobar una no aprueba las demás.
 
-## 6.1 Oído interno de origen no comercial (el riñón ya está resuelto)
-Z-Anatomy dice que incluyó o adaptó dos modelos con licencia no comercial: el oído interno de la Universidad de Dundee (CC BY-NC-SA 4.0) y el riñón de Lissie Cowley (CC BY-NC 4.0). **No dice qué mallas proceden de cada uno.** Las candidatas en Corpus son la cóclea (n3285/n3286) y los riñones (n3551/n3552), pero no está confirmado. **Estado (B2.3a, 2026-12-19):** el riñón y la pelvis renal de los cuerpos de hombre y de mujer se sustituyeron por los del HuBMAP HRA v1.2 (CC BY 4.0) y las mallas antiguas se retiraron de `m2/` y `hr/`; el riñón ya no lleva excepción. Queda solo el oído interno (B2.3b). Podría haber más. `ATTRIBUTION.md` avisa de esto, mientras que `LICENSE-DATA.md` permite el uso comercial de todo el material.
+## 6.1 Oído interno y riñón de origen no comercial (los dos resueltos)
+Z-Anatomy dice que incluyó o adaptó dos modelos con licencia no comercial: el oído interno de la Universidad de Dundee (CC BY-NC-SA 4.0) y el riñón de Lissie Cowley (CC BY-NC 4.0). **No dice qué mallas proceden de cada uno.** Las candidatas en Corpus son la cóclea (n3285/n3286) y los riñones (n3551/n3552), pero no está confirmado. **Estado (B2.3a, 2026-12-19):** el riñón y la pelvis renal de los cuerpos de hombre y de mujer se sustituyeron por los del HuBMAP HRA v1.2 (CC BY 4.0) y las mallas antiguas se retiraron de `m2/` y `hr/`; el riñón ya no lleva excepción. **B2.3b (2026-12-19):** la cóclea y el vestíbulo se sustituyeron por el modelo del NIH 3D 3DPX-002432 (nevitdilmen, CC BY), con los tres canales semicirculares como piezas nuevas, y las mallas antiguas se retiraron de `m2/` y `hr/`. Ya no queda ninguna excepción no comercial declarada; Z-Anatomy no dice si hay más piezas en ese caso. `ATTRIBUTION.md` cita las fuentes nuevas y `LICENSE-DATA.md` ya no lleva excepciones.
 
 | Opción | A favor | En contra |
 |---|---|---|
