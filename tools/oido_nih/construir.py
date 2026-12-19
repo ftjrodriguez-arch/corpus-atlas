@@ -30,6 +30,9 @@ from scipy.spatial import cKDTree
 SRC, OUT = sys.argv[1], sys.argv[2]
 P = 0.1                      # paso del voxelizado, mm
 SUAV = 8                    # pasadas de suavizado Taubin
+ORIENT_LAT = 30.0           # grados del canal lateral sobre la horizontal (extremo anterior arriba)
+TRAS = 1.5                  # mm máximos de la traslación hacia el hueso
+PETROSO = 45.0              # grados del eje de la parte petrosa con el plano sagital
 HUNDE = 0.05               # mm que se hunde el anillo de solape
 CORTE = 1.6                 # mm
 NECK = 0.0                  # mm de cuello de la cóclea NIH que se queda con el vestíbulo
@@ -254,6 +257,45 @@ def main():
     toca = np.zeros(len(W2), bool)
     for e_ in E2:
         if {vl2[e_[0]], vl2[e_[1]]} == {1, 5}: toca[e_] = True
+    # orientación: se gira el laberinto entero (vestíbulo, canales y, después, la cóclea) alrededor del centro del vestíbulo para que los tres planos
+    # queden como en los libros: lateral horizontal (inclinación de ORIENT_LAT grados alrededor del eje mediolateral, extremo anterior arriba; el valor,
+    # sin confirmar en los libros del usuario), anterior perpendicular y posterior paralelo al eje de la parte petrosa (Latarjet, t. I, p. 483), que va
+    # hacia delante y medial formando PETROSO grados con el plano sagital (valor habitual, sin confirmar). Oído derecho (x<0); el izquierdo es el espejo.
+    pv = W2[vl2 == 1].mean(0); nn_ = {}
+    for k_, nom_ in nombre.items():
+        if nom_ in ('lateral', 'anterior', 'posterior'):
+            Q_ = W2[np.unique(F2[fl == k_].ravel())]; nn_[nom_] = np.linalg.eigh(np.cov((Q_ - Q_.mean(0)).T))[1][:, 0]
+    fb = os.path.join(OUT, 'anclas_oido_m2.json')       # fracción de vértices dentro del hueso temporal n8 (lanza rayos en 4 direcciones y vota)
+    bn = None
+    if os.path.exists(fb):
+        An = json.load(open(fb)); bn = trimesh.Trimesh(np.array(An['n8']['pos']).reshape(-1, 3) * 1000, np.array(An['n8']['idx']).reshape(-1, 3), process=False)
+    def dentro(P):
+        r_ = []
+        for d_ in ([1, 0, 0], [0, 1, 0], [0, 0, 1], [0.6, 0.6, 0.5]):
+            _, ri_, _ = bn.ray.intersects_location(P, np.tile(np.array(d_, float) / np.linalg.norm(d_), (len(P), 1)), multiple_hits=True)
+            r_.append(np.bincount(ri_, minlength=len(P)) % 2 == 1)
+        return float((np.mean(r_, 0) >= 0.5).mean())
+    al, pe = np.radians(ORIENT_LAT), np.radians(PETROSO)
+    pax = np.array([np.sin(pe), 0, np.cos(pe)]); qax = np.array([np.sin(pe), 0, -np.cos(pe)])
+    obj = {'lateral': np.array([0, np.cos(al), -np.sin(al)]), 'anterior': pax, 'posterior': qax}
+    cand = []
+    for sg in itertools.product([1, -1], repeat=3):
+        A_ = np.array([sg[i] * nn_[n_] for i, n_ in enumerate(('lateral', 'anterior', 'posterior'))]); B_ = np.array([obj[n_] for n_ in ('lateral', 'anterior', 'posterior')])
+        Wp_ = np.array([20.0, 1, 1])[:, None]; U_, _, Vh_ = np.linalg.svd((B_ * Wp_).T @ A_);   # el canal lateral pesa 20 veces más
+        dd_ = np.sign(np.linalg.det(U_ @ Vh_)); Rr_ = U_ @ np.diag([1, 1, dd_]) @ Vh_
+        err = np.sum(Wp_ * (A_ @ Rr_.T - B_) ** 2); cand.append((err, float(np.degrees(np.arccos(np.clip((np.trace(Rr_) - 1) / 2, -1, 1)))), Rr_))
+    emin = min(c_[0] for c_ in cand); best = min((c_ for c_ in cand if c_[0] < emin + 0.3), key=lambda c_: c_[1])   # de las soluciones buenas, el giro más pequeño
+    Rorient = best[2]; W2 = (W2 - pv) @ Rorient.T + pv
+    reg['giro_orientacion'] = {'R': Rorient.tolist(), 'pivote_mm': pv.tolist(), 'angulo_grados': float(np.degrees(np.arccos((np.trace(Rorient) - 1) / 2))),
+                               'objetivo_lateral_grados': ORIENT_LAT, 'eje_petroso_grados_con_sagital': PETROSO}
+    # traslación pequeña (hasta TRAS mm) que deja más laberinto dentro del hueso temporal n8; mide la fracción antes y después
+    if bn is not None:
+        Pm = W2[np.isin(vl2, [1, 2, 3, 4]) | True][::8]; Pm = W2[np.unique(F2[np.isin(fl, [1, 2, 3, 4])].ravel())][::6]
+        ant_ = dentro(Pm); mejor = (ant_, np.zeros(3))
+        for t_ in itertools.product(np.arange(-TRAS, TRAS + 1e-9, TRAS / 2), repeat=3):
+            f_ = dentro(Pm + np.array(t_))
+            if f_ > mejor[0] + 1e-9 or (abs(f_ - mejor[0]) < 1e-9 and np.linalg.norm(t_) < np.linalg.norm(mejor[1])): mejor = (f_, np.array(t_))
+        W2 = W2 + mejor[1]; reg['traslacion_hueso'] = {'mm': mejor[1].tolist(), 'dentro_antes': ant_, 'dentro_despues': mejor[0]}
     Fv0 = F2[fl == 1]; us0 = np.unique(Fv0); mp0 = -np.ones(len(W2), int); mp0[us0] = np.arange(len(us0))
     bc = [l for l in lazos(mp0[Fv0]) if toca[us0][l].mean() >= 0.5]; bc.sort(key=len, reverse=True)
     J = W2[us0][bc[0]].mean(0)                                  # centro de la boca mayor del vestíbulo hacia la cóclea
@@ -263,7 +305,7 @@ def main():
     wv, vv = np.linalg.eigh(np.cov((C0 - C0.mean(0)).T)); ax = vv[:, 0]; h = (C0 - C0.mean(0)) @ ax
     rad = lambda m_: np.sqrt(((((C0 - C0.mean(0))[m_]) - np.outer(h[m_], ax)) ** 2).sum(1)).mean()
     if rad(h > np.percentile(h, 85)) > rad(h < np.percentile(h, 15)): ax = -ax          # el ápice es el extremo estrecho
-    a_ = ax / np.linalg.norm(ax)
+    a_ = ax / np.linalg.norm(ax); a_ = Rorient @ a_; reg['eje_coclea_girado'] = a_.tolist()
     # radial en el ángulo 0: la tangente de la hélice (a x u) sigue la dirección de la boca; el sentido es dextrógiro respecto a a_
     npp = nboca - nboca.dot(a_) * a_; npp /= np.linalg.norm(npp); u_ = np.cross(npp, a_)
     S0 = J + 0.0 * nboca                                      # el tubo arranca en la boca
@@ -296,10 +338,17 @@ def main():
         if nom != 'vestibule':      # plano del canal: eje de menor varianza de sus vértices (sin el anillo de solape)
             Q = W2[np.unique(F2[base].ravel())]
             ww, vv_ = np.linalg.eigh(np.cov((Q - Q.mean(0)).T)); nn = vv_[:, 0] * (1 if vv_[1, 0] >= 0 else -1); normales[nom] = nn; centros[nom] = Q.mean(0)
+    if bn is not None:
+        reg['dentro_del_hueso'] = {nom_: dentro(W2[np.unique(F2[fl == k_].ravel())][::3]) for k_, nom_ in nombre.items() if nom_ != 'cochlea'}
+        reg['dentro_del_hueso']['cochlea'] = dentro(np.vstack([Vv_, Vt_])[::3])
+        print('dentro del hueso', json.dumps(reg['dentro_del_hueso']))
+    centros['vestibule'] = pv
     ang = lambda x, y: float(np.degrees(np.arccos(abs(np.dot(x, y)))))
     nl = normales['lateral']; tl = np.cross(nl, [0, 1, 0]); tl /= np.linalg.norm(tl)
     reg['orientacion'] = {'normales_plano': {k: v.round(4).tolist() for k, v in normales.items()}, 'centros_mm': {k: v.round(2).tolist() for k, v in centros.items()},
-                          'lateral_sobre_horizontal_grados': ang(nl, [0, 1, 0]), 'eje_inclinacion_lateral': tl.round(4).tolist(),
+                          'eje_petroso': pax.round(4).tolist(), 'petroso_con_sagital_grados': PETROSO,
+                          'lateral_sobre_horizontal_grados': ang(nl, [0, 1, 0]), 'con_plano_sagital_grados': {k: ang(v, [1, 0, 0]) for k, v in normales.items()},
+                          'anterior_con_eje_petroso_grados_del_plano_perpendicular': ang(normales['anterior'], pax), 'posterior_con_eje_petroso_grados_del_plano_paralelo': 90 - ang(normales['posterior'], pax), 'eje_inclinacion_lateral': tl.round(4).tolist(),
                           'entre_canales_grados': {'lateral-anterior': ang(nl, normales['anterior']), 'lateral-posterior': ang(nl, normales['posterior']),
                                                    'anterior-posterior': ang(normales['anterior'], normales['posterior'])}}
     print('orientación', json.dumps(reg['orientacion']['entre_canales_grados']), 'lateral/horizontal %.1f' % reg['orientacion']['lateral_sobre_horizontal_grados'])

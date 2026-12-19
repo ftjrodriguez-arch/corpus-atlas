@@ -39,8 +39,19 @@ for(const lado of ['R','L']){
    mk(0xffe14a);mk(0x39e6ff,new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),N));scene.add(g);
    const d=document.createElement('div');d.id='oidoCap';d.style.cssText='position:absolute;left:12px;top:12px;z-index:50;font:600 14px sans-serif;color:#fff;background:#000a;padding:6px 10px;border-radius:6px;line-height:1.5';
    d.innerHTML='<span style="color:#ffe14a">&#9632;</span> Plano horizontal del atlas<br><span style="color:#39e6ff">&#9632;</span> Plano del canal lateral: ${ang}&deg; sobre la horizontal';document.querySelector('#stage').appendChild(d);DRAW.force=true;})();`);
-  await mira(lado,Math.atan2(T[0],T[2])+Math.PI,1.5707,0.6,3,C);await foto('8_plano_horizontal_'+lado+'_de_frente');
+  const V=O.centros_mm.vestibule,dC=[sg*(c[0]-V[0]),c[2]-V[2]],th0=Math.atan2(T[0],T[2]),th8=(Math.sin(th0)*dC[0]+Math.cos(th0)*dC[1])>=0?th0:th0+Math.PI;
+  await mira(lado,th8,1.5707,0.6,3,C);await foto('8_plano_horizontal_'+lado+'_de_perfil');
   await ev(`{const g=scene.getObjectByName('oidoMarca');if(g)scene.remove(g);const d=document.querySelector('#oidoCap');if(d)d.remove();DRAW.force=true;}`);
+  // 10: desde arriba, con el plano sagital y el eje de la parte petrosa marcados
+  await ver(false,1,lado);
+  {const P=O.eje_petroso,VC=[sg*V[0]*1e-3,V[1]*1e-3,V[2]*1e-3],pa=[sg*P[0],0,P[2]];
+   await ev(`(()=>{const g=new THREE.Group();g.name='oidoMarca';const C=new THREE.Vector3(${VC});
+    const mk=(col,w,h,l,ang)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.7,depthTest:false,depthWrite:false}));m.renderOrder=999;m.position.copy(C);m.rotation.y=ang;g.add(m);};
+    mk(0xffe14a,0.0003,0.0003,0.03,0);mk(0x6dff7a,0.0003,0.0003,0.03,Math.atan2(${pa[0]},${pa[2]}));scene.add(g);
+    const d=document.createElement('div');d.id='oidoCap';d.style.cssText='position:absolute;left:12px;top:12px;z-index:50;font:600 14px sans-serif;color:#fff;background:#000a;padding:6px 10px;border-radius:6px;line-height:1.5';
+    d.innerHTML='<span style="color:#ffe14a">&#9632;</span> Plano sagital del atlas<br><span style="color:#6dff7a">&#9632;</span> Eje de la parte petrosa (${O.petroso_con_sagital_grados}&deg; con el sagital, sin confirmar)';document.querySelector('#stage').appendChild(d);DRAW.force=true;})();`);
+   await mira(lado,0,0.12,0.6,3,VC);await foto('10_desde_arriba_'+lado+'_sagital_y_eje_petroso');
+   await ev(`{const g=scene.getObjectByName('oidoMarca');if(g)scene.remove(g);const d=document.querySelector('#oidoCap');if(d)d.remove();DRAW.force=true;}`);}
   // 9: corte axial (horizontal) a la altura del centro del canal lateral, visto desde arriba
   await ver(true,0.35,lado,"PLANES.tra.cut=true;PLANES.tra.inv=false;PLANES.tra.pos="+C[1]+";");
   await mira(lado,0,0.25,0.6,3,C);await foto('9_corte_axial_canal_lateral_'+lado);}}
