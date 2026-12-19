@@ -100,7 +100,7 @@ Fuentes libres: OpenStax Anatomy & Physiology 2e (CC BY 4.0), Gray 1918 (dominio
 Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos de acceso abierto en PubMed Central; libros del usuario para datos.
 | N.º | Tarea | Estado |
 |---|---|---|
-| B11.0 | Especificación (contenido, fuentes con cita, piezas que existen y faltan, diseño de cada escena) → `X:\tmp\corpus-v173\FINAL\B11\ESPEC_NEURO.md` | ⬜ |
+| B11.0 | Especificación (contenido, fuentes con cita, piezas que existen y faltan, diseño de cada escena) → `X:\tmp\corpus-v173\FINAL\B11\ESPEC_NEURO.md` | ✅ orden §3: médula, Willis, pares, vías, partes, visión, calloso, neurona/glía, sinapsis, proteínas |
 | B11.1 | Partes del cerebro: lóbulos, giros y surcos, núcleos basales, tálamo por núcleos, tronco del encéfalo, cerebelo, ventrículos; hombre igual que la mujer | ⬜ |
 | B11.2 | Cuerpo calloso y comisuras (anterior, posterior, fórnix) con sus fibras en cortes sagital y coronal | ⬜ |
 | B11.3 | Vías con cortes: corticoespinal (piramidal), columna dorsal–lemnisco medial, espinotalámica, visual, auditiva, cerebelosas; recorrido animado con cortes a cada nivel (corteza, cápsula interna, mesencéfalo, puente, bulbo, médula) | ⬜ |
@@ -134,3 +134,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
   31 pruebas ✔, regresión solo los 3 del hombro, prep 0 distintas, picos 115/1128 idénticos, 14 tráileres y 3 explicativos sin errores,
   5 idiomas cargan. Nuevo menor: 404 de `m2/importado.txt` (B4.5). B1 en revisión (inventario rehecho tras comprobarlo).
   **Sigue:** B2 riñón y oído interno (fuentes y licencias en curso), luego B1.2/B3.
+- **2026-12-19 · B11.0 hecho.** Decisiones tomadas dentro de las reglas del proyecto: se aceptan piezas CC BY-SA (ya se usa Z-Anatomy);
+  se bajan las estructuras del PDB (datos libres) desde rcsb.org, comprobando cada código; NeuroMorpho no, por licencia sin confirmar;
+  las escenas micro con primitivas (`microNeuron`, `microNephron`, `microSarc`) se sustituyen por mallas de Blender. El trabajo de
+  neurociencia va en la rama `neuro` (worktree `X:\corpus-web-neuro`) para no cruzarse con el riñón. **Sigue:** B11.7 médula.
