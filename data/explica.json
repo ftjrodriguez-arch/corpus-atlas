@@ -2605,9 +2605,9 @@
        "at": "Tibia",
        "near": "ankle",
        "off": [
-        0,
-        0.14,
-        0
+        0.02,
+        0.07,
+        0.02
        ],
        "txt": [
         "Tibia",
@@ -2618,9 +2618,9 @@
        "at": "Fibula",
        "near": "ankle",
        "off": [
-        0,
-        0.2,
-        0
+        -0.03,
+        0.1,
+        -0.01
        ],
        "txt": [
         "Peroné",
@@ -2773,15 +2773,10 @@
     {
      "dur": 11,
      "cam": {
-      "tgt": "knee",
-      "off": [
-       0,
-       -0.25,
-       0
-      ],
+      "tgt": "Tibia",
       "th": -1.57,
       "ph": 1.5,
-      "r": 1.2
+      "r": 1.15
      },
      "ver": [
       "@huesos",
@@ -3003,7 +2998,12 @@
      "rot": [
       {
        "at": "Tibia",
-       "near": "Tibialis posterior muscle",
+       "near": "ankle",
+       "off": [
+        0.03,
+        0,
+        -0.01
+       ],
        "txt": [
         "Maléolo medial: polea",
         "Medial malleolus: pulley"
@@ -3110,7 +3110,12 @@
      "rot": [
       {
        "at": "Fibula",
-       "near": "Fibularis brevis muscle",
+       "near": "ankle",
+       "off": [
+        -0.03,
+        0,
+        -0.01
+       ],
        "txt": [
         "Maléolo lateral: polea",
         "Lateral malleolus: pulley"
@@ -3122,13 +3127,18 @@
       },
       {
        "at": "Fibularis longus muscle",
-       "near": "@cam",
+       "near": "ankle",
+       "off": [
+        -0.025,
+        0.045,
+        -0.02
+       ],
        "txt": [
         "Peroneo largo",
         "Fibularis longus"
        ],
        "t": [
-        0.9,
+        5,
         10
        ]
       },
@@ -3323,7 +3333,7 @@
        "near": "ankle",
        "off": [
         0.01,
-        0.16,
+        0.08,
         0.04
        ],
        "txt": [
