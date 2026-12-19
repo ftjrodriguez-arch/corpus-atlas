@@ -52,7 +52,7 @@ const MALE_ONLY=/testicular|of penis|penile|cremaster|spermatic|scrot|prostat|^U
 /* músculos nuevos modelados sobre la pelvis, la columna lumbar y el fémur masculinos (que la mujer tiene con otra forma): en el cuerpo de mujer se ocultan; del periné se usan los suyos (gBsp*, gIsc*, gSTP*) */
 const /* x52–x63 (músculos menores de cuello, laringe, órbita, tórax y codo) quedan fuera de la deformación pélvica femenina:
    el cuerpo de mujer usa ahí el mismo esqueleto, así que se muestran tal cual */
-MALE_NEW=new Set(['x29','x30','x31','x32','x33','x34','x37','x38']);
+MALE_NEW=new Set(['x29','x30','x31','x32','x33','x34','x37','x38','h28','h29','h30','h31','h32','h33','h34','h35']);
 const isFemLayer=k=>!!k&&(k.startsWith('f_')||sexOf(k)==='f');
 const saved=store.get('sys',null);
 if(saved) for(const k in saved) if(SYS[k]){SYS[k].on=!!saved[k].on;SYS[k].op=+saved[k].op||1;}
@@ -129,6 +129,8 @@ function matFor(k,ins,state){
   if(state==='exag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}if(state==='ext'){m.color=lin('#ffc98a');m.emissive=lin('#ff9a3c');m.emissiveIntensity=.25;}
   if(state==='exp'){m.color=lin('#eef6ff');m.emissive=lin('#9fd2ff');m.emissiveIntensity=.35;}if(state==='exo'){m.color=lin('#e8b93c');m.emissive=lin('#c98a00');m.emissiveIntensity=.35;}if(state==='exn'){m.color=lin('#ffe066');m.emissive=lin('#ffcc00');m.emissiveIntensity=.35;}/* exagp: agonista con la profundidad desplazada hacia atrás: las puntas que asoman menos de ~1 mm por el hueso quedan detrás de él (plano 3; la malla del superficial atraviesa la base de la falange media al flexionar la IFP) */if(state==='exagp'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;m.polygonOffset=true;m.polygonOffsetFactor=4;m.polygonOffsetUnits=1500;}if(state==='exb'){m.color=lin('#5b8cff');m.emissive=lin('#1f5bff');m.emissiveIntensity=.45;}if(state==='exf'){m.userData.exf=true;}/* E1b: fantasma gris neutro (el fantasma con la textura del músculo se veía granate sobre el fondo y junto a las arterias) */if(state==='exg'){m.color=lin('#2a2d32');if(m.map)m.map=null;m.emissive=lin('#a4aab2');m.emissiveIntensity=.7;m.userData.exf=true;}
   if(state==='an'){m.color=lin('#4f8df5');m.emissive=lin('#1457ff');m.emissiveIntensity=.12;}
+  /* B11.7: color propio de una pieza de la médula por niveles: «mc» + hex */
+  if(/^mc[0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=.2;}
   if(state==='memb'){m.userData.memb=true;}
   if(state==='semi'){m.userData.semi=true;}
   if(state==='ghost'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.25;m.userData.ghost=true;}

@@ -386,6 +386,7 @@ function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.va
 function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u.c.en,I=it.I,at=ATLAS_U.value>.5;let kind=CAP_KIND[it.b];if(kind===undefined)kind=7;const fc=it.b==='muscular'&&FIBROC.test(c);if(fc)kind=2;else if(it.ct)kind=9;else
   if(it.b==='oseo'){if(/^Sinus of/i.test(c))kind=10;else if(/cartilage/i.test(c))kind=9;else if(/tooth|incisor|canine|premolar|molar/i.test(c))kind=7;}
   else if(it.b==='nervioso_central'&&LCR.test(c))kind=11;
+  else if(u.medp)kind=2;/* B11.7: piezas de la médula por niveles: color propio de cada tracto en el corte */
   else if(it.b==='arterial'&&/atrium|ventric|auricle|leaflet|valve|papillary|septum|chordae|heart|myocard|pericard/i.test(c))kind=7;
   const T=/^(ag|sq|lv)/.test(u.state||''),vt=g.attributes.vtint;_cC.copy(mt.color);
   if(vt&&vt.array&&!T){const a=vt.array,n=vt.count,st=Math.max(1,n/12|0);let r=0,gg=0,b=0,w=0,k=0;for(let i=0;i<n;i+=st){r+=a[i*4];gg+=a[i*4+1];b+=a[i*4+2];w+=a[i*4+3];k++;}w/=k*255;

@@ -40,17 +40,21 @@ function trqAdj(g){const a=g.attributes.position,n=a.count,N=12;let y0=9,y1=-9;f
   const L=S.map((s,k)=>[(k+.5)/N,(s[0]+s[1])/2,s[2]-(s[1]-s[0])/2]).filter((r,k)=>S[k][0]<9);
   const fit=j=>{let x=0,y=0,xx=0,xy=0;for(const r of L){x+=r[0];y+=r[j];xx+=r[0]*r[0];xy+=r[0]*r[j];}const m=(L.length*xy-x*y)/(L.length*xx-x*x);return [m,(y-m*x)/L.length];},fx=fit(1),fz=fit(2);
   for(let i=0;i<n;i++){const t=(a.getY(i)-y0)/(y1-y0),dx=a.getX(i)-(fx[0]*t+fx[1]),dz=a.getZ(i)-(fz[0]*t+fz[1]),r=Math.hypot(dx,dz)||1,c=Math.max(0,dz/r)*.0016;a.setXYZ(i,a.getX(i)+dx/r*c,a.getY(i),a.getZ(i)+dz/r*c);}a.needsUpdate=true;}
-const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico']};
+/* B2.3a: riñón del hombre del HRA v1.2 (CC BY 4.0, data/rinon_hra.glb, tools/rinon_hra): sustituye n3551/n3552 y n3555/n3556 y añade
+   corteza, columnas, pirámides y papilas (h28–h35). Va por la misma vía; se carga con el sistema urinario. En el cuerpo de mujer
+   (BODY 'f') el riñón es el suyo (geoF): solo se guarda la malla nueva como la de hombre (geoM) para cuando se vuelva a él. */
+const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico','urinario'],files:['data/hra14.glb','data/rinon_hra.glb']};
 function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
   for(const id in HRA14.geo){const r=CAT[id];if(!r)continue;const k=r[4],s=SYS[k];if(!s||s.state!=='loaded'||!s.group)continue;const geo=HRA14.geo[id];let m=byId[id];
+    if(m&&m.userData.geoF){if(BODY!=='f'&&m.geometry!==geo){HRGEO[id]=geo;HRA.ids.add(id);m.userData.geoM=geo;for(const q in HR){const i=HR[q].ids.indexOf(id);if(i>=0)HR[q].ids.splice(i,1);}swapGeo(m,geo);ch=true;}else if(BODY==='f')m.userData.geoM=geo;continue;}
     if(m){if(HRGEO[id]===geo)continue;for(const q in HR){const i=HR[q].ids.indexOf(id);if(i>=0)HR[q].ids.splice(i,1);}
       HRGEO[id]=geo;HRA.ids.add(id);if(m.geometry!==geo)swapGeo(m,geo);ch=true;}
     else{const c=entry(id);m=new THREE.Mesh(geo,matFor(k,c.ins,MEMB.test(c.en)?'memb':SEMI.test(c.en)?'semi':''));m.userData={c,sys:k,state:'',nuevo:true};
       applyTint(m);s.group.add(m);meshes.push(m);byId[id]=m;HRA.ids.add(id);s.count=s.group.children.length;ch=true;}}
   if(ch){applySystems();renderSysList();if(currentTab==='mov'){try{prepWeights();applyPose();applyAgonists();}catch(e){}}try{DRAW.t=0;}catch(e){}}}
-function hra14Load(){if(!HRA14.p)HRA14.p=fetch('data/hra14.glb').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
-   .then(g=>{const G={};g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const id=CAT[o.name]?o.name:(o.parent&&CAT[o.parent.name]?o.parent.name:null);if(!id)return;
-       const geo=o.geometry;if(id==='h27')trqAdj(geo);setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;geo.userData.hra=true;G[id]=geo;});HRA14.geo=G;})
+function hra14Load(){if(!HRA14.p)HRA14.p=Promise.all(HRA14.files.map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).catch(e=>{console.warn('HRA14',f,e);return null;})))
+   .then(gs=>{const G={};for(const g of gs){if(!g)continue;g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const id=CAT[o.name]?o.name:(o.parent&&CAT[o.parent.name]?o.parent.name:null);if(!id)return;
+       const geo=o.geometry;if(id==='h27')trqAdj(geo);setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;geo.userData.hra=true;G[id]=geo;});}HRA14.geo=G;})
    .catch(e=>{console.warn('HRA14',e);HRA14.p=null;});
   return (HRA14.p||Promise.resolve()).then(()=>hra14Apply());}
 /* Cambio de malla con una postura a la vista (Movimiento). Al llegar (o quitarse) la alta resolución cambian los huesos (BONEV): todas
