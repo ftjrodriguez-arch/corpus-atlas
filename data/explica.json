@@ -1597,18 +1597,17 @@
      "ver": [
       "@huesos",
       "re:^(Talus|Calcaneus|Navicular bone|Cuboid bone|\\w+ cuneiform bone)$|metatarsal bone$|phalanx of .* finger of foot$",
+      "Hip bone",
       "Sartorius muscle",
       "Gracilis muscle",
       "Semitendinosus muscle",
-      "Anserine bursa",
-      "Semimembranosus muscle"
+      "Anserine bursa"
      ],
      "color": {
       "Sartorius muscle": "ag",
       "Gracilis muscle": "ag",
       "Semitendinosus muscle": "ag",
-      "Anserine bursa": "polea",
-      "Semimembranosus muscle": "gris"
+      "Anserine bursa": "polea"
      },
      "pose0": {
       "hip": 90,
@@ -1875,8 +1874,8 @@
       }
      ],
      "txt": [
-      "Los gemelos y el plantar cruzan la rodilla, pero apenas la flexionan: su trabajo principal está en el tobillo.",
-      "Gastrocnemius and plantaris cross the knee but hardly flex it: their main work is at the ankle."
+      "Los gemelos cruzan la rodilla, pero apenas la flexionan: su trabajo principal está en el tobillo.",
+      "Gastrocnemius crosses the knee but hardly flexes it: its main work is at the ankle."
      ]
     },
     {
@@ -1896,12 +1895,12 @@
       "tgt": "knee",
       "off": [
        0,
-       0.1,
+       0.22,
        0
       ],
       "th": 0.4,
       "ph": 1.5,
-      "r": 1.05
+      "r": 1.25
      },
      "ver": [
       "@huesos",
@@ -1997,7 +1996,12 @@
       },
       {
        "at": "Femoral nerve",
-       "near": "knee",
+       "near": "hip",
+       "off": [
+        0.03,
+        -0.05,
+        0.05
+       ],
        "txt": [
         "Nervio femoral → cuádriceps",
         "Femoral nerve → quadriceps"
