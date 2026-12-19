@@ -6,6 +6,9 @@ La malla de Z-Anatomy era un triángulo plano de 1188 mm2 en la fosa intercondí
 Método: contorno en Y en el plano (lateral, altura) -> triangulación de Delaunay recortada -> cada vértice se proyecta con un rayo desde detrás sobre la
 superficie más posterior de cápsula + poplíteo + peroné + fémur + tibia, se toma lo más posterior de la vecindad, se suaviza y se deja 0,4 mm por fuera; grosor 1,2 mm con cara anterior (hacia el hueso),
 posterior y paredes: malla cerrada, con volumen positivo. AO en el canal R (como el resto de piezas), G=B=0.
+Fuentes de la forma: Latarjet PDF 795-796 y 853 (arcada cóncava hacia abajo bajo la que el poplíteo se hace intracapsular; el tendón se adhiere al fascículo lateral; Latarjet lleva el fascículo medial a la tibia)
+y Netter PDF 548 y 545-547 (borde de la cápsula que se arquea sobre el poplíteo junto a la cabeza del peroné; relación con el poplíteo oblicuo y el colateral peroneo). El modelo sigue a Netter
+en la rama medial (cápsula posterior y ligamento poplíteo oblicuo), no a Latarjet (tibia). Gray PDF 650 solo trata del músculo poplíteo y no es fuente de esta forma.
 Uso: python lig_arqueado.py SUPERF.json SALIDA.json R|L [h_mm]   (SUPERF: {cap,pop,fib,fem,tib:{pos,idx}} de la misma resolución; h = paso de la malla)"""
 import json, sys
 import numpy as np
@@ -14,11 +17,11 @@ from scipy.spatial import Delaunay, cKDTree
 R_ = sys.argv[3] == 'R'; SG = -1.0 if R_ else 1.0     # x = SG * u (u = distancia lateral, > 0)
 H = float(sys.argv[4]) / 1000 if len(sys.argv) > 4 else 0.0012
 GROSOR = 0.0012; FUERA = 0.0004
-# ---- ramas (u, y) en m. Vértice del peroné ~ (0,110, 0,418); tendón del poplíteo (0,114, 0,455) -> (0,089, 0,409)
+# ---- ramas (u, y) en m. Vértice del peroné ~ (0,110, 0,418); tendón del poplíteo (0,114, 0,455) -> (0,089, 0,409). La rama medial acaba sobre el ligamento poplíteo oblicuo (u 0,054-0,097)
 RAMAS = {
-  'tronco': ([(0.1095, 0.4120), (0.1070, 0.4250), (0.1045, 0.4365)], 0.0070),
+  'tronco': ([(0.1100, 0.4065), (0.1075, 0.4180), (0.1070, 0.4250), (0.1045, 0.4365)], 0.0070),
   'lateral': ([(0.1045, 0.4365), (0.1075, 0.4500), (0.1120, 0.4625)], 0.0055),
-  'medial': ([(0.1045, 0.4365), (0.0980, 0.4425), (0.0900, 0.4475), (0.0820, 0.4500), (0.0755, 0.4505)], 0.0055),
+  'medial': ([(0.1045, 0.4365), (0.0980, 0.4425), (0.0900, 0.4475), (0.0820, 0.4500), (0.0755, 0.4505), (0.0685, 0.4500)], 0.0055),
 }
 def curva(pts, paso=0.0002):
     p = np.array(pts); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
@@ -60,7 +63,7 @@ tri = tri[(sdf(cen) < 0.0001) & (ar < H * 3.2)]
 # ---- proyección sobre la superficie posterior
 S = json.load(open(sys.argv[1]))
 V, F = [], []
-for k in ('cap', 'pop', 'fib', 'fem', 'tib'):
+for k in [k for k in ('cap', 'pop', 'fib', 'fem', 'tib', 'obl') if k in S]:
     p = np.array(S[k]['pos']).reshape(-1, 3); f = np.array(S[k]['idx']).reshape(-1, 3); F.append(f + sum(len(x) for x in V)); V.append(p)
 V = np.vstack(V); F = np.vstack(F); T = V[F]
 def zpost(xy):   # z más posterior de la superficie bajo (x, y), rayos en +z (Möller-Trumbore, caso particular)
@@ -86,7 +89,9 @@ Zs0 = Zs.copy(); Zs = np.array([min(Zs0[i], *[Zs0[j] for j in nb[i]]) if nb[i] e
 Zl = Zs.copy()
 for _ in range(6):
     Zl = np.array([0.5 * Zl[i] + 0.5 * np.mean([Zl[j] for j in nb[i]]) if nb[i] else Zl[i] for i in range(len(Zl))])
-Zf = np.minimum(Zl, Zs) - FUERA; Zb = Zf - GROSOR
+# anclaje al peroné: en los 10 mm de abajo del tronco la cara anterior se hunde 0,8 mm en el hueso (inserción), subiendo a la holgura normal
+fu = np.interp(P2[:, 1], [0.4045, 0.4165], [-0.0008, FUERA])
+Zf = np.minimum(Zl, Zs) - fu; Zb = Zf - GROSOR
 n = len(P2)
 Pos = np.vstack([np.stack([X, Y, Zf], 1), np.stack([X, Y, Zb], 1)])
 # la cara anterior (hacia el hueso, normal +z) es antihoraria vista desde +z; la posterior (normal -z), horaria
@@ -105,6 +110,16 @@ if vol < 0: Fa = Fa[:, [0, 2, 1]]; vol = -vol
 # AO simple en R: cara anterior más oscura, posterior clara, paredes intermedias
 col = np.zeros((2 * n, 3), np.uint8); col[:n, 0] = 190; col[n:, 0] = 235
 inf = 'rama: %d vértices, %d triángulos, área %.0f mm2 (una cara), volumen %.0f mm3, h %.1f mm' % (2 * n, len(Fa), 1e6 * 0.5 * abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]).sum(), 1e9 * vol, 1000 * H)
+# distancia mínima en 3D de los vértices de la cara anterior al peroné (tronco, los de y < 0,417) y al ligamento poplíteo oblicuo (extremo de la rama medial, u < 0,0735),
+# sobre 40 000 puntos de cada superficie (muestreo por área, semilla fija)
+import trimesh
+def dmin(sup, sel):
+    if sup not in S: return float('nan')
+    m = trimesh.Trimesh(np.array(S[sup]['pos']).reshape(-1, 3), np.array(S[sup]['idx']).reshape(-1, 3), process=False)
+    pt = trimesh.sample.sample_surface(m, 40000, seed=1)[0]
+    return float(cKDTree(pt).query(Pos[:n][sel])[0].min())
+dp = dmin('fib', Y < 0.4170); do = dmin('obl', P2[:, 0] < 0.0735)
+inf += ' | distancia mínima 3D al peroné (tronco): %.1f mm; al lig. poplíteo oblicuo (extremo de la rama medial): %.1f mm' % (1000 * dp, 1000 * do)
 # estanqueidad
 ed = {}
 for f in Fa:
