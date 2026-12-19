@@ -33,7 +33,7 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 |---|---|---|
 | B2.1 | Identificar qué mallas vienen de los modelos no comerciales (cóclea n3285/n3286, riñones n3551/n3552 y vecinas) | ✅ candidatas: riñón n3551/n3552 + pelvis n3555/n3556; oído n3283–n3286 (`FINAL\B2\FUENTES_B2.md`) |
 | B2.2 | Candidatos: riñón HRA v1.4 (CC BY 4.0) o BodyParts3D (CC BY 4.0); oído interno BodyParts3D o NIH 3D 3DPX-002432 (CC BY). Comprobar licencia en su página oficial y descargar de la fuente oficial | ✅ riñón HRA (CC BY 4.0, LICENSE del repositorio); oído NIH 3D 3DPX-002432 (CC BY), descargados |
-| B2.3 | Ajustar al atlas (como `tools/hra14/construir.py`): vasos, uréteres, cortes, cuerpo de mujer; Draco; fichas; `ATTRIBUTION.md` y `LICENSE-DATA.md` sin la excepción | ⬜ |
+| B2.3 | Ajustar al atlas (como `tools/hra14/construir.py`): vasos, uréteres, cortes, cuerpo de mujer; Draco; fichas; `ATTRIBUTION.md` y `LICENSE-DATA.md` sin la excepción | 🔎 riñón HRA hombre y mujer (2d94d2b, 85b74eb, 5de9d63, f4ccf46) y oído NIH con cóclea propia de 2,5 vueltas (35884f9, fc8a655, 98ca38f); sin piezas NC; auditor: aceptado con reservas (FINAL\B2\AUDITORIA_RINON.md, AUDITORIA_OIDO.md) |
 
 ## B3. Rodilla, tobillo y mano (lo que quedó de N0–N2)
 | N.º | Tarea | Estado |
@@ -142,3 +142,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
   (web-final 2d94d2b→5de9d63; auditoría: hombre aceptado con reservas, mujer con 3 NO en curso). Médula por niveles en la rama `neuro`
   aceptada por imagen y clínica con reservas (37bb61a). Los tractos antiguos n3420–n3447 y f350–f378 están mal colocados: retirar o sustituir.
   Ojo al unir ramas: el agente del riñón editó `index.html` sin pasar por `src/`. **Sigue:** oído interno (B2.3b) y Willis (B11.9).
+- **2026-12-19 · B2 cerrado (en revisión).** Ya no queda ninguna pieza de origen no comercial: riñón de HuBMAP HRA (CC BY 4.0) en los dos
+  cuerpos y oído interno de NIH 3D (CC BY) separado en cóclea, vestíbulo y canales, con cóclea propia de 2,5 vueltas (Snell, Drake,
+  Latarjet) y canales reorientados. Reservas en las fichas (cálices esquemáticos, pirámides en bloque, sin utrículo/sáculo, ángulos de
+  30°/45° sin cita). Falta un corte por el canal posterior. **Sigue:** B3 (rodilla, tobillo, mano) y, en la rama `neuro`, Willis.

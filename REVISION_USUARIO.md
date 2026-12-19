@@ -21,3 +21,11 @@ Se va completando a medida que avanza `PLAN_FINAL.md`. Nada de esto se publica s
 ## Pendientes generales (`PENDIENTES_WEB.md`)
 - 4.4: guía `docs/REVISION_PROFESIONAL.md` (anatomista o fisioterapeuta).
 - 5.5: prueba en un móvil real (`docs/PRUEBA_MOVIL.md`).
+
+## Riñón y oído interno nuevos (B2) — `X:\tmp\corpus-v173\FINAL\B2\`
+- Riñón HuBMAP: cálices esquemáticos modelados a mano, pirámides en bloque, la mujer sin papilas; fotos en `fotos\`.
+- Oído NIH: cóclea modelada (2,5 vueltas, altura y base tomadas del atlas anterior, sin cita); canal lateral a 28,5° y canales a ~47° del sagital (cifras de 30° y 45° sin cita en los libros); sin utrículo ni sáculo; fotos en `fotos_oido\`.
+
+## Neurociencia (B11) — `X:\tmp\corpus-v173\FINAL\B11\`
+- Médula por niveles: 8 tractos «sin confirmar», cuadro medular anterior sin cita, intumescencia cervical C3–T2/T3 sin confirmar.
+- Polígono de Willis: Wallenberg y cuadros del tronco sin cita; territorios aproximados.
