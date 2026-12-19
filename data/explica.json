@@ -1514,7 +1514,12 @@
      "rot": [
       {
        "at": "Long head of biceps femoris",
-       "near": "@cam",
+       "near": "knee",
+       "off": [
+        -0.05,
+        0.16,
+        -0.06
+       ],
        "txt": [
         "Bíceps femoral",
         "Biceps femoris"
@@ -1526,7 +1531,12 @@
       },
       {
        "at": "Semitendinosus muscle",
-       "near": "@cam",
+       "near": "knee",
+       "off": [
+        0.05,
+        0.2,
+        -0.06
+       ],
        "txt": [
         "Semitendinoso",
         "Semitendinosus"
@@ -2720,10 +2730,14 @@
       },
       {
        "at": "Soleus muscle",
-       "near": "Fibula",
+       "near": "@cam",
        "txt": [
         "Sóleo",
         "Soleus"
+       ],
+       "t": [
+        0.9,
+        10
        ]
       },
       {
@@ -2785,8 +2799,8 @@
       "Calcaneal tendon": "tend"
      },
      "color2": {
-      "Medial head of gastrocnemius": "fant",
-      "Lateral head of gastrocnemius": "fant",
+      "Medial head of gastrocnemius": "gris",
+      "Lateral head of gastrocnemius": "gris",
       "Soleus muscle": "ant"
      },
      "tc": 5.4,
@@ -2827,6 +2841,7 @@
      "rot": [
       {
        "at": "Lateral head of gastrocnemius",
+       "near": "@cam",
        "txt": [
         "Rodilla extendida: el gemelo se estira",
         "Knee straight: gastrocnemius stretches"
@@ -2879,7 +2894,7 @@
       "Plantaris muscle": "ag",
       "Subtendinous calcaneal bursa": "polea",
       "Calcaneus": "oro",
-      "Soleus muscle": "fant"
+      "Soleus muscle": "gris"
      },
      "pose0": {
       "knee": 0,
@@ -2963,7 +2978,7 @@
       "Tibialis posterior muscle": "tend",
       "Flexor digitorum longus": "tend",
       "Flexor hallucis longus": "tend",
-      "Flexor retinaculum of ankle": "fant",
+      "Flexor retinaculum of ankle": "gris",
       "Tendon sheath of tibialis posterior muscle": "polea",
       "Tendon sheath of flexor digitorum longus": "polea",
       "Tendon sheath of flexor hallucis longus": "polea",
@@ -3107,9 +3122,14 @@
       },
       {
        "at": "Fibularis longus muscle",
+       "near": "@cam",
        "txt": [
         "Peroneo largo",
         "Fibularis longus"
+       ],
+       "t": [
+        0.9,
+        10
        ]
       },
       {
@@ -3193,18 +3213,20 @@
      ],
      "rot": [
       {
-       "at": "Medial head of gastrocnemius",
+       "at": "Lateral head of gastrocnemius",
+       "near": "@cam",
        "txt": [
         "Baja la punta: concéntrica",
         "Foot points down: concentric"
        ],
        "t": [
-        0.6,
+        0.9,
         4.6
        ]
       },
       {
        "at": "Tibialis anterior muscle",
+       "near": "@cam",
        "txt": [
         "Se alarga",
         "Lengthens"
@@ -3215,7 +3237,8 @@
        ]
       },
       {
-       "at": "Medial head of gastrocnemius",
+       "at": "Lateral head of gastrocnemius",
+       "near": "@cam",
        "txt": [
         "Vuelve despacio: excéntrica",
         "Slow return: eccentric"
@@ -3267,7 +3290,7 @@
       "Medial head of gastrocnemius": "ant",
       "Lateral head of gastrocnemius": "ant",
       "Soleus muscle": "ant",
-      "Calcaneal tendon": "fant",
+      "Calcaneal tendon": "gris",
       "Deep fibular nerve": "nervio"
      },
      "pose0": {
@@ -3297,13 +3320,29 @@
      "rot": [
       {
        "at": "Tibialis anterior muscle",
+       "near": "ankle",
+       "off": [
+        0.01,
+        0.16,
+        0.04
+       ],
        "txt": [
         "Tibial anterior",
         "Tibialis anterior"
+       ],
+       "t": [
+        0.9,
+        9
        ]
       },
       {
        "at": "Extensor digitorum longus",
+       "near": "ankle",
+       "off": [
+        -0.02,
+        0.1,
+        0.03
+       ],
        "txt": [
         "Extensor largo de los dedos",
         "Extensor digitorum longus"
