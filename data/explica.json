@@ -1319,6 +1319,11 @@
       {
        "at": "Rectus femoris muscle",
        "near": "Patella",
+       "off": [
+        0,
+        0.01,
+        -0.02
+       ],
        "txt": [
         "Tendón del cuádriceps → rótula",
         "Quadriceps tendon → patella"
@@ -1815,6 +1820,7 @@
      },
      "ver": [
       "@huesos",
+      "re:^(Talus|Calcaneus|Navicular bone|Cuboid bone|\\w+ cuneiform bone)$|metatarsal bone$|phalanx of .* finger of foot$",
       "Medial head of gastrocnemius",
       "Lateral head of gastrocnemius",
       "Plantaris muscle",
@@ -1948,7 +1954,7 @@
        "near": "knee",
        "off": [
         0,
-        -0.03,
+        -0.01,
         -0.03
        ],
        "txt": [
@@ -2013,8 +2019,8 @@
       }
      ],
      "txt": [
-      "Nervio femoral para el extensor; nervio ciático para los flexores. La arteria poplítea pasa por detrás de la rodilla.",
-      "Femoral nerve for the extensor; sciatic nerve for the flexors. The popliteal artery runs behind the knee."
+      "Nervio femoral para el extensor; nervio ciático para los isquiotibiales. La arteria poplítea pasa por detrás de la rodilla.",
+      "Femoral nerve for the extensor; sciatic nerve for the hamstrings. The popliteal artery runs behind the knee."
      ]
     },
     {
@@ -2368,6 +2374,10 @@
       "Surco posteromedial del cóndilo medial de la tibia, con expansiones al ligamento colateral medial, los meniscos, el ligamento poplíteo oblicuo y el poplíteo.",
       "Posteromedial groove of the medial tibial condyle, with expansions to the medial collateral ligament, the menisci, the oblique popliteal ligament and popliteus."
      ],
+     "rec": [
+      "Termina en tres tendones: directo (al surco posteromedial del cóndilo medial), reflejo (hacia delante, bajo el ligamento colateral medial) y recurrente (hacia arriba y afuera: ligamento poplíteo oblicuo) (Latarjet).",
+      "It ends in three tendons: direct (to the posteromedial groove of the medial condyle), reflected (forwards, under the medial collateral ligament) and recurrent (upwards and laterally: oblique popliteal ligament) (Latarjet)."
+     ],
      "n": [
       "División tibial del nervio ciático.",
       "Tibial division of the sciatic nerve."
@@ -2387,7 +2397,7 @@
      "fuente": [
       "Gray tabla 6.5 y PDF 625",
       "Neumann PDF 479",
-      "Latarjet PDF 820 y 822"
+      "Latarjet PDF 820–822"
      ]
     },
     {
@@ -2494,8 +2504,8 @@
     {
      "en": "Medial head of gastrocnemius",
      "o": [
-      "Cabeza medial: cara posterior del extremo distal del fémur, por detrás del tubérculo del aductor y por encima del cóndilo medial. Cabeza lateral: cara lateral del cóndilo femoral lateral.",
-      "Medial head: posterior surface of the distal femur, behind the adductor tubercle and above the medial condyle. Lateral head: lateral surface of the lateral femoral condyle."
+      "Cabeza medial: cara posterior del extremo distal del fémur, por detrás del tubérculo del aductor y por encima del cóndilo medial. Cabeza lateral: carilla de la superficie lateral superior del cóndilo lateral, donde se une a la línea supracondílea lateral (Gray).",
+      "Medial head: posterior surface of the distal femur, behind the adductor tubercle and above the medial condyle. Lateral head: facet on the upper lateral surface of the lateral condyle, where it joins the lateral supracondylar line (Gray)."
      ],
      "i": [
       "Tendón calcáneo → cara posterior del calcáneo.",
@@ -2522,6 +2532,72 @@
       "Latarjet PDF 850 y 852",
       "Kapandji II PDF 125",
       "Neumann PDF 471"
+     ]
+    },
+    {
+     "en": "Lateral head of gastrocnemius",
+     "o": [
+      "Carilla de la superficie lateral superior del cóndilo lateral del fémur, donde se une a la línea supracondílea lateral.",
+      "Facet on the upper lateral surface of the lateral femoral condyle, where it joins the lateral supracondylar line."
+     ],
+     "i": [
+      "Tendón calcáneo → cara posterior del calcáneo.",
+      "Calcaneal tendon → posterior surface of the calcaneus."
+     ],
+     "n": [
+      "Nervio tibial.",
+      "Tibial nerve."
+     ],
+     "raiz": [
+      "S1, S2 (Gray y Latarjet)",
+      "S1, S2 (Gray and Latarjet)"
+     ],
+     "a": [
+      "Arteria gemelar (sural) de su lado, rama de la arteria poplítea.",
+      "Sural artery of its side, a branch of the popliteal artery."
+     ],
+     "acc": [
+      "Flexión plantar; en la rodilla, sinergista débil de la flexión.",
+      "Plantar flexion; at the knee, a weak synergist of flexion."
+     ],
+     "fuente": [
+      "Gray PDF 647 y tabla 6.6",
+      "Latarjet PDF 850"
+     ]
+    },
+    {
+     "en": "Plantaris muscle",
+     "o": [
+      "Parte inferior de la línea supracondílea lateral del fémur y ligamento poplíteo oblicuo.",
+      "Lower part of the lateral supracondylar line of the femur and oblique popliteal ligament."
+     ],
+     "i": [
+      "Se une al borde medial del tendón calcáneo.",
+      "Joins the medial edge of the calcaneal tendon."
+     ],
+     "rec": [
+      "Vientre corto y tendón largo y fino entre los gemelos y el sóleo.",
+      "Short belly and long thin tendon between gastrocnemius and soleus."
+     ],
+     "n": [
+      "Nervio tibial.",
+      "Tibial nerve."
+     ],
+     "raiz": [
+      "S1, S2 (Gray)",
+      "S1, S2 (Gray)"
+     ],
+     "a": [
+      "Sin confirmar.",
+      "Not confirmed."
+     ],
+     "acc": [
+      "Flexión plantar y flexión débil de la rodilla.",
+      "Plantar flexion and weak knee flexion."
+     ],
+     "fuente": [
+      "Gray tabla 6.6 y PDF 647",
+      "Neumann PDF 532"
      ]
     }
    ],
@@ -3389,8 +3465,8 @@
     {
      "en": "Medial head of gastrocnemius",
      "o": [
-      "Cabeza medial: cara posterior del extremo distal del fémur, por detrás del tubérculo del aductor y por encima del cóndilo medial (la tabla 6.6 de Gray dice «tibia», errata; el texto, Neumann y Latarjet dicen fémur). Cabeza lateral: cara lateral del cóndilo femoral lateral.",
-      "Medial head: posterior surface of the distal femur, behind the adductor tubercle and above the medial condyle (Gray table 6.6 says “tibia”, an erratum; the text, Neumann and Latarjet say femur). Lateral head: lateral surface of the lateral femoral condyle."
+      "Cabeza medial: cara posterior del extremo distal del fémur, por detrás del tubérculo del aductor y por encima del cóndilo medial (la tabla 6.6 de Gray dice «tibia», errata; el texto, Neumann y Latarjet dicen fémur). Cabeza lateral: carilla de la superficie lateral superior del cóndilo lateral, donde se une a la línea supracondílea lateral (Gray).",
+      "Medial head: posterior surface of the distal femur, behind the adductor tubercle and above the medial condyle (Gray table 6.6 says “tibia”, an erratum; the text, Neumann and Latarjet say femur). Lateral head: facet on the upper lateral surface of the lateral condyle, where it joins the lateral supracondylar line (Gray)."
      ],
      "i": [
       "Tendón calcáneo → cara posterior del calcáneo.",
