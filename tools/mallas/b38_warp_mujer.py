@@ -19,7 +19,12 @@ El hombre no cambia. Después: node tools/prep/generar.js URL f y node tools/pre
 
 Órdenes usadas en B3.8 (los archivos de partida se leen del commit --rev; la escritura byte a byte depende de Blender 5.2 y de su
 codificador Draco):
-  1) miembro superior y piel:  python tools/mallas/b38_warp_mujer.py --rev 5599534 --r0 0 --r1 0"""
+  1) miembro superior y piel:  python tools/mallas/b38_warp_mujer.py --rev 5599534 --r0 0 --r1 0
+  2) cadera (--rev f7e0a35 --piel 0 --r0 0.033 --r1 0.075): PROBADO Y NO APLICADO. Deja la articulación como la del hombre (cabeza
+     dentro del acetábulo a 90° 4,1 -> 0,1 mm; ángulo subpúbico igual), pero al recodificar con el exportador de Blender cambian el
+     número y el orden de los vértices de las partes blandas y se pierden los datos por índice de la app (costuras de data/seam.json
+     en m2/muscular__f y tendones de data/tendones.json en 46 músculos). Antes de aplicarlo hay que hornear esas correcciones en la
+     malla y codificar con draco_puente.py (ver X:/tmp/corpus-v173/FINAL/B3/ESTADO_B38.md)."""
 import argparse, base64, json, os, struct, subprocess, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(AQUI, '..', '..'))
 ap = argparse.ArgumentParser()

@@ -7,7 +7,8 @@ hx, hy, hz: centro de la cadera derecha en coordenadas del atlas (data/rig.json,
 Para cada pieza de la mujer (m2/<capa>__f.txt):
 - Miembro superior (ver brazo()): se marca para QUITARLA del archivo de la mujer; la app usa entonces la del hombre
   (la deformación de la pelvis no debe llegar al brazo: antes bajaba el cúbito hasta 3,6 mm y el húmero 2,65 mm junto al codo).
-- Cerca de la cadera (algún vértice a menos de R1 del centro): mujer_nueva = hombre + (mujer - hombre) * k(r), con k = 0 hasta R0
+- Cerca de la cadera (algún vértice a menos de R1 del centro): mujer_nueva = hombre + (mujer - hombre) * k(r), r medido en la pieza
+  del hombre (el mismo campo para huesos y partes blandas), con k = 0 hasta R0
   y subida suave (smoothstep) hasta 1 en R1. La cabeza femoral, el acetábulo, el rodete y la cápsula quedan como en el hombre
   (rígidos respecto al centro de giro); la forma femenina de la pelvis, más lejos, no cambia. La correspondencia hombre/mujer es por
   índice de vértice (se comprueba: mismo número de vértices y ninguno a más de 3 cm). Los huesos rehechos en B3.6 (fémur y coxal) no
@@ -87,7 +88,9 @@ for k, o in sorted(F.items()):
         rep.setdefault('solo_mujer', {})[k] = {'en_hombre': W is not None, 'r_min_mm': round(float(r.min() * 1000), 1), 'cambio_max_mm': round(float(np.linalg.norm(N - V, axis=1).max() * 1000), 2)}
         continue
     D = V - W if len(W) == len(V) else None
-    if D is not None and np.linalg.norm(D, axis=1).max() < 0.03: via = 'indice'
+    if D is not None and np.linalg.norm(D, axis=1).max() < 0.03:
+        via = 'indice'; r = np.min([np.linalg.norm(W - c, axis=1) for c in CEN], axis=0)  # la máscara se mide en el espacio del hombre, como en los huesos
+        if r.min() >= R1: rep['sin_cambio'] += 1; continue
     else:
         assert V25 is not None and k in V25, f'{k}: sin correspondencia por índice ni par v25'
         D = d_v25(k, W); via = 'v25'
@@ -115,10 +118,14 @@ for k, o in sorted(F.items()):
                         'cambio_mediana_en_zona_mm': round(float(np.median(ch[r < R1])), 2)}
 if OUT != '-' and mod:
     bpy.ops.object.select_all(action='DESELECT')
+    sal_ = {F[k] for k in mod}
+    for o in bpy.data.objects:  # libera los nombres: las piezas del hombre importadas se llaman igual que las de la mujer
+        if o not in sal_: o.name = 'z_' + o.name
     for k in mod: F[k].name = k; F[k].select_set(True)
+    assert all(F[k].name == k for k in mod), 'nombres de salida ocupados'
     bpy.context.view_layer.objects.active = F[mod[0]]
     bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True,
-        export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
+        export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=10,
         export_draco_position_quantization=13, export_draco_color_quantization=8,
         export_draco_normal_quantization=8, export_draco_texcoord_quantization=8, export_draco_generic_quantization=8,
         export_normals=False, export_texcoords=False, export_materials='NONE', export_yup=True,
