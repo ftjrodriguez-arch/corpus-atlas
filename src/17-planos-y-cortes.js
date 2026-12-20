@@ -82,7 +82,7 @@ function capInfo(g){const pa=g.attributes.position,I=g.index;let r=CAP.info.get(
   r.V=Math.abs(V)/2;/* medido en todas las mallas: cerradas, error ≤ 1e-13; con grietas (huesos de la mujer, algunos del cráneo), ≥ 5e-6. Las
      agrietadas también se cierran: si no, cada grieta proyecta astillas de la pieza sobre el corte */
   const fl=Math.sqrt(ax*ax+ay*ay+az*az)/A,fe=e/Math.abs(V);r.ok=fl<.004&&fe<.02;
-  if(fl<.2&&!(fl<1e-8&&fe<1e-6)){const ng=capClose(g,A);if(ng){r.geo=ng;r.ok=true;}}
+  if(fl<(g.userData.capLim?.4:.2)&&!(fl<1e-8&&fe<1e-6)){const ng=capClose(g,A);if(ng){r.geo=ng;r.ok=true;}}
   if(!r.ok)return r;
   const n=pa.count,st=Math.max(1,n/1500|0);let mx=0,my=0,mz=0,k=0;for(let i=0;i<n;i+=st){mx+=p[i*3];my+=p[i*3+1];mz+=p[i*3+2];k++;}mx/=k;my/=k;mz/=k;
   /* v0 y v1: los dos puntos más alejados (aproximado, en dos pasadas); v2: el más separado de la recta que los une */
@@ -101,7 +101,7 @@ function capClose(g,A){const p=g.attributes.position.array,n=g.attributes.positi
   for(const [k,q] of E){const a=Math.floor(k/N),b=k-a*N;for(const v of [a,b])if(!par.has(v))par.set(v,v);par.set(find(a),find(b));for(let t=Math.abs(q);t>0;t--)edges.push(q>0?[b,a]:[a,b]);}
   const ex=[];let S=0;for(const [a,b] of edges){const r=find(a);if(a===r||b===r)continue;const i=rep[a]*3,j=rep[b]*3,k=rep[r]*3,ux=p[j]-p[i],uy=p[j+1]-p[i+1],uz=p[j+2]-p[i+2],vx=p[k]-p[i],vy=p[k+1]-p[i+1],vz=p[k+2]-p[i+2];
     S+=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx);ex.push(rep[a],rep[b],rep[r]);}
-  if(!ex.length||S>.12*A)return null;
+  if(!ex.length||S>(g.userData.capLim||.12)*A)return null;      /* capLim (B7.1, ciego x234): su boca al colon es ancha (~19 % de su superficie) y sin tapa el corte no mostraba pared ni luz */
   const ng=new THREE.BufferGeometry(),arr=new ix.constructor(ix.length+ex.length);arr.set(ix);arr.set(ex,ix.length);ng.setAttribute('position',g.attributes.position);ng.setIndex(new THREE.BufferAttribute(arr,1));
   g.addEventListener('dispose',()=>ng.dispose());return ng;}
 function capBox(g){const a=g.attributes.position;let r=CAP.box.get(g);if(r&&r.v===a.version&&r.a===a)return r.b;if(!r){r={b:new THREE.Box3()};CAP.box.set(g,r);}r.v=a.version;r.a=a;r.b.setFromBufferAttribute(a);return r.b;}

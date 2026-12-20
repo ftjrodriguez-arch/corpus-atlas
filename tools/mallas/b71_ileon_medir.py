@@ -77,7 +77,7 @@ dd = np.array([dist(colon, p) for p in Vv]) * 1000
 R['valvula']['profundidad_mm(-=dentro)'] = {'min': round(float(dd.min()), 2), 'max': round(float(dd.max()), 2)}
 # apéndice (n3499, ya existía): ¿nace del ciego? y extremo ileal dentro del ciego
 ap = N['n3499'][0]; tc = arbol(N['x234']); ta = arbol(N['n3504'])
-R['apendice'] = {'vertices': len(ap), 'dentro_del_ciego': int(sum(dentro(tc, p) for p in ap)), 'dentro_del_colon_ascendente': int(sum(dentro(ta, p) for p in ap)),
+R['apendice'] = {'vertices': len(ap), 'dentro_del_ciego_a_mas_de_0.3mm': int(sum(dentro(tc, p) and dist(tc, p, False) > 0.0003 for p in ap)), 'dentro_del_ciego_total': int(sum(dentro(tc, p) for p in ap)), 'dentro_del_colon_ascendente_a_mas_de_0.3mm': int(sum(dentro(ta, p) and dist(ta, p, False) > 0.0003 for p in ap)), 'profundidad_maxima_dentro_del_ciego_mm': round(float(max([dist(tc, p, False) for p in ap if dentro(tc, p)] or [0]) * 1000), 2),
                  'distancia_minima_al_ciego_mm': round(float(min(tc.find_nearest(Vector(p))[3] for p in ap) * 1000), 2)}
 bi2 = [i for i in borde_v(Fi) if np.linalg.norm(Vi[i] - ent) < 0.012]
 R['extremo_ileal'] = {'vertices': len(bi2), 'dentro_del_ciego': int(sum(dentro(tc, Vi[i]) for i in bi2)), 'altura_y_del_corte_m': round(float(N['x234'][0][:, 1].max()), 4)}
@@ -95,5 +95,14 @@ R['tabique_primera_pared_mm'] = {}
 for par, (p1, p2, k) in {'yeyuno-íleon': ('n3498', 'x233', 'intestino'), 'colon-ciego': ('n3504', 'x234', 'colon')}.items():
     c0 = np.array(REG['male'][k]['centro_anillo']); V1, F1 = N[p1]; b1 = [i for i in borde_v(F1) if np.linalg.norm(V1[i] - c0) < 0.03]
     P = V1[b1]; cc = P.mean(0); u_, s_, vt = np.linalg.svd(P - cc); tabique(par, p1, p2, cc, vt[2], float(np.linalg.norm(P - cc, axis=1).mean()))
+# hueco posterior: ciego y colon ascendente contra el psoas, el ilíaco y el coxal (por detrás y a menos de 12 mm): debe ser de contacto (0-2 mm)
+UB = -np.array([-0.1, 0.35, 0.93]) / np.linalg.norm([-0.1, 0.35, 0.93]); gq = []
+for p in np.vstack([N['x234'][0], N['n3504'][0]]):
+    bb = None
+    for k in ('hueso coxal D', 'psoas D', 'iliaco D'):
+        co, no, _k, d = TR[k].find_nearest(Vector(p))
+        if d < 0.012 and (bb is None or d < bb[0]): bb = (d, np.array(co), TR[k])
+    if bb is not None and ((bb[1] - p) / max(bb[0], 1e-9)) @ UB >= 0.3 and not dentro(bb[2], p): gq.append(bb[0] * 1000)
+gq = np.array(gq); R['hueco_posterior_mm'] = {'vertices': len(gq), 'a_0_2_mm': int((gq <= 2).sum()), 'entre_2_y_5': int(((gq > 2) & (gq <= 5)).sum()), 'mas_de_5': int((gq > 5).sum()), 'min': round(float(gq.min()), 2), 'mediana': round(float(np.median(gq)), 2)} if len(gq) else {}
 json.dump(R, open(SAL, 'w'), ensure_ascii=False, indent=1)
 print('B71M_OK'); print(json.dumps(R, ensure_ascii=False))

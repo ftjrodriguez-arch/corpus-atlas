@@ -122,7 +122,9 @@ for nom, suf in (('male', ''), ('male_hr', '_hr')):
         print('DIAG dirección media', np.round((D[iv] / np.maximum(np.linalg.norm(D[iv], axis=1, keepdims=True), 1e-9)).mean(0), 2))
         for i in iv[np.argsort(-tn)[:6]]: print('DIAG', i, np.round(V[i], 4), 'D mm', np.round(D[i] * 1000, 1), 'w', round(float(w[i]), 2), 'dent', round(float(dent[i] * 1000), 1), 'dbase', round(float(dbase[i] * 1000), 1))
     antes = {k: round(v * 1000, 2) for k, v in prof.items()}; n0 = n; D0_ = D.copy()
-    for it in range(40):
+    def empujar(maxit, ver=True):
+      global V, D, n, prof
+      for it in range(maxit):
         if not n: break
         # campo de desplazamiento suave: media de lo que necesitan los puntos que entran, ponderada por un núcleo gaussiano (σ = 12 mm), con un descenso gaussiano (σ = 18 mm) hacia lo que
         # no entra. Así la zona se mueve casi como un bloque (no se aplasta la pared contra la otra) y lo lejano no se entera.
@@ -132,7 +134,37 @@ for nom, suf in (('male', ''), ('male_hr', '_hr')):
         paso = Sm * phi[:, None] * w[:, None]
         L = np.linalg.norm(paso, axis=1, keepdims=True); paso = paso * np.minimum(1.0, 0.003 / np.maximum(L, 1e-12))   # 3 mm por pasada como máximo
         V = V + paso
-        D, n, prof = viol(V); print('  pasada', it, 'contactos', n, {k: round(v * 1000, 2) for k, v in prof.items()})
+        D, n, prof = viol(V)
+        if ver: print('  pasada', it, 'contactos', n, {k: round(v * 1000, 2) for k, v in prof.items()})
+    empujar(40)
+    # CONTACTO POSTERIOR (Snell p. 626: el ciego se apoya en el ilíaco y el psoas): el campo en bloque lo separa más de lo necesario; se acerca con suavidad lo que quede a 0,9–12 mm de
+    # un vecino por detrás (destino: 0,8 mm de holgura) y se vuelve a sacar lo que entre
+    TRB = {k: TR[k] for k in ('hueso coxal D', 'psoas D', 'iliaco D')}; UB = -U0
+    def huecos(P):
+        T = np.zeros_like(P); g = []
+        for i in range(nC):
+            p = P[i]; best = None
+            for k, t in TRB.items():
+                co, no, _k, d = t.find_nearest(Vector(p))
+                if d < 0.012 and (best is None or d < best[0]): best = (d, np.array(co), t)
+            if best is None: continue
+            d, co, t = best
+            if d < 0.0009 or dentro(t, p): continue
+            u = (co - p) / d
+            if u @ UB < 0.3: continue
+            T[i] = u * (d - 0.0008); g.append(d)
+        return T, g
+    for rnd in range(14):
+        T, g = huecos(V); Iv = np.nonzero(np.linalg.norm(T, axis=1) > 0)[0]
+        print('  contacto ronda', rnd, 'candidatos', len(Iv), 'hueco medio mm', round(float(np.mean(g)) * 1000, 2) if g else 0)
+        if len(Iv) < 3: break
+        dd = np.linalg.norm(V[:, None, :] - V[None, Iv, :], axis=2)
+        K1 = np.exp(-(dd / SIG1) ** 2) + 1e-12; Sm = (K1 @ T[Iv]) / K1.sum(1, keepdims=True); phi = np.exp(-(dd.min(1) / SIGF) ** 2)
+        paso = Sm * phi[:, None] * w[:, None] * liso(dent, 0.015, 0.035)[:, None]; paso[nC:] = 0
+        L = np.linalg.norm(paso, axis=1, keepdims=True); V = V + paso * np.minimum(1.0, 0.0015 / np.maximum(L, 1e-12))
+        D, n, prof = viol(V); empujar(12, False)
+    D, n, prof = viol(V)
+    print('  tras el contacto: contactos', n, {k: round(v * 1000, 2) for k, v in prof.items()})
     # un suavizado final del campo de desplazamiento (sin tocar lo que no se movió) para que no queden esquinas
     d_tot = V - V0
     for _k in range(3):
@@ -148,6 +180,13 @@ for nom, suf in (('male', ''), ('male_hr', '_hr')):
     # y su distancia a la válvula (Snell p. 627: su base está unos 2,5 cm por debajo de la unión ileocecal); lo que aún roce se mide aparte
     dcb = np.linalg.norm(V0[:nC][:, None, :] - Va0[base][None, :, :], axis=2).min(1) < 0.006
     dA = (Vf - V0)[:nC][dcb].mean(0); Vf = Vf.copy(); Vf[nC:] = Va0 + dA
+    # (a) el apéndice sale del psoas, el ilíaco y el coxal (la base queda fija); (b) lo que queda dentro de la luz del ciego se lleva a su pared (los vértices de dentro, al punto más
+    # cercano de la superficie) y se quitan las caras que quedan enteras dentro: la boca del apéndice acaba sobre la pared posteromedial, sin hueco (Snell pp. 626-627)
+    Vap = separar(Vf[nC:], Fa0, [OBS['psoas D'], OBS['iliaco D'], OBS['hueso coxal D']], hueco=0.0003, it=40, fijo=base, suave=4)
+    tcb = arbol((Vf[:nC], Fc0)); den0 = np.array([dentro(tcb, p) for p in Vap]); Vtr = Vap.copy()
+    for i in np.nonzero(den0)[0]: Vtr[i] = np.array(tcb.find_nearest(Vector(Vap[i]))[0])
+    keep = ~den0[Fa0].all(1); Fk = Fa0[keep]; us = np.unique(Fk); mp = -np.ones(len(Vtr), int); mp[us] = np.arange(len(us)); Vtr, Ftr = Vtr[us], mp[Fk]
+    Vf[nC:] = Vap; apTr = (Vtr, Ftr); apInf = {'dentro_de_la_luz_antes_de_recortar': int(den0.sum()), 'de': len(Vap), 'caras_quitadas': int((~keep).sum()), 'vertices_finales': len(Vtr), 'dentro_al_inicio_sin_mover': int(sum(dentro(arbol((Vc0, Fc0)), p) for p in Va0))}
     # control de pliegues y estiramientos
     def normales(P):
         c = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); return c / np.maximum(np.linalg.norm(c, axis=1, keepdims=True), 1e-18)
@@ -160,7 +199,7 @@ for nom, suf in (('male', ''), ('male_hr', '_hr')):
         fo = np.nonzero(dn < 0.5)[0]; cen = V0[F[fo]].mean(1)
         print('PLIEGUES caras', len(fo), 'en cecum/apéndice', int((F[fo][:, 0] < nC).sum()), '/', int((F[fo][:, 0] >= nC).sum()), 'bbox', np.round(cen.min(0), 3), np.round(cen.max(0), 3), 'área media mm2', round(float(np.linalg.norm(np.cross(V0[F[fo,1]]-V0[F[fo,0]], V0[F[fo,2]]-V0[F[fo,0]]),axis=1).mean()/2e-6),2), 'área media todas', round(float(np.linalg.norm(np.cross(V0[F[:,1]]-V0[F[:,0]], V0[F[:,2]]-V0[F[:,0]]),axis=1).mean()/2e-6),2))
         print('PLIEGUES desplazamiento medio de sus vértices', round(float(d_mm[F[fo].ravel()].mean()),1), 'esquema por cuartiles de d', np.round(np.percentile(d_mm,[25,50,75,90]),1))
-    INF[nom] = {'apendice_desplazamiento_rigido_mm': np.round(dA * 1000, 1).tolist(), 'vertices': len(V0), 'penetracion_antes_mm': antes, 'contactos_antes': n0, 'contactos_despues': nf, 'penetracion_despues_mm': {k: round(v * 1000, 2) for k, v in pf.items()},
+    INF[nom] = {'apendice_recorte': apInf, 'apendice_desplazamiento_rigido_mm': np.round(dA * 1000, 1).tolist(), 'vertices': len(V0), 'penetracion_antes_mm': antes, 'contactos_antes': n0, 'contactos_despues': nf, 'penetracion_despues_mm': {k: round(v * 1000, 2) for k, v in pf.items()},
                 'vertices_movidos': int((d_mm > 0.01).sum()), 'desplazamiento_max_mm': round(float(d_mm.max()), 2), 'desplazamiento_medio_de_los_movidos_mm': round(float(d_mm[d_mm > 0.01].mean()), 2) if (d_mm > .01).any() else 0,
                 'caras_giradas_mas_de_60_grados': int((dn < 0.5).sum()), 'cara_peor_cos': round(float(dn.min()), 3), 'arista_ratio_min_max': [round(float(r.min()), 2), round(float(r.max()), 2)],
                 'desplazamiento_en_el_extremo_del_ileon_mm': round(float(d_mm[dent < 0.008].max()) if (dent < 0.008).any() else 0, 3), 'desplazamiento_en_la_base_del_apendice_mm': round(float(d_mm[dbase < 0.004].max()) if (dbase < 0.004).any() else 0, 3)}
@@ -175,7 +214,16 @@ for nom, suf in (('male', ''), ('male_hr', '_hr')):
     INF[nom]['desplazamiento_del_extremo_del_ileon_mm'] = np.round(dE * 1000, 1).tolist(); INF[nom]['entrada_nueva'] = np.round(ENT + dE, 5).tolist(); INF[nom]['vertices_del_delgado_movidos'] = int((gI > 0).sum())
     out['n3498'] = {'pos': Vn.ravel().tolist(), 'idx': Fn0.ravel().tolist()}
     out['n3504'] = {'pos': Vf[:nC].ravel().tolist(), 'idx': Fc0.ravel().tolist()}
-    out['n3499'] = {'pos': Vf[nC:].ravel().tolist(), 'idx': Fa0.ravel().tolist()}
+    out['n3499'] = {'pos': apTr[0].ravel().tolist(), 'idx': apTr[1].ravel().tolist()}
+    gq = []
+    for i in range(nC):      # hueco posterior: vértices cuyo vecino más cercano está por detrás y a menos de 12 mm
+        p_ = Vf[i]; bb = None
+        for k, t in TRB.items():
+            co, no, _k, d = t.find_nearest(Vector(p_))
+            if d < 0.012 and (bb is None or d < bb[0]): bb = (d, np.array(co), t)
+        if bb is not None and ((bb[1] - p_) / max(bb[0], 1e-9)) @ UB >= 0.3 and not dentro(bb[2], p_): gq.append(bb[0])
+    gq = np.array(gq) * 1000
+    INF[nom]['hueco_posterior_mm'] = {'vertices_por_detras_a_menos_de_12mm': len(gq), 'a_0_2_mm': int((gq <= 2).sum()), 'entre_2_y_5': int(((gq > 2) & (gq <= 5)).sum()), 'mas_de_5': int((gq > 5).sum()), 'min': round(float(gq.min()), 2) if len(gq) else None, 'mediana': round(float(np.median(gq)), 2) if len(gq) else None}
     if not os.environ.get('B71_PRUEBA'): json.dump(out, open(os.path.join(W, nom + '_roces.json'), 'w'))      # B71_PRUEBA=1: probar parámetros sin escribir
     print(nom, json.dumps(INF[nom], ensure_ascii=False))
 if not os.environ.get('B71_PRUEBA'): json.dump(INF, open(SAL, 'w'), indent=1, ensure_ascii=False)

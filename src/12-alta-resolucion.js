@@ -62,7 +62,7 @@ function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
    alta resolución: data/ileon_hr.glb, que sustituye a esas cinco mallas mientras el tronco está en alta (así encajan con las tenias y el resto del colon de cada resolución). */
 const ILE={ids:['n3498','x233','n3504','x234','x235','n3499'],hr:null,p:null};
 function ileonHrLoad(){if(!ILE.p)ILE.p=fetch('data/ileon_hr.glb').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
-   .then(g=>{const G={};g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index||!ILE.ids.includes(o.name))return;const geo=o.geometry;setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;G[o.name]=geo;});ILE.hr=G;})
+   .then(g=>{const G={};g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index||!ILE.ids.includes(o.name))return;const geo=o.geometry;setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;if(o.name==='x234')geo.userData.capLim=.3;G[o.name]=geo;});ILE.hr=G;})
    .catch(e=>{console.warn('ileon HR',e);ILE.p=null;});return ILE.p||Promise.resolve();}
 function ileonSync(nohr){if(BODY==='vh'||!HRA14.geo)return;const alta=HR.tronco.state==='loaded';if(alta&&!ILE.hr&&!nohr){ileonHrLoad().then(()=>ileonSync(true));return;}
   const G=alta&&ILE.hr?ILE.hr:null;for(const id of ILE.ids){const m=byId[id];if(!m)continue;const u=m.userData,g=(G&&G[id])||HRA14.geo[id];if(!g)continue;
@@ -72,7 +72,7 @@ function ileonSync(nohr){if(BODY==='vh'||!HRA14.geo)return;const alta=HR.tronco.
   try{DRAW.t=0;}catch(e){}}
 function hra14Load(){if(!HRA14.p)HRA14.p=Promise.all(HRA14.files.map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).catch(e=>{console.warn('HRA14',f,e);return null;})))
    .then(gs=>{const G={};for(const g of gs){if(!g)continue;g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const id=CAT[o.name]?o.name:(o.parent&&CAT[o.parent.name]?o.parent.name:null);if(!id)return;
-       const geo=o.geometry;if(id==='h27')trqAdj(geo);setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;geo.userData.hra=true;G[id]=geo;});}HRA14.geo=G;})
+       const geo=o.geometry;if(id==='h27')trqAdj(geo);setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;geo.userData.hra=true;if(id==='x234')geo.userData.capLim=.3;G[id]=geo;});}HRA14.geo=G;})
    .catch(e=>{console.warn('HRA14',e);HRA14.p=null;});
   return (HRA14.p||Promise.resolve()).then(()=>hra14Apply());}
 /* Cambio de malla con una postura a la vista (Movimiento). Al llegar (o quitarse) la alta resolución cambian los huesos (BONEV): todas
