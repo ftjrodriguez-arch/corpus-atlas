@@ -120,7 +120,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 ## B12. Más partes interactivas del cuerpo
 | N.º | Tarea | Estado |
 |---|---|---|
-| B12.1 | Corazón: ciclo cardíaco con válvulas, cuerdas y sistema de conducción (enlaza B10.3) | ⬜ |
+| B12.1 | Corazón: ciclo cardíaco con válvulas, cuerdas y sistema de conducción (enlaza B10.3) | 🔎 rama `neuro` 61f8a84→e37b151: sobre el corazón HRA; cuerdas, sigmoideas y conducción en Blender; 4 modos, 8 casos; auditor y clínico aceptan con reservas |
 | B12.2 | Nefrona y filtración (enlaza B2 y B10.1) | 🔎 rama `neuro` 4d6bfdc→d70d92b y retoque: micro/nefrona.html (sustituye microNephron); auditor y clínico aceptan con reservas; sin histología renal en los libros (mucho sin confirmar; OpenStax a la espera del permiso) |
 | B12.3 | Digestión: del bolo al borde en cepillo, peristaltismo (enlaza B10.1/B10.2) | ⬜ |
 | B12.4 | Contracción muscular: puentes cruzados actina-miosina (enlaza B10.1) | 🔎 rama `neuro` e658c8b→63a0a0b: micro/contraccion.html (sustituye microSarc), 5 vistas, rigor/tetania/distrofia; auditor y clínico aceptan con reservas |
@@ -164,3 +164,6 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
   textos clínicos del tráiler (web-final, vídeo n2g); 404 de importado.txt; esquirlas del acetábulo descartadas.
   Neuro: 10 escenas hechas. **Sigue:** proteínas (B11.5, PDB), B12 (corazón, nefrona, digestión, contracción, audición),
   mano (B3.7), cadera de la mujer (B3.8b), integrar `neuro` en `web-final`, B9 (preparar publicación).
+- **2026-12-20 · Más escenas:** contracción muscular, nefrona y corazón (rama `neuro`, revisadas con reservas); mano (poleas del pulgar,
+  quiasma) y cadera de la mujer (web-final, revisadas). Neuro y fisiología suman 13 escenas. Esperan permiso del usuario: PDB (proteínas)
+  y OpenStax (histología renal). **Sigue:** ligamentos craneocervicales (B7.1, en curso), B12.3 digestión, B12.6 audición, B4 interfaz móvil.
