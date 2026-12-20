@@ -4,7 +4,7 @@ let lbDirty=true,LB=[];const svg=document.querySelector('#lbs svg');
 let ROT=[];
 const visM=m=>{for(let o=m;o;o=o.parent){if(!o.visible)return false;}return true;};
 function inRot(q){if(q.s&&!q.s.includes(STEP))return false;if(q.i&&!q.i.includes(INT))return false;if(INT==='callo'&&STEP===2&&(q.k==='hematoma'||q.k==='blando'||q.k==='duro')&&M[q.p]&&!M[q.p].visible)return false;return true;}
-const ESS={'1.1':['femur','plano'],'1.2':['periostio','compacto','medula','esponjoso','cartilago','endostio'],'1.3':['osteona','havers','volkmann','circunf','periostio'],'1.4':['laminilla','havers','lacuna','vaso'],'1.5':['osteocito','nucleo','procesos','vecino'],'1.6':['trabecula','cortical','areolas']};
+const ESS={'1.1':['femur','plano'],'1.2':['periostio','compacto','medula','esponjoso','cartilago','endostio'],'1.3':['osteona','havers','volkmann','circunf','periostio'],'1.4':['laminilla','havers','lacuna','vaso'],'1.5':['osteocito','nucleo'],'1.6':['trabecula','cortical','areolas']};
 function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.innerHTML='';
   const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16+($('nota').hidden?0:$('nota').offsetHeight+4),items=[];
   cam.updateMatrixWorld();scene.updateMatrixWorld(true);const cp=cam.position;RC.layers.enableAll();
@@ -23,7 +23,7 @@ function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.inn
       RC.set(cp,V.clone().sub(cp).normalize());RC.far=d+.01;const h=RC.intersectObjects(blk.filter(o=>o!==m),false);if(h.length&&h[0].distance<d-.35)continue;
       best={sx,sy,key:q.k,piece:q.p,wx:V.x,wy:V.y,wz:V.z};}
     if(best&&!items.some(x=>x.key===best.key))items.push(best);}
-  const nm=k=>L().fi[k][0],mid=W/2,lo=topM+10,hi=H-botM-4,$l=$('lbs');
+  const PSH={es:{vaso:'Vaso',havers:'C. de Havers',laminilla:'Laminilla'},en:{vaso:'Vessel',havers:'Haversian canal',laminilla:'Lamella'}};const nm=k=>(isPh()&&PSH[LANG]&&PSH[LANG][k])||L().fi[k][0],mid=W/2,lo=topM+10,hi=H-botM-4,$l=$('lbs');
 
   for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.visibility='hidden';$l.appendChild(el);a.el=el;a.w=el.offsetWidth;a.left=a.sx<mid;}
   const paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,items.length/2+1)));

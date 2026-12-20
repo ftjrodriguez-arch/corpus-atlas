@@ -23,8 +23,8 @@ button:hover{border-color:#64748b}
 button.on{background:#4c1d95;border-color:#a78bfa}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:2px solid #a78bfa;outline-offset:1px}
-#esc{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 9px;background:rgba(120,53,15,.92);border:1px solid #f59e0b;border-radius:8px;font-size:12px;font-weight:700;color:#fef3c7;pointer-events:none}
-#nota{position:absolute;left:8px;bottom:36px;max-width:calc(100% - 16px);padding:3px 9px;background:rgba(7,89,133,.92);border:1px solid #38bdf8;border-radius:8px;font-size:12px;font-weight:700;color:#e0f2fe;pointer-events:none}
+#avisos{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}#avisos>div{max-width:100%;box-sizing:border-box}#esc{padding:3px 9px;background:rgba(120,53,15,.92);border:1px solid #f59e0b;border-radius:8px;font-size:12px;font-weight:700;color:#fef3c7;pointer-events:none}
+#nota{padding:3px 9px;background:rgba(7,89,133,.92);border:1px solid #38bdf8;border-radius:8px;font-size:12px;font-weight:700;color:#e0f2fe;pointer-events:none}
 #nota[hidden]{display:none}
 #lbs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #lbs svg{position:absolute;inset:0;width:100%;height:100%}
@@ -65,7 +65,7 @@ h2{margin:0 0 2px;font-size:17px}
  #stage{flex:0 0 50%;height:50%}
  #side{font-size:13px}
  button{padding:4px 7px;min-height:30px;font-size:12px}
- #esc{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nota{font-size:11px;bottom:32px}
+ #esc{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nota{font-size:11px}
 }
 #pos{margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pos label{font-size:12px;color:#fcd34d;font-weight:700;flex:1 1 150px}#pos input{width:100%;accent-color:#a78bfa}
 #viaje{margin:6px 0;padding:5px 7px;border:1px dashed #64748b;border-radius:8px;font-size:11.5px;color:#94a3b8;display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}#viaje i{font-style:normal;opacity:.6}#viaje .vj{cursor:pointer;padding:0 4px;border-radius:5px}#viaje .vj.ya{color:#c4b5fd}#viaje .vj.on{background:#4c1d95;color:#fff;font-weight:700}
@@ -73,7 +73,7 @@ h2{margin:0 0 2px;font-size:17px}
 </style></head><body>
 <div id="app"><div id="stage"><canvas id="c" tabindex="0"></canvas><div id="lbs"><svg></svg></div>
 <div id="top"><h1 id="ttl"></h1><div id="vw" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
-<div id="nota" hidden></div><div id="esc"></div><div id="load"></div></div><div id="side"></div></div>
+<div id="avisos"><div id="nota" hidden></div><div id="esc"></div></div><div id="load"></div></div><div id="side"></div></div>
 <script src="../lib/three.min.js"></script><script src="../lib/GLTFLoader.js"></script><script src="../lib/DRACOLoader.js"></script>
 <script>
 'use strict';

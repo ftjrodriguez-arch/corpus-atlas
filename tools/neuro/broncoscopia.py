@@ -112,6 +112,9 @@ def tejido(X, B, C):
     shrink = amp * rid + .55 * fold * .5 + .06 * irr
     uu = ua2[:, None] * An + ub2[:, None] * Lr; rl = np.linalg.norm(uu, axis=1, keepdims=True); uh = uu / np.maximum(rl, 1e-6)
     Xn = Pa + uh * np.maximum(rl - shrink[:, None], rl * .55)
+    # carina: espolón (cresta de mucosa entre las aberturas de los dos bronquios principales). Se levanta el suelo de la bifurcación en una banda estrecha en x (el tabique) y larga en z (de delante atrás)
+    wx = np.exp(-((Xn[:, 0] - (C[0] + .4)) / 2.5) ** 2); wz = np.exp(-((Xn[:, 2] - C[2]) / 8.5) ** 2); wy = 1 - sm(C[1] - 9.0, C[1] - 5.0, Xn[:, 1])
+    spur = wx * wz * wy; Xn[:, 1] = Xn[:, 1] + 7.0 * spur
     # color de la mucosa: rosada con vasos, anillos más pálidos, pared posterior más roja con pliegues; el fondo de cada rama terminal se oscurece
     c0, c1, c2, c3, cd = lin('#b9675f'), lin('#dcb2a4'), lin('#a84c4a'), lin('#7a1f20'), lin('#1f0808')
     col = np.tile(np.array(c0), (n, 1)); ridc = np.clip(rid * 1.3, 0, 1)[:, None]; col = col * (1 - ridc) + np.array(c1) * ridc
@@ -119,6 +122,7 @@ def tejido(X, B, C):
     ves = (np.abs(np.sin(7.5 * ph + .35 * np.sin(s * .11) + s * .015)) ** 28) * (.35 + .65 * wA) * (1 - ridc[:, 0] * .8)           # vasos finos de la mucosa
     vv = np.clip(ves * 1.6, 0, 1)[:, None]; col = col * (1 - .75 * vv) + np.array(c3) * (.75 * vv)
     col *= (1 + .07 * np.sin(s * .45 + ph * 6) + .05 * np.sin(s * 1.3 - ph * 3))[:, None]
+    sp_ = np.clip(spur * 1.5, 0, 1)[:, None]; col = col * (1 - .75 * sp_) + np.array(lin('#e6c4b8')) * (.75 * sp_)               # la cresta de la carina, más pálida
     term = (Ltot - s)                                                                    # distancia hasta el final de la rama
     esterm = np.isin(np.array([list(B.keys())[b] for b in br]), ['lsd', 'lmd', 'lid', 'lsi', 'lii'])
     dark = np.where(esterm, 1 - .92 * sm(10, 0.5, term), 1.0)[:, None]; col = col * dark + np.array(cd) * (1 - dark)
@@ -142,12 +146,29 @@ def lumen(A, V3):
 def organico(m, c, R0, esc, semilla, rug=.3, nu=14, nv=10):
     cuerpo(m, c, R0, esc, (), nu=nu, nv=nv, rug=rug, semilla=semilla)
 
+def cacahuete(m, c, eje, L, Rr, semilla):
+    """Cacahuete con cáscara (superficie de revolución con cintura, estrías reticuladas y abolladuras; sin primitivas), centro c, eje unitario, longitud L y radio máximo Rr."""
+    e = nrm(np.asarray(eje, float)); a = np.array([0., 0., 1.]) if abs(e[2]) < .9 else np.array([1., 0., 0.]); u = nrm(np.cross(e, a)); v = np.cross(e, u)
+    t = np.linspace(0, 1, 34)[:, None]; ph = np.linspace(0, TAU_, 26, endpoint=False)[None, :]
+    rg = np.random.default_rng(semilla); f1, f2 = rg.uniform(0, 6.28, 2)
+    pr = np.sin(np.pi * np.clip(t, 0, 1)) ** .62                                       # extremos redondeados
+    pr = pr * (1 - .30 * np.exp(-((t - .5) / .11) ** 2)) * (1 + .12 * np.sin(np.pi * t * 2) * 0 + .07 * (1 - np.abs(2 * t - 1)))   # cintura en el centro y dos lóbulos
+    ab = 1 + .07 * np.sin(3 * ph + f1 + 5 * t) + .05 * np.sin(2 * ph + f2 - 7 * t)       # abolladuras
+    ri = Rr * pr * ab; ri = ri * (1 + .06 * np.sin(11 * ph + 9 * t) * np.sin(13 * t * 3))  # estrías
+    x = (t - .5) * L
+    G = c + x[..., None] * e + (ri * np.cos(ph))[..., None] * u + (ri * np.sin(ph) * .86)[..., None] * v
+    malla_rejilla(m, G, cerrado_j=True)
+    lat = np.abs(np.sin(8 * ph + 3 * t)) * np.abs(np.sin(10 * t * 3 + 1)); k = (1 - .62 * lat ** .6)
+    m.C[-1] = (np.array(lin('#a97a3e'))[None, None, :] * k[..., None] * (1 + .08 * np.sin(t * 20 + ph))[..., None]).reshape(-1, 3)
+    return G
+
 def variantes(B, C, R1, L1):
-    """Cuerpo extraño (un fragmento irregular, como un trozo de cacahuete) en el bronquio principal derecho y tumor de la carina (racimo de lóbulos que crece sobre el espolón)."""
-    P = B['bpd'][0]; pc = .5 * (P[1] + P[2]) + np.array([1.6, -.9, -4.4])
-    mc = pz_('x_cuerpo', [2], 'Cuerpo extraño en el bronquio principal derecho', 'Foreign body in the right main bronchus', '#d9b27a', {2: [3]}, i=['cuerpo'])
-    mc.cur = lin('#d9b27a'); organico(mc, pc, 2.7, (1.5, .95, .9), 7, rug=.34, nu=18, nv=12)
-    mc.cur = lin('#c79a62'); organico(mc, pc + np.array([-.7, -.2, 1.0]), 1.5, (1.0, .9, .8), 8, rug=.38)
+    """Cuerpo extraño: un cacahuete con cáscara dentro de la luz del bronquio principal derecho (SNE 421; GRA 198), y tumor de la carina (racimo de lóbulos que crece sobre el espolón)."""
+    P = B['bpd'][0]; d = nrm(P[2] - P[1]); pa = P[1] + (P[2] - P[1]) * .9
+    lat = np.array([.35, 0., 1.]); lat = nrm(lat - d * (lat @ d)); pc = pa + lat * 1.9
+    eje = nrm(d * .35 + nrm(np.cross(d, lat)) * .75 + lat * .25)
+    mc = pz_('x_cuerpo', [2], 'Cuerpo extraño (un cacahuete) en el bronquio principal derecho', 'Foreign body (a peanut) in the right main bronchus', '#a97a3e', {2: [3]}, i=['cuerpo'])
+    mc.cur = lin('#a97a3e'); cacahuete(mc, pc, eje, 8.0, 2.45, 11)
     mt = pz_('x_tumor', [2], 'Tumor en la carina', 'Tumour at the carina', '#c9807e', {2: [2]}, i=['tumor'])
     r = np.random.default_rng(3)
     for q in range(16):

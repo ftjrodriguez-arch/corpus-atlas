@@ -18,7 +18,7 @@ def pone_color(m, cf, kind, P):
 def _rej(m, G, cf, kind, cerrado_j=False):
     ni, nj = G.shape[:2]; malla_rejilla(m, G, cerrado_j=cerrado_j); pone_color(m, cf, kind, G.reshape(-1, 3))
 
-def casco(m, cx, cz, fro, fri, ylo, yhi, th0=0., th1=TAU, ny=12, nth=48, cf=None, rim=(1, 1), nr=3):
+def casco(m, cx, cz, fro, fri, ylo, yhi, th0=0., th1=TAU, ny=12, nth=48, cf=None, rim=(1, 1), nr=3, cuts=True):
     """Pared de espesor variable alrededor del eje vertical (cx, cz). fro(y, th) y fri(y, th) = radios; ylo, yhi = alturas (número o función de th).
     th0..th1 (th = 0 mira a +z): si no es la vuelta entera se añaden las dos caras de corte. cf(kind, P) da el color de 'o' (exterior), 'i' (interior), 'cut' (corte) y 'rim' (borde)."""
     full = abs((th1 - th0) - TAU) < 1e-6; nj = nth if full else nth + 1
@@ -32,7 +32,7 @@ def casco(m, cx, cz, fro, fri, ylo, yhi, th0=0., th1=TAU, ny=12, nth=48, cf=None
     for k, on in enumerate(rim):
         if on:
             r0 = 0 if k == 0 else ny - 1; G = np.stack([Gi[r0], .5 * (Gi[r0] + Go[r0]), Go[r0]], 1); _rej(m, G, cf, 'rim', full)
-    if not full:
+    if not full and cuts:
         for j in (0, nj - 1):
             s = np.linspace(0, 1, nr)[None, :, None]; G = Gi[:, j][:, None, :] + (Go[:, j] - Gi[:, j])[:, None, :] * s; _rej(m, G, cf, 'cut', False)
     return Go, Gi
