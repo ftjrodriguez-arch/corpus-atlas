@@ -43,8 +43,8 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B3.3 | Pata de ganso: inserción sin abanico desflecado (enlaza con M4c C2) | ⬜ |
 | B3.4 | Flexor largo de los dedos dentro del hueso a 50° de flexión plantar; planos a 50° | 🔎 era artefacto de la medida, sin cambio de malla; planos 5 y 6 a 50° (FINAL\B3\ESTADO_B34.md) |
 | B3.5 | Retináculos extensores del tobillo y puntillas en cadena cerrada en el motor ex* (pies fijos) | ⬜ |
-| B3.6 | Bíceps femoral de la mujer 13–20 mm dentro del fémur a 120–140° (N1m) | 🔎 4c6c59f: causa = fémur y coxal de la mujer de v25; rehechos desde los del hombre + desplazamiento femenino; ahora 2–5 mm como el hombre. B3.6b: resto del esqueleto de mujer de v25 en curso |
-| B3.8 | Deformación de la pelvis de la mujer (`pelvis_warp.py`) llega hasta el codo: húmero y cúbito a 2,4 mm en el codo a 82°. Que no toque el miembro superior (SUPERVISION_B36) | ⬜ |
+| B3.6 | Bíceps femoral de la mujer 13–20 mm dentro del fémur a 120–140° (N1m) | 🔎 4c6c59f: causa = fémur y coxal de la mujer de v25; rehechos desde los del hombre + desplazamiento femenino; ahora 2–5 mm como el hombre. B3.6b (2d55b30, 04f4532): 30 huesos más. Supervisor y auditor aceptan con condiciones; pelvis femenina comprobada (subpúbico 107° frente a 66°) |
+| B3.8 | Deformación de la pelvis de la mujer (`pelvis_warp.py`) llega hasta el codo: húmero y cúbito a 2,4 mm en el codo a 82°. Que no toque el miembro superior (SUPERVISION_B36). Además, cadera de la mujer: la cabeza entra 4,1 mm en el acetábulo a 90° (hombre 0,1; antes de B3.6, 11,7): centro de giro de la cadera de la mujer (FINAL\B3\pelvis\PELVIS.md) | 🔧 |
 | B3.7 | Mano: poleas del pulgar, vínculos, aparato extensor, lengüetas del quiasma ≤1,3 mm en la IFP | ⬜ |
 
 ## B4. Interfaz móvil y rótulos
