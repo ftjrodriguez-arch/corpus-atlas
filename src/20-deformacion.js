@@ -127,8 +127,11 @@ function insBones(m){const u=m.userData;if(u.insG===m.geometry)return u.insB;con
 /* ───── Piezas repartidas por los dedos (varias en una malla) ─────
    Cada parte conexa pertenece a un dedo. Las poleas A2 y A4 (y la oblicua del pulgar) son rígidas con su falange; las placas palmares y
    las poleas A1, A3 y A5 siguen a su articulación como una correa: en flexión giran con la falange hasta quedar por la cara palmar de la
-   cabeza y después se deslizan rectas hacia proximal (slideX). En el pie, lo interfalángico sigue entero a su dedo */
-const DIGP=[[/^(Palmar metacarpophalangeal ligaments|Annular pulleys? A1 of (fingers|thumb))$/,1,1],[/^Annular pulleys A2 of fingers$/,1,0],[/^Annular pulleys A3 of fingers$/,2,1],[/^Annular pulleys A4 of fingers$/,2,0],[/^Annular pulleys A5 of fingers$/,3,1],[/^Oblique pulley of thumb$/,1,0],[/^Annular pulley A2 of thumb$/,2,1],
+   cabeza y después se deslizan rectas hacia proximal (slideX). En el pie, lo interfalángico sigue entero a su dedo.
+   B3.7 (2026-12-20): las tres poleas del pulgar son anillos alrededor del FPL (tools/mallas/b37_poleas_pulgar.py); la A2 queda entera
+   sobre la cabeza de la falange proximal, así que va rígida con ella como la oblicua (antes iba con la distal y a 80° de IF entraba
+   2,5 mm en la cabeza de la proximal) */
+const DIGP=[[/^(Palmar metacarpophalangeal ligaments|Annular pulleys? A1 of (fingers|thumb))$/,1,1],[/^Annular pulleys A2 of fingers$/,1,0],[/^Annular pulleys A3 of fingers$/,2,1],[/^Annular pulleys A4 of fingers$/,2,0],[/^Annular pulleys A5 of fingers$/,3,1],[/^(Oblique pulley|Annular pulley A2) of thumb$/,1,0],
  [/^(Articular capsules of (proximal|distal) interphalangeal joints of foot|Articular capsule of interphalangeal joint of great toe|(Collateral|Plantar) interphalangeal ligaments( of foot)?)$/,1,0]];
 function digP(m){const u=m.userData;if(u.dpG===m.geometry)return u.dp;u.dpG=m.geometry;u.dp=null;const T=u.c&&!/oseo|insercion/.test(u.sys)&&DIGP.find(t=>t[0].test(u.c.en));if(!T)return null;const I=insBones(m);if(!I){u.dpG=null;return null;}
   const f=I.bone.map(b=>{const r=b&&/(first|second|third|fourth|fifth) (?:metacarpal|metatarsal|finger)/i.exec(b.userData.c.en);return r?DIG_N[r[1].toLowerCase()]:0;});return u.dp={f,of:I.of,lv:T[1],sl:T[2],foot:/foot|great toe|Plantar inter/.test(u.c.en)};}

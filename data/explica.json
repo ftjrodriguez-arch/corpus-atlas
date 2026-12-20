@@ -634,8 +634,8 @@
      "color": {
       "Flexor pollicis longus": "ag",
       "Annular pulley A1 of thumb": "polea",
-      "Oblique pulley of thumb": "fant",
-      "Annular pulley A2 of thumb": "fant"
+      "Oblique pulley of thumb": "polea",
+      "Annular pulley A2 of thumb": "polea"
      },
      "pose0": {
       "mcp": 0,
