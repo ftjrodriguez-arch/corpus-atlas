@@ -61,5 +61,5 @@ function stepTw(now){if(!tw)return;const k=cl((now-tw.t0)/tw.d),e=k*k*(3-2*k);fo
 function camUp(){if(VIEW===2){const rt=RT['e'+STEP];if(!rt)return;const f=ST.w,p=samp(rt,f,new THREE.Vector3()),t=tang(rt,f,new THREE.Vector3());
     const up=Math.abs(t.y)>.8?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0);const side=new THREE.Vector3().crossVectors(t,up).normalize(),upv=new THREE.Vector3().crossVectors(side,t).normalize();
     const d=t.clone().multiplyScalar(Math.cos(eye.yaw)*Math.cos(eye.pit)).addScaledVector(side,-Math.sin(eye.yaw)*Math.cos(eye.pit)).addScaledVector(upv,Math.sin(eye.pit)).normalize();
-    cam.up.copy(upv);cam.position.copy(p);cam.lookAt(p.clone().add(d));cam.fov=78;cam.near=.25;cam.far=700;cam.updateProjectionMatrix();head.position.copy(p).addScaledVector(t,.5);return;}
+    cam.up.copy(upv);cam.position.copy(p);cam.lookAt(p.clone().add(d));cam.fov=78;cam.near=.08;cam.far=700;cam.updateProjectionMatrix();head.position.copy(p).addScaledVector(t,.5);return;}
   cam.fov=30;cam.near=.5;cam.far=6000;cam.up.set(0,1,0);cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);cam.updateProjectionMatrix();}

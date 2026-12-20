@@ -121,10 +121,10 @@ def lacunas4(lado, rg):
     """Lagunas de una cara de corte: sobre los límites entre laminillas o entre ellos, alargadas en el sentido de la laminilla y con tamaños y giros distintos."""
     th = W4 if lado == 0 else TAU - W4; L = []
     for k in range(1, N4):
-        y = YB + 3.0 + rg.uniform(0, 4)
+        y = YB + 2.0 + rg.uniform(0, 12)
         while y < TOPF(th) - 3.0:
             ay = rg.uniform(1.3, 2.5); rk = float(rb4(k, y, th)) + rg.uniform(-.55, .55)
-            L.append(dict(k=k, rk=rk, yk=y, ar=rg.uniform(.6, .95), ay=ay, psi=rg.uniform(-.45, .45), cz=rg.uniform(.95, 1.35))); y += ay * 2 + rg.uniform(5.5, 11.0)
+            L.append(dict(k=k, rk=rk, yk=y, ar=rg.uniform(.6, .95), ay=ay, psi=rg.uniform(-.45, .45), cz=rg.uniform(.95, 1.35))); y += ay * 2 + rg.uniform(10.0, 17.0)
     return L
 
 def micro4(pz_, V3):

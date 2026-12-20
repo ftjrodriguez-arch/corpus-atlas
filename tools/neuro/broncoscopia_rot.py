@@ -17,7 +17,7 @@ def etiquetas(PZ, LAB, EXTRA, A, C, R1, L1, an):
     # ── vista 1: conjunto (mallas del atlas)
     Rr([1], [1], 'tra', 'a_traquea', ext('a_traquea', (-1, .2, .6))); Rr([1], [1], 'cart', 'a_cart', ext('a_cart', (.9, .5, .4))); Rr([1], [1], 'cri', 'a_cricoides', ext('a_cricoides', (-1, .3, .2)))
     Rr([1], [1], 'tir', 'a_tiroides', ext('a_tiroides', (1, 0, .6)))
-    Rr([1], [2], 'tra', 'a_traquea', ext('a_traquea', (-1, -.6, .4))); Rr([1], [2], 'car', 'a_traquea', ext('a_traquea', (0, -1, .2))); Rr([1], [2], 'bpd', 'a_bpd', ext('a_bpd', (-1, -.4, .2))); Rr([1], [2], 'bpi', 'a_bpi', ext('a_bpi', (1, -.3, .5)))
+    Rr([1], [2], 'tra', 'a_traquea', ext('a_traquea', (-1, -.6, .4))); Rr([1], [2], 'car', 'a_traquea', ext('a_traquea', (0, -1, .2))); Rr([1], [2], 'bpd', 'a_bpd', ext('a_bpd', (-.5, -1, .2))); Rr([1], [2], 'bpi', 'a_bpi', ext('a_bpi', (1, -.3, .5)))
     Rr([1], [3], 'bpd', 'a_bpd', ext('a_bpd', (-1, 0, .3))); Rr([1], [3], 'lsd', 'a_lsd', ext('a_lsd', (-1, .5, .4))); Rr([1], [3], 'int', 'a_int', ext('a_int', (-1, -.2, .5))); Rr([1], [3], 'lmd', 'a_lmd', ext('a_lmd', (-1, -.4, .6)))
     Rr([1], [3], 'lid', 'a_lid', ext('a_lid', (-.6, -1, .5))); Rr([1], [3], 'seg', 'a_segmentarios', ext('a_segmentarios', (-1, .6, -.4), lambda v: v[:, 0] < 0)); Rr([1], [3], 'pul', 'a_pul_id', ext('a_pul_id', (-1, 0, -.4)))
     Rr([1], [4], 'bpi', 'a_bpi', ext('a_bpi', (.5, 1, .5))); Rr([1], [4], 'lsi', 'a_lsi', ext('a_lsi', (1, .5, .4))); Rr([1], [4], 'lii', 'a_lii', ext('a_lii', (1, -.6, .4))); Rr([1], [4], 'seg', 'a_segmentarios', ext('a_segmentarios', (1, .6, -.4), lambda v: v[:, 0] > 0))

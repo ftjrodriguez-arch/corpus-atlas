@@ -47,8 +47,8 @@ def ejes(A):
     R1 = pt(-14, 1348, -17); L1 = pt(44, 1328, -23)
     B = dict(
         tra=(np.vstack([tr, C]), 9.3, 8.6, 'tra'),
-        bpd=(np.vstack([C, .5 * (C + R1), R1]), 7.4, 7.0, 'bp'),
-        bpi=(np.vstack([C, .35 * C + .65 * L1, .6 * C + .4 * L1 * 0 + .4 * L1 + 0 * C, L1]) if False else np.vstack([C, C + .33 * (L1 - C), C + .66 * (L1 - C), L1]), 7.0, 6.2, 'bp'),
+        bpd=(np.vstack([C, .5 * (C + R1), R1]), 8.3, 7.7, 'bp'),
+        bpi=(np.vstack([C, .35 * C + .65 * L1, .6 * C + .4 * L1 * 0 + .4 * L1 + 0 * C, L1]) if False else np.vstack([C, C + .33 * (L1 - C), C + .66 * (L1 - C), L1]), 6.4, 5.7, 'bp'),
         lsd=(np.vstack([R1, pt(-22, 1351, -16), pt(-31, 1354, -15)]), 5.4, 4.6, 'lob'),
         int=(np.vstack([R1, pt(-22, 1334, -18.5), pt(-32, 1317, -20)]), 6.6, 6.0, 'bp'),
         lmd=(np.vstack([pt(-32, 1317, -20), pt(-38, 1309, -9), pt(-44, 1302, 2)]), 5.0, 4.4, 'lob'),
@@ -75,7 +75,7 @@ def arbol(B):
     for i, v in enumerate(me.skin_vertices[0].data): v.radius = (rad[i], rad[i])
     me.skin_vertices[0].data[0].use_root = True
     md = ob.modifiers.new('sk', 'SKIN'); md.use_x_symmetry = False; md.use_y_symmetry = False; md.use_z_symmetry = False; md.branch_smoothing = 1.0
-    sb = ob.modifiers.new('sub', 'SUBSURF'); sb.levels = 3; sb.render_levels = 3
+    sb = ob.modifiers.new('sub', 'SUBSURF'); sb.levels = 4; sb.render_levels = 4
     dg = bpy.context.evaluated_depsgraph_get(); ev = ob.evaluated_get(dg); m2 = ev.to_mesh(); m2.calc_loop_triangles()
     X = np.array([v.co[:] for v in m2.vertices], float); F = np.array([t.vertices[:] for t in m2.loop_triangles], int)
     ev.to_mesh_clear(); return X, F
@@ -103,23 +103,23 @@ def tejido(X, B, C):
     # resaltes de los anillos de cartílago: franjas transversales sobre la cara anterior y los lados (cesan en la pared membranosa)
     rr = np.random.default_rng(5); sp = np.where(istr, 4.7, np.where(isbp, 4.2, 5.5)); jit = .2 * np.sin(s * .13) + .1 * np.sin(s * .37)
     f = (.5 + .5 * np.cos(TAU_ * s / sp + jit)) ** 3.0
-    wA = 1 - sm(1.85, 2.55, np.abs(ph)); amp = np.where(istr, .95, np.where(isbp, .62, .30)); amp = amp * (1 - .5 * np.where(islob, 1, 0))
+    wA = .3 + .7 * (1 - sm(1.85, 2.55, np.abs(ph))); amp = np.where(istr, .95, np.where(isbp, .62, .30)); amp = amp * (1 - .5 * np.where(islob, 1, 0))
     nearj = np.where(istr, sm(Ltot - 4, Ltot - 14, s), 1.0); nearb = np.where(istr, 1.0, sm(.0, 7.0, s - np.where(isbp, 0, 0)))
     rid = f * wA * sm(3, 12, s) * np.where(istr, sm(Ltot - 2, Ltot - 14, s), 1.0)
     # pliegues longitudinales de la pared membranosa y pequeñas irregularidades
     mem = 1 - wA; fold = (.5 + .5 * np.cos(11 * ph + .4 * np.sin(s * .07))) * mem
     irr = .12 * np.sin(s * .9 + 3 * ph) + .08 * np.sin(2.7 * s + 5 * ph)
-    shrink = amp * rid + .55 * fold * .5 + .06 * irr
+    shrink = amp * rid + 1.5 * fold * .5 + .06 * irr
     uu = ua2[:, None] * An + ub2[:, None] * Lr; rl = np.linalg.norm(uu, axis=1, keepdims=True); uh = uu / np.maximum(rl, 1e-6)
     Xn = Pa + uh * np.maximum(rl - shrink[:, None], rl * .55)
     # carina: espolón (cresta de mucosa entre las aberturas de los dos bronquios principales). Se levanta el suelo de la bifurcación en una banda estrecha en x (el tabique) y larga en z (de delante atrás)
-    wx = np.exp(-((Xn[:, 0] - (C[0] + .4)) / 2.5) ** 2); wz = np.exp(-((Xn[:, 2] - C[2]) / 8.5) ** 2); wy = 1 - sm(C[1] - 9.0, C[1] - 5.0, Xn[:, 1])
-    spur = wx * wz * wy; Xn[:, 1] = Xn[:, 1] + 7.0 * spur
+    wx = np.exp(-((Xn[:, 0] - (C[0] + .4)) / 1.5) ** 2); wz = np.exp(-((Xn[:, 2] - C[2]) / 8.5) ** 2); wy = 1 - sm(C[1] - 9.0, C[1] - 5.0, Xn[:, 1])
+    spur = wx * wz * wy; Xn[:, 1] = Xn[:, 1] + 9.0 * spur
     # color de la mucosa: rosada con vasos, anillos más pálidos, pared posterior más roja con pliegues; el fondo de cada rama terminal se oscurece
     c0, c1, c2, c3, cd = lin('#b9675f'), lin('#dcb2a4'), lin('#a84c4a'), lin('#7a1f20'), lin('#1f0808')
     col = np.tile(np.array(c0), (n, 1)); ridc = np.clip(rid * 1.3, 0, 1)[:, None]; col = col * (1 - ridc) + np.array(c1) * ridc
     mm = np.clip(mem * (.55 + .45 * fold), 0, 1)[:, None]; col = col * (1 - .6 * mm) + np.array(c2) * (.6 * mm)
-    ves = (np.abs(np.sin(7.5 * ph + .35 * np.sin(s * .11) + s * .015)) ** 28) * (.35 + .65 * wA) * (1 - ridc[:, 0] * .8)           # vasos finos de la mucosa
+    ves = (np.abs(np.sin(7.5 * ph + .35 * np.sin(s * .11) + s * .015)) ** 28) * (.8 + .2 * wA) * (1 - ridc[:, 0] * .8)           # vasos finos de la mucosa
     vv = np.clip(ves * 1.6, 0, 1)[:, None]; col = col * (1 - .75 * vv) + np.array(c3) * (.75 * vv)
     col *= (1 + .07 * np.sin(s * .45 + ph * 6) + .05 * np.sin(s * 1.3 - ph * 3))[:, None]
     sp_ = np.clip(spur * 1.5, 0, 1)[:, None]; col = col * (1 - .75 * sp_) + np.array(lin('#e6c4b8')) * (.75 * sp_)               # la cresta de la carina, más pálida
@@ -165,10 +165,10 @@ def cacahuete(m, c, eje, L, Rr, semilla):
 def variantes(B, C, R1, L1):
     """Cuerpo extraño: un cacahuete con cáscara dentro de la luz del bronquio principal derecho (SNE 421; GRA 198), y tumor de la carina (racimo de lóbulos que crece sobre el espolón)."""
     P = B['bpd'][0]; d = nrm(P[2] - P[1]); pa = P[1] + (P[2] - P[1]) * .9
-    lat = np.array([.35, 0., 1.]); lat = nrm(lat - d * (lat @ d)); pc = pa + lat * 1.9
+    lat = np.array([.35, 0., 1.]); lat = nrm(lat - d * (lat @ d)); pc = pa + lat * 3.4
     eje = nrm(d * .35 + nrm(np.cross(d, lat)) * .75 + lat * .25)
     mc = pz_('x_cuerpo', [2], 'Cuerpo extraño (un cacahuete) en el bronquio principal derecho', 'Foreign body (a peanut) in the right main bronchus', '#a97a3e', {2: [3]}, i=['cuerpo'])
-    mc.cur = lin('#a97a3e'); cacahuete(mc, pc, eje, 8.0, 2.45, 11)
+    mc.cur = lin('#a97a3e'); cacahuete(mc, pc, eje, 6.6, 2.0, 11)
     mt = pz_('x_tumor', [2], 'Tumor en la carina', 'Tumour at the carina', '#c9807e', {2: [2]}, i=['tumor'])
     r = np.random.default_rng(3)
     for q in range(16):
