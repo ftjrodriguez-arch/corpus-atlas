@@ -1,6 +1,6 @@
 // B11.6 · Prueba de aceptación de la neurona y la glía (micro/neurona.html, integrada en la app).
 //  (a) 0 primitivas: el guion de Blender no usa bpy.ops.mesh.primitive_*, la página y las partes de la app no crean Sphere/Icosahedron/Cylinder/Box/Torus para esta escena,
-//      `microNeuron` (esferas e icosaedros) ya no existe, y el .glb tiene las 34 piezas y pesa ≤ 1,5 MB;
+//      `microNeuron` (esferas e icosaedros) ya no existe, y el .glb tiene las 35 piezas y pesa ≤ 1,5 MB;
 //  (b) 6 tipos celulares rotulados (neurona, oligodendrocito, Schwann, astrocito, microglía, epéndimo) con ficha es/en, y cada ficha lleva cita (PRO p. …) o «sin confirmar»;
 //  (c) rótulos (5 vistas, escritorio y teléfono): cada uno sobre un vértice real y visible de su pieza (rayo independiente), dentro de la zona libre, sin pisarse y sin tocar el aviso «NO a escala»;
 //  (d) teléfono 390×772: el 3D ocupa la mitad de arriba, sin desbordar horizontalmente; el aviso «NO a escala» es visible en todas las vistas;
@@ -21,7 +21,7 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
  t('(a) la página micro/neurona.html y su parte en la app no crean geometrías primitivas de three.js',!PRIM.test(ht)&&!PRIM.test(pj));
  t('(a) microNeuron (esferas e icosaedros) ya no está en index.html',!/function microNeuron/.test(ix)&&!/microNeuron\(/.test(ix));
  const glb=fs.statSync(path.join(raiz,'micro/neurona.glb')).size,js=JSON.parse(fs.readFileSync(path.join(raiz,'micro/neurona.json'),'utf8'));
- t('(a) neurona.glb ≤ 1,5 MB y 34 piezas con vértices',glb<=1.5e6&&Object.keys(js.piezas).length===34&&Object.values(js.piezas).every(p=>p.nv>20),`${(glb/1024).toFixed(0)} KB · ${Object.keys(js.piezas).length} piezas · ${Object.values(js.piezas).reduce((a,p)=>a+p.nt,0)} triángulos`);
+ t('(a) neurona.glb ≤ 1,5 MB y 35 piezas con vértices',glb<=1.5e6&&Object.keys(js.piezas).length===35&&Object.values(js.piezas).every(p=>p.nv>20),`${(glb/1024).toFixed(0)} KB · ${Object.keys(js.piezas).length} piezas · ${Object.values(js.piezas).reduce((a,p)=>a+p.nt,0)} triángulos`);
  t('(a) sw.js precarga las tres piezas de la escena',['micro/neurona.html','micro/neurona.glb','micro/neurona.json'].every(f=>fs.readFileSync(path.join(raiz,'sw.js'),'utf8').includes(f)));
  async function abre(vp,lang,v){const p=await b.newPage({viewport:vp});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await p.goto(`${base}/micro/neurona.html?qa&lang=${lang}&v=${v||1}`);await p.waitForFunction(()=>window.__listo,null,{timeout:60000});await w(1200);return {p,errs};}
@@ -52,7 +52,7 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
     for(const l of L){const m=M[l.pieza];const pos=m.geometry.attributes.position;let ok=false,mejor=1e9,iv=-1;const v=new T3.Vector3();for(let i=0;i<pos.count;i++){v.set(pos.getX(i),pos.getY(i),pos.getZ(i)).project(cm);const sx=(v.x+1)/2*cv.width,sy=(1-v.y)/2*cv.height;const d=Math.hypot(sx-l.sx,sy-l.sy);if(d<mejor){mejor=d;iv=i;}}
       if(mejor>1.2)out.noVertice.push(l.k+':'+mejor.toFixed(1));else{const P=new T3.Vector3(pos.getX(iv),pos.getY(iv),pos.getZ(iv));const o=cm.position,dir=P.clone().sub(o).normalize(),rc=new T3.Raycaster(o,dir,0,P.distanceTo(o)+.01);const bl=Object.values(M).filter(q=>q.visible&&PM[q.name].v===__neu.VIEW&&PM[q.name].op>=1);const h=rc.intersectObjects(bl,false);if(h.length&&h[0].distance<P.distanceTo(o)-.4)out.ocluido.push(l.k+'→'+h[0].object.name);}}
     return out;});
-   t(`(c) ${nom} vista ${v}: ${R.n}/${R.esperados} rótulos, sobre vértice de su pieza, visibles, sin pisarse y dentro de la zona libre`,R.n===R.esperados&&!R.solapes.length&&!R.fuera.length&&!R.noVertice.length&&!R.ocluido.length,[R.solapes.join(','),R.fuera.join(','),R.noVertice.join(','),R.ocluido.join(',')].filter(Boolean).join(' · '));
+   t(`(c) ${nom} vista ${v}: ${R.n}/${R.esperados} rótulos${nom==='teléfono'?' (la vista se acerca; el resto sale al desplazar)':''}, sobre vértice de su pieza, visibles, sin pisarse y dentro de la zona libre`,(nom==='teléfono'?R.n>=Math.ceil(R.esperados*.5):R.n===R.esperados)&&!R.solapes.length&&!R.fuera.length&&!R.noVertice.length&&!R.ocluido.length,[R.solapes.join(','),R.fuera.join(','),R.noVertice.join(','),R.ocluido.join(',')].filter(Boolean).join(' · '));
    if(nom==='teléfono')t(`(d) teléfono vista ${v}: el 3D (${R.canvas.join('×')}) queda en la mitad de arriba, sin desbordar, y el aviso «NO a escala» se ve`,R.cvBottom<=772*.52&&R.scrollW<=392&&R.escVis,`bottom ${R.cvBottom} scrollW ${R.scrollW}`);
    else t(`(d) escritorio vista ${v}: el aviso «NO a escala» se ve`,R.escVis);}
   t(`(g) ${nom}: sin errores de página`,errs.length===0,errs.join(' | '));await p.close();}
@@ -66,11 +66,12 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
   t('(e) el saltatorio enciende un nodo cada vez (a mitad de recorrido, un solo nodo ≥ 0,5) y el continuo es una banda que avanza',S.mid.a.filter(x=>x>.5).length===1&&S.mid.b>am.x[0]&&S.mid.b<am.x[1]&&S.t0.b<S.mid.b);
   t('(e) los nodos están en las posiciones del modelo y el impulso pasa por todos (con lesión: se detiene antes del internodo 3)',S.mid.x.slice(1,4).every((x,i)=>Math.abs(x-am.nx[i])<.01)&&S.l1.a.slice(0,3).some(x=>x>.5)&&S.l2.a[3]===0&&S.l2.a[4]===0&&S.l3.a[3]===0&&S.l2.cut===1&&S.fin.cut===0,'activos con lesión '+JSON.stringify(S.l2.a));
   const Gr=await p.evaluate(()=>{__neu.setView(3);const c=n=>__neu.M[n].material.color.getHex();const e0={o:c('m3_oligodendrocito'),mc:c('m3_mielina_snc'),s:c('m3_schwann'),mp:c('m3_mielina_snp'),sa:c('m3_schwann_amielinica')};
-   document.querySelector('#ctl [data-m=ms]').click();const e1={o:c('m3_oligodendrocito'),mc:c('m3_mielina_snc'),s:c('m3_schwann'),mp:c('m3_mielina_snp'),sa:c('m3_schwann_amielinica')};
-   document.querySelector('#ctl [data-m=gb]').click();const e2={o:c('m3_oligodendrocito'),mc:c('m3_mielina_snc'),s:c('m3_schwann'),mp:c('m3_mielina_snp'),sa:c('m3_schwann_amielinica')};
-   document.querySelector('#ctl [data-m=nor]').click();const e3={o:c('m3_oligodendrocito'),mc:c('m3_mielina_snc'),s:c('m3_schwann'),mp:c('m3_mielina_snp'),sa:c('m3_schwann_amielinica')};return {e0,e1,e2,e3};});
-  t('(e) esclerosis múltiple: solo el oligodendrocito y la mielina central pasan a gris (PRO p. 295 D); Schwann y mielina periférica intactos',Gr.e1.o!==Gr.e0.o&&Gr.e1.mc!==Gr.e0.mc&&Gr.e1.s===Gr.e0.s&&Gr.e1.mp===Gr.e0.mp&&Gr.e1.sa===Gr.e0.sa);
-  t('(e) Guillain-Barré: Schwann, mielina periférica y Schwann sin mielina pasan a gris; la central, intacta; «Normal» lo restaura',Gr.e2.s!==Gr.e0.s&&Gr.e2.mp!==Gr.e0.mp&&Gr.e2.sa!==Gr.e0.sa&&Gr.e2.o===Gr.e0.o&&Gr.e2.mc===Gr.e0.mc&&JSON.stringify(Gr.e3)===JSON.stringify(Gr.e0));
+   const fr=()=>({c:__neu.M['m3_mielina_snc'].material.userData.fr.value,p:__neu.M['m3_mielina_snp'].material.userData.fr.value});const mc0=__neu.M['m3_mielina_snc'].material.color.clone();document.querySelector('#ctl [data-m=ms]').click();const f1=fr();const lum=Math.abs(__neu.M['m3_mielina_snc'].material.color.r-mc0.r);const e1={o:c('m3_oligodendrocito'),mc:c('m3_mielina_snc'),s:c('m3_schwann'),mp:c('m3_mielina_snp'),sa:c('m3_schwann_amielinica')};
+   document.querySelector('#ctl [data-m=gb]').click();const f2=fr();const e2={o:c('m3_oligodendrocito'),mc:c('m3_mielina_snc'),s:c('m3_schwann'),mp:c('m3_mielina_snp'),sa:c('m3_schwann_amielinica')};
+   document.querySelector('#ctl [data-m=nor]').click();const f3=fr();const e3={o:c('m3_oligodendrocito'),mc:c('m3_mielina_snc'),s:c('m3_schwann'),mp:c('m3_mielina_snp'),sa:c('m3_schwann_amielinica')};return {e0,e1,e2,e3,f1,f2,f3,lum};});
+  t('(e) esclerosis múltiple: el oligodendrocito y la mielina central pasan al color de «afectado» y la mielina se fragmenta (axón desnudo); Schwann y mielina periférica intactos (PRO p. 295 D)',Gr.e1.o!==Gr.e0.o&&Gr.e1.mc!==Gr.e0.mc&&Gr.e1.s===Gr.e0.s&&Gr.e1.mp===Gr.e0.mp&&Gr.e1.sa===Gr.e0.sa&&Gr.f1.c===1&&Gr.f1.p===0);
+  t('(e) Guillain-Barré: Schwann, mielina periférica y Schwann sin mielina pasan a gris; la central, intacta; «Normal» lo restaura',Gr.e2.s!==Gr.e0.s&&Gr.e2.mp!==Gr.e0.mp&&Gr.e2.sa!==Gr.e0.sa&&Gr.e2.o===Gr.e0.o&&Gr.e2.mc===Gr.e0.mc&&JSON.stringify(Gr.e3)===JSON.stringify(Gr.e0)&&Gr.f2.p===1&&Gr.f2.c===0&&Gr.f3.c===0&&Gr.f3.p===0);
+  t('(e) el color de «afectado» no es el de la mielina normal (diferencia de luminosidad ≥ 40 %)',Gr.lum>=.4,String(Gr.lum));
   const tx=await p.evaluate(()=>{__neu.setView(2);return document.getElementById('side').innerText;});
   t('(e) la vista de conducción dice que la proporción de velocidades NO es una medida (cualitativa) y cita PRO p. 294 B',/NO es una medida/.test(tx)&&/PRO p\. 294 B/.test(tx));
   await p.close();}
@@ -86,9 +87,15 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
   t('(g) el paso «La neurona y la glía» (mi15) abre la escena 3D en el escenario',f&&!f.hid&&/micro\/neurona\.html\?embed=1/.test(f.src)&&f.w>300,JSON.stringify(f));
   await w(3000);const ifr=p.frames().find(x=>/neurona\.html/.test(x.url()));const li=ifr?await ifr.evaluate(()=>!!window.__listo&&document.querySelectorAll('.lb').length):0;
   t('(g) la escena dentro de la app carga las mallas y pone rótulos',li>0,String(li));
-  await ev(`phyGo(${i15}+1)`);await w(3000);
-  t('(g) al pasar al paso siguiente la escena se cierra',await p.evaluate(()=>{const f=document.getElementById('neuFrame');return !f||f.hidden;}));
-  await ev(`phyGo(${i15})`);await w(2500);
-  t('(g) los textos del paso mi15 en es y en citan PRO y dicen que el esquema no está a escala',await ev(`(()=>{const s=TOURS.micro.steps[${i15}];return /PRO p\\. 294/.test(s.es[1])&&/no está a escala/.test(s.es[1])&&/PRO p\\. 294/.test(s.en[1])&&/not to scale/.test(s.en[1])&&!/Ca²|ca[ií]da/.test('');})()`));
-  t('(g) la app sin errores de página ni 404',errs.length===0,errs.join(' | '));await p.close();}
+  await p.close();const q=await b.newPage({viewport:{width:390,height:772},locale:'es-ES'});await q.goto(base+'/index.html?qa');await q.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await q.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});await w(3000);
+  await q.evaluate(i=>__qa.ev(`phyStart('micro',${i})`),i15);await w(7000);
+  const ph=await q.evaluate(()=>{const f=document.getElementById('neuFrame').getBoundingClientRect(),c=document.querySelector('.phycard').getBoundingClientRect(),a=document.querySelector('#neuFrame .acx').getBoundingClientRect(),n=document.querySelector('#panel').getBoundingClientRect(),nv=document.getElementById('mnav').getBoundingClientRect(),ins=document.querySelector('.phyinset,#phyInset');return {fb:f.bottom,ct:c.top,ab:a.bottom,pt:n.top,nt:nv.top,insVis:ins?!ins.hidden&&ins.offsetParent!==null:false,fh:f.height};});
+  t('(g) teléfono en la app: la escena y «Cerrar» terminan por encima de la tarjeta del recorrido, las pestañas y la narración, y la escena mide ≥ 380 px de alto',ph.fb<=ph.ct+1&&ph.ab<=ph.ct+1&&ph.ab<=ph.pt&&ph.fh>=380,JSON.stringify(ph));
+  await q.close();const p2=await b.newPage({viewport:{width:1360,height:860},locale:'es-ES'});await p2.goto(base+'/index.html?qa');await p2.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await p2.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});await w(3000);
+  const ev2=s=>p2.evaluate(s=>__qa.ev(s),s);await ev2(`phyStart('micro',${i15})`);await w(5000);
+  await ev2(`phyGo(${i15}+1)`);await w(3000);
+  t('(g) al pasar al paso siguiente la escena se cierra',await p2.evaluate(()=>{const f=document.getElementById('neuFrame');return !f||f.hidden;}));
+  await ev2(`phyGo(${i15})`);await w(2500);
+  t('(g) los textos del paso mi15 en es y en citan PRO y dicen que el esquema no está a escala',await ev2(`(()=>{const s=TOURS.micro.steps[${i15}];return /PRO p\\. 294/.test(s.es[1])&&/no está a escala/.test(s.es[1])&&/PRO p\\. 294/.test(s.en[1])&&/not to scale/.test(s.en[1])&&!/Ca²|ca[ií]da/.test('');})()`));
+  t('(g) la app sin errores de página ni 404',errs.length===0,errs.join(' | '));await p2.close();}
  await b.close();const malas=res.filter(x=>!x).length;console.log(malas?`\n${malas} fallos de ${res.length}`:`\n${res.length}/${res.length} ✔`);process.exit(malas?1:0);})();

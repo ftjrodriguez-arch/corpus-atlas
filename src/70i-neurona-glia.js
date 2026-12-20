@@ -9,7 +9,10 @@ function neuronaShow(v){let f=document.getElementById('neuFrame');const st=docum
   if(!f){f=document.createElement('div');f.id='neuFrame';f.innerHTML='<iframe title="Neurona y glía 3D" allow="fullscreen"></iframe><button class="btn acx" type="button"></button>';st.appendChild(f);f.querySelector('.acx').onclick=()=>{f.hidden=true;};}
   const ifr=f.querySelector('iframe');v=v||1;
   if(!ifr.dataset.src){ifr.src='micro/neurona.html?embed=1&lang='+LANG+'&v='+v;ifr.dataset.src='1';}else{try{ifr.contentWindow.postMessage({neurona:'lang',lang:LANG},'*');ifr.contentWindow.postMessage({neurona:'view',v},'*');}catch(e){}}
-  f.querySelector('.acx').textContent=TL('Cerrar neurona y glía','Close neuron and glia');f.hidden=false;}
+  f.querySelector('.acx').textContent=TL('Cerrar neurona y glía','Close neuron and glia');f.hidden=false;
+  /* teléfono: la escena termina por encima de la tarjeta del recorrido (y de «Cerrar»), sin pisar la narración ni las pestañas */
+  const fit=()=>{const c=document.querySelector('.phycard'),sr=st.getBoundingClientRect();if(window.innerWidth<=879&&c&&c.offsetParent&&!f.hidden){const t=c.getBoundingClientRect().top;f.style.bottom=Math.max(120,Math.round(sr.bottom-t+6))+'px';}else f.style.bottom='';};
+  fit();setTimeout(fit,400);setTimeout(fit,1500);}
 function neuronaHide(){const f=document.getElementById('neuFrame');if(f)f.hidden=true;}
 function neuLinkTxt(){let b=document.querySelector('.neulink');if(!b){const a=document.querySelector('.callink')||document.querySelector('.emblink');if(!a)return;b=document.createElement('button');b.className='phylink neulink';b.onclick=()=>neuronaShow(1);a.after(b);}
   b.innerHTML=`🧫 ${esc(TL('Neurona y glía 3D','3D neuron and glia'))}<span>${esc(TL('esquema, no a escala →','schematic, not to scale →'))}</span>`;}

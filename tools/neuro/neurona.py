@@ -67,7 +67,7 @@ class Malla:
         o = self.n(); self.V.append(np.asarray(V, float)); self.F.extend([[a + o for a in f] for f in F])
     def arr(self): return np.vstack(self.V) if self.V else np.zeros((0, 3))
 
-def tubo(m, P, R, ring=10, cap0=True, cap1=True, twist=0.0):
+def tubo(m, P, R, ring=10, cap0=True, cap1=True, twist=0.0, rug=0.0, ph=0.0):
     """Tubo barrido por P (n,3) con radios R (n,) (o escalar). Tapas abovedadas."""
     P = np.asarray(P, float); n = len(P); R = np.broadcast_to(np.asarray(R, float), (n,)).copy()
     T, N, B = frames(P)
@@ -75,7 +75,8 @@ def tubo(m, P, R, ring=10, cap0=True, cap1=True, twist=0.0):
     V = []; F = []
     for i in range(n):
         for j, t in enumerate(th):
-            V.append(P[i] + R[i] * (math.cos(t + twist * i) * N[i] + math.sin(t + twist * i) * B[i]))
+            k = 1 + rug * (.6 * math.sin(2 * t + ph + .31 * i) + .4 * math.sin(3 * t - 1.3 * ph + .17 * i + 1.0)) if rug else 1.0
+            V.append(P[i] + R[i] * k * (math.cos(t + twist * i) * N[i] + math.sin(t + twist * i) * B[i]))
     for i in range(n - 1):
         for j in range(ring):
             a, b, c, d = i * ring + j, i * ring + (j + 1) % ring, (i + 1) * ring + (j + 1) % ring, (i + 1) * ring + j
@@ -97,7 +98,7 @@ def ruido(d, k=5, amp=1.0, semilla=0):
         s = s + r.uniform(.4, 1) * np.sin(d @ f + r.uniform(0, 6.28))
     return amp * s / k
 
-def cuerpo(m, c, R, esc=(1, 1, 1), abult=(), nu=30, nv=18, rug=.10, semilla=0, rot=None):
+def cuerpo(m, c, R, esc=(1, 1, 1), abult=(), nu=40, nv=28, rug=.10, semilla=0, rot=None):
     """Superficie cerrada de radio variable por dirección: R·(1+ruido) + abultamientos [(dir, amplitud, apertura)] hacia las prolongaciones."""
     c = np.asarray(c, float)
     V = []; F = []
@@ -157,7 +158,7 @@ def manguito(m, x0, x1, ra, rm, ring=14, n=22, y0=0., z0=0., paran=.14):
     P = np.stack([xs, np.full(n, y0), np.full(n, z0)], 1)
     tubo(m, P, R, ring, cap0=False, cap1=False)
 
-def pata(m, c0, x0, x1, a0, a1, r0, r1, nx=8, na=8, sem=0):
+def pata(m, c0, x0, x1, a0, a1, r0, r1, nx=8, na=8, sem=0, bulto=0.0, expo=.6, borde=.55):
     """Lámina fina curvada sobre un tubo de eje x que pasa por c0=(y,z): pie perivascular de un astrocito. Borde ondulado, dos superficies unidas por los bordes."""
     rr = np.random.default_rng(sem)
     ph = rr.uniform(0, 6.28, 3)
@@ -168,10 +169,10 @@ def pata(m, c0, x0, x1, a0, a1, r0, r1, nx=8, na=8, sem=0):
                 u = i / (nx - 1); v = j / (na - 1)
                 # contorno de hoja: ancho en x y en ángulo se estrechan en los extremos
                 ax = (u - .5) * 2; av = (v - .5) * 2
-                w = max(0.0, 1 - (ax * ax + av * av) ** (1.0) * .55) ** .6 * (1 + .12 * math.sin(3 * math.atan2(av, ax) + ph[0]))
+                w = max(0.0, 1 - (ax * ax + av * av) ** (1.0) * borde) ** expo * (1 + .12 * math.sin(3 * math.atan2(av, ax) + ph[0]))
                 xc = (x0 + x1) / 2 + (x1 - x0) / 2 * ax * (w if cara == 0 else w)
                 ac = (a0 + a1) / 2 + (a1 - a0) / 2 * av * w
-                rad = r + (0 if cara == 0 else 0) + .25 * math.sin(2 * ax + ph[1]) * 0
+                rad = r + (bulto * math.exp(-(ax * ax * 2 + av * av * 2.5)) * w if cara == 1 else 0)
                 V.append((xc, c0[0] + rad * math.cos(ac), c0[1] + rad * math.sin(ac)))
     n = nx * na
     for cara in (0, 1):
@@ -184,6 +185,34 @@ def pata(m, c0, x0, x1, a0, a1, r0, r1, nx=8, na=8, sem=0):
         F.extend([(a, b, n + b), (a, n + b, n + a)])
     for i in range(nx - 1): borde(i, 0, i + 1, 0); borde(i, na - 1, i + 1, na - 1)
     for j in range(na - 1): borde(0, j, 0, j + 1); borde(nx - 1, j, nx - 1, j + 1)
+    m.add(V, F)
+
+def lamina(m, x0, x1, z0, z1, y, amp, nx=24, nz=10, sem=0):
+    """Superficie ondulada de borde irregular (el techo de la cavidad con el líquido): no es un plano ni una caja."""
+    rr = np.random.default_rng(sem); f = rr.uniform(0, 6.28, 4); V = []; F = []
+    for i in range(nx):
+        for j in range(nz):
+            u = i / (nx - 1); v = j / (nz - 1)
+            xe = x0 + (x1 - x0) * u + 4 * math.sin(2.7 * v + f[0]) * (1 - abs(2 * u - 1) ** 2)
+            ze = z0 + (z1 - z0) * v + 3 * math.sin(3.1 * u + f[1])
+            V.append((xe, y + amp * math.sin(.09 * xe + .22 * ze + f[2]) + amp * .6 * math.cos(.05 * xe - .3 * ze + f[3]), ze))
+    for i in range(nx - 1):
+        for j in range(nz - 1):
+            a, b, c, d = i * nz + j, i * nz + j + 1, (i + 1) * nz + j + 1, (i + 1) * nz + j
+            F += [(a, b, c), (a, c, d)]
+    m.add(V, F)
+
+def lamina_v(m, x0, x1, y0, y1, z, amp, nx=24, ny=8, sem=0):
+    """Pared ondulada y de borde irregular (vista de frente de la cavidad)."""
+    rr = np.random.default_rng(sem); f = rr.uniform(0, 6.28, 3); V = []; F = []
+    for i in range(nx):
+        for j in range(ny):
+            u = i / (nx - 1); v = j / (ny - 1)
+            V.append((x0 + (x1 - x0) * u + 3 * math.sin(2.3 * v + f[0]), y0 + (y1 - y0) * v + 2.5 * math.sin(3.3 * u + f[1]), z + amp * math.sin(.07 * (x0 + (x1 - x0) * u) + 1.9 * v + f[2])))
+    for i in range(nx - 1):
+        for j in range(ny - 1):
+            a, b, c, d = i * ny + j, i * ny + j + 1, (i + 1) * ny + j + 1, (i + 1) * ny + j
+            F += [(a, b, c), (a, c, d)]
     m.add(V, F)
 
 # ───────────────────────── ramificación de árboles ─────────────────────────
@@ -254,7 +283,7 @@ def vista_neurona():
     C = np.array([0., 0., 0.]); R = 21.0
     dend_dirs = [(-1, .55, .2), (-.8, -.7, -.15), (-.25, 1, .1), (-.35, -1, .25), (-1, -.05, -.3)]
     abult = [(d, .55, .10) for d in dend_dirs] + [((1, -.35, 0), .55, .08)]
-    cuerpo(soma, C, R, (1.2, 1.0, .85), abult, nu=34, nv=22, rug=.12, semilla=3)
+    cuerpo(soma, C, R, (1.2, 1.0, .85), abult, nu=44, nv=30, rug=.12, semilla=3)
     segs = []
     for k, d in enumerate(dend_dirs):
         d = nrm(np.array(d, float)); p0 = C + d * R * 1.05 * np.array([1.25, 1, .85])
@@ -296,27 +325,31 @@ def vista_neurona():
         a, b = inter[k][1], inter[k + 1][0]
         P, LL = tramo(a - .6, b + .6)
         tubo(nod, P, ra * 1.12, 10, cap0=False, cap1=False)
-    # ramas terminales y botones
+    # ramas terminales: 3 ramas que se dividen en 2; cada punta acaba en un botón (engrosamiento con cuello)
     pe = path[i_fin]; dd = nrm(path[i_fin] - path[i_fin - 3])
-    ramas = []
-    for s in (-.7, 0, .75):
-        e = nrm(np.cross(dd, [0, 0, 1.]))
-        d2 = nrm(dd * math.cos(s) + e * math.sin(s) + np.array([0, 0, .12 * s]))
-        ramas.append(d2)
-    for k, d2 in enumerate(ramas):
-        L2 = 24 + 7 * k
-        Pc = smooth_path([pe, pe + d2 * L2 * .3 + [0, 0, 1.5 * k], pe + d2 * L2 * .7, pe + d2 * L2], 14)
-        tubo(ter, Pc[:-3], np.linspace(ra * .9, ra * .5, len(Pc) - 3), 8, cap0=False)
-        # botón: engrosamiento terminal (cuerpo de radio variable alargado)
-        pb = Pc[-4]; db = nrm(Pc[-1] - Pc[-4])
-        tubo(bot, np.array([pb, pb + db * 2.0, pb + db * 4.4, pb + db * 6.6, pb + db * 8.6]), np.array([1.4, 4.2, 5.2, 4.2, .8]), 10)
+    e0 = nrm(np.cross(dd, [0, 0, 1.]))
+    bot_pts = []
+    for k, sg in enumerate((-.75, 0.0, .8)):
+        d2 = nrm(dd * math.cos(sg) + e0 * math.sin(sg) + np.array([0, 0, .15 * sg]))
+        L2 = 22 + 6 * k
+        Pc = smooth_path([pe, pe + d2 * L2 * .35 + [0, 0, 1.2 * k], pe + d2 * L2 * .7, pe + d2 * L2], 12)
+        tubo(ter, Pc, np.linspace(ra * .9, ra * .6, 12), 8, cap0=False, cap1=False)
+        pm = Pc[-1]
+        for s2 in (-.55, .5):
+            d3 = nrm(d2 * math.cos(s2) + nrm(np.cross(d2, [0, 0, 1.])) * math.sin(s2) + np.array([0, 0, .3 * s2]))
+            Q = smooth_path([pm, pm + d3 * 7, pm + d3 * 13], 6)
+            tubo(ter, Q, np.linspace(ra * .6, ra * .45, 6), 7, cap0=False, cap1=False)
+            pb = Q[-1]
+            tubo(bot, smooth_path([pb - d3 * .4, pb + d3 * 2.0, pb + d3 * 4.2, pb + d3 * 6.4, pb + d3 * 8.2], 14), np.interp(np.linspace(0, 4, 14), np.arange(5), [.9, 3.0, 4.4, 3.6, .8]), 14, rug=.05, ph=k + s2)
+            bot_pts.append(pb + d3 * 4.2)
+    Pc = [bot_pts[-1]] * 4
     # un par de ramas colaterales más cortas con botón, para que no parezca una sola salida
     for (fa, sg) in ((inter[1][0] + 30, 1), (inter[2][0] + 28, -1)):
         pass
     pt = lambda l: path[int(np.searchsorted(L, l))]
     lab(1, 'soma', 'n1_soma', C + [4, 12, 8]); lab(1, 'den', 'n1_dendritas', segs[0][0][3]); lab(1, 'esp', 'n1_espinas', segs[2][0][-2]); lab(1, 'cono', 'n1_cono', path[int(nc * .5)])
     lab(1, 'axon', 'n1_axon', pt(L[nc] + 22)); lab(1, 'mie', 'n1_mielina', pt((inter[0][0] + inter[0][1]) / 2)); lab(1, 'nodo', 'n1_nodos', pt(inter[1][0] - gap / 2))
-    lab(1, 'boton', 'n1_botones', Pc[-2])
+    lab(1, 'boton', 'n1_botones', bot_pts[-1])
     return dict(soma_c=C, R=R, i_fin=i_fin, inter=inter, path=path, L=L)
 
 # ─── Vista 2: conducción continua frente a saltatoria (ejes rectos paralelos a x) ───
@@ -330,18 +363,20 @@ def vista_conduccion():
     nint = 4; gap = 4.0; lint = (Lx - gap * (nint - 1)) / nint
     xs = np.linspace(x0, x0 + Lx, 120)
     P1 = np.stack([xs, np.full_like(xs, y1) + 0.9 * np.sin(xs / 31), np.zeros_like(xs)], 1)
-    tubo(ax1, P1, ra, 12, cap0=True, cap1=True)
+    ex = np.clip(np.minimum(np.linspace(0, 1, len(xs)), 1 - np.linspace(0, 1, len(xs))) / .07, 0, 1); ex = ex * ex * (3 - 2 * ex)
+    Rax = ra * (.5 + .5 * ex) * (1 + .04 * np.sin(xs / 9.0))
+    tubo(ax1, P1, Rax, 12, cap0=True, cap1=True, rug=.04)
     nodos_x = []
     for k in range(nint):
         a = x0 + k * (lint + gap); b = a + lint
-        manguito(mie, a, b, ra, 8.6, 18, 26, y0=y1, z0=0, paran=.12)
+        cinta(mie, a, b, ra * 1.06, 2.4, 1.0, 24, 9, cono=3.0, y0=y1, z0=0, fase=.7 + k)
         # el manguito sigue el eje recto (la ondulación del axón es < 1 unidad, dentro del grosor de la vaina)
         if k < nint - 1:
             nodos_x.append(b + gap / 2)
             xs2 = np.linspace(b - .5, b + gap + .5, 8)
             tubo(nod, np.stack([xs2, np.full_like(xs2, y1) + 0.9 * np.sin(xs2 / 31), np.zeros_like(xs2)], 1), ra * 1.14, 12, cap0=False, cap1=False)
     P2 = np.stack([xs, np.full_like(xs, y2) + 0.9 * np.sin(xs / 29 + 1), np.zeros_like(xs)], 1)
-    tubo(ax2, P2, ra, 12, cap0=True, cap1=True)
+    tubo(ax2, P2, Rax * (1 + .05 * np.sin(xs / 5.0 + 1)), 12, cap0=True, cap1=True, rug=.06, ph=2.0)
     lab(2, 'axs', 'c2_axon_mielinico', (x0 + 10, y1, 3)); lab(2, 'mie', 'c2_mielina', (x0 + 1.5 * (lint + gap), y1, 6)); lab(2, 'nodo', 'c2_nodos', (nodos_x[1], y1, 3.5)); lab(2, 'axa', 'c2_axon_amielinico', (x0 + 90, y2, 3))
     META['c2_axon_mielinico']['nx'] = [float(v) for v in nodos_x]
     META['c2_axon_mielinico']['x'] = [x0, x0 + Lx]
@@ -368,7 +403,7 @@ def vista_mielina():
         tubo(axc, np.stack([xs, np.full_like(xs, y), np.full_like(xs, z)], 1), ra * 1.2, 9, cap0=True, cap1=True)
     C = np.array([-118.0, cy, 6.0]); R = 14.0
     dirs = [(1, .95, .15), (1, .32, .25), (1, -.32, .25), (1, -.95, .15)]
-    cuerpo(oli, C, R, (1.0, 1.15, .9), [(d, .55, .10) for d in dirs] + [((-1, 0, 0), .25, .3)], nu=30, nv=18, rug=.10, semilla=21)
+    cuerpo(oli, C, R, (1.0, 1.15, .9), [(d, .55, .10) for d in dirs] + [((-1, 0, 0), .25, .3)], nu=40, nv=28, rug=.10, semilla=21)
     segs_x = [(-52, 4), (-34, 22), (-20, 36), (-44, 14)]   # tramo del axón que envuelve cada proceso
     for k, ((y, z), (xa, xb), d) in enumerate(zip(yz, segs_x, dirs)):
         xm = (xa + xb) / 2
@@ -390,10 +425,17 @@ def vista_mielina():
     cinta(mip, -16, 0, ra * 1.5 * 1.04, 3.0, .95, 22, 5, cono=1.2, y0=cy2, z0=0, fase=1.4)
     META['m3_mielina_snp']['nodo'] = [-22.0, cy2, ra * 1.5 * 1.3]
     # cuerpo de Schwann con núcleo: abultamiento pegado a la vaina por fuera, a lo largo del internodo
-    cuerpo(sch, np.array([-75., cy2, 15.5]), 10.0, (2.2, .75, .78), [((0, 0, -1), .15, .3), ((0, 1, 0), .10, .3)], nu=30, nv=18, rug=.10, semilla=8)
+    # (la célula no es un elipsoide: es un manto citoplásmico que cubre el arco visible de la vaina, con el núcleo como abultamiento)
+    rw = ra * 1.5 * 1.04 + .95 * 4.0
+    pata(sch, (cy2, 0.0), -114, -32, math.pi / 2 - 1.25, math.pi / 2 + 1.25, rw + .15, rw + 1.4, 14, 14, 3, bulto=5.5, expo=.4, borde=.45)
+    pata(sch, (cy2, 0.0), -116, -100, math.pi / 2 - .9, math.pi / 2 + .9, rw + .1, rw + 1.0, 6, 8, 5, bulto=.4, expo=.4)
     # SNP sin mielina: una célula con 4 axones en surcos
     cx2 = 78.0
-    cuerpo(sca, np.array([cx2, cy2, 0.]), 12.0, (2.7, 1.1, 1.1), [((0, 0, 1), .08, .3)], nu=32, nv=18, rug=.12, semilla=12)
+    xs_s = np.linspace(cx2 - 54, cx2 + 54, 40)
+    Ps = np.stack([xs_s, cy2 + 2.0 * np.sin(xs_s / 17.0), 1.5 * np.sin(xs_s / 11.0 + 1)], 1)
+    tt = np.linspace(0, 1, 40); ee = np.clip(np.minimum(tt, 1 - tt) / .16, 0, 1); ee = ee * ee * (3 - 2 * ee)
+    Rs = (5.0 + 5.5 * ee) * (1 + .22 * np.exp(-((tt - .42) ** 2) / .012)) * (1 + .06 * np.sin(tt * 19))
+    tubo(sca, Ps, Rs, 20, cap0=True, cap1=True, rug=.10, ph=1.3)
     for k, (dy, dz) in enumerate([(-6, 8), (6.5, 7.8), (-5.5, -8.5), (6, -8.3)]):
         xs = np.linspace(cx2 - 50, cx2 + 50, 36)
         tubo(aam, np.stack([xs, np.full_like(xs, cy2 + dy * 1.3), np.full_like(xs, dz * 1.15)], 1), 1.9, 8, cap0=True, cap1=True)
@@ -419,24 +461,26 @@ def vista_astrocito():
     cyv = -72.0; rc = 10.0
     xs = np.linspace(-140, 150, 60)
     P = np.stack([xs, np.full_like(xs, cyv), np.zeros_like(xs)], 1)
-    tubo(cap, P, rc, 18, cap0=False, cap1=False)
-    # núcleo de una célula endotelial: abultamiento de la pared (cuerpo de radio variable)
-    cuerpo(cap, np.array([-40., cyv + rc * .95, 0.]), 5.5, (2.0, .55, .9), [], nu=22, nv=14, rug=.08, semilla=4)
+    Rc = rc * (1 + .07 * np.sin(xs / 23.0) + .04 * np.sin(xs / 7.0 + 1))
+    tubo(cap, P, Rc, 26, cap0=False, cap1=False, rug=.05, ph=.7)
+    # núcleos de células endoteliales: abultamientos alargados de la pared, de distinto tamaño y posición
+    for (nx_, na_, sz, sm) in ((-40., .9, 5.5, 4), (46., -.5, 4.6, 5), (112., .3, 5.0, 6), (-118., -1.1, 4.2, 7)):
+        cuerpo(cap, np.array([nx_, cyv + (rc * 1.0) * math.cos(na_), rc * 1.0 * math.sin(na_)]), sz, (2.2, .6, .8), [], nu=32, nv=22, rug=.14, semilla=sm)
     # astrocito protoplasmático (sustancia gris), a la izquierda del centro
     Cs = np.array([-52., 20., 0.]); R = 9.5
     dirs = [(-1, .3, .1), (-.55, .85, .3), (.1, 1, -.1), (.8, .7, .2), (1, .1, .1), (-.9, -.35, -.2), (-.35, -1, .15), (.35, -1, -.12), (.85, -.55, .0)]
-    cuerpo(pap, Cs, R, (1, 1, .9), [(d, .5, .09) for d in dirs], nu=30, nv=18, rug=.10, semilla=15)
+    cuerpo(pap, Cs, R, (1, 1, .9), [(d, .5, .09) for d in dirs], nu=40, nv=28, rug=.10, semilla=15)
     # tres procesos largos llegan al capilar: pies perivasculares sobre la pared
-    destinos = [(-78, 0.6 * math.pi), (-52, 1.5 * math.pi), (-24, .5 * math.pi)]   # (x del pie, ángulo sobre la pared)
+    destinos = [(-78, 0), (-52, 0), (-26, 0)]   # (x del pie, ángulo sobre la pared)
     for k, (d, (fx, fa)) in enumerate(zip([dirs[5], dirs[6], dirs[7]], destinos)):
         d = nrm(np.array(d, float)); p0 = Cs + d * R
         # el pie queda sobre la pared del capilar en el lado que mira al astrocito (+y), se reparte en z para que no se pisen
-        fa = math.pi / 2 + [.55, 0.0, -.5][k]
-        pie_c = np.array([fx, cyv + (rc + 1.0) * math.cos(fa), (rc + 1.0) * math.sin(fa)])
+        fa = .95 + [.25, 0.0, -.2][k]
+        pie_c = np.array([fx, cyv + (rc * 1.1 + 3.4) * math.cos(fa), (rc * 1.1 + 3.4) * math.sin(fa)])
         ctrl = [p0, p0 + d * 14 + [0, -8, 0], (p0 + pie_c) / 2 + [0, 6, 6 * (k - 1)], pie_c + [0, 7, 0]]
         pc = smooth_path(ctrl, 16)
         tubo(pap, pc, np.linspace(3.0, 1.6, 16), 8, cap0=False, cap1=False)
-        pata(pies, (cyv, 0.0), fx - 13, fx + 13, fa - .75, fa + .75, rc + .6, rc + 2.0, 9, 9, k)
+        pata(pies, (cyv, 0.0), fx - 17, fx + 17, fa - 1.15, fa + 1.15, rc * 1.1 + .5, rc * 1.1 + 2.7, 13, 14, k, bulto=.9, expo=.4, borde=.4)
     # el resto de procesos: ramificados, con extremos aplanados (láminas) cerca de las espinas
     segs = []
     for d in [dirs[i] for i in (0, 1, 2, 3, 4, 8)]:
@@ -446,7 +490,7 @@ def vista_astrocito():
         tubo(pap, smooth_path(Pp, n), np.interp(np.linspace(0, len(Pp) - 1, n), np.arange(len(Pp)), Rr), 8)
     # neurona a la derecha con una dendrita espinosa que se acerca a los procesos del astrocito
     Cn = np.array([112., 36., 0.])
-    cuerpo(neu, Cn, 13.0, (1.2, 1.0, .9), [((-1, -.15, 0), .5, .1), ((-.5, 1, 0), .4, .1)], nu=28, nv=16, rug=.10, semilla=9)
+    cuerpo(neu, Cn, 13.0, (1.2, 1.0, .9), [((-1, -.15, 0), .5, .1), ((-.5, 1, 0), .4, .1)], nu=40, nv=28, rug=.10, semilla=9)
     segn = []
     crece(rr, Cn + [-15, -3, 0], (-1, -.12, 0), 76, 2.6, 1.3, 1, ang=.5, plano=.4, paso=6, salida=segn)
     for (Pp, Rr) in segn:
@@ -455,7 +499,7 @@ def vista_astrocito():
     # astrocito fibroso (sustancia blanca), a la derecha-abajo, entre dos axones mielínicos
     Cf = np.array([60., -20., 0.]); Rf = 6.5
     dsf = [(1, .05, 0), (-1, -.05, 0), (.45, 1, .1), (-.4, 1, -.1), (.5, -1, .15), (-.55, -1, -.1)]
-    cuerpo(afi, Cf, Rf, (1, 1, .9), [(d, .55, .10) for d in dsf], nu=26, nv=16, rug=.10, semilla=33)
+    cuerpo(afi, Cf, Rf, (1, 1, .9), [(d, .55, .10) for d in dsf], nu=40, nv=28, rug=.10, semilla=33)
     for d in dsf:
         d = nrm(np.array(d, float)); n = 14
         Pp = [Cf + d * Rf]
@@ -482,32 +526,39 @@ def vista_microglia():
     # microglía: soma pequeño alargado y procesos finos con ramitas
     Cm = np.array([-70., 0., 0.]); R = 6.2
     dirs = [(-1, .5, .2), (-.3, 1, -.2), (.7, .9, .1), (1, -.2, .3), (.5, -1, -.15), (-.6, -.9, .1), (-.2, .1, 1), (.0, -.2, -1)]
-    cuerpo(mic, Cm, R, (1, 1.25, .9), [(d, .55, .08) for d in dirs], nu=26, nv=16, rug=.12, semilla=61)
+    cuerpo(mic, Cm, R, (1, 1.25, .9), [(d, .55, .08) for d in dirs], nu=40, nv=28, rug=.12, semilla=61)
     segs = []
     for d in dirs:
         d = nrm(np.array(d, float)); crece(rr, Cm + d * R * 1.1, d, 26, 1.7, 1.0, 2, ang=.7, plano=.9, paso=5, salida=segs)
     for (Pp, Rr) in segs:
         n = max(5, len(Pp) * 2); tubo(mic, smooth_path(Pp, n), np.interp(np.linspace(0, len(Pp) - 1, n), np.arange(len(Pp)), Rr) * (1 if Rr[0] > 1.0 else .6), 6)
-    # neurona vecina (parte del soma) para dar contexto, con la que la microglía contacta con un proceso
+    # neurona vecina (parte del soma) para dar contexto: soma liso con prolongaciones ramificadas que se afinan (sin conos truncados)
     Cv = np.array([-70., -70., -4.]); dv = [(0, 1, 0), (-1, .3, 0), (1, .3, 0), (-.5, -1, .3)]
-    cuerpo(neu, Cv, 15.0, (1.2, 1, .9), [(d, .5, .1) for d in dv], nu=28, nv=16, rug=.1, semilla=71)
+    cuerpo(neu, Cv, 15.0, (1.2, 1, .9), [(d, .55, .12) for d in dv], nu=48, nv=34, rug=.05, semilla=71)
+    sg = []
     for d in dv:
-        d = nrm(np.array(d, float)); Pp = smooth_path([Cv + d * 15, Cv + d * 30 + [0, 0, 3], Cv + d * 46 + [0, 0, -2]], 10); tubo(neu, Pp, np.linspace(4.2, 2.2, 10), 9)
-    # epéndimo: dos filas de células columnares (tubos de radio variable), ápice con cilios hacia la luz (+y)
+        d = nrm(np.array(d, float)); crece(rr, Cv + d * 15.5, d, 26, 4.6, 2.6, 1, ang=.5, plano=.5, paso=6, salida=sg)
+    for (Pp, Rr) in sg:
+        n = max(6, len(Pp) * 2); tubo(neu, smooth_path(Pp, n), np.interp(np.linspace(0, len(Pp) - 1, n), np.arange(len(Pp)), Rr), 10)
+    # epéndimo: dos filas de células columnares (tubos de radio variable), cada una distinta (altura, grosor, inclinación, núcleo, cilios); ápice con cilios hacia la luz (+y)
     xs = np.linspace(-14, 118, 8)
     for fila, (z, dx) in enumerate(((0.0, 0.0), (-13.0, 8.0))):
         for k, x in enumerate(xs):
-            xx = x + dx + rr.uniform(-1.2, 1.2)
-            yb = 24.0 + rr.uniform(-1, 1)
-            ctrl = [(xx + 3.5, yb - 52, z), (xx + 1.6, yb - 36, z), (xx, yb - 20, z), (xx, yb - 6, z), (xx, yb + 8, z), (xx, yb + 18, z)]
-            R = np.array([.8, 1.6, 4.2, 7.0, 6.4, 5.2]); R2 = np.interp(np.linspace(0, 5, 24), np.arange(6), R)
-            if fila == 0:  # núcleo: abultamiento en el tercio basal
-                R2 = R2 + 1.9 * np.exp(-((np.linspace(0, 5, 24) - 2.7) ** 2) / .35)
-            tubo(epe, smooth_path(ctrl, 24), R2, 12)
-            for c in range(7 if fila == 0 else 4):
-                ox = xx + rr.uniform(-3.8, 3.8); oz = z + rr.uniform(-3.8, 3.8)
-                pc = smooth_path([(ox, yb + 18, oz), (ox + rr.uniform(-2, 2), yb + 25, oz), (ox + rr.uniform(-4, 4), yb + 32, oz + rr.uniform(-2, 2))], 7)
+            xx = x + dx + rr.uniform(-1.5, 1.5)
+            yb = 24.0 + rr.uniform(-5, 5); esc = rr.uniform(.82, 1.2); inc = rr.uniform(-3.5, 3.5); alt = rr.uniform(.9, 1.15)
+            ctrl = [(xx + 3.5 + inc, yb - 52 * alt, z), (xx + 1.6 + inc * .6, yb - 36 * alt, z), (xx + inc * .3, yb - 20 * alt, z), (xx, yb - 6, z), (xx - inc * .1, yb + 8, z), (xx - inc * .15, yb + 18, z)]
+            R = np.array([.8, 1.6, 4.2, 7.0, 6.4, 5.2]) * np.array([1, 1, esc, esc, esc * .95, esc * .9]); tq = np.linspace(0, 5, 26); R2 = np.interp(tq, np.arange(6), R)
+            R2 = R2 + rr.uniform(1.0, 2.4) * np.exp(-((tq - rr.uniform(2.2, 3.4)) ** 2) / .35)   # núcleo a distinta altura
+            tubo(epe, smooth_path(ctrl, 26), R2, 12, rug=.06, ph=k + fila)
+            for c in range(int(rr.integers(4, 11)) if fila == 0 else int(rr.integers(2, 6))):
+                ox = xx + rr.uniform(-3.8, 3.8); oz = z + rr.uniform(-3.8, 3.8); lc = rr.uniform(.7, 1.5)
+                pc = smooth_path([(ox, yb + 18, oz), (ox + rr.uniform(-2, 2), yb + 18 + 7 * lc, oz), (ox + rr.uniform(-5, 5), yb + 18 + 14 * lc, oz + rr.uniform(-2, 2))], 7)
                 tubo(cil, pc, np.linspace(.42, .2, 7), 5)
+    # la cavidad que revisten: techo ondulado y translúcido sobre los cilios (el líquido de su interior no se dibuja: sin cita)
+    cav = pieza('g5_cavidad', 5, 'Cavidad (luz) que revisten', 'Cavity (lumen) they line', '#93c5fd', .28)
+    lamina(cav, -26, 140, -30, 8, 24.0 + 64, 2.2, 28, 10, 9)
+    lamina_v(cav, -26, 140, 24.0 + 22, 24.0 + 64, 12.0, 2.0, 28, 8, 11)
+    lab(5, 'cav', 'g5_cavidad', (60, 24.0 + 44, 12))
     lab(5, 'mic', 'g5_microglia', Cm + [0, 8, 5]); lab(5, 'epe', 'g5_ependimocitos', (50, 4, 6)); lab(5, 'cil', 'g5_cilios', (60, 54, 0)); lab(5, 'neu', 'g5_neurona', (-70, -78, 12))
     return {}
 
