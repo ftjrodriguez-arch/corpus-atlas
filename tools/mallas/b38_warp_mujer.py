@@ -34,9 +34,10 @@ ap.add_argument('--rev', default='5599534', help='commit con los m2/*.txt de par
 ap.add_argument('--rev-v25', default='0ea4d80', help='commit v25 (par hombre/mujer de los huesos con el mismo orden de vértices)')
 ap.add_argument('--r0', type=float, default=0.035); ap.add_argument('--r1', type=float, default=0.055)
 ap.add_argument('--xbrazo', type=float, default=0.186, help='|x| a partir del cual un vértice es del brazo (ver brazo() en la parte Blender)')
-ap.add_argument('--capas', default='', help='solo estas capas (por defecto, todas las de fem.json ovr)')
+ap.add_argument('--capas', default='', help='solo estas capas (por defecto, todas las de fem.json ovr; - = ninguna, solo la piel)')
 ap.add_argument('--solo-medir', action='store_true')
 ap.add_argument('--piel', type=int, default=1, help='1: también la piel de la mujer (m2/piel_f.txt) en el miembro superior')
+ap.add_argument("--franja", type=float, default=0.05, help="franja de transición de la piel (m) desde las costuras con las piezas que no cambian")
 A = ap.parse_args(); W = os.path.abspath(A.trabajo).replace('\\', '/'); os.makedirs(W, exist_ok=True)
 def leer_txt(rev, rel):
     b = subprocess.run(['git', '-C', REPO, 'show', f'{rev}:{rel}'], capture_output=True, check=True).stdout.strip()
@@ -101,7 +102,7 @@ def quitar(orig, nombres):
     return reempaquetar(j, b'', datos)
 rig = json.load(open(os.path.join(REPO, 'data/rig.json'), encoding='utf8'))
 hc = rig['hip_R']; assert abs(rig['hip_L'][0] + hc[0]) < 1e-6 and rig['hip_L'][1:] == hc[1:], 'caderas no simétricas'
-capas = A.capas.split(',') if A.capas else json.load(open(os.path.join(REPO, 'data/fem.json'), encoding='utf8'))['ovr']
+capas = [] if A.capas == '-' else A.capas.split(',') if A.capas else json.load(open(os.path.join(REPO, 'data/fem.json'), encoding='utf8'))['ovr']
 total = {}
 for capa in capas:
     om = leer_txt(A.rev, f'm2/{capa}.txt'); of = leer_txt(A.rev, f'm2/{capa}__f.txt')
@@ -128,7 +129,7 @@ if A.piel:  # piel de la mujer: sistema propio (piel_f.txt), solo el miembro sup
     om = leer_txt(A.rev, 'm2/piel.txt'); of = leer_txt(A.rev, 'm2/piel_f.txt')
     gm, gf = f'{W}/piel_m.glb', f'{W}/piel_f.glb'; open(gm, 'wb').write(om); open(gf, 'wb').write(of)
     sal = '-' if A.solo_medir else f'{W}/piel_nuevo.glb'; inf = f'{W}/piel_informe.json'
-    r = subprocess.run([A.blender, '-b', '--python', AQUI + '/b38_piel_mujer_blender.py', '--', gm, gf, sal, inf, str(A.xbrazo)], capture_output=True, text=True, cwd=W)
+    r = subprocess.run([A.blender, '-b', '--python', AQUI + '/b38_piel_mujer_blender.py', '--', gm, gf, sal, inf, str(A.xbrazo), str(A.franja)], capture_output=True, text=True, cwd=W)
     if 'B38_OK' not in r.stdout: sys.exit('piel: Blender falló:\n' + r.stdout[-2500:] + r.stderr[-1500:])
     rep = json.load(open(inf, encoding='utf8')); total['piel_f'] = rep; print('piel_f', len(rep['modificadas']), 'piezas del brazo vuelven a la piel del hombre junto al codo')
     if not A.solo_medir and rep['modificadas']:
