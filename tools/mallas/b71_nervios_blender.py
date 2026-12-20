@@ -152,6 +152,27 @@ class Obst:
         return b
 
 
+def adherir(S, rad, ad, fijos_t, T):
+    """Acerca el eje a la superficie de las mallas ad['ids'] (corazón) hasta dejar una holgura ad['gap'] m entre la pared del tubo y la superficie,
+    en las muestras que ya están a menos de ad['alcance'] m (con un fundido en el borde); después se relaja contra todo y se suaviza."""
+    bv = [BVHTree.FromPolygons([Vector(v) for v in malla(i)[0].tolist()], malla(i)[1].tolist(), epsilon=0.0) for i in ad['ids']]
+    S = S.copy(); gap = ad['gap']; al = ad['alcance']
+    libre = np.ones(len(S), bool); libre[0] = libre[-1] = False
+    for ft in fijos_t: libre[np.argmin(np.abs(T - ft))] = False
+    for j in range(len(S)):
+        if not libre[j]: continue
+        p = Vector(S[j]); best = None
+        for b in bv:
+            h = b.find_nearest(p)
+            if h[0] is not None and (best is None or h[3] < best[3]): best = h
+        if best is None: continue
+        d = best[3]; want = rad[j] + gap
+        if d <= want or d > al: continue
+        w = min(1.0, (al - d) / (0.5 * al))
+        S[j] = np.array(p + (best[0] - p).normalized() * (d - want) * w)
+    return S
+
+
 def relajar(S, T, rad, fijos_t, ob, margen=0.0003, it=240, muelle=0.06, lam=0.35, maxdev=0.012, paso=0.002):
     S0 = S.copy(); S = S.copy(); n = len(S)
     libre = np.ones(n, bool)
@@ -187,7 +208,7 @@ def relajar(S, T, rad, fijos_t, ob, margen=0.0003, it=240, muelle=0.06, lam=0.35
 import heapq
 
 
-def planear(P, c, ob, h=0.0012, pad=0.012, corr=0.010, peso_desv=0.08):
+def planear(P, c, ob, h=0.0012, pad=0.012, corr=0.010, peso_desv=0.08, cseg=None):
     """Busca por Dijkstra (26 vecinos) un camino por el hueco libre entre los puntos de paso P (n,3): cada vóxel de 1,2 mm cuesta más cuanto más cerca está
     de una superficie (o más dentro de ella, según su normal) que c, el radio del tubo más el margen. Solo se mira un pasillo de «corr» metros alrededor de
     la poligonal de partida. Devuelve la poligonal (un punto por vóxel) o None si no hay camino."""
@@ -215,22 +236,26 @@ def planear(P, c, ob, h=0.0012, pad=0.012, corr=0.010, peso_desv=0.08):
                     if 0 <= k[0] < nx and 0 <= k[1] < ny and 0 <= k[2] < nz:
                         dd = (dx * dx + dy * dy + dz * dz) ** 0.5 * h
                         if k not in d_pol or dd < d_pol[k]: d_pol[k] = dd
+    cseg = cseg or {}
+    cur = [c]
     def costo(k):
-        if k in cos: return cos[k]
+        cc_ = cur[0]
+        if (cc_, k) in cos: return cos[(cc_, k)]
         p = Vector(lo + np.array(k) * h)
         w = 1.0
-        for (falta, kk, loc, nor, sd) in ob.eval(p, c):
+        for (falta, kk, loc, nor, sd) in ob.eval(p, cc_):
             if ob.blando[kk]: w = max(w, 1.0 + 6.0 * falta / 0.001)
-            else: w = max(w, 1.0 + 300.0 * (falta / c) ** 2)
+            else: w = max(w, 1.0 + 300.0 * (falta / cc_) ** 2)
         w += peso_desv * d_pol[k] / 0.001
-        cos[k] = w
+        cos[(cc_, k)] = w
         return w
     vec = [(i, j, k, (i * i + j * j + k * k) ** 0.5) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1) if (i, j, k) != (0, 0, 0)]
     def idx(pt):
         k = tuple(np.round((pt - lo) / h).astype(int))
         return k
     camino = []
-    for a, b in zip(P[:-1], P[1:]):
+    for si, (a, b) in enumerate(zip(P[:-1], P[1:])):
+        cur[0] = cseg.get(si, c)
         s0, t0 = idx(a), idx(b)
         dist = {s0: 0.0}; prev = {}; cola = [(0.0, s0)]; hecho = set(); hallado = False
         while cola:
@@ -375,7 +400,7 @@ def principal():
         rad = np.interp(T, np.arange(len(P)), r_p)
         cmin = np.minimum(S.min(0), P.min(0)) - 0.03; cmax = np.maximum(S.max(0), P.max(0)) + 0.03
         ob = obstaculos(cmin, cmax, set(t.get('ignorar', [])))
-        OB = Obst(ob, obstaculos(cmin, cmax, set(t.get('ignorar', [])), True))
+        OB = Obst(ob, [] if t.get('sin_pulmon') else obstaculos(cmin, cmax, set(t.get('ignorar', [])), True))   # sin_pulmon: el pulmón no empuja (su malla ya se solapa con el corazón)
         # los extremos libres (no en «fijos») se sacan de las superficies antes de planear
         fj = set(t.get('fijos', []))
         for ie in (0, len(P) - 1):
@@ -389,16 +414,26 @@ def principal():
                 q = q + (dv.normalized() if dv.length > 1e-7 else nor) * f
             P[ie] = np.array(q)
         if t.get('planear', True):
-            cc = float(np.mean(r_p)) + 0.0004
-            pl = planear(P, cc, OB, corr=t.get('corr', 0.010), peso_desv=t.get('peso', 0.08), h=t.get('h', 0.0012), pad=t.get('pad', 0.012))
+            cc = t.get('radio_plan', float(np.mean(r_p)) + 0.0004)   # radio de paso para el plan (más fino que el tubo donde el hueco es mínimo)
+            pl = planear(P, cc, OB, corr=t.get('corr', 0.010), peso_desv=t.get('peso', 0.08), h=t.get('h', 0.0012), pad=t.get('pad', 0.012), cseg=t.get('cseg'))
             if pl is not None:
-                pl = remuestrear(suavizar(remuestrear(pl, 0.0012), 8, ()), t.get('paso', 0.002))
+                pl = remuestrear(suavizar(remuestrear(pl, 0.0012), t.get('suav', 8), ()), t.get('paso', 0.002))
                 # los puntos de paso fijos no se mueven: el plan ya parte y llega a ellos
                 Tn = np.interp(np.linspace(0, 1, len(pl)), np.linspace(0, 1, len(S)), T)
                 S, T = pl, Tn
+                fz = []
+                for f in t.get('forzar', []):   # la curva pasa exactamente por estos puntos de paso (hueco mínimo entre dos estructuras)
+                    jf = int(np.argmin(((S - P[f]) ** 2).sum(1)))
+                    S[jf] = P[f]; T[jf] = f; fz.append(jf)
+                    for dj in (1, 2, 3):
+                        w_ = 0.5 ** dj
+                        for jj in (jf - dj, jf + dj):
+                            if 0 < jj < len(S) - 1: S[jj] = S[jj] * (1 - w_) + (S[jf] + (S[jj] - S[jf]) * 0.5) * w_
                 rad = np.interp(T, np.arange(len(P)), r_p)
             else:
                 print(t['id'], 'SIN CAMINO LIBRE: se relaja la curva de partida', flush=True)
+        if t.get('adherir'):
+            S = suavizar(adherir(S, rad, t['adherir'], t.get('fijos', []), T), 4, [int(np.argmin(np.abs(T - f))) for f in t.get('forzar', [])])
         S2, peor = relajar(S, T, rad, t.get('fijos', []), OB, maxdev=t.get('maxdev', t.get('corr', 0.010) + 0.002), paso=t.get('paso', 0.002),
                            it=t.get('it', 240))
         # diagnóstico: holgura del eje (distancia con signo a la unión de obstáculos) menos el radio
@@ -409,6 +444,24 @@ def principal():
         hol.sort()
         V, F = tubo(S2, rad, t.get('lados', 10))
         m = medir(V, F, S2, rad, t, t.get('vecinos', []))
+        if t.get('cerca'):
+            bvs = [(i, BVHTree.FromPolygons([Vector(v) for v in malla(i)[0].tolist()], malla(i)[1].tolist(), epsilon=0.0)) for i in t['cerca']['ids']]
+            gs = []
+            for j, pj in enumerate(S2):
+                dd = min((b.find_nearest(Vector(pj))[3], i) for i, b in bvs)
+                gs.append(((dd[0] - rad[j]) * 1000, j, dd[1]))
+            # tramo de contacto: desde la primera muestra a menos de 3 mm de la superficie del corazón hasta el final del tronco
+            j0 = next((g[1] for g in gs if g[0] <= 3.0), None)
+            tr = [g for g in gs if j0 is not None and g[1] >= j0]
+            m['cerca_corazon'] = {'desde': round(j0 / max(1, len(S2) - 1), 2) if j0 is not None else None, 'n': len(tr),
+                                  'min_mm': round(min([g[0] for g in tr] + [99]), 2), 'max_mm': round(max([g[0] for g in tr] + [-99]), 2),
+                                  'media_mm': round(float(np.mean([g[0] for g in tr])), 2) if tr else None,
+                                  'perfil': [(round(g[1] / max(1, len(S2) - 1), 2), round(g[0], 1), g[2]) for g in gs[::10]]}
+        if t.get('fin'):
+            m['fin_mm'] = {}
+            for i in t['fin']:
+                bb = BVHTree.FromPolygons([Vector(v) for v in malla(i)[0].tolist()], malla(i)[1].tolist(), epsilon=0.0)
+                m['fin_mm'][i] = round((bb.find_nearest(Vector(S2[-1]))[3] - rad[-1]) * 1000, 2)
         m['peor_holgura'] = [(round(a * 1000, 2), round(j / max(1, len(S2) - 1), 2), o) for a, j, o in hol[:5]]
         m['muestras'] = len(S2); m['vertices'] = len(V); m['empuje_final_mm'] = round(peor * 1000, 3)
         m['desvio_max_mm'] = round(float(np.linalg.norm(S2 - S, axis=1).max()) * 1000, 2)
