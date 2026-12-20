@@ -324,7 +324,7 @@ function phyGoLev(st,ins){const en=m=>m.userData.c.en,R=m=>m.userData.c.side!=='
     phyFocus(new V3(0,0.85,0),1.3);orb.T.ph=1.5;orb.T.th=Math.PI;}}
 function phyGoANS(st,ins){const en=m=>m.userData.c.en;const sy=meshes.filter(m=>/^(Sympathetic trunk|Ganglia of sympathetic trunk)$/.test(en(m))),vag=meshes.filter(m=>/^Vagus nerve \(X\)$/.test(en(m)));
   const heart=meshes.filter(m=>BS(m.userData.sys)==='arterial'&&/^(Left atrium|Right atrium|Left ventricle|Right ventricle|Myocardium|Wall of left ventricle|Wall of right ventricle|Interventricular septum|.*auricle)/i.test(en(m)));
-  const lung=meshes.filter(m=>/lobe of (right|left) lung/.test(en(m))),gut=meshes.filter(m=>BS(m.userData.sys)==='digestivo'&&/^(Stomach|Jejunum|Ascending colon|Transverse colon|Descending colon|Sigmoid colon|Duodenum|Caecum|Cecum)/.test(en(m)));
+  const lung=meshes.filter(m=>/lobe of (right|left) lung/.test(en(m))),gut=meshes.filter(m=>BS(m.userData.sys)==='digestivo'&&/^(Stomach|Jejunum|Ileum|Ascending colon|Transverse colon|Descending colon|Sigmoid colon|Duodenum|Caecum|Cecum)/.test(en(m)));
   const liv=meshes.filter(m=>BS(m.userData.sys)==='digestivo'&&/^Liver$|segment of liver/.test(en(m))),adr=meshes.filter(m=>/^Suprarenal gland$/.test(en(m))),bl=meshes.filter(m=>/^Urinary bladder$/.test(en(m)));
   const cns=meshes.filter(m=>BS(m.userData.sys)==='nervioso_central'&&!/eyeball|Cornea|Iris|Lens|Retina|Sclera|Vitreous|Zonular|lacrimal|Cochlea|Vestibule$|Tympanic|Auditory/i.test(en(m)));
   phyShowOnly(['nervioso_periferico','nervioso_central','arterial','respiratorio','digestivo','endocrino','urinario'],{nervioso_central:0.5,respiratorio:0.45,digestivo:0.75,arterial:1});

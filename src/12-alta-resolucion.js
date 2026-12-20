@@ -47,7 +47,7 @@ function trqAdj(g){const a=g.attributes.position,n=a.count,N=12;let y0=9,y1=-9;f
    (BODY 'f') el riñón es el suyo (geoF): solo se guarda la malla nueva como la de hombre (geoM) para cuando se vuelva a él.
    B2.3b: data/oido_nih.glb (NIH 3D 3DPX-002432, CC BY; tools/oido_nih) sustituye la cóclea n3285/n3286 y el vestíbulo n3283/n3284 y añade los tres
    canales semicirculares (h46–h51); sirven los dos cuerpos. */
-const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico','urinario'],files:['data/hra14.glb','data/rinon_hra.glb','data/rinon_hra_f.glb','data/oido_nih.glb'],fonly:new Set(['h36','h37','h38','h39','h40','h41','h44','h45'])};
+const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico','urinario','digestivo'],files:['data/hra14.glb','data/rinon_hra.glb','data/rinon_hra_f.glb','data/oido_nih.glb','data/ileon.glb'],fonly:new Set(['h36','h37','h38','h39','h40','h41','h44','h45'])};
 function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
   for(const id in HRA14.geo){const r=CAT[id];if(!r)continue;const k=r[4],s=SYS[k];if(!s||s.state!=='loaded'||!s.group)continue;const geo=HRA14.geo[id];let m=byId[id];
     if(m&&m.userData.geoF){if(BODY!=='f'&&m.geometry!==geo){HRGEO[id]=geo;HRA.ids.add(id);m.userData.geoM=geo;for(const q in HR){const i=HR[q].ids.indexOf(id);if(i>=0)HR[q].ids.splice(i,1);}swapGeo(m,geo);ch=true;}else if(BODY==='f')m.userData.geoM=geo;continue;}
@@ -55,7 +55,21 @@ function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
       HRGEO[id]=geo;HRA.ids.add(id);if(m.geometry!==geo)swapGeo(m,geo);ch=true;}
     else{const c=entry(id);m=new THREE.Mesh(geo,matFor(k,c.ins,MEMB.test(c.en)?'memb':SEMI.test(c.en)?'semi':''));m.userData={c,sys:k,state:'',nuevo:true};if(HRA14.fonly.has(id))m.userData.fonly=true;
       applyTint(m);s.group.add(m);meshes.push(m);byId[id]=m;HRA.ids.add(id);s.count=s.group.children.length;ch=true;}}
-  if(ch){applySystems();renderSysList();if(currentTab==='mov'){try{prepWeights();applyPose();applyAgonists();}catch(e){}}try{DRAW.t=0;}catch(e){}}}
+  if(ch){try{ileonSync();}catch(e){}applySystems();renderSysList();if(currentTab==='mov'){try{prepWeights();applyPose();applyAgonists();}catch(e){}}try{DRAW.t=0;}catch(e){}}}
+/* B7.1 n.º 4 (tools/mallas/b71_ileon.py): el «Yeyuno» n3498 del hombre era todo el intestino delgado y el «Colon ascendente» n3504 incluía el ciego. Se cortan
+   por un anillo común: n3498 queda como yeyuno (40 % proximal) y el resto es el íleon x233; n3504 queda como colon ascendente y por debajo de la entrada del íleon
+   está el ciego x234; la válvula ileocecal x235 viene de la mujer (f448) llevada al extremo del íleon. Normal resolución: data/ileon.glb (por la vía de hra14);
+   alta resolución: data/ileon_hr.glb, que sustituye a esas cinco mallas mientras el tronco está en alta (así encajan con las tenias y el resto del colon de cada resolución). */
+const ILE={ids:['n3498','x233','n3504','x234','x235'],hr:null,p:null};
+function ileonHrLoad(){if(!ILE.p)ILE.p=fetch('data/ileon_hr.glb').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
+   .then(g=>{const G={};g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index||!ILE.ids.includes(o.name))return;const geo=o.geometry;setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;G[o.name]=geo;});ILE.hr=G;})
+   .catch(e=>{console.warn('ileon HR',e);ILE.p=null;});return ILE.p||Promise.resolve();}
+function ileonSync(nohr){if(BODY==='vh'||!HRA14.geo)return;const alta=HR.tronco.state==='loaded';if(alta&&!ILE.hr&&!nohr){ileonHrLoad().then(()=>ileonSync(true));return;}
+  const G=alta&&ILE.hr?ILE.hr:null;for(const id of ILE.ids){const m=byId[id];if(!m)continue;const u=m.userData,g=(G&&G[id])||HRA14.geo[id];if(!g)continue;
+    if(u.geoF){u.geoM=g;if(BODY==='f')continue;}
+    if(m.geometry===g)continue;if(u.rest){m.geometry.attributes.position.array.set(u.rest);m.geometry.attributes.normal.array.set(u.restN);m.geometry.attributes.position.needsUpdate=true;m.geometry.attributes.normal.needsUpdate=true;}
+    m.geometry=g;applyTint(m);u.rest=null;u.restN=null;geoChanged(m);deformed.delete(m);if(TUBE_SYS.includes(BS(u.sys)))addAxisDir(m);}
+  try{DRAW.t=0;}catch(e){}}
 function hra14Load(){if(!HRA14.p)HRA14.p=Promise.all(HRA14.files.map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).catch(e=>{console.warn('HRA14',f,e);return null;})))
    .then(gs=>{const G={};for(const g of gs){if(!g)continue;g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const id=CAT[o.name]?o.name:(o.parent&&CAT[o.parent.name]?o.parent.name:null);if(!id)return;
        const geo=o.geometry;if(id==='h27')trqAdj(geo);setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;geo.userData.hra=true;G[id]=geo;});}HRA14.geo=G;})
@@ -99,9 +113,9 @@ function loadHR(r){const h=HR[r];if(h.state==='loaded'||h.state==='loading')retu
           geo.userData.hr=true;if(HRA.ids.has(o.name)||OCULTAS.has(o.name))continue;HRGEO[o.name]=geo;h.ids.push(o.name);const m=byId[o.name];if(m){if(m.geometry!==geo)fzOn();swapGeo(m,geo);}
           if(performance.now()-t0>12){if(currentTab==='mov'&&performance.now()-(loadHR.pt||0)>250){loadHR.pt=performance.now();try{applyPose();}catch(e){}}await new Promise(z=>setTimeout(z,0));t0=performance.now();}}})/* v154: por tandas de ~12 ms */
       .finally(()=>{delete loadQueue.parts[key];showLoad();});}))
-    .then(()=>{h.state='loaded';renderHR();applyPose();},()=>{h.state='error';h.promise=null;renderHR();});
+    .then(()=>{h.state='loaded';renderHR();if(r==='tronco')try{ileonSync();}catch(e){}applyPose();},()=>{h.state='error';h.promise=null;renderHR();});
   return h.promise;}
-function unloadHR(r){const h=HR[r];if(h.ids.length)fzOn();for(const id of h.ids){const m=byId[id];if(m)unswapGeo(m);const g=HRGEO[id];delete HRGEO[id];if(g)g.dispose();}h.ids=[];h.state='idle';h.promise=null;renderHR();applyPose();}
+function unloadHR(r){const h=HR[r];if(h.ids.length)fzOn();for(const id of h.ids){const m=byId[id];if(m)unswapGeo(m);const g=HRGEO[id];delete HRGEO[id];if(g)g.dispose();}h.ids=[];h.state='idle';h.promise=null;renderHR();if(r==='tronco')try{ileonSync();}catch(e){}applyPose();}
 function renderHR(){const el=$('#hrList');if(!el)return;
   el.innerHTML=Object.entries(HR).map(([k,h])=>`<div class="hrrow"><span><b>${h.n}</b><small>${h.state==='loading'?'descargando…':h.state==='loaded'?h.tris+' triángulos activos':h.state==='error'?'error, toca para reintentar':h.mb.toString().replace('.',',')+' MB · '+h.tris+' triángulos'}</small></span><button class="sw" role="switch" aria-checked="${h.state==='loaded'||h.state==='loading'}" data-hr="${k}" aria-label="Alta resolución ${h.n}"></button></div>`).join('');
   el.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{const k=b.dataset.hr;HR[k].state==='loaded'?unloadHR(k):loadHR(k);});}

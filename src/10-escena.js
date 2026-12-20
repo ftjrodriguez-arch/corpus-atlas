@@ -52,7 +52,7 @@ const MALE_ONLY=/testicular|of penis|penile|cremaster|spermatic|scrot|prostat|^U
 /* músculos nuevos modelados sobre la pelvis, la columna lumbar y el fémur masculinos (que la mujer tiene con otra forma): en el cuerpo de mujer se ocultan; del periné se usan los suyos (gBsp*, gIsc*, gSTP*) */
 const /* x52–x63 (músculos menores de cuello, laringe, órbita, tórax y codo) quedan fuera de la deformación pélvica femenina:
    el cuerpo de mujer usa ahí el mismo esqueleto, así que se muestran tal cual */
-MALE_NEW=new Set(['x29','x30','x31','x32','x33','x34','x37','x38','h28','h29','h30','h31','h32','h33','h34','h35','h42','h43']);
+MALE_NEW=new Set(['x29','x30','x31','x32','x33','x34','x37','x38','h28','h29','h30','h31','h32','h33','h34','h35','h42','h43','x233','x234','x235']);
 const isFemLayer=k=>!!k&&(k.startsWith('f_')||sexOf(k)==='f');
 const saved=store.get('sys',null);
 if(saved) for(const k in saved) if(SYS[k]){SYS[k].on=!!saved[k].on;SYS[k].op=+saved[k].op||1;}
