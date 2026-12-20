@@ -16,8 +16,9 @@ const buscar=(p,t)=>p.evaluate(async t=>{const q=document.querySelector('#q');q.
 (async()=>{const b=await chromium.launch(ARGS);
  /* ── v173: piezas de las capas que no se cargan al abrir (en su propia pestaña, antes de las demás) ── */
  const pq=await b.newPage();await pq.goto(URL+(URL.includes('?')?'&':'?')+'qa',{waitUntil:'commit'});await pq.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.SYS.muscular.state==='loaded',null,{timeout:120000});
- const n173=await pq.evaluate(async()=>{await __qa.ev("Promise.all(['articular','bolsas'].map(k=>loadSys(k)))");const G=i=>__corpus.meshes.find(m=>m.userData.c.id===i);let n=0;for(let i=65;i<=88;i++){const m=G('x'+i);if(m&&m.geometry.attributes.position.count>90&&m.userData.c.side===(i%2?'izquierdo':'derecho')&&m.userData.c.sys===(i<67?'muscular':i<83?'bolsas':'articular'))n++;}return {n,sum:['n1766','n1774'].filter(i=>G(i)&&G(i).geometry.attributes.position.count>400).length};});await pq.close();
+ const n173=await pq.evaluate(async()=>{await __qa.ev("Promise.all(['articular','bolsas'].map(k=>loadSys(k)))");const G=i=>__corpus.meshes.find(m=>m.userData.c.id===i);let n=0;for(let i=65;i<=88;i++){const m=G('x'+i);if(m&&m.geometry.attributes.position.count>90&&m.userData.c.side===(i%2?'izquierdo':'derecho')&&m.userData.c.sys===(i<67?'muscular':i<83?'bolsas':'articular'))n++;}let cc=0;for(let i=224;i<=232;i++){const m=G('x'+i),lado=i===227?'izquierdo':i===228?'derecho':'';if(m&&m.geometry.attributes.position.count>90&&m.userData.c.side===lado&&m.userData.c.sys==='articular')cc++;}return {n,cc,sum:['n1766','n1774'].filter(i=>G(i)&&G(i).geometry.attributes.position.count>400).length};});await pq.close();
  ok(n173.n===24&&n173.sum===2,'Las 24 piezas de v173 (x65–x88) y los tres interóseos palmares están en la escena',JSON.stringify(n173));
+ ok(n173.cc===9,'B7.1: los 9 ligamentos craneocervicales (x224–x232: cruciforme, alares, apical, tectoria y atlantooccipitales) están en la escena',JSON.stringify(n173));
  /* ── escritorio ── */
  const {p,errs,bad}=await abrir(b,1280,900);
  await p.waitForFunction(()=>__corpus.meshes.some(m=>m.userData.c.id==='x63'),null,{timeout:60000}).catch(()=>{});

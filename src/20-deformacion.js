@@ -465,6 +465,7 @@ function vertProf(jn){const C=vcChain(jn);if(!C)return null;if(!RIG||!RIG.s1||!R
 function weightsFor0(m,jn){
   const u=m.userData;u.W=u.W||{};if(jn in u.W) return u.W[jn];if(/^(subt|mdt)_/.test(jn))return u.W[jn]=footW(m,jn);
   const J=JOINTS[jn];
+  {const cw=ccW(m,jn);if(cw!==undefined){u.W[jn]=cw;return cw;}}
   if(/^(sc|acr|shoulder)_/.test(jn)){/* la pared del tronco y la musculatura de la columna no siguen a la cintura escapular (las costillas tampoco se mueven); el rodete va entero con la glenoides */
     const en=u.c?u.c.en:'';if(TRNK_W.test(en)||ABDWALL.test(en)||(en==='Glenoid labrum'&&jn[1]==='h')){u.W[jn]=null;return null;}
     if(en==='Glenoid labrum'||/^((Medial|Lateral) head of triceps brachii|Brachialis muscle|Brachial fascia|(Medial|Lateral) intermuscular septum of arm)$/.test(en)){/* y los que nacen solo en el húmero lo siguen enteros */u.W[jn]=u.c.side===(jn.endsWith('_R')?'derecho':'izquierdo')?new Float32Array((u.rest||m.geometry.attributes.position.array).length/3).fill(1):null;return u.W[jn];}}
@@ -552,6 +553,30 @@ function fibW(m,jn){const u=m.userData,J=/^(knee|elbow|fore|cmc|ankle)_([RL])$/.
   for(let i=0;i<n;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],mg=F[4]?0.0012:0,a=Math.max(0,A(p)-mg),b=Math.max(0,B(p)-mg);let t=a+b<1e-6?0.5:a/(a+b);t=(t-0.1)/0.8;t=t<0?0:t>1?1:t;W[i]=F[4]?t:t*t*(3-2*t);}
   if(u.c.en==='Supinator')frxSmooth(m,W,0.008);
   if(F[4]){u.lin=u.lin||{};u.lin[jn]=true;}return W;}
+/* B7.1: ligamentos y membranas craneocervicales (x224–x232). Cada pieza une dos huesos (el occipital, el atlas o el axis) y va con ellos:
+   cada punto toma el peso de su articulación como mezcla del peso del hueso A y del hueso B según su posición a lo largo de la pieza (la
+   proyección sobre «v», de A hacia B, pinzada al 8 % en los extremos). Con «lin» el punto queda en la recta entre las dos posiciones: al
+   girar la cabeza sobre el axis, los alares se tensan (una punta va con el diente, la otra con el cóndilo) y la pieza se estira de forma
+   uniforme, sin atravesar el hueso. El transverso va entero con el atlas (rodea el diente, que no gira respecto a él en el eje). v: dirección
+   A→B en coordenadas del atlas; en los alares la x se pone del lado de la pieza. */
+const CC_LIG=[
+ [/^Transverse ligament of atlas$/,/^Atlas \(C1\)$/,null,[0,1,0],0,0],
+ [/^Superior longitudinal fascicle of cruciate ligament of atlas$/,/^Atlas \(C1\)$/,/^Occipital bone$/,[0,1,0],0.1,0.12],
+ [/^Inferior longitudinal fascicle of cruciate ligament of atlas$/,/^Atlas \(C1\)$/,/^Axis \(C2\)$/,[0,-1,0],0.1,0.65],
+ [/^Alar ligament$/,/^Axis \(C2\)$/,/^Occipital bone$/,[1,1,0],0.12,0.12],
+ [/^Apical ligament of dens$/,/^Axis \(C2\)$/,/^Occipital bone$/,[0,1,0.25],0.12,0.12],
+ [/^Tectorial membrane$/,/^Axis \(C2\)$/,/^Occipital bone$/,[0,1,0],0.15,0.15],
+ [/^Anterior atlanto-occipital membrane$/,/^Atlas \(C1\)$/,/^Occipital bone$/,[0,1,0],0.2,0.2],
+ [/^Posterior atlanto-occipital membrane$/,/^Atlas \(C1\)$/,/^Occipital bone$/,[0,1,0],0.12,0.12]];
+function ccW(m,jn){const u=m.userData,c=u.c;if(!c||BS(u.sys)!=='articular')return undefined;const F=CC_LIG.find(x=>x[0].test(c.en));if(!F)return undefined;
+  const bw=re=>{if(!re)return 0;const b=meshes.find(x=>x.userData.c&&BS(x.userData.sys)==='oseo'&&x.userData.c.en.length&&re.test(x.userData.c.en));const w=b&&weightsFor(b,jn);if(!w)return 0;let s=0;for(let i=0;i<w.length;i++)s+=w[i];return s/w.length;};
+  const wA=bw(F[1]),wB=F[2]?bw(F[2]):wA,R=u.rest||m.geometry.attributes.position.array,n=R.length/3;
+  if(wA<0.001&&wB<0.001)return null;
+  if(Math.abs(wA-wB)<0.002){return new Float32Array(n).fill(wA);}
+  let vx=F[3][0],vy=F[3][1],vz=F[3][2];if(c.en==='Alar ligament')vx=c.side==='izquierdo'?1:-1;const L=Math.hypot(vx,vy,vz);vx/=L;vy/=L;vz/=L;
+  const S=new Float32Array(n);let lo=1e9,hi=-1e9;for(let i=0;i<n;i++){const d=R[i*3]*vx+R[i*3+1]*vy+R[i*3+2]*vz;S[i]=d;if(d<lo)lo=d;if(d>hi)hi=d;}
+  const W=new Float32Array(n);for(let i=0;i<n;i++){let t=(S[i]-lo)/(hi-lo+1e-9);t=(t-F[4])/(1-F[4]-F[5]);t=t<0?0:t>1?1:t;W[i]=wA+(wB-wA)*t;}
+  u.lin=u.lin||{};u.lin[jn]=true;return W;}
 /* pronación y supinación: el giro se reparte a lo largo del antebrazo. El tejido pegado al radio sigue al radio, el pegado al cúbito
    se queda con él y el superficial gira de forma progresiva, de 0 en el codo a 1 en la muñeca (con el peso por cercanía, todo lo que
    pasaba junto a la cabeza del radio giraba 170° de golpe). El bíceps conserva su reparto: se inserta en la tuberosidad del radio */

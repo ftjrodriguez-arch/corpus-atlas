@@ -3290,6 +3290,7 @@ function vertProf(jn){const C=vcChain(jn);if(!C)return null;if(!RIG||!RIG.s1||!R
 function weightsFor0(m,jn){
   const u=m.userData;u.W=u.W||{};if(jn in u.W) return u.W[jn];if(/^(subt|mdt)_/.test(jn))return u.W[jn]=footW(m,jn);
   const J=JOINTS[jn];
+  {const cw=ccW(m,jn);if(cw!==undefined){u.W[jn]=cw;return cw;}}
   if(/^(sc|acr|shoulder)_/.test(jn)){/* la pared del tronco y la musculatura de la columna no siguen a la cintura escapular (las costillas tampoco se mueven); el rodete va entero con la glenoides */
     const en=u.c?u.c.en:'';if(TRNK_W.test(en)||ABDWALL.test(en)||(en==='Glenoid labrum'&&jn[1]==='h')){u.W[jn]=null;return null;}
     if(en==='Glenoid labrum'||/^((Medial|Lateral) head of triceps brachii|Brachialis muscle|Brachial fascia|(Medial|Lateral) intermuscular septum of arm)$/.test(en)){/* y los que nacen solo en el húmero lo siguen enteros */u.W[jn]=u.c.side===(jn.endsWith('_R')?'derecho':'izquierdo')?new Float32Array((u.rest||m.geometry.attributes.position.array).length/3).fill(1):null;return u.W[jn];}}
@@ -3377,6 +3378,30 @@ function fibW(m,jn){const u=m.userData,J=/^(knee|elbow|fore|cmc|ankle)_([RL])$/.
   for(let i=0;i<n;i++){const p=[R[i*3],R[i*3+1],R[i*3+2]],mg=F[4]?0.0012:0,a=Math.max(0,A(p)-mg),b=Math.max(0,B(p)-mg);let t=a+b<1e-6?0.5:a/(a+b);t=(t-0.1)/0.8;t=t<0?0:t>1?1:t;W[i]=F[4]?t:t*t*(3-2*t);}
   if(u.c.en==='Supinator')frxSmooth(m,W,0.008);
   if(F[4]){u.lin=u.lin||{};u.lin[jn]=true;}return W;}
+/* B7.1: ligamentos y membranas craneocervicales (x224–x232). Cada pieza une dos huesos (el occipital, el atlas o el axis) y va con ellos:
+   cada punto toma el peso de su articulación como mezcla del peso del hueso A y del hueso B según su posición a lo largo de la pieza (la
+   proyección sobre «v», de A hacia B, pinzada al 8 % en los extremos). Con «lin» el punto queda en la recta entre las dos posiciones: al
+   girar la cabeza sobre el axis, los alares se tensan (una punta va con el diente, la otra con el cóndilo) y la pieza se estira de forma
+   uniforme, sin atravesar el hueso. El transverso va entero con el atlas (rodea el diente, que no gira respecto a él en el eje). v: dirección
+   A→B en coordenadas del atlas; en los alares la x se pone del lado de la pieza. */
+const CC_LIG=[
+ [/^Transverse ligament of atlas$/,/^Atlas \(C1\)$/,null,[0,1,0],0,0],
+ [/^Superior longitudinal fascicle of cruciate ligament of atlas$/,/^Atlas \(C1\)$/,/^Occipital bone$/,[0,1,0],0.1,0.12],
+ [/^Inferior longitudinal fascicle of cruciate ligament of atlas$/,/^Atlas \(C1\)$/,/^Axis \(C2\)$/,[0,-1,0],0.1,0.65],
+ [/^Alar ligament$/,/^Axis \(C2\)$/,/^Occipital bone$/,[1,1,0],0.12,0.12],
+ [/^Apical ligament of dens$/,/^Axis \(C2\)$/,/^Occipital bone$/,[0,1,0.25],0.12,0.12],
+ [/^Tectorial membrane$/,/^Axis \(C2\)$/,/^Occipital bone$/,[0,1,0],0.15,0.15],
+ [/^Anterior atlanto-occipital membrane$/,/^Atlas \(C1\)$/,/^Occipital bone$/,[0,1,0],0.2,0.2],
+ [/^Posterior atlanto-occipital membrane$/,/^Atlas \(C1\)$/,/^Occipital bone$/,[0,1,0],0.12,0.12]];
+function ccW(m,jn){const u=m.userData,c=u.c;if(!c||BS(u.sys)!=='articular')return undefined;const F=CC_LIG.find(x=>x[0].test(c.en));if(!F)return undefined;
+  const bw=re=>{if(!re)return 0;const b=meshes.find(x=>x.userData.c&&BS(x.userData.sys)==='oseo'&&x.userData.c.en.length&&re.test(x.userData.c.en));const w=b&&weightsFor(b,jn);if(!w)return 0;let s=0;for(let i=0;i<w.length;i++)s+=w[i];return s/w.length;};
+  const wA=bw(F[1]),wB=F[2]?bw(F[2]):wA,R=u.rest||m.geometry.attributes.position.array,n=R.length/3;
+  if(wA<0.001&&wB<0.001)return null;
+  if(Math.abs(wA-wB)<0.002){return new Float32Array(n).fill(wA);}
+  let vx=F[3][0],vy=F[3][1],vz=F[3][2];if(c.en==='Alar ligament')vx=c.side==='izquierdo'?1:-1;const L=Math.hypot(vx,vy,vz);vx/=L;vy/=L;vz/=L;
+  const S=new Float32Array(n);let lo=1e9,hi=-1e9;for(let i=0;i<n;i++){const d=R[i*3]*vx+R[i*3+1]*vy+R[i*3+2]*vz;S[i]=d;if(d<lo)lo=d;if(d>hi)hi=d;}
+  const W=new Float32Array(n);for(let i=0;i<n;i++){let t=(S[i]-lo)/(hi-lo+1e-9);t=(t-F[4])/(1-F[4]-F[5]);t=t<0?0:t>1?1:t;W[i]=wA+(wB-wA)*t;}
+  u.lin=u.lin||{};u.lin[jn]=true;return W;}
 /* pronación y supinación: el giro se reparte a lo largo del antebrazo. El tejido pegado al radio sigue al radio, el pegado al cúbito
    se queda con él y el superficial gira de forma progresiva, de 0 en el codo a 1 en la muñeca (con el peso por cercanía, todo lo que
    pasaba junto a la cabeza del radio giraba 170° de golpe). El bíceps conserva su reparto: se inserta en la tuberosidad del radio */
@@ -4591,7 +4616,7 @@ const ROM_LIG={
  'dedospie|Flexión':['Collateral metatarsophalangeal ligaments'],'dedospie|Extensión':['Plantar metatarsophalangeal ligaments'],
  'cervical|Flexión':['Nuchal ligament','Ligamenta flava','Interspinous ligaments','Posterior longitudinal ligament'],'cervical|Extensión':['Anterior longitudinal ligament'],'cervical|Inclinación lateral':[],
  'tronco|Flexión':['Supraspinous ligament','Interspinous ligaments','Ligamenta flava','Posterior longitudinal ligament'],'lumbar|Flexión':['Supraspinous ligament','Interspinous ligaments','Ligamenta flava','Posterior longitudinal ligament'],'lumbar|Extensión':['Anterior longitudinal ligament'],'lumbar|Inclinación lateral':[],'toracica|Flexión':['Supraspinous ligament','Interspinous ligaments','Ligamenta flava','Posterior longitudinal ligament'],'toracica|Extensión':['Anterior longitudinal ligament'],'toracica|Inclinación lateral':[],'tronco|Extensión':['Anterior longitudinal ligament'],'tronco|Inclinación lateral':[],
- 'cervalta|Flexión':['Nuchal ligament'],'atm|Apertura':['Lateral temporomandibular ligament'],'atm|Lateralidad':['Lateral temporomandibular ligament']};
+ 'cervalta|Flexión':['Nuchal ligament','Tectorial membrane','Posterior atlanto-occipital membrane'],'cervalta|Extensión':['Tectorial membrane','Anterior atlanto-occipital membrane'],'cervalta|Rotación':['Alar ligament'],/* B7.1: Neumann p. 293: la tectoria limita los extremos de la flexión y de la extensión; los alares, la rotación axial */'atm|Apertura':['Lateral temporomandibular ligament'],'atm|Lateralidad':['Lateral temporomandibular ligament']};
 const OPP_MV={'Flexión (cadera a 0°)':'Extensión',/* B11: variante de la rodilla; solo en este sentido */'Flexión (rodilla extendida)':'Extensión','Extensión (rodilla flexionada)':'Flexión','Rotación externa (cadera extendida)':'Rotación interna',/* variantes de la cadera; solo en este sentido */'Flexión':'Extensión','Extensión':'Flexión','Abducción':'Aducción','Aducción':'Abducción','Rotación interna':'Rotación externa','Rotación externa':'Rotación interna','Pronación':'Supinación','Supinación':'Pronación','Dorsiflexión':'Flexión plantar','Flexión plantar':'Dorsiflexión','Inversión':'Eversión','Eversión':'Inversión','Desviación radial':'Desviación cubital','Desviación cubital':'Desviación radial','Elevación':'Depresión','Depresión':'Elevación','Protracción':'Retracción','Retracción':'Protracción','Abducción horizontal':'Aducción horizontal','Aducción horizontal':'Abducción horizontal','Apertura':null};
 (function(){for(const id in ROM_ADD){const j=ROM.find(x=>x.id===id);if(!j)continue;for(const mv of ROM_ADD[id]){const i=j.moves.findIndex(x=>x.n===OPP_MV[mv.n]);if(i>=0&&!j.moves.some(x=>x.n===mv.n))j.moves.splice(i+1,0,mv);else if(!j.moves.some(x=>x.n===mv.n))j.moves.push(mv);}}
   for(const j of ROM_NEW){const i=ROM.findIndex(x=>x.id===j.after);ROM.splice(i+1,0,j);}
@@ -6329,7 +6354,7 @@ function animTick(dt){if(!ANIM.mode)return;ANIM.t+=dt*($('#animSlow').checked?0.
 $('#animHeart').onclick=()=>startAnim('heart');$('#animBreath').onclick=()=>startAnim('breath');
 
 /* ───────── Revisión experta ───────── */
-const RECON=['gLMd','gLmd','gPrep','gGlans','gBody','gCrusd','gBulbd','gBartd','gVest','gUreth','gIscd','gBspd','gSTPd','gPB','xMVa','xTVa','xLVpa','xRect','xAnal','x21','x22','n1766','n1774','x65','x66','x67','x68','x69','x70','x71','x72','x73','x74','x75','x76','x77','x78','x79','x80','x81','x82','x83','x84','x85','x86','x87','x88'];
+const RECON=['gLMd','gLmd','gPrep','gGlans','gBody','gCrusd','gBulbd','gBartd','gVest','gUreth','gIscd','gBspd','gSTPd','gPB','xMVa','xTVa','xLVpa','xRect','xAnal','x21','x22','n1766','n1774','x65','x66','x67','x68','x69','x70','x71','x72','x73','x74','x75','x76','x77','x78','x79','x80','x81','x82','x83','x84','x85','x86','x87','x88','x224','x225','x226','x227','x228','x229','x230','x231','x232'];
 const REV_PROF=['Anatomista','Médico/a','Fisioterapeuta','Enfermero/a','Docente','Estudiante','Otro'];
 let REVDB=null,REVUSER=null;
 (async()=>{try{if(window.claude&&claude.use){REVDB=await claude.use('db');REVUSER=await claude.use('user');renderReviewCard();}}catch(e){}})();
@@ -11744,7 +11769,7 @@ renderQbar=function(){_renderQbar0();const el=$('#qbar');if(!el)return;
   el.querySelector('[data-x="all"]').onclick=()=>{if(SOLO||SOLO_SAVE)soloExit();else setView('reset');};};
 
 /* ───── Descarga en segundo plano: tras la carga visible baja todas las capas (hombre y mujer), la alta resolución y los textos a la caché local, de uno en uno y cediendo el paso a lo que pida el usuario ───── */
-const BG_FILES=[["data/info.json",1032117],["data/bio.json",1143857],["data/rc.json",419302],["data/nuevos.json",1810706],["data/glossary.json",1447436],["m2/oseo.txt",2136288],["m2/muscular.txt",4060632],["m2/piel.txt",437568],["m2/arterial.txt",1426728],["m2/venoso.txt",677148],["m2/nervioso_periferico.txt",758908],["m2/nervioso_central.txt",1060188],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1137072],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",36636],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",372120],["m2/muscular__f.txt",1694728],["m2/arterial__f.txt",238268],["m2/venoso__f.txt",225256],["m2/nervioso_periferico__f.txt",178748],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",115072],["m2/articular__f.txt",209072],["m2/insercion__f.txt",155484],["m2/fascia__f.txt",174924],["m2/urinario__f.txt",36584],["m2/linfatico__f.txt",115760],["m2/bolsas__f.txt",41916],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1043280],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4678972],["hr/tronco_nv.txt",2894376],["hr/superior_loc.txt",4400060],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4123672],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4806344]];
+const BG_FILES=[["data/info.json",1037151],["data/bio.json",1143857],["data/rc.json",419302],["data/nuevos.json",1876729],["data/glossary.json",1447436],["m2/oseo.txt",2136288],["m2/muscular.txt",4060632],["m2/piel.txt",437568],["m2/arterial.txt",1426728],["m2/venoso.txt",677148],["m2/nervioso_periferico.txt",758908],["m2/nervioso_central.txt",1060188],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1137072],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",36636],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",372120],["m2/muscular__f.txt",1694728],["m2/arterial__f.txt",238268],["m2/venoso__f.txt",225256],["m2/nervioso_periferico__f.txt",178748],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",115072],["m2/articular__f.txt",209072],["m2/insercion__f.txt",155484],["m2/fascia__f.txt",174924],["m2/urinario__f.txt",36584],["m2/linfatico__f.txt",115760],["m2/bolsas__f.txt",41916],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1043280],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4678972],["hr/tronco_nv.txt",2894376],["hr/superior_loc.txt",4400060],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4123672],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4806344]];
 const BG={on:store.get('bgdl',!(navigator.connection&&(navigator.connection.saveData||/(^|-)(2g|3g)$/.test(navigator.connection.effectiveType||'')))),i:0,done:0,bytes:0,total:BG_FILES.reduce((a,f)=>a+f[1],0),run:false,fin:false,err:0};
 function bgUI(){const el=$('#bgdlRow');if(!el)return;const mb=x=>(x/1e6).toFixed(0);
   el.querySelector('.sw').setAttribute('aria-checked',BG.on);

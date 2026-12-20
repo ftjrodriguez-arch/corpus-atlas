@@ -30,6 +30,7 @@
 - Piezas de HRA v1.4 (v169): reducidas, y ajustadas al cuerpo de Corpus con una semejanza por ojo (esclera sobre esclera), una deformación de tubo sobre la tráquea para los cartílagos (desde v171, separados además hasta 1,6 mm por delante al cargarlos) y una semejanza centrada para las tonsilas; detalle por pieza en `tools/hra14/registro.json`.
 - Músculos modelados en Blender para Corpus (v140, v141 y v143: músculos de la lengua y del paladar, del oído medio, del periné, auriculares, subcostales, escaleno mínimo y otros), CC BY-SA 4.0.
 - Piezas modeladas o rehechas por Corpus con los guiones de `tools/piezas`, a partir de los huesos, tendones y piel del atlas (pendientes de revisión profesional), CC BY-SA 4.0: palmar corto e interóseos palmares 1.º y 2.º (el 3.º es de Z-Anatomy) , retináculo fibular superior, poleas de los flexores de la mano, placas palmares metacarpofalángicas, ligamento anterolateral de la rodilla y ligamento femoropatelar medial.
+- Ligamentos craneocervicales (B7.1: transverso del atlas y fascículos del cruciforme, alares, apical, membrana tectoria y membranas atlantooccipitales), modelados en Blender con `tools/mallas/b71_craneocervicales*.py` sobre el occipital, el atlas y el axis del atlas; disposición según los libros del usuario, medidas sin confirmar y pendientes de revisión profesional, CC BY-SA 4.0.
 
 ## Contenido redactado para Corpus · Original content (CC BY-SA 4.0)
 - Fichas clínicas, glosario, lecciones guiadas con objetivos y exámenes, casos y razonamiento clínico, kinesiología y biomecánica
