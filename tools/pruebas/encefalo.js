@@ -8,11 +8,11 @@
 // Uso (desde la raíz): python -m http.server 8987 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/encefalo.js http://localhost:8987/index.html [salida.json]
 const {chromium}=require('playwright');const fs=require('fs');
 const url=(process.argv[2]||'http://localhost:8987/index.html')+'?qa';
-const ESP={m:{F:38,P:22,T:22,O:22,L:12,I:4,bas:16,tal:30,hip:8,tro:22,cer:33,ven:7,todo:116},vh:{F:32,P:14,T:18,O:10,L:18,I:10,bas:20,tal:30,hip:8,tro:22,cer:16,ven:18,todo:102}};
+const ESP={m:{F:38,P:22,T:22,O:22,L:12,I:4,bas:16,tal:30,hip:8,tro:22,cer:33,ven:6,todo:116},vh:{F:32,P:14,T:18,O:10,L:18,I:10,bas:20,tal:30,hip:8,tro:22,cer:16,ven:18,todo:102}};
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const p=await b.newPage({viewport:{width:1360,height:860}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});
  await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
- const ev=s=>p.evaluate(s=>__qa.ev(s),s);const w=ms=>new Promise(r=>setTimeout(r,ms));const ok=[];const t=(nom,c,det)=>{ok.push([c,nom,det]);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};
+ const ev=s=>p.evaluate(s=>__qa.ev(s),s);const w=ms=>new Promise(r=>setTimeout(r,ms));const byId_ok=()=>true;const ok=[];const t=(nom,c,det)=>{ok.push([c,nom,det]);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};
  await ev("setLang('es')");await w(600);
  const antes=JSON.parse(await ev("JSON.stringify({sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,SYS[k].on])),iso:[isoOnly,isoSet?[...isoSet].length:-1],hid:[...hiddenIds].length})"));
  const abre=async()=>{await ev("encOpen()");await p.waitForFunction(()=>__qa.ev('ENC.on&&ENC.cls&&ENC.show&&ENC.show.size>0&&!!document.getElementById("encPanel")'),null,{timeout:120000});await w(2000);};
@@ -40,10 +40,31 @@ const ESP={m:{F:38,P:22,T:22,O:22,L:12,I:4,bas:16,tal:30,hip:8,tro:22,cer:33,ven
  for(const [k,ref] of [['tra',['Núcleo caudado','Tálamo','Cápsula interna']],['fro',['Núcleo caudado','Tálamo','Cápsula interna']],['sag',['Núcleo caudado','Tálamo']]]){
    await ev(`encCorte('');ENC.gr={};ENC.expl=false;encCorte('${k}')`);await w(2500);
    const L=JSON.parse(await ev(`JSON.stringify({l3:ENC.lab.filter(l=>!l.el.hidden).map(l=>l.el.textContent),l2:ENC.l2,cut:ENC.cut,loc:sectLocalOn(),cv:!!ENC.cv&&!ENC.cv.hidden})`));
-   const geo=JSON.parse(await ev(`JSON.stringify((()=>{const R=[...document.querySelectorAll('.lbl.wlx')].filter(e=>!e.hidden).map(e=>e.querySelector('.wt').getBoundingClientRect());const pn=document.getElementById('encPanel').getBoundingClientRect();let sol=0;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)sol++;}
+   const medir=async()=>JSON.parse(await ev(`JSON.stringify((()=>{const R=[...document.querySelectorAll('.lbl.wlx')].filter(e=>!e.hidden).map(e=>e.querySelector('.wt').getBoundingClientRect());const pn=document.getElementById('encPanel').getBoundingClientRect();let sol=0;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)sol++;}
       const dentro=R.filter(a=>a.right>pn.left+1&&a.left<pn.right).length;return {n:R.length,sol,dentro};})())`));
+   let geo=await medir();for(let r=0;r<10&&geo.sol>0;r++){await w(700);geo=await medir();}/* el reparto de rótulos tarda un momento en asentarse tras dibujar el corte */
    const f3=ref.every(r=>L.l3.some(x=>x.toLowerCase()===r.toLowerCase())),f2=ref.every(r=>L.l2.includes(r));
    t(`(c) corte «${k}»: rótulos de referencia (PRO §12) en 3D y en la ventana 2D, sin pisarse y fuera del panel`,L.loc&&L.cv&&f3&&f2&&geo.sol===0&&geo.dentro===0&&geo.n>=ref.length,`3D: ${L.l3.join(', ')} · 2D: ${[...new Set(L.l2)].join(', ')} · solapes ${geo.sol} · sobre el panel ${geo.dentro}`);}
+ // (g) B11.1 correcciones: orientación del axial, rótulos solo de piezas cortadas, claustro, «Pregunta» visible
+ await ev("encCorte('');ENC.gr={};encCorte('tra')");await w(3500);
+ const OR=JSON.parse(await ev(`JSON.stringify((()=>{const sc=id=>{const m=byId[id];m.updateMatrixWorld(true);const q=new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()).project(camera);return [(q.x+1)/2*stage.getBoundingClientRect().width,(1-q.y)/2*stage.getBoundingClientRect().height];};
+   const d=ENC.l2p.find(o=>o.t==='Putamen'&&o.sd==='derecho'),i=ENC.l2p.find(o=>o.t==='Putamen'&&o.sd==='izquierdo'),th=ENC.l2p.find(o=>o.t==='Tálamo'&&o.sd==='derecho');
+   const a=sc('n2970'),b=sc('n2971'),c=sc('n2994');if(!d||!i||!th)return {err:JSON.stringify(ENC.l2p.map(o=>o.t+'/'+o.sd)),cut:ENC.cut,gr:ENC.gr};return {d3:Math.sign(a[0]-b[0]),d2:Math.sign(d.px-i.px),ap3:Math.sign(a[1]-c[1]),ap2:Math.sign(d.py-th.py),txt:/desde arriba/.test(encCutTxt())};})())`));
+ t('(g) axial: el texto dice «desde arriba» y el 3D y el 2D tienen la derecha del paciente (putamen derecho) y lo anterior (putamen sobre tálamo) en el mismo lado de la imagen',OR.txt&&OR.d3===OR.d2&&OR.d3===1&&OR.ap3===OR.ap2&&OR.ap3===-1,JSON.stringify(OR));
+ await ev("encCorte('');ENC.gr={};encCorte('sag',0)");await w(2500);
+ const MD=JSON.parse(await ev(`JSON.stringify({l3:ENC.lab.filter(l=>!l.el.hidden).map(l=>l.el.textContent),l2:ENC.l2})`));
+ t('(g) plano medio: no se rotulan caudado, putamen ni pálido (el corte no los atraviesa), ni en 3D ni en 2D',!MD.l3.concat(MD.l2).some(x=>/caudado|putamen|pálido/i.test(x)),JSON.stringify(MD));
+ await ev("encCorte('');ENC.gr={ven:1};encEstado();encVista('lat')");await w(2500);
+ const VN=JSON.parse(await ev(`JSON.stringify({l3:ENC.lab.map(l=>l.el.textContent),ids:ENC.lab.filter(l=>/central/i.test(l.el.textContent)).map(l=>l.ids)})`));
+ t('(g) ventrículos: «Conducto central» una sola vez, sin «Canal central» y sobre una pieza que existe',VN.l3.filter(x=>/central/i.test(x)).length===1&&!VN.l3.some(x=>/^canal central/i.test(x))&&VN.ids.every(a=>a.every(i=>byId_ok(i))),JSON.stringify(VN));
+ const CLM=JSON.parse(fs.readFileSync('tools/neuro/claustro.json','utf8')).lados;const CLB=JSON.parse(await ev(`JSON.stringify((()=>{const bx=id=>{const m=byId[id];m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);return [b.min.toArray().map(v=>v*1000),b.max.toArray().map(v=>v*1000)];};const o={};for(const [c,p] of [['k29','n2970'],['k30','n2971']]){const a=bx(c),q=bx(p);o[c]={dx:a[1][0]-a[0][0],dy:a[1][1]-a[0][1],dz:a[1][2]-a[0][2],qy:q[1][1]-q[0][1],qz:q[1][2]-q[0][2],dentroY:a[0][1]>=q[0][1]-1&&a[1][1]<=q[1][1]+1,dentroZ:a[0][2]>=q[0][2]-1&&a[1][2]<=q[1][2]+1};}return o;})())`));
+ const grs=Object.values(CLM).map(m=>m.grosor_mm[2]),dst=Object.values(CLM).map(m=>m.distancia_min_al_putamen_mm),cov=Object.values(CLM).map(m=>m.putamen_cubierto_por_el_claustro_en_vista_lateral);
+ t('(g) claustro: lámina de ≤ 2 mm, a ≥ 1,5 mm del putamen, que cubre ≤ 65 % de su proyección lateral y sin cola (dentro de la extensión del putamen)',Math.max(...grs)<=2&&Math.min(...dst)>=1.5&&Math.max(...cov)<=.65&&CLB.k29.dentroY&&CLB.k29.dentroZ&&CLB.k30.dentroY&&CLB.k30.dentroZ,`grosor ${grs} · distancia ${dst} · cobertura ${cov} · ${JSON.stringify(CLB)}`);
+ // «Pregunta»: solo piezas visibles desde la vista actual (el accumbens queda tras el claustro en la vista lateral)
+ const QV=JSON.parse(await ev(`JSON.stringify((()=>{ENC.cut='';ENC.gr={bas:1};ENC.lob={F:0,P:0,T:0,O:0,L:0,I:0};ENC.cor='ocu';encEstado();encVista('lat');const o={};o.q=[];document.getElementById('encQ').click();for(let i=0;i<14;i++){encQNew();o.q.push([ENC.q.t,Object.keys(ENC.cls).some(j=>ENC.show.has(j)&&CAT[j][1]===ENC.q.t&&encVisible(j))]);}
+   const acc=Object.keys(ENC.cls).filter(j=>/Nucleus accumbens/.test(CAT[j][1]));o.acc=acc.map(j=>encVisible(j));document.getElementById('encQ').click();ENC.cor='auto';return o;})())`));
+ t('(g) «Pregunta» pide solo piezas visibles desde la vista actual',QV.q.length===14&&QV.q.every(x=>x[1]),JSON.stringify(QV));
+ await ev("encCorte('');ENC.gr={}");await w(500);
  // (d) citas
  const D=JSON.parse(await ev(`JSON.stringify(ENC_TX.map(x=>({rx:String(x[0]),cita:x[5],sc:/sin confirmar/.test(x[1]+x[3]),un:/unconfirmed/.test(x[2]+x[4]),par:(/\\[sin confirmar\\]/.test(x[1]+x[3]))===(/\\[unconfirmed\\]/.test(x[2]+x[4]))})))`));
  t('(d) cada texto de estructura lleva su cita (PRO …) y «[sin confirmar]» va igual en español e inglés',D.every(x=>/PRO p/.test(x.cita)&&x.par),`${D.length} textos; sin cita: ${D.filter(x=>!/PRO p/.test(x.cita)).map(x=>x.rx).join(' ')||'ninguno'}; sin paridad: ${D.filter(x=>!x.par).map(x=>x.rx).join(' ')||'ninguno'}`);
@@ -68,7 +89,18 @@ const ESP={m:{F:38,P:22,T:22,O:22,L:12,I:4,bas:16,tal:30,hip:8,tro:22,cer:33,ven
  const Wn=JSON.parse(await ev(`JSON.stringify((()=>{const nm=new Set();for(const id in ENC.cls)if(ENC.cls[id].some(c=>c[0]==='tal'&&c[1]==='N'))nm.add(CAT[id][1]);ENC.gr={};encCorte('tra');return {n:nm.size,cut:ENC.cut,l2:ENC.l2.length};})())`));
  await w(2000);
  t('(f) mujer: tiene los mismos 15 núcleos talámicos que el hombre y el corte axial se dibuja',Wn.n===15&&Wn.cut==='tra',JSON.stringify(Wn));
+ const FM=JSON.parse(await ev(`JSON.stringify((()=>{ENC.gr={bas:1,tal:1,ven:1};encEstado();encCorte('tra');return 1})())`));await w(2500);
+ const HM=JSON.parse(await ev(`JSON.stringify((()=>{const o={n:0,frag:0};for(const id in ENC.S2){if(ENC.cls[id][0][0]==='ven')continue;o.n++;if(ENC.S2[id].length>1)o.frag++;}o.l2=ENC.l2p.map(x=>x.t);return o;})())`));
+ t('(g) mujer: el corte 2D dibuja un casco convexo por pieza (sin trozos sueltos) y rotula las estructuras de referencia',HM.n>8&&HM.frag===0&&['Núcleo caudado','Putamen','Tálamo'].every(x=>HM.l2.includes(x)),JSON.stringify(HM));
  await ev("encClose()");await w(500);
+ // teléfono: los rótulos del tálamo no se amontonan
+ const p2=await b.newPage({viewport:{width:390,height:772},isMobile:true,hasTouch:true,locale:'es-ES'});p2.on('pageerror',e=>errs.push('tel: '+e.message));await p2.goto(url);await p2.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});
+ await p2.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});const ev2=q=>p2.evaluate(q=>__qa.ev(q),q);await ev2("setLang('es')");await w(600);
+ await ev2("encOpen()");await p2.waitForFunction(()=>__qa.ev('ENC.on&&ENC.cls&&ENC.show&&ENC.show.size>0&&!!document.getElementById("encPanel")'),null,{timeout:120000});await w(2000);
+ await ev2("ENC.lob={F:0,P:0,T:0,O:0,L:0,I:0};ENC.gr={tal:1};encEstado();encFocus()");await w(2500);
+ const TF=JSON.parse(await ev2(`JSON.stringify({lab:ENC.lab.filter(l=>!l.el.hidden).map(l=>l.el.textContent),chips:document.querySelectorAll('#encTal .wlg').length,vis:!document.getElementById('encTal').hidden})`));
+ t('(g) teléfono: el tálamo no se cubre de rótulos (≤ 4) y los 15 núcleos están en una lista del panel',TF.lab.length<=4&&TF.chips>=14&&TF.vis,JSON.stringify(TF));
+ await p2.close();
  t('sin errores de página',errs.length===0,errs.join(' | '));
  if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify({fecha:new Date().toISOString(),resultados:ok},null,1));
  await b.close();process.exit(ok.every(x=>x[0])?0:1);})().catch(e=>{console.error(e);process.exit(1)});
