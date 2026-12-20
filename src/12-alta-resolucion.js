@@ -60,7 +60,7 @@ function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
    por un anillo común: n3498 queda como yeyuno (40 % proximal) y el resto es el íleon x233; n3504 queda como colon ascendente y por debajo de la entrada del íleon
    está el ciego x234; la válvula ileocecal x235 viene de la mujer (f448) llevada al extremo del íleon. Normal resolución: data/ileon.glb (por la vía de hra14);
    alta resolución: data/ileon_hr.glb, que sustituye a esas cinco mallas mientras el tronco está en alta (así encajan con las tenias y el resto del colon de cada resolución). */
-const ILE={ids:['n3498','x233','n3504','x234','x235'],hr:null,p:null};
+const ILE={ids:['n3498','x233','n3504','x234','x235','n3499'],hr:null,p:null};
 function ileonHrLoad(){if(!ILE.p)ILE.p=fetch('data/ileon_hr.glb').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej)))
    .then(g=>{const G={};g.scene.traverse(o=>{if(!o.isMesh||!o.geometry.index||!ILE.ids.includes(o.name))return;const geo=o.geometry;setVattr(geo,null);geo.computeVertexNormals();geo.computeBoundingSphere();geo.userData.hr=true;G[o.name]=geo;});ILE.hr=G;})
    .catch(e=>{console.warn('ileon HR',e);ILE.p=null;});return ILE.p||Promise.resolve();}

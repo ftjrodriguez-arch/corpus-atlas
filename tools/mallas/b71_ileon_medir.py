@@ -36,8 +36,9 @@ def dentro_de(P, t):
     return [n, round(m, 2)]
 R = {'vecinos_dentro': {}, 'huecos_mm': {}}
 CENTROS = {'yeyuno-íleon': REG['male']['intestino']['centro_anillo'], 'colon-ciego': REG['male']['colon']['centro_anillo']}
-antes = {'n3498': M['n3498'], 'n3504': M['n3504']}
-despues = {k: N[k] for k in ('n3498', 'x233', 'n3504', 'x234', 'x235')}
+antes = {'n3498': M['n3498'], 'n3504': M['n3504'], 'n3499': M['n3499']}
+despues = {k: N[k] for k in ('n3498', 'x233', 'n3504', 'x234', 'x235', 'n3499')}
+ENT = np.array(REG['male']['intestino']['extremo_ileal_centro'])      # la entrada del íleon se movió con el ciego (b71_ileon_roces.py)
 for nom, T_ in (('antes', antes), ('despues', despues)):
     for k, (V, F) in T_.items():
         R['vecinos_dentro'].setdefault(nom, {})[k] = {o: dentro_de(V, t) for o, t in TR.items()}
@@ -65,7 +66,7 @@ for par, (p1, p2) in {'yeyuno-íleon': ('n3498', 'x233'), 'colon-ciego': ('n3504
 # válvula contra el extremo del íleon (borde abierto del íleon en la entrada) y dentro del ciego
 Vv, Fv = N['x235']; Vi, Fi = N['x233']
 bi = borde_v(Fi)
-ent = np.array([-0.0805, 0.9652, 0.0248]); bi = [i for i in bi if np.linalg.norm(Vi[i] - ent) < 0.012]
+ent = ENT; bi = [i for i in bi if np.linalg.norm(Vi[i] - ent) < 0.012]
 tv = arbol((Vv, Fv)); dv = np.array([tv.find_nearest(Vector(Vi[i]))[3] for i in bi]) * 1000
 R['huecos_mm']['íleon(extremo)-válvula'] = {'vertices': len(bi), 'max': round(float(dv.max()), 2), 'media': round(float(dv.mean()), 2)}
 colon = arbol(N['n3504'], N['x234'])
@@ -75,10 +76,24 @@ R['valvula'] = {'vertices': len(Vv), 'fuera_del_colon_o_ciego': len(fuera)}
 dd = np.array([dist(colon, p) for p in Vv]) * 1000
 R['valvula']['profundidad_mm(-=dentro)'] = {'min': round(float(dd.min()), 2), 'max': round(float(dd.max()), 2)}
 # apéndice (n3499, ya existía): ¿nace del ciego? y extremo ileal dentro del ciego
-ap = M['n3499'][0]; tc = arbol(N['x234']); ta = arbol(N['n3504'])
+ap = N['n3499'][0]; tc = arbol(N['x234']); ta = arbol(N['n3504'])
 R['apendice'] = {'vertices': len(ap), 'dentro_del_ciego': int(sum(dentro(tc, p) for p in ap)), 'dentro_del_colon_ascendente': int(sum(dentro(ta, p) for p in ap)),
                  'distancia_minima_al_ciego_mm': round(float(min(tc.find_nearest(Vector(p))[3] for p in ap) * 1000), 2)}
 bi2 = [i for i in borde_v(Fi) if np.linalg.norm(Vi[i] - ent) < 0.012]
 R['extremo_ileal'] = {'vertices': len(bi2), 'dentro_del_ciego': int(sum(dentro(tc, Vi[i]) for i in bi2)), 'altura_y_del_corte_m': round(float(N['x234'][0][:, 1].max()), 4)}
+# tabique: desde puntos de la luz, rayo a lo largo del eje del anillo común en los dos sentidos; si la primera pared está a menos de 8 mm hay una tapa o un tabique
+def tabique(par, p1, p2, c, nrm, r):
+    t = arbol(N[p1], N[p2]); res = []
+    u = np.cross(nrm, [0, 0, 1.0]); u = u / np.linalg.norm(u) if np.linalg.norm(u) > 1e-6 else np.array([1.0, 0, 0]); v = np.cross(nrm, u)
+    for k in range(7):
+        q = c if k == 0 else c + 0.5 * r * (np.cos(k * np.pi / 3) * u + np.sin(k * np.pi / 3) * v)
+        for sg in (1, -1):
+            h = t.ray_cast(Vector(q), Vector(sg * nrm), 0.02)
+            if h[0] is not None: res.append(round(float(h[3]) * 1000, 2))
+    R['tabique_primera_pared_mm'][par] = {'impactos_en_20mm': len(res), 'minimo': min(res) if res else None, 'todos': sorted(res)[:8]}
+R['tabique_primera_pared_mm'] = {}
+for par, (p1, p2, k) in {'yeyuno-íleon': ('n3498', 'x233', 'intestino'), 'colon-ciego': ('n3504', 'x234', 'colon')}.items():
+    c0 = np.array(REG['male'][k]['centro_anillo']); V1, F1 = N[p1]; b1 = [i for i in borde_v(F1) if np.linalg.norm(V1[i] - c0) < 0.03]
+    P = V1[b1]; cc = P.mean(0); u_, s_, vt = np.linalg.svd(P - cc); tabique(par, p1, p2, cc, vt[2], float(np.linalg.norm(P - cc, axis=1).mean()))
 json.dump(R, open(SAL, 'w'), ensure_ascii=False, indent=1)
 print('B71M_OK'); print(json.dumps(R, ensure_ascii=False))

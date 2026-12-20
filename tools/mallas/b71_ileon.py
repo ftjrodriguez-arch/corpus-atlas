@@ -5,6 +5,7 @@
        NM=...                                                node tools/rinon_hra/anclas.js T/male_hr.json n3498,n3499,n3504 hr/tronco_nv.txt
        NM=...                                                node tools/rinon_hra/anclas.js T/female.json  f448,f461,f449 m2/f_visceras.txt
   1b. blender -b --factory-startup --python tools/mallas/b71_ileon_separar.py -- T T/separar.json   (con CORPUS_MALLAS y T/otros.json: vejiga, uréter y sigmoide de anclas.js)
+  1c. blender -b --factory-startup --python tools/mallas/b71_ileon_roces.py  -- T T/roces.json     (saca el ciego y el colon del coxal, el psoas y el ilíaco; escribe male_roces.json y male_hr_roces.json)
   2. python tools/mallas/b71_ileon.py T          (escribe T/ileon.glb y T/ileon_hr.glb planos, T/ileon_reg.json con las medidas)
   3. NM=... node tools/rinon_hra/draco.js T/ileon.glb data/ileon.glb ; lo mismo con ileon_hr.glb.
 
@@ -17,7 +18,7 @@ los duplicaría y atravesaría las asas. Por eso:
   - la válvula ileocecal (x235) sí viene de la mujer (f448, VHF): semejanza que lleva su anillo ileal al extremo del íleon del hombre (escala por radio,
     giro por eje, traslación por centro).
 Los cortes se hacen sobre las propias mallas (anillo común, 0 mm de hueco), no a mano: el del intestino por una función armónica (0 en el extremo ileal, 1 en el
-duodenoyeyunal) cuya isolínea es un anillo limpio, y el del colon por un plano horizontal. Cada mitad se cierra con una tapa en abanico.
+duodenoyeyunal) cuya isolínea es un anillo limpio, y el del colon por un plano horizontal. Las mitades NO llevan tapa: el anillo es común y la luz continua (la tapa dibujaba un tabique en los cortes).
 """
 import json, os, sys, struct, heapq
 import numpy as np
@@ -206,7 +207,7 @@ def pieza_intestino(V0, F0):
     ani, anj = [mi[x] for x in an], [mj[x] for x in an]
     # dirección hacia el otro lado del corte: de cada mitad, hacia el centroide de los vértices de la otra cerca del anillo
     hi_ = -hacia_dentro(Vi, Fi, ani); hj = -hacia_dentro(Vj, Fj, anj)       # la tapa mira hacia el hueco = lejos de su propio cuerpo
-    Vi, Fi = tapa(Vi, Fi, ani, hi_, sg); Vj, Fj = tapa(Vj, Fj, anj, hj, sg)
+    # SIN tapas (corrección del validador, 2026-12-20): las dos mitades comparten el anillo y la luz queda continua; con tapa, los cortes dibujaban un tabique de doble pared
     return (Vi, Fi), (Vj, Fj), info
 
 
@@ -218,7 +219,7 @@ def pieza_colon(V0, F0, ycorte):
     an = anillos[0]
     Vc, Fc, mc = compactar(Vn, Fb); Vs, Fs, ms = compactar(Vn, Fa)
     ac, as_ = [mc[x] for x in an], [ms[x] for x in an]
-    Vc, Fc = tapa(Vc, Fc, ac, np.array([0, 1., 0]), sg); Vs, Fs = tapa(Vs, Fs, as_, np.array([0, -1., 0]), sg)
+    # SIN tapas: el ciego y el colon ascendente forman una sola luz (Snell p. 625)
     c = Vn[an].mean(0)
     info = {'vertices_anillo': len(an), 'centro_anillo': np.round(c, 4).tolist(), 'signo_caras': sg,
             'anchura_x_mm': round(float((Vn[an][:, 0].max() - Vn[an][:, 0].min()) * 1000), 1), 'profundidad_z_mm': round(float((Vn[an][:, 2].max() - Vn[an][:, 2].min()) * 1000), 1)}
@@ -304,11 +305,14 @@ if __name__ == '__main__':
     Fem = cargar('female')
     REG = {}
     for nom, suf in (('male', ''), ('male_hr', '_hr')):
-        M = cargar(nom + '_sep')      # n3498 apartado de los vecinos y n3504 tal cual (tools/mallas/b71_ileon_separar.py)
+        RC = json.load(open(os.path.join(T, 'roces.json')))[nom]
+        ENTRADA = np.array(RC['entrada_nueva']); Y_CORTE_CIEGO = float(ENTRADA[1]) + 0.0098      # la entrada del íleon se movió con el ciego (b71_ileon_roces.py)
+        M = cargar(nom + '_roces')    # n3498 apartado de los vecinos (b71_ileon_separar.py) y n3504 sacado del coxal, el psoas y el ilíaco (b71_ileon_roces.py)
         (Vi, Fi), (Vj, Fj), inf = pieza_intestino(*M['n3498'])
         (Vc, Fc), (Va, Fa), infc = pieza_colon(*M['n3504'], Y_CORTE_CIEGO)
         (Vv, Fv), regv = valvula(Fem, Vi, Fi)
-        piezas = {'n3498': (Vj, Fj), 'x233': (Vi, Fi), 'n3504': (Va, Fa), 'x234': (Vc, Fc), 'x235': (Vv, Fv)}
+        Vap, Fap = soldar(*M['n3499'])
+        piezas = {'n3498': (Vj, Fj), 'x233': (Vi, Fi), 'n3504': (Va, Fa), 'x234': (Vc, Fc), 'x235': (Vv, Fv), 'n3499': (Vap, Fap)}
         a_glb(piezas, os.path.join(T, 'ileon%s.glb' % suf))
         REG[nom] = {'intestino': inf, 'colon': infc, 'valvula': regv, 'piezas': {k: {'v': len(v[0]), 't': len(v[1])} for k, v in piezas.items()}}
         print(nom, json.dumps(REG[nom], ensure_ascii=False))
