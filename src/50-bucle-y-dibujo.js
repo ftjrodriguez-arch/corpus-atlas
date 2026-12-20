@@ -150,11 +150,12 @@ function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;las
     else if(L.group==='phy'){show=PHY.on&&L.on&&((LBL_ON&&(!MQ||MQ.done))||L.force)&&!L.off;p=show?(L.track?L.getPos():L.pos):null;}
     else if(L.group==='med'){const gp=MED.on?L.getPos():null;show=!!gp;p=gp;}
     else if(L.group==='wil'){const gp=WIL.on?L.getPos():null;show=!!gp;p=gp;}
+    else if(L.group==='enc'){show=ENC.on;p=show?(L.P||ENC.c):null;}
     else if(L.group==='par'){const gp=PCR.on?L.getPos():null;show=!!gp;p=gp;}
     else if(L.group==='via'){const gp=(typeof VIA!=='undefined'&&VIA.on)?L.getPos():null;show=!!gp;p=gp;}
     else if(L.group==='dir') show=showDir; else if(L.group==='axis') show=showAxes; else if(L.group.startsWith('plane:')) show=PLANES[L.group.slice(6)].show;
     else if(L.group==='tag'&&selected&&visibleDeep(selected.m)){show=true;p=kpL2W(selected.m,selected.local.clone());}
-    if(show){p=p||L.getPos();const v=p.clone().project(camera);if(v.z>1)show=false;else{const X=(v.x+1)/2*r.width,Y=(1-v.y)/2*r.height;if(L.co){L.ax=X;L.ay=Y;if(X<-20||X>r.width+20||Y<-20||Y>r.height+20)show=false;}else{if(L.wx!==undefined&&typeof wilLblOk==='function'&&!(L.group==='par'?parLblOk(L,X,Y,r):wilLblOk(L,X,Y,r)))show=false;L.el.style.left=X+'px';L.el.style.top=Y+'px';if(L.group==='tag'){/* la etiqueta de la estructura seleccionada nunca se sale de la pantalla: si no cabe a la derecha, se coloca a la izquierda del punto */const room=r.width-X-28;L.el.style.maxWidth=Math.max(130,Math.min(520,room))+'px';}}}}
+    if(show){p=p||L.getPos();const v=p.clone().project(camera);if(v.z>1)show=false;else{const X=(v.x+1)/2*r.width,Y=(1-v.y)/2*r.height;if(L.co){L.ax=X;L.ay=Y;if(X<-20||X>r.width+20||Y<-20||Y>r.height+20)show=false;}else{if(L.wx!==undefined&&typeof wilLblOk==='function'&&!(L.group==='par'?parLblOk(L,X,Y,r):L.group==='enc'?encLblOk(L,X,Y,r):wilLblOk(L,X,Y,r)))show=false;L.el.style.left=X+'px';L.el.style.top=Y+'px';if(L.group==='tag'){/* la etiqueta de la estructura seleccionada nunca se sale de la pantalla: si no cabe a la derecha, se coloca a la izquierda del punto */const room=r.width-X-28;L.el.style.maxWidth=Math.max(130,Math.min(520,room))+'px';}}}}
     if(L.show!==show){L.el.hidden=!show;L.show=show;}}
   cullLabels();
   layoutPins(r);

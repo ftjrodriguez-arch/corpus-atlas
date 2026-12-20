@@ -1,0 +1,240 @@
+{
+ "semejanza": {
+  "escala": 0.9972
+ },
+ "error_semejanza_mm": {
+  "Tálamo der": [
+   2.46,
+   5.12
+  ],
+  "Tálamo izq": [
+   2.65,
+   4.96
+  ],
+  "Caudado der": [
+   2.63,
+   5.66
+  ],
+  "Caudado izq": [
+   2.55,
+   5.71
+  ],
+  "Putamen der": [
+   2.49,
+   4.12
+  ],
+  "Putamen izq": [
+   2.52,
+   4.29
+  ],
+  "Pálido der": [
+   2.57,
+   5.07
+  ],
+  "Pálido izq": [
+   2.57,
+   5.12
+  ],
+  "Ventrículo lateral der": [
+   4.36,
+   17.67
+  ],
+  "Ventrículo lateral izq": [
+   4.14,
+   17.35
+  ],
+  "Hipocampo der": [
+   2.35,
+   5.98
+  ],
+  "Hipocampo izq": [
+   2.45,
+   6.23
+  ],
+  "Amígdala der": [
+   2.1,
+   3.94
+  ],
+  "Amígdala izq": [
+   2.19,
+   4.16
+  ],
+  "Mesencéfalo der": [
+   1.94,
+   4.14
+  ],
+  "Mesencéfalo izq": [
+   1.88,
+   4.1
+  ],
+  "Puente der": [
+   2.7,
+   7.09
+  ],
+  "Puente izq": [
+   2.64,
+   6.49
+  ],
+  "Bulbo der": [
+   4.28,
+   15.1
+  ],
+  "Bulbo izq": [
+   4.28,
+   15.68
+  ],
+  "III ventrículo": [
+   2.03,
+   5.39
+  ],
+  "IV ventrículo": [
+   2.24,
+   6.56
+  ],
+  "Cerebelo": [
+   4.67,
+   9.49
+  ]
+ },
+ "error_tps_mm": {
+  "Tálamo der": [
+   1.71,
+   3.69
+  ],
+  "Tálamo izq": [
+   1.75,
+   3.59
+  ],
+  "Caudado der": [
+   2.29,
+   5.73
+  ],
+  "Caudado izq": [
+   2.18,
+   5.53
+  ],
+  "Putamen der": [
+   1.48,
+   2.85
+  ],
+  "Putamen izq": [
+   1.74,
+   3.73
+  ],
+  "Pálido der": [
+   2.06,
+   4.02
+  ],
+  "Pálido izq": [
+   2.12,
+   4.66
+  ],
+  "Ventrículo lateral der": [
+   2.6,
+   6.27
+  ],
+  "Ventrículo lateral izq": [
+   2.28,
+   5.47
+  ],
+  "Hipocampo der": [
+   1.47,
+   3.37
+  ],
+  "Hipocampo izq": [
+   1.6,
+   3.38
+  ],
+  "Amígdala der": [
+   1.44,
+   3.73
+  ],
+  "Amígdala izq": [
+   1.74,
+   3.84
+  ],
+  "Mesencéfalo der": [
+   1.7,
+   4.21
+  ],
+  "Mesencéfalo izq": [
+   1.71,
+   4.39
+  ],
+  "Puente der": [
+   1.95,
+   5.32
+  ],
+  "Puente izq": [
+   1.89,
+   5.33
+  ],
+  "Bulbo der": [
+   3.83,
+   15.66
+  ],
+  "Bulbo izq": [
+   3.82,
+   15.75
+  ],
+  "III ventrículo": [
+   1.97,
+   5.37
+  ],
+  "IV ventrículo": [
+   1.89,
+   5.29
+  ],
+  "Cerebelo": [
+   3.94,
+   9.61
+  ]
+ },
+ "piezas": {},
+ "jacobiano_min": 0.196,
+ "error_refinado_media_mm": {
+  "tal der": [
+   1.47
+  ],
+  "tal izq": [
+   1.48
+  ],
+  "gp der": [
+   1.85
+  ],
+  "gp izq": [
+   1.93
+  ],
+  "hip der": [
+   1.11
+  ],
+  "hip izq": [
+   1.14
+  ],
+  "mid der": [
+   1.56,
+   1.83
+  ],
+  "mid izq": [
+   1.59,
+   1.87
+  ],
+  "str der": [
+   1.13,
+   2.04
+  ],
+  "str izq": [
+   1.36,
+   1.95
+  ],
+  "cbn der": [
+   3.86
+  ],
+  "cbn izq": [
+   3.71
+  ]
+ },
+ "error_semejanza_media_mm": 2.81,
+ "error_tps_media_mm": 2.14,
+ "error_tps_p95_max_mm": 15.75
+}
