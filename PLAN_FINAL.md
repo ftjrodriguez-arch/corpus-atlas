@@ -54,7 +54,7 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B4.1 | Interfaz móvil (barra inferior, capas en fila, hoja de estructura): repaso completo en móvil simulado (375×812 y 768×1024), lista de defectos y arreglos | ⬜ |
 | B4.2 | W1 sin resolver: cadera de lado en escritorio, caja del ATFL de lado, «Vértebra L5» tras el ala ilíaca; hombro y rodilla con cámara quieta | ⬜ |
 | B4.3 | Rendimiento en móvil lento (5.1): primera imagen 21 s con CPU ×6 | ⬜ |
-| B4.6 | Esquirlas blancas sueltas sobre el acetábulo en los cuerpos izquierdos (visto en la auditoría de B3) | 🔎 sin piezas sueltas: era el coxal del otro lado visto a través. Queda una cresta fina y afilada en el reborde anterior del coxal de la mujer (n268, caras 3254/3385/3386): ¿artefacto de B3.6? → revisar |
+| B4.6 | Esquirlas blancas sueltas sobre el acetábulo en los cuerpos izquierdos (visto en la auditoría de B3) | ✅ sin piezas sueltas: era el coxal del otro lado visto a través. Queda una cresta fina y afilada en el reborde anterior del coxal de la mujer (n268, caras 3254/3385/3386): medido, es la forma real del hueso (también en el hombre); B3.6 incluso quitó un pliegue de 176° → cerrado |
 | B4.7 | Huecos antiguos de la piel en el codo y la muñeca (vistos en SUPERVISION_B36, sección B3.8) | ⬜ |
 | B4.8 | picos.js: artefacto intermitente (estado de la postura anterior) que suma picos del retináculo a posturas del brazo; vigilar o aislar cada postura | ⬜ |
 | B4.9 | Error de página «reading 'mode'» en posturas.js (también en la base) y vértices sueltos de 3,1–3,2 mm del bíceps femoral (sitstand) y gemelo (marcha de la mujer) | ⬜ |
