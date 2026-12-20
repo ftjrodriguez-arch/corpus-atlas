@@ -15,7 +15,7 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=p
   if(hovMove(e))return;
   if(ptrs.size===1){ if(downInfo&&(downInfo.btn===2||downInfo.shift)) pan(dx,dy); else {orb.T.th-=dx*0.008;orb.T.ph=Math.min(Math.PI-0.05,Math.max(0.05,orb.T.ph-dy*0.008));} }
   else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-    if(lastPinch){orb.T.r=Math.min(12,Math.max(0.12,orb.T.r*lastPinch.d/d));if(EXPL){orb.T.th-=(mx-lastPinch.mx)*0.008;orb.T.ph=Math.min(Math.PI-0.05,Math.max(0.05,orb.T.ph-(my-lastPinch.my)*0.008));}else pan(mx-lastPinch.mx,my-lastPinch.my);}lastPinch={d,mx,my};}
+    if(lastPinch){orb.T.r=Math.min(12,Math.max((typeof VIS!=='undefined'&&VIS.on)?0.008:0.12,orb.T.r*lastPinch.d/d));if(EXPL){orb.T.th-=(mx-lastPinch.mx)*0.008;orb.T.ph=Math.min(Math.PI-0.05,Math.max(0.05,orb.T.ph-(my-lastPinch.my)*0.008));}else pan(mx-lastPinch.mx,my-lastPinch.my);}lastPinch={d,mx,my};}
 });
 const endPtr=e=>{if(!ptrs.has(e.pointerId))return;if(hovUp(e))return;ptrs.delete(e.pointerId);if(ptrs.size<2)lastPinch=null;
   if(ptrs.size===0&&downInfo&&downInfo.moved<7&&downInfo.btn===0) pick(e.clientX,e.clientY);if(ptrs.size===0)downInfo=null;};
@@ -24,7 +24,7 @@ let _whT=0,_whP=null;
 cv.addEventListener('wheel',e=>{e.preventDefault();FIT_USER=true;
   let dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);dy=Math.max(-240,Math.min(240,dy));
   const f=Math.exp(dy*(e.ctrlKey?0.01:0.0024));/* ≈21 % por muesca de ratón; pellizco de trackpad suave */
-  const r0=orb.T.r,r1=Math.min(12,Math.max(0.12,r0*f));
+  const r0=orb.T.r,r1=Math.min(12,Math.max((typeof VIS!=='undefined'&&VIS.on)?0.008:0.12,r0*f));
   if(r1<r0){const now=performance.now();
     if(now-_whT>140||!_whP){_whT=now;let h=null;try{h=typeof hitAt==='function'?hitAt(e.clientX,e.clientY):null;}catch(_){}
       if(h)_whP=h.point.clone();else{const r=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
@@ -60,6 +60,7 @@ function refreshState(m){const u=m.userData;const st=u.sel&&u.ghost?'ghost':u.se
 function select(m,point){
   if(m&&typeof PCR!=='undefined'&&PCR.on&&pcrPick(m))return;/* B11.8: con los pares craneales abiertos, tocar un nervio elige su par */
   if(m&&typeof WIL!=='undefined'&&WIL.on&&wilPick(m))return;
+  if(m&&typeof VIS!=='undefined'&&VIS.on&&visPick(m,point))return;/* B12.5: con la visión abierta, tocar una pieza muestra su ficha o corta la vía */
   if(m&&typeof ENC!=='undefined'&&ENC.on&&encPick(m))return;/* B11.1: con las partes del encéfalo abiertas, tocar una pieza muestra su ficha o responde a la pregunta *//* B11.9: con el polígono de Willis abierto, tocar una arteria muestra su territorio u ocluye */
   if(m&&!INFO_REQ)loadInfoMain();
   stopTools();clearLm();

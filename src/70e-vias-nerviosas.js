@@ -42,7 +42,7 @@ function viaBuild(){const s=SYS.nervioso_central;if(!VIA.geo||!s||s.state!=='loa
   if(ch){s.count=s.group.children.length;try{renderSysList();}catch(e){}}return true;}
 /* ───── abrir y cerrar ───── */
 function viaOpen(){if(VIA.on){viaFront();return;}
-  try{if(typeof PCR!=='undefined'&&PCR.on)pcrClose();}catch(e){}try{if(typeof WIL!=='undefined'&&WIL.on)wilClose();}catch(e){}try{if(typeof MED!=='undefined'&&MED.on)medClose();}catch(e){}try{if(typeof ENC!=='undefined'&&ENC.on)encClose();}catch(e){}try{if(typeof amStop==='function')amStop();}catch(e){}
+  try{if(typeof PCR!=='undefined'&&PCR.on)pcrClose();}catch(e){}try{if(typeof WIL!=='undefined'&&WIL.on)wilClose();}catch(e){}try{if(typeof MED!=='undefined'&&MED.on)medClose();}catch(e){}try{if(typeof ENC!=='undefined'&&ENC.on)encClose();}catch(e){}try{if(typeof VIS!=='undefined'&&VIS.on)visClose();}catch(e){}try{if(typeof amStop==='function')amStop();}catch(e){}
   VIA.on=true;document.body.classList.add('viaon');if(isPhone()){VIA.sheet0=sheetState;setSheet('mini');}
   VIA.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),iso:[isoSet,isoOnly],hid:new Set(hiddenIds),sel:selected&&selected.m};
   const p=viaData();SYS.nervioso_central.on=true;SYS.oseo.on=true;

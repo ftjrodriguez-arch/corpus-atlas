@@ -69,6 +69,7 @@ const PARTES = [
   ['70d-pares-craneales.js', '/* ◆ pares craneales'],
   ['70e-vias-nerviosas.js', '/* ◆ vías nerviosas por niveles'],
   ['70f-partes-del-encefalo.js', '/* ◆ partes del encéfalo'],
+  ['70g-vision.js', '/* ◆ visión: del ojo a la corteza'],
   ['71-tras-los-modulos.js', '/* ◆ fin de los módulos de articulaciones */'],
   ['80-app-instalable.html', '</script>\n\n<style>'],
 ];
