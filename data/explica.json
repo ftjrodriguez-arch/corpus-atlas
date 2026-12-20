@@ -3595,8 +3595,8 @@
       }
      ],
      "txt": [
-      "El tibial anterior y los extensores suben el pie y se alargan al bajarlo. Los retináculos extensores los sujetan contra el tobillo (Gray, PDF 673).",
-      "Tibialis anterior and the extensors lift the foot and lengthen as it goes down. The extensor retinacula hold them against the ankle (Gray, PDF 673)."
+      "El tibial anterior y los extensores suben el pie y se alargan al bajarlo. Los retináculos extensores los sujetan al tobillo (Gray, PDF 673); a 0° por completo y a 50° de flexión plantar solo en parte.",
+      "Tibialis anterior and the extensors lift the foot and lengthen as it goes down. The extensor retinacula hold them to the ankle (Gray, PDF 673); fully at 0° and only in part at 50° of plantar flexion."
      ]
     },
     {
@@ -3704,8 +3704,8 @@
         -0.05
        ],
        "txt": [
-        "Baja: se alarga frenando (excéntrica)",
-        "Down: lengthens while braking (eccentric)"
+        "Baja: el tríceps frena el descenso (excéntrica)",
+        "Down: triceps brakes the descent (eccentric)"
        ],
        "t": [
         6.2,
@@ -3731,13 +3731,13 @@
       }
      ],
      "txt": [
-      "De puntillas el pie no se mueve: sube el cuerpo. El giro es sobre las articulaciones metatarsofalángicas, y el tríceps sural se acorta para subirlo (Neumann PDF 536).",
-      "On tiptoe the foot does not move: the body rises. It turns on the metatarsophalangeal joints, and triceps surae shortens to lift it (Neumann PDF 536)."
+      "De puntillas el antepié apoya y el cuerpo sube por extensión de las metatarsofalángicas; el tríceps sural se acorta para subirlo y los músculos intrínsecos sostienen el arco y rigidizan el antepié (Neumann PDF 536). Los ángulos mostrados (tobillo 40°, MTF 40°, tibia vertical) son del modelo [sin confirmar]; no son de Neumann.",
+      "On tiptoe the forefoot is on the ground and the body rises by extension of the metatarsophalangeal joints; triceps surae shortens to lift it, and the intrinsic muscles support the arch and stiffen the forefoot (Neumann PDF 536). The angles shown (ankle 40°, MTP 40°, vertical tibia) are the model's [not confirmed]; they are not from Neumann."
      ],
      "tt": 6,
      "txt2": [
-      "Al bajar, el tríceps se alarga mientras frena el descenso (contracción excéntrica), como entre el pie plano y el despegue del talón en la marcha (Neumann PDF 535).",
-      "On the way down, triceps lengthens while it brakes the descent (eccentric contraction), as between foot flat and heel off in gait (Neumann PDF 535)."
+      "Al bajar, el tríceps frena el descenso (contracción excéntrica; no confirmado en Neumann para las puntillas). En la marcha, la excéntrica va del pie plano al despegue del talón (Neumann PDF 535).",
+      "On the way down, triceps brakes the descent (eccentric contraction; not confirmed in Neumann for tiptoe). In gait, the eccentric phase runs from foot flat to heel off (Neumann PDF 535)."
      ]
     }
    ],
@@ -3769,8 +3769,8 @@
       "Sural artery of its side, a branch of the popliteal artery."
      ],
      "acc": [
-      "Flexión plantar; cruza la rodilla. Con la rodilla extendida se estira y la dorsiflexión medida refleja su longitud; con la rodilla flexionada se afloja (Norkin). Gemelos y sóleo dan unos 80 % del momento de flexión plantar (Neumann). Con el pie libre, al volver a neutro se alarga sin trabajar (lo devuelve el tibial anterior); su trabajo excéntrico es con el pie apoyado: en la marcha, desde el pie plano hasta antes del despegue del talón, y concéntrico hasta el despegue de los dedos. De puntillas (cadena cerrada, plano 9) el giro es sobre las articulaciones metatarsofalángicas (Neumann PDF 536): se acorta al subir y se alarga frenando al bajar.",
-      "Plantar flexion; crosses the knee. With the knee straight it stretches and measured dorsiflexion reflects its length; with the knee bent it slackens (Norkin). Gastrocnemius and soleus give about 80 % of the plantar flexion moment (Neumann). With the foot free, it lengthens passively on the way back to neutral (tibialis anterior brings the foot back); its eccentric work happens with the foot on the ground: in gait, from foot flat to just before heel off, then concentric until toe off. On tiptoe (closed chain, shot 9) the pivot is the metatarsophalangeal joints (Neumann PDF 536): it shortens going up and lengthens, braking, coming down."
+      "Flexión plantar; cruza la rodilla. Con la rodilla extendida se estira y la dorsiflexión medida refleja su longitud; con la rodilla flexionada se afloja (Norkin). Gemelos y sóleo pueden producir en teoría unos 80 % del momento máximo potencial de flexión plantar (Neumann PDF 535). Con el pie libre, al volver a neutro se alarga sin trabajar (lo devuelve el tibial anterior); su trabajo excéntrico es con el pie apoyado: en la marcha, desde el pie plano hasta antes del despegue del talón, y concéntrico hasta el despegue de los dedos. De puntillas (cadena cerrada, plano 9) el giro es sobre las articulaciones metatarsofalángicas (Neumann PDF 536): se acorta al subir.",
+      "Plantar flexion; crosses the knee. With the knee straight it stretches and measured dorsiflexion reflects its length; with the knee bent it slackens (Norkin). Gastrocnemius and soleus can in theory produce about 80 % of the maximum potential plantar flexion moment (Neumann PDF 535). With the foot free, it lengthens passively on the way back to neutral (tibialis anterior brings the foot back); its eccentric work happens with the foot on the ground: in gait, from foot flat to just before heel off, then concentric until toe off. On tiptoe (closed chain, shot 9) the pivot is the metatarsophalangeal joints (Neumann PDF 536): it shortens going up."
      ],
      "fuente": [
       "Gray PDF 647",
@@ -3982,8 +3982,8 @@
       "Anterior tibial artery and, inconstantly, the fibular artery (Latarjet)."
      ],
      "acc": [
-      "Gray: eversión y flexión plantar del pie; sostiene los arcos (tabla 6.8, PDF 654). Latarjet: flexor plantar, abductor y rotador lateral; antagonista del tríceps en el equilibrio transversal del pie.",
-      "Gray: eversion and plantar flexion of the foot; supports the arches (table 6.8, PDF 654). Latarjet: plantar flexor, abductor and lateral rotator; antagonist of triceps in the transverse balance of the foot."
+      "Gray: eversión y flexión plantar del pie; sostiene los arcos (tabla 6.8, PDF 654). Latarjet (PDF 849): flexor plantar y rotador lateral del pie; antagonista del tríceps en el equilibrio transversal y sostén de la bóveda plantar.",
+      "Gray: eversion and plantar flexion of the foot; supports the arches (table 6.8, PDF 654). Latarjet (PDF 849): plantar flexor and lateral rotator of the foot; antagonist of triceps in the transverse balance and support of the plantar vault."
      ],
      "fuente": [
       "Gray tabla 6.8 (PDF 654) y PDF 655",
@@ -4040,12 +4040,48 @@
       "Not confirmed."
      ],
      "acc": [
-      "Flexión dorsal; en la flexión plantar se alarga. Con el pie libre, es el principal de los que devuelven el pie a neutro desde la flexión plantar, acortándose (concéntrica), junto con los extensores de los dedos y el peroneo tercero. Pasa bajo los retináculos extensores, que evitan que se arquee.",
-      "Dorsiflexion; it lengthens in plantar flexion. With the foot free, it is the main muscle that brings the foot back to neutral from plantar flexion, together with the toe extensors and fibularis tertius, by shortening (concentric). It runs under the extensor retinacula, which stop it bowstringing."
+      "Flexión dorsal; en la flexión plantar se alarga. Con el pie libre, es el principal de los que devuelven el pie a neutro desde la flexión plantar, acortándose (concéntrica), junto con los extensores de los dedos y el peroneo tercero. Pasa bajo los retináculos extensores, que evitan que sus tendones se arqueen.",
+      "Dorsiflexion; it lengthens in plantar flexion. With the foot free, it is the main muscle that brings the foot back to neutral from plantar flexion, together with the toe extensors and fibularis tertius, by shortening (concentric). It runs under the extensor retinacula, which stop its tendons from bowstringing."
      ],
      "fuente": [
       "Gray tabla 6.9 (PDF 657) y PDF 673",
       "Neumann PDF 528-530 (pp. 518-520)"
+     ]
+    },
+    {
+     "en": "Superior extensor retinaculum of ankle",
+     "o": [
+      "Esquemático: placas que no envuelven del todo. Engrosamiento de la fascia profunda de la parte distal de la pierna, justo por encima de la articulación del tobillo (Gray, PDF 673).",
+      "Schematic: plates that do not fully encircle the tendons. Thickening of the deep fascia of the distal leg, just above the ankle joint (Gray, PDF 673)."
+     ],
+     "i": [
+      "Bordes anteriores del peroné y de la tibia (Gray, PDF 673).",
+      "Anterior borders of the fibula and tibia (Gray, PDF 673)."
+     ],
+     "acc": [
+      "Sujeta al tobillo los tendones de los extensores y evita que se arqueen en la extensión del pie y de los dedos (Gray, PDF 673). En el modelo los sujeta por completo a 0° y solo en parte a 50° de flexión plantar.",
+      "Holds the extensor tendons to the ankle and stops them from bowstringing during extension of the foot and toes (Gray, PDF 673). In the model it holds them fully at 0° and only in part at 50° of plantar flexion."
+     ],
+     "fuente": [
+      "Gray PDF 673"
+     ]
+    },
+    {
+     "en": "Inferior extensor retinaculum of ankle",
+     "o": [
+      "Esquemático: placas que no envuelven del todo. Forma de Y; la base se inserta en la cara lateral de la superficie superior del calcáneo (Gray, PDF 673).",
+      "Schematic: plates that do not fully encircle the tendons. Y-shaped; its base attaches to the lateral side of the superior surface of the calcaneus (Gray, PDF 673)."
+     ],
+     "i": [
+      "Un brazo cruza en sentido medial sobre el pie y se inserta en el maléolo medial; el otro lo rodea en sentido medial y se inserta en la cara medial de la aponeurosis plantar (Gray, PDF 673).",
+      "One arm crosses medially over the foot to the medial malleolus; the other passes medially around the foot to the medial side of the plantar aponeurosis (Gray, PDF 673)."
+     ],
+     "acc": [
+      "Sujeta al tobillo los tendones de los extensores y evita que se arqueen (Gray, PDF 673). En el modelo los sujeta por completo a 0° y solo en parte a 50° de flexión plantar.",
+      "Holds the extensor tendons to the ankle and stops them from bowstringing (Gray, PDF 673). In the model it holds them fully at 0° and only in part at 50° of plantar flexion."
+     ],
+     "fuente": [
+      "Gray PDF 673"
      ]
     }
    ],
