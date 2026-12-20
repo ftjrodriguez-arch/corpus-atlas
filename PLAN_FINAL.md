@@ -106,7 +106,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 | N.º | Tarea | Estado |
 |---|---|---|
 | B11.0 | Especificación (contenido, fuentes con cita, piezas que existen y faltan, diseño de cada escena) → `X:\tmp\corpus-v173\FINAL\B11\ESPEC_NEURO.md` | ✅ orden §3: médula, Willis, pares, vías, partes, visión, calloso, neurona/glía, sinapsis, proteínas |
-| B11.1 | Partes del cerebro: lóbulos, giros y surcos, núcleos basales, tálamo por núcleos, tronco del encéfalo, cerebelo, ventrículos; hombre igual que la mujer | ⬜ |
+| B11.1 | Partes del cerebro: lóbulos, giros y surcos, núcleos basales, tálamo por núcleos, tronco del encéfalo, cerebelo, ventrículos; hombre igual que la mujer | 🔎 rama `neuro` e1abdc7→77946ec: 46 piezas transferidas al hombre (k1–k46), claustro rehecho, cortes, Pregunta; auditor y clínico aceptan |
 | B11.2 | Cuerpo calloso y comisuras (anterior, posterior, fórnix) con sus fibras en cortes sagital y coronal | ⬜ |
 | B11.3 | Vías con cortes: corticoespinal (piramidal), columna dorsal–lemnisco medial, espinotalámica, visual, auditiva, cerebelosas; recorrido animado con cortes a cada nivel (corteza, cápsula interna, mesencéfalo, puente, bulbo, médula) | 🔎 rama `neuro` 9080edf→5c2f33f: 18 haces modelados, 14 niveles, 19 lesiones + libre; auditor y clínico aceptan (reservas menores) |
 | B11.4 | Sinapsis (`micro/sinapsis.html`, como el acino): potencial de acción, vesículas, fusión por SNARE, liberación, receptor, recaptación; química y eléctrica | ⬜ |
@@ -155,3 +155,5 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 - **2026-12-19 · Neuro: médula, Willis y pares craneales hechos y revisados** (rama `neuro`, 37bb61a, 094903a, 229af12). Rodilla:
   nervio femoral y ligamento arqueado aceptados (05821d3); el pico del flexor largo de los dedos era un error de medida (0f4514d).
   **Sigue:** vías con cortes (B11.3) y bíceps femoral de la mujer (B3.6).
+- **2026-12-19 · Neuro: cinco escenas hechas y revisadas** (médula, Willis, pares craneales, vías, partes del encéfalo; rama `neuro`).
+  Rodilla/tobillo/mujer: nervio femoral, ligamento arqueado, FDL, esqueleto y codo de la mujer (web-final). **Sigue:** visión (B12.5) y puntillas (B3.5).
