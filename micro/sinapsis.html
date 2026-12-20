@@ -1,0 +1,515 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Sinapsis · Corpus Atlas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<!-- Corpus Atlas · B11.4 · sinapsis en 3D (esquema ampliado, NO a escala).
+     Mallas: sinapsis.glb (Draco, con objetivos de forma en vesículas y receptores) y sinapsis.json, generados con Blender por tools/neuro/sinapsis.py (sin primitivas).
+     Parámetros: lang (es|en; el resto se ve en inglés), v (1|2|3 o quimica|placa|electrica), s (paso), embed=1, qa. postMessage {sinapsis:'lang',lang} · {sinapsis:'view',v} · {sinapsis:'step',s}.
+     Citas: PRO = Prometheus, Neuroanatomía (página IMPRESA = página del archivo − 17); CHI = Chicharro, Fisiología del ejercicio (página del PDF). Todo el contenido clínico: pendiente de revisión profesional. -->
+<style>
+html,body{margin:0;height:100%;background:#0b1120;color:#e2e8f0;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+#app{position:absolute;inset:0;display:flex}
+#stage{position:relative;flex:1 1 auto;min-width:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+#c:active{cursor:grabbing}
+#side{flex:0 0 392px;box-sizing:border-box;overflow:auto;padding:10px 12px 14px;background:rgba(15,23,42,.94);border-left:1px solid #334155;line-height:1.45}
+#top{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;pointer-events:none}
+#top>*{pointer-events:auto}
+#ttl{margin:0 6px 0 2px;font:700 15px system-ui,sans-serif;color:#f8fafc;text-shadow:0 1px 3px #000,0 0 8px #0b1120}
+button{font:inherit;color:#e2e8f0;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:5px 9px;cursor:pointer;min-height:32px}
+button:hover{border-color:#64748b}
+button.on{background:#4c1d95;border-color:#a78bfa}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid #a78bfa;outline-offset:1px}
+#esc{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 9px;background:rgba(120,53,15,.92);border:1px solid #f59e0b;border-radius:8px;font-size:12px;font-weight:700;color:#fef3c7;pointer-events:none}
+#lbs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lbs svg{position:absolute;inset:0;width:100%;height:100%}
+#lbs line{stroke:#e2e8f0;stroke-width:1;opacity:.85}
+#lbs .pt{fill:#fff;stroke:#0b1120;stroke-width:1}
+.lb{position:absolute;transform:translate(0,-50%);z-index:2;padding:1px 6px;font-size:12px;font-weight:700;white-space:nowrap;color:#f8fafc;background:rgba(11,17,32,.78);border:1px solid #475569;border-radius:6px;pointer-events:auto;cursor:pointer}
+.lb.sel{border-color:#fde047;color:#fde047}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;pointer-events:none}
+h2{margin:0 0 2px;font-size:17px}
+.sub{color:#c4b5fd;font-weight:700;font-size:13px}
+.cita{color:#94a3b8;font-size:12px}
+.ficha{margin:8px 0;padding:7px 9px;border:1px solid #475569;border-radius:8px;background:#111c33}
+.ficha b{color:#fde047}
+.clin{margin:8px 0;padding:7px 9px;border:1px solid #f59e0b;border-radius:8px;background:rgba(120,53,15,.35)}
+.clin b{color:#fcd34d}
+.pend{font-size:11.5px;color:#fcd34d;font-weight:700;margin-top:8px}
+.src{opacity:.7;font-size:11px;margin-top:8px}
+#tl{margin:8px 0 4px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#tl .chip{min-width:32px;padding:3px 8px;font-weight:700}
+#tl .chip.hecho{border-color:#a78bfa}
+#paso{margin:6px 0;padding:7px 9px;border:1px solid #6d28d9;border-radius:8px;background:#1a1533}
+#paso b{color:#ddd6fe;font-size:15px}
+#paso .ci{display:block;margin-top:4px;color:#94a3b8;font-size:12px}
+#ints{margin:6px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#ints .lab{font-size:12px;color:#fcd34d;font-weight:700}
+#chart{display:block;width:100%;height:96px;margin:6px 0 2px;border:1px solid #334155;border-radius:8px;background:#0f172a}
+#chartT{font-size:11.5px;color:#94a3b8}
+@media (max-width:1000px){
+ #app{flex-direction:column}
+ #stage{flex:0 0 56%;height:56%}
+ #side{flex:1 1 auto;border-left:0;border-top:1px solid #334155}
+}
+@media (max-width:700px){
+ #ttl{display:none}#vw{flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;padding-bottom:2px}#vw button{white-space:nowrap;flex:0 0 auto}.lb{font-size:11px;padding:0 4px}
+ #stage{flex:0 0 50%;height:50%}
+ #side{font-size:13px}
+ button{padding:4px 7px;min-height:30px;font-size:12px}
+ #esc{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+</style></head><body>
+<div id="app"><div id="stage"><canvas id="c" tabindex="0"></canvas><div id="lbs"><svg></svg></div>
+<div id="top"><h1 id="ttl"></h1><div id="vw" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
+<div id="esc"></div><div id="load"></div></div><div id="side"></div></div>
+<script src="../lib/three.min.js"></script><script src="../lib/GLTFLoader.js"></script><script src="../lib/DRACOLoader.js"></script>
+<script>
+'use strict';
+const Q=new URLSearchParams(location.search);
+let LANG=Q.get('lang')==='es'||!Q.get('lang')?'es':'en';   // solo español e inglés: pt, fr y de se ven en inglés
+const VMAP={quimica:1,placa:2,electrica:3};
+let VIEW=VMAP[Q.get('v')]||Math.min(3,Math.max(1,+Q.get('v')||1));
+if(Q.get('embed'))document.body.classList.add('embed');
+const $=id=>document.getElementById(id);
+const D=2.8;                       // segundos por paso (a velocidad normal)
+const NP={1:7,2:7,3:3};            // pasos por vista
+/* ───── textos (es / en) ───── */
+const T={
+es:{ttl:'Sinapsis',esc:'Esquema ampliado y NO a escala: tamaños, formas y proporciones son ilustrativos (sin cifras de tamaño).',esc2:'Esquema NO a escala',carga:'Cargando la sinapsis…',
+ pend:'Contenido clínico pendiente de revisión profesional (anatomista o fisioterapeuta). Educativo; no sustituye el diagnóstico.',
+ src:'Mallas modeladas con Blender (tools/neuro/sinapsis.py): sin primitivas. PRO = Prometheus, Neuroanatomía (página impresa); CHI = Chicharro, Fisiología del ejercicio (página del PDF). Referencias externas: solo se comprobó el resumen de cada una.',
+ cl:'Clínica',nolab:'Toca un rótulo o una estructura para ver su ficha.',atras:'◀ Atrás',paso:'Paso ▶',play:'▶ Reproducir',pausa:'⏸ Pausa',lento:'Lento',
+ views:['Sinapsis química','Placa motora','Sinapsis eléctrica'],modo:'Tipo de sinapsis',exc:'Excitadora',inh:'Inhibidora',
+ intl:'Qué le pasa a la sinapsis',chT:'Potencial postsináptico local (esquema, sin cifras)',chE:'excitador (PPSE)',chI:'inhibidor (PPSI)',chN:'tiempo →',
+ ints:{nor:'Normal',bot:'Toxina botulínica',isrs:'Inhibidor de la recaptación (ISRS)',tet:'Toxina del tétanos',mias:'Miastenia grave',cur:'Curare',ache:'Inhibidor de la acetilcolinesterasa'},
+ pasos:{
+ 1:[['Llega el potencial de acción','El potencial de acción recorre el axón hasta el botón terminal, el segmento transmisor de la neurona (PRO p. 292 A). Lo que se ilumina es la despolarización que avanza; la velocidad es didáctica, no una medida.','PRO p. 292 A'],
+    ['Se abren los canales de calcio','El impulso aumenta la permeabilidad del botón al calcio iónico; el ion entra y es la señal molecular que desencadena la exocitosis de las vesículas (CHI pág. PDF 59). Que sean canales de Ca²⁺ dependientes del voltaje, junto a las vesículas, lo describe Südhof 2013 (Neuron 80:675, PMC3866025: solo se comprobó el resumen); los libros del usuario no los nombran: sin confirmar.','CHI pág. PDF 59 · canales: sin confirmar'],
+    ['Las vesículas se acoplan (SNARE)','Las vesículas con neurotransmisor se concentran frente a la zona activa de la membrana (CHI pág. PDF 59). El acoplamiento y la fusión por el complejo SNARE, con la sinaptotagmina como sensor de Ca²⁺, no constan en los libros del usuario: sin confirmar (ver Südhof 2013, PMC3866025; la bibliografía de CHI, pág. PDF 64, cita a Südhof, Nature 1995). Las cintas en hélice son un esquema, sin estructura atómica.','SNARE: sin confirmar'],
+    ['Fusión y liberación','Las membranas de la vesícula y del botón se fusionan y el transmisor sale por exocitosis a la hendidura sináptica (CHI pág. PDF 59; PRO p. 293 D). Cada escalón de liberación corresponde a una vesícula, un cuanto (CHI pág. PDF 60). El poro en omega y el aplanamiento de la vesícula son un esquema.','CHI pág. PDF 59-60 · PRO p. 293 D'],
+    ['Unión a los receptores','El transmisor difunde por la hendidura hasta sus receptores en la membrana postsináptica (PRO p. 293 D). Ionotrópico: el receptor es un canal que se abre al unirse el transmisor (el nicotínico lo es, CHI pág. PDF 61). Metabotrópico: receptor acoplado a una proteína G que actúa sobre otro canal; no consta en los libros del usuario: sin confirmar.','PRO p. 293 D · CHI pág. PDF 61 · metabotrópico: sin confirmar'],
+    ['Potencial postsináptico','El potencial de membrana local sube (potencial postsináptico excitador, PPSE) o baja (inhibidor, PPSI) (PRO p. 292 A). Una motoneurona recibe unos 5 000-10 000 botones: la suma espacial y temporal decide si dispara un potencial de acción desde el cono axónico (CHI pág. PDF 67). Qué iones fluyen en un PPSI no consta en los libros: sin confirmar.','PRO p. 292 A · CHI pág. PDF 67'],
+    ['Terminación: recaptación y degradación','El transmisor se elimina para acabar la señal: se recapta o se degrada. Los astrocitos captan el transmisor sobrante (PRO p. 294 A) y la colina se recapta en el terminal (CHI pág. PDF 61). Los transportadores del dibujo son un esquema.','PRO p. 294 A · CHI pág. PDF 61']],
+ 2:[['Llega el potencial de acción','La fibra nerviosa motora, grande y mielinizada, nace en las motoneuronas del asta anterior; cerca de la unión pierde la mielina y se divide en botones terminales (CHI pág. PDF 59). El impulso llega al terminal.','CHI pág. PDF 59'],
+    ['Entra el calcio','El impulso aumenta la permeabilidad de los botones terminales al calcio iónico, que entra y desencadena la exocitosis (CHI pág. PDF 59). Los canales de Ca²⁺ dependientes del voltaje no se nombran en los libros: sin confirmar (Südhof 2013, PMC3866025).','CHI pág. PDF 59 · canales: sin confirmar'],
+    ['Las vesículas con acetilcolina se acoplan','Las vesículas, claras y pequeñas, con acetilcolina, se concentran frente a la entrada de los pliegues sinápticos (CHI pág. PDF 59). El complejo SNARE no consta en los libros del usuario: sin confirmar; las cintas en hélice son un esquema.','CHI pág. PDF 59 · SNARE: sin confirmar'],
+    ['Se libera la acetilcolina','Se fusionan las membranas vesicular y celular y se libera acetilcolina a la hendidura (CHI pág. PDF 59). Cada impulso libera unas 60 vesículas, con unas 10 000 moléculas de transmisor (CHI pág. PDF 62). En el dibujo hay tres vesículas: esquema.','CHI pág. PDF 59, 62'],
+    ['La acetilcolina se une al receptor nicotínico','La acetilcolina difunde por la matriz de glucoproteínas hasta sus receptores, agrupados en las crestas de los pliegues (CHI pág. PDF 59). Son canales ionotrópicos de cinco subunidades, dos α; hacen falta dos moléculas para abrir el canal, que deja pasar Na⁺, K⁺ y Ca²⁺ (CHI pág. PDF 61).','CHI pág. PDF 59-61'],
+    ['Potencial de placa','La entrada de cargas positivas crea el potencial de placa, que despolariza la fibra hasta su nivel de disparo y genera un potencial de acción que inicia la contracción (CHI pág. PDF 61). Cada impulso causa un potencial tres veces mayor que el necesario (factor de seguridad, CHI pág. PDF 62).','CHI pág. PDF 61-62'],
+    ['Degradación y recaptación de la colina','La acetilcolina se elimina en muy pocos milisegundos por la acetilcolinesterasa, anclada al colágeno de la hendidura: la hidroliza en colina y acetato, y el terminal recapta la colina (CHI pág. PDF 61). Así el músculo no se excita de nuevo con el mismo impulso.','CHI pág. PDF 61-62']],
+ 3:[['Llega el potencial de acción','El potencial de acción llega a la célula presináptica. Las sinapsis eléctricas no se describen en los libros del usuario: toda esta vista es sin confirmar (ver Pereda 2014, Nat Rev Neurosci 15:250, PMC4091911: solo se comprobó el resumen).','sin confirmar'],
+    ['La corriente pasa por las uniones en hendidura','Los conexones de las dos células se acoplan y forman un canal que une los dos citoplasmas; los iones pasan directamente, sin vesículas ni transmisor. Sin confirmar en los libros del usuario (Pereda 2014, PMC4091911).','sin confirmar'],
+    ['La célula postsináptica se despolariza','La corriente despolariza la segunda célula sin pasar por una hendidura química ni por receptores. El dibujo no da cifras de la separación entre las membranas. Sin confirmar en los libros del usuario.','sin confirmar']]},
+ fi:{
+  q:{boton:['Botón presináptico','Bulbo terminal del axón: segmento transmisor, con las vesículas que contienen el neurotransmisor (PRO p. 292 A y p. 293 D). Se dibuja cortado para ver el interior.'],
+     ves:['Vesículas de reserva','Vesículas con neurotransmisor del botón (PRO p. 293 D). Su reparto y su número son un esquema.'],
+     vesd:['Vesícula acoplada','Vesícula frente a la zona activa, lista para fusionarse (CHI pág. PDF 59). Membrana dibujada con irregularidad; no a escala.'],
+     snare:['Complejo SNARE (esquema)','Cuatro cintas retorcidas que acercan la vesícula a la membrana. Sin estructura atómica y sin confirmar en los libros del usuario (Südhof 2013, PMC3866025); las proteínas reales son otra escena.'],
+     ca:['Canales de Ca²⁺','Por ellos entra el calcio, señal que desencadena la exocitosis (CHI pág. PDF 59). Que sean dependientes del voltaje y su posición junto a las vesículas: sin confirmar (Südhof 2013, PMC3866025).'],
+     za:['Zona activa','Zona de la membrana presináptica frente a la que se concentran las vesículas (CHI pág. PDF 59, descrita frente a la entrada de los pliegues en la placa). Su forma densa es un esquema, sin confirmar.'],
+     mito:['Mitocondrias','Orgánulos del botón (esquema). Presencia en el botón: sin confirmar en estos libros; las mitocondrias se concentran en los nodos de Ranvier (PRO p. 294 B).'],
+     axon:['Axón','Segmento conductor: lleva el potencial de acción al botón terminal (PRO p. 292 A).'],
+     ri:['Receptor ionotrópico','Receptor que es un canal: se abre al unirse el transmisor y deja pasar iones (el nicotínico, CHI pág. PDF 61). Cinco lóbulos (subunidades) en el dibujo; el número de subunidades de este receptor genérico es esquema.'],
+     rm:['Receptor metabotrópico','Receptor acoplado a una proteína G, que abre otro canal: sin confirmar en los libros del usuario. Siete hélices en haz en el dibujo.'],
+     g:['Proteína G','Se desprende del receptor y actúa sobre un canal efector (esquema, sin confirmar en los libros del usuario).'],
+     psd:['Densidad postsináptica','Engrosamiento bajo la membrana postsináptica donde se agrupan los receptores. Nombre y forma: sin confirmar en los libros del usuario (PRO p. 293 D dibuja la membrana postsináptica).'],
+     esp:['Espina postsináptica','Divertículo especializado de la neurona receptora con el que contacta el botón: sinapsis espinosa (PRO p. 293 D). Se dibuja cortada.'],
+     ast:['Astrocito perisináptico','Los astrocitos captan el neurotransmisor sobrante del medio extracelular y suprimen las sinapsis antiguas (PRO p. 294 A). Su posición alrededor de la hendidura: esquema.'],
+     trans:['Transportadores de recaptación','Esquema: devuelven transmisor al botón. La recaptación de la colina por el terminal consta en CHI pág. PDF 61; el resto: sin confirmar.'],
+     tra:['Transportador del astrocito','Los astrocitos captan el neurotransmisor sobrante (PRO p. 294 A); el transportador es un esquema.']},
+  p:{axon:['Axón motor','Fibra nerviosa grande y mielinizada que nace en el asta anterior de la médula (CHI pág. PDF 59).'],
+     mie:['Mielina (termina antes del botón)','Cerca de la unión neuromuscular el nervio motor pierde su vaina de mielina y se divide en botones terminales (CHI pág. PDF 59).'],
+     boton:['Terminal axónico (botón terminal)','Contiene muchas vesículas pequeñas y claras con acetilcolina (CHI pág. PDF 59). Cortado para ver el interior.'],
+     schw:['Célula de Schwann','La placa motora terminal está revestida por una o más células de Schwann, que la aíslan de los líquidos del entorno (CHI pág. PDF 59). Se dibuja translúcida.'],
+     vesd:['Vesícula con acetilcolina','Se concentran frente a la entrada de los pliegues sinápticos (CHI pág. PDF 59); cada una es un cuanto de acetilcolina (CHI pág. PDF 60).'],
+     snare:['Complejo SNARE (esquema)','Cintas en hélice que acercan la vesícula: sin confirmar en los libros del usuario (Südhof 2013, PMC3866025); sin estructura atómica.'],
+     ca:['Canales de Ca²⁺','El calcio que entra por la mayor permeabilidad del botón desencadena la exocitosis (CHI pág. PDF 59). El tipo de canal: sin confirmar.'],
+     za:['Zonas activas','Zonas del terminal frente a las que se concentran las vesículas (CHI pág. PDF 59). Forma y número del dibujo: esquema.'],
+     rn:['Receptor nicotínico de acetilcolina','Canal ionotrópico de cinco subunidades (dos α idénticas, más β, δ y γ); cada α une una acetilcolina y hacen falta las dos para abrirlo; pasan Na⁺, K⁺ y Ca²⁺ (CHI pág. PDF 61). Hay unos 15-40 millones por placa (CHI pág. PDF 62); se agrupan en las crestas de los pliegues (CHI pág. PDF 59).'],
+     ache:['Acetilcolinesterasa','Enzima abundante en la hendidura, anclada a moléculas de colágeno; hidroliza la acetilcolina en colina y acetato en muy pocos milisegundos (CHI pág. PDF 61).'],
+     lb:['Lámina basal','La hendidura contiene una sustancia amorfa rica en glucoproteínas (CHI pág. PDF 59); la lámina basal y el anclaje de la enzima aparecen en la figura 2.10 de CHI (pág. PDF 60). No se dan cifras de anchura.'],
+     musc:['Membrana de la fibra muscular','Bajo el terminal la membrana se engrosa e invagina en pliegues sinápticos, que aumentan el área donde actúa el neurotransmisor (CHI pág. PDF 59).'],
+     mf:['Miofibrillas','Proteínas contráctiles de la fibra: la contracción sigue al potencial de acción (CHI pág. PDF 61). Esquema.'],
+     mito:['Mitocondrias','Orgánulos del terminal (esquema, sin confirmar en estos libros).'],
+     col:['Transportador de colina','La colina liberada en la hendidura es recaptada por la terminación del nervio motor, mediante un transportador activo acoplado al Na⁺ (CHI pág. PDF 60-61).']},
+  e:{a:['Célula presináptica','Neurona cuyo potencial de acción pasa a la otra célula. Sinapsis eléctrica: sin confirmar en los libros del usuario (Pereda 2014, PMC4091911).'],
+     b:['Célula postsináptica','Recibe la corriente directamente por los conexones: sin confirmar en los libros del usuario.'],
+     conx:['Uniones en hendidura (conexones)','Cada unión es un par de hemicanales de seis subunidades acoplados entre las dos membranas. Sin confirmar en los libros del usuario (Pereda 2014, PMC4091911). Sin cifras de tamaño.'],
+     axon:['Axón','Lleva el potencial de acción a la célula presináptica (PRO p. 292 A).'],
+     mito:['Mitocondrias','Orgánulos de la célula (esquema); su presencia en este dibujo es sin confirmar en los libros del usuario.']}},
+ clin:{
+  1:['Fármacos y toxinas en la sinapsis','«Un gran número de medicamentos y toxinas actúan sobre la transmisión sináptica (antidepresivos, relajantes musculares, gases tóxicos, toxina botulínica)» (PRO p. 293 D). Elige abajo qué le pasa a la sinapsis.'],
+  2:['Placa motora','La unión neuromuscular es una sinapsis muy estudiada como modelo de transmisión química (CHI pág. PDF 59). Tiene un factor de seguridad elevado (CHI pág. PDF 62). Elige abajo qué le pasa a la sinapsis: miastenia, toxina botulínica, curare o inhibidor de la acetilcolinesterasa.'],
+  3:['Sin cuadro clínico en los libros','Los libros del usuario no describen sinapsis eléctricas ni cuadros clínicos asociados: sin confirmar.']},
+ int:{
+  bot:['Toxina botulínica','Bloquea la liberación de acetilcolina por los terminales nerviosos; la forma más común de botulismo es por ingestión de toxinas en alimentos contaminados (CHI pág. PDF 62). Se cita entre las toxinas que actúan en la sinapsis (PRO p. 293 D) y su uso para inhibir pasajeramente los músculos de la mímica (PRO p. 78). En la imagen: las vesículas se acoplan pero no se fusionan y la hendidura queda vacía; el corte de las proteínas SNARE por la toxina y la parálisis flácida que produce no constan en los libros: sin confirmar.'],
+  isrs:['Inhibidores de la recaptación de serotonina','Las sustancias que aumentan la serotonina, como los inhibidores de la recaptación neuronal de serotonina (p. ej. fluoxetina), elevan su concentración en el SNC (CHI pág. PDF 788); los antidepresivos actúan sobre la transmisión sináptica (PRO p. 293 D). En la imagen: transportador bloqueado (gris) y el transmisor persiste en la hendidura. Su efecto sobre el potencial postsináptico: sin confirmar.'],
+  tet:['Tétanos','La toxina del tétanos inhibe la liberación de glicina por las células de Renshaw: se anula la inhibición de la motoneurona y se producen contracciones tetánicas (PRO p. 401). En la imagen (sinapsis inhibidora): no hay liberación, la hendidura queda vacía y no hay PPSI. El mecanismo molecular de la toxina no consta en los libros: sin confirmar.'],
+  mias:['Miastenia grave','Los músculos esqueléticos son débiles y se cansan con facilidad: se forman anticuerpos circulantes contra los receptores nicotínicos de acetilcolina, que destruyen algunos y eliminan otros por endocitosis (CHI pág. PDF 62). En la imagen: faltan receptores (tres de seis), los que quedan llevan anticuerpos y el potencial de placa es menor. Si el paciente muere por parálisis de los músculos respiratorios en casos graves, lo dice el mismo texto (CHI pág. PDF 62).'],
+  cur:['Curare','El curare y las sustancias curariformes evitan el paso de impulsos de la placa al músculo porque bloquean la acción de la acetilcolina sobre su receptor (CHI pág. PDF 62). En la imagen: el bloqueante (gris) ocupa el receptor; la acetilcolina llega y el canal no se abre.'],
+  ache:['Inhibidores de la acetilcolinesterasa','La neostigmina, la fisostigmina y el diisopropil fluorofosfato inactivan la acetilcolinesterasa: la acetilcolina se acumula y produce estimulación repetida de la fibra y espasmo, incluso con pocos impulsos (CHI pág. PDF 62-63). En la imagen: enzima bloqueada (oscura), acetilcolina que persiste y receptores abiertos. La metacolina, el carbacol y la nicotina tampoco los destruye la enzima (CHI pág. PDF 62).']}},
+en:{ttl:'Synapse',esc:'Magnified schematic, NOT to scale: sizes, shapes and proportions are illustrative (no size figures).',esc2:'Schematic, NOT to scale',carga:'Loading the synapse…',
+ pend:'Clinical content pending professional review (anatomist or physical therapist). Educational; not a diagnosis.',
+ src:'Meshes modelled in Blender (tools/neuro/sinapsis.py): no primitives. PRO = Prometheus, Neuroanatomy (printed page); CHI = Chicharro, Exercise physiology (PDF page). External references: only each abstract was checked.',
+ cl:'Clinical',nolab:'Tap a label or a structure to see its card.',atras:'◀ Back',paso:'Step ▶',play:'▶ Play',pausa:'⏸ Pause',lento:'Slow',
+ views:['Chemical synapse','Motor end plate','Electrical synapse'],modo:'Type of synapse',exc:'Excitatory',inh:'Inhibitory',
+ intl:'What happens to the synapse',chT:'Local postsynaptic potential (schematic, no figures)',chE:'excitatory (EPSP)',chI:'inhibitory (IPSP)',chN:'time →',
+ ints:{nor:'Normal',bot:'Botulinum toxin',isrs:'Reuptake inhibitor (SSRI)',tet:'Tetanus toxin',mias:'Myasthenia gravis',cur:'Curare',ache:'Acetylcholinesterase inhibitor'},
+ pasos:{
+ 1:[['The action potential arrives','The action potential runs along the axon to the end bouton, the transmitting segment of the neuron (PRO p. 292 A). What lights up is the advancing depolarisation; the speed is didactic, not a measurement.','PRO p. 292 A'],
+    ['Calcium channels open','The impulse raises the bouton\'s permeability to calcium; the ion enters and is the molecular signal that triggers vesicle exocytosis (CHI PDF p. 59). That these are voltage-gated Ca²⁺ channels next to the vesicles is described by Südhof 2013 (Neuron 80:675, PMC3866025: only the abstract was checked); the user\'s books do not name them: unconfirmed.','CHI PDF p. 59 · channels: unconfirmed'],
+    ['Vesicles dock (SNARE)','Vesicles loaded with neurotransmitter gather in front of the active zone of the membrane (CHI PDF p. 59). Docking and fusion by the SNARE complex, with synaptotagmin as the Ca²⁺ sensor, are not in the user\'s books: unconfirmed (see Südhof 2013, PMC3866025; the CHI bibliography, PDF p. 64, cites Südhof, Nature 1995). The helical ribbons are a schematic, with no atomic structure.','SNARE: unconfirmed'],
+    ['Fusion and release','The vesicle and bouton membranes fuse and the transmitter leaves by exocytosis into the synaptic cleft (CHI PDF p. 59; PRO p. 293 D). Each step of release is one vesicle, one quantum (CHI PDF p. 60). The omega pore and the flattening of the vesicle are a schematic.','CHI PDF p. 59-60 · PRO p. 293 D'],
+    ['Binding to receptors','The transmitter diffuses across the cleft to its receptors on the postsynaptic membrane (PRO p. 293 D). Ionotropic: the receptor is a channel that opens when the transmitter binds (the nicotinic one is, CHI PDF p. 61). Metabotropic: a receptor coupled to a G protein that acts on another channel; not in the user\'s books: unconfirmed.','PRO p. 293 D · CHI PDF p. 61 · metabotropic: unconfirmed'],
+    ['Postsynaptic potential','The local membrane potential rises (excitatory postsynaptic potential, EPSP) or falls (inhibitory, IPSP) (PRO p. 292 A). A motor neuron receives about 5,000-10,000 boutons: spatial and temporal summation decides whether it fires an action potential from the axon hillock (CHI PDF p. 67). Which ions flow in an IPSP is not in the books: unconfirmed.','PRO p. 292 A · CHI PDF p. 67'],
+    ['Termination: reuptake and degradation','The transmitter is removed to end the signal: it is taken up again or degraded. Astrocytes take up the excess transmitter (PRO p. 294 A) and choline is taken up by the terminal (CHI PDF p. 61). The transporters in the drawing are a schematic.','PRO p. 294 A · CHI PDF p. 61']],
+ 2:[['The action potential arrives','The large myelinated motor fibre arises in the anterior-horn motor neurons; near the junction it loses its myelin and divides into end boutons (CHI PDF p. 59). The impulse reaches the terminal.','CHI PDF p. 59'],
+    ['Calcium enters','The impulse raises the permeability of the end boutons to calcium, which enters and triggers exocytosis (CHI PDF p. 59). Voltage-gated Ca²⁺ channels are not named in the books: unconfirmed (Südhof 2013, PMC3866025).','CHI PDF p. 59 · channels: unconfirmed'],
+    ['Acetylcholine vesicles dock','Small clear vesicles with acetylcholine gather in front of the entrance of the junctional folds (CHI PDF p. 59). The SNARE complex is not in the user\'s books: unconfirmed; the helical ribbons are a schematic.','CHI PDF p. 59 · SNARE: unconfirmed'],
+    ['Acetylcholine is released','Vesicle and cell membranes fuse and acetylcholine is released into the cleft (CHI PDF p. 59). Each impulse releases about 60 vesicles holding about 10,000 transmitter molecules (CHI PDF p. 62). The drawing shows three vesicles: schematic.','CHI PDF p. 59, 62'],
+    ['Acetylcholine binds the nicotinic receptor','Acetylcholine diffuses through the glycoprotein matrix to its receptors, clustered on the crests of the folds (CHI PDF p. 59). They are ionotropic channels of five subunits, two of them α; two molecules are needed to open the channel, which passes Na⁺, K⁺ and Ca²⁺ (CHI PDF p. 61).','CHI PDF p. 59-61'],
+    ['End-plate potential','The inflow of positive charge creates the end-plate potential, which depolarises the fibre to its firing level and generates an action potential that starts contraction (CHI PDF p. 61). Each impulse causes a potential three times larger than needed (safety factor, CHI PDF p. 62).','CHI PDF p. 61-62'],
+    ['Degradation and choline reuptake','Acetylcholine is removed within a few milliseconds by acetylcholinesterase, anchored to collagen in the cleft: it hydrolyses it into choline and acetate, and the terminal takes the choline back up (CHI PDF p. 61). So the muscle is not excited again by the same impulse.','CHI PDF p. 61-62']],
+ 3:[['The action potential arrives','The action potential reaches the presynaptic cell. Electrical synapses are not described in the user\'s books: this whole view is unconfirmed (see Pereda 2014, Nat Rev Neurosci 15:250, PMC4091911: only the abstract was checked).','unconfirmed'],
+    ['Current crosses the gap junctions','The connexons of the two cells dock and form a channel joining the two cytoplasms; ions pass directly, with no vesicles or transmitter. Unconfirmed in the user\'s books (Pereda 2014, PMC4091911).','unconfirmed'],
+    ['The postsynaptic cell depolarises','The current depolarises the second cell without a chemical cleft or receptors. The drawing gives no figure for the gap between the membranes. Unconfirmed in the user\'s books.','unconfirmed']]},
+ fi:{
+  q:{boton:['Presynaptic bouton','Terminal bulb of the axon: transmitting segment, with the vesicles that hold the neurotransmitter (PRO p. 292 A and p. 293 D). Drawn cut open to show the inside.'],
+     ves:['Reserve vesicles','Vesicles with neurotransmitter in the bouton (PRO p. 293 D). Their arrangement and number are schematic.'],
+     vesd:['Docked vesicle','Vesicle in front of the active zone, ready to fuse (CHI PDF p. 59). Membrane drawn with irregularity; not to scale.'],
+     snare:['SNARE complex (schematic)','Four twisted ribbons that bring the vesicle to the membrane. No atomic structure and unconfirmed in the user\'s books (Südhof 2013, PMC3866025); the real proteins are another scene.'],
+     ca:['Ca²⁺ channels','Calcium enters through them, the signal that triggers exocytosis (CHI PDF p. 59). That they are voltage-gated and sit next to the vesicles: unconfirmed (Südhof 2013, PMC3866025).'],
+     za:['Active zone','Zone of the presynaptic membrane in front of which vesicles gather (CHI PDF p. 59, described in front of the fold entrances at the end plate). Its dense shape is a schematic, unconfirmed.'],
+     mito:['Mitochondria','Organelles of the bouton (schematic). Presence in the bouton: unconfirmed in these books; mitochondria concentrate at the nodes of Ranvier (PRO p. 294 B).'],
+     axon:['Axon','Conducting segment: carries the action potential to the end bouton (PRO p. 292 A).'],
+     ri:['Ionotropic receptor','Receptor that is a channel: it opens when the transmitter binds and lets ions through (the nicotinic one, CHI PDF p. 61). Five lobes (subunits) in the drawing; the subunit number of this generic receptor is schematic.'],
+     rm:['Metabotropic receptor','Receptor coupled to a G protein that opens another channel: unconfirmed in the user\'s books. Seven helices in a bundle in the drawing.'],
+     g:['G protein','Detaches from the receptor and acts on an effector channel (schematic, unconfirmed in the user\'s books).'],
+     psd:['Postsynaptic density','Thickening under the postsynaptic membrane where receptors cluster. Name and shape: unconfirmed in the user\'s books (PRO p. 293 D draws the postsynaptic membrane).'],
+     esp:['Postsynaptic spine','Specialised diverticulum of the receiving neuron that the bouton contacts: spine synapse (PRO p. 293 D). Drawn cut open.'],
+     ast:['Perisynaptic astrocyte','Astrocytes take up excess neurotransmitter from the extracellular medium and remove old synapses (PRO p. 294 A). Its position around the cleft: schematic.'],
+     trans:['Reuptake transporters','Schematic: they return transmitter to the bouton. Choline reuptake by the terminal is in CHI PDF p. 61; the rest: unconfirmed.'],
+     tra:['Astrocyte transporter','Astrocytes take up excess neurotransmitter (PRO p. 294 A); the transporter is a schematic.']},
+  p:{axon:['Motor axon','Large myelinated nerve fibre arising in the anterior horn of the cord (CHI PDF p. 59).'],
+     mie:['Myelin (ends before the bouton)','Near the neuromuscular junction the motor nerve loses its myelin sheath and divides into end boutons (CHI PDF p. 59).'],
+     boton:['Axon terminal (end bouton)','Holds many small clear vesicles with acetylcholine (CHI PDF p. 59). Cut open to show the inside.'],
+     schw:['Schwann cell','The end plate is covered by one or more Schwann cells that insulate it from the surrounding fluids (CHI PDF p. 59). Drawn translucent.'],
+     vesd:['Acetylcholine vesicle','They gather in front of the entrance of the junctional folds (CHI PDF p. 59); each one is a quantum of acetylcholine (CHI PDF p. 60).'],
+     snare:['SNARE complex (schematic)','Helical ribbons that bring the vesicle in: unconfirmed in the user\'s books (Südhof 2013, PMC3866025); no atomic structure.'],
+     ca:['Ca²⁺ channels','The calcium that enters through the bouton\'s higher permeability triggers exocytosis (CHI PDF p. 59). The channel type: unconfirmed.'],
+     za:['Active zones','Zones of the terminal in front of which vesicles gather (CHI PDF p. 59). Shape and number in the drawing: schematic.'],
+     rn:['Nicotinic acetylcholine receptor','Ionotropic channel of five subunits (two identical α, plus β, δ and γ); each α binds one acetylcholine and both are needed to open it; Na⁺, K⁺ and Ca²⁺ pass (CHI PDF p. 61). There are about 15-40 million per plate (CHI PDF p. 62); they cluster on the crests of the folds (CHI PDF p. 59).'],
+     ache:['Acetylcholinesterase','Enzyme abundant in the cleft, anchored to collagen molecules; it hydrolyses acetylcholine into choline and acetate within a few milliseconds (CHI PDF p. 61).'],
+     lb:['Basal lamina','The cleft holds an amorphous substance rich in glycoproteins (CHI PDF p. 59); the basal lamina and the enzyme anchoring appear in CHI figure 2.10 (PDF p. 60). No width figures are given.'],
+     musc:['Muscle-fibre membrane','Under the terminal the membrane thickens and invaginates into junctional folds, which enlarge the area where the neurotransmitter acts (CHI PDF p. 59).'],
+     mf:['Myofibrils','Contractile proteins of the fibre: contraction follows the action potential (CHI PDF p. 61). Schematic.'],
+     mito:['Mitochondria','Organelles of the terminal (schematic, unconfirmed in these books).'],
+     col:['Choline transporter','Choline released into the cleft is taken up by the motor nerve terminal through an active Na⁺-coupled transporter (CHI PDF p. 60-61).']},
+  e:{a:['Presynaptic cell','Neuron whose action potential passes to the other cell. Electrical synapse: unconfirmed in the user\'s books (Pereda 2014, PMC4091911).'],
+     b:['Postsynaptic cell','Receives the current directly through the connexons: unconfirmed in the user\'s books.'],
+     conx:['Gap junctions (connexons)','Each junction is a pair of six-subunit hemichannels docked between the two membranes. Unconfirmed in the user\'s books (Pereda 2014, PMC4091911). No size figures.'],
+     axon:['Axon','Carries the action potential to the presynaptic cell (PRO p. 292 A).'],
+     mito:['Mitochondria','Organelles of the cell (schematic); their presence in this drawing is unconfirmed in the user\'s books.']}},
+ clin:{
+  1:['Drugs and toxins at the synapse','"A large number of drugs and toxins act on synaptic transmission (antidepressants, muscle relaxants, toxic gases, botulinum toxin)" (PRO p. 293 D). Choose below what happens to the synapse.'],
+  2:['Motor end plate','The neuromuscular junction is a synapse much studied as a model of chemical transmission (CHI PDF p. 59). It has a high safety factor (CHI PDF p. 62). Choose below what happens to the synapse: myasthenia, botulinum toxin, curare or an acetylcholinesterase inhibitor.'],
+  3:['No clinical picture in the books','The user\'s books describe neither electrical synapses nor associated clinical pictures: unconfirmed.']},
+ int:{
+  bot:['Botulinum toxin','It blocks acetylcholine release by the nerve terminals; the commonest form of botulism is by eating toxin in contaminated food (CHI PDF p. 62). It is cited among the toxins acting at the synapse (PRO p. 293 D) and for transiently inhibiting the muscles of expression (PRO p. 78). In the image: vesicles dock but do not fuse and the cleft stays empty; the toxin\'s cutting of the SNARE proteins and the flaccid paralysis it causes are not in the books: unconfirmed.'],
+  isrs:['Serotonin reuptake inhibitors','Substances that raise serotonin, such as serotonin reuptake inhibitors (e.g. fluoxetine), raise its concentration in the CNS (CHI PDF p. 788); antidepressants act on synaptic transmission (PRO p. 293 D). In the image: blocked transporter (grey) and the transmitter stays in the cleft. Its effect on the postsynaptic potential: unconfirmed.'],
+  tet:['Tetanus','Tetanus toxin inhibits the release of glycine by the Renshaw cells: inhibition of the motor neuron is lost and tetanic contractions appear (PRO p. 401). In the image (inhibitory synapse): there is no release, the cleft stays empty and there is no IPSP. The toxin\'s molecular mechanism is not in the books: unconfirmed.'],
+  mias:['Myasthenia gravis','Skeletal muscles are weak and tire easily: circulating antibodies form against the nicotinic acetylcholine receptors, destroying some and removing others by endocytosis (CHI PDF p. 62). In the image: receptors are missing (three of six), the remaining ones carry antibodies and the end-plate potential is smaller. The same text says severe cases can die from paralysis of the respiratory muscles (CHI PDF p. 62).'],
+  cur:['Curare','Curare and curare-like substances stop impulses passing from the end plate to the muscle because they block the action of acetylcholine on its receptor (CHI PDF p. 62). In the image: the blocker (grey) occupies the receptor; acetylcholine arrives and the channel does not open.'],
+  ache:['Acetylcholinesterase inhibitors','Neostigmine, physostigmine and diisopropyl fluorophosphate inactivate acetylcholinesterase: acetylcholine accumulates and causes repeated stimulation of the fibre and spasm, even with few impulses (CHI PDF p. 62-63). In the image: blocked enzyme (dark), acetylcholine that persists and open receptors. Methacholine, carbachol and nicotine are also not destroyed by the enzyme (CHI PDF p. 62).']}}
+};
+const L=()=>T[LANG];
+const VK={1:'q',2:'p',3:'e'};
+const INTS={1:['nor','bot','isrs','tet'],2:['nor','mias','bot','cur','ache'],3:['nor']};
+/* ───── escena ───── */
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:/[?&]qa\b/.test(location.search)});
+R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.95;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.5,4000);
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x1a1426,0.5));
+const key=new THREE.DirectionalLight(0xfff2e6,0.85);scene.add(key);const rim=new THREE.DirectionalLight(0x93c5fd,0.55);scene.add(rim);
+const U={uB:{value:-1e4},uBW:{value:9},uDep:{value:0},uGlow:{value:new THREE.Color(0xfff3a0)},uCa:{value:0},uPost:{value:new THREE.Color(0,0,0)},uConx:{value:0},uZc:{value:1e4}};
+function patch(mat,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+  sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWp=(modelMatrix*vec4(position,1.)).xyz;');
+  let f='varying vec3 vWp;uniform float uB;uniform float uBW;uniform float uDep;uniform vec3 uGlow;uniform float uCa;uniform vec3 uPost;uniform float uConx;uniform float uZc;\n'+sh.fragmentShader;
+  let g='';
+  if(kind==='ap')g='float d=(vWp.x-uB);float a=exp(-d*d/(uBW*uBW));totalEmissiveRadiance+=uGlow*(a*1.5+uDep*0.5);';
+  if(kind==='cah')g='totalEmissiveRadiance+=vec3(.1,.75,1.)*uCa*1.5;';
+  if(kind==='post')g='totalEmissiveRadiance+=uPost;';
+  if(kind==='conx')g='totalEmissiveRadiance+=vec3(.1,.8,.9)*uConx*.7;';
+  if(kind==='cut')f=f.replace('void main() {','void main() {\n if(vWp.z>uZc)discard;');
+  sh.fragmentShader=f.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+g);};
+  mat.customProgramCacheKey=()=>'sin'+kind;}
+const M={},PM={},TPL={};   // M[nombre] = Mesh; PM = datos del json; TPL = geometrías de las plantillas
+let DATA=null,dirty=true,selK=null,SIT=null;
+const ST={t:0,run:false,stop:0,spd:1,slow:false};
+let INT='nor',MODO='exc';
+const ROLK={ap:'ap',ap2:'ap',cah:'cah',post:'post',post2:'post',conx:'conx',schwann:'cut'};
+function mkMat(nombre,p){const col=new THREE.Color(p.c).convertSRGBToLinear();const m=new THREE.MeshStandardMaterial({color:col,roughness:.5,metalness:0,side:THREE.DoubleSide});
+  if(p.op<1){m.transparent=true;m.opacity=p.op;m.depthWrite=false;}
+  if(p.rol==='ves'||p.rol==='reserva'){m.emissive=new THREE.Color(0x4a3a08);}
+  if(p.rol==='rec'||p.rol==='g'||p.rol==='mito')m.emissive=new THREE.Color(0x1a1230);
+  if(ROLK[p.rol])patch(m,ROLK[p.rol]);
+  m.userData.col=col.clone();return m;}
+/* ───── órbita ───── */
+const orb={th:.1,ph:1.36,r:300,tx:0,ty:0,tz:0};
+const FITP={1:['s1_boton','s1_espina','s1_astrocito'],2:['s2_boton','s2_sarcolema','s2_schwann'],3:['s3_celula_a','s3_celula_b']};
+function fit(){const b=new THREE.Box3();for(const n of FITP[VIEW]){const m=M[n];if(m)b.union(new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).translate(m.position));}if(b.isEmpty())return;
+  const c=b.getCenter(new THREE.Vector3());orb.tx=c.x;orb.ty=c.y;orb.tz=c.z;orb.th=.08;orb.ph=1.5;
+  const tg=Math.tan(cam.fov*Math.PI/360),H=cv.clientHeight||1,top=1-2*($('top').offsetHeight+8)/H,bot=-1+2*($('esc').offsetHeight+18)/H;
+  let bx0=b.min.x,bx1=b.max.x;if(cv.clientWidth<=520){const sz=b.getSize(new THREE.Vector3()),w2=sz.x*.6;bx0=c.x-w2/2;bx1=c.x+w2/2;}
+  const cs=[];for(const x of [bx0,bx1])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])cs.push(new THREE.Vector3(x,y,z));
+  orb.r=Math.max(b.getSize(new THREE.Vector3()).length(),10);
+  for(let it=0;it<8;it++){cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+    let mx=0,y0=9,y1=-9;for(const v of cs){const p=v.clone().project(cam);mx=Math.max(mx,Math.abs(p.x));y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
+    const f=Math.max(mx/.72,(y1-y0)/(top-bot)/.97);orb.r*=f;const mid=(y0+y1)/2,fm=(top+bot)/2;orb.ty-=(fm-mid)*orb.r*tg*.9/f;}
+  dirty=true;lbDirty=true;}
+const P=new Map();let pd=0,moved=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY,e.button]);moved=0;});
+cv.addEventListener('pointerup',e=>{if(P.has(e.pointerId)&&P.size===1&&moved<5)pick(e);P.delete(e.pointerId);pd=0;});cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);pd=0;});
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);p[0]=e.clientX;p[1]=e.clientY;
+  if(P.size>=2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)orb.r*=pd/d;pd=d;}
+  else if(p[2]===2||e.shiftKey){const k=orb.r*.0016;const c=Math.cos(orb.th),s=Math.sin(orb.th);orb.tx-=dx*k*c;orb.tz+=dx*k*s;orb.ty+=dy*k;}
+  else{orb.th-=dx*.008;orb.ph=Math.min(2.9,Math.max(.25,orb.ph-dy*.008));}
+  orb.r=Math.min(2400,Math.max(8,orb.r));dirty=true;lbDirty=true;});
+cv.addEventListener('wheel',e=>{e.preventDefault();orb.r=Math.min(2400,Math.max(8,orb.r*Math.exp(e.deltaY*.0012)));dirty=true;lbDirty=true;},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const RC=new THREE.Raycaster(),V=new THREE.Vector3();
+const visP=m=>m.visible&&PM[m.name].v===VIEW&&m.scale.x>.02&&m.scale.y>.02;
+/* pieza de rótulo: el cortado del SNARE sustituye al completo cuando la toxina lo corta */
+function pieceOf(p){if(/_snare_[abc]$/.test(p)&&botCut())return p+'_roto';return p;}
+function pick(e){const r=cv.getBoundingClientRect();RC.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);
+  const ms=Object.values(M).filter(visP);const h=RC.intersectObjects(ms,false);if(!h.length)return;
+  const nom=h[0].object.name.replace('_roto',''),q=DATA.rot.find(q=>q.v===VIEW&&q.p===nom);if(q)select(q.k);}
+/* ───── rótulos: un vértice visible de su propia pieza, sin pisarse ───── */
+let lbDirty=true,LB=[];const svg=document.querySelector('#lbs svg');
+function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.innerHTML='';
+  const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16,items=[];
+  cam.updateMatrixWorld();const cp=cam.position;
+  for(const q of DATA.rot){if(q.v!==VIEW)continue;const pn=pieceOf(q.p),m=M[pn];if(!m||!visP(m))continue;
+    const pos=m.geometry.attributes.position,n=pos.count,t=new THREE.Vector3(...q.q),mp=m.position;
+    const sc=[];for(let i=0;i<n;i+=1){const dx=pos.getX(i)*m.scale.x+mp.x-t.x,dy=pos.getY(i)*m.scale.y+mp.y-t.y,dz=pos.getZ(i)*m.scale.z+mp.z-t.z;sc.push([dx*dx+dy*dy+dz*dz,i]);}
+    sc.sort((a,b)=>a[0]-b[0]);let best=null;const blk=Object.values(M).filter(o=>visP(o)&&!(PM[o.name].op<1));
+    for(let c=0;c<Math.min(400,sc.length)&&!best;c++){const i=sc[c][1];V.set(pos.getX(i)*m.scale.x+mp.x,pos.getY(i)*m.scale.y+mp.y,pos.getZ(i)*m.scale.z+mp.z);const d=V.distanceTo(cp);
+      const pr=V.clone().project(cam);if(pr.z>1||Math.abs(pr.x)>.97)continue;const sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;if(sy<topM||sy>H-botM)continue;
+      RC.set(cp,V.clone().sub(cp).normalize());RC.far=d+.01;const h=RC.intersectObjects(blk,false);
+      if(h.length&&h[0].distance<d-.35&&h[0].object!==m)continue;if(h.length&&h[0].object===m&&h[0].distance<d-.35)continue;
+      best={sx,sy,key:q.k,piece:pn};}
+    if(best)items.push(best);}
+  const mid=W/2,Lf=items.filter(a=>a.sx<mid).sort((a,b)=>a.sy-b.sy),Rt=items.filter(a=>a.sx>=mid).sort((a,b)=>a.sy-b.sy);
+  const lo=topM,hi=H-botM-4,paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,Math.max(Lf.length,Rt.length))));
+  const place=(arr,left)=>{let last=lo-paso;for(const a of arr){a.ly=Math.max(a.sy,last+paso);last=a.ly;}
+    for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-paso;if(arr[i].ly>lim)arr[i].ly=lim;}
+    for(const a of arr)a.left=left;};
+  place(Lf,true);place(Rt,false);
+  const cruza=(a,b)=>{const ax=a.sx,bx=b.sx;const s=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const xe=a.left?6+80:W-6-80;const A1=[ax,a.sy],A2=[xe,a.ly],B1=[bx,b.sy],B2=[xe,b.ly];
+    return s(A1,A2,B1)*s(A1,A2,B2)<0&&s(B1,B2,A1)*s(B1,B2,A2)<0;};
+  for(const arr of [Lf,Rt])for(let it=0;it<30;it++){let sw=false;for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)if(cruza(arr[i],arr[j])){const t=arr[i].ly;arr[i].ly=arr[j].ly;arr[j].ly=t;sw=true;}if(!sw)break;}
+  const nm=k=>L().fi[VK[VIEW]][k][0];
+  for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.top=a.ly+'px';
+    $('lbs').appendChild(el);const w=el.offsetWidth,x=a.left?6:W-6-w;el.style.left=x+'px';a.w=w;
+    el.onclick=()=>select(a.key);LB.push({el,a});
+    const ex=a.left?x+w:x,ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',a.sx);ln.setAttribute('y1',a.sy);ln.setAttribute('x2',ex);ln.setAttribute('y2',a.ly);svg.appendChild(ln);
+    const ci=document.createElementNS('http://www.w3.org/2000/svg','circle');ci.setAttribute('cx',a.sx);ci.setAttribute('cy',a.sy);ci.setAttribute('r',3);ci.setAttribute('class','pt');svg.appendChild(ci);}
+  window.__lb=LB.map(l=>({k:l.a.key,pieza:l.a.piece,sx:l.a.sx,sy:l.a.sy,x:l.el.offsetLeft,y:l.el.offsetTop,w:l.el.offsetWidth,h:l.el.offsetHeight}));}
+/* ───── interfaz ───── */
+const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);},cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const curStep=()=>Math.min(NP[VIEW],Math.max(1,Math.ceil((ST.t-1e-6)/D)||1));
+function select(k){selK=k;ui(false);lbDirty=true;}
+function ui(full=true){document.documentElement.lang=LANG;const t=L();$('ttl').textContent=t.ttl;$('esc').textContent=innerWidth<=700?t.esc2:t.esc;$('load').textContent=DATA?'':t.carga;
+  const vw=$('vw');vw.innerHTML='';t.views.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',i+1===VIEW);if(i+1===VIEW)b.className='on';b.onclick=()=>setView(i+1);vw.append(b);});
+  const np=NP[VIEW],k=curStep(),ps=t.pasos[VIEW][k-1];
+  let s='<h2>'+t.views[VIEW-1]+'</h2><div class="sub">'+(VIEW===1?(MODO==='exc'?t.exc:t.inh):'')+'</div>';
+  s+='<div id="tl"><button id="bAt" type="button">'+t.atras+'</button><button id="bPa" type="button">'+t.paso+'</button><button id="bPl" type="button" class="'+(ST.run?'on':'')+'">'+(ST.run?t.pausa:t.play)+'</button><button id="bLe" type="button" class="'+(ST.slow?'on':'')+'" aria-pressed="'+ST.slow+'">'+t.lento+'</button></div>';
+  s+='<div id="tl2" style="display:flex;gap:5px;flex-wrap:wrap">'+Array.from({length:np},(_,i)=>'<button type="button" class="chip'+(i+1===k?' on':'')+'" data-k="'+(i+1)+'" aria-label="'+t.pasos[VIEW][i][0]+'">'+(i+1)+'</button>').join('')+'</div>';
+  s+='<div id="paso"><b>'+k+'/'+np+' · '+ps[0]+'</b><br>'+ps[1]+'<span class="ci">'+ps[2]+'</span></div>';
+  if(VIEW===1)s+='<div id="ints"><span class="lab">'+t.modo+':</span><button type="button" data-mo="exc" class="'+(MODO==='exc'?'on':'')+'">'+t.exc+'</button><button type="button" data-mo="inh" class="'+(MODO==='inh'?'on':'')+'">'+t.inh+'</button></div>';
+  if(VIEW<3)s+='<div id="ints"><span class="lab">'+t.intl+':</span>'+INTS[VIEW].map(i=>'<button type="button" data-i="'+i+'" class="'+(INT===i?'on':'')+'">'+t.ints[i]+'</button>').join('')+'</div>';
+  s+='<canvas id="chart" width="360" height="96"></canvas><div id="chartT">'+t.chT+' · <b style="color:#fde047">'+(MODO==='exc'||VIEW!==1?t.chE:t.chI)+'</b></div>';
+  if(selK&&t.fi[VK[VIEW]][selK]){const f=t.fi[VK[VIEW]][selK];s+='<div class="ficha"><b>'+f[0]+'</b><br>'+f[1]+'</div>';}else s+='<div class="cita">'+t.nolab+'</div>';
+  const c=INT!=='nor'&&t.int[INT]?t.int[INT]:t.clin[VIEW];s+='<div class="clin" id="clin"><b>'+t.cl+' · '+c[0]+'</b><br>'+c[1]+'</div><div class="pend">'+t.pend+'</div><div class="src">'+t.esc+' '+t.src+'</div>';
+  $('side').innerHTML=s;
+  $('bAt').onclick=()=>goStep(k-1);$('bPa').onclick=()=>goStep(k+1);$('bPl').onclick=()=>{if(ST.run){ST.run=false;}else{if(ST.t>=np*D-.01)ST.t=0;ST.run=true;ST.stop=np*D;}ui(false);};
+  $('bLe').onclick=()=>{ST.slow=!ST.slow;ui(false);};
+  document.querySelectorAll('#tl2 .chip').forEach(b=>b.onclick=()=>goStep(+b.dataset.k));
+  document.querySelectorAll('#ints [data-i]').forEach(b=>b.onclick=()=>setInt(b.dataset.i));document.querySelectorAll('#ints [data-mo]').forEach(b=>b.onclick=()=>setModo(b.dataset.mo));
+  $('bAt').disabled=k<=1&&ST.t<=0;$('bPa').disabled=k>=np&&ST.t>=np*D-.01;
+  dirty=true;}
+/* ir a un paso: se coloca al principio del paso y se reproduce hasta su final */
+function goStep(k){const np=NP[VIEW];k=cl(k,1,np);ST.t=(k-1)*D;ST.stop=k*D;ST.run=true;ui(false);}
+function setInt(i){INT=i;if(i==='tet')MODO='inh';else if(VIEW===1&&MODO==='inh'&&i!=='nor'&&i!=='tet'&&i!=='bot'&&i!=='isrs')MODO='exc';ui(false);lbDirty=true;recolor();}
+function setModo(m){MODO=m;if(m==='exc'&&INT==='tet')INT='nor';ui(false);recolor();}
+function setView(v){VIEW=v;selK=null;INT='nor';ST.t=NP[v]*D;ST.run=false;for(const n in M)M[n].visible=PM[n].v===v;recolor();aplica();fit();ui();}
+/* estado de la intervención */
+const botCut=()=>INT==='bot'&&ST.t>=2*D-.01;
+function recolor(){for(const n in M){const m=M[n].material;if(!m.userData.col)continue;let c=m.userData.col;const p=PM[n];
+  if(p.rol==='trans'&&INT==='isrs')c=new THREE.Color(0x6b7280).convertSRGBToLinear();
+  if(p.rol==='ache'&&INT==='ache')c=new THREE.Color(0x0b2f2c).convertSRGBToLinear();
+  m.color.copy(c);}dirty=true;}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(DATA)fit();lbDirty=true;dirty=true;}
+addEventListener('resize',size);
+/* ───── partículas (instanciadas desde plantillas del glb) ───── */
+const dum=new THREE.Object3D(),CO=new THREE.Color();
+let IM=null,MM=null,AM=null,TM=null,BM=null;const NI=160,NM=36;
+function mkInst(tpl,n,col){const g=TPL[tpl];const m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35,emissive:col,emissiveIntensity:.14}),n);m.frustumCulled=false;for(let i=0;i<n;i++){dum.position.set(0,-1e3,0);dum.scale.setScalar(.0001);dum.updateMatrix();m.setMatrixAt(i,dum.matrix);m.setColorAt(i,CO.set(col));}m.instanceMatrix.needsUpdate=true;scene.add(m);return m;}
+function setI(m,i,p,s,col,rx=0,rz=0){dum.position.set(p[0],p[1],p[2]);dum.rotation.set(rx,0,rz);dum.scale.setScalar(Math.max(s,1e-4));dum.updateMatrix();m.setMatrixAt(i,dum.matrix);if(col!==undefined){CO.set(col);m.setColorAt(i,CO);}}
+const rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x);};
+const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const u=(k)=>cl((ST.t-(k-1)*D)/D);         // avance (0–1) del paso k
+let PSP=0,PSPS=1;                           // valor del potencial postsináptico en este instante y signo
+/* ───── el modelo del tiempo: todo es función pura de ST.t ───── */
+function aplica(){if(!DATA||!IM||!TM)return;const v=VIEW,pre=v===1?'s1_':v===2?'s2_':'s3_';
+  const exc=v!==1||MODO==='exc',cNT=exc?0xfde047:0x5eead4,cIon=exc?0xe2e8f0:0x5eead4;
+  const bot=INT==='bot'||INT==='tet',cur=INT==='cur',ache=INT==='ache',isrs=INT==='isrs',mias=INT==='mias';
+  const np=NP[v];
+  /* potencial de acción: banda que avanza por x */
+  const x0=v===2?-145:-135,x1=v===3?20:70;
+  if(v<3){const u1=u(1);U.uB.value=ST.t<D?x0+(x1-x0)*u1:-1e4;U.uDep.value=ST.t>=D?cl(1-u(2)*1.4)*0.75+ (ST.t<D?0:0):(ST.t>0?u1*.0:0);}
+  else{const u1=u(1);U.uB.value=ST.t<D?x0+(x1-x0)*u1:-1e4;U.uDep.value=ST.t>=D?cl(1-u(2)*1.2)*.8:0;}
+  /* canales de calcio */
+  const caOpen=v<3?(ST.t<D?0:ease(u(2)*3.5)*(1-ease((u(5)-.1)*2))):0;U.uCa.value=caOpen;
+  /* vesículas, SNARE, poros */
+  const ves=SIT['ves'+v]||[];const fus=[];
+  ves.forEach((s,k)=>{const m=M[s.n],sn=M[s.snare],snr=M[s.snare+'_roto'],po=M[s.poro];
+    const dk=k*.12,uu3=cl((u(3)-dk)/.75),bobT=ST.t*1.7+k*2;
+    let y=ST.t<2*D?s.yh+Math.sin(bobT)*.7:s.yh+(s.yd-s.yh)*ease(uu3);if(ST.t>=3*D)y=s.yd+(bot?Math.sin(bobT)*.25:0);
+    m.position.set(s.x,y,s.z);
+    const s4=u(4),dk4=k*.08,uf=bot?0:cl((s4-dk4)/.8);const omg=ease(uf*2),fu=ease(uf*2-1);
+    m.morphTargetInfluences[0]=omg*(1-fu);m.morphTargetInfluences[1]=fu;fus.push({omg,fu,y});
+    const gap=y-s.r-s.ym,esc=ST.t<2*D?.45:.45+(gap/7-.45)*ease(cl((ST.t-2*D)/D*1.0)) ;
+    const sy=ST.t>=3*D?Math.max(.05,gap/7*(1-fu*.9)):esc;
+    const cutNow=INT==='bot'&&ST.t>=2*D-.01;
+    sn.visible=!cutNow&&PM[s.snare].v===v;snr.visible=cutNow&&PM[s.snare].v===v;sn.scale.set(1,sy,1);snr.scale.set(1,Math.max(sy,.5),1);
+    const pv=Math.max(0,Math.min(1,omg*(1-fu)*1.2));po.scale.set(Math.max(pv,.001),Math.max(pv,.001),Math.max(pv,.001));po.visible=PM[s.poro].v===v&&pv>.01;});
+  /* receptores */
+  const rec=v===1?SIT.ri:v===2?SIT.rn:[];const rms=v===1?SIT.rm:[];let nOpen=0,nRec=0;const opens=[];
+  const hidden=mias?[1,3,5]:[];
+  rec.forEach((r,k)=>{const m=M[r.n];m.visible=PM[r.n].v===v&&!(v===2&&hidden.includes(k));const gone=v===2&&hidden.includes(k);
+    let o=ease((u(5)-.5-.08*(k%3))/.22);if(ST.t<4*D)o=0;if(ST.t<=4*D+1e-6)o=0;
+    if(!(ache||isrs))o*=1-ease((u(7)-.4)/.35);if(bot||cur)o=0;if(gone)o=0;
+    if(INT==='mias'&&v===2){}
+    m.morphTargetInfluences[0]=o;m.material.emissive.setRGB(.45*o,.3*o,.85*o);opens.push(gone?-1:o);if(!gone){nRec++;nOpen+=o;}});
+  rms.forEach((r,k)=>{M[r.n].material.emissive.setRGB(.5*(ST.t>=5*D?1:0)*ease((u(5)-.62)/.3)*(bot||cur?0:1),.1,.3*ease((u(5)-.62)/.3)*(ST.t>=5*D?1:0));const g=M[r.g];const d=ease((u(5)-.62-.1*k)/.3)*(ST.t<4*D?0:1)*(1-ease((u(7)-.45)/.35));const dd=(bot||cur)?0:d;
+    const p=lerp3(r.g0,r.efector,dd);g.position.set(p[0],p[1],p[2]);nOpen+=dd*.5;nRec+=.5;});
+  /* potencial postsináptico */
+  const base=(nRec?nOpen/(v===1?(SIT.ri.length+.5*rms.length):v===2?SIT.rn.length:1):0);PSPS=exc?1:-1;
+  let pv=base;
+  if(v===3){pv=ease((u(3)-.1)/.7)*(1-0);}
+  PSP=pv*PSPS;
+  const pc=exc?[.6,.45,.05]:[.1,.25,.8];U.uPost.value.setRGB(pc[0]*pv*.75,pc[1]*pv*.75,pc[2]*pv*.75);
+  /* conexones */
+  U.uConx.value=v===3?ease(u(2)*3)*(1-0):0;
+  /* iones y moléculas */
+  let ni=0;const ionS=(p,s,c,rx,rz)=>{if(ni<NI){setI(IM,ni,p,s,c,rx,rz);}ni++;};
+  const hideAllIons=()=>{};
+  if(v<3){
+    const cas=v===1?SIT.ca:SIT.ca2;
+    for(let i=0;i<24;i++){const ch=cas[i%cas.length],vs=ves[i%ves.length];const dl=(i*.37)%1*.9;let s=0,p=[0,-1e3,0];
+      const t2=ST.t<D?-1:(ST.t-D)/D;const pr=cl((t2-dl*.5)/.5);
+      if(ST.t>=D&&pr>0){const a=[ch[0],ch[1]-12,ch[2]],b=[ch[0],ch[1]+.5,ch[2]],c=[vs.x+(rnd(i,1)-.5)*7,vs.ym+5.5+rnd(i,2)*3,vs.z+(rnd(i,3)-.5)*6];
+        p=pr<.55?lerp3(a,b,pr/.55):lerp3(b,c,ease((pr-.55)/.45));s=1.35;
+        if(ST.t>=3*D){const w=ST.t*1.3+i;p=[c[0]+Math.sin(w)*.8,c[1]+Math.cos(w*1.3)*.6,c[2]+Math.sin(w*.7)*.6];}}
+      const fade=1-ease((ST.t-(4*D+.3*D))/(D*.6));ionS(p,s*fade,0x22d3ee);}
+    ni=24;
+  }else for(let i=0;i<24;i++)setI(IM,i,[0,-1e3,0],0,0xffffff);
+  /* moléculas del neurotransmisor */
+  const molHide=i=>setI(MM,i,[0,-1e3,0],.0001);let nm=0;const NMo=v===3?0:NM;
+  const nVes=ves.length||1,recs=v===1?SIT.ri.map(r=>({s:r.sitio,k:'ri'})).concat(SIT.rm.map(r=>({s:r.sitio,k:'rm'}))):v===2?SIT.rn.map((r,k)=>({s:r.sitio,k:'ri',gone:hidden.includes(k)})):[];
+  const okRec=recs.map((r,i)=>({r,i})).filter(o=>!o.r.gone);
+  const ach=v===2?SIT.ache:[],trs=v===1?SIT.trp.concat(SIT.tra):(v===2?SIT.trp2:[]);
+  const colinas=[];
+  for(let i=0;i<NMo;i++){const q=i%nVes,vs=ves[q];if(!vs){molHide(i);continue;}
+    const f=fus[q]||{y:vs.yd},rd=.3+(rnd(i,4)*.25),inV=[vs.x+(rnd(i,5)-.5)*5,f.y+(rnd(i,6)-.5)*4-.6,vs.z+(rnd(i,7)-.5)*5];
+    const wob=(T,a)=>[Math.sin(ST.t*1.5*a+i)*.5,Math.cos(ST.t*1.2*a+i*2)*.4,Math.sin(ST.t*1.1*a+i*3)*.5];
+    const tr=bot?0:cl((u(4)-rd)/.4)+(ST.t>=4*D?1e3:0);let p,s=1,col=cNT;
+    const exit=[vs.x,vs.ym,vs.z],C=[vs.x+(rnd(i,8)-.5)*24,(rnd(i,9)-.5)*3,vs.z+(rnd(i,10)-.5)*14];
+    const wand=()=>{const ramp=ease((ST.t-4*D-D*.5)/(D*.8));return [C[0]+Math.sin(ST.t*.9+i*1.3)*7*ramp,C[1]+Math.sin(ST.t*1.7+i)*1.3*ramp,C[2]+Math.cos(ST.t*.8+i*.7)*5*ramp];};
+    if(ST.t<4*D||tr<=0){const w=wob(0,1);p=[inV[0]+w[0],inV[1]+w[1],inV[2]+w[2]];
+      if(ST.t<2*D&&false)s=1;}
+    else if(tr<1&&ST.t<4*D+D){p=tr<.45?lerp3(inV,exit,tr/.45):lerp3(exit,C,ease((tr-.45)/.55));}
+    else p=wand();
+    /* unión a receptores (las 12 primeras moléculas, una por receptor abierto) */
+    const tg=okRec[i%okRec.length||0];const bound=i<okRec.length*2&&tg&&!cur&&!bot&&(tg.r.k==='ri'?true:i<okRec.length);
+    const sitio=tg&&tg.r.s;
+    if(ST.t>=4*D&&!bot){
+      if(bound&&sitio&&!cur){const bp=ease((u(5)-.15-.04*(i%6))/.38);const wp=wand();
+        let target=[sitio[0]+((i>=okRec.length)?2.6:-2.6)*(tg.r.k==='ri'?1:0),sitio[1]+.6,sitio[2]];
+        if(ST.t>=5*D)p=lerp3(wp,target,bp);else p=lerp3(wp,target,bp);
+        /* termina: si la intervención no la impide, se suelta y se retira */
+        if(u(7)>0&&ST.t>6*D&&!(ache||isrs)){const ur=ease((u(7)-.08-.03*(i%5))/.2);p=lerp3(target,wand(),ur);}
+        if(ST.t>=6*D&&(ache||isrs)){}
+      }
+      /* retirada: degradación (placa) o recaptación (química) */
+      if(ST.t>6*D&&!(ache||isrs)){const rp=cl((u(7)-.2-.5*rnd(i,11))/.3);
+        if(rp>0&&!(bound&&u(7)<.28)){const dest=v===2?ach[(i*3)%ach.length]:trs[i%trs.length];const from=p;
+          const pp=lerp3(wand(),dest,ease(rp));p=pp;
+          if(rp>=1){if(v===2){s=0;colinas.push({dest,i,q:ease(cl((u(7)-.2-.5*rnd(i,11)-.3)/.3))});}else s=Math.max(0,1-(u(7)-.9)*10)*0+0;}
+          if(v===1&&rp>=1)s=0;}
+      }
+    }
+    if(cur&&ST.t>=4*D){/* los bloqueantes ocupan los sitios; la acetilcolina llega y no se une: vaga por la hendidura y se retira como siempre */
+      if(ST.t>6*D){const rp=cl((u(7)-.2-.5*rnd(i,11))/.3);if(rp>0){const dest=ach[(i*3)%ach.length];p=lerp3(wand(),dest,ease(rp));if(rp>=1){s=0;colinas.push({dest,i,q:ease(cl((u(7)-.2-.5*rnd(i,11)-.3)/.3))});}}}}
+    if(!(ST.t>=4*D&&tr>0)&&bot){s=1;}
+    setI(MM,i,p,s*1.3,cNT);nm++;}
+  for(let i=NMo;i<NM;i++)molHide(i);
+  MM.instanceMatrix.needsUpdate=true;if(MM.instanceColor)MM.instanceColor.needsUpdate=true;
+  /* iones de entrada por los receptores abiertos (Na⁺ / aniones) */
+  rec.forEach((r,k)=>{const o=opens[k];for(let j=0;j<4;j++){const idx=24+k*4+j;let p=[0,-1e3,0],s=0;if(o>.25){const f=(ST.t*.8+j/4+k*.17)%1;p=lerp3(r.boca,r.dentro,f);p[0]+=Math.sin(f*9+j)*.7;p[2]+=Math.cos(f*7+j)*.7;s=1.3*o*Math.min(1,f*5)*Math.min(1,(1-f)*5);}
+      if(IM&&idx<NI)setI(IM,idx,p,s,cIon);}});
+  /* colina (verde) y acetato (gris) que salen de la acetilcolinesterasa; la colina vuelve al terminal */
+  for(let j=0;j<16;j++){const idx=64+j,c=colinas[j];let p=[0,-1e3,0],s=0,col=0x4ade80;
+    if(c){const tp=trs[j%trs.length]||c.dest;if(j%2===0){p=lerp3([c.dest[0],c.dest[1]+1,c.dest[2]],[tp[0],tp[1]-1,tp[2]],ease(c.q));s=Math.max(.001,.85*(c.q<.98?1:0));}else{col=0x9ca3af;p=[c.dest[0]+Math.sin(j)*3*c.q,c.dest[1]-2*c.q,c.dest[2]+Math.cos(j)*3*c.q];s=.8*(1-c.q);}}
+    if(IM)setI(IM,idx,p,s,col);}
+  /* sinapsis eléctrica: iones que cruzan las uniones en hendidura */
+  if(v===3){const cs=SIT.conx;for(let k=0;k<cs.length;k++)for(let j=0;j<4;j++){const idx=84+k*4+j;let p=[0,-1e3,0],s=0;const on=ST.t>=D;if(on){const f=((ST.t-D)*.55+j/4+k*.13)%1;p=[cs[k][0]+Math.sin(f*6+j)*.9,22-44*f,cs[k][2]+Math.cos(f*5+j)*.9];s=1.4*ease(u(2)*4)*Math.min(1,f*6)*Math.min(1,(1-f)*6);}
+      setI(IM,idx,p,s,0xfef08a);}}
+  else for(let idx=84;idx<NI;idx++)setI(IM,idx,[0,-1e3,0],0,0xffffff);
+  if(v!==3)for(let i=0;i<24;i++){}
+  IM.instanceMatrix.needsUpdate=true;if(IM.instanceColor)IM.instanceColor.needsUpdate=true;
+  /* bloqueantes (curare), anticuerpos (miastenia), toxinas (botulínica) */
+  const rv=rec;for(let i=0;i<8;i++){let p=[0,-1e3,0],s=0;if(cur&&v===2&&i<rv.length*1){const r=rv[i%rv.length];p=[r.sitio[0],r.sitio[1]+.5,r.sitio[2]];s=1.35;}setI(BM,i,p,s,0x9ca3af);}
+  BM.instanceMatrix.needsUpdate=true;BM.instanceColor.needsUpdate=true;
+  for(let i=0;i<8;i++){let p=[0,-1e3,0],s=0,rx=0,rz=0;if(mias&&v===2){const ks=[0,2,4];if(i<ks.length*2){const r=rv[ks[i>>1]];const sg=i&1?1:-1;p=[r.sitio[0]+sg*3.2,r.sitio[1]+4.6,r.sitio[2]+1];s=.85;rz=-sg*.45;}}setI(AM,i,p,s,0xf0abfc,rx,rz);}
+  AM.instanceMatrix.needsUpdate=true;AM.instanceColor.needsUpdate=true;
+  for(let i=0;i<4;i++){let p=[0,-1e3,0],s=0;if(bot&&INT==='bot'&&v<3&&ST.t>=2*D-.01&&i<ves.length){const vs=ves[i];const w=Math.sin(ST.t*2+i)*.3;p=[vs.x+5.6,vs.ym+5.2+w,vs.z+1];s=1;}setI(TM,i,p,s,0xa3e635);}
+  TM.instanceMatrix.needsUpdate=true;TM.instanceColor.needsUpdate=true;
+  dirty=true;}
+/* ───── gráfico del potencial postsináptico: se calcula con el mismo modelo, de 4D a 7D ───── */
+function psp(tt){const sv=ST.t;ST.t=tt;aplica();const r=PSP;ST.t=sv;return r;}
+let chCache=null;
+function chart(){const c=$('chart');if(!c||!DATA||!TM)return;const ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);
+  const np=NP[VIEW],a=VIEW===3?0:4*D,b=np*D;ctx.strokeStyle='#334155';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+  ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';ctx.fillText('0',3,H/2-3);ctx.fillText('+',3,12);ctx.fillText('−',3,H-4);
+  const key=VIEW+INT+MODO,N=90;if(!chCache||chCache.key!==key){const sv=ST.t;const arr=[];for(let i=0;i<=N;i++){ST.t=a+(b-a)*i/N;aplica();arr.push(PSP);}ST.t=sv;aplica();chCache={key,arr};}
+  const fr=cl((ST.t-a)/(b-a));ctx.strokeStyle=PSPS>0?'#fde047':'#5eead4';ctx.lineWidth=2;ctx.beginPath();const n=Math.floor(fr*N);
+  for(let i=0;i<=n;i++){const x=i/N*W,y=H/2-chCache.arr[i]*(H/2-12);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+  ctx.fillStyle='#64748b';ctx.fillText(L().chN,W-60,H-4);}
+/* ───── bucle ───── */
+let last=performance.now(),lt=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(ST.run&&DATA&&TM){const prev=curStep();ST.t=Math.min(ST.stop,ST.t+dt*(ST.slow?.35:1)*ST.spd);if(ST.t>=ST.stop-1e-9){ST.run=false;ui(false);lbDirty=true;}else if(curStep()!==prev){ui(false);}dirty=true;}
+  if(DATA&&TM&&(dirty||ST.run))aplica();
+  if(lbDirty&&DATA&&TM&&now-lt>120&&!P.size&&!ST.run){lt=now;layoutLabels();dirty=true;}
+  if(!dirty)return;dirty=false;
+  cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);
+  key.position.copy(cam.position).add(V.set(orb.r*.4,orb.r*.7,orb.r*.2));rim.position.set(-cam.position.x*.6,cam.position.y*.3,-cam.position.z);
+  U.uZc.value=PM&&VIEW===2?26:1e4;
+  R.render(scene,cam);chart();}
+addEventListener('message',e=>{const d=e.data||{};if(d.sinapsis==='lang'){LANG=d.lang==='es'?'es':'en';ui();lbDirty=true;}if(d.sinapsis==='view'&&d.v>=1&&d.v<=3)setView(+d.v);if(d.sinapsis==='step'&&d.s>=1)goStep(+d.s);});
+size();ui();requestAnimationFrame(frame);
+const dl=new THREE.DRACOLoader();dl.setDecoderPath('../draco/');const gl=new THREE.GLTFLoader();gl.setDRACOLoader(dl);
+fetch('sinapsis.json').then(r=>r.json()).then(j=>{DATA=j;SIT=j.sit;Object.assign(PM,j.piezas);
+ gl.load('sinapsis.glb',g=>{g.scene.traverse(o=>{if(!o.isMesh)return;const p=PM[o.name];if(!p)return;if(/^tpl_/.test(o.name)){TPL[o.name]=o.geometry;o.geometry.computeVertexNormals();return;}
+   o.geometry.computeVertexNormals();const m=new THREE.Mesh(o.geometry,mkMat(o.name,p));m.name=o.name;m.position.set(...p.o);m.visible=p.v===VIEW;if(p.op<1)m.renderOrder=2;
+   if(p.mo&&p.mo.length)m.updateMorphTargets();
+   M[o.name]=m;scene.add(m);});
+  IM=mkInst('tpl_ion',NI,0xe2e8f0);MM=mkInst('tpl_molecula',NM,0xfde047);AM=mkInst('tpl_anticuerpo',8,0xf0abfc);TM=mkInst('tpl_toxina',4,0xa3e635);BM=mkInst('tpl_molecula',8,0x9ca3af);
+  const sv=Q.get('s');ST.t=sv?(+sv)*D:NP[VIEW]*D;
+  recolor();aplica();fit();ui();lbDirty=true;window.__listo=true;
+  window.__sin={M,PM,orb,ST,U,fit,camera:cam,setView,select,goStep,setInt,setModo,aplica,get VIEW(){return VIEW;},get INT(){return INT;},get PSP(){return PSP;},D,NP,IM,MM,AM,TM,BM,SIT:()=>SIT};},undefined,e=>{console.error(e);$('load').textContent='⚠';});}).catch(e=>{console.error(e);$('load').textContent='⚠';});
+</script></body></html>

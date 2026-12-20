@@ -72,6 +72,7 @@ const PARTES = [
   ['70g-vision.js', '/* ◆ visión: del ojo a la corteza'],
   ['70h-calloso.js', '/* ◆ cuerpo calloso y comisuras'],
   ['70i-neurona-glia.js', '/* ◆ neurona y glía'],
+  ['70j-sinapsis.js', '/* ◆ sinapsis (B11.4)'],
   ['71-tras-los-modulos.js', '/* ◆ fin de los módulos de articulaciones */'],
   ['80-app-instalable.html', '</script>\n\n<style>'],
 ];
