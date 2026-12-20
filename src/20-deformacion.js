@@ -160,34 +160,52 @@ function digTen(m,jn,W){const u=m.userData;if(!u.c||!DIGT.test(u.c.en))return W;
    estudiantes PDF 673 (sujetan los tendones y evitan que se arqueen); Latarjet PDF 845-846. Pendiente de revisión profesional.
    RETP: las dos bandas; RET_T: tendones que pasan por debajo; RET_MAL: peso del inferior según la fracción dt/(dt+dpie) (0 bajo 0,1 y 1
    desde 0,9; más estrecho, la banda se estiraba ×3,6 junto al maléolo); RET_PIE: huesos del pie de esa fracción; RET_LAT y RET_PROF: huella
-   bajo la banda (de lado y en profundidad, m); RET_IT y RET_SM: pasadas de la extensión armónica y del alisado libre final */
+   bajo la banda (de lado y en profundidad, m); RET_IT y RET_SM: pasadas de la extensión armónica y del alisado libre final.
+   B3.5c (2026-12-20): el peso propio del inferior ya no es esa fracción, que cambiaba a lo ancho de la banda (borde de arriba junto a la
+   tibia, de abajo junto al astrágalo): a 50° de flexión plantar la banda se estiraba de través ×2,7 y se separaba del hueso (p95 24 mm).
+   Ahora es armónico sobre la propia malla entre sus inserciones: 0 en lo que entra en la tibia (maléolo medial) y 1 en lo que queda a
+   menos de RET_ANC de calcáneo, navicular, cuña medial o cuboides (RET_HIT pasadas, partiendo de la fracción), con interpolación lineal
+   (cuerda): el peso cambia a lo largo de la banda y no de través. Los tendones siguen tomando la fracción (retMalW), también para el
+   deslizamiento: con el peso armónico se separaban del hueso 1-2 mm más (medido). Pendiente de revisión profesional */
 const RETP=/^(Superior|Inferior) extensor retinaculum of ankle$/,RET_T=/^(Tibialis anterior muscle|Extensor hallucis longus|Extensor digitorum longus|Tendon of extensor digitorum longus|Fibularis tertius muscle)$/,
-  RET_MAL=[0.1,0.8],RET_PIE=['Calcaneus','Navicular bone','Medial cuneiform bone','Cuboid bone'],RET_LAT=0.0015,RET_PROF=0.02,RET_IT=40,RET_SM=8;
+  RET_MAL=[0.1,0.8],RET_PIE=['Calcaneus','Navicular bone','Medial cuneiform bone','Cuboid bone'],RET_LAT=0.0015,RET_PROF=0.02,RET_IT=40,RET_SM=8,RET_ANC=0.006,RET_HIT=1500,RET_BH=0.01;/* RET_BH: tramo (m, a lo largo de la pierna) en el que la rampa de los tendones pasa de 1 al peso de la banda (retGroup) */
+/* fracción tibia/pie del retináculo inferior (como footW: la distancia a la tibia frente a la de los huesos del pie, sin el astrágalo, que
+   queda debajo de todo). Con la geometría de la banda como clave */
+function retMalW(m,S){const u=m.userData;if(u.rw0G===m.geometry&&u.rw0)return u.rw0;const F=bsdf('Tibia',S),FP=RET_PIE.map(b=>bsdf(b,S)).filter(Boolean);if(!F||!FP.length)return null;
+  const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,out=new Float32Array(n);
+  for(let i=0;i<n;i++){const x=R[i*3],y=R[i*3+1],z=R[i*3+2],d=bsdfAt(F,x,y,z),dt=d===null?0.035:Math.max(0,d);let df=0.035;for(const f of FP){const e=bsdfAt(f,x,y,z);if(e!==null&&e<df)df=Math.max(0,e);}
+    let t=(dt/(dt+df+1e-6)-RET_MAL[0])/RET_MAL[1];out[i]=t<0?0:t>1?1:t*t*(3-2*t);}u.rw0G=m.geometry;return u.rw0=out;}
+/* puntos casi juntos (< 0,6 mm) con el mismo peso: una arista de 0,2 mm entre dos pesos distintos se estiraba ×6 */
+function retNear(R,out){const n=out.length,cs=0.0006,H=new Map(),key=(a,b,c)=>a+','+b+','+c,S=new Float32Array(n),C=new Float32Array(n);
+  for(let i=0;i<n;i++){const k=key(Math.floor(R[i*3]/cs),Math.floor(R[i*3+1]/cs),Math.floor(R[i*3+2]/cs));let l=H.get(k);if(!l)H.set(k,l=[]);l.push(i);}
+  for(let i=0;i<n;i++){const X=Math.floor(R[i*3]/cs),Y=Math.floor(R[i*3+1]/cs),Z=Math.floor(R[i*3+2]/cs);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let c=-1;c<2;c++){const l=H.get(key(X+a,Y+b,Z+c));if(l)for(const j of l)if((R[j*3]-R[i*3])**2+(R[j*3+1]-R[i*3+1])**2+(R[j*3+2]-R[i*3+2])**2<cs*cs){S[i]+=out[j];C[i]++;}}}
+  for(let i=0;i<n;i++)if(C[i]>1)out[i]=S[i]/C[i];}
 function retTen(m,jn,W){const u=m.userData,c=u.c;if(!c||BS(u.sys)!=='muscular')return W;const J=/^(ankle|subt|mdt)_([RL])$/.exec(jn);if(!J||c.side!==(J[2]==='R'?'derecho':'izquierdo'))return W;
   const r=RETP.exec(c.en);
   if(r){if(r[1]==='Superior'){u.W[jn]=null;return null;}if(J[1]!=='ankle')return W;/* subastragalina y mediotarsiana: footW con este peso del tobillo */
-    /* como footW: la fracción de la distancia a la tibia frente a la de los huesos del pie (sin el astrágalo, que queda debajo de todo) */
-    const F=bsdf('Tibia',J[2]),FP=RET_PIE.map(b=>bsdf(b,J[2])).filter(Boolean);if(!F||!FP.length)return W;const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,out=new Float32Array(n);
-    for(let i=0;i<n;i++){const x=R[i*3],y=R[i*3+1],z=R[i*3+2],d=bsdfAt(F,x,y,z),dt=d===null?0.035:Math.max(0,d);let df=0.035;for(const f of FP){const e=bsdfAt(f,x,y,z);if(e!==null&&e<df)df=Math.max(0,e);}
-      let t=(dt/(dt+df+1e-6)-RET_MAL[0])/RET_MAL[1];out[i]=t<0?0:t>1?1:t*t*(3-2*t);}u.W[jn]=out;return out;}
+    const r0=retMalW(m,J[2]);if(!r0)return W;const R=u.rest||m.geometry.attributes.position.array;
+    if(!m.geometry.index){u.W[jn]=r0;return r0;}
+    /* armónico entre las inserciones (ver arriba), partiendo de la fracción */
+    const F=bsdf('Tibia',J[2]),FP=RET_PIE.map(b=>bsdf(b,J[2])).filter(Boolean),T=frxTopo(m),nk=T.ids.length,K=new Map(T.ids.map((v,k)=>[v,k])),fx=new Int8Array(nk).fill(-1);let a=new Float32Array(nk),b=new Float32Array(nk);
+    for(let k=0;k<nk;k++){const v=T.ids[k],x=R[v*3],y=R[v*3+1],z=R[v*3+2];a[k]=r0[v];const dt=bsdfAt(F,x,y,z);if(dt!==null&&dt<0){fx[k]=0;a[k]=0;continue;}for(const f of FP){const e=bsdfAt(f,x,y,z);if(e!==null&&e<RET_ANC){fx[k]=1;a[k]=1;break;}}}
+    for(let it=0;it<RET_HIT;it++){for(let k=0;k<nk;k++){if(fx[k]>=0){b[k]=a[k];continue;}const L=T.NB[k];let sm=0;for(const v of L)sm+=a[K.get(v)];b[k]=L.length?sm/L.length:a[k];}const t=a;a=b;b=t;}
+    const out=new Float32Array(r0.length);for(let i=0;i<out.length;i++)out[i]=a[K.get(T.rep[i])];retNear(R,out);
+    u.W[jn]=out;return out;}/* la cuerda (lin) se pone en deform (u.rinf): con la marca aquí, prep la perdía */
   if(!RET_T.test(c.en)||!m.geometry.index)return W;
   const RT=retFoot(m);if(!RT||!RT.fix.length)return W;
   /* peso de partida en el tobillo: una rampa a lo largo de la pierna, la misma para el vientre y para el tendón suelto del mismo músculo
      (con el peso propio de cada malla, el tendón del extensor largo de los dedos giraba con el pie y su vientre no: se separaban). 1 hasta
      lo más alto de lo que queda bajo el retináculo inferior y 0 desde lo más bajo de lo que queda bajo el superior */
   if(J[1]==='ankle'){const GR=retGroup(m,J[2]);if(GR){const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,B=new Float32Array(n),a=GR.a,p=GR.p;
-    for(let i=0;i<n;i++){const t=(R[i*3]-p.x)*a[0]+(R[i*3+1]-p.y)*a[1]+(R[i*3+2]-p.z)*a[2];let f=(GR.s-t)/(GR.s-GR.i);B[i]=f<0?0:f>1?1:f;}W=B;}}/* rampa lineal: con la curva en S la pendiente del centro estiraba más el tendón */
-  const Wr=RT.ret.map(b=>weightsFor(b,jn)),T=frxTopo(m),K=new Map(T.ids.map((v,k)=>[v,k])),nk=T.ids.length,fx=new Uint8Array(nk);let d=new Float32Array(nk),e=new Float32Array(nk);
+    for(let i=0;i<n;i++){const t=(R[i*3]-p.x)*a[0]+(R[i*3+1]-p.y)*a[1]+(R[i*3+2]-p.z)*a[2];let f=(GR.s-t)/(GR.s-GR.i);B[i]=f<0?0:f<=1?f*GR.wt:t<=GR.i-RET_BH?1:1-(1-GR.wt)*(t-GR.i+RET_BH)/RET_BH;}W=B;}}/* rampa lineal: con la curva en S la pendiente del centro estiraba más el tendón */
+  const Wr=RT.ret.map(b=>J[1]==='ankle'&&/^Inf/.test(b.userData.c.en)?retMalW(b,J[2]):weightsFor(b,jn)),/* B3.5c: del inferior, la fracción (retMalW) */T=frxTopo(m),K=new Map(T.ids.map((v,k)=>[v,k])),nk=T.ids.length,fx=new Uint8Array(nk);let d=new Float32Array(nk),e=new Float32Array(nk);
   /* bajo cada banda, el peso de la banda (el superior va con la tibia: 0) */
   for(const [v,b,q] of RT.fix){const k=K.get(v),w=Wr[b]?Wr[b][q]:0;d[k]=w-(W?W[v]:0);fx[k]=1;}
   for(let it=0;it<RET_IT+RET_SM;it++){const libre=it>=RET_IT;/* al final, unas pasadas sin fijar nada: el borde de la huella no deja escalón */
     for(let k=0;k<nk;k++){if(fx[k]&&!libre){e[k]=d[k];continue;}const L=T.NB[k];let sm=0;for(const v of L)sm+=d[K.get(v)];e[k]=L.length?.5*d[k]+.5*sm/L.length:d[k];}const t=d;d=e;e=t;}
   const n=T.rep.length,out=new Float32Array(n);let any=false;for(let i=0;i<n;i++){const w=(W?W[i]:0)+d[K.get(T.rep[i])];out[i]=w<0?0:w>1?1:w;if(out[i]>0.002)any=true;}
   /* puntos casi juntos (< 0,6 mm) con el mismo peso: una arista de 0,2 mm entre dos pesos distintos se estiraba ×6 */
-  {const R=u.rest||m.geometry.attributes.position.array,cs=0.0006,H=new Map(),key=(a,b,c)=>a+','+b+','+c,S=new Float32Array(n),C=new Float32Array(n);
-    for(let i=0;i<n;i++){const k=key(Math.floor(R[i*3]/cs),Math.floor(R[i*3+1]/cs),Math.floor(R[i*3+2]/cs));let l=H.get(k);if(!l)H.set(k,l=[]);l.push(i);}
-    for(let i=0;i<n;i++){const X=Math.floor(R[i*3]/cs),Y=Math.floor(R[i*3+1]/cs),Z=Math.floor(R[i*3+2]/cs);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let c=-1;c<2;c++){const l=H.get(key(X+a,Y+b,Z+c));if(l)for(const j of l)if((R[j*3]-R[i*3])**2+(R[j*3+1]-R[i*3+1])**2+(R[j*3+2]-R[i*3+2])**2<cs*cs){S[i]+=out[j];C[i]++;}}}
-    for(let i=0;i<n;i++)if(C[i]>1)out[i]=S[i]/C[i];}
+  retNear(u.rest||m.geometry.attributes.position.array,out);
   /* entre las dos bandas el tendón va tenso: interpolación lineal (cuerda) y no en arco alrededor del eje, que lo separaba del hueso */
   if(J[1]==='ankle'){u.lin=u.lin||{};u.lin[jn]=true;}
   u.W[jn]=any?out:null;return u.W[jn];}
@@ -198,23 +216,30 @@ function retTen(m,jn,W){const u=m.userData,c=u.c;if(!c||BS(u.sys)!=='muscular')r
    En la flexión plantar el tendón baja por debajo de la banda superior y el vientre se alarga; en la dorsiflexión sube y se acorta. Se suma
    tras los giros del pie, en el marco de la pierna */
 function retSlide(m,opsM,WsM){const u=m.userData,c=u.c;if(!c||BS(u.sys)!=='muscular'||!RET_T.test(c.en))return null;const S=c.side==='derecho'?'R':'L',k=opsM.findIndex(o=>o.jn==='ankle_'+S);if(k<0||!WsM[k])return null;
-  let D=u.rsl;if(!D||D.g!==m.geometry){const GR=retGroup(m,S);if(!GR)return null;{const rt=meshes.find(b=>b.userData.c&&b.userData.c.side===c.side&&/^Inferior extensor retinaculum of ankle$/.test(b.userData.c.en));if(!rt)return null;const Q=rt.userData.rest||rt.geometry.attributes.position.array,nq=Q.length/3,P=[0,0,0];for(let i=0;i<Q.length;i+=3){P[0]+=Q[i]/nq;P[1]+=Q[i+1]/nq;P[2]+=Q[i+2]/nq;}let bv=0,bd=1e9;for(let i=0;i<nq;i++){const d=(Q[i*3]-P[0])**2+(Q[i*3+1]-P[1])**2+(Q[i*3+2]-P[2])**2;if(d<bd){bd=d;bv=i;}}GR.anc={m:rt,v:bv,P:[Q[bv*3],Q[bv*3+1],Q[bv*3+2]]};GR.top+=GR.i-((P[0]-GR.p.x)*GR.a[0]+(P[1]-GR.p.y)*GR.a[1]+(P[2]-GR.p.z)*GR.a[2]);}const a=GR.a,A=GR.anc,R=u.rest||m.geometry.attributes.position.array,n=R.length/3,h=new Float32Array(n);
-    for(let i=0;i<n;i++){const t=(R[i*3]-A.P[0])*a[0]+(R[i*3+1]-A.P[1])*a[1]+(R[i*3+2]-A.P[2])*a[2],f=t<=0?1:1-t/(GR.top||1);h[i]=f<0?0:f>1?1:f;}D=u.rsl={g:m.geometry,GR,h};}
+  let D=u.rsl;if(!D||D.g!==m.geometry||D.GR&&D.GR.anc&&D.ag!==D.GR.anc.m.geometry){const GR=retGroup(m,S);if(!GR)return null;{const rt=meshes.find(b=>b.userData.c&&b.userData.c.side===c.side&&/^Inferior extensor retinaculum of ankle$/.test(b.userData.c.en));if(!rt)return null;const Q=rt.userData.rest||rt.geometry.attributes.position.array,nq=Q.length/3,P=[0,0,0];for(let i=0;i<Q.length;i+=3){P[0]+=Q[i]/nq;P[1]+=Q[i+1]/nq;P[2]+=Q[i+2]/nq;}let bv=0,bd=1e9;for(let i=0;i<nq;i++){const d=(Q[i*3]-P[0])**2+(Q[i*3+1]-P[1])**2+(Q[i*3+2]-P[2])**2;if(d<bd){bd=d;bv=i;}}GR.anc={m:rt,v:bv,P:[Q[bv*3],Q[bv*3+1],Q[bv*3+2]]};GR.top+=GR.i-((P[0]-GR.p.x)*GR.a[0]+(P[1]-GR.p.y)*GR.a[1]+(P[2]-GR.p.z)*GR.a[2]);}const a=GR.a,A=GR.anc,R=u.rest||m.geometry.attributes.position.array,n=R.length/3,h=new Float32Array(n);
+    for(let i=0;i<n;i++){const t=(R[i*3]-A.P[0])*a[0]+(R[i*3+1]-A.P[1])*a[1]+(R[i*3+2]-A.P[2])*a[2],f=t<=0?1:1-t/(GR.top||1);h[i]=f<0?0:f>1?1:f;}D=u.rsl={g:m.geometry,GR,h,ag:GR.anc.m.geometry};}
   const A=D.GR.anc,au=A.m.userData;let [x,y,z]=A.P;
-  for(let j=0;j<=k;j++){const o=opsM[j];if(!/^(ankle|subt|mdt)_/.test(o.jn)||o.jn.slice(-1)!==S)continue;const Wa=weightsFor(A.m,o.jn),w=Wa?Wa[A.v]:0;if(w<0.001)continue;const lin=!!(au.lin&&au.lin[o.jn])&&w<0.999,th=lin?o.ang:o.ang*w,cc=Math.cos(th),s=Math.sin(th),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z,d=kx*vx+ky*vy+kz*vz;
+  for(let j=0;j<=k;j++){const o=opsM[j];if(!/^(ankle|subt|mdt)_/.test(o.jn)||o.jn.slice(-1)!==S)continue;const fr=/^ankle_/.test(o.jn),Wa=fr?retMalW(A.m,S):weightsFor(A.m,o.jn),w=Wa?Wa[A.v]:0;if(w<0.001)continue;const lin=!fr&&!!(au.lin&&au.lin[o.jn])&&w<0.999,/* B3.5c: en el tobillo, la fracción y en arco (lo de antes); el peso armónico es solo de la banda */th=lin?o.ang:o.ang*w,cc=Math.cos(th),s=Math.sin(th),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z,d=kx*vx+ky*vy+kz*vz;
     const rx=vx*cc+(ky*vz-kz*vy)*s+kx*d*(1-cc)+o.p.x,ry=vy*cc+(kz*vx-kx*vz)*s+ky*d*(1-cc)+o.p.y,rz=vz*cc+(kx*vy-ky*vx)*s+kz*d*(1-cc)+o.p.z;if(lin){x+=(rx-x)*w;y+=(ry-y)*w;z+=(rz-z)*w;}else{x=rx;y=ry;z=rz;}if(o.tr){x+=o.tr.x*w;y+=o.tr.y*w;z+=o.tr.z*w;}}
   const a=D.GR.a,f=(x-A.P[0])*a[0]+(y-A.P[1])*a[1]+(z-A.P[2])*a[2];if(Math.abs(f)<1e-7)return null;const W=WsM[k],n=D.h.length,g=new Float32Array(n);for(let i=0;i<n;i++)g[i]=(1-W[i])*D.h[i];
   return {k,v:[f*a[0],f*a[1],f*a[2]],g};}
 /* alturas (a lo largo de la pierna, desde el tobillo) entre las que va la rampa: las de todas las mallas del mismo músculo */
 function retGroup(m,S){const u=m.userData,c=u.c,sg=SEGS['leg_'+S],J=JOINTS['ankle_'+S];if(!sg||!J)return null;let ax=sg[0].x-sg[1].x,ay=sg[0].y-sg[1].y,az=sg[0].z-sg[1].z;const l=Math.hypot(ax,ay,az)||1;ax/=l;ay/=l;az/=l;if(ay<0){ax=-ax;ay=-ay;az=-az;}
-  const mus=c.en.replace(/^Tendon of /,'').toLowerCase(),p=J.pivot;let ti=-1e9,ts=1e9,tm=-1e9,anc=null;
+  const mus=c.en.replace(/^Tendon of /,'').toLowerCase(),p=J.pivot;let ti=-1e9,ts=1e9,tm=-1e9,anc=null;const TW=[];
   for(const b of meshes){const e=b.userData.c;if(!e||e.side!==c.side||e.en.replace(/^Tendon of /,'').toLowerCase()!==mus||BS(b.userData.sys)!=='muscular'||!b.geometry.index)continue;const P=b.userData.rest||b.geometry.attributes.position.array;
     for(let i=0;i<P.length;i+=3){const t=(P[i]-p.x)*ax+(P[i+1]-p.y)*ay+(P[i+2]-p.z)*az;if(t>tm)tm=t;}const RT=retFoot(b);if(!RT)continue;
-    for(const [v,k] of RT.fix){const t=(P[v*3]-p.x)*ax+(P[v*3+1]-p.y)*ay+(P[v*3+2]-p.z)*az;if(/^Sup/.test(RT.ret[k].userData.c.en)){if(t<ts)ts=t;}else if(t>ti){ti=t;anc={m:b,v,P:[P[v*3],P[v*3+1],P[v*3+2]]};}}}
-  if(!anc)return null;if(ts>1e8)ts=ti+0.02;else if(ts<ti+0.003)ts=ti+0.003;return {a:[ax,ay,az],p,i:ti,s:ts,anc,top:tm-ti};}
+    for(const [v,k] of RT.fix){const t=(P[v*3]-p.x)*ax+(P[v*3+1]-p.y)*ay+(P[v*3+2]-p.z)*az;if(/^Sup/.test(RT.ret[k].userData.c.en)){if(t<ts)ts=t;}else{const w=retMalW(RT.ret[k],S);if(w)TW.push(t,w[RT.fix.find(f=>f[0]===v&&f[1]===k)[2]]);if(t>ti){ti=t;anc={m:b,v,P:[P[v*3],P[v*3+1],P[v*3+2]]};}}}}
+  if(!anc)return null;if(ts>1e8)ts=ti+0.02;else if(ts<ti+0.003)ts=ti+0.003;
+  /* B3.5c: peso de la banda en lo más alto que sujeta el inferior (los 3 mm de arriba, con la fracción retMalW): la rampa baja desde él
+     hasta 0 bajo el superior, y por debajo sube a 1 en RET_BH. Antes empezaba en 1 justo encima de la banda, que pesa ~0,5: un escalón que la
+     extensión armónica no alisaba (alta resolución, dorsiflexión: aristas ×2,3 en el vientre del extensor largo de los dedos) */
+  let sw=0,nw=0;for(let k=0;k<TW.length;k+=2)if(TW[k]>ti-0.003){sw+=TW[k+1];nw++;}
+  return {a:[ax,ay,az],p,i:ti,s:ts,anc,top:tm-ti,wt:nw?sw/nw:1};}
 /* puntos del tendón que quedan debajo de una banda: el vértice de la banda más cercano está encima (a menos de RET_PROF a lo largo de su
    normal y a menos de RET_LAT de lado). Devuelve [vértice soldado, banda, vértice de la banda] */
-function retFoot(m){const u=m.userData;if(u.rtG===m.geometry)return u.rt;const sd=u.c.side,S=sd==='derecho'?'R':'L',sg=SEGS['leg_'+S],J=JOINTS['ankle_'+S],ret=meshes.filter(b=>b.userData.c&&b.userData.c.side===sd&&RETP.test(b.userData.c.en)&&b.geometry.attributes.position);
+function retFoot(m){const u=m.userData,sd=u.c.side,ret=meshes.filter(b=>b.userData.c&&b.userData.c.side===sd&&RETP.test(b.userData.c.en)&&b.geometry.attributes.position);
+  /* B3.5c: la clave lleva también la geometría de cada banda (alta resolución por tandas, swapGeo suelto) */
+  if(u.rtG===m.geometry&&u.rt&&u.rt.gs&&u.rt.gs.length===ret.length&&ret.every((b,i)=>u.rt.ret[i]===b&&u.rt.gs[i]===b.geometry))return u.rt;const S=sd==='derecho'?'R':'L',sg=SEGS['leg_'+S],J=JOINTS['ankle_'+S];
   if(!ret.length||!sg||!J)return null;u.rtG=m.geometry;const T=frxTopo(m),R=u.rest||m.geometry.attributes.position.array,fix=[];
   let ax=sg[0].x-sg[1].x,ay=sg[0].y-sg[1].y,az=sg[0].z-sg[1].z;const l=Math.hypot(ax,ay,az)||1;ax/=l;ay/=l;az/=l;const p=J.pivot;
   /* de cada banda, solo las caras interior y exterior (normal radial respecto al eje de la pierna), con la normal hacia fuera */
@@ -222,12 +247,15 @@ function retFoot(m){const u=m.userData;if(u.rtG===m.geometry)return u.rt;const s
     for(let q=0;q<P.length;q+=3){const t=(P[q]-p.x)*ax+(P[q+1]-p.y)*ay+(P[q+2]-p.z)*az;let rx=P[q]-p.x-t*ax,ry=P[q+1]-p.y-t*ay,rz=P[q+2]-p.z-t*az;const rl=Math.hypot(rx,ry,rz)||1;rx/=rl;ry/=rl;rz/=rl;
       const c=N[q]*rx+N[q+1]*ry+N[q+2]*rz;if(Math.abs(c)<0.6)continue;const sgn=c<0?-1:1;Q.push(P[q],P[q+1],P[q+2]);O.push(N[q]*sgn,N[q+1]*sgn,N[q+2]*sgn);I.push(q/3);}
     return [Q,O,I];});
-  for(const v of T.ids){const x=R[v*3],y=R[v*3+1],z=R[v*3+2];let bd=1e9,bb=-1,bq=-1;
-    for(let b=0;b<RS.length;b++){const P=RS[b][0];for(let q=0;q<P.length;q+=3){const dd=(P[q]-x)**2+(P[q+1]-y)**2+(P[q+2]-z)**2;if(dd<bd){bd=dd;bb=b;bq=q/3;}}}
+  /* B3.5c: rejilla de RET_PROF (antes, fuerza bruta tendón × banda): lo que queda más lejos se descarta igual. Mismo resultado: en caso de
+     empate gana la banda y el vértice de menor índice, como en el recorrido completo */
+  const cs=RET_PROF,G=new Map(),ck=(a,b,c)=>a+','+b+','+c;RS.forEach(([P],b)=>{for(let q=0;q<P.length;q+=3){const k=ck(Math.floor(P[q]/cs),Math.floor(P[q+1]/cs),Math.floor(P[q+2]/cs));let l=G.get(k);if(!l)G.set(k,l=[]);l.push(b,q);}});
+  for(const v of T.ids){const x=R[v*3],y=R[v*3+1],z=R[v*3+2];let bd=1e9,bb=-1,bq=-1;const X=Math.floor(x/cs),Y=Math.floor(y/cs),Z=Math.floor(z/cs);
+    for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const l=G.get(ck(X+i,Y+j,Z+k));if(!l)continue;for(let t=0;t<l.length;t+=2){const b=l[t],q=l[t+1],P=RS[b][0],dd=(P[q]-x)**2+(P[q+1]-y)**2+(P[q+2]-z)**2;if(dd<bd||dd===bd&&(b<bb||b===bb&&q/3<bq)){bd=dd;bb=b;bq=q/3;}}}
     if(bb<0||bd>RET_PROF*RET_PROF)continue;const P=RS[bb][0],N=RS[bb][1],o=bq*3,vx=x-P[o],vy=y-P[o+1],vz=z-P[o+2],a=vx*N[o]+vy*N[o+1]+vz*N[o+2],lat=Math.hypot(vx-a*N[o],vy-a*N[o+1],vz-a*N[o+2]);
     /* debajo: del lado del hueso (normal hacia fuera) y en la vertical de la banda */
     if(a<0.0005&&a>-RET_PROF&&lat<RET_LAT)fix.push([v,bb,RS[bb][2][bq]]);}
-  return u.rt={ret,fix};}
+  return u.rt={ret,fix,gs:ret.map(b=>b.geometry)};}
 function digRank(jn){const r=DIG_J.exec(jn);return r?(r[3]?(r[3]==='cmc'?[1,0]:[1,2]):[+r[2],DIG_RK[r[1]]]):null;}
 /* correa en torno a la articulación: a, eje; d, dirección distal; solo en flexión (palmar, +z). Deja el punto en KXO o devuelve falso.
    B4 (2026-12-18): la pieza (la parte de un dedo) se mueve entera, rígida: gira con la falange distal hasta que su centro C queda por la
@@ -1498,6 +1526,10 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
     const IB=m.userData.sys==='insercion'?insBones(m):null,PAT=IB&&IB.uno&&IB.uno.userData.c.en==='Patella',TAL=m.userData.c&&(m.userData.c.en==='Talus'||(IB&&IB.uno&&IB.uno.userData.c.en==='Talus'));const opsM=!GG&&(ops._ank!==undefined?ops._ank:(ops._ank=ops.some(o=>/^ankle_/.test(o.jn))))/* W9: una vez por postura */?ops.flatMap(o=>{if(!/^ankle_/.test(o.jn))return [o];const sp=o._as||(o._as=ankleSplit(o));/* una vez por postura, no por pieza */return TAL?[sp.tw]:[sp.md,sp.sw,sp.tw].filter(x=>x.ang>1e-6||x===sp.tw);}):ops;
     const WsM=opsM===ops?Ws:opsM.map(o=>weightsFor(m,o.jn));
     const u=m.userData,g=m.geometry,pa=g.attributes.position,na=g.attributes.normal;const ARC=!u.arcm&&/pectoralis major/i.test(u.c.en);/* el pectoral mayor gira en arco alrededor del hombro: la interpolación lineal lo aplastaba contra el tórax en la elevación máxima */const LINs=opsM.map(o=>!!(u.lin&&u.lin[o.jn])&&!(ARC&&/^shoulder/.test(o.jn)));
+    /* B3.5c: retináculo inferior: en la flexión plantar, su peso armónico con interpolación lineal (cuerda); en la flexión dorsal: la fracción tibia/pie y en arco, como los tendones que tiene debajo (con el peso
+       armónico de la flexión plantar se metía bajo ellos, hasta 4,5 mm, medido). En 0° los dos repartos dan la misma postura: sin salto */
+    if(u.rinf===undefined)u.rinf=!!u.c&&/^Inferior extensor retinaculum of ankle$/.test(u.c.en);
+    if(u.rinf)for(let k=0;k<opsM.length;k++){const o=opsM[k];if(!/^ankle_/.test(o.jn))continue;LINs[k]=true;if(-o.ax.x*Math.sin(o.ang)>0){const r=retMalW(m,o.jn.slice(-1));if(r){WsM[k]=r;LINs[k]=false;}}}
     if(!u.rest){u.rest=pa.array.slice();u.restN=na.array.slice();}
     const R=u.rest,RN=u.restN,P=pa.array,N=na.array,n=R.length/3;
     /* músculos del hombro por fibra: cada punto se desplaza la fracción de su fibra del desplazamiento de la inserción (la fibra sigue recta del origen a la inserción); solo junto al tendón gira con el hueso */

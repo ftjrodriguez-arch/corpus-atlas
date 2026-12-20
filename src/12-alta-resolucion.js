@@ -8,8 +8,10 @@ let autoHR=store.get('autoHR',true);
    reparto del pectoral guardado con la malla normal se aplicaba a la de alta resolución, que tiene más puntos: salían posiciones NaN
    y el músculo se dibujaba como tiras enormes. Además, la forma dependía de lo que se hubiera movido antes de que llegara */
 var BONEV=0,BONEV0=0,GEOV=0;
-function softReset(u){for(const k of ['shS','arcm','mp','mf','hq','lhD0','lhA','fpB','fpG','frx','frxQ','kxT','kxG','kxB','kxBG','kxM','kxV','kxVG','kxC','rsG','gb','ach','home','gxFar','insG','insB','dpG','dp','dtG','dt','rtG','rt','pxG','px','kx4','kx4G','bp'])delete u[k];u.W={};u.lin={};}
-function geoChanged(m){GEOV++;softReset(m.userData);if(BS(m.userData.sys)==='oseo')BONEV++;}
+function softReset(u){for(const k of ['shS','arcm','mp','mf','hq','lhD0','lhA','fpB','fpG','frx','frxQ','kxT','kxG','kxB','kxBG','kxM','kxV','kxVG','kxC','rsG','gb','ach','home','gxFar','insG','insB','dpG','dp','dtG','dt','rtG','rt','pxG','px','kx4','kx4G','bp','rsl','rw0','rw0G'])delete u[k];u.W={};u.lin={};}
+function geoChanged(m){GEOV++;softReset(m.userData);if(BS(m.userData.sys)==='oseo')BONEV++;
+  /* B3.5c: los pesos y el deslizamiento de los tendones extensores del tobillo dependen de la malla de los retináculos (retFoot, retMalW, retSlide) */
+  const c=m.userData.c;if(c&&RETP.test(c.en))for(const t of meshes){const e=t.userData.c;if(e&&e.side===c.side&&RET_T.test(e.en))softReset(t.userData);}}
 function boneReset(){GEOV++;BONEV0=BONEV;STC=null;STC_C.clear();for(const o of [BSDF,HUMHEAD,BONEH,GX,ITB_G,LH_B])for(const k in o)delete o[k];for(const m of meshes)softReset(m.userData);}
 function swapGeo(m,g){const u=m.userData;if(BODY==='f'&&u.geoF)return;if(u.rest){m.geometry.attributes.position.array.set(u.rest);m.geometry.attributes.normal.array.set(u.restN);m.geometry.attributes.position.needsUpdate=true;m.geometry.attributes.normal.needsUpdate=true;}
   if(!u.lrGeo)u.lrGeo=m.geometry;m.geometry=g;applyTint(m);u.rest=null;u.restN=null;geoChanged(m);deformed.delete(m);if(BS(u.sys)==='muscular'||fiberOK(m))addFiberDir(m);else if(TUBE_SYS.includes(BS(u.sys)))addAxisDir(m);}

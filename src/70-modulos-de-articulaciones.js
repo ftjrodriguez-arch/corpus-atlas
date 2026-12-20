@@ -530,7 +530,13 @@ function exLabels(P,t){camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math
   while(box.children.length<L.length){const s=document.createElement('span');s.innerHTML='<i></i><em></em>';box.appendChild(s);}while(box.children.length>L.length)box.lastChild.remove();
   const sb=EXP.el.querySelector('.exsub').getBoundingClientRect(),tb=EXP.el.querySelector('.extop').getBoundingClientRect(),yMax=sb.top-r.top-14,yMin=tb.bottom-r.top+12;
   L.forEach((x,i)=>{const s=box.children[i],p=exAt(x.at,x.off,x.near);if(!p){s.hidden=true;return;}p.project(camera);let X=(p.x*.5+.5)*r.width,Y=(-p.y*.5+.5)*r.height;const fuera=Y>yMax||Y<yMin;Y=Math.min(yMax,Math.max(yMin,Y));X=Math.min(r.width-12,Math.max(12,X));s.classList.toggle('nodot',fuera);s.hidden=p.z>1;const tt=E2(x.txt);if(s.lastChild.textContent!==tt)s.lastChild.textContent=tt;
-    const a=x.t?Math.min(1,(t-x.t[0])/.5,(x.t[1]-t)/.4):Math.min(1,t/.6);s.style.opacity=Math.max(0,a).toFixed(2);const iz=X>r.width*.62;s.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)${iz?' translateX(-100%)':''}`;s.classList.toggle('izq',iz);});}
+    const a=x.t?Math.min(1,(t-x.t[0])/.5,(x.t[1]-t)/.4):Math.min(1,t/.6);s.style.opacity=Math.max(0,a).toFixed(2);const iz=X>r.width*.62;s._p={X,Y,iz};s.classList.toggle('izq',iz);});
+  /* B3.5c: rótulos que se pisan (sobre todo los que quedan fuera del encuadre y se pegan al borde): se separan en vertical */
+  const V=[...box.children].filter(s=>!s.hidden&&s._p).map(s=>{const w=s.offsetWidth||160,h=(s.offsetHeight||22)+4,x0=s._p.iz?s._p.X-w:s._p.X;return {s,x0,x1:x0+w,h,Y:s._p.Y};}).sort((p,q)=>p.Y-q.Y);
+  for(let i=1;i<V.length;i++)for(let j=0;j<i;j++){const p=V[j],q=V[i];if(q.x0<p.x1&&p.x0<q.x1&&q.Y<p.Y+p.h)q.Y=p.Y+p.h;}
+  /* y si alguno se sale por abajo, se suben solo los que hace falta, de abajo arriba */
+  for(let i=V.length-1;i>=0;i--){const q=V[i];let lim=yMax;for(let j=i+1;j<V.length;j++){const p=V[j];if(q.x0<p.x1&&p.x0<q.x1)lim=Math.min(lim,p.Y-q.h);}if(q.Y>lim)q.Y=Math.max(yMin,lim);}
+  for(const q of V){const P=q.s._p;q.s.style.transform=`translate(${P.X.toFixed(1)}px,${q.Y.toFixed(1)}px)${P.iz?' translateX(-100%)':''}`;}}
 /* subtítulo: «txt» y, desde «tt», «txt2» (un subtítulo largo tapaba lo que el plano enseña) */
 function exSub(P,t){const q=EXP.el.querySelector('.exsub p'),x=E2(P.txt2&&t>=P.tt?P.txt2:P.txt);if(q.textContent!==x){q.textContent=x;if(EXP.vox&&!EXP.man&&P.txt2&&t>=P.tt)voxSay(x);}}
 function exScene(i){const e=EXP.e,P=e.planos[i];if(!P)return;EXP.c0=EXP.cam?{tgt:EXP.cam.tgt.clone(),th:EXP.cam.th,ph:EXP.cam.ph,r:EXP.cam.r}:null;EXP.i=i;EXP.t=0;EXP.c2=false;exApply(P);EXP.key='';exFloor(!!P.ancla);if(!P.ancla){body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);EXP.dz=null;}exPose(P,0);exCam(P,0);

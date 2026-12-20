@@ -236,7 +236,10 @@ const ART_TINT=[[/Nucleus pulposus/i,'#e6cf8e',1],[/fat pad/i,'#e8c77e',1],[/^Pu
 const LIGRX=/ligament|membrane|cord\b|capsul|frenula|retinacul/i;const fiberOK=m=>BS(m.userData.sys)==='articular'&&LIGRX.test(m.userData.c.en);
 const FIBRO=/^(Common tendinous ring|(Superior|Inferior) tarsus|Trochlea of superior oblique muscle|Tendinous arch of levator ani|Tendinous intersection of rectus abdominis|Quadriceps tendon|Calcaneal tendon|Epicranial aponeurosis|Iliotibial tract|Inguinal ligament|Linea alba|Palmar aponeurosis|Plantar aponeurosis|Posterior layer of thoracolumbar fascia|Intermediate tendon of digastric muscle|Tendon of .+|Superficial transverse meta(carp|tars)al ligament|.*retinaculum( of .+)?|.+ \(unidentified\))$/i;/* v172: piezas fibrosas que el catálogo guarda en el sistema muscular */ /* v173: la tróclea del oblicuo superior es fibrocartílago: el mismo color que los discos y meniscos, en la superficie y en el corte */
 const FIBROC=/^Trochlea of superior oblique muscle$/;
-function tintFor(c){if(!c||c.sys==='importado'||c.sys==='insercion')return null;if(BS(c.sys)==='muscular'&&FIBROC.test(c.en))return [...hexRGB('#4f9fd0'),255];if(BS(c.sys)==='muscular'&&FIBRO.test(c.en))return [207,196,178,255];
+/* B3.5c: retináculos extensores del tobillo en azul grisáceo de tejido fibroso (con el tinte marfil de FIBRO se confundían con el hueso
+   y se veían como placas blancas; el estilo atlas les dibuja las fibras encima) */
+const FIBRO_RET=/^(Superior|Inferior) extensor retinaculum of ankle$/;
+function tintFor(c){if(!c||c.sys==='importado'||c.sys==='insercion')return null;if(BS(c.sys)==='muscular'&&FIBROC.test(c.en))return [...hexRGB('#4f9fd0'),255];if(BS(c.sys)==='muscular'&&FIBRO_RET.test(c.en))return [...hexRGB('#7fa3c4'),255];if(BS(c.sys)==='muscular'&&FIBRO.test(c.en))return [207,196,178,255];
   if(BS(c.sys)==='articular'){for(const [re,col,w] of ART_TINT)if(re.test(c.en)){const [r,g,b]=hexRGB(col);return [r,g,b,Math.round(w*255)];}}
   if(BS(c.sys)==='muscular'&&!/tendon/i.test(c.en)){// cada músculo con un matiz levemente distinto, como en el cadáver fresco
     let h=0;for(const ch of c.en)h=(h*31+ch.charCodeAt(0))|0;const f=0.88+((h>>>3)%100)/100*0.2,b=hexRGB(SYS.muscular.c);return [b[0]*f,b[1]*f*(0.97+((h>>>9)%7)/100),b[2]*f,255];}
