@@ -157,3 +157,4 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
   **Sigue:** vías con cortes (B11.3) y bíceps femoral de la mujer (B3.6).
 - **2026-12-19 · Neuro: cinco escenas hechas y revisadas** (médula, Willis, pares craneales, vías, partes del encéfalo; rama `neuro`).
   Rodilla/tobillo/mujer: nervio femoral, ligamento arqueado, FDL, esqueleto y codo de la mujer (web-final). **Sigue:** visión (B12.5) y puntillas (B3.5).
+- **2026-12-20 00:25 · Bloque de 6 h pedido por el usuario** (hasta 06:25). En curso: visión (B12.5, rama neuro) y retináculos del tobillo (B3.5b, web-final). Después: cuerpo calloso (B11.2), neurona y glía (B11.6), sinapsis (B11.4), cadera de la mujer (B3.8b), mano (B3.7).
