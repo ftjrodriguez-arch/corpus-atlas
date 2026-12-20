@@ -50,7 +50,7 @@ h2{margin:0 0 2px;font-size:17px}
 #ints{margin:6px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 #ints .lab{font-size:12px;color:#fcd34d;font-weight:700}
 #lista{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}#lista .lab{font-size:12px;color:#c4b5fd;font-weight:700}#lista .chip{padding:2px 7px;font-size:12px;min-height:26px}
-#chart{display:block;width:100%;height:112px;margin:6px 0 2px;border:1px solid #334155;border-radius:8px;background:#0f172a}
+#chart{display:block;width:100%;height:96px;margin:6px 0 2px;border:1px solid #334155;border-radius:8px;background:#0f172a}
 #chartT{font-size:11.5px;color:#94a3b8}
 #med{margin:6px 0;padding:5px 9px;border:1px solid #334155;border-radius:8px;background:#0f172a;font-size:12.5px}
 #med b{color:#fde047}
@@ -96,10 +96,11 @@ es:{ttl:'Contracción muscular',esc:'Esquema ampliado y NO a escala: tamaños, f
  interp4:'La fibra se acorta con el esquema de la vista 2: estados intermedios interpolados.',
  interp5:'Longitudes del modelo: esquema. Solo el intervalo de máximo solapamiento (2,5–2,8 µm) es del libro (CHI pág. PDF 122, lectura OCR).',
  interp3:'Esquema de un solo ciclo: el deslizamiento por paso (un monómero de actina) y el tamaño de los puentes son ilustrativos.',
+ rignota:'Rigor mortis: sin ATP las cabezas quedan unidas a la actina (naranja) y el calcio intracelular es elevado (CHI pág. PDF 103).',
  ints:{nor:'Normal',dis:'Distrofia muscular',rig:'Rigor mortis (sin ATP)',hca:'Hipocalcemia / tetania'},
  niv:['Músculo','Fascículo','Fibra','Miofibrilla','Sarcómero'],
  med:{l:'Longitud del sarcómero',rep:'reposo: máximo solapamiento 2,5–2,8 µm (CHI pág. PDF 122, lectura OCR)',modelo:'modelo, esquema',sin:'sin cifra en el libro: sin confirmar',a:'Banda A (constante)',i:'Banda I',h:'Zona H'},
- ch5:{t:'Tensión isométrica relativa frente a la longitud del sarcómero (forma cualitativa)',x:'longitud (µm)',nota:'Curva en U invertida con el pico en la longitud ideal de reposo (NEU p. 48); a 4,3 µm (texto) o 3,6 µm (figura) el solapamiento es mínimo: lectura OCR contradictoria (CHI pág. PDF 122), sin confirmar. Fuera del intervalo 2,0–3,9 µm la curva no se dibuja con valores.'},
+ ch5:{t:'Tensión isométrica relativa frente a la longitud del sarcómero (forma cualitativa)',x:'longitud (µm)',nota:'Curva en U invertida con el pico en la longitud ideal de reposo (NEU p. 48); la cifra del solapamiento mínimo (4,3 µm en el texto, 3,6 µm en la figura 6.9; el OCR de la figura lee 1,2 · 1,6 · 2,6 · 3,6 µm) es una lectura contradictoria (CHI pág. PDF 122): sin confirmar. Fuera del intervalo 2,0–3,9 µm la curva no se dibuja con valores.'},
  ch2:{t:'Anchura de las bandas (modelo, sin cifras de tamaño)'},
  pasos:{
  1:[['Músculo','El músculo esquelético está rodeado por una vaina de tejido conjuntivo, el epimisio, que se continúa con el que rodea los paquetes de fibras y los tendones. Los músculos esqueléticos son los responsables de la postura y de los movimientos del esqueleto (CHI pág. PDF 94; NEU p. 44, fig. 3.2).',CS+'94 · '+NS+'44'],
@@ -112,25 +113,26 @@ es:{ttl:'Contracción muscular',esc:'Esquema ampliado y NO a escala: tamaños, f
     ['Contracción','La banda I y la zona H se acortan y la banda A permanece constante: los filamentos se deslizan sin acortarse (CHI pág. PDF 100; NEU p. 47). Huxley y Niedergerke (1954) vieron que la banda A no cambia y propusieron, con Huxley H., la teoría del deslizamiento (CHI pág. PDF 98).',CS+'98, 100 · '+NS+'47']],
  3:[['Estado de rigor','Inicio del ciclo: la actina está fuertemente unida a la miosina y no hay ATP unido a la cabeza. Sin ATP la unión no se rompe: es el estado de rigor (CHI pág. PDF 101; 99).',CS+'101, 99'],
     ['El ATP suelta la cabeza','Una molécula de ATP se une a la cabeza de miosina y cambia su afinidad por la actina: la cabeza se libera de la actina (CHI pág. PDF 101, paso 2). En cada golpe se hidroliza una molécula de ATP.',CS+'101'],
-    ['Hidrólisis y unión débil','La cabeza rodea al ATP y lo hidroliza (actividad ATPasa); queda libre, rota y se une débilmente a una actina una o dos posiciones más allá, con ADP y Pi todavía unidos: preparada para el golpe si la tropomiosina deja libre el sitio (CHI pág. PDF 101, pasos 3 y 4).',CS+'101, 97'],
+    ['Hidrólisis y unión débil','La cabeza rodea al ATP y lo hidroliza (actividad ATPasa); queda libre y rota; según el libro se une débilmente a una actina una o dos posiciones más allá, con ADP y Pi todavía unidos, preparada para el golpe si la tropomiosina deja libre el sitio (CHI pág. PDF 101, pasos 3 y 4). En el dibujo la cabeza armada queda a un paso del contacto.',CS+'101, 97'],
     ['Golpe de fuerza','Al liberarse el fosfato (Pi) la cabeza genera el golpe de movimiento, que produce la mayor parte del desplazamiento: el filamento fino se mueve hacia el centro del sarcómero, hacia la línea M (CHI pág. PDF 101, paso 5; 100).',CS+'101, 100'],
-    ['Se libera el ADP','Al liberarse el ADP se completa una parte del movimiento y se establece de nuevo la unión fuerte actina-miosina: vuelve el estado de rigor y comienza un nuevo ciclo si hay ATP (CHI pág. PDF 101, paso 6).',CS+'101']],
+    ['Se libera el ADP','Parece que la liberación del ADP permite cierta fracción del movimiento (CHI pág. PDF 101), demostrado solo en miosina de músculo liso (CHI pág. PDF 99); se establece de nuevo la unión fuerte actina-miosina: vuelve el estado de rigor y comienza un nuevo ciclo si hay ATP (CHI pág. PDF 101, paso 6).',CS+'101, 99']],
  4:[['Potencial de acción en el sarcolema','Llega el potencial de acción a la placa motora, se libera acetilcolina, se abren canales por los que entra Na⁺ y se inicia un potencial de acción que se propaga por todo el sarcolema (CHI pág. PDF 102, pasos 1-5; NEU p. 53). La sinapsis se ve en la escena «Sinapsis».',CS+'102 · '+NS+'53'],
     ['Por los túbulos T','El potencial se propaga hacia el interior de la fibra por los túbulos T, invaginaciones del sarcolema que con las cisternas del retículo forman la tríada (CHI pág. PDF 94-95, 102). El receptor de dihidropiridinas del túbulo T actúa como sensor de potencial (CHI pág. PDF 106).',CS+'95, 102, 106'],
-    ['Sale el calcio del retículo','El potencial llega al retículo sarcoplásmico y libera grandes cantidades de Ca²⁺ al citosol (CHI pág. PDF 102, paso 6) por el receptor de rianodina, canal de la membrana del retículo (CHI pág. PDF 106). Cómo pasa la señal del sensor al canal: sin confirmar (no consta).',CS+'102, 106 · acoplamiento: sin confirmar'],
-    ['El calcio descubre los sitios','El Ca²⁺ se une a la troponina C, que cambia de forma y desplaza a la tropomiosina, dejando libres los puntos de unión actina-miosina; con ATP los filamentos se deslizan y el sarcómero se acorta (CHI pág. PDF 98, 102 pasos 7-8; NEU p. 53).',CS+'98, 102 · '+NS+'53'],
+    ['Sale el calcio del retículo','El potencial llega al retículo sarcoplásmico y libera grandes cantidades de Ca²⁺ al citosol (CHI pág. PDF 102, paso 6) por el receptor de rianodina, canal de la membrana del retículo (CHI pág. PDF 106). Versión del libro (CHI pág. PDF 778, Shtifman y cols., 2004): el potencial cambia la conformación del DHPR, entra Ca²⁺ y se abre el RyR.',CS+'102, 106, 778'],
+    ['El calcio descubre los sitios','El Ca²⁺ se une a la troponina C, que cambia de forma y desplaza a la tropomiosina, dejando libres los puntos de unión actina-miosina; con ATP los filamentos se deslizan y el sarcómero se acorta (CHI pág. PDF 98; 102-103, pasos 7-8; NEU p. 53).',CS+'98, 102-103 · '+NS+'53'],
     ['Recaptación y relajación','Al cesar el potencial, el Ca²⁺ vuelve al retículo por una bomba de calcio de su membrana que consume ATP; la calsecuestrina interviene en ello. Cesa la contracción (CHI pág. PDF 103, paso 9).',CS+'103']],
- 5:[['Muy acortado (2,0 µm del modelo)','Con el sarcómero muy acortado los filamentos finos de las dos mitades se cruzan en el centro (doble solapamiento) y la fuerza baja: la curva desciende al acortarse desde la longitud de reposo (NEU p. 48). Mecanismo exacto: sin confirmar.',NS+'48 · mecanismo: sin confirmar'],
-    ['Algo acortado (2,35 µm del modelo)','El solapamiento es casi máximo: casi todas las cabezas encuentran actina (CHI pág. PDF 122; NEU p. 48). Las cabezas claras están en contacto posible con el filamento fino; las oscuras no alcanzan actina.',CS+'122 · '+NS+'48'],
+ 5:[['Muy acortado (2,0 µm del modelo)','Con el sarcómero muy acortado la fuerza baja (NEU p. 48); mecanismo: sin confirmar. En el dibujo los filamentos finos de las dos mitades se cruzan en el centro: es un esquema.',NS+'48 · mecanismo: sin confirmar'],
+    ['Algo acortado (2,35 µm del modelo)','Longitud del modelo: sin cifra en el libro. El máximo solapamiento está en 2,5–2,8 µm (CHI pág. PDF 122, lectura OCR); en el dibujo las cabezas claras están en contacto posible con el filamento fino y las oscuras no alcanzan actina (esquema).',CS+'122 · sin cifra en el libro'],
     ['Longitud de reposo ideal (2,7 µm del modelo)','La longitud de reposo ideal es la que permite más enlaces de puentes cruzados y por tanto la máxima fuerza activa potencial (NEU p. 48). El libro da el máximo solapamiento a 2,5–2,8 µm (CHI pág. PDF 122, lectura OCR).',NS+'48 · '+CS+'122'],
     ['Alargado (3,3 µm del modelo)','Al alargar, disminuye el solapamiento y con él el número de sitios de actina que pueden contactar con las cabezas: baja la tensión generada, incluso con activación completa (CHI pág. PDF 122; NEU p. 48).',CS+'122 · '+NS+'48'],
-    ['Casi sin solapamiento (3,9 µm del modelo)','El solapamiento es mínimo y apenas se puede generar tensión activa (CHI pág. PDF 122). El libro da 4,3 µm en el texto y 3,6 µm en la figura (lectura OCR dudosa): sin confirmar.',CS+'122 · cifra: sin confirmar']]},
+    ['Casi sin solapamiento (3,9 µm del modelo)','El solapamiento es mínimo y apenas se puede generar tensión activa (CHI pág. PDF 122). La cifra del solapamiento mínimo (4,3 µm en el texto frente a 3,6 µm en la figura 6.9, cuyo OCR lee 1,2 · 1,6 · 2,6 · 3,6 µm) es una lectura dudosa: sin confirmar.',CS+'122 · cifra: sin confirmar']]},
  fi:{
   epi:['Epimisio','Vaina de tejido conjuntivo que recubre todo el músculo y se continúa con el que rodea los paquetes de fibras y los tendones (CHI pág. PDF 94; NEU p. 44). Se dibuja abierto para ver los fascículos.'],
   vien:['Vientre muscular','Parte carnosa del músculo, encerrada en el epimisio (NEU p. 44, fig. 3.2). Forma y proporciones: esquema.'],
+  secc:['Corte transversal','El músculo se dibuja seccionado: cada círculo es un fascículo rodeado de perimisio, dentro del anillo del epimisio, y los puntos son fibras en sección (CHI pág. PDF 94; NEU p. 44). El número de fascículos y de fibras es un esquema.'],
   fasc:['Fascículos','Las fibras se agrupan en paquetes separados por perimisio (CHI pág. PDF 94; NEU p. 44). Cada cuerda del dibujo es un fascículo; su número y su trayecto son un esquema.'],
   peri:['Perimisio','Tejido conjuntivo (fibras colágenas y elásticas, vasos y nervios) entre los paquetes de fibras (CHI pág. PDF 94; NEU p. 44).'],
-  tend:['Tendón','El epimisio se continúa con el tejido conjuntivo que rodea los tendones (CHI pág. PDF 94). Las hebras onduladas son un esquema: su estructura fina no consta en estos libros (sin confirmar).'],
+  tend:['Tendón','El epimisio se continúa con el tejido conjuntivo que rodea los tendones (CHI pág. PDF 94); «por medio del endomisio, las miofibrillas terminan conectándose con el tendón» (NEU p. 47). Las hebras onduladas son un esquema: su estructura fina no consta en estos libros (sin confirmar).'],
   fibra:['Fibra muscular','Célula cilíndrica, alargada y multinucleada; son las células más largas del organismo y se forman por fusión de muchas células embrionarias (CHI pág. PDF 94). Calibre y longitud: sin cifras.'],
   endo:['Endomisio','Fina red de fibras reticulares que rodea cada fibra muscular (CHI pág. PDF 94; NEU p. 44, fig. 3.2).'],
   nuc:['Núcleos','Pueden ser varios cientos por fibra y se sitúan justo bajo la membrana (CHI pág. PDF 94). Su número en el dibujo es solo ilustrativo.'],
@@ -139,8 +141,8 @@ es:{ttl:'Contracción muscular',esc:'Esquema ampliado y NO a escala: tamaños, f
   mf:['Miofibrillas','Estructuras contráctiles de la fibra, que ocupan la mayor parte del volumen intracelular (CHI pág. PDF 95); su bandeado claro-oscuro viene de repetirse los sarcómeros (CHI pág. PDF 95, fig. 4.3). NEU p. 46: 1 a 2 µm de diámetro. Siete en el dibujo: esquema.'],
   mito:['Mitocondrias','Generan el ATP, la principal molécula energética (CHI pág. PDF 95). Su forma y su posición son un esquema.'],
   rs:['Retículo sarcoplásmico','Extenso retículo dispuesto alrededor de las miofibrillas que concentra y secuestra iones calcio (CHI pág. PDF 94-95). Dibujado como red en tres miofibrillas.'],
-  tt:['Túbulos T','Invaginaciones del sarcolema que penetran hacia el interior de la fibra (CHI pág. PDF 94); con las cisternas del retículo forman las tríadas (CHI pág. PDF 95). Su posición en el sarcómero (junto a la unión A–I): sin confirmar en estos libros.'],
-  sarcd:['Sarcolema roto (distrofia)','Esquema de una fibra alterada: membrana con roturas. La distrofia muscular es el ejemplo más frecuente de músculo anómalo que no mantiene la alineación de la columna (GRA pág. PDF 101); la biopsia muscular se introdujo para estudiar las distrofias (CHI pág. PDF 36). La lesión celular concreta no consta: sin confirmar.'],
+  tt:['Túbulos T','Invaginaciones del sarcolema que penetran hacia el interior de la fibra (CHI pág. PDF 94); con las cisternas del retículo forman las tríadas (CHI pág. PDF 95). En el músculo de mamífero hay dos tríadas por sarcómero, con el túbulo T entre dos cisternas (CHI pág. PDF 777). Su posición junto a la unión A–I: sin confirmar en estos libros. Las ramas y el diámetro irregular son un esquema.'],
+  sarcd:['Sarcolema roto (distrofia)','Esquema de una fibra alterada: membrana con roturas. La distrofia muscular es el ejemplo más frecuente de músculo anómalo que no mantiene la alineación de la columna (en el contexto de la escoliosis) (GRA pág. PDF 101); la biopsia muscular se introdujo para estudiar las distrofias (CHI pág. PDF 36). La lesión celular concreta no consta: sin confirmar.'],
   mfd:['Miofibrillas desorganizadas (distrofia)','Esquema: calibre irregular y bandeado perdido por tramos. La alteración microscópica concreta no consta en los libros del usuario: sin confirmar (GRA pág. PDF 101).'],
   restos:['Restos de fibra dañada','Fragmentos dibujados como esquema. Sin confirmar en los libros del usuario (GRA pág. PDF 101).'],
   mfib:['Miofibrilla','Cadena de sarcómeros: proteínas contráctiles (actina, miosina), moduladoras (tropomiosina, troponina) y gigantes (titina, nebulina) (CHI pág. PDF 95); NEU p. 46: 1 a 2 µm de diámetro. La envoltura con retículo es un esquema.'],
@@ -159,23 +161,24 @@ es:{ttl:'Contracción muscular',esc:'Esquema ampliado y NO a escala: tamaños, f
   tn:['Troponina','Tres subunidades: I (une la actina), T (une la tropomiosina) y C (une el Ca²⁺); al unirse el calcio cambia de forma y desplaza la tropomiosina (CHI pág. PDF 98; NEU p. 48).'],
   act:['Actina F','Los monómeros de actina G forman cadenas; dos se entrelazan en el filamento fino, y cada monómero tiene una zona de unión a la miosina (CHI pág. PDF 97).'],
   atp:['ATP','Se une a la cabeza y la separa de la actina; su hidrólisis aporta la energía del golpe (CHI pág. PDF 99, 101). Forma de la molécula: esquema.'],
-  adp:['ADP','Producto de la hidrólisis; su liberación permite cierta fracción del movimiento (CHI pág. PDF 101, Gollub 1996, solo en miosina de músculo liso: CHI pág. PDF 99).'],
+  adp:['ADP','Producto de la hidrólisis; parece que su liberación permite cierta fracción del movimiento (CHI pág. PDF 101), demostrado solo en miosina de músculo liso (Gollub 1996; CHI pág. PDF 99).'],
   pi:['Fosfato inorgánico (Pi)','Producto de la hidrólisis del ATP; su liberación genera el golpe de movimiento (CHI pág. PDF 101).'],
   ca:['Calcio (Ca²⁺)','Activador intracelular de la contracción (CHI pág. PDF 102); su concentración en el citosol es alta durante la contracción (CHI pág. PDF 98). Cantidades: sin cifras.'],
-  cist:['Cisternas terminales','Las cisternas del retículo se asocian con los túbulos T y forman la tríada, fundamental para la contracción (CHI pág. PDF 95). Su posición junto a la unión A–I: sin confirmar.'],
+  cist:['Cisternas terminales','Las cisternas del retículo se asocian con los túbulos T y forman la tríada, fundamental para la contracción (CHI pág. PDF 95); el mamífero tiene dos tríadas por sarcómero, con el túbulo T entre dos cisternas (CHI pág. PDF 777). Su posición junto a la unión A–I: sin confirmar. En la animación las tríadas se acercan al centro con el acortamiento: esquema.'],
   ryr:['Receptor de rianodina (RyR)','Canal de la membrana del retículo por el que sale el Ca²⁺ al sarcoplasma (CHI pág. PDF 106). Los «pies» y su disposición: esquema.'],
-  dhpr:['Receptor de dihidropiridinas (DHPR)','Proteína del túbulo T que actúa como sensor del potencial de la fibra (CHI pág. PDF 106). Cómo se transmite la señal del DHPR al RyR: sin confirmar (no consta).'],
-  calseq:['Calsecuestrina','Su acción acompaña a la bomba de calcio hasta el siguiente potencial de acción (CHI pág. PDF 103; el verbo exacto es ilegible en el OCR: sin confirmar).'],
+  dhpr:['Receptor de dihidropiridinas (DHPR)','Proteína del túbulo T que actúa como sensor del potencial de la fibra (CHI pág. PDF 106). Según CHI pág. PDF 778 (Shtifman y cols., 2004), el potencial cambia la conformación del DHPR, entra Ca²⁺ y se abre el RyR: es la versión de ese libro. El acoplamiento mecánico DHPR–RyR no consta en los libros del usuario.'],
+  calseq:['Calsecuestrina','Proteína del retículo que une Ca²⁺ y ayuda a acumularlo en él (CHI pág. PDF 106). «La acción de esta bomba se ve mediante la proteína calsecuestrina» (CHI pág. PDF 103).'],
   bomba:['Bomba de calcio','Situada en la membrana del retículo, consume ATP y «secuestra» el calcio del citosol (CHI pág. PDF 103). Su forma es un esquema.'],
-  mitoe:['Mitocondria','Fuente del ATP, que alimenta el ciclo de los puentes y la bomba de calcio (CHI pág. PDF 95).']},
+  mitoe:['Mitocondria','Fuente del ATP, que alimenta el ciclo de los puentes y la bomba de calcio (CHI pág. PDF 95). La envoltura abierta con crestas internas es un esquema.'],
+  nerv:['Nervio motor (placa motora)','El potencial de acción llega a la placa motora y libera acetilcolina (CHI pág. PDF 102, pasos 1-5; NEU p. 53). El axón y los botones terminales son un esquema. En «Hipocalcemia / tetania» descarga una y otra vez por el aumento de la excitabilidad de los nervios periféricos (GRA pág. PDF 1156).']},
  int:{
-  dis:['Distrofia muscular','Músculo anómalo: no mantiene la alineación normal (GRA pág. PDF 101); el diagnóstico requiere biopsia muscular (GRA pág. PDF 101), técnica introducida para estudiar las distrofias musculares por Duchenne de Boulogne (CHI pág. PDF 36). En la imagen: sarcolema con roturas, miofibrillas irregulares y restos. La causa molecular y el aspecto exacto de la lesión no constan en los libros del usuario: sin confirmar.'],
-  rig:['Rigor mortis (sin ATP)','Tras la muerte se deterioran las membranas del retículo y el calcio sale al citoplasma; cesa la producción de ATP y se agotan las reservas: actina y miosina quedan fuertemente unidas, sin golpe de movimiento (CHI pág. PDF 103; 99, 101). En la imagen la cabeza no se suelta ni el filamento se desliza, y el calcio sigue unido a la troponina.'],
-  hca:['Hipocalcemia y tetania','Tras una tiroidectomía con lesión de las cuatro glándulas aparecen hormigueo en manos, pies y boca y espasmo carpopedal, típicos de tetania y causados por calcio sérico bajo (GRA pág. PDF 1155). En la imagen: pocas partículas de calcio fuera de la fibra y contracción que no se relaja (esquema de la clínica). Cómo el calcio bajo produce la contracción mantenida no consta en los libros del usuario: sin confirmar.']},
+  dis:['Distrofia muscular','Músculo anómalo: no mantiene la alineación normal (en el contexto de la escoliosis) (GRA pág. PDF 101); el diagnóstico requiere biopsia muscular (GRA pág. PDF 101), técnica introducida para estudiar las distrofias musculares por Duchenne de Boulogne (CHI pág. PDF 36). En la imagen: sarcolema con roturas, miofibrillas irregulares y restos. La causa molecular y el aspecto exacto de la lesión no constan en los libros del usuario: sin confirmar.'],
+  rig:['Rigor mortis (sin ATP)','Tras la muerte se deterioran las membranas del retículo y el calcio sale al citoplasma; cesa la producción de ATP y se agotan las reservas: actina y miosina quedan fuertemente unidas, sin golpe de movimiento (CHI pág. PDF 103; 99, 101). En la imagen las cabezas quedan unidas a la actina sin ATP, el filamento no se desliza y la concentración intracelular de calcio es elevada pero no existe ATP (CHI pág. PDF 103).'],
+  hca:['Hipocalcemia y tetania','Tras una tiroidectomía con lesión de las cuatro glándulas paratiroides aparecen hormigueo en manos, pies y boca y espasmo carpopedal, típicos de tetania (GRA pág. PDF 1155-1156); la caída de la hormona paratiroidea baja el calcio sérico y produce un «aumento de la excitabilidad de los nervios periféricos» (GRA pág. PDF 1156). En la imagen: pocas partículas de calcio fuera de la fibra y el nervio motor descargando una y otra vez (esquema de la clínica); la fibra se contrae y se relaja como siempre. El mecanismo celular exacto no consta en los libros del usuario: sin confirmar.']},
  clin:{1:['Distrofia muscular','Pulsa «Distrofia muscular» para ver la fibra alterada (GRA pág. PDF 101; CHI pág. PDF 36). Hipertrofia, contractura frente a espasmo: sin confirmar en los libros del usuario.'],
-  2:['Sin clínica propia','Los extremos (rigor y relajación) se ven en «Puentes cruzados» y «Acoplamiento E–C». Cómo se acorta un músculo entero es el mismo deslizamiento (CHI pág. PDF 100). Contractura: sin confirmar.'],
+  2:['Sin clínica propia','Los extremos (rigor y relajación) se ven en «Puentes cruzados» y «Acoplamiento E–C». Que un músculo entero se acorte por el mismo deslizamiento es una extrapolación del sarcómero (CHI pág. PDF 100), no una frase del libro. Contractura: sin confirmar.'],
   3:['Rigor mortis','Pulsa «Rigor mortis (sin ATP)»: actina y miosina quedan fuertemente unidas (CHI pág. PDF 103).'],
-  4:['Hipocalcemia y tetania','Pulsa «Hipocalcemia / tetania»: calcio sérico bajo y contracción que no se relaja (GRA pág. PDF 1155; mecanismo: sin confirmar).'],
+  4:['Hipocalcemia y tetania','Pulsa «Hipocalcemia / tetania»: calcio sérico bajo y aumento de la excitabilidad de los nervios periféricos (GRA pág. PDF 1156; lesión de las cuatro glándulas paratiroides, GRA pág. PDF 1155-1156).'],
   5:['Sin clínica propia','Al estirar o acortar mucho el músculo se genera menos fuerza activa (NEU p. 48). Las consecuencias clínicas concretas: sin confirmar en estos libros.']}},
 en:{ttl:'Muscle contraction',esc:'Enlarged diagram, NOT to scale: sizes, shapes and proportions are illustrative. Only figures that appear in the book are given.',esc2:'Diagram NOT to scale',carga:'Loading muscle contraction…',
  pend:'Clinical content pending professional review (anatomist or physiotherapist). Educational; does not replace diagnosis.',
@@ -186,10 +189,11 @@ en:{ttl:'Muscle contraction',esc:'Enlarged diagram, NOT to scale: sizes, shapes 
  interp4:'The fibre shortens with the schematic of view 2: intermediate states are interpolated.',
  interp5:'Model lengths: schematic. Only the range of maximal overlap (2.5–2.8 µm) is from the book (CHI PDF p. 122, OCR reading).',
  interp3:'Schematic of a single cycle: the sliding per step (one actin monomer) and the size of the bridges are illustrative.',
+ rignota:'Rigor mortis: without ATP the heads stay bound to actin (orange) and intracellular calcium is high (CHI PDF p. 103).',
  ints:{nor:'Normal',dis:'Muscular dystrophy',rig:'Rigor mortis (no ATP)',hca:'Hypocalcaemia / tetany'},
  niv:['Muscle','Fascicle','Fibre','Myofibril','Sarcomere'],
  med:{l:'Sarcomere length',rep:'rest: maximal overlap 2.5–2.8 µm (CHI PDF p. 122, OCR reading)',modelo:'model, schematic',sin:'no figure in the book: unconfirmed',a:'A band (constant)',i:'I band',h:'H zone'},
- ch5:{t:'Relative isometric tension versus sarcomere length (qualitative shape)',x:'length (µm)',nota:'Inverted-U curve with its peak at the ideal resting length (NEU p. 48); at 4.3 µm (text) or 3.6 µm (figure) the overlap is minimal: contradictory OCR reading (CHI PDF p. 122), unconfirmed. Outside 2.0–3.9 µm the curve is not drawn with values.'},
+ ch5:{t:'Relative isometric tension versus sarcomere length (qualitative shape)',x:'length (µm)',nota:'Inverted-U curve with its peak at the ideal resting length (NEU p. 48); the figure for minimal overlap (4.3 µm in the text, 3.6 µm in figure 6.9; the figure’s OCR reads 1.2 · 1.6 · 2.6 · 3.6 µm) is a contradictory reading (CHI PDF p. 122): unconfirmed. Outside 2.0–3.9 µm the curve is not drawn with values.'},
  ch2:{t:'Band widths (model, no size figures)'},
  pasos:{
  1:[['Muscle','Skeletal muscle is surrounded by a sheath of connective tissue, the epimysium, which continues with the tissue around the bundles of fibres and the tendons. Skeletal muscles are responsible for posture and for the movements of the skeleton (CHI PDF p. 94; NEU p. 44, fig. 3.2).',CS+'94 · '+NS+'44'],
@@ -202,25 +206,26 @@ en:{ttl:'Muscle contraction',esc:'Enlarged diagram, NOT to scale: sizes, shapes 
     ['Contraction','The I band and the H zone shorten and the A band stays constant: the filaments slide without shortening (CHI PDF p. 100; NEU p. 47). Huxley and Niedergerke (1954) saw that the A band does not change and, with H. Huxley, proposed the sliding-filament theory (CHI PDF p. 98).',CS+'98, 100 · '+NS+'47']],
  3:[['Rigor state','Start of the cycle: actin is strongly bound to myosin and no ATP is bound to the head. Without ATP the bond does not break: this is the rigor state (CHI PDF p. 101; 99).',CS+'101, 99'],
     ['ATP releases the head','An ATP molecule binds to the myosin head and changes its affinity for actin: the head is released from actin (CHI PDF p. 101, step 2). One ATP molecule is hydrolysed in each stroke.',CS+'101'],
-    ['Hydrolysis and weak binding','The head wraps around the ATP and hydrolyses it (ATPase activity); free, it rotates and binds weakly to an actin one or two positions further on, with ADP and Pi still attached: ready for the stroke if tropomyosin leaves the site free (CHI PDF p. 101, steps 3 and 4).',CS+'101, 97'],
+    ['Hydrolysis and weak binding','The head wraps around the ATP and hydrolyses it (ATPase activity); free, it rotates; according to the book it binds weakly to an actin one or two positions further on, with ADP and Pi still attached, ready for the stroke if tropomyosin leaves the site free (CHI PDF p. 101, steps 3 and 4). In the drawing the cocked head stays one step short of contact.',CS+'101, 97'],
     ['Power stroke','When phosphate (Pi) is released the head generates the power stroke, which produces most of the displacement: the thin filament moves towards the centre of the sarcomere, towards the M line (CHI PDF p. 101, step 5; 100).',CS+'101, 100'],
-    ['ADP is released','Releasing ADP completes part of the movement and strong actin-myosin binding is re-established: the rigor state returns and a new cycle begins if ATP is available (CHI PDF p. 101, step 6).',CS+'101']],
+    ['ADP is released','It seems that releasing ADP allows a certain fraction of the movement (CHI PDF p. 101), shown only in smooth-muscle myosin (CHI PDF p. 99); strong actin-myosin binding is re-established: the rigor state returns and a new cycle begins if ATP is available (CHI PDF p. 101, step 6).',CS+'101, 99']],
  4:[['Action potential in the sarcolemma','The action potential reaches the motor end plate, acetylcholine is released, channels open that let Na⁺ in and an action potential starts that spreads over the whole sarcolemma (CHI PDF p. 102, steps 1-5; NEU p. 53). The synapse is shown in the “Synapse” scene.',CS+'102 · '+NS+'53'],
     ['Down the T tubules','The potential spreads into the fibre through the T tubules, invaginations of the sarcolemma which, with the cisternae of the reticulum, form the triad (CHI PDF p. 94-95, 102). The dihydropyridine receptor of the T tubule acts as a voltage sensor (CHI PDF p. 106).',CS+'95, 102, 106'],
-    ['Calcium leaves the reticulum','The potential reaches the sarcoplasmic reticulum and releases large amounts of Ca²⁺ into the cytosol (CHI PDF p. 102, step 6) through the ryanodine receptor, a channel of the reticulum membrane (CHI PDF p. 106). How the signal passes from sensor to channel: unconfirmed (not stated).',CS+'102, 106 · coupling: unconfirmed'],
-    ['Calcium uncovers the sites','Ca²⁺ binds to troponin C, which changes shape and displaces tropomyosin, leaving the actin-myosin binding sites free; with ATP the filaments slide and the sarcomere shortens (CHI PDF p. 98, 102 steps 7-8; NEU p. 53).',CS+'98, 102 · '+NS+'53'],
+    ['Calcium leaves the reticulum','The potential reaches the sarcoplasmic reticulum and releases large amounts of Ca²⁺ into the cytosol (CHI PDF p. 102, step 6) through the ryanodine receptor, a channel of the reticulum membrane (CHI PDF p. 106). Version of the book (CHI PDF p. 778, Shtifman et al., 2004): the potential changes the conformation of the DHPR, Ca²⁺ enters and the RyR opens.',CS+'102, 106, 778'],
+    ['Calcium uncovers the sites','Ca²⁺ binds to troponin C, which changes shape and displaces tropomyosin, leaving the actin-myosin binding sites free; with ATP the filaments slide and the sarcomere shortens (CHI PDF p. 98; 102-103, steps 7-8; NEU p. 53).',CS+'98, 102-103 · '+NS+'53'],
     ['Reuptake and relaxation','When the potential ends, Ca²⁺ returns to the reticulum through a calcium pump in its membrane that uses ATP; calsequestrin takes part. The contraction stops (CHI PDF p. 103, step 9).',CS+'103']],
- 5:[['Very short (model 2.0 µm)','With a very short sarcomere the thin filaments of the two halves cross in the centre (double overlap) and force falls: the curve descends on shortening from the resting length (NEU p. 48). Exact mechanism: unconfirmed.',NS+'48 · mechanism: unconfirmed'],
-    ['Slightly short (model 2.35 µm)','Overlap is nearly maximal: almost every head finds actin (CHI PDF p. 122; NEU p. 48). Light heads can contact the thin filament; dark ones cannot reach actin.',CS+'122 · '+NS+'48'],
+ 5:[['Very short (model 2.0 µm)','With a very short sarcomere force falls (NEU p. 48); mechanism: unconfirmed. In the drawing the thin filaments of the two halves cross in the centre: this is a schematic.',NS+'48 · mechanism: unconfirmed'],
+    ['Slightly short (model 2.35 µm)','Model length: no figure in the book. Maximal overlap is at 2.5–2.8 µm (CHI PDF p. 122, OCR reading); in the drawing the light heads can contact the thin filament and the dark ones cannot reach actin (schematic).',CS+'122 · no figure in the book'],
     ['Ideal resting length (model 2.7 µm)','The ideal resting length is the one that allows the most cross-bridge bonds and hence the maximal potential active force (NEU p. 48). The book gives maximal overlap at 2.5–2.8 µm (CHI PDF p. 122, OCR reading).',NS+'48 · '+CS+'122'],
     ['Lengthened (model 3.3 µm)','On lengthening, overlap decreases and with it the number of actin sites that can contact the heads: less tension is generated, even with full activation (CHI PDF p. 122; NEU p. 48).',CS+'122 · '+NS+'48'],
-    ['Almost no overlap (model 3.9 µm)','Overlap is minimal and hardly any active tension can be generated (CHI PDF p. 122). The book gives 4.3 µm in the text and 3.6 µm in the figure (doubtful OCR reading): unconfirmed.',CS+'122 · figure: unconfirmed']]},
+    ['Almost no overlap (model 3.9 µm)','Overlap is minimal and hardly any active tension can be generated (CHI PDF p. 122). The figure for minimal overlap (4.3 µm in the text against 3.6 µm in figure 6.9, whose OCR reads 1.2 · 1.6 · 2.6 · 3.6 µm) is a doubtful reading: unconfirmed.',CS+'122 · figure: unconfirmed']]},
  fi:{
   epi:['Epimysium','Connective-tissue sheath covering the whole muscle that continues with the tissue around the bundles of fibres and the tendons (CHI PDF p. 94; NEU p. 44). Drawn open to show the fascicles.'],
   vien:['Muscle belly','Fleshy part of the muscle, enclosed in the epimysium (NEU p. 44, fig. 3.2). Shape and proportions: schematic.'],
+  secc:['Cross-section','The muscle is drawn cut across: each circle is a fascicle surrounded by perimysium, inside the ring of the epimysium, and the dots are fibres in section (CHI PDF p. 94; NEU p. 44). The number of fascicles and fibres is schematic.'],
   fasc:['Fascicles','Fibres are grouped in bundles separated by perimysium (CHI PDF p. 94; NEU p. 44). Each rope in the drawing is a fascicle; their number and course are schematic.'],
   peri:['Perimysium','Connective tissue (collagen and elastic fibres, vessels and nerves) between the bundles of fibres (CHI PDF p. 94; NEU p. 44).'],
-  tend:['Tendon','The epimysium continues with the connective tissue around the tendons (CHI PDF p. 94). The wavy strands are schematic: their fine structure is not given in these books (unconfirmed).'],
+  tend:['Tendon','The epimysium continues with the connective tissue around the tendons (CHI PDF p. 94); “through the endomysium, the myofibrils end up connecting with the tendon” (NEU p. 47). The wavy strands are schematic: their fine structure is not given in these books (unconfirmed).'],
   fibra:['Muscle fibre','Cylindrical, elongated, multinucleated cell; the longest cells of the body, formed by fusion of many embryonic cells (CHI PDF p. 94). Calibre and length: no figures.'],
   endo:['Endomysium','Fine network of reticular fibres surrounding each muscle fibre (CHI PDF p. 94; NEU p. 44, fig. 3.2).'],
   nuc:['Nuclei','There may be several hundred per fibre, just beneath the membrane (CHI PDF p. 94). Their number in the drawing is illustrative only.'],
@@ -229,8 +234,8 @@ en:{ttl:'Muscle contraction',esc:'Enlarged diagram, NOT to scale: sizes, shapes 
   mf:['Myofibrils','Contractile structures of the fibre, filling most of its intracellular volume (CHI PDF p. 95); their light-dark banding comes from the repetition of sarcomeres (CHI PDF p. 95, fig. 4.3). NEU p. 46: 1 to 2 µm in diameter. Seven in the drawing: schematic.'],
   mito:['Mitochondria','They generate ATP, the main energy molecule (CHI PDF p. 95). Their shape and position are schematic.'],
   rs:['Sarcoplasmic reticulum','Extensive reticulum around the myofibrils that concentrates and sequesters calcium ions (CHI PDF p. 94-95). Drawn as a network on three myofibrils.'],
-  tt:['T tubules','Invaginations of the sarcolemma that penetrate into the fibre (CHI PDF p. 94); with the cisternae of the reticulum they form triads (CHI PDF p. 95). Their position in the sarcomere (next to the A–I junction): unconfirmed in these books.'],
-  sarcd:['Torn sarcolemma (dystrophy)','Schematic of an altered fibre: membrane with tears. Muscular dystrophy is the commonest example of abnormal muscle that fails to keep the spine aligned (GRA PDF p. 101); muscle biopsy was introduced to study the dystrophies (CHI PDF p. 36). The precise cellular lesion is not stated: unconfirmed.'],
+  tt:['T tubules','Invaginations of the sarcolemma that penetrate into the fibre (CHI PDF p. 94); with the cisternae of the reticulum they form triads (CHI PDF p. 95). In mammalian muscle there are two triads per sarcomere, with the T tubule between two cisternae (CHI PDF p. 777). Their position next to the A–I junction: unconfirmed in these books. The branches and irregular diameter are schematic.'],
+  sarcd:['Torn sarcolemma (dystrophy)','Schematic of an altered fibre: membrane with tears. Muscular dystrophy is the commonest example of abnormal muscle that fails to keep the spine aligned (in the context of scoliosis) (GRA PDF p. 101); muscle biopsy was introduced to study the dystrophies (CHI PDF p. 36). The precise cellular lesion is not stated: unconfirmed.'],
   mfd:['Disorganised myofibrils (dystrophy)','Schematic: irregular calibre and banding lost in stretches. The precise microscopic change is not given in the user’s books: unconfirmed (GRA PDF p. 101).'],
   restos:['Debris of damaged fibre','Fragments drawn as a schematic. Unconfirmed in the user’s books (GRA PDF p. 101).'],
   mfib:['Myofibril','Chain of sarcomeres: contractile (actin, myosin), modulating (tropomyosin, troponin) and giant (titin, nebulin) proteins (CHI PDF p. 95); NEU p. 46: 1 to 2 µm in diameter. The sleeve with reticulum is schematic.'],
@@ -249,23 +254,24 @@ en:{ttl:'Muscle contraction',esc:'Enlarged diagram, NOT to scale: sizes, shapes 
   tn:['Troponin','Three subunits: I (binds actin), T (binds tropomyosin) and C (binds Ca²⁺); when calcium binds it changes shape and displaces tropomyosin (CHI PDF p. 98; NEU p. 48).'],
   act:['F-actin','G-actin monomers form chains; two of them intertwine in the thin filament, and each monomer has a myosin-binding site (CHI PDF p. 97).'],
   atp:['ATP','It binds the head and detaches it from actin; its hydrolysis supplies the energy of the stroke (CHI PDF p. 99, 101). Shape of the molecule: schematic.'],
-  adp:['ADP','Product of hydrolysis; its release allows a fraction of the movement (CHI PDF p. 101; Gollub 1996, shown only in smooth-muscle myosin: CHI PDF p. 99).'],
+  adp:['ADP','Product of hydrolysis; it seems that its release allows a certain fraction of the movement (CHI PDF p. 101), shown only in smooth-muscle myosin (Gollub 1996; CHI PDF p. 99).'],
   pi:['Inorganic phosphate (Pi)','Product of ATP hydrolysis; its release generates the power stroke (CHI PDF p. 101).'],
   ca:['Calcium (Ca²⁺)','Intracellular activator of contraction (CHI PDF p. 102); its cytosolic concentration is high during contraction (CHI PDF p. 98). Amounts: no figures.'],
-  cist:['Terminal cisternae','The cisternae of the reticulum associate with the T tubules and form the triad, essential for contraction (CHI PDF p. 95). Their position next to the A–I junction: unconfirmed.'],
+  cist:['Terminal cisternae','The cisternae of the reticulum associate with the T tubules and form the triad, essential for contraction (CHI PDF p. 95); mammals have two triads per sarcomere, with the T tubule between two cisternae (CHI PDF p. 777). Their position next to the A–I junction: unconfirmed. In the animation the triads move towards the centre with the shortening: schematic.'],
   ryr:['Ryanodine receptor (RyR)','Channel of the reticulum membrane through which Ca²⁺ leaves into the sarcoplasm (CHI PDF p. 106). The “feet” and their arrangement: schematic.'],
-  dhpr:['Dihydropyridine receptor (DHPR)','T-tubule protein that acts as the fibre’s voltage sensor (CHI PDF p. 106). How the signal passes from DHPR to RyR: unconfirmed (not stated).'],
-  calseq:['Calsequestrin','Its action accompanies the calcium pump until the next action potential (CHI PDF p. 103; the exact verb is illegible in the OCR: unconfirmed).'],
+  dhpr:['Dihydropyridine receptor (DHPR)','T-tubule protein that acts as the fibre’s voltage sensor (CHI PDF p. 106). According to CHI PDF p. 778 (Shtifman et al., 2004), the potential changes the conformation of the DHPR, Ca²⁺ enters and the RyR opens: this is that book’s version. The mechanical DHPR–RyR coupling is not in the user’s books.'],
+  calseq:['Calsequestrin','Reticulum protein that binds Ca²⁺ and helps to accumulate it there (CHI PDF p. 106). “The action of this pump is seen through the protein calsequestrin” (CHI PDF p. 103).'],
   bomba:['Calcium pump','Located in the reticulum membrane, it uses ATP and “sequesters” calcium from the cytosol (CHI PDF p. 103). Its shape is schematic.'],
-  mitoe:['Mitochondrion','Source of the ATP that feeds the cross-bridge cycle and the calcium pump (CHI PDF p. 95).']},
+  mitoe:['Mitochondrion','Source of the ATP that feeds the cross-bridge cycle and the calcium pump (CHI PDF p. 95). The open envelope with internal cristae is a schematic.'],
+  nerv:['Motor nerve (end plate)','The action potential reaches the motor end plate and acetylcholine is released (CHI PDF p. 102, steps 1-5; NEU p. 53). The axon and terminal boutons are a schematic. In “Hypocalcaemia / tetany” it discharges again and again because of the increased excitability of the peripheral nerves (GRA PDF p. 1156).']},
  int:{
-  dis:['Muscular dystrophy','Abnormal muscle: it fails to keep normal alignment (GRA PDF p. 101); diagnosis requires a muscle biopsy (GRA PDF p. 101), a technique first used to study muscular dystrophies by Duchenne de Boulogne (CHI PDF p. 36). In the image: sarcolemma with tears, irregular myofibrils and debris. The molecular cause and exact look of the lesion are not given in the user’s books: unconfirmed.'],
-  rig:['Rigor mortis (no ATP)','After death the reticulum membranes deteriorate and calcium leaks into the cytoplasm; ATP production stops and the reserves run out: actin and myosin stay strongly bound, with no power stroke (CHI PDF p. 103; 99, 101). In the image the head does not release nor does the filament slide, and calcium stays bound to troponin.'],
-  hca:['Hypocalcaemia and tetany','After a thyroidectomy with injury to the four glands, tingling of hands, feet and mouth and carpopedal spasm appear, typical of tetany and caused by low serum calcium (GRA PDF p. 1155). In the image: few calcium particles outside the fibre and a contraction that does not relax (schematic of the clinical picture). How low calcium produces sustained contraction is not given in the user’s books: unconfirmed.']},
+  dis:['Muscular dystrophy','Abnormal muscle: it fails to keep normal alignment (in the context of scoliosis) (GRA PDF p. 101); diagnosis requires a muscle biopsy (GRA PDF p. 101), a technique first used to study muscular dystrophies by Duchenne de Boulogne (CHI PDF p. 36). In the image: sarcolemma with tears, irregular myofibrils and debris. The molecular cause and exact look of the lesion are not given in the user’s books: unconfirmed.'],
+  rig:['Rigor mortis (no ATP)','After death the reticulum membranes deteriorate and calcium leaks into the cytoplasm; ATP production stops and the reserves run out: actin and myosin stay strongly bound, with no power stroke (CHI PDF p. 103; 99, 101). In the image the heads stay bound to actin without ATP, the filament does not slide and the intracellular calcium concentration is high but there is no ATP (CHI PDF p. 103).'],
+  hca:['Hypocalcaemia and tetany','After a thyroidectomy with injury to the four parathyroid glands, tingling of hands, feet and mouth and carpopedal spasm appear, typical of tetany (GRA PDF p. 1155-1156); the fall of parathyroid hormone lowers serum calcium and produces an “increased excitability of the peripheral nerves” (GRA PDF p. 1156). In the image: few calcium particles outside the fibre and the motor nerve discharging again and again (schematic of the clinical picture); the fibre contracts and relaxes as usual. The exact cellular mechanism is not given in the user’s books: unconfirmed.']},
  clin:{1:['Muscular dystrophy','Press “Muscular dystrophy” to see the altered fibre (GRA PDF p. 101; CHI PDF p. 36). Hypertrophy, contracture versus spasm: unconfirmed in the user’s books.'],
-  2:['No clinical picture of its own','The extremes (rigor and relaxation) are shown in “Cross-bridges” and “E–C coupling”. A whole muscle shortens by the same sliding (CHI PDF p. 100). Contracture: unconfirmed.'],
+  2:['No clinical picture of its own','The extremes (rigor and relaxation) are shown in “Cross-bridges” and “E–C coupling”. That a whole muscle shortens by the same sliding is an extrapolation from the sarcomere (CHI PDF p. 100), not a sentence of the book. Contracture: unconfirmed.'],
   3:['Rigor mortis','Press “Rigor mortis (no ATP)”: actin and myosin stay strongly bound (CHI PDF p. 103).'],
-  4:['Hypocalcaemia and tetany','Press “Hypocalcaemia / tetany”: low serum calcium and a contraction that does not relax (GRA PDF p. 1155; mechanism: unconfirmed).'],
+  4:['Hypocalcaemia and tetany','Press “Hypocalcaemia / tetany”: low serum calcium and increased excitability of the peripheral nerves (GRA PDF p. 1156; injury to the four parathyroid glands, GRA PDF p. 1155-1156).'],
   5:['No clinical picture of its own','When a muscle is stretched or shortened a lot it generates less active force (NEU p. 48). The specific clinical consequences: unconfirmed in these books.']}}};
 const L=()=>T[LANG];
 const INTS={1:['nor','dis'],2:['nor'],3:['nor','rig'],4:['nor','hca'],5:['nor']};
@@ -280,14 +286,15 @@ const ST={t:0,run:false,stop:0,slow:false};
 let INT='nor';
 const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);},cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 /* brillo del potencial de acción (sarcolema y túbulos T) */
-function mkAP(base,axis){const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(base).convertSRGBToLinear(),roughness:.5,side:THREE.DoubleSide,transparent:true,opacity:.38,depthWrite:false});
-  const u={uP:{value:-1e4},uA:{value:0}};mat.userData.u=u;
+function mkAP(base,axis,dir,op,gain){dir=dir||1;gain=gain||3.2;const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(base).convertSRGBToLinear(),roughness:.5,side:THREE.DoubleSide,transparent:true,opacity:op||.45,depthWrite:false});
+  const u={uP:{value:-1e4},uA:{value:0}};mat.userData.u=u;const W=axis==='x'?'32.':'14.',DR=dir>0?'1.':'-1.';
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWp=(modelMatrix*vec4(position,1.)).xyz;');
-    sh.fragmentShader='varying vec3 vWp;uniform float uP;uniform float uA;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n float d=(vWp.'+axis+'-uP)/'+(axis==='x'?'30.':'12.')+';totalEmissiveRadiance+=vec3(1.,.95,.35)*exp(-d*d)*uA*1.6;');};
-  mat.customProgramCacheKey=()=>'ap'+axis;return mat;}
+    sh.fragmentShader='varying vec3 vWp;uniform float uP;uniform float uA;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n float d=(vWp.'+axis+'-uP)/'+W+';float tr=(d*'+DR+'<0.)?.3*exp(-abs(d)*.3):0.;totalEmissiveRadiance+=vec3(1.,.93,.3)*(exp(-d*d)+tr)*uA*'+gain.toFixed(1)+';');};
+  mat.customProgramCacheKey=()=>'ap'+axis+DR+gain;return mat;}
+const HALO=new THREE.MeshBasicMaterial({color:0xfbbf24,transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending});
 const VCM=()=>new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.55,metalness:0,side:THREE.DoubleSide});
-const APX=mkAP(0xc2410c,'x'),APYI=mkAP(0x38bdf8,'y'),APYD=mkAP(0x38bdf8,'y');
-function mkMat(n,p){if(p.rol==='sarc'&&n==='e4_sarcolema')return APX;if(n==='e4_tubulo_i')return APYI;if(n==='e4_tubulo_d')return APYD;
+const APX=mkAP(0xc2410c,'x',1,.45),APYI=mkAP(0x38bdf8,'y',-1,.8,2.3),APYD=mkAP(0x38bdf8,'y',-1,.8,2.3),APN=mkAP(0xd97706,'x',1,.9,2.6);
+function mkMat(n,p){if(p.rol==='sarc'&&n==='e4_sarcolema')return APX;if(n==='e4_tubulo_i')return APYI;if(n==='e4_tubulo_d')return APYD;if(n==='e4_nervio')return APN;
   const m=p.vc?VCM():new THREE.MeshStandardMaterial({color:new THREE.Color(p.c).convertSRGBToLinear(),roughness:.5,metalness:0,side:THREE.DoubleSide});
   if(p.op<1){m.transparent=true;m.opacity=p.op;m.depthWrite=false;}
   if(p.rol==='ion'||p.rol==='atp'||p.rol==='adp'||p.rol==='pi'){m.emissive=new THREE.Color(0x3a2a05);}
@@ -361,68 +368,83 @@ function mkSarc(tag,o){const K=K0(),HT=K.HT,BARE=K.BARE,THIN=K.THIN,DT=K.DT,RTH=
   S.setL(S.L);return S;}
 /* ───── grupo de la vista 3: ciclo de los puentes cruzados ───── */
 const C3={};
-function mkC3(){const K=K0(),RTH=K.DT/Math.sqrt(3);const g=new THREE.Group();g.visible=false;scene.add(g);C3.g=g;C3.yA=RTH;
+function mkC3(){const K=K0(),RTH=K.DT/Math.sqrt(3);const g=new THREE.Group();g.visible=false;scene.add(g);C3.g=g;C3.yA=RTH;C3.hx=K.HX;C3.ky=K.KY;
   const t=mkMesh('tpl_grueso','c3_grueso',g);C3.thick=t;
-  C3.hx=[-11,0,11];C3.heads=[1,2,3].map((k,i)=>{const h=M['c3_cab_'+k];if(h.parent)h.parent.remove(h);h.position.set(C3.hx[i],0,0);h.userData.p.v=3;h.material=VCM();h.material.emissive=new THREE.Color(0x3b2488);h.material.color.setRGB(1.7,1.5,1.9);g.add(h);h.updateMorphTargets&&h.updateMorphTargets();return h;});
-  const gr=new THREE.Group();gr.position.set(59.75,C3.yA,0);gr.rotation.y=Math.PI;g.add(gr);C3.gr=gr;
+  C3.heads=[1,2,3].map((k,i)=>{const h=M['c3_cab_'+k];if(h.parent)h.parent.remove(h);h.position.set(C3.hx[i],0,0);h.userData.p.v=3;h.material=VCM();h.material.emissive=new THREE.Color(0x3b2488);h.material.color.setRGB(1.7,1.5,1.9);g.add(h);h.updateMorphTargets&&h.updateMorphTargets();return h;});
+  C3.matN=C3.heads[0].material;C3.matR=new THREE.MeshStandardMaterial({color:new THREE.Color(0xf97316).convertSRGBToLinear(),emissive:new THREE.Color(0x7c2d12),roughness:.5,side:THREE.DoubleSide});C3.heads.forEach(h=>h.material=C3.matN);
+  const gr=new THREE.Group();gr.position.set(K.GRX,C3.yA,0);gr.rotation.y=Math.PI;g.add(gr);C3.gr=gr;
   C3.act=mkMesh('tpl_actina','c3_actina',gr);C3.reg=mkMesh('tpl_regulador','c3_regulador',gr);C3.reg.rotation.x=.5;
-  /* cabezas en reposo en las otras coronas (miran hacia fuera, sin tocar la actina) */
-  const hs=[];for(let i=0;i<22;i++){const x=-47+i*4.3;if(Math.abs(x)<14.5)continue;hs.push([x,(i*40+130)*Math.PI/180]);hs.push([x+.1,(i*40+250)*Math.PI/180]);}
+  /* cabezas en reposo en las otras coronas (miran hacia los lados o hacia abajo, sin tocar la actina) */
+  const hs=[];for(let i=0;i<20;i++){const x=14+i*3.4;if(C3.hx.some(a=>Math.abs(a-x)<3.8))continue;for(const p0 of [i*40+130,i*40+250]){const ph=((p0%360)+360)%360;if(ph<65||ph>295)continue;hs.push([x,ph*Math.PI/180]);}}
   const im=new THREE.InstancedMesh(TPL.tpl_cabeza.geometry,VC,hs.length);hs.forEach(([x,ph],i)=>{dum.position.set(x,0,0);dum.quaternion.setFromEuler(new THREE.Euler(ph,0,0,'YXZ'));dum.scale.setScalar(1);dum.updateMatrix();im.setMatrixAt(i,dum.matrix);});im.frustumCulled=false;g.add(im);for(let i=0;i<hs.length;i++)im.setColorAt(i,CO.setRGB(.42,.38,.52));im.instanceColor.needsUpdate=true;
   /* nucleótidos y calcio (mallas reales, una por cabeza) */
   C3.nuc=C3.hx.map((x,i)=>({atp:mkMesh('tpl_atp','c3_atp_'+(i+1),g),adp:mkMesh('tpl_adp','c3_adp_'+(i+1),g),pi:mkMesh('tpl_pi','c3_pi_'+(i+1),g)}));
-  C3.ca=[];for(let j=0;j<4;j++)C3.ca.push(mkMesh('tpl_ion','c3_ca_'+j,g));
+  C3.ca=[];for(let j=0;j<12;j++)C3.ca.push(mkMesh('tpl_ion','c3_ca_'+j,g));
+  C3.caH=C3.ca.map(c=>{const m=new THREE.Mesh(TPL.tpl_ion.geometry,HALO);m.visible=false;m.renderOrder=3;g.add(m);return m;});
+  C3.cs=[];for(let j=0;j<8;j++)C3.cs.push({s:j%4,o:[(rnd(j,1)-.5)*12,(rnd(j,2)-.5)*5+2.5,(rnd(j,3)-.5)*9]});
   C3.sites=[];}
 function c3Sites(){const K=K0();C3.gr.updateMatrixWorld(true);C3.reg.updateMatrixWorld(true);C3.sites=[];for(let j=0;j<4;j++){const x=8+j*19,a=Math.PI/2+.5+2*Math.PI*x/K.PITCH;C3.sites.push(C3.gr.localToWorld(new THREE.Vector3(x,3.55*Math.cos(a),3.55*Math.sin(a))));}}
-const KRIG=[-2.75,5.4],KSU=[-2.75,3.9],KAR=[2.75,5.1];
-function stepC3(t){const rig=INT==='rig';
-  const sU=rig?0:ease(cl((t-1.3*D)/(.5*D)))-ease(cl((t-2*D)/(.6*D))),aU=rig?0:ease(cl((t-2*D)/(.6*D)))-ease(cl((t-3.1*D)/(.6*D))),dx=rig?0:-5.5*ease(cl((t-3.1*D)/(.6*D)));
-  C3.heads.forEach(h=>{h.morphTargetInfluences[0]=sU;h.morphTargetInfluences[1]=aU;});
-  C3.gr.position.x=59.75+dx;C3.gr.updateMatrixWorld(true);
-  C3.nuc.forEach((n,i)=>{const x=C3.hx[i],K=[KRIG[0]+sU*(KSU[0]-KRIG[0])+aU*(KAR[0]-KRIG[0]),KRIG[1]+sU*(KSU[1]-KRIG[1])+aU*(KAR[1]-KRIG[1])];const S=new THREE.Vector3(x+K[0]+.6,K[1]+.2,4.6);
-    const far=new THREE.Vector3(x-15,12,14);
+/* posición de la punta de la cabeza respecto de su origen (x, y − altura en rigor) en cada estado: rigor, suelta, armada y golpe (los mismos que las formas de Blender) */
+const KRIG=[-2.75,0],KSU=[-.9,-2.9],KAR=[2.75,-1.7],KGO=[-1.0,-.1];
+function stepC3(t){const rig=INT==='rig',K=K0(),e=(a,b)=>ease(cl((t-a*D)/(b*D)));
+  const sU=rig?0:e(1.3,.5)-e(2,.6),aU=rig?0:e(2,.6)-e(3.1,.6),gU=rig?0:e(3.1,.6)-e(4.15,.7),dx=rig?0:-3.75*e(3.1,.6)-1.75*e(4.15,.7);
+  C3.heads.forEach(h=>{h.morphTargetInfluences[0]=sU;h.morphTargetInfluences[1]=aU;h.morphTargetInfluences[2]=gU;h.material=rig?C3.matR:C3.matN;});
+  C3.gr.position.x=K.GRX+dx;C3.gr.updateMatrixWorld(true);
+  C3.nuc.forEach((n,i)=>{const x=C3.hx[i],ky=C3.ky[i],kx=KRIG[0]+sU*(KSU[0]-KRIG[0])+aU*(KAR[0]-KRIG[0])+gU*(KGO[0]-KRIG[0]),kyy=ky+sU*KSU[1]+aU*KAR[1]+gU*KGO[1];
+    const S=new THREE.Vector3(x+kx+.5,kyy-.4,3.4),far=new THREE.Vector3(x+13,ky-3,14);
     const aT=rig?0:(t<=D+.001?0:(t<2*D?1:(t<2.35*D?1-ease(cl((t-2*D)/(.35*D))):0)));          // ATP: llega y se consume
-    const u=ease(cl((t-D)/(.45*D)));n.atp.position.copy(far).lerp(S,u);n.atp.visible=aT>.01&&!rig;n.atp.scale.setScalar(Math.max(.01,aT)*1.25);
+    const u=ease(cl((t-D)/(.45*D)));n.atp.position.copy(far).lerp(S,u);n.atp.visible=aT>.01&&!rig;n.atp.scale.setScalar(Math.max(.01,aT)*1.3);
     const dT=rig?0:(t>=2.35*D?(t<3.1*D?ease(cl((t-2.35*D)/(.2*D))):1):0);                // ADP + Pi unidos a la cabeza
-    n.adp.position.copy(S).add(new THREE.Vector3(-1.2,.1,.4));n.pi.position.copy(S).add(new THREE.Vector3(1.6,.6,.6));
+    n.adp.position.copy(S).add(new THREE.Vector3(-1.3,.1,.4));n.pi.position.copy(S).add(new THREE.Vector3(1.7,.6,.6));
     const piOut=ease(cl((t-3.1*D)/(.55*D)));const adOut=ease(cl((t-4.15*D)/(.7*D)));
-    n.pi.visible=dT>.01&&piOut<.98;n.pi.scale.setScalar(Math.max(.01,dT*(1-piOut))*1.25);n.pi.position.lerp(new THREE.Vector3(x+9,17,10),piOut);
-    n.adp.visible=dT>.01&&adOut<.98;n.adp.scale.setScalar(Math.max(.01,dT*(1-adOut))*1.25);n.adp.position.lerp(new THREE.Vector3(x-9,2,11),adOut);});
-  c3Sites();C3.ca.forEach((c,j)=>{c.position.copy(C3.sites[j]);c.scale.setScalar(1.7);});
-  C3.stat={sU,aU,dx,rig};}
+    n.pi.visible=dT>.01&&piOut<.98;n.pi.scale.setScalar(Math.max(.01,dT*(1-piOut))*1.3);n.pi.position.lerp(new THREE.Vector3(x+11,ky+6,10),piOut);
+    n.adp.visible=dT>.01&&adOut<.98;n.adp.scale.setScalar(Math.max(.01,dT*(1-adOut))*1.3);n.adp.position.lerp(new THREE.Vector3(x-9,ky-4,11),adOut);});
+  c3Sites();C3.ca.forEach((c,j)=>{if(j<4){c.visible=true;c.position.copy(C3.sites[j]);c.scale.setScalar(rig?2.1:1.9);}else{const sd=C3.cs[j-4];c.visible=rig;if(rig){c.position.copy(C3.sites[sd.s]).add(new THREE.Vector3(...sd.o));c.scale.setScalar(1.7);}}
+    const hh=C3.caH[j];hh.visible=rig&&c.visible;hh.position.copy(c.position);hh.scale.setScalar(3.6);});
+  C3.stat={sU,aU,gU,dx,rig};}
 /* ───── grupo de la vista 4: acoplamiento excitación-contracción ───── */
-const E4={};let ION=null;const NION=44;
+const E4={};let ION=null,ION2=null;const NION=44;
 function mkE4(){E4.S=mkSarc('e4s',{lat:'plano',n:1,L:L0});E4.S.g.visible=false;
   ION=new THREE.InstancedMesh(TPL.tpl_ion.geometry,VC,NION+24);ION.frustumCulled=false;scene.add(ION);ION.visible=false;ION.userData.p={v:0,lv:0,rol:'ion',vc:1,op:1};
-  E4.lbl=mkMesh('tpl_ion','e4_ca_lbl',scene);E4.lbl.visible=false;E4.lbl.scale.setScalar(1.8);
+  ION2=new THREE.InstancedMesh(TPL.tpl_ion.geometry,HALO,NION);ION2.frustumCulled=false;ION2.renderOrder=3;scene.add(ION2);ION2.visible=false;
+  E4.lbl=mkMesh('tpl_ion','e4_ca_lbl',scene);E4.lbl.visible=false;E4.lbl.scale.setScalar(2.6);
   E4.seed=[];for(let i=0;i<NION;i++)E4.seed.push([rnd(i,1),rnd(i,2),rnd(i,3),rnd(i,4)]);}
 const rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x);};
 function e4Sites(){const S=E4.S,K=K0();const out=[];S.g.updateMatrixWorld(true);for(const t of S.thin){if(t.gr.userData.sd<0&&t.gr.userData.yz[1]!==0)continue;const reg=t.r;for(let j=0;j<6;j++){const x=8+j*19,a=Math.PI/2+.5*S.open+2*Math.PI*x/K.PITCH;out.push(reg.parent.localToWorld(new THREE.Vector3(x,3.5*Math.cos(a),3.5*Math.sin(a))));}}return out;}
 let E4s=[];
+const E4G=['e4_sarcolema','e4_tubulo_i','e4_tubulo_d','e4_cisternas','e4_ryr','e4_dhpr','e4_calseq','e4_reticulo','e4_bombas'];
 function stepE4(t){const S=E4.S,hca=INT==='hca';
   const u1=cl(t/D),u2=cl((t-D)/D),u3=cl((t-2*D)/D),u4=cl((t-3*D)/D),u5=cl((t-4*D)/D);
-  APX.userData.u.uP.value=-170+340*ease(u1);APX.userData.u.uA.value=t<D?1:Math.max(0,1-(t-D)/(D*1.2));
-  APYI.userData.u.uP.value=62-96*ease(u2);APYD.userData.u.uP.value=62-96*ease(u2);const ay=t<D?0:(t<2*D?1:Math.max(0,1-(t-2*D)/(D*1.2)));APYI.userData.u.uA.value=ay;APYD.userData.u.uA.value=ay;
-  const open=ease(cl((t-3*D)/(.4*D)))-(hca?0:ease(cl((t-4.1*D)/(.5*D))));S.setReg(Math.max(0,open));
-  const Lm=L0+(LC-L0)*(ease(cl((t-3.3*D)/(.7*D)))-(hca?0:ease(cl((t-4.2*D)/(.8*D)))));if(Math.abs(Lm-S.L)>.05)S.setL(Lm);
+  /* nervio y sarcolema: un impulso (normal) o descargas repetidas (hipocalcemia: aumento de la excitabilidad de los nervios) */
+  if(hca){const f=(t*1.35)%1;APN.userData.u.uP.value=-160+60*f;APN.userData.u.uA.value=.85+.15*Math.sin(t*14);
+    APX.userData.u.uP.value=-100+290*(((t*1.35-.42)%1+1)%1);APX.userData.u.uA.value=.9;}
+  else{APN.userData.u.uP.value=-160+60*ease(cl(t/(.55*D)));APN.userData.u.uA.value=t<.9*D?1:Math.max(0,1-(t-.9*D)/(.5*D));
+    APX.userData.u.uP.value=-100+290*ease(cl((t-.5*D)/(.5*D)));APX.userData.u.uA.value=t<D?1:Math.max(0,1-(t-D)/(D*1.2));}
+  APYI.userData.u.uP.value=62-96*ease(u2);APYD.userData.u.uP.value=62-96*ease(u2);const ay=t<D?0:(t<2*D?1:Math.max(0,1-(t-2*D)/(D*1.3)));APYI.userData.u.uA.value=ay;APYD.userData.u.uA.value=ay;
+  const open=ease(cl((t-3*D)/(.4*D)))-ease(cl((t-4.1*D)/(.5*D)));S.setReg(Math.max(0,open));
+  const Lm=L0+(LC-L0)*(ease(cl((t-3.3*D)/(.7*D)))-ease(cl((t-4.2*D)/(.8*D))));if(Math.abs(Lm-S.L)>.05)S.setL(Lm);
+  /* las tríadas, los túbulos T, el retículo y la membrana acompañan el acortamiento (esquema: la unión A–I se acerca al centro) */
+  const f=1-.3*(L0-S.L)/(2*84);E4G.forEach(n=>{if(M[n])M[n].scale.x=f;});
   /* iones */
   const sites=e4Sites(),cis=DATA.sit.cist,bom=DATA.sit.bomba;S.g.updateMatrixWorld(true);
-  let n=0;const put=(p,s,i)=>{dum.position.copy(p);dum.quaternion.set(0,0,0,1);dum.rotation.set(i*.7,i*1.3,0);dum.scale.setScalar(s);dum.updateMatrix();ION.setMatrixAt(n,dum.matrix);CO.setRGB(1.3,1.2,.6);ION.setColorAt(n,CO);n++;};
+  let n=0;const put=(p,s,i,b)=>{dum.position.copy(p);dum.quaternion.set(0,0,0,1);dum.rotation.set(i*.7,i*1.3,0);dum.scale.setScalar(s);dum.updateMatrix();ION.setMatrixAt(n,dum.matrix);CO.setRGB(.85+b*1.1,.8+b*.9,.4+b*.2);ION.setColorAt(n,CO);n++;};
   for(let i=0;i<NION;i++){const s=E4.seed[i],c=cis[i%cis.length],site=sites[i%sites.length],pump=bom[i%bom.length];
-    const start=new THREE.Vector3(c[0]+(s[0]-.5)*3,c[1]+(s[1]-.5)*20,c[2]+(s[2]-.5)*3);
+    const start=new THREE.Vector3(c[0]*f+(s[0]-.5)*3,c[1]+(s[1]-.5)*20,c[2]+(s[2]-.5)*3);
     const arrive=new THREE.Vector3().copy(site);
-    let p;
+    let p,w=0;
     if(t<2*D)p=start;                                                         // dentro de las cisternas (hay calcio almacenado)
     else if(t<3*D){const u=ease(cl(u3*1.05-s[3]*.15));p=start.clone().lerp(arrive,u);p.y+=Math.sin(u*Math.PI)*(6+s[0]*6);}
     else if(t<4*D)p=arrive;
-    else{const w=hca?0:ease(cl(u5*1.3-s[3]*.2));const pv=new THREE.Vector3(pump[0],pump[1],pump[2]);const mid=ease(cl(w*1.8));p=arrive.clone().lerp(pv,mid);if(w>.55)p.lerp(start,ease(cl((w-.55)/.45)));}
-    put(p,1.8,i);}
+    else{w=ease(cl(u5*1.3-s[3]*.2));const pv=new THREE.Vector3(pump[0]*f,pump[1],pump[2]);const mid=ease(cl(w*1.8));p=arrive.clone().lerp(pv,mid);if(w>.55)p.lerp(start,ease(cl((w-.55)/.45)));}
+    const b=ease(cl((t-2*D)/(.3*D)))*(1-ease(cl((w-.75)/.25)));            // brillo: solo el calcio liberado destaca
+    put(p,1.7+1.1*b,i,b);
+    dum.position.copy(p);dum.quaternion.set(0,0,0,1);dum.scale.setScalar(b>.05?5.2*b:.001);dum.updateMatrix();ION2.setMatrixAt(i,dum.matrix);}
   /* calcio extracelular (por encima del sarcolema): normal = muchos, hipocalcemia = pocos */
   const ext=hca?3:24;for(let i=0;i<24;i++){if(i>=ext){dum.position.set(0,-900,0);dum.scale.setScalar(.001);dum.updateMatrix();ION.setMatrixAt(n++,dum.matrix);continue;}
-    const s=E4.seed[i];put(new THREE.Vector3(-130+260*s[0]+Math.sin(t*1.1+i)*3,76+14*s[1]+Math.cos(t*.9+i*2)*2.5,-30+80*s[2]),1.5,i);}
-  ION.count=n;ION.instanceMatrix.needsUpdate=true;if(ION.instanceColor)ION.instanceColor.needsUpdate=true;
+    const s=E4.seed[i];put(new THREE.Vector3(-130+260*s[0]+Math.sin(t*1.1+i)*3,76+14*s[1]+Math.cos(t*.9+i*2)*2.5,-30+80*s[2]),1.6,i,0);}
+  ION.count=n;ION.instanceMatrix.needsUpdate=true;if(ION.instanceColor)ION.instanceColor.needsUpdate=true;ION2.instanceMatrix.needsUpdate=true;
   if(E4.lbl){const p0=new THREE.Vector3();ION.getMatrixAt(0,dum.matrix);p0.setFromMatrixPosition(dum.matrix);E4.lbl.position.copy(p0);}
-  E4.stat={open:Math.max(0,open),L:S.L,ay,hca};}
+  E4.stat={open:Math.max(0,open),L:S.L,ay,hca,f,exc:hca,nerv:APN.userData.u.uA.value};}
 /* ───── niveles de la vista 1 y estado por vista ───── */
 let S5=null,S4=null;
 const lvOf=()=>Math.min(5,Math.max(1,Math.ceil((ST.t-1e-6)/D)||1));
@@ -444,17 +466,18 @@ function aplica(){if(!DATA)return;const v=VIEW,t=ST.t,st=curStep();
     S5.g.visible=lv===5;S4.g.visible=lv===4;if(lv===5||lv===4){const k=.94+.06*u;(lv===5?S5:S4).g.scale.setScalar(k);}
     if(lv===4){S4.setReg(0);}if(lv===5){S5.paint('plain');S5.setL(L0);S5.setReg(0);}}
   else{S5.g.visible=v===2||v===5;S4.g.visible=false;S5.g.scale.setScalar(1);}
-  C3.g.visible=v===3;E4.S.g.visible=v===4;ION.visible=v===4;E4.lbl.visible=v===4;
+  C3.g.visible=v===3;E4.S.g.visible=v===4;ION.visible=v===4;ION2.visible=v===4;E4.lbl.visible=v===4;
   if(v===2||v===5){S5.paint(v===5?'overlap':'plain');S5.setL(Lof());S5.setReg(v===2?ease(cl((t-D)/(.3*D))):1);}
   if(v===3)stepC3(t);if(v===4)stepE4(t);
 }
 /* ───── ajuste de cámara ───── */
-const FITV={1:[null,[-212,212,-52,52,-52,52],[-105,105,-45,45,-45,45],[-135,135,-48,48,-48,48],[-150,410,-34,34,-34,34],[-138,138,-40,40,-30,30]],2:[-138,138,-40,40,-30,30],3:[-26,34,-6,22,-12,12],4:[-120,120,-36,86,-40,58],5:[-215,215,-46,46,-34,34]};
-function fit(){let bx;const v=VIEW;if(v===1)bx=FITV[1][lvOf()];else bx=FITV[v];
+const FITV={1:[null,[-212,86,-52,52,-52,52],[-105,105,-45,45,-45,45],[-135,135,-48,48,-48,48],[-150,410,-34,34,-34,34],[-138,138,-40,40,-30,30]],2:[-138,138,-40,40,-30,30],3:[10,70,-4,16,-12,12],4:[-120,120,-36,92,-40,58],5:[-215,215,-46,46,-34,34]};
+const rollUp=()=>{const r=(VIEW===3&&isPh())?.8:0;cam.up.set(Math.sin(r),Math.cos(r),0);};   // en el teléfono el ciclo se ve en diagonal para aprovechar la altura del escenario
+function fit(){rollUp();let bx;const v=VIEW;if(v===1)bx=FITV[1][lvOf()];else bx=FITV[v];if(v===3&&isPh())bx=[-18,100,-4,16,-12,12];
   const c=new THREE.Vector3((bx[0]+bx[1])/2,(bx[2]+bx[3])/2,(bx[4]+bx[5])/2);orb.tx=c.x;orb.ty=c.y;orb.tz=c.z;
-  const PH={1:[.06,1.44],2:[.1,1.4],3:[.3,1.38],4:[.14,1.1],5:[.1,1.4]}[v];orb.th=PH[0];orb.ph=PH[1];if(v===1&&lvOf()===4){orb.th=.45;orb.ph=1.3;}
+  const PH={1:[.06,1.44],2:[.1,1.4],3:[.08,1.53],4:[.14,1.1],5:[.1,1.4]}[v];orb.th=PH[0];orb.ph=PH[1];if(v===1&&lvOf()===4){orb.th=.45;orb.ph=1.3;}if(v===1&&lvOf()===1){orb.th=.75;orb.ph=1.32;}
   const tg=Math.tan(cam.fov*Math.PI/360),H=cv.clientHeight||1,top=1-2*($('top').offsetHeight+8)/H,bot=-1+2*(($('esc').offsetHeight+($('nota').hidden?0:$('nota').offsetHeight+4))+18)/H;
-  let x0=bx[0],x1=bx[1];if(cv.clientWidth<=520&&(v===2||v===5||(v===1&&lvOf()>=4))){const hw=(x1-x0)*.5*.55;x0=c.x-hw;x1=c.x+hw;}
+  let x0=bx[0],x1=bx[1];
   const cs=[];for(const x of [x0,x1])for(const y of [bx[2],bx[3]])for(const z of [bx[4],bx[5]])cs.push(new THREE.Vector3(x,y,z));
   orb.r=Math.max(new THREE.Vector3(x1-x0,bx[3]-bx[2],bx[5]-bx[4]).length(),10);
   for(let it=0;it<8;it++){cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);cam.updateMatrixWorld();cam.updateProjectionMatrix();
@@ -463,7 +486,7 @@ function fit(){let bx;const v=VIEW;if(v===1)bx=FITV[1][lvOf()];else bx=FITV[v];
   dirty=true;lbDirty=true;}
 /* ───── rótulos: un vértice visible de su propia pieza, sin pisarse ───── */
 const isPh=()=>cv.clientWidth<=520;
-const ESS={1:{1:['epi','fasc','peri','tend'],2:['peri','fibra','endo','nuc'],3:['sarc','mf','nuc','mito'],4:['mfib','sarcm','z','grueso'],5:['m','grueso','bA','cab']},2:['z','bA','bI','bH','m'],3:['cab','act','tm','atp'],4:['tt','cist','ca','bomba','sarc'],5:['z','bA','grueso','fino']};
+const ESS={1:{1:['epi','fasc','peri','tend'],2:['peri','fibra','endo','nuc'],3:['sarc','mf','nuc','mito'],4:['mfib','sarcm','z','grueso'],5:['m','grueso','bA','cab']},2:['z','bA','bI','bH','m'],3:['cab','act','tm','atp'],4:['tt','cist','ca','nerv','sarc'],5:['z','bA','grueso','fino']};
 let lbDirty=true,LB=[];const svg=document.querySelector('#lbs svg');
 let ROT=[];
 function rotList(){const l=[];const sd=(v,s)=>({v,s});
@@ -480,8 +503,8 @@ function rotList(){const l=[];const sd=(v,s)=>({v,s});
   /* cadena de dos sarcómeros (nivel 4) */
   l.push({v:1,k:'z',p:'n4s_z1',qf:()=>new THREE.Vector3(S4.zs[1].position.x,17,6),on:['1:4']});l.push({v:1,k:'grueso',p:'n4s_g0_0',qf:()=>new THREE.Vector3(S4.x0+K0().HT*.6,0,2),on:['1:4']});l.push({v:1,k:'fino',p:'n4s_a0_0d',qf:()=>new THREE.Vector3(S4.x0+S4.L/2-20,0,0),on:['1:4']});
   /* vista 3 */
-  l.push({v:3,k:'grueso',p:'c3_grueso',qf:()=>new THREE.Vector3(-36,0,2),on:[3]});l.push({v:3,k:'cab',p:'c3_cab_2',qf:()=>new THREE.Vector3(0,4,2),on:[3]});l.push({v:3,k:'act',p:'c3_actina',qf:()=>new THREE.Vector3(C3.gr.position.x-30,C3.yA+2,0),on:[3]});
-  l.push({v:3,k:'tm',p:'c3_regulador',qf:()=>new THREE.Vector3(C3.gr.position.x-20,C3.yA+3,-1),on:[3]});l.push({v:3,k:'tn',p:'c3_regulador',qf:()=>C3.sites[1].clone(),on:[3]});
+  l.push({v:3,k:'grueso',p:'c3_grueso',qf:()=>new THREE.Vector3(C3.hx[0]-9,-1.5,2),on:[3]});l.push({v:3,k:'cab',p:'c3_cab_2',qf:()=>new THREE.Vector3(C3.hx[1],5,2),on:[3]});l.push({v:3,k:'act',p:'c3_actina',qf:()=>new THREE.Vector3(C3.gr.position.x-70,C3.yA+3,0),on:[3]});
+  l.push({v:3,k:'tm',p:'c3_regulador',qf:()=>new THREE.Vector3(C3.gr.position.x-50,C3.yA+3,-1),on:[3]});l.push({v:3,k:'tn',p:'c3_regulador',qf:()=>C3.sites[1].clone(),on:[3]});
   l.push({v:3,k:'atp',p:'c3_atp_2',qf:()=>C3.nuc[1].atp.position.clone(),on:[3],when:()=>C3.nuc[1].atp.visible});l.push({v:3,k:'adp',p:'c3_adp_2',qf:()=>C3.nuc[1].adp.position.clone(),on:[3],when:()=>C3.nuc[1].adp.visible});l.push({v:3,k:'pi',p:'c3_pi_2',qf:()=>C3.nuc[1].pi.position.clone(),on:[3],when:()=>C3.nuc[1].pi.visible});
   l.push({v:3,k:'ca',p:'c3_ca_0',qf:()=>C3.sites[0].clone(),on:[3]});
   /* vista 4 */
@@ -534,17 +557,18 @@ const fmt=x=>x.toFixed(1).replace('.',LANG==='es'?',':'.');
 function medTxt(){const Ln=(VIEW===1?L0:(S5?S5.L:L0))/96,m=L().med;return m.l+': '+fmt(Ln)+' µm · '+m.modelo;}
 function select(k){selK=k;ui(false);lbDirty=true;}
 function ui(full=true){document.documentElement.lang=LANG;const t=L();$('ttl').textContent=t.ttl;$('esc').textContent=innerWidth<=700?t.esc2:t.esc;$('load').textContent=DATA?'':t.carga;
-  const nt=$('nota');const tx=VIEW===2?t.interp:VIEW===3?t.interp3:VIEW===4?t.interp4:VIEW===5?t.interp5:'';nt.hidden=!tx;
-  const corto={2:['Estados intermedios interpolados','Intermediate states interpolated'],3:['Esquema de un ciclo','Schematic of one cycle'],4:['Estados intermedios interpolados','Intermediate states interpolated'],5:['Longitudes del modelo: esquema','Model lengths: schematic']}[VIEW];
+  const nt=$('nota');const tx=VIEW===2?t.interp:VIEW===3?(INT==='rig'?t.rignota:t.interp3):VIEW===4?t.interp4:VIEW===5?t.interp5:'';nt.hidden=!tx;
+  const corto={2:['Estados intermedios interpolados','Intermediate states interpolated'],3:INT==='rig'?['Rigor mortis: sin ATP, cabezas unidas','Rigor mortis: no ATP, heads bound']:['Esquema de un ciclo','Schematic of one cycle'],4:['Estados intermedios interpolados','Intermediate states interpolated'],5:['Longitudes del modelo: esquema','Model lengths: schematic']}[VIEW];
   nt.textContent=tx?(innerWidth<=700&&corto?corto[LANG==='es'?0:1]:tx):'';
   const vw=$('vw');vw.innerHTML='';t.views.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',i+1===VIEW);if(i+1===VIEW)b.className='on';b.onclick=()=>setView(i+1);vw.append(b);});
   const np=NP[VIEW],k=curStep(),ps=t.pasos[VIEW][k-1];
   let s='<h2>'+t.views[VIEW-1]+'</h2><div class="sub">'+(VIEW===1?t.niv[k-1]:'')+'</div>';
   s+='<div id="tl"><button id="bAt" type="button">'+t.atras+'</button><button id="bPa" type="button">'+t.paso+'</button><button id="bPl" type="button" class="'+(ST.run?'on':'')+'">'+(ST.run?t.pausa:t.play)+'</button><button id="bLe" type="button" class="'+(ST.slow?'on':'')+'" aria-pressed="'+ST.slow+'">'+t.lento+'</button></div>';
   s+='<div id="tl2">'+Array.from({length:np},(_,i)=>'<button type="button" class="chip'+(i+1===k?' on':'')+'" data-k="'+(i+1)+'" aria-label="'+t.pasos[VIEW][i][0]+'">'+(i+1)+'</button>').join('')+'</div>';
-  s+='<div id="paso"><b>'+k+'/'+np+' · '+ps[0]+'</b><br>'+ps[1]+'<span class="ci">'+ps[2]+'</span></div>';
-  if(INTS[VIEW].length>1)s+='<div id="ints"><span class="lab">'+t.intl+':</span>'+INTS[VIEW].map(i=>'<button type="button" data-i="'+i+'" class="'+(INT===i?'on':'')+'">'+t.ints[i]+'</button>').join('')+'</div>';
-  if(VIEW===2||VIEW===5){s+='<div id="med"><b>'+medTxt()+'</b><br><span class="cita">'+t.med.rep+'</span></div><canvas id="chart" width="360" height="112"></canvas><div id="chartT">'+(VIEW===5?t.ch5.t:t.ch2.t)+(VIEW===5?'<br>'+t.ch5.nota:'')+'</div>';}
+  let sp='<div id="paso"><b>'+k+'/'+np+' · '+ps[0]+'</b><br>'+ps[1]+'<span class="ci">'+ps[2]+'</span></div>',sc='';
+  if(INTS[VIEW].length>1)sp+='<div id="ints"><span class="lab">'+t.intl+':</span>'+INTS[VIEW].map(i=>'<button type="button" data-i="'+i+'" class="'+(INT===i?'on':'')+'">'+t.ints[i]+'</button>').join('')+'</div>';
+  if(VIEW===2||VIEW===5){sc='<div id="med"><b>'+medTxt()+'</b><br><span class="cita">'+t.med.rep+'</span></div><canvas id="chart" width="360" height="112"></canvas><div id="chartT">'+(VIEW===5?t.ch5.t:t.ch2.t)+(VIEW===5?'<br>'+t.ch5.nota:'')+'</div>';}
+  s+=isPh()?sc+sp:sp+sc;                       // en el teléfono el gráfico va antes del texto: queda por encima del pliegue
   if(DATA&&isPh()){const ls=ROT.filter(q=>rotOK(q)&&(M[q.p]&&visM(M[q.p])));const seen=new Set();s+='<div id="lista"><span class="lab">'+t.lista+':</span> '+ls.filter(q=>!seen.has(q.k)&&seen.add(q.k)).map(q=>'<button type="button" data-k="'+q.k+'" class="chip'+(selK===q.k?' on':'')+'">'+(q.k==='regla'?t.fi.regla[0]:t.fi[q.k][0])+'</button>').join(' ')+'</div>';}
   if(selK&&t.fi[selK]){const f=t.fi[selK];s+='<div class="ficha"><b>'+f[0]+'</b><br>'+f[1]+'</div>';}else s+='<div class="cita">'+t.nolab+'</div>';
   const c=INT!=='nor'&&t.int[INT]?t.int[INT]:t.clin[VIEW];s+='<div class="clin" id="clin"><b>'+t.cl+' · '+c[0]+'</b><br>'+c[1]+'</div><div class="pend">'+t.pend+'</div><div class="src">'+t.esc+' '+t.src+'</div>';
@@ -578,7 +602,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)
   if(DATA&&(dirty||ST.run))aplica();
   if(lbDirty&&DATA&&now-lt>120&&!P.size&&!ST.run){lt=now;layoutLabels();dirty=true;}
   if(!dirty)return;dirty=false;
-  cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);
+  rollUp();cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);
   key.position.copy(cam.position).add(V.set(orb.r*.4,orb.r*.7,orb.r*.2));rim.position.set(-cam.position.x*.6,cam.position.y*.3,-cam.position.z);
   R.render(scene,cam);if(VIEW===2||VIEW===5)chart();}
 addEventListener('message',e=>{const d=e.data||{};if(d.contraccion==='lang'){LANG=d.lang==='es'?'es':'en';ui();lbDirty=true;}if(d.contraccion==='view'&&d.v>=1&&d.v<=5)setView(+d.v);if(d.contraccion==='step'&&d.s>=1)goStep(+d.s);});
@@ -596,5 +620,5 @@ fetch('contraccion.json').then(r=>r.json()).then(j=>{DATA=j;Object.assign(PM,j.p
   ROT=rotList();
   const sv=Q.get('s');ST.t=sv?(+sv)*D:({1:D,2:D,3:D,4:3*D,5:3*D})[VIEW];
   aplica();fit();ui();lbDirty=true;window.__listo=true;
-  window.__con={ui,M,PM,orb,ST,fit,camera:cam,setView,select,goStep,setInt,aplica,D,NP,LS5,LS2,L0,LC,TPL,ROT:()=>ROT,get S5(){return S5;},get S4(){return S4;},C3,E4,get VIEW(){return VIEW;},get INT(){return INT;},APX,APYI,APYD,curve,lvOf,medTxt};},undefined,e=>{console.error(e);$('load').textContent='⚠';});}).catch(e=>{console.error(e);$('load').textContent='⚠';});
+  window.__con={ui,M,PM,orb,ST,fit,camera:cam,setView,select,goStep,setInt,aplica,D,NP,LS5,LS2,L0,LC,TPL,ROT:()=>ROT,get S5(){return S5;},get S4(){return S4;},C3,E4,get VIEW(){return VIEW;},get INT(){return INT;},APX,APYI,APYD,APN,curve,lvOf,medTxt};},undefined,e=>{console.error(e);$('load').textContent='⚠';});}).catch(e=>{console.error(e);$('load').textContent='⚠';});
 </script></body></html>
