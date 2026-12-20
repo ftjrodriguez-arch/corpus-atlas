@@ -1686,6 +1686,8 @@ function showLoad(){const ks=Object.keys(loadQueue.parts);if(!ks.length){$('#loa
 function loadSys(k){
   if(k==='arterial'||k==='venoso')setTimeout(()=>{const P=SYS[k].promise;if(P)P.then(()=>hraLoad());},0);
   setTimeout(()=>{if(HRA14.sys.includes(k)){const P=SYS[k].promise;if(P)P.then(()=>hra14Load());}},0);
+  /* v173 (B4.5): «importado» no tiene archivo m2/importado.txt; solo recibe las mallas que el usuario importa (#glbIn), así que no se pide */
+  if(k==='importado')return Promise.resolve(SYS[k].group||null);
   const s=SYS[k];if(s.promise) return s.promise;
   s.state='loading';loadQueue.parts[k]={l:0,t:0};showLoad();renderSysList();
   s.promise=new Promise((res)=>{
