@@ -188,6 +188,7 @@ function applyFemGeo(){for(const m of meshes){const u=m.userData;if(!u.geoF)cont
   if(m.geometry===want)continue;if(u.rest){m.geometry.attributes.position.array.set(u.rest);m.geometry.attributes.normal.array.set(u.restN);m.geometry.attributes.position.needsUpdate=true;m.geometry.attributes.normal.needsUpdate=true;}
   if(BODY==='f'&&!u.geoM){if(u.lrGeo){unswapGeo(m);}u.geoM=m.geometry;}
   m.geometry=want;applyTint(m);u.rest=null;u.restN=null;geoChanged(m);deformed.delete(m);}
+  if(BODY!=='f'&&typeof hra14Apply==='function')try{hra14Apply();}catch(e){}
   if(typeof applyPose==='function')applyPose();}
 function setVattr(geo,src){const n=geo.attributes.position.count;let a;
   if(src&&src.count===n){a=new Uint8Array(n*3);const s=src.array;if(s instanceof Uint8Array&&src.itemSize===3)a.set(s);else for(let i=0;i<n;i++){a[i*3]=Math.round(src.getX(i)*255);a[i*3+1]=Math.round(src.getY(i)*255);a[i*3+2]=Math.round(src.getZ(i)*255);}}
@@ -204,6 +205,8 @@ const TDOM={nervioso_central:'on',nervioso_periferico:'n',arterial:'cV',venoso:'
 /* espacios con líquido cefalorraquídeo (también los usa la superficie de los cortes) */
 const LCR=/\b(lateral|third|fourth) ventricle\b|^Aqueduct of midbrain|^Cerebral aqueduct|^Central canal/i;
 const TINT=[
+ [/^Cochlea$/,'#e69a86',1,0,'n'],[/^Vestibule$/,'#8fc88f',1,0,'n'],[/semicircular canal/i,'#78a8dc',1,0,'n'],
+ [/^Kidney$/,'#8b5a4a',1],[/^Renal pyramids/i,'#6e1f22',1],[/^Renal papillae/i,'#f0d9c0',1],[/^Renal columns/i,'#e3b98c',1],[/^Renal cortex/i,'#c9604a',1],[/^Minor renal calyces/i,'#e4c35c',1],
  [/^Macula lutea|^Fovea/i,'#c9a24a',1,0,'o'],[/^Optic disc/i,'#e7c9a8',1,0,'o'],[/^Ciliary (muscle|processes)/i,'#6b3a30',1,0,'o'],[/^Zonular/i,'#e6e2d6',1,0,'o'],[/^Trabecular meshwork|^Schlemm|^Scleral venous sinus/i,'#b9a89a',1,0,'o'],[/^Limbus/i,'#d9d4c8',1,0,'o'],[/^Bulbar conjunctiva/i,'#e9c9c2',1,0,'o'],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
  [/^(Sclera)$/,'#f3efe6',1,0,'o'],[/^Iris/,'#5a3a1f',1,0,'o'],[/^Lens/,'#e6dcae',.9,0,'o'],[/^Cornea/,'#e9eef0',.6,0,'o'],[/^Retina|eyeball/i,'#efe7dd',.8,0,'o'],
  [/tooth|incisor|canine|premolar|molar|dental/i,'#f2ecdc',1,0,'h'],[/costal cartilage|cartilage of|thyroid cartilage|cricoid|arytenoid|corniculate|epiglott|nasal cartilage|septal cartilage|alar cartilage/i,'#c9d7dd',.9,0,'h'],
