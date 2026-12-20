@@ -37,6 +37,11 @@ const url=(process.argv[2]||'http://localhost:8972/index.html')+'?qa';
  t('(e) Brown-Séquard derecho: solo piezas del lado derecho (y asta)',E.bsLados.every(x=>x==='derecho'||x===''),E.bsLados.join(','));
  t('(e) el tinte gris cubre solo el segmento del corte',E.tinte[0]>0&&E.tinte[1]>E.tinte[0]&&E.fuera===0,`${E.tinte[0]} vértices grises, ${E.tinte[1]} en color, ${E.fuera} fuera del tramo`);
  t('(e) al quitar la lesión se borra el tinte',E.limpio);
+ // (f) simetría izquierda/derecha de los tractos pares (la lámina de Z-Anatomy tenía el fascículo cuneiforme derecho partido y 3 veces más pequeño: se espeja el izquierdo)
+ const Y=JSON.parse(await ev(`JSON.stringify((()=>{const ar=L=>{let s=0;for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length];s+=a[0]*b[1]-b[0]*a[1];}return Math.abs(s/2)*1e6;};const out=[];
+   for(const n of ['C6','T3']){const sg=MED.d.seg.find(x=>x.n===n),S=medSlice(sg.yc);const por={};for(const p of MED.d.piezas){if(p.clave[0]!=='n'||!S[p.id])continue;const A=S[p.id].reduce((q,l)=>q+ar(l),0),a=(por[p.clave]=por[p.clave]||{});a[(p.lado||'')[0]]=A;}
+    for(const [k,v] of Object.entries(por))if(v.i!==undefined&&v.d!==undefined)out.push({n,k,i:+v.i.toFixed(3),d:+v.d.toFixed(3),r:+(Math.max(v.i,v.d)/Math.min(v.i,v.d)).toFixed(3)});}return out;})())`));
+ const cun=Y.filter(x=>x.k==='n3422'),asim=cun.filter(x=>x.r>1.1);t('(f) fascículo cuneiforme (C6, T3): izquierdo y derecho de la misma área (±10 %); el resto de pares conserva la asimetría de la blanca de la lámina (≤ 40 %)',cun.length>=1&&asim.length===0&&Y.every(x=>x.r<1.4),JSON.stringify(cun)+' · mayor razón del resto '+Math.max(...Y.filter(x=>x.k!=='n3422').map(x=>x.r)));
  t('sin errores de página',errs.length===0,errs.join(' | '));
  if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify({fecha:new Date().toISOString(),niveles:T,resultados:ok},null,1));
  await b.close();process.exit(ok.every(x=>x[0])?0:1);})().catch(e=>{console.error(e);process.exit(1)});

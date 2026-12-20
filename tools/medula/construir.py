@@ -269,6 +269,9 @@ def hundir(L, W, margen=MARGEN):
     return o
 
 
+ESPEJO = ('n3422',)
+
+
 def tracto(id_, lado):
     cfg = niv['tractos'][id_]
 
@@ -276,6 +279,9 @@ def tracto(id_, lado):
         i, sx, sz, bl, ent, G = nivel(y)
         k = min(1.0, math.sqrt(max(0.05, tabla(cfg['f'], i))))  # la lámina ya cabe en la blanca: solo se encoge
         sel = [l for l in lazos(id_) if (cen(l)[0] < 0) == (lado == 'der')]
+        if id_ in ESPEJO:  # la lámina de Z-Anatomy tiene el fascículo cuneiforme derecho partido en dos trozos y mucho más pequeño que el izquierdo: se espeja el izquierdo
+            izq = [l for l in lazos(id_) if cen(l)[0] >= 0]
+            sel = izq if lado == 'izq' else [ccw([(-x, z) for x, z in l]) for l in izq]
         R = [hundir(escala(centrar(l, k), sx, sz), bl) for l in sel]
         for l in R:
             for x, z in l:
