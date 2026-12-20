@@ -94,9 +94,9 @@ borde en cepillo del duodeno (rótulo en inglés), iris en primer plano, válvul
 galería de escenas en cuadrícula. Parece vídeo generado, no un modelo interactivo: Corpus lo haría con mallas reales y rigor.
 | N.º | Tarea | Estado |
 |---|---|---|
-| B10.1 | «Viaje de escala»: del órgano del atlas a su tejido y su célula, como `micro/acino.html`. Primeros: vellosidad intestinal y borde en cepillo, nefrona (con el riñón de B2), sarcómero (fascículo → fibra → miofibrilla), osteona. Modelado en Blender, nada de primitivas | ⬜ |
-| B10.2 | Vista endoscópica: cámara dentro de la luz (tráquea y bronquios, esófago, colon) con las mallas existentes y rótulos | ⬜ |
-| B10.3 | Válvulas cardíacas con cuerdas tendinosas y músculos papilares (enlaza con B1: faltan las cuerdas) | ⬜ |
+| B10.1 | «Viaje de escala»: del órgano del atlas a su tejido y su célula, como `micro/acino.html`. Primeros: vellosidad intestinal y borde en cepillo, nefrona (con el riñón de B2), sarcómero (fascículo → fibra → miofibrilla), osteona. Modelado en Blender, nada de primitivas | 🔧 vellosidad (B12.3), nefrona (B12.4) y sarcómero (B12.1) en `neuro`; falta osteona |
+| B10.2 | Vista endoscópica: cámara dentro de la luz (tráquea y bronquios, esófago, colon) con las mallas existentes y rótulos | 🔎 esófago, estómago y colon en B12.3 (neuro); falta tráquea y bronquios |
+| B10.3 | Válvulas cardíacas con cuerdas tendinosas y músculos papilares (enlaza con B1: faltan las cuerdas) | 🔎 hecho dentro de B12.5 corazón (neuro) |
 | B10.4 | Galería «Explorar»: cuadrícula de escenas con miniatura (módulos, tráileres, micro, cortes) como puerta de entrada | ⬜ |
 | B10.5 | Ojo en primer plano (iris, pupila, capas de la retina) sobre el ojo HRA de v169 | 🔎 dentro de B12.5 |
 
@@ -167,3 +167,6 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 - **2026-12-20 · Más escenas:** contracción muscular, nefrona y corazón (rama `neuro`, revisadas con reservas); mano (poleas del pulgar,
   quiasma) y cadera de la mujer (web-final, revisadas). Neuro y fisiología suman 13 escenas. Esperan permiso del usuario: PDB (proteínas)
   y OpenStax (histología renal). **Sigue:** ligamentos craneocervicales (B7.1, en curso), B12.3 digestión, B12.6 audición, B4 interfaz móvil.
+
+### Resumen B12.3 (2026-12-20)
+Digestión en `neuro` (d9d98e4→5e7f3a6): bolo con peristaltismo, acalasia, reflujo e íleo; endoscopia de esófago, estómago y colon; pared, vellosidad, enterocito y celiaquía. Auditor y clínico aceptan con reservas; histología y celiaquía «sin confirmar» (sin fuente en los libros; OpenStax pendiente de permiso). **Sigue:** íleon/ciego v3 (web-final), osteona (B10.1) y endoscopia de vías aéreas (B10.2) en `neuro`.
