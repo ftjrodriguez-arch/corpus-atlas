@@ -125,7 +125,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 | B12.3 | Digestión: del bolo al borde en cepillo, peristaltismo (enlaza B10.1/B10.2) | ⬜ |
 | B12.4 | Contracción muscular: puentes cruzados actina-miosina (enlaza B10.1) | 🔎 rama `neuro` e658c8b→63a0a0b: micro/contraccion.html (sustituye microSarc), 5 vistas, rigor/tetania/distrofia; auditor y clínico aceptan con reservas |
 | B12.5 | Visión: del ojo a la corteza occipital (enlaza B10.5 y B11.3) | 🔎 rama `neuro` 944b9cb→5717bc9: ojo, retina (Blender), vía con lesión libre y campos calculados, reflejos; auditor y clínico aceptan |
-| B12.6 | Audición y equilibrio con el oído interno nuevo (enlaza B2.3b) | ⬜ |
+| B12.6 | Audición y equilibrio con el oído interno nuevo (enlaza B2.3b) | 🔎 rama `neuro` a79d2b5→825186f: micro/audicion.html, 19 pasos, clínica visible; auditor y clínico aceptan con reservas |
 
 ## B9. Preparar la publicación (sin publicar)
 | N.º | Tarea | Estado |
