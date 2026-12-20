@@ -24,7 +24,8 @@ codificador Draco):
      dentro del acetábulo a 90° 4,1 -> 0,1 mm; ángulo subpúbico igual), pero al recodificar con el exportador de Blender cambian el
      número y el orden de los vértices de las partes blandas y se pierden los datos por índice de la app (costuras de data/seam.json
      en m2/muscular__f y tendones de data/tendones.json en 46 músculos). Antes de aplicarlo hay que hornear esas correcciones en la
-     malla y codificar con draco_puente.py (ver X:/tmp/corpus-v173/FINAL/B3/ESTADO_B38.md)."""
+     malla y codificar con draco_puente.py (ver X:/tmp/corpus-v173/FINAL/B3/ESTADO_B38.md).
+     Aplicada en B3.8b con b38b_cadera_mujer.py (sin Blender, conserva costuras y tendones)."""
 import argparse, base64, json, os, struct, subprocess, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(AQUI, '..', '..'))
 ap = argparse.ArgumentParser()
