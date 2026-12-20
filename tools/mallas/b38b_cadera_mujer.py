@@ -251,7 +251,7 @@ for capa in capas:
         nuevas[k] = (N, Cn, In, via)
     informe['capas'][capa] = rep
     print(capa, 'cambian', len(nuevas), 'sin cambio', rep['sin_cambio'], 'fijas en zona', rep['fijas_en_zona'])
-    if A.medir or not nuevas: continue
+    if A.medir or not nuevas: continue  # urinario (vejiga n3553, protegida) no se reescribe: con --prot de la línea de uso queda idéntico a 56ead0a
     # ---- codificar y reescribir el GLB de la mujer
     j, b = trocear(of); cambios = {}; fk = f'm2/{capa}__f'
     for k, (N, Cn, In, via) in nuevas.items():
