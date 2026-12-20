@@ -122,7 +122,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 |---|---|---|
 | B12.1 | Corazón: ciclo cardíaco con válvulas, cuerdas y sistema de conducción (enlaza B10.3) | 🔎 rama `neuro` 61f8a84→e37b151: sobre el corazón HRA; cuerdas, sigmoideas y conducción en Blender; 4 modos, 8 casos; auditor y clínico aceptan con reservas |
 | B12.2 | Nefrona y filtración (enlaza B2 y B10.1) | 🔎 rama `neuro` 4d6bfdc→d70d92b y retoque: micro/nefrona.html (sustituye microNephron); auditor y clínico aceptan con reservas; sin histología renal en los libros (mucho sin confirmar; OpenStax a la espera del permiso) |
-| B12.3 | Digestión: del bolo al borde en cepillo, peristaltismo (enlaza B10.1/B10.2) | ⬜ |
+| B12.3 | Digestión: bolo, endoscopia, pared y vellosidad (con B10.1 y B10.2) | 🔎 rama `neuro` d9d98e4→878689a: micro/digestion.html; auditor y clínico aceptan con reservas; histología y celiaquía «sin confirmar» (los libros no la traen) |
 | B12.4 | Contracción muscular: puentes cruzados actina-miosina (enlaza B10.1) | 🔎 rama `neuro` e658c8b→63a0a0b: micro/contraccion.html (sustituye microSarc), 5 vistas, rigor/tetania/distrofia; auditor y clínico aceptan con reservas |
 | B12.5 | Visión: del ojo a la corteza occipital (enlaza B10.5 y B11.3) | 🔎 rama `neuro` 944b9cb→5717bc9: ojo, retina (Blender), vía con lesión libre y campos calculados, reflejos; auditor y clínico aceptan |
 | B12.6 | Audición y equilibrio con el oído interno nuevo (enlaza B2.3b) | 🔎 rama `neuro` a79d2b5→825186f: micro/audicion.html, 19 pasos, clínica visible; auditor y clínico aceptan con reservas |
