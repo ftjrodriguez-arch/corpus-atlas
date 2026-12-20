@@ -69,7 +69,7 @@ function esoFn(){if(VIEW!==1||STEP!==2)return t=>1;
   if(INT==='reflujo')return t=>1;
   return esoWave(1-ST.w);}
 function jejFn(){if(VIEW!==1||STEP!==5)return t=>1;
-  if(INT==='ileo')return t=>1.42;                                                        // asas dilatadas y distendidas, sin onda, con gas (GRA pág. PDF 352; esquema)
+  if(INT==='ileo')return t=>1.2;                                                        // asas dilatadas y distendidas, sin onda, con gas (GRA pág. PDF 352; esquema)
   const u=[0,1,2,3].map(k=>(ST.w+k*.27)%1);return t=>{let s=1;for(const x of u)s-=.42*GA(t-x,.022);return Math.max(.4,s);};}
 /* ───── epiglotis y paladar blando en la deglución ───── */
 const PIV={a_epiglotis:[0,481,3],a_paladar:[0,553,34]};

@@ -55,6 +55,28 @@ def estomago(est, Pst, V3):
     col = mezcla('#8f3d3a', '#ec8f7c', np.clip(cr + cr2, 0, 1)) * (1 + .05 * np.sin(X[:, 0] * .7 + X[:, 1] * .5))[:, None]
     m = pz('l_estomago', [2], 'Estómago: luz con pliegues de mucosa (malla del atlas subdividida)', 'Stomach: lumen with mucosal folds (subdivided atlas mesh)', '#ec8f7c', 'lestomago', s={'2': [2]}, vc=True)
     m.cur = lin('#ffffff'); m.add(Y, Fx.tolist()); m.C[-1] = col
+    # embudo oscuro en las dos aberturas de la malla (píloro y cardias): un cono de degradado a casi negro cuya boca (radio máximo por sector del borde, algo mayor que el hueco) queda detrás
+    # del borde dentado de la malla, así el hueco se ve como un embudo liso y no como un recorte
+    cuenta = {}
+    for f in Fx:
+        for a_, b_ in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])): cuenta[(min(a_, b_), max(a_, b_))] = cuenta.get((min(a_, b_), max(a_, b_)), 0) + 1
+    bv = np.array(sorted({v for (a_, b_), n_ in cuenta.items() if n_ == 1 for v in (a_, b_)}), int)
+    for fin, dr0 in ((Pst[-1], Pst[-1] - Pst[-5]), (Pst[0], Pst[0] - Pst[4])):
+        sel = bv[np.linalg.norm(Y[bv] - fin, axis=1) < 24]
+        if len(sel) < 8: continue
+        B = Y[sel]; c = B.mean(0); dr = TU.nrm(dr0); u_ = TU.nrm(np.cross(dr, [0, 0, 1.0] if abs(dr[2]) < .9 else [1.0, 0, 0])); v_ = np.cross(dr, u_)
+        ang = np.arctan2((B - c) @ v_, (B - c) @ u_); rad = np.linalg.norm(B - c - np.outer((B - c) @ dr, dr), axis=1); NB = 28
+        bins = np.minimum(NB - 1, ((ang + np.pi) / (2 * np.pi) * NB).astype(int)); rb = np.zeros(NB)
+        for k_ in range(NB):
+            if (bins == k_).any(): rb[k_] = rad[bins == k_].max()
+        for k_ in range(NB):
+            if rb[k_] == 0: rb[k_] = np.mean([rb[(k_ + o) % NB] for o in (-2, -1, 1, 2) if rb[(k_ + o) % NB] > 0] or [rad.mean()])
+        for _ in range(2): rb = (np.roll(rb, 1) + 2 * rb + np.roll(rb, -1)) / 4
+        th_ = (np.arange(NB) + .5) / NB * 2 * np.pi - np.pi; dirs = np.outer(np.cos(th_), u_) + np.outer(np.sin(th_), v_); NJ = 9; Lf = rb.mean() * 1.6; G = []; Cc = []
+        for j_ in range(NJ):
+            q = j_ / (NJ - 1); G.append(c - dr * rb.mean() * .45 + dr * Lf * q ** .85 + dirs * (rb * 1.32 * (1 - .95 * q ** 1.05))[:, None])
+            f_ = float(np.clip(.35 + .75 * q ** .6, 0, 1)); Cc.append(np.tile(np.asarray(lin('#5a2420')) * (1 - f_) + np.asarray(lin('#0c0304')) * f_, (NB, 1)))
+        G = np.array(G); m.cur = lin('#ffffff'); malla_rejilla(m, G, cerrado_j=True); m.C[-1] = np.array(Cc).reshape(-1, 3)
     V3['l_estomago'] = {2: [2]}
 
 def colon(cd, Vdesc, V3):

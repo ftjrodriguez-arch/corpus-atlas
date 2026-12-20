@@ -70,6 +70,7 @@ def construye():
     for id_, nombre, col, op, grp in ATLAS:
         if id_ not in A: print('falta', id_); continue
         V, F, _ = A[id_]; es, en = nom(id_)
+        if nombre in ('a_epiglotis', 'a_paladar'): V = TU.suaviza_malla(V, F, 120 if nombre == 'a_epiglotis' else 6, .5, nombre == 'a_epiglotis')     # lisa, sin la rugosidad de esponja de la malla del atlas
         if nombre in ESPESOR: V, F = TU.engrosa(V, F, ESPESOR[nombre])        # epiglotis y paladar blando con grosor (laminas de 0 mm en el atlas)
         m = pz(nombre, [1, 2], es, en, col, grp, op=op); m.cur = lin(col); m.add(V, F)
         V3[nombre] = {1: [1]} if grp == 'ctx' else {1: None, 2: None}

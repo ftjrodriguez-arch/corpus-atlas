@@ -109,21 +109,21 @@ def villi_segmento(X, Z, top, atrofia):
             xx = x + (esp[0] / 2 if j % 2 else 0) + rr.uniform(-1, 1); zz = z + rr.uniform(-.9, .9)
             if abs(xx) > XP - 3: continue
             nrm_ = nrm(np.array([.0084 * xx, 1, 0])); m.cur = _c('#e9a9a0' if atrofia else '#f2b0a2', .05, rr)
-            dedo(m, np.array([xx, top[xi(xx), zi(zz)] - .8, zz]), nrm_ + rr.uniform(-.12, .12, 3) * [1, 0, 1], rr.uniform(1.2, 2.0) if atrofia else rr.uniform(4.5, 6.5), rr.uniform(3.2, 4.2) if atrofia else rr.uniform(2.6, 3.4),
-                 int(rr.integers(1, 1e6)), ring=5 if atrofia else 7, n=4 if atrofia else 8, punta=.2 if atrofia else .5)
+            dedo(m, np.array([xx, top[xi(xx), zi(zz)] - .8, zz]), nrm_ + rr.uniform(-.12, .12, 3) * [1, 0, 1], rr.uniform(1.2, 2.0) if atrofia else rr.uniform(4.5, 6.5), rr.uniform(4.6, 5.8) if atrofia else rr.uniform(2.6, 3.4),
+                 int(rr.integers(1, 1e6)), ring=8 if atrofia else 7, n=5 if atrofia else 8, punta=.1 if atrofia else .5, aplana=.9 if atrofia else .65)
 
 # ───────────────────────── paso 3: una vellosidad ─────────────────────────
 def vellosidad(pre, H, W, atrof):
     """Vellosidad ampliada y cortada (ventana): epitelio, lámina propia, quilífero, arteriola, capilares, vénula, células caliciformes."""
     n = 44; t = np.linspace(0, 1, n); P = np.column_stack([H * .09 * np.sin(t * 2.4 + .4) * t, H * t, H * .05 * np.sin(t * 3.3 + 1.1) * t]); rr = np.random.default_rng(10 if atrof else 9)
-    if atrof: pr = (.9 + .08 * np.sin(math.pi * t)) * (1 - .6 * t ** 2.2)
+    if atrof: pr = (1.0 + .10 * np.sin(math.pi * t)) * (1 - .22 * t ** 2.4)      # vellosidad atrófica: ancha, aplanada y roma (no solo más corta)
     else: pr = (.75 + .35 * np.sin(math.pi * np.clip(t * .95, 0, 1))) * (1 - .5 * t ** 3) * (1 - .15 * np.exp(-(t / .06) ** 2))
     A = W / 2 * pr; B = A * .78; T, N, Bn = frames(P); ring = 34; th = np.linspace(0, 2 * math.pi, ring, endpoint=False); var = ['celiaquia'] if atrof else ['nor', 'acalasia', 'reflujo', 'ileo']
     ru = 1 + .05 * np.sin(th * 3 + 1.1)[None, :] + .035 * np.sin(t[:, None] * 17 + th[None, :] * 2)
     G = P[:, None, :] + (A[:, None, None] * np.cos(th)[None, :, None] * N[:, None, :] + B[:, None, None] * np.sin(th)[None, :, None] * Bn[:, None, :]) * ru[:, :, None]
     ne = pz(pre + 'epitelio', [3], 'Epitelio de la vellosidad (con ventana)', 'Villus epithelium (with a window)', '#f0b4a8', 'epi3', s={'3': [3]}, op=.42, i=var); ne.cur = lin('#f0b4a8')
     jv = [j % ring for j in range(13, 13 + ring - 9)]; malla_rejilla(ne, G[:, jv], cerrado_j=False)
-    tp = P[-1] + T[-1] * A[-1] * .7; ne.add(np.vstack([G[-1, jv], tp[None]]), [(i, i + 1, len(jv)) for i in range(len(jv) - 1)])
+    tp = P[-1] + T[-1] * A[-1] * (.28 if atrof else .7); ne.add(np.vstack([G[-1, jv], tp[None]]), [(i, i + 1, len(jv)) for i in range(len(jv) - 1)])
     nl = pz(pre + 'lamina', [3], 'Lámina propia (centro de la vellosidad)', 'Lamina propria (core of the villus)', '#f6d3c8', 'nucleo3', s={'3': [3]}, op=.3, i=var); nl.cur = lin('#f6d3c8')
     barrido_el(nl, P[1:], A[1:] * .84, B[1:] * .84, ring=18, cap0=False, cap1=True, rug=.05, ph=2.0)
     tend = .62 if atrof else .88; lt = np.linspace(-.22, tend, 40)
@@ -153,7 +153,7 @@ def vellosidad(pre, H, W, atrof):
 
 def base_criptas(pre, W, atrof):
     """Base de la vellosidad: losa de mucosa con dos orificios de cripta (esquema, sin confirmar)."""
-    nx = 44; ext = W * 2.1; xs = np.linspace(-ext, ext, nx); X, Z = np.meshgrid(xs, xs, indexing='ij'); prof = 24 if atrof else 15; y = .5 * ond(X, Z, 21, 3, (.08, .16))
+    nx = 44; ext = W * 2.1; xs = np.linspace(-ext, ext, nx); X, Z = np.meshgrid(xs, xs, indexing='ij'); prof = 15; y = .5 * ond(X, Z, 21, 3, (.08, .16))
     for cx, cz in ((-W * 1.05, .25 * W), (W * 1.05, -.2 * W)):
         r = ((X - cx) ** 2 + (Z - cz) ** 2) ** .5; y = y - prof * np.exp(-(r / (W * (.36 if atrof else .22))) ** 2.2)
     m = pz(pre + 'base', [3], 'Base con criptas (sin confirmar)', 'Base with crypts (unconfirmed)', '#e6a499', 'crip', s={'3': [3]}, i=['celiaquia'] if atrof else ['nor', 'acalasia', 'reflujo', 'ileo'])

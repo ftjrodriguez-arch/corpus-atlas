@@ -105,7 +105,7 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
   t('(f) reflujo: la mucosa del esófago distal se enrojece (verde < 0,6) y la alta no (≈1); hay partículas ácidas y suben por encima del cardias',F.refl.bajo<.6&&F.refl.alto>.95&&F.refl.n>=1&&F.refl.cnt.some(c=>c===30),`bajo ${F.refl.bajo.toFixed(2)} · alto ${F.refl.alto.toFixed(2)} · ${F.refl.cnt}`);
   t('(f) reflujo: las partículas de ácido son verdes (distintas del bolo crema) y cruzan el cardias (unas en el estómago, otras ya en el esófago)',F.refl.verde&&F.refl.idx&&F.refl.idx[0]<14&&F.refl.idx[1]>24,`verde ${F.refl.verde} · tramo de la ruta ${F.refl.idx} (cardias = 14)`);
   t('(f) onda del yeyuno: solo hacia dentro (máximo ≤ 1,0 sin pasarse hacia fuera) y con contracción marcada (mín < 0,7); 0 desplazamientos hacia fuera = no atraviesa las mallas vecinas',F.jej.mx<=1.001&&F.jej.mn<.7,`máx ${F.jej.mx.toFixed(3)} · mín ${F.jej.mn.toFixed(2)}`);
-  t('(f) íleo: asas dilatadas y distendidas (≈1,42) y sin onda (mín ≈ máx), con más gas que en lo normal',Math.abs(F.ileo.mx-1.42)<.02&&Math.abs(F.ileo.mn-1.42)<.02&&F.ileo.gas>=60,`${F.ileo.mn.toFixed(2)}–${F.ileo.mx.toFixed(2)}`);
+  t('(f) íleo: asas dilatadas y distendidas (≈1,2) y sin onda (mín ≈ máx), con más gas que en lo normal',Math.abs(F.ileo.mx-1.2)<.02&&Math.abs(F.ileo.mn-1.2)<.02&&F.ileo.gas>=60,`${F.ileo.mn.toFixed(2)}–${F.ileo.mx.toFixed(2)}`);
   t('(g) sin errores de página ni 404',errs.length===0,errs.join(' | '));await p.close();}
  // (f) cámara dentro de la luz y distancias a vecinos
  {const {p,errs}=await abre({width:1280,height:800},'es',2);

@@ -163,3 +163,17 @@ def engrosa(V, F, t, borde_fino=.35):
     for a, b in borde:
         F2 += [(a, b, b + n), (a, b + n, a + n)]
     return np.vstack([Vo, Vi]), F2
+
+def suaviza_malla(V, F, it=10, lam=.5, fija_borde=False):
+    """Suavizado laplaciano de una malla (quita la rugosidad de las láminas del atlas); los vértices del borde se suavizan solo a lo largo del borde para que la lámina no se encoja."""
+    V = np.asarray(V, float).copy(); F = np.asarray(F, int); n = len(V)
+    E = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); E = np.vstack([E, E[:, ::-1]]); cnt = np.bincount(E[:, 0], minlength=n).astype(float)
+    libre = np.ones(n, bool)
+    if fija_borde:
+        k_ = {}
+        for a_, b_ in np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1): k_[(a_, b_)] = k_.get((a_, b_), 0) + 1
+        for (a_, b_), c_ in k_.items():
+            if c_ == 1: libre[a_] = libre[b_] = False
+    for _ in range(it):
+        S = np.zeros_like(V); np.add.at(S, E[:, 0], V[E[:, 1]]); Vn = V + lam * (S / np.maximum(cnt, 1)[:, None] - V); V = np.where(libre[:, None], Vn, V)
+    return V
