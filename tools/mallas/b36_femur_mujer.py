@@ -16,10 +16,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--blender', default='X:/software/Blender 5.2/blender.exe')
 ap.add_argument('--trabajo', default='X:/tmp/corpus-v173/FINAL/B3/bf_mujer/trabajo')
 ap.add_argument('--rev-v25', default='0ea4d80', help='commit v25: oseo.txt y oseo__f.txt con la misma malla')
-ap.add_argument('--rev', default='0f4514d', help='commit con el oseo__f.txt y el oseo.txt anteriores a B3.6')
+ap.add_argument('--rev', default='0f4514d', help='commit con el oseo__f.txt y el oseo.txt de partida (B3.6: 0f4514d; B3.6b: 4c6c59f)')
 ap.add_argument('--solo-medir', action='store_true')
-A = ap.parse_args(); W = os.path.abspath(A.trabajo).replace('\\', '/'); os.makedirs(W, exist_ok=True)
-NOMBRES = ['n152', 'n267', 'n153', 'n268']
+ap.add_argument('--ids', default='n152,n267,n153,n268', help='piezas (B3.6: fémures y coxales; B3.6b: el resto)')
+A = ap.parse_args(); NOMBRES = A.ids.split(','); W = os.path.abspath(A.trabajo).replace('\\', '/'); os.makedirs(W, exist_ok=True)
 def leer_txt(rev, rel):
     b = subprocess.run(['git', '-C', REPO, 'show', f'{rev}:{rel}'], capture_output=True, check=True).stdout.strip()
     return base64.b64decode(b + b'=' * ((-len(b)) % 4))
@@ -53,9 +53,14 @@ def a_glb(rev, rel, nombre):
     n = f'{W}/{nombre}.glb'; open(n, 'wb').write(leer_txt(rev, rel)); return n
 g_m25 = a_glb(A.rev_v25, 'm2/oseo.txt', 'oseo_v25'); g_f25 = a_glb(A.rev_v25, 'm2/oseo__f.txt', 'oseo_f_v25')
 g_act = a_glb(A.rev, 'm2/oseo.txt', 'oseo_actual'); orig_f = leer_txt(A.rev, 'm2/oseo__f.txt')
-assert orig_f == leer_txt(A.rev_v25, 'm2/oseo__f.txt'), 'oseo__f.txt ha cambiado desde v25: revisar antes de sustituir'
+def malla(d, nombre):
+    j, b = trocear(d); n = [x for x in j['nodes'] if x.get('name') == nombre][0]
+    bv = j['bufferViews'][j['meshes'][n['mesh']]['primitives'][0]['extensions']['KHR_draco_mesh_compression']['bufferView']]
+    return b[bv.get('byteOffset', 0):bv.get('byteOffset', 0) + bv['byteLength']]
+f25 = leer_txt(A.rev_v25, 'm2/oseo__f.txt')
+for nm in NOMBRES: assert malla(orig_f, nm) == malla(f25, nm), f'{nm}: en oseo__f.txt ya no es la malla de v25; revisar antes de sustituir'
 salida = '-' if A.solo_medir else f'{W}/femur_mujer.glb'
-r = subprocess.run([A.blender, '-b', '--python', AQUI + '/b36_femur_mujer_blender.py', '--', g_m25, g_f25, g_act, salida, f'{W}/informe.json'],
+r = subprocess.run([A.blender, '-b', '--python', AQUI + '/b36_femur_mujer_blender.py', '--', g_m25, g_f25, g_act, salida, f'{W}/informe.json', A.ids],
                    capture_output=True, text=True, cwd=W)
 if 'B36_OK' not in r.stdout: sys.exit('Blender falló:\n' + r.stdout[-2500:] + r.stderr[-1500:])
 print(json.dumps(json.load(open(f'{W}/informe.json')), ensure_ascii=False))

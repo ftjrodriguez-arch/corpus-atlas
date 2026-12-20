@@ -12,10 +12,13 @@ Uso (lo lanza b36_femur_mujer.py):
 import bpy, sys, json
 import numpy as np
 from mathutils.kdtree import KDTree
+from mathutils.bvhtree import BVHTree
+from mathutils import Vector
 
 a = sys.argv[sys.argv.index('--') + 1:]
-M25, F25, MACT, OUT, INF = a
-IDS = ['n152', 'n267', 'n153', 'n268']   # fémures y coxales (el coxal también, para que la cabeza femoral y el acetábulo vengan de la misma malla)
+M25, F25, MACT, OUT, INF = a[:5]
+# B3.6: fémures y coxales (n152, n267, n153, n268); B3.6b: el resto de piezas de v25 que quedaban en oseo__f.txt
+IDS = a[5].split(',') if len(a) > 5 else ['n152', 'n267', 'n153', 'n268']
 ID = lambda o: o.name.split('.')[0]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def imp(g):
@@ -26,6 +29,7 @@ def arr(o):
     return np.array([v.co[:] for v in o.data.vertices])
 m25, f25 = imp(M25), imp(F25)
 A25 = {k: arr(o) for k, o in m25.items()}; B25 = {k: arr(o) for k, o in f25.items()}
+T25 = {k: BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]) for k, o in f25.items()}
 for o in list(m25.values()) + list(f25.values()): bpy.data.objects.remove(o)
 act = imp(MACT)
 rep = {}
@@ -49,10 +53,12 @@ for k in IDS:
     for i, v in enumerate(o.data.vertices): v.co = (V[i] + N[i]).tolist()
     o.data.update()
     mag = np.linalg.norm(N, axis=1) * 1000
+    # diferencia de superficie entre la pieza nueva y la vieja de la mujer (v25): lo que cambia de verdad para el usuario
+    ds = np.array([(Vector(p) - T25[k].find_nearest(Vector(p))[0]).length for p in (V + N)]) * 1000
     rep[k] = {'vertices_v25': int(len(A)), 'vertices_nuevo': int(len(V)), 'error_orden_v25_mm': round(err * 1000, 4),
               'desplazamiento_max_mm': round(float(mag.max()), 2), 'desplazamiento_v25_max_mm': round(float(np.linalg.norm(D, axis=1).max() * 1000), 2),
               'dist_al_v25_mediana_mm': round(float(np.median(dmin)) * 1000, 2), 'dist_al_v25_max_mm': round(float(max(dmin)) * 1000, 2),
-              'vertices_movidos_mas_0_1mm': int((mag > 0.1).sum()), 'z_min_movido': round(float(V[mag > 0.1, 2].min()), 3) if (mag > 0.1).any() else None}
+              'dif_con_v25_mujer_mm': [round(float(np.median(ds)), 2), round(float(np.percentile(ds, 95)), 2), round(float(ds.max()), 2)], 'vertices_movidos_mas_0_1mm': int((mag > 0.1).sum()), 'z_min_movido': round(float(V[mag > 0.1, 2].min()), 3) if (mag > 0.1).any() else None}
 if OUT != '-':
     bpy.ops.object.select_all(action='DESELECT')
     for k in IDS: act[k].name = k; act[k].select_set(True)
