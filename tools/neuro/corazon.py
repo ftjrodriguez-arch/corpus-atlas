@@ -102,10 +102,11 @@ def pata_cuerda(m, a, b, ra, rb, onda=mm(1.1), n=9, ph=0.0):
     ctrl = [a + v * q + (t1 * math.sin(ph + 3 * q) + t2 * math.cos(1.7 * ph + 2 * q)) * onda * math.sin(math.pi * q) * (1 if 0 < q < 1 else 0) for q in (0, .33, .66, 1)]
     P = smooth_path(ctrl, n); tubo(m, P, np.linspace(ra, rb, n), ring=6, cap0=False, cap1=False)
     return P
+SEL_F = {'mit': .86, 'tri': .80}   # fracción de la altura de la válvula desde la que se aceptan inserciones (borde libre y cara ventricular próxima; el resto queda tapado por la propia valva)
 def cuerdas(clave, nombre_papilar):
     """Una pieza por músculo papilar. Devuelve {papilar: Malla} y las medidas de unión."""
-    P = VAL[clave]; ax = EJE[clave]; C = P.mean(0); d = (P - C) @ ax; sel = P[d > d.min() + .52 * (d.max() - d.min())]
-    E = muestreo(sel, mm(6.0 if clave == "mit" else 5.0)); out = {}; ext = []; raices = []
+    P = VAL[clave]; ax = EJE[clave]; C = P.mean(0); d = (P - C) @ ax; sel = P[d > d.min() + SEL_F[clave] * (d.max() - d.min())]
+    E = muestreo(sel, mm(3.0 if clave == "mit" else 3.4)); out = {}; ext = []; raices = []
     info = {k: punta_base(V, C, ax) for k, V in PAP[clave].items()}
     cercano = np.array([[np.linalg.norm(e - info[k][0]) for k in info] for e in E]); asg = cercano.argmin(1); claves = list(info)
     for gi, k in enumerate(claves):
