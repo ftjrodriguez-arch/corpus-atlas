@@ -11,7 +11,7 @@ import numpy as np
 from audicion_base import *
 
 LONG = 34.0
-BMA, BMB, BME = 3.0, 9.0, 1.15
+BMA, BMB, BME = 1.8, 10.5, 1.0
 def bm_ancho(x): return BMA + BMB * (x / LONG) ** BME          # esquema: ~4 veces más ancha en el vértice (PRO p. 152: «se ensancha de forma progresiva desde la base hasta el vértice»)
 
 def cinta_x(x0, x1, n, ancho_fn, y_fn, nz=9):
@@ -45,15 +45,21 @@ def desenrollada():
     xs = np.linspace(0, LONG - 1.0, 60)
     def hv(x): return 2.3 - 1.25 * (x / LONG)                       # semialtura rampa vestibular / timpánica
     def wz(x): return bm_ancho(x) / 2 + .75
-    rv = pz('u_rampa_vest', [2], 'Rampa vestibular', 'Scala vestibuli', '#60a5fa', 'rv', s=[1, 2, 3], op=.10)
+    rv = pz('u_rampa_vest', [2], 'Rampa vestibular', 'Scala vestibuli', '#60a5fa', 'rv', s=[1, 2, 3], op=.14)
     P = np.column_stack([xs, np.array([.55 + hv(x) for x in xs]), 0 * xs]); rv.cur = lin('#60a5fa')
     barrido_el(rv, P, wz(xs), hv(xs), ring=20, cap0=False, cap1=False, rug=.02, ejeb=[0, 1, 0])
-    rt = pz('u_rampa_timp', [2], 'Rampa timpánica', 'Scala tympani', '#34d399', 'rt', s=[1, 2, 3], op=.10)
+    rt = pz('u_rampa_timp', [2], 'Rampa timpánica', 'Scala tympani', '#34d399', 'rt', s=[1, 2, 3], op=.14)
     P = np.column_stack([xs, np.array([-hv(x) - .1 for x in xs]), 0 * xs]); rt.cur = lin('#34d399')
     barrido_el(rt, P, wz(xs), hv(xs), ring=20, cap0=False, cap1=False, rug=.02, ejeb=[0, 1, 0])
     rm = pz('u_rampa_media', [2], 'Conducto coclear (rampa media)', 'Cochlear duct (scala media)', '#fbbf24', 'rm', s=[1, 2, 3], op=.16)
     P = np.column_stack([xs[:-3], np.array([.34 for x in xs[:-3]]), 0 * xs[:-3]]); rm.cur = lin('#fbbf24')
     barrido_el(rm, P, np.array([bm_ancho(x) / 2 + .35 for x in xs[:-3]]), np.full(len(P), .34), ring=16, cap0=True, cap1=True, rug=.03, ejeb=[0, 1, 0])
+    # anillos finos de las paredes de las rampas: el tubo se lee como tal desde lejos
+    ar = pz('u_aros', [2], 'Paredes de las rampas', 'Scalae walls', '#e2e8f0', 'aro', s=[2, 3], op=.6); ar.cur = lin('#e2e8f0')
+    aa = np.linspace(0, 2 * math.pi, 28)
+    for x in np.arange(2.0, LONG - 1.4, 2.7):
+        for yc in (.55 + hv(x), -hv(x) - .1):
+            Q = np.column_stack([np.full(len(aa), x), yc + hv(x) * np.sin(aa), wz(x) * np.cos(aa)]); tubo(ar, np.vstack([Q, Q[:1]]), .06, 5, cap0=False, cap1=False)
     # helicotrema: el codo que une las dos rampas en el vértice (la rampa media acaba en fondo de saco)
     hl = pz('u_helicotrema', [2], 'Helicotrema', 'Helicotrema', '#c4b5fd', 'hel', s=[1, 2, 3], op=.35)
     yv, yt, xe = .55 + hv(xs[-1]), -hv(xs[-1]) - .1, xs[-1]

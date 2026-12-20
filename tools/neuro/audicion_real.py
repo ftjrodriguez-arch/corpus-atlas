@@ -42,7 +42,10 @@ def pabellon(m):
     # antihélix y sus ramas
     d = np.minimum.reduce([dist_polilinea(P, [(-6, 1563), (-8, 1570), (-10.5, 1580), (-11.5, 1588), (-10, 1593)]),
                            dist_polilinea(P, [(-10, 1593), (-13, 1597.5), (-16, 1601)]), dist_polilinea(P, [(-10, 1593), (-7, 1598), (-5.5, 1601)])])
-    w += 6.0 * np.exp(-(d / 2.3) ** 2)
+    w += 7.5 * np.exp(-(d / 2.3) ** 2)
+    # fosa triangular (entre las dos ramas del antihélix) y escafa (canal entre el hélix y el antihélix)
+    w -= 3.2 * np.exp(-(((P[:, 0] + 10.2) / 2.8) ** 2 + ((P[:, 1] - 1597) / 2.6) ** 2))
+    w -= 2.4 * np.exp(-((r - .735) / .075) ** 2) * sstep(1566, 1580, P[:, 1]) * (1 - sstep(1600, 1606, P[:, 1]))
     # concha (hundida) y entrada del conducto
     dc = np.hypot(P[:, 0] + 5.5, P[:, 1] - 1577) ; w -= 5.8 * np.exp(-(dc / 7.2) ** 2)
     # trago y antitrago
@@ -55,11 +58,17 @@ def pabellon(m):
     gb = np.stack([-70 - w + esp * (1 - .8 * sstep(.9, 1.0, R)), Y, Z], -1) - E0  # cara medial (hacia la cabeza)
     m.cur = lin('#e3b39c'); malla_rejilla(m, gf, cerrado_j=True)
     n0 = m.n(); m.cur = lin('#c9917c'); malla_rejilla(m, gb[:, ::-1], cerrado_j=True)
+    # color: las crestas (hélix, antihélix, trago) más claras; la concha, la escafa y la fosa, más oscuras y rosadas; el lóbulo, más rojo
+    ww = w.ravel(); piel = np.array(lin('#e6b9a2')); hond = np.array(lin('#b5675a')); lob = np.array(lin('#e49a88')); cresta = np.array(lin('#f3d2bd'))
+    th_ = sstep(-1.5, 4.5, ww)[:, None]; hh = sstep(2.0, 6.0, ww)[:, None]
+    Cf = (hond * (1 - th_) + piel * th_) * (1 - hh) + cresta * hh
+    Cf = Cf * (1 - sstep(1561, 1550, P[:, 1])[:, None]) + lob * sstep(1561, 1550, P[:, 1])[:, None]
     # canto: une los dos anillos del borde
     ring_f = gf[-1]; ring_b = gb[-1]; V = np.vstack([ring_f, ring_b]); F = []
     for j in range(nt):
         j2 = (j + 1) % nt; F += [(j, j2, nt + j2), (j, nt + j2, nt + j)]
     m.cur = lin('#d9a58f'); m.add(V, F)
+    m.C = [Cf, np.tile(np.array(lin('#c9917c')), (len(Cf), 1)), np.tile(np.array(lin('#d9a58f')), (2 * nt, 1))]
     # tinte: el cartílago se ve más claro en las crestas
     return dict(c0=[zc, yc])
 

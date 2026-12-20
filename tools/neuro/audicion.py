@@ -14,7 +14,7 @@ import numpy as np
 import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from audicion_base import *
-import audicion_real as RE, audicion_coclea as CO, audicion_vest as VE
+import audicion_real as RE, audicion_coclea as CO, audicion_vest as VE, audicion_org as OR
 
 a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SAL = a[0] if a else 'micro'; ATL = a[1] if len(a) > 1 else 'X:/tmp/corpus-v173/FINAL/B12/audicion/atlas_oido.json'
@@ -24,7 +24,7 @@ VIS = {
  'r_pabellon': {1: [1]}, 'r_cond_cart': {1: [1, 2], 4: [1]}, 'r_cond_oseo': {1: [1, 2], 4: [1]}, 'r_cond_luz': {1: [1, 2], 4: [1]},
  'a_tm': {1: [1, 2, 3, 4], 4: [1]}, 'r_tm_perf': {4: [1]}, 'r_cerumen': {4: [1]},
  'a_malleus': {1: [2, 3, 4], 4: [1]}, 'a_incus': {1: [2, 3, 4], 4: [1]}, 'a_stapes': {1: [2, 3, 4], 4: [1]},
- 'a_tensor': {1: [2]}, 'a_estapedio': {1: [2]}, 'a_tuba': {1: [2]},
+ 'a_tensor': {1: [2]}, 'a_estapedio': {1: [2]}, 'a_tuba': {1: [2]}, 'a_anq': {4: [1]}, 'tpl_flecha': {0: None}, 't_capsula': {4: [3]}, 't_nervio_tumor': {4: [3]}, 't_coclear': {4: [3]},
  'a_hueso': {1: [1, 2, 3, 4], 2: [1, 6], 3: [1], 4: [1, 3]},
  'a_vest': {1: [2, 3, 4], 2: [1], 3: [1], 4: [3]}, 'a_coclea': {1: [2, 3, 4], 2: [1], 3: [1], 4: [3]},
  'a_ca': {1: [4], 2: [1], 3: [1], 4: [3]}, 'a_cp': {1: [4], 2: [1], 3: [1], 4: [3]}, 'a_cl': {1: [4], 2: [1], 3: [1], 4: [3]},
@@ -33,7 +33,7 @@ VIS = {
  'tpl_frente': {0: None}, 'tpl_gota': {0: None},
  't_neurinoma': {4: [3]}, 't_facial': {4: [3]},
 }
-VAR = {'r_cerumen': ['cer'], 'r_tm_perf': ['perf'], 'a_tm': ['nor', 'cer', 'fij'], 'kd_ohc': ['dano'], 'kd_cilios': ['dano'],
+VAR = {'a_anq': ['fij'], 'r_cerumen': ['cer'], 'r_tm_perf': ['perf'], 'a_tm': ['nor', 'cer', 'fij'], 'kd_ohc': ['dano'], 'kd_cilios': ['dano'],
        'k_ohc1': ['nor'], 'k_ohc2': ['nor'], 'k_ohc3': ['nor'], 'k_cilios_ohc1': ['nor'], 'k_cilios_ohc2': ['nor'], 'k_cilios_ohc3': ['nor']}
 for n in ('u_basilar', 'u_marcas', 'u_rampa_vest', 'u_rampa_timp', 'u_rampa_media', 'u_helicotrema', 'u_ventana_oval', 'u_estribo', 'u_ventana_redonda', 'u_lamina', 'u_estria', 'u_ganglio', 'u_nervio'):
     VIS[n] = {2: [3] if n == 'u_marcas' else [2, 3]}
@@ -73,6 +73,7 @@ def construye():
     A = RE.carga_atlas(ATL)
     for id_, (nom, es, en, col, op) in ATLAS_COL.items():
         if id_ not in A: print('falta', id_); continue
+        if id_ in ('n3288', 'x28', 'x26'): continue          # tuba y músculos: formas orgánicas de audicion_org.py
         V, F, _ = A[id_]; m = pz(nom, [1], es, en, col, nom[2:], op=op); m.cur = lin(col); m.add(V, F)
     C = None
     # pabellón, conducto y variantes
@@ -84,6 +85,15 @@ def construye():
     gt = pz('tpl_gota', [0], 'Partícula de endolinfa', 'Endolymph particle', '#7dd3fc', 'gota'); gt.cur = lin('#7dd3fc'); lobulo(gt, (0, 0, 0), 1.0, (1, .85, .85), 4242, nu=9, nv=6, rug=.2)
     fr = pz('tpl_frente', [0], 'Frente de onda', 'Wavefront', '#67e8f9', 'frente'); RE.frente_onda(fr)
     EJ = RE.ejes_osiculos(A)
+    # formas orgánicas: tuba, tensor del tímpano y estapedio (eje y secciones medidos sobre la malla del atlas), flecha de corriente y platina anquilosada
+    tb = pz('a_tuba', [1], 'Tuba auditiva', 'Auditory tube', '#d8a79f', 'tuba'); OR.tuba(tb, A['n3288'][0], A['n20'][0].mean(0))
+    Vt_, Vm_ = A['x28'][0], A['n18'][0]; dd = np.linalg.norm(Vt_[:, None, :] - Vm_[None, ::5, :], axis=2); ii = np.unravel_index(np.argmin(dd), dd.shape); ins_t = Vm_[::5][ii[1]]
+    te = pz('a_tensor', [1], 'Músculo tensor del tímpano', 'Tensor tympani muscle', '#b5483f', 'tensor'); OR.musculo(te, Vt_, ins_t, frac_t=.26, rt=.26, n=44, ring=16, seed=3)
+    se = pz('a_estapedio', [1], 'Músculo estapedio', 'Stapedius muscle', '#b5483f', 'estapedio'); OR.musculo(se, A['x26'][0], EJ['cab'], frac_t=.40, rt=.16, n=26, ring=12, seed=5, esc=1.1)
+    fl = pz('tpl_flecha', [0], 'Flecha de corriente', 'Flow arrow', '#f8fafc', 'flecha'); fl.cur = lin('#f8fafc'); OR.flecha(fl)
+    Ve_ = A['n20'][0]; bs = Ve_[np.linalg.norm(Ve_ - EJ['pla'], axis=1) < 1.6]; cb = bs.mean(0); Ub = np.linalg.svd(bs - cb, full_matrices=False)[2]
+    nv_ = nrm(EJ['vest'] - EJ['pla']); e1_ = Ub[0] - nv_ * (Ub[0] @ nv_)
+    aq = pz('a_anq', [4], 'Platina del estribo anquilosada', 'Ankylosed stapes footplate', '#ea580c', 'anq', s=[1], i=['fij']); aq.cur = lin('#ea580c'); OR.collar(aq, cb, nv_, e1_, 1.55, .8)
     # cóclea ampliada y órgano de Corti
     CO.desenrollada(); CO.seccion(); CK = CO.corti()
     # laberinto vestibular

@@ -180,15 +180,33 @@ def detalle():
     return dict(cx=cx, mx=mx)
 
 def neurinoma(A, E0):
-    """Schwannoma vestibular (PRO p. 128, 151): masa lobulada sobre el nervio vestibulococlear y el nervio facial que pasa junto a él."""
+    """Schwannoma vestibular (PRO p. 128, 151): masa lobulada con cápsula que nace del nervio vestibular en el conducto auditivo interno y crece hacia el ángulo pontocerebeloso. El nervio entra por el polo lateral
+    (cuello pálido que se ensancha en el tumor) y el nervio facial y las fibras cocleares quedan aplanados y extendidos sobre su superficie (los comprime: PRO p. 128)."""
     V = A['n3087'][0]; c = V.mean(0); U, Sg, Vt = np.linalg.svd(V - c, full_matrices=False); ax = Vt[0] if Vt[0][0] > 0 else -Vt[0]
     t = (V - c) @ ax; p0 = c + ax * t.min(); p1 = c + ax * t.max()      # p0 lateral (conducto auditivo interno), p1 medial (tronco del encéfalo)
-    cent = p0 + (p1 - p0) * .45 + np.array([0, -.3, 0])
-    tu = pz('t_neurinoma', [4], 'Neurinoma del acústico (schwannoma vestibular)', 'Acoustic neuroma (vestibular schwannoma)', '#a16207', 'neu', s=[3], op=1.0); tu.cur = lin('#b45309')
-    cuerpo(tu, cent, 3.0, (1.45, 1.0, 1.0), abult=[((0, -1, .2), .3, .5), ((.3, 1, -.4), .22, .5), ((-1, .1, .6), .25, .6)], nu=44, nv=30, rug=.12, semilla=91, rot=np.column_stack([ax, nrm(np.cross(ax, [0, 1, 0])), nrm(np.cross(ax, nrm(np.cross(ax, [0, 1, 0]))))]))
-    tu.recolor(lambda p: tuple(np.array(lin('#b45309')) * (.82 + .3 * math.sin(p[0] * 1.3 + p[1] * 1.7) * math.cos(p[2] * 1.9))))
+    cent = p0 + (p1 - p0) * .52 + np.array([0, -.3, 0])
+    n2 = nrm(np.cross(ax, [0, 1, 0])); n3 = nrm(np.cross(ax, n2)); rot = np.column_stack([ax, n2, n3])
+    ab = [((0, -1, .2), .52, .42), ((.3, 1, -.4), .40, .42), ((-1, .1, .6), .30, .5), ((.7, -.3, -.9), .48, .38), ((-.3, -.5, -.8), .36, .42), ((.2, .6, .9), .34, .42), ((1, .2, .3), .30, .5)]
+    tu = pz('t_neurinoma', [4], 'Neurinoma del acústico (schwannoma vestibular)', 'Acoustic neuroma (vestibular schwannoma)', '#b45309', 'neu', s=[3], op=1.0); tu.cur = lin('#b45309')
+    cuerpo(tu, cent, 3.3, (1.45, 1.0, 1.0), abult=ab, nu=56, nv=38, rug=.22, semilla=91, rot=rot)
+    tu.recolor(lambda p: tuple(np.array(lin('#c2570c')) * (.90 + .10 * math.sin(p[0] * 2.9 + p[1] * 3.7 + p[2] * 1.3) * math.cos(p[2] * 4.1 - p[0] * 1.7)) + np.array(lin('#eab308')) * .10 * max(0, math.sin(p[1] * 1.3 - p[2] * 1.1 + p[0] * .7))))
+    cap = pz('t_capsula', [4], 'Cápsula del tumor', 'Tumour capsule', '#fde68a', 'cap', s=[3], op=.30); cap.cur = lin('#fde68a')
+    cuerpo(cap, cent, 3.3 * 1.07, (1.45, 1.0, 1.0), abult=ab, nu=44, nv=30, rug=.12, semilla=91, rot=rot)
+    # cuello del nervio vestibular: entra por el polo lateral y se ensancha dentro del tumor
+    cu = pz('t_nervio_tumor', [4], 'Nervio vestibular que origina el tumor', 'Vestibular nerve that gives rise to the tumour', '#e8d28a', 'nvt', s=[3]); cu.cur = lin('#e8d28a')
+    q0 = p0 + (p1 - p0) * .02 + np.array([0, .1, 0]); q1 = cent - ax * 3.3 * 1.45 * .9
+    tubo(cu, smooth_path([q0, (q0 + q1) / 2 + [0, .15, 0], q1, q1 + ax * 1.5], 16), np.interp(np.linspace(0, 1, 16), [0, .6, 1], [.62, .78, 1.15]), 10, cap0=True, cap1=True, rug=.08, ph=2)
+    def sobre(off, s0, s1, k=20):
+        """Camino por la superficie del tumor, desplazado hacia off (vector unitario)."""
+        W = tu.arr(); ss = np.linspace(s0, s1, k); pts = []
+        for s in ss:
+            q = p0 + (p1 - p0) * s; w = np.abs((W - q) @ ax) < .5; Q = W[w] if w.any() else W
+            pts.append(Q[np.argmax((Q - cent) @ off)] + off * .16)
+        return smooth_path(pts, k)
+    nz = n2 if n2[2] > 0 else -n2
     nf = pz('t_facial', [4], 'Nervio facial (VII) en el conducto auditivo interno', 'Facial nerve (VII) in the internal acoustic meatus', '#fbbf24', 'fac', s=[3]); nf.cur = lin('#fbbf24')
-    nz = np.cross(ax, [0, 1, 0]); nz = nrm(nz)
-    P = smooth_path([p0 + [0, 1.3, 1.9] + (p1 - p0) * 0 , p0 + (p1 - p0) * .35 + nz * 1.9 + [0, 1.2, 0], cent + nz * 4.8 + [0, 1.0, 1.2], p0 + (p1 - p0) * .93 + nz * 1.8 + [0, 1.0, 0]], 24)
-    tubo(nf, P, np.linspace(.38, .32, 24), 8, cap0=False, cap1=True, rug=.08, ph=3)
+    Pf = sobre(nz, .1, .92); Pf[0] = p0 + [0, 1.1, 0] + nz * 1.2; Pf = smooth_path(Pf, 26)
+    barrido_el(nf, Pf, np.linspace(.62, .52, 26), np.linspace(.22, .18, 26), ring=10, cap0=False, cap1=True, rug=.06, ph=3, ejeb=nz)
+    cc = pz('t_coclear', [4], 'Nervio coclear estirado sobre el tumor', 'Cochlear nerve stretched over the tumour', '#22d3ee', 'tcoc', s=[3]); cc.cur = lin('#22d3ee')
+    Pc = sobre(-n3, .12, .9); barrido_el(cc, Pc, np.linspace(.55, .42, 20), np.linspace(.18, .15, 20), ring=10, cap0=False, cap1=True, rug=.06, ph=5, ejeb=-n3)
     return dict(c=cent, p0=p0, p1=p1, ax=ax)
