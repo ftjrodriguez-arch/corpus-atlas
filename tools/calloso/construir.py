@@ -48,7 +48,9 @@ def verts(i, espejo=False):
     v = M[i]['v']; return [Vector((-v[k] if espejo else v[k], v[k + 1], v[k + 2])) for k in range(0, len(v), 3)]
 
 
-WR, WL, CC = bvh(['n3369']), bvh(['n2983']), bvh(['n2976'])   # la izquierda del paciente es x > 0
+WR, WL, CC = bvh(['n3369']), bvh(['n2983']), bvh(['n2976'])
+_CZ = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'corteza_ids.json'), encoding='utf-8'))
+CORTEZA = bvh([i for i in _CZ['lobes'] + _CZ['sulci'] if i in M])   # giros y surcos del atlas: el fantasma de la corteza de la escena   # la izquierda del paciente es x > 0
 EJES = (Vector((1, .013, .007)), Vector((.011, 1, .017)), Vector((.009, .014, 1)))
 
 
@@ -219,9 +221,10 @@ def media(C, d, lado, wm, mallas, l1max=22.0, via=None):
     return corregir(bezier(o, P1, P2, Tin, 40), mallas)
 
 
-def espejar(R, mallas, amp=1.1):
+def espejar(R, mallas, amp=1.1, rnd=None):
     """mitad izquierda: el espejo (x → −x) de la derecha con una pequeña ondulación (≤ amp mm, nula en el cruce) y la comprobación de contención"""
-    n = len(R); ax = Vector((RND.uniform(-1, 1), RND.uniform(-1, 1), RND.uniform(-1, 1))); ax = ax.normalized() * RND.uniform(0, amp)
+    rnd = rnd or RND
+    n = len(R); ax = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))); ax = ax.normalized() * rnd.uniform(0, amp)
     L = [Vector((-q.x, q.y, q.z)) + ax * math.sin(math.pi * i / (n - 1)) * (i / (n - 1)) for i, q in enumerate(R)]
     L[0] = Vector((0, R[0].y, R[0].z))
     return corregir(L, mallas)
@@ -309,6 +312,21 @@ def registrar(id_, clave, es, en, la, col, parte_es, parte_en, fibras, mallas):
 MALL_CC = [WR, WL, CC]
 
 
+def reducida(S):
+    """recorrido que se guarda en calloso.json: 1 de cada 2 puntos y siempre el último"""
+    return S[::2] + ([S[-1]] if (len(S) - 1) % 2 else [])
+
+
+def cubierta(S, lejos=30.0):
+    """los dos extremos de la fibra tienen corteza del atlas más allá (rayo en la dirección de la fibra): ninguno asoma fuera del fantasma de la corteza"""
+    S = reducida(S)       # se comprueba el mismo recorrido que usa la prueba de la página
+    for a, b in ((S[0], S[min(3, len(S) - 1)]), (S[-1], S[max(len(S) - 4, 0)])):
+        d = (a - b)
+        if d.length < 1e-6: return False
+        if CORTEZA.ray_cast(a, d.normalized(), lejos)[0] is None: return False
+    return True
+
+
 def tomar(n, pts, fn):
     """recorre los puntos de cruce hasta reunir n fibras válidas (las que salen demasiado sinuosas se descartan)"""
     out = []
@@ -322,12 +340,14 @@ def tomar(n, pts, fn):
 def generar_calloso():
     d_pico = lambda y, z: fibra(Vector((0, y, z)), dir_(RND.uniform(22, 48), RND.uniform(-48, -12), 1), MALL_CC, cruce=CC)
     fb = tomar(26, muestras('pico', 90), d_pico)
+    fb = [S for S in fb if cubierta(S)]
     registrar('q1', 'pico', 'Cuerpo calloso: pico', 'Corpus callosum: rostrum', 'Rostrum corporis callosi', '#f59e0b', 'Pico', 'Rostrum', fb, MALL_CC)
     # rodilla: fórceps menor al lóbulo frontal (abanico hacia delante)
     def d_rod(y, z):
         k = (y - 1629.5) / 16.0
         return fibra(Vector((0, y, z)), dir_(RND.uniform(8, 55), -16 + 62 * min(1, max(0, k)) + RND.uniform(-14, 14), 1), MALL_CC, cruce=CC)
     fb = tomar(120, muestras('rodilla', 360), d_rod)
+    fb = [S for S in fb if cubierta(S)]
     registrar('q2', 'rodilla', 'Cuerpo calloso: rodilla y fórceps menor', 'Corpus callosum: genu and forceps minor', 'Genu corporis callosi', '#3b82f6', 'Rodilla (fórceps menor)', 'Genu (forceps minor)', fb, MALL_CC)
     # tronco: radiación del cuerpo calloso, abanico coronal
     def d_tro(y, z):
@@ -335,17 +355,101 @@ def generar_calloso():
         dz = max(-.35, min(.35, (z + 10) / 55.0)) + RND.uniform(-.06, .06)
         return fibra(Vector((0, y, z)), Vector((-math.cos(math.radians(th)), math.sin(math.radians(th)), dz)).normalized(), MALL_CC, cruce=CC)
     fb = tomar(180, muestras('tronco', 540), d_tro)
+    fb = [S for S in fb if cubierta(S)]
     registrar('q3', 'tronco', 'Cuerpo calloso: tronco (radiación del cuerpo calloso)', 'Corpus callosum: body (callosal radiation)', 'Truncus corporis callosi', '#22c55e', 'Tronco', 'Body', fb, MALL_CC)
     # esplenio: fórceps mayor (parietal y occipital)
     def d_esp(y, z):
         k = (y - 1631) / 12.0
         return fibra(Vector((0, y, z)), dir_(RND.uniform(6, 52), -22 + 62 * min(1, max(0, k)) + RND.uniform(-14, 14), -1), MALL_CC, cruce=CC)
     fb = tomar(90, muestras('esplenio', 270, lambda y, z: y >= 1631), d_esp)
+    fb = [S for S in fb if cubierta(S)]
     registrar('q4', 'esplenio', 'Cuerpo calloso: esplenio (rodete) y fórceps mayor', 'Corpus callosum: splenium and forceps major', 'Splenium corporis callosi', '#a855f7', 'Esplenio (fórceps mayor)', 'Splenium (forceps major)', fb, MALL_CC)
-    # tapetum: parte inferior del esplenio, lateral e inferior hacia el lóbulo temporal
+    # tapetum (Latarjet p0190): fibras de la parte inferior del esplenio que forman el techo de la prolongación temporal (asta inferior) y la pared lateral de la occipital (atrio y asta posterior).
+    # Se avanza el generador aleatorio igual que antes (para que las demás fibras no cambien) y se descarta ese resultado; las fibras nuevas usan su propio generador.
     d_tap = lambda y, z: fibra(Vector((0, y, z)), Vector((-RND.uniform(.74, .92), -RND.uniform(.28, .5), RND.uniform(-.1, .26))).normalized(), MALL_CC, cruce=CC)
-    fb = tomar(46, muestras('esplenio', 150, lambda y, z: y < 1631), d_tap)
+    tomar(46, muestras('esplenio', 150, lambda y, z: y < 1631), d_tap)
+    fb = tapetum()
     registrar('q5', 'tapetum', 'Cuerpo calloso: tapetum', 'Corpus callosum: tapetum', 'Tapetum', '#ec4899', 'Tapetum (hacia el lóbulo temporal)', 'Tapetum (to the temporal lobe)', fb, MALL_CC)
+
+
+VENT = None
+SIG_TAP = float(os.environ.get('SIG_TAP', 7.0))
+JIT = float(os.environ.get('JIT_TAP', 1.0))
+
+
+def fuera_de_ventriculo(p):
+    return not any(dentro(t, p) for t in VENT)
+
+
+def sobre_ventriculo(t, a, d):
+    """punto de la pared del ventrículo (BVH t) más cercano a a, desplazado d mm hacia fuera (hacia la sustancia blanca)"""
+    h = t.find_nearest(a)
+    loc, nor = h[0], h[1]
+    q = loc + nor * d
+    if dentro(t, q): q = loc - nor * d
+    return q
+
+
+def alejar_de_ventriculo(S, t, sig, dmin=2.2, it=8):
+    """alterna suavizado y empuje hacia fuera de la pared del ventrículo (distancia mínima dmin mm): la curva queda lisa y fuera de la cavidad"""
+    for _ in range(it):
+        S = suavizar(S, sig)
+        for i in range(1, len(S) - 1):
+            p = S[i]
+            if dentro(t, p) or t.find_nearest(p)[3] < dmin:
+                S[i] = sobre_ventriculo(t, p, dmin + .4)
+    return suavizar(S, sig * .5)
+
+
+def quiebro_max(S, sal=3):
+    """mayor ángulo (°) entre la tangente de un tramo y la del tramo `sal` pasos más allá"""
+    m = 0.0
+    for i in range(len(S) - 2 * sal - 1):
+        a, b = (S[i + sal] - S[i]).normalized(), (S[i + 2 * sal] - S[i + sal]).normalized()
+        m = max(m, math.degrees(math.acos(max(-1.0, min(1.0, a.dot(b))))))
+    return m
+
+
+def tapetum(n=46):
+    """curvas suaves: del cruce (parte inferior del esplenio) por encima y por la pared lateral del atrio y del asta posterior hasta el techo del asta inferior
+    (prolongación temporal), siempre fuera de la cavidad ventricular y dentro de la sustancia blanca. Se descartan las que tengan un giro de más de 14° entre tramos de 2,4 mm (radio de curvatura < 10 mm: un gancho) o de más de 55° en 7 mm, o salgan de la sustancia blanca."""
+    global VENT
+    VR, VL = bvh(['n2984']), bvh(['n2985'])
+    VENT = [VR, VL]
+    RT = random.Random(2012)
+    pts = [q for q in SEC if q[0] < 1631 and q[1] < -36]
+    out = []; intentos = 0; mot = {'quiebro': 0, 'ventriculo': 0, 'cruce': 0, 'tortuosa': 0}; qs = []
+    while len(out) < n and intentos < 900:
+        intentos += 1
+        y, z = RT.choice(pts); C = Vector((0, y, z))
+        u = RT.uniform(0, 1)                   # reparte las fibras a lo ancho de la pared (y) y del techo (z)
+        d = RT.uniform(2.6, 4.4)               # distancia a la pared del ventrículo (mm), dentro de la sustancia blanca
+        A = sobre_ventriculo(VR, Vector((-17 + RT.uniform(-2 * JIT, 2 * JIT), 1633 + RT.uniform(-2 * JIT, 2 * JIT) - 5 * u, -43 + RT.uniform(-3 * JIT, 3 * JIT))), d)
+        B = sobre_ventriculo(VR, Vector((-34 + RT.uniform(-1.5 * JIT, 1.5 * JIT), 1627 + RT.uniform(-3 * JIT, 3 * JIT) - 5 * u, -27 + RT.uniform(-3 * JIT, 3 * JIT))), d)
+        Cc = sobre_ventriculo(VR, Vector((-37 + RT.uniform(-1.5 * JIT, 1.5 * JIT), 1616 + RT.uniform(-3 * JIT, 3 * JIT) - 3 * u, -10 + RT.uniform(-3 * JIT, 3 * JIT))), d)
+        D = sobre_ventriculo(VR, Vector((-34 + RT.uniform(-1.5 * JIT, 1.5 * JIT), 1609 + RT.uniform(-2 * JIT, 2 * JIT) + 2 * u, 3 + RT.uniform(-2 * JIT, 3 * JIT))), d + 1.0)
+        P = [C, Vector((-8, C.y + .5, C.z + 3)), A, B, Cc, D]
+        R = alejar_de_ventriculo(remuestrear(P, 1.2), VR, SIG_TAP)
+        R = afinar(R, MALL_CC)
+        L = espejar(R, MALL_CC, amp=.6, rnd=RT)
+        S = afinar(remuestrear(suavizar(list(reversed(R)) + L[1:], 2.2), PASO), MALL_CC)
+        qm = quiebro_max(S); qs.append(qm)
+        if os.environ.get('DBG_TAP') and len(qs) < 8: print('DBG', round(qm), len(S), [round(quiebro_max(S[i:i + 8]), 0) for i in range(0, len(S) - 8, 4)], [[round(c) for c in S[i]] for i in range(0, len(S), 8)])
+        if qm > 55 or quiebro_max(S, 1) > 14: mot['quiebro'] += 1; continue
+        if not all(fuera_de_ventriculo(p) for p in S): mot['ventriculo'] += 1; continue
+        m = min(range(len(S)), key=lambda i: abs(S[i].x))
+        a, b = S[m - 1] if S[m].x > 0 else S[m], S[m] if S[m].x > 0 else S[m + 1]
+        q = a + (b - a) * ((0 - a.x) / ((b.x - a.x) or 1e-9))
+        if not dentro(CC, q): mot['cruce'] += 1; continue
+        ok = True
+        for H in (S[:m + 1], S[m:]):
+            ch = (H[0] - H[-1]).length
+            if ch < 8 or longitud(H) / ch > 1.45: ok = False
+        if ok: out.append(S)
+        else: mot['tortuosa'] += 1
+    print('motivos de descarte:', mot, 'quiebro mediano', round(sorted(qs)[len(qs) // 2], 1))
+    print('tapetum:', len(out), 'fibras en', intentos, 'intentos; quiebro máximo', round(max(quiebro_max(S) for S in out), 1) if out else None, '°')
+    return out
 
 
 # ───────── comisuras ─────────
@@ -427,7 +531,7 @@ for p in PIEZAS:
     me.update(); ob = bpy.data.objects.new(p['id'], me); bpy.context.collection.objects.link(ob)
     p['vertices'] = len(V); p['triangulos'] = len(T)
     # recorrido de cada fibra (para dibujos 2D y selección): ~1 de cada 4 puntos
-    p['fibras'] = [[[round(q.x, 1), round(q.y, 1), round(q.z, 1)] for q in S[::2]] for S in FIB[p['id']]]
+    p['fibras'] = [[[round(q.x, 1), round(q.y, 1), round(q.z, 1)] for q in reducida(S)] for S in FIB[p['id']]]
 datos = {'_doc': 'Fibras del cuerpo calloso y de las comisuras (tools/calloso/construir.py). piezas: ids q1… del catálogo; fibras: recorrido (mm del atlas) de derecha a izquierda; verif: prueba (a) de la especificación.',
          'piezas': PIEZAS, 'verif': VERIF, 'semilla': 1712, 'radio_mm': RAD, 'lados': NL}
 os.makedirs(SAL, exist_ok=True)
