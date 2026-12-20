@@ -57,6 +57,7 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B4.6 | Esquirlas blancas sueltas sobre el acetábulo en los cuerpos izquierdos (visto en la auditoría de B3) | ⬜ |
 | B4.7 | Huecos antiguos de la piel en el codo y la muñeca (vistos en SUPERVISION_B36, sección B3.8) | ⬜ |
 | B4.8 | picos.js: artefacto intermitente (estado de la postura anterior) que suma picos del retináculo a posturas del brazo; vigilar o aislar cada postura | ⬜ |
+| B4.9 | Error de página «reading 'mode'» en posturas.js (también en la base) y vértices sueltos de 3,1–3,2 mm del bíceps femoral (sitstand) y gemelo (marcha de la mujer) | ⬜ |
 | B4.5 | Petición 404 de `m2/importado.txt` (sistema «importado», sin archivo) en los cinco idiomas: crear el archivo vacío o no pedirlo | ⬜ |
 | B4.4 | Prueba en un móvil real (5.5) y voz real de los tráileres (5.2) | 👤 |
 
