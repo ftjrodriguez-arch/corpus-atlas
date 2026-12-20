@@ -1,0 +1,702 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Audición y equilibrio · Corpus Atlas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<!-- Corpus Atlas · B12.6 · audición y equilibrio en 3D.
+     Mallas: audicion.glb (Draco, color por vértice) y audicion.json, generados con Blender por tools/neuro/audicion.py (sin primitivas). Las piezas del oído (huesecillos, tímpano, tuba, músculos, vestíbulo, cóclea, conductos,
+     nervios y núcleos) son las del atlas, volcadas con tools/neuro/volcar_oido.js (el oído interno es el del NIH 3D 3DPX-002432, CC BY 4.0, y la cóclea propia de B2.3b); pabellón, conducto, cerumen, tímpano perforado,
+     cóclea desenrollada, corte, órgano de Corti, laberinto vestibular ampliado, detalle sensorial y neurinoma están modelados aquí.
+     Parámetros: lang (es|en; el resto se ve en inglés), v (1…4 o recorrido|coclea|equilibrio|clinica), s (paso), embed=1, qa. postMessage {audicion:'lang',lang} · {audicion:'view',v} · {audicion:'step',s}.
+     Hacia fuera: {audicion:'via'} pide a la app abrir la escena de vías nerviosas (vía auditiva).
+     Citas: PRO = Prometheus, Cabeza, cuello y neuroanatomía (página impresa); SNE = Snell (página del PDF); GRA = Gray para estudiantes (página del PDF). Lo que no consta: «sin confirmar».
+     Todo el contenido clínico: pendiente de revisión profesional. -->
+<style>
+html,body{margin:0;height:100%;background:#0b1120;color:#e2e8f0;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+#app{position:absolute;inset:0;display:flex}
+#stage{position:relative;flex:1 1 auto;min-width:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+#c:active{cursor:grabbing}
+#side{flex:0 0 392px;box-sizing:border-box;overflow:auto;padding:10px 12px 14px;background:rgba(15,23,42,.94);border-left:1px solid #334155;line-height:1.45}
+#top{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;pointer-events:none}
+#top>*{pointer-events:auto}
+#ttl{margin:0 6px 0 2px;font:700 15px system-ui,sans-serif;color:#f8fafc;text-shadow:0 1px 3px #000,0 0 8px #0b1120}
+button{font:inherit;color:#e2e8f0;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:5px 9px;cursor:pointer;min-height:32px}
+button:hover{border-color:#64748b}
+button.on{background:#155e75;border-color:#22d3ee}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid #22d3ee;outline-offset:1px}
+#esc{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 9px;background:rgba(120,53,15,.92);border:1px solid #f59e0b;border-radius:8px;font-size:12px;font-weight:700;color:#fef3c7;pointer-events:none}
+#nota{position:absolute;left:8px;bottom:36px;max-width:calc(100% - 16px);padding:3px 9px;background:rgba(7,89,133,.92);border:1px solid #38bdf8;border-radius:8px;font-size:12px;font-weight:700;color:#e0f2fe;pointer-events:none}
+#nota[hidden]{display:none}
+#lbs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lbs svg{position:absolute;inset:0;width:100%;height:100%}
+#lbs line{stroke:#e2e8f0;stroke-width:1;opacity:.85}
+#lbs .pt{fill:#fff;stroke:#0b1120;stroke-width:1}
+.lb{position:absolute;transform:translate(0,-50%);z-index:2;padding:1px 6px;font-size:12px;font-weight:700;white-space:nowrap;color:#f8fafc;background:rgba(11,17,32,.78);border:1px solid #475569;border-radius:6px;pointer-events:auto;cursor:pointer}
+.lb.sel{border-color:#22d3ee;color:#67e8f9}
+#pico{position:absolute;z-index:3;transform:translate(-50%,-100%);padding:1px 6px;font-size:11.5px;font-weight:700;color:#0b1120;background:#67e8f9;border-radius:6px;pointer-events:none;white-space:nowrap}
+#pico[hidden]{display:none}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;pointer-events:none}
+h2{margin:0 0 2px;font-size:17px}
+.sub{color:#67e8f9;font-weight:700;font-size:13px}
+.cita{color:#94a3b8;font-size:12px}
+.ficha{margin:8px 0;padding:7px 9px;border:1px solid #475569;border-radius:8px;background:#111c33}
+.ficha b{color:#67e8f9}
+.clin{margin:8px 0;padding:7px 9px;border:1px solid #f59e0b;border-radius:8px;background:rgba(120,53,15,.35)}
+.clin b{color:#fcd34d}
+.pend{font-size:11.5px;color:#fcd34d;font-weight:700;margin-top:8px}
+.src{opacity:.7;font-size:11px;margin-top:8px}
+#tl{margin:8px 0 4px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#tl2{display:flex;gap:5px;flex-wrap:wrap}
+#tl2 .chip{min-width:32px;padding:3px 8px;font-weight:700}
+#paso{margin:6px 0;padding:7px 9px;border:1px solid #0e7490;border-radius:8px;background:#0b2230}
+#paso b{color:#a5f3fc;font-size:15px}
+#paso .ci{display:block;margin-top:4px;color:#94a3b8;font-size:12px}
+#ctl{margin:6px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#ctl .lab{font-size:12px;color:#fcd34d;font-weight:700}
+#lista{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}#lista .lab{font-size:12px;color:#67e8f9;font-weight:700}#lista .chip{padding:2px 7px;font-size:12px;min-height:26px}
+#med{margin:6px 0;padding:6px 9px;border:1px solid #334155;border-radius:8px;background:#0f172a;font-size:12.5px}
+#med .bar{display:flex;align-items:center;gap:6px;margin:3px 0}#med .bar span{flex:0 0 150px}#med .bar i{flex:1;height:9px;background:#1e293b;border-radius:5px;position:relative;overflow:hidden}#med .bar i b{position:absolute;left:0;top:0;bottom:0;background:#22d3ee;border-radius:5px}#med .bar i u{position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:#f8fafc}
+@media (max-width:1000px){
+ #app{flex-direction:column}
+ #stage{flex:0 0 56%;height:56%}
+ #side{flex:1 1 auto;border-left:0;border-top:1px solid #334155}
+}
+@media (max-width:700px){
+ #ttl{display:none}#vw{flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;padding-bottom:2px}#vw button{white-space:nowrap;flex:0 0 auto}.lb{font-size:11px;padding:0 4px}
+ #stage{flex:0 0 50%;height:50%}
+ #side{font-size:13px}
+ button{padding:4px 7px;min-height:30px;font-size:12px}
+ #esc{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nota{font-size:11px;bottom:32px}
+ #med .bar span{flex:0 0 110px}
+}
+</style></head><body>
+<div id="app"><div id="stage"><canvas id="c" tabindex="0"></canvas><div id="lbs"><svg></svg></div><div id="pico" hidden></div>
+<div id="top"><h1 id="ttl"></h1><div id="vw" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
+<div id="nota" hidden></div><div id="esc"></div><div id="load"></div></div><div id="side"></div></div>
+<script src="../lib/three.min.js"></script><script src="../lib/GLTFLoader.js"></script><script src="../lib/DRACOLoader.js"></script>
+<script>
+'use strict';
+const Q=new URLSearchParams(location.search);
+let LANG=Q.get('lang')==='es'||!Q.get('lang')?'es':'en';   // solo español e inglés: pt, fr y de se ven en inglés
+const VMAP={recorrido:1,coclea:2,equilibrio:3,clinica:4};
+let VIEW=VMAP[Q.get('v')]||Math.min(4,Math.max(1,+Q.get('v')||1));
+if(Q.get('embed'))document.body.classList.add('embed');
+const $=id=>document.getElementById(id);
+const NP={1:4,2:6,3:5,4:4};
+/* ───── textos (es / en) ───── */
+const T={
+es:{ttl:'Audición y equilibrio',esc:'Oído real a escala (milímetros del atlas) en la vista 1 y en el laberinto del paso 1 del equilibrio; el resto es un esquema ampliado y NO a escala. Las amplitudes del movimiento están exageradas.',esc2:'Esquema NO a escala · movimiento exagerado',carga:'Cargando el oído…',
+ pend:'Contenido clínico pendiente de revisión profesional (anatomista, otorrinolaringólogo o fisioterapeuta). Educativo; no sustituye el diagnóstico.',
+ src:'Mallas: oído del atlas (oído interno NIH 3D 3DPX-002432, CC BY 4.0) y piezas modeladas con Blender (tools/neuro/audicion.py), sin primitivas. PRO = Prometheus, Cabeza, cuello y neuroanatomía (página impresa); SNE = Snell, Anatomía clínica (página del PDF); GRA = Gray, Anatomía para estudiantes (página del PDF). «Sin confirmar» = no consta en los libros del usuario.',
+ lista:'Todas las estructuras',cl:'Clínica',nolab:'Toca un rótulo o una estructura para ver su ficha.',atras:'◀ Atrás',paso:'Paso ▶',play:'▶ Recorrido automático',pausa:'⏸ Parar recorrido',mov:'Movimiento',movp:'⏸ Parar el movimiento',lento:'Lento',via:'Ver la vía auditiva completa (hasta el giro de Heschl) ▶',
+ views:['Recorrido del sonido','Cóclea y órgano de Corti','Equilibrio','Clínica'],ctl:'Controles',
+ notas:{1:'Oído derecho a escala real; el movimiento está muy exagerado.',2:'Pasos 1 y 6: oído real; 2–5: esquema ampliado.',3:'Paso 1: oído real; 2–5: esquema ampliado.',4:'Ilustraciones didácticas; tamaño y lugar ilustrativos.'},
+ pasos:{
+ 1:[['Oído externo: pabellón, conducto y tímpano','El pabellón (oreja) forma, con su cartílago elástico, un embudo que recoge las ondas sonoras y el conducto auditivo externo, curvado en S, las lleva hasta la membrana timpánica, que separa el oído externo del medio. La porción inicial del conducto lleva cartílago y la interna es ósea (hueso temporal). El conducto se ha cortado a lo largo para ver el interior. Las proporciones cartílago/hueso y la forma del pabellón son aproximadas (sin confirmar).','PRO p. 142, 143 y 145 (conducto de unos 3 cm y 0,6 cm de diámetro medio); SNE pág. PDF 1230 (unos 2,5 cm y 5 mm cerca del tímpano: los libros difieren)'],
+    ['Oído medio: la cadena de huesecillos','La membrana timpánica vibra con la presión sonora y la vibración pasa por el martillo y el yunque al estribo, cuya base cierra la ventana oval; el estribo se inclina en un movimiento pendular. El M. estapedio (N. facial) y el M. tensor del tímpano (V3) rigidizan la cadena y disminuyen la transmisión: se contraen de forma refleja ante sonidos fuertes. La tuba auditiva une el oído medio con la faringe e iguala las presiones. En la animación el movimiento está muy exagerado.','PRO p. 142, 147, 148 y 149'],
+    ['Amplificación: transformación de la impedancia','Pasar de una onda en el aire a una en un medio líquido (perilinfa) exige amplificar la presión: ×17 por la diferencia de áreas entre la membrana timpánica y la ventana oval y ×1,3 por el efecto de palanca de la cadena, en total unas 22 veces. Si falla, aparece una sordera de conducción (pérdida de unos 20 dB). La membrana timpánica tiene unos 75 mm². En amarillo: la membrana timpánica (área grande) y la base del estribo (área pequeña).','PRO p. 145 y 148'],
+    ['Ventana oval y cóclea','El estribo transmite la vibración por la ventana oval a la perilinfa del oído interno, y de allí a la cóclea; la ventana redonda compensa la presión. La cóclea está en la porción petrosa del hueso temporal con el vértice hacia lateral y adelante. El vestíbulo (verde) aloja el utrículo y el sáculo. La cóclea del atlas es un modelo propio (2,5 vueltas) y el vestíbulo y los conductos son del NIH 3D.','PRO p. 150, 152 y 153']],
+ 2:[['La cóclea en el hueso temporal','La cóclea es un conducto óseo espiral de 30–35 mm que da unas 2 ½ vueltas alrededor del modiolo, que contiene el ganglio espiral; su base mira al conducto auditivo interno y su vértice a lateral y adelante, no hacia arriba. El nervio coclear sale por el modiolo. Modelo del atlas: 2,5 vueltas; la altura y el diámetro de la base son valores habituales, sin confirmar.','PRO p. 150 y 152; SNE pág. PDF 1240'],
+    ['Rampas, helicotrema y ventanas (cóclea desenrollada)','Si se desenrolla la espiral se ven tres pisos: la rampa vestibular y la timpánica (perilinfa) y, entre ellas, el conducto coclear (endolinfa), que acaba en fondo de saco. Las dos rampas se comunican en el vértice por el helicotrema. La rampa vestibular se abre al vestíbulo por la ventana oval, donde empuja el estribo, y la timpánica termina en la ventana redonda, que se abomba al revés. La estría vascular produce la endolinfa.','PRO p. 150, 152 y 153; GRA pág. PDF 993'],
+    ['Membrana basilar y tonotopía','La onda sube por la rampa vestibular («onda viajera») y alcanza su amplitud máxima en un lugar que depende de la frecuencia. La membrana basilar se ensancha de la base al vértice: las frecuencias altas (hasta 20.000 Hz) se perciben en las franjas estrechas, junto a la base, y las bajas (hasta 200 Hz) en las anchas, hacia el vértice. Elige una frecuencia. La escala logarítmica entre 200 y 20.000 Hz, la forma de la envolvente y la velocidad (muy lenta aquí) son un esquema (sin confirmar).','PRO p. 152 y 153; escala y envolvente: sin confirmar'],
+    ['Corte de la cóclea','En el corte, la membrana de Reissner separa la rampa vestibular del conducto coclear (triangular) y la membrana basilar lo separa de la rampa timpánica. La lámina espiral ósea sale del modiolo, con el ganglio espiral y las fibras del nervio coclear; en la pared lateral están el ligamento espiral y la estría vascular. Sobre la membrana basilar se apoya el órgano de Corti, bajo la membrana tectoria.','PRO p. 152; GRA pág. PDF 994'],
+    ['Órgano de Corti: la transducción','Está formado por células sensitivas y de sostén sobre la membrana basilar, bajo la membrana tectoria. Al pasar la onda, las membranas basilar y tectoria hacen un movimiento de tijera y los estereocilios (unos 50–100 por célula) se doblan. Las células ciliadas externas cambian de longitud activamente y refuerzan la onda; las internas, receptoras propiamente dichas, liberan glutamato sobre las fibras aferentes (azul); las eferentes (naranja) vienen de la oliva superior. Número de hileras (1 interna y 3 externas), forma de las células de sostén y de los haces: esquema (sin confirmar).','PRO p. 152, 153 y 485'],
+    ['Nervio coclear y vía auditiva','Las células ciliadas internas se conectan con las neuronas bipolares del ganglio espiral; sus axones forman el N. coclear, que termina en los núcleos cocleares anterior y posterior (2.ª neurona). Siguen los núcleos del cuerpo trapezoide y la oliva superior (primer procesamiento binaural), el lemnisco lateral, el colículo inferior, el cuerpo geniculado medial y el córtex auditivo primario en los giros temporales transversos (Heschl, área 41), dentro del surco lateral. La vía es tonotópica. Aquí se ven las piezas del atlas; el trazado completo está en «Vías nerviosas».','PRO p. 129 y 484']],
+ 3:[['El laberinto en el hueso temporal','El oído interno está en la porción petrosa: un laberinto óseo con perilinfa rodea al laberinto membranoso con endolinfa. Utrículo y sáculo están en el vestíbulo y los tres conductos semicirculares forman ángulos de 45° con los planos principales de la cabeza; el lateral (horizontal) está inclinado 30° hacia delante. La cóclea, delante, se continúa con el sáculo.','PRO p. 150'],
+    ['Conductos semicirculares y endolinfa','Cada conducto reacciona al giro de la cabeza en su plano. Al girar, la endolinfa, por la laxitud de su masa, se queda atrás, desplaza la cúpula de la ampolla y dobla los estereocilios. En un giro a la derecha la endolinfa fluye hacia la izquierda: en el conducto derecho los estereocilios se desvían hacia el cinocilio (sube la frecuencia del impulso) y en el izquierdo se apartan (baja); el contraste aumenta la percepción. Elige un giro: la cabeza gira y las barras muestran el sentido (sin cifras).','PRO p. 154 y 155 F'],
+    ['Utrículo y sáculo: aceleración lineal','Las máculas son áreas ovaladas de unos 2 mm con células sensitivas cuyos cilios penetran en una membrana otolítica (gelatinosa) con cristales de carbonato cálcico (otoconias). Por su peso, al inclinarse la cabeza o acelerar, las otoconias tiran de la masa gelatinosa y doblan los cilios. Para PRO la mácula del utrículo responde a la aceleración lineal horizontal y la del sáculo a la vertical; GRA atribuye al utrículo la vertical y la centrífuga: los libros discrepan (sin confirmar). Elige una inclinación.','PRO p. 154; GRA pág. PDF 994'],
+    ['Células sensoriales: cresta y mácula','Cresta ampular: unas 7.000 células sensitivas con un largo cinocilio y unos 80 estereocilios más cortos que penetran en la cúpula; al desplazarse la cúpula los cilios se doblan. Si se desvían hacia el cinocilio la célula se despolariza (sube la frecuencia del impulso, libera glutamato); si se apartan, se hiperpolariza. En las máculas la polaridad cambia a ambos lados de una línea. Hay células tipo I y tipo II. A la izquierda, la cresta; a la derecha, la mácula (corte).','PRO p. 154 y 155'],
+    ['Nervio vestibular y núcleos','Los impulsos van a los ganglios vestibulares (porciones superior e inferior, células bipolares); sus axones forman el N. vestibular, que va con el coclear al ángulo pontocerebeloso y termina en los cuatro núcleos vestibulares (superior, lateral, medial e inferior) del suelo de la fosa romboidea. Salen eferencias a la médula (tracto vestibuloespinal lateral), al lóbulo floculonodular y, por el fascículo longitudinal medial, a los núcleos de los músculos oculares; también al tálamo, al córtex y al hipotálamo (vómito en el vértigo).','PRO p. 128, 129, 151, 486 y 487']],
+ 4:[['Hipoacusia de conducción','La causa de una hipoacusia puede estar en el oído externo, medio o interno. Si falla la transmisión hasta la base del estribo hay una sordera de conducción. Elige una causa: tapón de cerumen, perforación de la membrana timpánica o cadena que no transmite (ver lo que llega al oído interno). Las pruebas de Rinne y Weber no constan en los libros del usuario: no se representan (sin confirmar).','PRO p. 142, 145 y 148; SNE pág. PDF 1230'],
+    ['Hipoacusia neurosensorial','Si el fallo está en la cóclea o en el nervio, el sonido llega al oído interno pero no se transforma o no se transmite: las carencias de la raíz coclear causan hipoacusia, incluso sordera. Aquí, un órgano de Corti dañado (faltan células ciliadas externas y los estereocilios están aplanados y fusionados), como ilustración. La pérdida de la cóclea puede sustituirse por un implante. El término «neurosensorial» y la causa del daño no constan en los libros (sin confirmar).','PRO p. 128, 151, 153 y 484'],
+    ['Neurinoma del acústico (schwannoma vestibular)','Tumor benigno de las células de Schwann de la porción vestibular, que empieza en el conducto auditivo interno y crece hacia el ángulo pontocerebeloso: dificultad auditiva lenta y progresiva e inseguridad al andar; por la proximidad del N. facial puede dar parálisis facial periférica; un tumor grande puede subir la presión del líquido cefalorraquídeo (vómitos). Tamaño y lugar ilustrativos.','PRO p. 128 y 151'],
+    ['Vértigo y prueba calórica','La lesión aguda del órgano vestibular, o la pérdida aguda del sistema vestibular, se manifiesta como vértigo (rotatorio). En la prueba calórica se levanta 30° la cabeza del paciente tumbado de espaldas (el conducto lateral queda vertical) y se lava el conducto con agua a 44 °C o a 30 °C: se crea una corriente térmica en la endolinfa y aparece un nistagmo vestibular; es el único método para explorar cada aparato vestibular por separado. Sentido del nistagmo y vértigo posicional (VPPB): no constan en los libros (sin confirmar).','PRO p. 129, 150 y 487']]},
+ vars:{
+  '4.1.nor':['Normal','Sin obstáculo: la onda llega a la membrana timpánica, la cadena se mueve y el estribo empuja la perilinfa (PRO p. 148).'],
+  '4.1.cer':['Tapón de cerumen','El agua en el conducto después de nadar puede esponjar el cerumen y obturarlo: hipoacusia pasajera (PRO p. 145). La onda no llega al tímpano.'],
+  '4.1.perf':['Perforación de la membrana timpánica','La perforación (otitis media, objeto extraño, presión excesiva) puede producir sordera de conducción (SNE pág. PDF 1230). Posición y tamaño del dibujo: ilustrativos.'],
+  '4.1.fij':['Cadena que no transmite','Si falla la transformación de la presión desde la membrana timpánica a la base del estribo hay una sordera de conducción (pérdida de unos 20 dB, PRO p. 148). En el dibujo el estribo no se mueve (causa concreta: sin confirmar).'],
+  '4.2.nor':['Órgano de Corti sano','Con células ciliadas externas e internas y estereocilios rectos (PRO p. 152).'],
+  '4.2.dano':['Órgano de Corti dañado (ilustración)','Faltan células ciliadas externas y los estereocilios están aplanados y fusionados: la onda llega, pero la transducción falla. Causa y grado de pérdida concretos: sin confirmar; hipoacusia por carencias de la raíz coclear: PRO p. 128.'],
+  '4.4.calor':['Agua a 44 °C','Los líquidos calientes ascienden: se crea una corriente térmica en la endolinfa del conducto lateral, que está vertical con la cabeza levantada 30° (PRO p. 150). Puede provocar un nistagmo vestibular. Sentido del nistagmo: sin confirmar.'],
+  '4.4.frio':['Agua a 30 °C','Agua más fría que el cuerpo: la corriente térmica de la endolinfa va en sentido contrario a la del agua caliente (PRO p. 150). Sentido del nistagmo: sin confirmar.'],
+  '4.4.perd':['Pérdida aguda de un laberinto','La pérdida aguda del sistema vestibular da vértigo rotatorio (PRO p. 487): un laberinto deja de aportar su frecuencia de impulsos y el cerebro recibe una asimetría (la barra del lado afectado queda a cero; sin cifras).']},
+ clin:{1:['Dónde puede estar la causa','La causa de una hipoacusia puede estar en el oído externo, medio o interno, y los tratamientos son distintos (PRO p. 142). Mira la vista «Clínica».'],
+  2:['Hipoacusia y vía auditiva','Las carencias de la raíz coclear causan hipoacusia, incluso sordera (PRO p. 128); la pérdida de la cóclea puede sustituirse por un implante (PRO p. 484).'],
+  3:['Vértigo','Las carencias de la raíz vestibular causan vértigo (PRO p. 128); la lesión aguda del órgano vestibular se manifiesta como vértigo (PRO p. 129); la prueba calórica es el único método para explorar por separado cada aparato vestibular (PRO p. 150).']},
+ ctls:{camv:'Vista',clat:'Pabellón (de lado)',cfro:'Conducto y tímpano (corte frontal)',freq:'Frecuencia',f1:'Graves · 200 Hz',f2:'Medias · 2.000 Hz',f3:'Agudas · 20.000 Hz',ohc:'Células externas activas',giro:'Girar la cabeza',gd:'a la derecha',gi:'a la izquierda',gaba:'hacia delante (cabeceo)',glat:'lateral (inclinación)',inc:'Inclinar la cabeza',ia:'adelante',itr:'atrás',id:'a la derecha',ii:'a la izquierda',rec:'Recta',
+  causa:'Causa',nor:'Normal',cer:'Tapón de cerumen',perf:'Perforación',fij:'Cadena rígida',dano:'Células dañadas',calor:'Agua a 44 °C',frio:'Agua a 30 °C',perd:'Pérdida aguda',
+  der:'Canal lateral derecho',izq:'Canal lateral izquierdo',freqimp:'Frecuencia del impulso',sube:'sube',baja:'baja',reposo:'reposo',trans:'Transmisión al oído interno'},
+ fi:{
+  pab:['Pabellón (oreja)','Embudo de cartílago elástico cubierto de piel que recoge las ondas sonoras; sus músculos están muy involucionados y no funcionan en las personas (PRO p. 143). Forma del dibujo: esquema a partir de los puntos de referencia del atlas (sin confirmar).'],
+  ccart:['Conducto auditivo externo: porción cartilaginosa','En su porción inicial la pared está reforzada por cartílago elástico y hay glándulas sebáceas y ceruminosas bajo un epitelio escamoso queratinizado (PRO p. 145). Mide unos 3 cm y 0,6 cm de diámetro medio (PRO p. 145); SNE pág. PDF 1230 da unos 2,5 cm y 5 mm cerca del tímpano.'],
+  coseo:['Conducto auditivo externo: porción ósea','En su porción interna la pared ósea es la porción timpánica del hueso temporal (PRO p. 145). Dónde acaba el cartílago y empieza el hueso en el dibujo: aproximado (sin confirmar).'],
+  tm:['Membrana timpánica','Gris perla y ovalada, de unos 75 mm², con una porción tensa y otra flácida; el ombligo es el extremo inferior del manubrio del martillo (PRO p. 145). Separa el oído externo del medio; su perforación puede producir sordera de conducción (SNE pág. PDF 1230).'],
+  malleus:['Martillo','Su manubrio está unido a la membrana timpánica y articula con el yunque (PRO p. 145, 148).'],
+  incus:['Yunque','Entre el martillo y el estribo: articulaciones incudomaleolar e incudoestapedial (PRO p. 148).'],
+  stapes:['Estribo','Su base cierra la ventana oval con el ligamento anular y transmite la vibración a la perilinfa; se inclina en su movimiento (PRO p. 148). El M. estapedio se inserta en él (PRO p. 149).'],
+  tensor:['Músculo tensor del tímpano','Inervado por V3; al contraerse tensa la membrana timpánica y disminuye la transmisión sonora; se contrae de forma refleja ante estímulos altos (PRO p. 149).'],
+  estapedio:['Músculo estapedio','Inervado por el N. facial; al contraerse rigidiza la cadena y disminuye la transmisión, sobre todo de tonos agudos («filtro de tonos altos»). Su reflejo se explora con una sonda en el conducto (PRO p. 149, 485).'],
+  tuba:['Tuba auditiva (trompa)','Une el oído medio con la faringe; se abre al deglutir e iguala la presión del oído medio con la del entorno, necesaria para la movilidad normal de la membrana timpánica (PRO p. 147).'],
+  vest:['Vestíbulo','Cápsula ósea común del utrículo y el sáculo (PRO p. 150). En su pared lateral está la ventana oval. Malla del NIH 3D (CC BY).'],
+  coclea:['Cóclea (caracol)','Conducto óseo espiral de 30–35 mm con unas 2 ½ vueltas alrededor del modiolo; la base mira al conducto auditivo interno y el vértice a lateral y adelante (PRO p. 150, 152). Modelo propio del atlas (sin membrana basilar).'],
+  ca:['Conducto semicircular anterior','Detecta la aceleración de giro (PRO p. 142). Los conductos forman 45° con los planos principales de la cabeza (PRO p. 150). Malla del NIH 3D.'],
+  cp:['Conducto semicircular posterior','Detecta la aceleración de giro (PRO p. 142). Los conductos forman 45° con los planos principales de la cabeza (PRO p. 150). Malla del NIH 3D.'],
+  cl:['Conducto semicircular lateral','Está inclinado 30° hacia delante (PRO p. 150). Con la cabeza levantada 30° estando el paciente tumbado de espaldas queda vertical (PRO p. 150).'],
+  canales:['Conductos semicirculares','Parte del órgano del equilibrio: perciben la aceleración de giro (PRO p. 142).'],
+  ncoc:['Nervio coclear','Sus axones son las prolongaciones centrales de las neuronas del ganglio espiral y se unen al N. vestibular formando el N. vestibulococlear (PRO p. 151).'],
+  nvest:['Nervio vestibular','Prolongaciones centrales de las células del ganglio vestibular; van a los cuatro núcleos vestibulares (PRO p. 128, 151).'],
+  nVIII:['Nervio vestibulococlear (VIII)','Dos raíces (vestibular y coclear) con una envoltura común de tejido conectivo; van por el conducto auditivo interno al ángulo pontocerebeloso (PRO p. 128).'],
+  rv:['Rampa vestibular','Piso superior con perilinfa; se abre al vestíbulo y se comunica con la rampa timpánica por el helicotrema (PRO p. 152; GRA pág. PDF 993).'],
+  rm:['Conducto coclear (rampa media)','Piso central con endolinfa, triangular en el corte; acaba en fondo de saco en el vértice y contiene el órgano de Corti (PRO p. 152).'],
+  rt:['Rampa timpánica','Piso inferior con perilinfa; termina en la ventana redonda, cerrada por la membrana timpánica secundaria (PRO p. 152, 153; GRA pág. PDF 993).'],
+  hel:['Helicotrema','Orificio helicoidal del vértice que comunica las dos rampas con perilinfa (PRO p. 152).'],
+  vo:['Ventana oval (vestibular)','Cerrada por la base del estribo y su ligamento anular; por ella entra la vibración a la perilinfa (PRO p. 148, 153).'],
+  vr:['Ventana redonda (coclear)','Sirve para compensar la presión (PRO p. 153).'],
+  bm:['Membrana basilar','Nace en la lámina espiral ósea y se ensancha de la base al vértice; sobre ella está el órgano de Corti. Frecuencias altas (hasta 20.000 Hz) en las franjas estrechas, bajas (hasta 200 Hz) en las anchas (PRO p. 152). Proporciones del dibujo: esquema.'],
+  base:['Base: agudos (franja estrecha)','Las frecuencias altas, hasta 20.000 Hz, se perciben en las franjas estrechas de la membrana basilar (PRO p. 152).'],
+  apice:['Vértice: graves (franja ancha)','Las frecuencias bajas, hasta 200 Hz, se perciben en las franjas anchas de la membrana basilar (PRO p. 152).'],
+  gan:['Ganglio espiral','Pericariones de las neuronas bipolares aferentes, en el modiolo; sus prolongaciones periféricas van a las células ciliadas y las centrales forman el N. coclear (PRO p. 151, 152).'],
+  est_v:['Estría vascular','Epitelio muy vascularizado donde se origina la endolinfa (PRO p. 152).'],
+  reis:['Membrana de Reissner','Separa la rampa vestibular del conducto coclear (PRO p. 152).'],
+  limbo:['Limbo espiral','Parte de la lámina espiral junto al conducto coclear (PRO p. 152, figura). A qué parte se une la membrana tectoria: sin confirmar.'],
+  lam:['Lámina espiral ósea','Saliente óseo del modiolo del que nace la membrana basilar (PRO p. 152).'],
+  lig:['Ligamento espiral y pared lateral','Pared externa del conducto coclear, con la estría vascular (PRO p. 152; GRA pág. PDF 994).'],
+  corti:['Órgano de Corti','Descansa sobre la membrana basilar: células sensitivas y de sostén bajo la membrana tectoria. Transforma las vibraciones de la onda viajera en impulsos que lleva el N. coclear (PRO p. 152).'],
+  tec:['Membrana tectoria','Formación libre de células sobre las células sensitivas; con la basilar hace el movimiento de tijera que dobla los estereocilios (PRO p. 152, 153).'],
+  ihc:['Célula ciliada interna','Célula principal de la transducción; sin prolongaciones nerviosas propias (célula sensitiva secundaria); libera glutamato en su polo basal sobre las fibras aferentes (PRO p. 152, 153, 484).'],
+  ohc:['Células ciliadas externas','Cambian de longitud activamente y refuerzan localmente la onda viajera (PRO p. 153); reciben eferencias de la oliva superior (PRO p. 485). Que sean tres hileras: sin confirmar en los libros.'],
+  pil:['Pilares y túnel de Corti','El túnel de Corti figura en el esquema del órgano (PRO p. 152). Forma de los pilares: esquema (sin confirmar).'],
+  dei:['Células de sostén (Deiters)','El órgano de Corti tiene células sensitivas y de sostén (PRO p. 152). Qué tipo de sostén es cada una en el dibujo: sin confirmar.'],
+  ret:['Lámina reticular','No consta en los libros consultados (sin confirmar); en el dibujo cierra por arriba las células.'],
+  cil:['Estereocilios (células externas)','Cada célula sensitiva tiene unos 50–100 estereocilios apicales (PRO p. 152); se doblan con el movimiento de tijera (PRO p. 153). Disposición en V y tres alturas: sin confirmar.'],
+  cilihc:['Estereocilios (células internas)','Cada célula sensitiva tiene unos 50–100 estereocilios apicales (PRO p. 152). Disposición en tres filas rectas: sin confirmar.'],
+  af:['Fibras aferentes','Fibras de las neuronas bipolares del ganglio espiral hacia las células ciliadas (azul en PRO p. 485); forman el N. coclear (PRO p. 152).'],
+  ef:['Fibras eferentes','Vienen de la oliva superior (fascículos olivococleares lateral y medial) y se encargan del amplificador coclear y de la protección frente al ruido (PRO p. 485).'],
+  nuc_ant:['Núcleo coclear anterior','Primera sinapsis de la vía auditiva, con la 2.ª neurona (PRO p. 484).'],
+  nuc_post:['Núcleo coclear posterior','Primera sinapsis de la vía auditiva, con la 2.ª neurona (PRO p. 484).'],
+  ci:['Colículo inferior','Estación de la vía auditiva (PRO p. 484).'],
+  cgm:['Cuerpo geniculado medial','Estación talámica de la vía auditiva (PRO p. 484).'],
+  heschl:['Giros temporales transversos (Heschl)','Córtex auditivo primario (área 41), algo escondido en el surco lateral (PRO p. 484).'],
+  can_l:['Conducto semicircular lateral','Cada conducto reacciona al giro en su plano; el extremo ensanchado es la ampolla, con la cresta ampular (PRO p. 154). Ampolla y calibre del dibujo: esquema.'],
+  can_a:['Conducto semicircular anterior','Cada conducto reacciona al giro en su plano; el extremo ensanchado es la ampolla, con la cresta ampular (PRO p. 154).'],
+  can_p:['Conducto semicircular posterior','Cada conducto reacciona al giro en su plano; el extremo ensanchado es la ampolla, con la cresta ampular (PRO p. 154).'],
+  cu_l:['Cúpula (conducto lateral)','Masa gelatinosa sujeta al techo de la ampolla; en los giros se desplaza por la laxitud de la endolinfa y dobla los estereocilios (PRO p. 154).'],
+  cu_a:['Cúpula (conducto anterior)','Masa gelatinosa de la ampolla; se desplaza con el giro y dobla los estereocilios (PRO p. 154).'],
+  cu_p:['Cúpula (conducto posterior)','Masa gelatinosa de la ampolla; se desplaza con el giro y dobla los estereocilios (PRO p. 154).'],
+  utr:['Utrículo','Con su mácula percibe la aceleración lineal horizontal (PRO p. 154); GRA pág. PDF 994 le atribuye la vertical y la centrífuga: los libros discrepan. Está en el vestíbulo, posterosuperior (GRA pág. PDF 994).'],
+  sac:['Sáculo','Con su mácula percibe la aceleración lineal vertical (PRO p. 154); GRA pág. PDF 994 dice «aceleración lineal»: los libros discrepan. Anteroinferior en el vestíbulo (GRA pág. PDF 994).'],
+  saco:['Saco endolinfático','Bolsa epidural junto a la cara posterior de la porción petrosa en la que se reabsorbe la endolinfa (PRO p. 150; GRA pág. PDF 994).'],
+  nve:['Nervio vestibular','Sus ramas: n. ampulares (anterior, lateral y posterior), utricular y sacular, hasta el ganglio vestibular (PRO p. 129).'],
+  ccoc:['Conducto coclear (sigue en la cóclea)','El espacio endolinfático de la cóclea y del equilibrio se comunican por el conducto reuniens (PRO p. 150).'],
+  mu:['Mácula del utrículo','Área ovalada de unos 2 mm de diámetro con células sensitivas y de sostén (PRO p. 154).'],
+  ms:['Mácula del sáculo','Área ovalada de unos 2 mm de diámetro con células sensitivas y de sostén (PRO p. 154).'],
+  oto_u:['Otoconias (estatolitos)','Cristales de carbonato cálcico sobre la capa gelatinosa; su peso estira la masa coloide al acelerar o inclinarse y dobla los cilios (PRO p. 154).'],
+  oto_s:['Otoconias (estatolitos)','Cristales de carbonato cálcico sobre la capa gelatinosa; su peso estira la masa coloide al acelerar o inclinarse y dobla los cilios (PRO p. 154).'],
+  gel_u:['Membrana otolítica','Capa coloide en la que penetran los cilios de las células sensitivas (PRO p. 154).'],
+  epc:['Cresta ampular','Franja transversal de tejido conectivo y epitelio sensitivo en la ampolla, con unas 7.000 células (PRO p. 154).'],
+  cel:['Células sensoriales tipo I y II','Cada una lleva un largo cinocilio y unos 80 estereocilios más cortos (PRO p. 154); los tipos I y II se distinguen por la forma (PRO p. 154). Tipo I con cáliz y tipo II con botones: sin confirmar.'],
+  cilc:['Estereocilios y cinocilio','Desviarlos hacia el cinocilio despolariza la célula y sube la frecuencia del impulso; apartarlos la hiperpolariza (PRO p. 155).'],
+  cup:['Cúpula','Masa gelatinosa de la ampolla en la que penetran los cilios (PRO p. 154).'],
+  nec:['Fibras del nervio ampular','Fibras aferentes de las células sensitivas hacia el ganglio vestibular (PRO p. 154).'],
+  epm:['Mácula (epitelio sensorial)','Área ovalada con células sensitivas y de sostén (PRO p. 154).'],
+  celm:['Células sensoriales de la mácula','Con cilios que penetran en la membrana otolítica; la polaridad se invierte a ambos lados de una línea y es contraria en utrículo y sáculo (PRO p. 155 E).'],
+  cilm:['Cilios de la mácula','Despolarización o hiperpolarización según la dirección en que se desvíen respecto al cinocilio (PRO p. 155).'],
+  gelm:['Membrana otolítica','Capa coloide con otoconias en su superficie (PRO p. 154).'],
+  otom:['Otoconias','Cristales de carbonato cálcico (estatolitos) (PRO p. 154); número y forma del dibujo: esquema.'],
+  nem:['Fibras del nervio utricular o sacular','Fibras aferentes de las máculas hacia el ganglio vestibular (PRO p. 129).'],
+  gv_sup:['Ganglio vestibular (porción superior)','Contiene los pericariones de las células ganglionares bipolares (PRO p. 128, 129, 151).'],
+  gv_inf:['Ganglio vestibular (porción inferior)','Contiene los pericariones de las células ganglionares bipolares (PRO p. 128, 129, 151).'],
+  tronco:['Nervio vestibular (tronco)','Se une al N. coclear en el conducto auditivo interno (PRO p. 151).'],
+  cer:['Tapón de cerumen','El cerumen (glándulas ceruminosas, sebo y células descamadas) protege el conducto; el agua puede esponjarlo y obturarlo con hipoacusia pasajera (PRO p. 145).'],
+  tmp:['Perforación de la membrana timpánica','Puede deberse a otitis media, un objeto extraño o presión excesiva, y producir sordera de conducción (SNE pág. PDF 1230). Posición y tamaño del dibujo: ilustrativos.'],
+  ohc_d:['Células externas: faltan','Ilustración de daño de las células ciliadas externas (cubiertas por «Células ciliadas externas», PRO p. 153); causa y grado: sin confirmar.'],
+  cil_d:['Estereocilios aplanados y fusionados','Ilustración de daño de los haces; causa y consecuencia exacta: sin confirmar.'],
+  neu:['Neurinoma del acústico (schwannoma vestibular)','Tumor benigno de las células de Schwann de la porción vestibular, que crece desde el conducto auditivo interno (PRO p. 128, 151). Tamaño y lugar ilustrativos.'],
+  fac:['Nervio facial (VII)','Muy próximo al VIII en el conducto óseo: la compresión por un tumor puede dar parálisis facial periférica (PRO p. 151). Trazado ilustrativo.']
+ }},
+en:{ttl:'Hearing and balance',esc:'Real-size ear (millimetres from the atlas) in view 1 and in the labyrinth of balance step 1; the rest is an enlarged schematic and NOT to scale. Movement amplitudes are exaggerated.',esc2:'Schematic, NOT to scale · exaggerated movement',carga:'Loading the ear…',
+ pend:'Clinical content pending professional review (anatomist, ENT physician or physiotherapist). Educational; not a diagnosis.',
+ src:'Meshes: atlas ear (inner ear NIH 3D 3DPX-002432, CC BY 4.0) and pieces modelled with Blender (tools/neuro/audicion.py), no primitives. PRO = Prometheus, Head, neck and neuroanatomy (printed page); SNE = Snell, Clinical Anatomy (PDF page); GRA = Gray’s Anatomy for Students (PDF page). “Unconfirmed” = not in the user’s books.',
+ lista:'All structures',cl:'Clinical',nolab:'Tap a label or a structure to see its card.',atras:'◀ Back',paso:'Next ▶',play:'▶ Automatic tour',pausa:'⏸ Stop tour',mov:'Motion',movp:'⏸ Stop motion',lento:'Slow',via:'See the whole auditory pathway (up to Heschl’s gyrus) ▶',
+ views:['Sound pathway','Cochlea and organ of Corti','Balance','Clinical'],ctl:'Controls',
+ notas:{1:'Right ear at real scale; movement greatly exaggerated.',2:'Steps 1 and 6: real ear; 2–5: enlarged schematic.',3:'Step 1: real ear; 2–5: enlarged schematic.',4:'Teaching illustrations; size and place illustrative.'},
+ pasos:{
+ 1:[['External ear: auricle, canal and eardrum','The auricle (pinna) forms, with its elastic cartilage, a funnel that gathers sound waves, and the curved, S-shaped external acoustic meatus carries them to the tympanic membrane, which separates the outer from the middle ear. The first part of the canal has cartilage and the inner part is bony (temporal bone). The canal is cut lengthwise to show the inside. Cartilage/bone proportions and the shape of the auricle are approximate (unconfirmed).','PRO p. 142, 143 and 145 (canal about 3 cm long, mean diameter 0.6 cm); SNE PDF p. 1230 (about 2.5 cm and 5 mm near the drum: the books differ)'],
+    ['Middle ear: the ossicular chain','The tympanic membrane vibrates with sound pressure and the vibration passes through malleus and incus to the stapes, whose base closes the oval window; the stapes tilts in a pendular movement. The stapedius (facial nerve) and tensor tympani (V3) stiffen the chain and reduce transmission: they contract reflexly to loud sounds. The auditory tube joins the middle ear to the pharynx and equalises pressure. The movement is greatly exaggerated in the animation.','PRO p. 142, 147, 148 and 149'],
+    ['Amplification: impedance matching','Passing from a wave in air to one in a liquid (perilymph) requires amplifying the pressure: ×17 from the area difference between the tympanic membrane and the oval window and ×1.3 from the lever effect of the chain, about 22 times in all. If it fails, conductive deafness appears (loss of about 20 dB). The tympanic membrane is about 75 mm². In yellow: the tympanic membrane (large area) and the stapes base (small area).','PRO p. 145 and 148'],
+    ['Oval window and cochlea','The stapes transmits the vibration through the oval window to the perilymph of the inner ear, and so to the cochlea; the round window compensates pressure. The cochlea lies in the petrous part of the temporal bone with its apex towards lateral and forward. The vestibule (green) houses the utricle and saccule. The cochlea in the atlas is an own model (2.5 turns); the vestibule and canals are from NIH 3D.','PRO p. 150, 152 and 153']],
+ 2:[['The cochlea in the temporal bone','The cochlea is a bony spiral canal 30–35 mm long making about 2 ½ turns around the modiolus, which contains the spiral ganglion; its base faces the internal acoustic meatus and its apex lateral and forward, not upward. The cochlear nerve leaves through the modiolus. Atlas model: 2.5 turns; height and base diameter are usual values, unconfirmed.','PRO p. 150 and 152; SNE PDF p. 1240'],
+    ['Scalae, helicotrema and windows (unrolled cochlea)','Unrolling the spiral shows three storeys: the scala vestibuli and scala tympani (perilymph) and, between them, the cochlear duct (endolymph), which ends blindly. The two scalae communicate at the apex through the helicotrema. The scala vestibuli opens to the vestibule at the oval window, where the stapes pushes, and the scala tympani ends at the round window, which bulges the other way. The stria vascularis produces the endolymph.','PRO p. 150, 152 and 153; GRA PDF p. 993'],
+    ['Basilar membrane and tonotopy','The wave climbs the scala vestibuli (“travelling wave”) and reaches its maximum amplitude at a place that depends on the frequency. The basilar membrane widens from base to apex: high frequencies (up to 20,000 Hz) are perceived on the narrow strips, near the base, and low ones (down to 200 Hz) on the wide strips, towards the apex. Choose a frequency. The logarithmic scale between 200 and 20,000 Hz, the envelope shape and the speed (very slow here) are a schematic (unconfirmed).','PRO p. 152 and 153; scale and envelope: unconfirmed'],
+    ['Cross-section of the cochlea','In section, Reissner’s membrane separates the scala vestibuli from the (triangular) cochlear duct and the basilar membrane separates it from the scala tympani. The osseous spiral lamina leaves the modiolus, with the spiral ganglion and the cochlear nerve fibres; the lateral wall carries the spiral ligament and the stria vascularis. The organ of Corti rests on the basilar membrane, beneath the tectorial membrane.','PRO p. 152; GRA PDF p. 994'],
+    ['Organ of Corti: transduction','It is made of sensory and supporting cells on the basilar membrane, beneath the tectorial membrane. When the wave passes, the basilar and tectorial membranes make a scissor movement and the stereocilia (about 50–100 per cell) bend. The outer hair cells change length actively and reinforce the wave; the inner cells, the true receptors, release glutamate onto the afferent fibres (blue); the efferents (orange) come from the superior olive. Number of rows (1 inner and 3 outer), supporting-cell shapes and bundle shape: schematic (unconfirmed).','PRO p. 152, 153 and 485'],
+    ['Cochlear nerve and auditory pathway','The inner hair cells connect to the bipolar neurons of the spiral ganglion; their axons form the cochlear nerve, which ends in the anterior and posterior cochlear nuclei (2nd neuron). Next come the nuclei of the trapezoid body and the superior olive (first binaural processing), the lateral lemniscus, the inferior colliculus, the medial geniculate body and the primary auditory cortex in the transverse temporal gyri (Heschl, area 41), inside the lateral sulcus. The pathway is tonotopic. Here you see the atlas pieces; the full course is in “Nerve pathways”.','PRO p. 129 and 484']],
+ 3:[['The labyrinth in the temporal bone','The inner ear lies in the petrous part: a bony labyrinth with perilymph surrounds the membranous labyrinth with endolymph. Utricle and saccule are in the vestibule and the three semicircular canals make 45° angles with the main planes of the head; the lateral (horizontal) one is tilted 30° forward. The cochlea, in front, continues from the saccule.','PRO p. 150'],
+    ['Semicircular canals and endolymph','Each canal responds to head rotation in its own plane. When the head turns, the endolymph, because of the looseness of its mass, lags behind, displaces the cupula of the ampulla and bends the stereocilia. In a turn to the right the endolymph flows to the left: in the right canal the stereocilia bend towards the kinocilium (impulse rate rises) and in the left one they bend away (it falls); the contrast increases perception. Choose a turn: the head rotates and the bars show the direction (no figures).','PRO p. 154 and 155 F'],
+    ['Utricle and saccule: linear acceleration','The maculae are oval areas of about 2 mm with sensory cells whose cilia enter an otolithic (gelatinous) membrane carrying calcium carbonate crystals (otoconia). Because of their weight, when the head tilts or accelerates, the otoconia pull on the gelatinous mass and bend the cilia. For PRO the utricular macula responds to horizontal and the saccular to vertical linear acceleration; GRA gives the utricle the vertical and centrifugal ones: the books disagree (unconfirmed). Choose a tilt.','PRO p. 154; GRA PDF p. 994'],
+    ['Sensory cells: crista and macula','Ampullary crista: about 7,000 sensory cells with one long kinocilium and about 80 shorter stereocilia that enter the cupula; when the cupula moves the cilia bend. If they bend towards the kinocilium the cell depolarises (impulse rate rises, glutamate release); if away, it hyperpolarises. In the maculae the polarity reverses on either side of a line. There are type I and type II cells. Left, the crista; right, the macula (section).','PRO p. 154 and 155'],
+    ['Vestibular nerve and nuclei','Impulses go to the vestibular ganglia (superior and inferior parts, bipolar cells); their axons form the vestibular nerve, which goes with the cochlear nerve to the cerebellopontine angle and ends in the four vestibular nuclei (superior, lateral, medial and inferior) in the floor of the rhomboid fossa. Efferents go to the spinal cord (lateral vestibulospinal tract), the flocculonodular lobe and, through the medial longitudinal fasciculus, to the eye-muscle nuclei; also to thalamus, cortex and hypothalamus (vomiting in vertigo).','PRO p. 128, 129, 151, 486 and 487']],
+ 4:[['Conductive hearing loss','The cause of hearing loss may lie in the outer, middle or inner ear. If transmission to the stapes base fails, there is conductive deafness. Choose a cause: cerumen plug, perforated tympanic membrane or a chain that does not transmit (see what reaches the inner ear). The Rinne and Weber tests are not in the user’s books: they are not shown (unconfirmed).','PRO p. 142, 145 and 148; SNE PDF p. 1230'],
+    ['Sensorineural hearing loss','If the fault is in the cochlea or the nerve, sound reaches the inner ear but is not transformed or transmitted: deficits of the cochlear root cause hearing loss, even deafness. Here, a damaged organ of Corti (outer hair cells missing and stereocilia flattened and fused), as an illustration. Loss of the cochlea can be replaced by an implant. The term “sensorineural” and the cause of the damage are not in the books (unconfirmed).','PRO p. 128, 151, 153 and 484'],
+    ['Acoustic neuroma (vestibular schwannoma)','Benign tumour of the Schwann cells of the vestibular part, starting in the internal acoustic meatus and growing towards the cerebellopontine angle: slow, progressive hearing difficulty and unsteadiness; because the facial nerve is nearby it may cause peripheral facial palsy; a large tumour can raise CSF pressure (vomiting). Size and place are illustrative.','PRO p. 128 and 151'],
+    ['Vertigo and caloric test','Acute loss of the vestibular organ, or of the vestibular system, shows as (rotatory) vertigo. In the caloric test the head of the supine patient is raised 30° (the lateral canal becomes vertical) and the canal is irrigated with water at 44 °C or 30 °C: a thermal current arises in the endolymph and a vestibular nystagmus appears; it is the only method to test each vestibular apparatus separately. Nystagmus direction and positional vertigo (BPPV): not in the books (unconfirmed).','PRO p. 129, 150 and 487']]},
+ vars:{
+  '4.1.nor':['Normal','No obstacle: the wave reaches the tympanic membrane, the chain moves and the stapes pushes the perilymph (PRO p. 148).'],
+  '4.1.cer':['Cerumen plug','Water in the canal after swimming can swell the cerumen and block the canal: transient hearing loss (PRO p. 145). The wave does not reach the drum.'],
+  '4.1.perf':['Perforated tympanic membrane','Perforation (otitis media, foreign body, excessive pressure) can cause conductive deafness (SNE PDF p. 1230). Position and size in the drawing are illustrative.'],
+  '4.1.fij':['Chain that does not transmit','If the pressure transformation from the tympanic membrane to the stapes base fails there is conductive deafness (loss of about 20 dB, PRO p. 148). In the drawing the stapes does not move (the actual cause: unconfirmed).'],
+  '4.2.nor':['Healthy organ of Corti','With outer and inner hair cells and straight stereocilia (PRO p. 152).'],
+  '4.2.dano':['Damaged organ of Corti (illustration)','Outer hair cells are missing and the stereocilia are flattened and fused: the wave arrives but transduction fails. Exact cause and degree of loss: unconfirmed; hearing loss from cochlear root deficits: PRO p. 128.'],
+  '4.4.calor':['Water at 44 °C','Warm liquids rise: a thermal current arises in the endolymph of the lateral canal, which is vertical with the head raised 30° (PRO p. 150). It can provoke a vestibular nystagmus. Direction of the nystagmus: unconfirmed.'],
+  '4.4.frio':['Water at 30 °C','Water cooler than the body: the thermal current of the endolymph runs opposite to that of warm water (PRO p. 150). Direction of the nystagmus: unconfirmed.'],
+  '4.4.perd':['Acute loss of one labyrinth','Acute loss of the vestibular system gives rotatory vertigo (PRO p. 487): one labyrinth stops contributing its impulse rate and the brain receives an asymmetry (the bar of the affected side drops to zero; no figures).']},
+ clin:{1:['Where the cause may be','The cause of hearing loss may lie in the outer, middle or inner ear, and treatments differ (PRO p. 142). See the “Clinical” view.'],
+  2:['Hearing loss and auditory pathway','Deficits of the cochlear root cause hearing loss, even deafness (PRO p. 128); loss of the cochlea can be replaced by an implant (PRO p. 484).'],
+  3:['Vertigo','Deficits of the vestibular root cause vertigo (PRO p. 128); acute lesion of the vestibular organ shows as vertigo (PRO p. 129); the caloric test is the only method to test each vestibular apparatus separately (PRO p. 150).']},
+ ctls:{camv:'View',clat:'Auricle (side)',cfro:'Canal and drum (frontal section)',freq:'Frequency',f1:'Low · 200 Hz',f2:'Mid · 2,000 Hz',f3:'High · 20,000 Hz',ohc:'Active outer cells',giro:'Turn the head',gd:'to the right',gi:'to the left',gaba:'forward (pitch)',glat:'sideways (roll)',inc:'Tilt the head',ia:'forward',itr:'backward',id:'to the right',ii:'to the left',rec:'Upright',
+  causa:'Cause',nor:'Normal',cer:'Cerumen plug',perf:'Perforation',fij:'Rigid chain',dano:'Damaged cells',calor:'Water 44 °C',frio:'Water 30 °C',perd:'Acute loss',
+  der:'Right lateral canal',izq:'Left lateral canal',freqimp:'Impulse rate',sube:'rises',baja:'falls',reposo:'rest',trans:'Transmission to the inner ear'},
+ fi:{
+  pab:['Auricle (pinna)','Funnel of elastic cartilage covered by skin that gathers sound waves; its muscles are greatly involuted and do not work in humans (PRO p. 143). Drawn shape: schematic from the atlas landmarks (unconfirmed).'],
+  ccart:['External acoustic meatus: cartilaginous part','In its initial part the wall is reinforced by elastic cartilage, with sebaceous and ceruminous glands under keratinised squamous epithelium (PRO p. 145). About 3 cm long and 0.6 cm mean diameter (PRO p. 145); SNE PDF p. 1230 gives about 2.5 cm and 5 mm near the drum.'],
+  coseo:['External acoustic meatus: bony part','In its inner part the bony wall is the tympanic part of the temporal bone (PRO p. 145). Where cartilage ends and bone begins in the drawing is approximate (unconfirmed).'],
+  tm:['Tympanic membrane','Pearl-grey and oval, about 75 mm², with a pars tensa and a pars flaccida; the umbo is the lower end of the malleus handle (PRO p. 145). It separates outer from middle ear; its perforation can cause conductive deafness (SNE PDF p. 1230).'],
+  malleus:['Malleus','Its handle is attached to the tympanic membrane and it articulates with the incus (PRO p. 145, 148).'],
+  incus:['Incus','Between malleus and stapes: incudomalleolar and incudostapedial joints (PRO p. 148).'],
+  stapes:['Stapes','Its base closes the oval window with the annular ligament and transmits the vibration to the perilymph; it tilts as it moves (PRO p. 148). The stapedius inserts on it (PRO p. 149).'],
+  tensor:['Tensor tympani muscle','Supplied by V3; on contraction it tenses the tympanic membrane and reduces sound transmission; it contracts reflexly to loud stimuli (PRO p. 149).'],
+  estapedio:['Stapedius muscle','Supplied by the facial nerve; on contraction it stiffens the chain and reduces transmission, especially of high tones (“high-tone filter”). Its reflex is tested with a probe in the canal (PRO p. 149, 485).'],
+  tuba:['Auditory (Eustachian) tube','Joins the middle ear to the pharynx; it opens on swallowing and equalises middle-ear pressure with the surroundings, needed for normal movement of the tympanic membrane (PRO p. 147).'],
+  vest:['Vestibule','Common bony capsule of utricle and saccule (PRO p. 150). The oval window is on its lateral wall. NIH 3D mesh (CC BY).'],
+  coclea:['Cochlea','Bony spiral canal of 30–35 mm with about 2 ½ turns around the modiolus; the base faces the internal acoustic meatus and the apex lateral and forward (PRO p. 150, 152). Own atlas model (no basilar membrane).'],
+  ca:['Anterior semicircular canal','Detects rotational acceleration (PRO p. 142). The canals make 45° with the main planes of the head (PRO p. 150). NIH 3D mesh.'],
+  cp:['Posterior semicircular canal','Detects rotational acceleration (PRO p. 142). The canals make 45° with the main planes of the head (PRO p. 150). NIH 3D mesh.'],
+  cl:['Lateral semicircular canal','Tilted 30° forward (PRO p. 150). With the head of the supine patient raised 30° it becomes vertical (PRO p. 150).'],
+  canales:['Semicircular canals','Part of the balance organ: they perceive rotational acceleration (PRO p. 142).'],
+  ncoc:['Cochlear nerve','Its axons are the central processes of the spiral-ganglion neurons and join the vestibular nerve to form the vestibulocochlear nerve (PRO p. 151).'],
+  nvest:['Vestibular nerve','Central processes of the vestibular-ganglion cells; they go to the four vestibular nuclei (PRO p. 128, 151).'],
+  nVIII:['Vestibulocochlear nerve (VIII)','Two roots (vestibular and cochlear) with a common connective sheath; they run through the internal acoustic meatus to the cerebellopontine angle (PRO p. 128).'],
+  rv:['Scala vestibuli','Upper storey with perilymph; it opens to the vestibule and communicates with the scala tympani through the helicotrema (PRO p. 152; GRA PDF p. 993).'],
+  rm:['Cochlear duct (scala media)','Central storey with endolymph, triangular in section; it ends blindly at the apex and holds the organ of Corti (PRO p. 152).'],
+  rt:['Scala tympani','Lower storey with perilymph; it ends at the round window, closed by the secondary tympanic membrane (PRO p. 152, 153; GRA PDF p. 993).'],
+  hel:['Helicotrema','Helical opening at the apex joining the two perilymph-filled scalae (PRO p. 152).'],
+  vo:['Oval (vestibular) window','Closed by the stapes base and its annular ligament; the vibration enters the perilymph here (PRO p. 148, 153).'],
+  vr:['Round (cochlear) window','It serves to compensate pressure (PRO p. 153).'],
+  bm:['Basilar membrane','It arises from the osseous spiral lamina and widens from base to apex; the organ of Corti sits on it. High frequencies (up to 20,000 Hz) on narrow strips, low ones (down to 200 Hz) on wide strips (PRO p. 152). Proportions of the drawing: schematic.'],
+  base:['Base: high pitch (narrow strip)','High frequencies, up to 20,000 Hz, are perceived on the narrow strips of the basilar membrane (PRO p. 152).'],
+  apice:['Apex: low pitch (wide strip)','Low frequencies, down to 200 Hz, are perceived on the wide strips of the basilar membrane (PRO p. 152).'],
+  gan:['Spiral ganglion','Cell bodies of the afferent bipolar neurons, in the modiolus; their peripheral processes go to the hair cells and the central ones form the cochlear nerve (PRO p. 151, 152).'],
+  est_v:['Stria vascularis','Highly vascular epithelium where the endolymph originates (PRO p. 152).'],
+  reis:['Reissner’s membrane','Separates the scala vestibuli from the cochlear duct (PRO p. 152).'],
+  limbo:['Spiral limbus','Part of the spiral lamina next to the cochlear duct (PRO p. 152, figure). Where exactly the tectorial membrane attaches: unconfirmed.'],
+  lam:['Osseous spiral lamina','Bony shelf of the modiolus from which the basilar membrane arises (PRO p. 152).'],
+  lig:['Spiral ligament and lateral wall','Outer wall of the cochlear duct, carrying the stria vascularis (PRO p. 152; GRA PDF p. 994).'],
+  corti:['Organ of Corti','It rests on the basilar membrane: sensory and supporting cells beneath the tectorial membrane. It turns the travelling-wave vibrations into impulses carried by the cochlear nerve (PRO p. 152).'],
+  tec:['Tectorial membrane','Cell-free formation over the sensory cells; with the basilar membrane it makes the scissor movement that bends the stereocilia (PRO p. 152, 153).'],
+  ihc:['Inner hair cell','Main transducing cell; it has no nerve processes of its own (secondary sensory cell); it releases glutamate at its basal pole onto the afferent fibres (PRO p. 152, 153, 484).'],
+  ohc:['Outer hair cells','They change length actively and locally reinforce the travelling wave (PRO p. 153); they receive efferents from the superior olive (PRO p. 485). That there are three rows: unconfirmed in the books.'],
+  pil:['Pillars and tunnel of Corti','The tunnel of Corti appears in the organ diagram (PRO p. 152). Pillar shape: schematic (unconfirmed).'],
+  dei:['Supporting cells (Deiters)','The organ of Corti has sensory and supporting cells (PRO p. 152). Which supporting type each one is in the drawing: unconfirmed.'],
+  ret:['Reticular lamina','Not in the books consulted (unconfirmed); in the drawing it caps the cells from above.'],
+  cil:['Stereocilia (outer cells)','Each sensory cell has about 50–100 apical stereocilia (PRO p. 152); they bend with the scissor movement (PRO p. 153). V arrangement and three heights: unconfirmed.'],
+  cilihc:['Stereocilia (inner cells)','Each sensory cell has about 50–100 apical stereocilia (PRO p. 152). Arrangement in three straight rows: unconfirmed.'],
+  af:['Afferent fibres','Fibres of the bipolar spiral-ganglion neurons to the hair cells (blue in PRO p. 485); they form the cochlear nerve (PRO p. 152).'],
+  ef:['Efferent fibres','They come from the superior olive (lateral and medial olivocochlear bundles) and handle the cochlear amplifier and protection against noise (PRO p. 485).'],
+  nuc_ant:['Anterior cochlear nucleus','First synapse of the auditory pathway, with the 2nd neuron (PRO p. 484).'],
+  nuc_post:['Posterior cochlear nucleus','First synapse of the auditory pathway, with the 2nd neuron (PRO p. 484).'],
+  ci:['Inferior colliculus','Station of the auditory pathway (PRO p. 484).'],
+  cgm:['Medial geniculate body','Thalamic station of the auditory pathway (PRO p. 484).'],
+  heschl:['Transverse temporal gyri (Heschl)','Primary auditory cortex (area 41), somewhat hidden in the lateral sulcus (PRO p. 484).'],
+  can_l:['Lateral semicircular canal','Each canal responds to rotation in its plane; the widened end is the ampulla, with the ampullary crista (PRO p. 154). Ampulla and calibre in the drawing: schematic.'],
+  can_a:['Anterior semicircular canal','Each canal responds to rotation in its plane; the widened end is the ampulla, with the ampullary crista (PRO p. 154).'],
+  can_p:['Posterior semicircular canal','Each canal responds to rotation in its plane; the widened end is the ampulla, with the ampullary crista (PRO p. 154).'],
+  cu_l:['Cupula (lateral canal)','Gelatinous mass fixed to the roof of the ampulla; in turns it shifts because the endolymph is loose and bends the stereocilia (PRO p. 154).'],
+  cu_a:['Cupula (anterior canal)','Gelatinous mass of the ampulla; it shifts with the turn and bends the stereocilia (PRO p. 154).'],
+  cu_p:['Cupula (posterior canal)','Gelatinous mass of the ampulla; it shifts with the turn and bends the stereocilia (PRO p. 154).'],
+  utr:['Utricle','With its macula it senses horizontal linear acceleration (PRO p. 154); GRA PDF p. 994 gives it the vertical and centrifugal ones: the books disagree. In the vestibule, posterosuperior (GRA PDF p. 994).'],
+  sac:['Saccule','With its macula it senses vertical linear acceleration (PRO p. 154); GRA PDF p. 994 says “linear acceleration”: the books disagree. Anteroinferior in the vestibule (GRA PDF p. 994).'],
+  saco:['Endolymphatic sac','Epidural pouch beside the posterior surface of the petrous part where endolymph is reabsorbed (PRO p. 150; GRA PDF p. 994).'],
+  nve:['Vestibular nerve','Its branches: ampullary (anterior, lateral, posterior), utricular and saccular nerves, to the vestibular ganglion (PRO p. 129).'],
+  ccoc:['Cochlear duct (continues in the cochlea)','The endolymphatic spaces of cochlea and balance organ communicate through the ductus reuniens (PRO p. 150).'],
+  mu:['Utricular macula','Oval area about 2 mm across with sensory and supporting cells (PRO p. 154).'],
+  ms:['Saccular macula','Oval area about 2 mm across with sensory and supporting cells (PRO p. 154).'],
+  oto_u:['Otoconia (statoliths)','Calcium carbonate crystals on the gelatinous layer; their weight pulls the colloid mass on acceleration or tilt and bends the cilia (PRO p. 154).'],
+  oto_s:['Otoconia (statoliths)','Calcium carbonate crystals on the gelatinous layer; their weight pulls the colloid mass on acceleration or tilt and bends the cilia (PRO p. 154).'],
+  gel_u:['Otolithic membrane','Colloid layer into which the cilia of the sensory cells enter (PRO p. 154).'],
+  epc:['Ampullary crista','Transverse strip of connective tissue and sensory epithelium in the ampulla, with about 7,000 cells (PRO p. 154).'],
+  cel:['Type I and II sensory cells','Each carries a long kinocilium and about 80 shorter stereocilia (PRO p. 154); types I and II differ in shape (PRO p. 154). Type I with calyx and type II with boutons: unconfirmed.'],
+  cilc:['Stereocilia and kinocilium','Bending them towards the kinocilium depolarises the cell and raises the impulse rate; bending them away hyperpolarises it (PRO p. 155).'],
+  cup:['Cupula','Gelatinous mass of the ampulla into which the cilia enter (PRO p. 154).'],
+  nec:['Ampullary nerve fibres','Afferent fibres from the sensory cells to the vestibular ganglion (PRO p. 154).'],
+  epm:['Macula (sensory epithelium)','Oval area with sensory and supporting cells (PRO p. 154).'],
+  celm:['Macular sensory cells','Cilia enter the otolithic membrane; polarity reverses on either side of a line and is opposite in utricle and saccule (PRO p. 155 E).'],
+  cilm:['Macular cilia','Depolarisation or hyperpolarisation depending on the direction they bend relative to the kinocilium (PRO p. 155).'],
+  gelm:['Otolithic membrane','Colloid layer with otoconia on its surface (PRO p. 154).'],
+  otom:['Otoconia','Calcium carbonate crystals (statoliths) (PRO p. 154); number and shape in the drawing: schematic.'],
+  nem:['Utricular or saccular nerve fibres','Afferent fibres from the maculae to the vestibular ganglion (PRO p. 129).'],
+  gv_sup:['Vestibular ganglion (superior part)','Holds the cell bodies of the bipolar ganglion cells (PRO p. 128, 129, 151).'],
+  gv_inf:['Vestibular ganglion (inferior part)','Holds the cell bodies of the bipolar ganglion cells (PRO p. 128, 129, 151).'],
+  tronco:['Vestibular nerve (trunk)','It joins the cochlear nerve in the internal acoustic meatus (PRO p. 151).'],
+  cer:['Cerumen plug','Cerumen (ceruminous glands, sebum and shed cells) protects the canal; water can swell it and block the canal with transient hearing loss (PRO p. 145).'],
+  tmp:['Perforation of the tympanic membrane','May result from otitis media, a foreign body or excessive pressure, and cause conductive deafness (SNE PDF p. 1230). Position and size in the drawing: illustrative.'],
+  ohc_d:['Outer cells: missing','Illustration of outer-hair-cell damage (cells described under “Outer hair cells”, PRO p. 153); cause and degree: unconfirmed.'],
+  cil_d:['Flattened, fused stereocilia','Illustration of damaged bundles; cause and exact consequence: unconfirmed.'],
+  neu:['Acoustic neuroma (vestibular schwannoma)','Benign tumour of the Schwann cells of the vestibular part, growing from the internal acoustic meatus (PRO p. 128, 151). Size and place are illustrative.'],
+  fac:['Facial nerve (VII)','Very close to VIII in the bony canal: compression by a tumour can cause peripheral facial palsy (PRO p. 151). Course illustrative.']
+ }}};
+const L=()=>T[LANG];
+/* ───── escena ───── */
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:/[?&]qa\b/.test(location.search)});
+R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.5,6000);
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x1a1426,0.78));
+const key=new THREE.DirectionalLight(0xfff2e6,0.95);scene.add(key);const rim=new THREE.DirectionalLight(0x93c5fd,0.55);scene.add(rim);
+const M={},PM={},TPL={};let DATA=null,dirty=true,selK=null;
+const ST={anim:true,slow:false,run:false,t:0,next:0};let STEP=1,INT='nor';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const VCM=()=>new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.55,metalness:0,side:THREE.DoubleSide});
+const V3=(a)=>new THREE.Vector3(a[0],a[1],a[2]);
+/* ───── órbita ───── */
+const orb={th:.1,ph:1.45,r:100,tx:0,ty:0,tz:0};
+const P=new Map();let pd=0,moved=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY,e.button]);moved=0;});
+cv.addEventListener('pointerup',e=>{if(P.has(e.pointerId)&&P.size===1&&moved<5)pick(e);P.delete(e.pointerId);pd=0;});cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);pd=0;});
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);p[0]=e.clientX;p[1]=e.clientY;
+  if(P.size>=2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)orb.r*=pd/d;pd=d;}
+  else if(p[2]===2||e.shiftKey){const k=orb.r*.0016;const c=Math.cos(orb.th),s=Math.sin(orb.th);orb.tx-=dx*k*c;orb.tz+=dx*k*s;orb.ty+=dy*k;}
+  else{orb.th-=dx*.008;orb.ph=Math.min(2.9,Math.max(.25,orb.ph-dy*.008));}
+  orb.r=Math.min(3000,Math.max(3,orb.r));dirty=true;lbDirty=true;});
+cv.addEventListener('wheel',e=>{e.preventDefault();orb.r=Math.min(3000,Math.max(3,orb.r*Math.exp(e.deltaY*.0012)));dirty=true;lbDirty=true;},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const RC=new THREE.Raycaster(),V=new THREE.Vector3(),V2=new THREE.Vector3();
+/* ───── piezas: visibilidad ───── */
+function stepsOf(p){const s=p.s;if(!s)return null;if(Array.isArray(s))return s;return s[VIEW]||null;}
+function pieceVisible(n){const p=PM[n];if(!p||!p.v||p.v.indexOf(0)>=0||!p.v.includes(VIEW))return false;const ss=stepsOf(p);if(ss&&!ss.includes(STEP))return false;if(p.i&&!p.i.includes(INT))return false;return true;}
+function varsOf(){const a={'1.1':['nor'],'4.1':['nor','cer','perf','fij'],'4.2':['nor','dano'],'4.4':['calor','frio','perd']};return a[VIEW+'.'+STEP]||['nor'];}
+/* opacidad por vista y paso (el resto de piezas conserva la suya) */
+function opFor(n,p){let o=p.op<1?p.op:1;
+  if(n==='a_hueso')o=.07;
+  if(VIEW===3&&STEP===5&&/^l_(utriculo|saculo|canal|cupula|cresta|ducto|saco|conducto|mac|gel|otoc)/.test(n))o=Math.min(o,.18);
+  if(VIEW===4&&STEP===1&&/^a_(malleus|incus|stapes)$/.test(n))o=1;
+  return o;}
+const LAB_OFF=34;
+function aplica(){if(!DATA)return;
+  for(const n in M){const m=M[n],p=PM[n];if(!p)continue;const on=pieceVisible(n);m.visible=on;if(!on)continue;
+    const o=opFor(n,p),mt=m.material,tr=o<1;if(mt.transparent!==tr||mt.opacity!==o){mt.transparent=tr;mt.opacity=o;mt.depthWrite=!tr;mt.needsUpdate=true;}m.renderOrder=tr?2:0;}
+  LL.visible=VIEW===3&&(STEP===2||STEP===3)||VIEW===4&&STEP===4&&false;
+  const solo=VIEW===4&&STEP===4;HEAD.position.set(0,0,0);LR.position.set(solo?0:-LAB_OFF,0,0);LL.visible=!solo&&((VIEW===3&&(STEP===2||STEP===3)));
+  if(VIEW===3&&STEP===3){LL.visible=false;LR.position.set(0,0,0);}if(VIEW===3&&STEP===4){}
+  if(VIEW===3&&STEP===5){LR.position.set(0,0,0);}
+  buildParts();dirty=true;}
+/* ───── grupos de los laberintos (derecho a −x, izquierdo espejo a +x) ───── */
+const HEAD=new THREE.Group(),LR=new THREE.Group(),LL=new THREE.Group();HEAD.add(LR);HEAD.add(LL);LL.scale.set(-1,1,1);LL.position.set(LAB_OFF,0,0);scene.add(HEAD);
+/* ───── plantillas e instancias ───── */
+const PSY=[];let PKEY='';
+function mkInst(tp,n,op){const mt=VCM();mt.roughness=.4;if(op<1){mt.transparent=true;mt.opacity=op;mt.depthWrite=false;}const im=new THREE.InstancedMesh(TPL['tpl_'+tp].geometry,mt,n);im.frustumCulled=false;im.count=n;im.renderOrder=3;scene.add(im);return im;}
+function clearParts(){for(const s of PSY){scene.remove(s.im);s.im.material.dispose();}PSY.length=0;}
+const dum=new THREE.Object3D(),MX=new THREE.Matrix4();
+function buildParts(){if(!DATA)return;const key=[VIEW,STEP,INT].join();if(key===PKEY)return;PKEY=key;clearParts();
+  const x=DATA.extra;
+  if((VIEW===1&&STEP<=2)||(VIEW===4&&STEP===1&&INT!=='perf')||(VIEW===4&&STEP===1&&INT==='perf')){PSY.push({k:'wave',im:mkInst('frente',6,.5),n:6});}
+  if(VIEW===2&&(STEP===2||STEP===3)){PSY.push({k:'pres',im:mkInst('frente',6,.45),n:6});}
+  if(VIEW===3&&(STEP===2)){for(const s of ['a','l','p']){for(const side of [0,1])PSY.push({k:'endo',c:s,side,im:mkInst('gota',22,.9),n:22});}}
+  if(VIEW===4&&STEP===4){for(const s of ['a','l','p'])PSY.push({k:'endo',c:s,side:0,im:mkInst('gota',22,.9),n:22});}
+  dirty=true;}
+/* ───── estado de la simulación (visible para las pruebas) ───── */
+const SIM={tm:0,mal:0,sta:0,wave:1,amp:1,rate:{R:.5,L:.5},flow:{a:0,l:0,p:0},flowL:{a:0,l:0,p:0},cup:{a:0,l:0,p:0},cupL:{a:0,l:0,p:0},gravity:[0,-1,0],oto:{u:0,s:0},bm:{peak:0,amp:0},freq:2000,ohc:true,giro:null,incl:null,ang:{x:0,y:0,z:0},shear:0,cupd:0,gelx:0};
+const FREQ={200:'f1',2000:'f2',20000:'f3'};
+function xpeak(f){return DATA.extra.largo*(1-Math.log(f/200)/Math.log(100))*.94+.03*DATA.extra.largo;}
+/* ───── animación ───── */
+const ZAX=new THREE.Vector3(0,0,1);
+function setM(m,loc){const o=PM[m.name].o;MX.makeTranslation(o[0],o[1],o[2]);m.matrixAutoUpdate=false;m.matrix.copy(MX).multiply(loc);m.matrixWorldNeedsUpdate=true;}
+function resetM(m){if(!m.matrixAutoUpdate){m.matrixAutoUpdate=true;}const o=PM[m.name].o;m.position.set(o[0],o[1],o[2]);m.quaternion.identity();m.scale.set(1,1,1);m.updateMatrix();}
+const shearM=(a)=>new THREE.Matrix4().set(1,a,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1);
+function rotAbout(p0,ax,ang){const A=new THREE.Matrix4().makeTranslation(p0.x,p0.y,p0.z),B=new THREE.Matrix4().makeRotationAxis(ax,ang),C=new THREE.Matrix4().makeTranslation(-p0.x,-p0.y,-p0.z);return A.multiply(B).multiply(C);}
+let TMO=null,TMW=null,CP=null;
+function initTM(){const g=M['a_tm'].geometry,a=g.attributes.position;TMO=Float32Array.from(a.array);const e=DATA.extra,umbo=V3(e.ejes.umbo);TMW=new Float32Array(a.count);const nT=V3(e.conducto.nTM);
+  for(let i=0;i<a.count;i++){const d=Math.hypot(TMO[3*i]-umbo.x,TMO[3*i+1]-umbo.y,TMO[3*i+2]-umbo.z);TMW[i]=Math.exp(-Math.pow(d/4.4,2));}
+  if(M['r_tm_perf']){const g2=M['r_tm_perf'].geometry;/* misma malla recortada: su movimiento se calcula con la misma función */}}
+function deformTM(name,disp){const m=M[name];if(!m)return;const g=m.geometry,a=g.attributes.position;if(!a.userData)a.userData={};if(!a.userData.o){a.userData.o=Float32Array.from(a.array);}const O=a.userData.o,e=DATA.extra,umbo=V3(e.ejes.umbo);
+  const nT=V3(e.conducto.nTM).multiplyScalar(-1);   // hacia dentro
+  for(let i=0;i<a.count;i++){const d=Math.hypot(O[3*i]-umbo.x,O[3*i+1]-umbo.y,O[3*i+2]-umbo.z),w=Math.exp(-Math.pow(d/4.4,2))*disp;a.array[3*i]=O[3*i]+nT.x*w;a.array[3*i+1]=O[3*i+1]+nT.y*w;a.array[3*i+2]=O[3*i+2]+nT.z*w;}a.needsUpdate=true;}
+function ossicles(ph,amp,fix){const e=DATA.extra.ejes,A0=V3(e.A0),ax=V3(e.ax),th=e.sg*amp*.075*Math.sin(ph),Mo=rotAbout(A0,ax,th);
+  if(M.a_malleus&&!M.a_malleus.matrixAutoUpdate||true){for(const n of ['a_malleus','a_incus']){const m=M[n];m.matrixAutoUpdate=false;m.matrix.copy(Mo);m.matrixWorldNeedsUpdate=true;}}
+  const L=V3(e.L),Lp=L.clone().applyMatrix4(Mo),cab=V3(e.cab),K=V3(e.piv),v1=cab.clone().sub(K),v2=cab.clone().add(Lp.clone().sub(L)).sub(K);
+  let Ms=new THREE.Matrix4();if(v1.length()>1e-6&&v2.length()>1e-6){const axs=v1.clone().cross(v2);if(axs.length()>1e-7){axs.normalize();Ms=rotAbout(K,axs,v1.angleTo(v2));}}
+  const st=M.a_stapes;st.matrixAutoUpdate=false;st.matrix.copy(fix?new THREE.Matrix4():Ms);st.matrixWorldNeedsUpdate=true;SIM.mal=th;SIM.sta=v1.angleTo(v2)*(fix?0:1);}
+function resetOss(){for(const n of ['a_malleus','a_incus','a_stapes']){const m=M[n];if(m){m.matrixAutoUpdate=true;m.matrix.identity();m.updateMatrix();}}}
+const pathAt=(P,L)=>{let i=0,acc=0;const n=P.length;while(i<n-1){const d=P[i+1].distanceTo(P[i]);if(acc+d>=L)break;acc+=d;i++;}if(i>=n-1)return {p:P[n-1].clone(),i:n-2,t:P[n-1].clone().sub(P[n-2]).normalize()};const u=(L-acc)/P[i+1].distanceTo(P[i]);return {p:P[i].clone().lerp(P[i+1],u),i,t:P[i+1].clone().sub(P[i]).normalize()};};
+let CAN=null;
+function canalP(){if(CAN)return CAN;const e=DATA.extra.conducto,P=e.P.map(V3);let Lc=0;for(let i=1;i<P.length;i++)Lc+=P[i].distanceTo(P[i-1]);CAN={P,Lc,ext:20,a:e.a,b:e.b};return CAN;}
+function animWave(ph,tt,blockU){const C=canalP(),w=PSY.find(s=>s.k==='wave');const N=w?w.n:6,Ltot=C.Lc+C.ext,sp=Ltot/N,v=Ltot*.18;const d0=C.P[0].clone().sub(C.P[3]).normalize();
+  for(let i=0;i<N;i++){const s=((i*sp+v*tt)%Ltot);let Lp=s-C.ext;let pos,tg,rad;
+    if(Lp<0){pos=C.P[0].clone().add(d0.clone().multiplyScalar(-Lp));tg=d0.clone().negate();rad=3.0+(-Lp)*.09;}
+    else{const q=pathAt(C.P,Lp);pos=q.p;tg=q.t;const k=cl(Lp/C.Lc),a=C.a[Math.min(C.a.length-1,Math.round(k*(C.a.length-1)))],b=C.b[Math.min(C.b.length-1,Math.round(k*(C.b.length-1)))];rad=Math.min(a,b)*.82;}
+    const blocked=blockU!=null&&Lp>blockU*C.Lc;const fade=blocked?0:(Lp<0?cl(1-(-Lp)/C.ext*.75):1);
+    if(w){dum.position.copy(pos);dum.quaternion.setFromUnitVectors(ZAX,tg);dum.scale.set(rad,rad,rad*(Lp<0?1.2:1.1)).multiplyScalar(fade<.02?0:1);dum.updateMatrix();w.im.setMatrixAt(i,dum.matrix);}}
+  if(w)w.im.instanceMatrix.needsUpdate=true;
+  // fase del tímpano: máxima hacia dentro cuando un frente llega al tímpano
+  const dist=((C.Lc+C.ext)-(((0*sp+v*tt)%Ltot)))%sp;return Math.cos(2*Math.PI*(((dist%sp)+sp)%sp/sp));}
+/* ───── vista 1 y clínica 1: la cadena ───── */
+function animV1(tt){if(!M.a_malleus)return;const clin=VIEW===4;let amp=1,fix=false,blockU=null,tmAmp=1;
+  if(clin&&STEP===1){if(INT==='cer'){amp=.0;blockU=.17;tmAmp=.0;}if(INT==='perf'){amp=.3;tmAmp=.3;}if(INT==='fij'){amp=.28;fix=true;tmAmp=.3;}}
+  SIM.amp=amp;const wv=animWave(0,tt,blockU);const ph=Math.PI/2+Math.acos(cl(wv,-1,1))*0;const a=amp*((wv>1)?1:wv);
+  const phi=wv;const d=tmAmp*phi*1.05;
+  if(INT!=='perf'||!clin){deformTM('a_tm',d);}else{deformTM('r_tm_perf',d);}
+  ossicles(Math.PI/2,Math.abs(amp)*phi,fix);SIM.tm=d;SIM.wave=phi;
+  // resalte de los pasos 3 (áreas) y 4 (ventana oval)
+  const hl=(n,on,c)=>{const m=M[n];if(m&&m.material.emissive){m.material.emissive.setHex(on?c:0);m.material.emissiveIntensity=on?(.35+.35*Math.sin(tt*5)):0;}};
+  hl('a_tm',VIEW===1&&STEP===3,0xfacc15);hl('a_stapes',VIEW===1&&(STEP===3||STEP===4),VIEW===1&&STEP===3?0xfacc15:0x22d3ee);hl('a_coclea',VIEW===1&&STEP===4,0x0e7490);hl('a_vest',VIEW===1&&STEP===4,0x166534);}
+/* ───── vista 2: cóclea desenrollada y órgano de Corti ───── */
+let BMO=null,BMX=null,BMQ=null,BMC=null;
+function initBM(){const a=M['u_basilar'].geometry.attributes.position;BMO=Float32Array.from(a.array);BMX=new Float32Array(a.count);BMQ=new Float32Array(a.count);const g=M['u_basilar'].geometry;BMC=Float32Array.from(g.attributes.color.array);const n=a.count;
+  for(let i=0;i<n;i++){BMX[i]=BMO[3*i];const w=bm_ancho(BMX[i]);BMQ[i]=cl(BMO[3*i+2]/(w/2),-1,1);}}
+function bm_ancho(x){const b=DATA.extra.bm;return b[0]+b[1]*Math.pow(x/DATA.extra.largo,b[2]);}
+function animV2(tt){const xs=SIM.freq,Lg=DATA.extra.largo,xp=xpeak(xs);SIM.bm.peak=xp;const ph=tt*5.0,pst=Math.sin(ph);
+  const st=M['u_estribo'],vr=M['u_ventana_redonda'],ob=PM['u_estribo'].o,rb=PM['u_ventana_redonda'].o;
+  if(st&&st.visible){st.position.set(ob[0]+.5*pst,ob[1],ob[2]);vr.position.set(rb[0]-.55*pst,rb[1],rb[2]);}
+  const bm=M['u_basilar'];if(bm&&bm.visible&&STEP===3||VIEW===2&&STEP===2&&bm){if(!BMO)initBM();const a=bm.geometry.attributes.position,c=bm.geometry.attributes.color,on=(STEP===3);let mx=0;
+    for(let i=0;i<a.count;i++){const x=BMX[i],u=x/xp;let env=u<1?Math.pow(u,3):Math.exp(-Math.pow((u-1)/.1,2));const k=2.2*Math.PI/(Lg*.62)*(1+3.2*Math.min(1,u*u)),pp=ph-k*x*(1-.0);const yy=on?(2.3*env*Math.sin(pp)*(1-BMQ[i]*BMQ[i])):0;mx=Math.max(mx,Math.abs(yy));a.array[3*i+1]=BMO[3*i+1]+yy;
+      const g=on?Math.exp(-Math.pow((x-xp)/1.5,2))*.85:0;for(let q=0;q<3;q++)c.array[3*i+q]=BMC[3*i+q]*(1+g)+g*.25;}
+    a.needsUpdate=true;c.needsUpdate=true;SIM.bm.amp=mx;bm.geometry.computeVertexNormals();}
+  const w=PSY.find(s=>s.k==='pres');if(w){for(let i=0;i<w.n;i++){const x=((i/w.n)+tt*.22)%1*(Lg-3),hv=2.3-1.25*x/Lg,yv=.55+hv;dum.position.set(x,yv,0);
+      const wz=bm_ancho(x)/2+.75;const fade=STEP===3?1:1;MX.makeBasis(new THREE.Vector3(0,hv*.9,0),new THREE.Vector3(0,0,wz*.9),new THREE.Vector3(.9,0,0));MX.setPosition(x,yv,0);w.im.setMatrixAt(i,MX);}w.im.instanceMatrix.needsUpdate=true;}
+  const pk=$('pico');if(STEP===3){V.set(xp,.4,0);const q=V.clone().applyMatrix4(M['u_basilar'].matrixWorld).project(cam);pk.hidden=false;pk.style.left=((q.x+1)/2*cv.clientWidth)+'px';pk.style.top=((1-q.y)/2*cv.clientHeight-8)+'px';pk.textContent=(LANG==='es'?'Máximo de la onda · '+SIM.freq.toLocaleString('es')+' Hz':'Wave maximum · '+SIM.freq.toLocaleString('en')+' Hz');}else pk.hidden=true;}
+function animCorti(tt){const ph=tt*5.0,amp=(SIM.ohc?1:.4)*(VIEW===4&&INT==='dano'?1:1),dy=amp*.55*Math.sin(ph),sh=(VIEW===4&&INT==='dano'?.12:.34)*amp*Math.sin(ph);SIM.shear=sh;
+  const org=['k_reticular','k_deiters','k_hensen','k_pilares','k_ihc','k_nucleos','k_ohc1','k_ohc2','k_ohc3','kd_ohc','c_basilar','c_basilar_g','c_reissner'];
+  for(const n of org){const m=M[n];if(!m||!m.visible)continue;const o=PM[n].o;const dd=(n==='c_reissner'?dy*.15:dy);m.matrixAutoUpdate=false;MX.makeTranslation(o[0],o[1]+dd,o[2]);m.matrix.copy(MX);m.matrixWorldNeedsUpdate=true;}
+  // células externas: se acortan y se alargan activamente (solo con amplificación)
+  if(SIM.ohc){for(const n of ['k_ohc1','k_ohc2','k_ohc3']){const m=M[n];if(!m||!m.visible)continue;const o=PM[n].o;const s=1+.045*Math.sin(ph+1.2);m.matrixAutoUpdate=false;m.matrix.makeTranslation(o[0],o[1]+dy,o[2]).multiply(new THREE.Matrix4().makeTranslation(0,.6,0)).multiply(new THREE.Matrix4().makeScale(1,s,1)).multiply(new THREE.Matrix4().makeTranslation(0,-.6,0));m.matrixWorldNeedsUpdate=true;}}
+  const te=M['k_tectoria'];if(te&&te.visible){const o=PM['k_tectoria'].o;te.matrixAutoUpdate=false;te.matrix.makeTranslation(o[0]+.45*sh*2,o[1]+dy*.45,o[2]);te.matrixWorldNeedsUpdate=true;}
+  for(const n of ['k_cilios_ihc','k_cilios_ohc1','k_cilios_ohc2','k_cilios_ohc3','kd_cilios']){const m=M[n];if(!m||!m.visible)continue;const o=PM[n].o;m.matrixAutoUpdate=false;m.matrix.makeTranslation(o[0],o[1]+dy,o[2]).multiply(shearM(sh));m.matrixWorldNeedsUpdate=true;}
+  const gl=(n,v,c)=>{const m=M[n];if(m&&m.visible){m.material.emissive.setHex(c);m.material.emissiveIntensity=v;}};
+  const act=Math.max(0,Math.sin(ph))*(VIEW===4&&INT==='dano'?.3:1);gl('k_aferentes',.15+.7*act,0x1d4ed8);gl('k_eferentes',.1,0x92400e);gl('c_nervio',.1+.6*act,0x1d4ed8);}
+function resetCorti(){for(const n of ['k_reticular','k_deiters','k_hensen','k_pilares','k_ihc','k_nucleos','k_ohc1','k_ohc2','k_ohc3','kd_ohc','c_basilar','c_basilar_g','c_reissner','k_tectoria','k_cilios_ihc','k_cilios_ohc1','k_cilios_ohc2','k_cilios_ohc3','kd_cilios']){const m=M[n];if(m)resetM(m);}
+  for(const n of ['k_aferentes','k_eferentes','c_nervio']){const m=M[n];if(m)m.material.emissiveIntensity=0;}}
+function animV2s6(tt){const ids=['a_ncoc','a_nuc_ant','a_nuc_post','a_ci','a_cgm','a_heschl'],k=Math.floor(tt*1.1)%ids.length;ids.forEach((n,i)=>{const m=M[n];if(m){m.material.emissive.setHex(i===k||(k===1&&i===2)?0x0e7490:0);m.material.emissiveIntensity=(i===k||(k===1&&i===2))?.9:0;}});}
+/* ───── vista 3 y clínica 4: laberinto, giro de la cabeza, inclinación, prueba calórica ───── */
+const QH=new THREE.Quaternion();let HT={mode:null,t0:0,ax:null,sg:1,dur:2.6,tilt:null};
+function canalData(k){return DATA.extra.canales[k];}
+let CPATH={};
+function cpath(k){if(CPATH[k])return CPATH[k];const c=canalData(k),P=c.path.map(V3);P.push(P[0].clone());const Ls=[0];for(let i=1;i<P.length;i++)Ls.push(Ls[i-1]+P[i].distanceTo(P[i-1]));return (CPATH[k]={P,Ls,L:Ls[Ls.length-1],n:V3(c.n),T:V3(c.T),f:V3(c.f),piv:V3(c.piv),dir:c.dir||1});}
+function atL(cp,s){s=((s%cp.L)+cp.L)%cp.L;let i=0;const Ls=cp.Ls;while(i<Ls.length-2&&Ls[i+1]<s)i++;const u=(s-Ls[i])/Math.max(1e-6,Ls[i+1]-Ls[i]);return cp.P[i].clone().lerp(cp.P[i+1],u);}
+const GAIN=1.0,qs={a:0,l:0,p:0};
+function omega(tt){// velocidad angular de la cabeza (rad/s, ejes de la cabeza: x derecha→izquierda del atlas, y arriba, z delante)
+  if(!HT.mode||HT.mode.charAt(0)!=='g')return new THREE.Vector3();const t=(tt-HT.t0)/HT.dur;if(t<0||t>1)return new THREE.Vector3();const b=Math.sin(Math.PI*t);return HT.ax.clone().multiplyScalar(HT.sg*b*1.4);}
+function headAngle(tt){if(!HT.mode||HT.mode.charAt(0)!=='g')return 0;const t=cl((tt-HT.t0)/HT.dur,0,1);return HT.sg*.9*(1-Math.cos(Math.PI*t))/2*1.0;}
+const cupHinge={};
+function sideData(side){/* side 0 derecho, 1 izquierdo (espejo): normal y sentido del recorrido reflejados */return side;}
+function animEq(tt){const caloric=VIEW===4;
+  // orientación de la cabeza
+  let ang=0,q=new THREE.Quaternion(),w=new THREE.Vector3();
+  if(VIEW===3&&STEP===2){ang=headAngle(tt);if(HT.ax)q.setFromAxisAngle(HT.ax,ang);w=omega(tt);}
+  if(VIEW===3&&STEP===3&&HT.tilt)q.setFromAxisAngle(HT.tilt[0],HT.tilt[1]*cl(tt-HT.t0,0,1)/1);
+  if(VIEW===3&&STEP===3&&HT.tilt){const k=cl((tt-HT.t0)/.8,0,1),e=k*k*(3-2*k);q.setFromAxisAngle(HT.tilt[0],HT.tilt[1]*e);}
+  if(caloric){const cn=canalData('l').n,bx=Math.atan2(cn[1],cn[2]);q.setFromAxisAngle(new THREE.Vector3(1,0,0),bx);}
+  HEAD.quaternion.copy(q);HEAD.updateMatrixWorld(true);SIM.ang={x:q.x,y:q.y,z:q.z,w:q.w};
+  // gravedad en ejes de la cabeza
+  const g=new THREE.Vector3(0,-1,0).applyQuaternion(q.clone().invert());SIM.gravity=[g.x,g.y,g.z];
+  // flujo por canal: q = −(ω·n)·dir·ganancia (derecho); el izquierdo es el espejo (n con x invertida y dirección opuesta)
+  for(const k of ['a','l','p']){const cp=cpath(k),nR=cp.n,nL=new THREE.Vector3(-nR.x,nR.y,nR.z);const dR=cp.dir,dL=-cp.dir;
+    const target=(v,n,d)=>-(v.dot(n))*d*GAIN;let fr=target(w,nR,dR),fl=target(w,nL,dL);
+    if(caloric){const s=INT==='calor'?1:INT==='frio'?-1:0;fr=s*cp.thermal*0;}
+    qs[k]=qs[k]*.9+fr*.1;SIM.flow[k]=fr;SIM.flowL[k]=fl;}
+  // calórica: corriente térmica (solo el conducto lateral está vertical)
+  // cúpulas
+  for(const k of ['a','l','p']){const m=M['l_cupula_'+k];if(!m||!m.visible)continue;const cp=cpath(k);const f=caloric?(k==='l'?(INT==='calor'?1:INT==='frio'?-1:0)*1.0:0):cl(SIM.flow[k]*1.4,-1.2,1.2);SIM.cup[k]=f;
+    const r=cp.f.clone().multiplyScalar(-1),s0=Math.sign(cp.T.dot(cp.n.clone().cross(r)))||1;const ang=s0*f*.42;
+    m.matrixAutoUpdate=false;const o=PM[m.name].o;m.matrix.makeTranslation(o[0],o[1],o[2]).multiply(new THREE.Matrix4().makeRotationAxis(cp.n,ang));m.matrixWorldNeedsUpdate=true;
+    const ml=LLM['l_cupula_'+k];if(ml){const fL=cl(SIM.flowL[k]*1.4,-1.2,1.2);SIM.cupL[k]=fL;ml.matrixAutoUpdate=false;ml.matrix.makeTranslation(o[0],o[1],o[2]).multiply(new THREE.Matrix4().makeRotationAxis(cp.n,-s0*fL*.42*-1));ml.matrixWorldNeedsUpdate=true;}}
+  // frecuencia del impulso en los conductos laterales (PRO p. 155 F: ampulopeto/excitación en el lateral)
+  const cl_=cpath('l');SIM.rate.R=cl(.5-SIM.flow.l*.3,0,1);SIM.rate.L=cl(.5-SIM.flowL.l*.3,0,1);
+  if(VIEW===4&&STEP===4&&INT==='perd'){SIM.rate.R=0;SIM.rate.L=.5;}
+  // partículas de endolinfa
+  for(const s of PSY){if(s.k!=='endo')continue;const cp=cpath(s.c);let fl=s.side?SIM.flowL[s.c]:SIM.flow[s.c];let sp=fl*cp.L*.28;
+    if(caloric){const warm=INT==='calor'?1:INT==='frio'?-1:0;sp=cp.L*.05*warm*(s.c==='l'?1:.0);const fvs=thermalDir(cp);sp*=fvs;}
+    if(s.off==null){s.off=Array.from({length:s.n},(_,i)=>i/s.n);}for(let i=0;i<s.n;i++){s.off[i]=(s.off[i]+sp*tt*0+0);}
+    s.pos=(s.pos||0)+sp*(1/60);
+    for(let i=0;i<s.n;i++){const pnt=atL(cp,(s.off[i]*cp.L+s.pos));dum.position.copy(pnt).add(V3(DATA.extra.U0).multiplyScalar(0));dum.scale.setScalar(.33);dum.quaternion.identity();dum.updateMatrix();
+      // el instanciado vive en el espacio mundo: se lleva al grupo del laberinto
+      const mat=dum.matrix.clone();const gW=s.side?LL.matrixWorld:LR.matrixWorld;mat.premultiply(gW);s.im.setMatrixAt(i,mat);}
+    s.im.instanceMatrix.needsUpdate=true;}
+  // mácula: desplazamiento de las otoconias con la gravedad (componente en el plano de cada mácula)
+  for(const [k,id] of [['u','mac_u'],['s','mac_s']]){const mc=DATA.extra.mac[id],n=V3(mc.n),gg=new THREE.Vector3(...SIM.gravity),gt=gg.clone().sub(n.clone().multiplyScalar(gg.dot(n)));SIM.oto[k]=gt.length();
+    for(const nm of ['l_gel_'+k,'l_otoconias_'+k]){for(const MM of [M,LLM]){const m=MM[nm];if(!m||!m.visible&&MM===M)continue;const o=PM[nm].o;m.matrixAutoUpdate=false;const gs=MM===LLM?new THREE.Vector3(-gt.x,gt.y,gt.z):gt;m.matrix.makeTranslation(o[0]+gs.x*1.9,o[1]+gs.y*1.9,o[2]+gs.z*1.9);m.matrixWorldNeedsUpdate=true;}}}
+  // detalle: cresta y mácula (paso 4)
+  if(VIEW===3&&STEP===4){const a=cl(Math.sin(tt*2.2),-1,1)*.5,d=Math.sin(tt*2.2)*2.2;SIM.cupd=a;SIM.gelx=d;
+    const set=(n,mx)=>{const m=M[n];if(m&&m.visible){const o=PM[n].o;m.matrixAutoUpdate=false;m.matrix.makeTranslation(o[0],o[1],o[2]).multiply(mx);m.matrixWorldNeedsUpdate=true;}};
+    set('s_cupula',shearM(a*.55));set('s_cilios_c',shearM(a*.55));set('s_gel',new THREE.Matrix4().makeTranslation(d,0,0));set('s_otoconias',new THREE.Matrix4().makeTranslation(d,0,0));set('s_cilios_m',shearM(d*.28));}
+  // barras
+  const ba=$('bR');if(ba){ba.style.width=(SIM.rate.R*100)+'%';$('bL').style.width=(SIM.rate.L*100)+'%';}
+  dirty=true;}
+function thermalDir(cp){// sentido (+1/−1) en que el recorrido sube por el lado lateral (más cercano al conducto auditivo): corriente térmica
+  const g=new THREE.Vector3(0,1,0).applyQuaternion(HEAD.quaternion.clone().invert());let s=0;const n=cp.P.length;for(let i=1;i<n;i++){const p=cp.P[i],t=cp.P[i].clone().sub(cp.P[i-1]);if(p.x<cp.P.reduce((a,b)=>a+b.x,0)/n)s+=t.dot(g);}return s>=0?1:-1;}
+const LLM={};
+/* ───── bucle de animación por vista ───── */
+let lastView=-1,lastStep=-1,lastInt='';
+function restore(){resetOss();if(M.a_tm&&TMO){const a=M.a_tm.geometry.attributes.position;a.array.set(TMO);a.needsUpdate=true;M.a_tm.geometry.computeVertexNormals();}
+  for(const n of ['a_tm','a_stapes','a_coclea','a_vest','a_ncoc','a_nuc_ant','a_nuc_post','a_ci','a_cgm','a_heschl']){const m=M[n];if(m&&m.material.emissive){m.material.emissive.setHex(0);m.material.emissiveIntensity=0;}}
+  const bm=M['u_basilar'];if(bm&&BMO){const a=bm.geometry.attributes.position;a.array.set(BMO);a.needsUpdate=true;bm.geometry.attributes.color.array.set(BMC);bm.geometry.attributes.color.needsUpdate=true;bm.geometry.computeVertexNormals();}
+  for(const n of ['u_estribo','u_ventana_redonda']){const m=M[n];if(m)resetM(m);}resetCorti();
+  for(const n in M){if(/^(l_|s_)/.test(n)){resetM(M[n]);}}for(const n in LLM)resetM(LLM[n]);HEAD.quaternion.identity();$('pico').hidden=true;}
+function anim(tt){
+  if(VIEW!==lastView||STEP!==lastStep||INT!==lastInt){restore();lastView=VIEW;lastStep=STEP;lastInt=INT;}
+  if(!DATA||!M.a_tm||!window.__listo)return;
+  if(VIEW===1||(VIEW===4&&STEP===1)){if(M.a_tm.visible||M.r_tm_perf.visible){if(!TMO)initTM();animV1(tt);}}
+  if(VIEW===2&&(STEP===2||STEP===3))animV2(tt);
+  if((VIEW===2&&(STEP===4||STEP===5))||(VIEW===4&&STEP===2))animCorti(tt);
+  if(VIEW===2&&STEP===6)animV2s6(tt);
+  if(VIEW===3&&(STEP===2||STEP===3||STEP===4)||VIEW===4&&STEP===4)animEq(tt);
+}
+
+/* ───── rótulos: un vértice visible de su propia pieza, sin pisarse ───── */
+let lbDirty=true,LB=[];const svg=document.querySelector('#lbs svg');let ROT=[];
+const visM=m=>{for(let o=m;o;o=o.parent){if(!o.visible)return false;}return true;};
+const isPh=()=>cv.clientWidth<=520;
+function inRot(q){if(!q.v.includes(VIEW))return false;if(q.s&&!q.s.includes(STEP))return false;if(q.i&&!q.i.includes(INT))return false;return true;}
+const ESS={'1.1':['pab','ccart','tm'],'1.2':['tm','malleus','incus','stapes','estapedio'],'1.3':['tm','stapes','malleus','incus'],'1.4':['stapes','coclea','vest'],'2.1':['coclea','vest','ncoc'],'2.2':['rv','rm','rt','bm','hel','vo'],'2.3':['base','apice','bm'],
+  '2.4':['rv','rm','rt','bm','limbo','gan'],'2.5':['ihc','ohc','tec','af','ef','bm'],'2.6':['ncoc','nuc_ant','ci','cgm','heschl'],'3.1':['vest','ca','cl','cp','coclea'],'3.2':['can_l','can_a','cu_l','utr','sac'],
+  '3.3':['utr','sac','mu','ms','oto_u'],'3.4':['epc','cup','cilc','epm','otom','gelm'],'3.5':['nve','gv_sup','gv_inf'],'4.1':['tm','cer','tmp','stapes','malleus'],'4.2':['ihc','ohc','ohc_d','cil_d','tec'],'4.3':['neu','fac','nVIII'],'4.4':['can_l','cu_l','utr']};
+const NOBLK=n=>/^(a_hueso)$/.test(n);
+function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.innerHTML='';
+  const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16+($('nota').hidden?0:$('nota').offsetHeight+4),items=[];
+  cam.updateMatrixWorld();scene.updateMatrixWorld(true);const cp=cam.position;
+  const blk=Object.values(M).filter(o=>visM(o)&&!NOBLK(o.name)&&!(o.material&&o.material.transparent));
+  const ess=isPh()?ESS[VIEW+'.'+STEP]:null;
+  for(const q of ROT){if(!inRot(q))continue;if(ess&&!ess.includes(q.k))continue;const m=M[q.p];if(!m||!visM(m))continue;
+    const pos=m.geometry.attributes.position,n=pos.count,t=new THREE.Vector3(...q.q);m.updateWorldMatrix(true,false);
+    const sc=[],mw=m.matrixWorld;const o=PM[q.p].o;const tq=t.clone();for(let i=0;i<n;i+=(n>4000?3:1)){V.fromBufferAttribute(pos,i).add(new THREE.Vector3(o[0],o[1],o[2])).sub(new THREE.Vector3(o[0],o[1],o[2]));sc.push([V.distanceToSquared(new THREE.Vector3().copy(tq).sub(new THREE.Vector3(o[0],o[1],o[2]))),i]);}
+    sc.sort((a,b)=>a[0]-b[0]);let best=null;
+    for(let c=0;c<Math.min(700,sc.length)&&!best;c++){const i=sc[c][1];V.fromBufferAttribute(pos,i).applyMatrix4(mw);const d=V.distanceTo(cp);
+      const pr=V.clone().project(cam);if(pr.z>1||Math.abs(pr.x)>.97)continue;const sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;if(sy<topM||sy>H-botM)continue;
+      RC.set(cp,V.clone().sub(cp).normalize());RC.far=d+.01;const h=RC.intersectObjects(blk.filter(o=>o!==m),false);if(h.length&&h[0].distance<d-.12*Math.max(1,orb.r/60))continue;
+      best={sx,sy,key:q.k,piece:q.p,wx:V.x,wy:V.y,wz:V.z};}
+    if(best&&!items.some(x=>x.key===best.key))items.push(best);}
+  const nm=k=>L().fi[k]?L().fi[k][0]:k,mid=W/2,lo=topM+10,hi=H-botM-4,$l=$('lbs');
+  for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.visibility='hidden';$l.appendChild(el);a.el=el;a.w=el.offsetWidth;a.left=a.sx<mid;}
+  const paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,items.length/2+1)));
+  const placeSide=left=>{const arr=items.filter(a=>a.left===left).sort((a,b)=>a.sy-b.sy);let last=lo-paso;for(const a of arr){a.ly=Math.max(a.sy,last+paso);last=a.ly;}
+    for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-paso;if(arr[i].ly>lim)arr[i].ly=lim;}};
+  const ex_=a=>a.left?6+a.w:W-6-a.w;
+  const sg=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const cruza=(a,b)=>{if(a.left!==b.left)return 0;const A1=[a.sx,a.sy],A2=[ex_(a),a.ly],B1=[b.sx,b.sy],B2=[ex_(b),b.ly];return sg(A1,A2,B1)*sg(A1,A2,B2)<0&&sg(B1,B2,A1)*sg(B1,B2,A2)<0?1:0;};
+  const total=()=>{let n=0;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)n+=cruza(items[i],items[j]);return n;};
+  const swapOpt=()=>{let tot=total();for(let it=0;it<20&&tot>0;it++){let imp=false;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){if(items[i].left!==items[j].left)continue;const a=items[i],b=items[j],t=a.ly;a.ly=b.ly;b.ly=t;const n=total();if(n<tot){tot=n;imp=true;}else{b.ly=a.ly;a.ly=t;}}if(!imp)break;}return tot;};
+  const evalCfg=()=>{placeSide(true);placeSide(false);return swapOpt();};
+  let best0=evalCfg();
+  for(let it=0;it<4&&best0>0;it++){let imp=false;for(const a of items){const lefts=items.map(x=>x.left);a.left=!a.left;const n=evalCfg();if(n<best0){best0=n;imp=true;}else{items.forEach((x,i)=>x.left=lefts[i]);evalCfg();}}if(!imp)break;}
+  window.__cruces=best0;
+  for(const a of items){const el=a.el,x=a.left?6:W-6-a.w;el.style.visibility='';el.style.top=a.ly+'px';el.style.left=x+'px';
+    el.onclick=()=>select(a.key);LB.push({el,a});
+    const e2=a.left?x+a.w:x,ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',a.sx);ln.setAttribute('y1',a.sy);ln.setAttribute('x2',e2);ln.setAttribute('y2',a.ly);svg.appendChild(ln);
+    const ci=document.createElementNS('http://www.w3.org/2000/svg','circle');ci.setAttribute('cx',a.sx);ci.setAttribute('cy',a.sy);ci.setAttribute('r',3);ci.setAttribute('class','pt');svg.appendChild(ci);}
+  window.__lb=LB.map(l=>({k:l.a.key,pieza:l.a.piece,sx:l.a.sx,sy:l.a.sy,wx:l.a.wx,wy:l.a.wy,wz:l.a.wz,x:l.el.offsetLeft,y:l.el.offsetTop,w:l.el.offsetWidth,h:l.el.offsetHeight}));}
+function pick(e){const r=cv.getBoundingClientRect();RC.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);
+  const ms=Object.values(M).filter(o=>visM(o)&&!NOBLK(o.name));const h=RC.intersectObjects(ms,false);if(!h.length)return;
+  const nom=h[0].object.name;const q=ROT.find(q=>q.p===nom&&inRot(q));if(q)select(q.k);}
+let HLP=new Set();
+function select(k){selK=k;HLP=new Set(ROT.filter(q=>q.k===k&&inRot(q)).map(q=>q.p));ui(false);lbDirty=true;}
+/* ───── cámara por vista y paso ───── */
+const CAM={'1.1':[-.55,1.42],'1.2':[-.15,1.40],'1.3':[-.75,1.35],'1.4':[-.55,1.15],'2.1':[-.7,1.25],'2.2':[.5,.95],'2.3':[.5,.95],'2.4':[0,1.5708],'2.5':[.5,1.3],'2.6':[-.15,1.45],
+  '3.1':[-1.0,1.2],'3.2':[0,1.3],'3.3':[-.55,1.3],'3.4':[0,1.5708],'3.5':[-.5,1.3],'4.1':[-.25,1.42],'4.1.perf':[-1.32,1.3],'4.2':[0,1.5708],'4.3':[-.25,1.3],'4.4':[0,1.5708]};
+const FITK={'1.1':1,'1.2':1.05,'1.3':1.05,'1.4':1.0,'2.2':.78,'2.3':.78,'2.4':.95,'2.5':1,'4.2':1,'3.2':.72,'4.1.perf':1.45};
+const EXCL=n=>/^(a_hueso)$/.test(n);
+const FITP={'1.2':['a_tm','a_malleus','a_incus','a_stapes','a_vest','a_tensor','a_estapedio'],'1.3':['a_tm','a_malleus','a_incus','a_stapes','a_vest'],'1.4':['a_stapes','a_vest','a_coclea','a_ca','a_cp','a_cl','a_ncoc'],
+  '4.1':['a_tm','a_malleus','a_incus','a_stapes','r_cond_luz','r_tm_perf','r_cerumen'],'3.1':['a_vest','a_coclea','a_ca','a_cp','a_cl','a_nvest','a_ncoc','a_nVIII'],'4.1.perf':['r_tm_perf','a_malleus','a_incus']};
+function fit(){if(!DATA)return;scene.updateMatrixWorld(true);const b=new THREE.Box3();let any=false;
+  const fp=FITP[VIEW+'.'+STEP+'.'+INT]||FITP[VIEW+'.'+STEP];for(const n in M){const m=M[n];if(!m.visible||EXCL(n)||!pieceVisible(n))continue;if(fp&&!fp.includes(n))continue;m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);b.union(bb);any=true;}
+  if(LL.visible)for(const n in LLM){const m=LLM[n];if(!pieceVisible(n))continue;m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));any=true;}
+  if(!any)for(const n in M){const m=M[n];if(!m.visible)continue;m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));}
+  if(VIEW===2&&STEP===5){// detalle: la parte del órgano de Corti
+    const e=DATA.extra.corti;b.set(new THREE.Vector3(-4,-1,-8),new THREE.Vector3(24,13,8));}
+  if(VIEW===4&&STEP===2){const e=DATA.extra.corti;b.set(new THREE.Vector3(-4,-1,-8),new THREE.Vector3(24,13,8));}
+  const c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3());
+  const aspect=cam.aspect||1.4,fv=THREE.MathUtils.degToRad(cam.fov);const key=VIEW+'.'+STEP;const a=CAM[key+'.'+INT]||CAM[key]||[0,1.45];
+  let th=a[0],ph=a[1];if(VIEW===4&&STEP===4){const n=canalData('l').n,q=HEAD.quaternion,nn=new THREE.Vector3(n[0],n[1],n[2]).applyQuaternion(q);th=Math.atan2(nn.x,nn.z);}
+  orb.th=th;orb.ph=ph;
+  const hw=Math.max(sz.x,sz.z)/2,hh=sz.y/2;const R0=Math.hypot(sz.x,sz.y,sz.z)/2;
+  // caja vista desde la cámara: ancho y alto proyectados
+  const cth=Math.cos(th),sth=Math.sin(th);const wproj=Math.abs(sz.x*cth)+Math.abs(sz.z*sth),hproj=Math.abs(sz.y*Math.sin(ph))+Math.abs((Math.abs(sz.x*sth)+Math.abs(sz.z*cth))*Math.cos(ph));
+  const lane=isPh()?1.0:1.45,k=(FITK[key+'.'+INT]||FITK[key]||1);
+  const rH=(hproj/2*1.18*(isPh()?1.28:1.14))/Math.tan(fv/2),rW=(wproj/2*1.05*lane*(isPh()?1.0:1.0))/(Math.tan(fv/2)*aspect)+R0*.25;
+  orb.r=Math.max(8,Math.max(rH,rW)*k+R0*.35);orb.tx=c.x;orb.ty=c.y-(isPh()?hproj*.03:0);orb.tz=c.z;dirty=true;lbDirty=true;}
+/* ───── interfaz ───── */
+const bt=(id,t,on,extra)=>`<button type="button" id="${id}" class="${on?'on':''}" ${extra||''}>${t}</button>`;
+function controls(){const t=L(),c=t.ctls;let s='';const k=VIEW+'.'+STEP;
+  if(k==='2.3')s+=`<span class="lab">${c.freq}:</span>`+[[200,'f1'],[2000,'f2'],[20000,'f3']].map(([f,n])=>bt('f'+f,c[n],SIM.freq===f,`data-f="${f}"`)).join('')+`<input id="fr" type="range" min="0" max="1000" step="1" value="${Math.round(Math.log(SIM.freq/200)/Math.log(100)*1000)}" aria-label="${c.freq}" style="flex:1 1 120px;min-width:100px">`;
+  if(k==='2.5'||k==='2.4')s+=bt('bOhc',c.ohc,SIM.ohc,'');
+  if(k==='3.2')s+=`<span class="lab">${c.giro}:</span>`+[['gd',c.gd],['gi',c.gi],['gaba',c.gaba],['glat',c.glat]].map(([i,n])=>bt(i,n,false,`data-g="${i}"`)).join('');
+  if(k==='3.3')s+=`<span class="lab">${c.inc}:</span>`+[['ia',c.ia],['itr',c.itr],['id',c.id],['ii',c.ii],['rec',c.rec]].map(([i,n])=>bt(i,n,false,`data-t="${i}"`)).join('');
+  if(k==='4.1')s+=`<span class="lab">${c.causa}:</span>`+['nor','cer','perf','fij'].map(i=>bt('i_'+i,c[i],INT===i,`data-i="${i}"`)).join('');
+  if(k==='4.2')s+=`<span class="lab">${c.causa}:</span>`+['nor','dano'].map(i=>bt('i_'+i,i==='nor'?c.nor:c.dano,INT===i,`data-i="${i}"`)).join('');
+  if(k==='4.4')s+=`<span class="lab">${c.causa}:</span>`+['calor','frio','perd'].map(i=>bt('i_'+i,c[i],INT===i,`data-i="${i}"`)).join('');
+  if(k==='1.1')s+=`<span class="lab">${c.camv}:</span>`+bt('cLat',c.clat,false,'')+bt('cFro',c.cfro,false,'');
+  if(k==='2.6')s+=bt('bVia',t.via,false,'');
+  return s?`<div id="ctl">${s}</div>`:'';}
+function medHtml(){const c=L().ctls,k=VIEW+'.'+STEP;if(k!=='3.2'&&k!=='4.4')return '';
+  const R_=`<div class="bar"><span>${c.der}</span><i><b id="bR" style="width:50%"></b><u></u></i></div>`,L_=`<div class="bar"><span>${c.izq}</span><i><b id="bL" style="width:50%"></b><u></u></i></div>`;
+  return `<div id="med"><b>${c.freqimp}</b> · ${LANG==='es'?'línea blanca = reposo; sin cifras':'white line = rest; no figures'}${R_}${L_}</div>`;}
+function realEsc(){return VIEW===1||(VIEW===2&&(STEP===1||STEP===6))||(VIEW===3&&STEP===1)||(VIEW===4&&(STEP===1||STEP===3));}
+function escTxt(){const e=LANG==='es'?(realEsc()?'Oído real a escala (mm del atlas) · movimiento exagerado':'Esquema ampliado, NO a escala · movimiento exagerado'):(realEsc()?'Real-size ear (atlas mm) · exaggerated movement':'Enlarged schematic, NOT to scale · exaggerated movement');return e;}
+function ui(full=true){document.documentElement.lang=LANG;const t=L();$('ttl').textContent=t.ttl;$('esc').textContent=escTxt();$('load').textContent=DATA?'':t.carga;
+  const nt=$('nota');nt.hidden=false;nt.textContent=t.notas[VIEW];
+  const vw=$('vw');vw.innerHTML='';t.views.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',i+1===VIEW);if(i+1===VIEW)b.className='on';b.onclick=()=>setView(i+1);vw.append(b);});
+  const np=NP[VIEW],k=STEP,ps=t.pasos[VIEW][k-1];
+  let s='<h2>'+t.views[VIEW-1]+'</h2><div class="sub">'+ps[0]+'</div>';
+  s+='<div id="tl"><button id="bAt" type="button">'+t.atras+'</button><button id="bPa" type="button">'+t.paso+'</button><button id="bPl" type="button" class="'+(ST.run?'on':'')+'">'+(ST.run?t.pausa:t.play)+'</button><button id="bMo" type="button" class="'+(ST.anim?'':'on')+'" aria-pressed="'+!ST.anim+'">'+(ST.anim?t.movp:t.mov)+'</button><button id="bLe" type="button" class="'+(ST.slow?'on':'')+'" aria-pressed="'+ST.slow+'">'+t.lento+'</button></div>';
+  s+='<div id="tl2">'+Array.from({length:np},(_,i)=>'<button type="button" class="chip'+(i+1===k?' on':'')+'" data-k="'+(i+1)+'" aria-label="'+t.pasos[VIEW][i][0]+'">'+(i+1)+'</button>').join('')+'</div>';
+  let sp='<div id="paso"><b>'+k+'/'+np+' · '+ps[0]+'</b><br>'+ps[1]+'<span class="ci">'+ps[2]+'</span></div>';
+  const vr=t.vars[VIEW+'.'+STEP+'.'+INT];if(vr&&!(INT==='nor'&&VIEW===4&&STEP===1&&false))sp+='<div class="clin" id="clin"><b>'+t.cl+' · '+vr[0]+'</b><br>'+vr[1]+'</div>';
+  s+=sp+controls()+medHtml();
+  if(DATA&&isPh()){const ls=ROT.filter(q=>inRot(q)&&M[q.p]&&visM(M[q.p]));const seen=new Set();s+='<div id="lista"><span class="lab">'+t.lista+':</span> '+ls.filter(q=>!seen.has(q.k)&&seen.add(q.k)).map(q=>'<button type="button" data-k="'+q.k+'" class="chip'+(selK===q.k?' on':'')+'">'+(t.fi[q.k]?t.fi[q.k][0]:q.k)+'</button>').join(' ')+'</div>';}
+  if(selK&&t.fi[selK]){const f=t.fi[selK];s+='<div class="ficha"><b>'+f[0]+'</b><br>'+f[1]+'</div>';}else s+='<div class="cita">'+t.nolab+'</div>';
+  if(VIEW<4){const c=t.clin[VIEW];s+='<div class="clin"><b>'+t.cl+' · '+c[0]+'</b><br>'+c[1]+'</div>';}
+  s+='<div class="pend">'+t.pend+'</div><div class="src">'+t.esc+' '+t.src+'</div>';
+  $('side').innerHTML=s;
+  $('bAt').onclick=()=>goStep(k-1);$('bPa').onclick=()=>goStep(k+1);$('bPl').onclick=()=>{ST.run=!ST.run;ST.next=performance.now()+9000;ui(false);};
+  $('bMo').onclick=()=>{ST.anim=!ST.anim;ui(false);};$('bLe').onclick=()=>{ST.slow=!ST.slow;ui(false);};
+  document.querySelectorAll('#tl2 .chip').forEach(b=>b.onclick=()=>goStep(+b.dataset.k));document.querySelectorAll('#lista .chip').forEach(b=>b.onclick=()=>select(b.dataset.k));
+  document.querySelectorAll('#ctl [data-i]').forEach(b=>b.onclick=()=>setInt(b.dataset.i));
+  document.querySelectorAll('#ctl [data-f]').forEach(b=>b.onclick=()=>setFreq(+b.dataset.f));if($('fr'))$('fr').oninput=e=>setFreq(Math.round(200*Math.pow(100,e.target.value/1000)),true);
+  document.querySelectorAll('#ctl [data-g]').forEach(b=>b.onclick=()=>giro(b.dataset.g));document.querySelectorAll('#ctl [data-t]').forEach(b=>b.onclick=()=>inclina(b.dataset.t));
+  if($('cLat'))$('cLat').onclick=()=>{orb.th=-1.45;dirty=true;lbDirty=true;};if($('cFro'))$('cFro').onclick=()=>{orb.th=-.3;dirty=true;lbDirty=true;};
+  if($('bOhc'))$('bOhc').onclick=()=>{SIM.ohc=!SIM.ohc;ui(false);};if($('bVia'))$('bVia').onclick=()=>{try{parent.postMessage({audicion:'via'},'*');}catch(e){}};
+  $('bAt').disabled=k<=1;$('bPa').disabled=k>=np;dirty=true;}
+function setFreq(f,noui){SIM.freq=f;if(!noui)ui(false);dirty=true;}
+function giro(i){const A={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};const D={gd:['y',-1],gi:['y',1],gaba:['x',1],glat:['z',1]}[i];HT={mode:'g'+i,t0:ST.t,ax:A[D[0]],sg:D[1],dur:2.6};}
+function inclina(i){const A={x:new THREE.Vector3(1,0,0),z:new THREE.Vector3(0,0,1)};const D={ia:['x',.55],itr:['x',-.55],id:['z',.55],ii:['z',-.55],rec:['x',0]}[i];HT={mode:'t'+i,t0:ST.t,tilt:[A[D[0]],D[1]]};}
+function goStep(k){k=cl(k,1,NP[VIEW]);STEP=k;INT=varsOf()[0];if(VIEW===4&&STEP===1)INT='nor';HT={mode:null};selK=null;HLP=new Set();aplica();fit();ui(false);lbDirty=true;}
+function setInt(i){INT=i;HT={mode:null};PKEY='';aplica();fit();ui(false);lbDirty=true;}
+function setView(v){VIEW=v;STEP=1;selK=null;HLP=new Set();INT='nor';ST.run=false;HT={mode:null};PKEY='';aplica();fit();ui();lbDirty=true;}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(DATA)fit();lbDirty=true;dirty=true;}
+addEventListener('resize',size);
+/* ───── bucle ───── */
+let last=performance.now(),lt=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(ST.run&&DATA&&now>ST.next){if(STEP>=NP[VIEW])ST.run=false;else goStep(STEP+1);ST.next=now+9000;ui(false);}
+  const camUp=()=>{cam.up.set(0,1,0);cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);};
+  if(lbDirty&&DATA&&now-lt>120&&!P.size){lt=now;camUp();layoutLabels();dirty=true;}
+  if(DATA){const eqv=(VIEW===3&&STEP>=2&&STEP<=4)||(VIEW===4&&STEP===4);if(ST.anim||eqv||HT.mode){ST.t+=dt*(ST.slow?.35:1);}
+    if(ST.anim||eqv||HT.mode||window.__fixT!=null){anim(window.__fixT!=null?window.__fixT:ST.t);dirty=true;}
+    for(const n of HLP){const m=M[n];if(m&&m.material.emissive&&m.visible){m.material.emissive.setHex(0x0891b2);m.material.emissiveIntensity=.5;}}}
+  if(!dirty)return;dirty=false;camUp();
+  key.position.copy(cam.position).add(V.set(orb.r*.4,orb.r*.7,orb.r*.2));rim.position.set(-cam.position.x*.6,cam.position.y*.3,-cam.position.z);
+  R.render(scene,cam);}
+addEventListener('message',e=>{const d=e.data||{};if(d.audicion==='lang'){LANG=d.lang==='es'?'es':'en';ui();lbDirty=true;}if(d.audicion==='view'&&d.v>=1&&d.v<=4)setView(+d.v);if(d.audicion==='step'&&d.s>=1)goStep(+d.s);});
+size();ui();requestAnimationFrame(frame);
+/* ───── carga ───── */
+const dl=new THREE.DRACOLoader();dl.setDecoderPath('../draco/');const gl=new THREE.GLTFLoader();gl.setDRACOLoader(dl);
+fetch('audicion.json').then(r=>r.json()).then(j=>{DATA=j;Object.assign(PM,j.piezas);
+ gl.load('audicion.glb',g=>{
+  g.scene.traverse(o=>{if(!o.isMesh)return;const p=PM[o.name];if(!p)return;o.geometry.computeVertexNormals();
+   if(/^tpl_/.test(o.name)){TPL[o.name]={geometry:o.geometry,meta:p};return;}
+   const mt=VCM();mt.emissive=new THREE.Color(0);const m=new THREE.Mesh(o.geometry,mt);m.name=o.name;m.position.set(p.o[0],p.o[1],p.o[2]);
+   if(p.op<1){mt.transparent=true;mt.opacity=p.op;mt.depthWrite=false;}M[o.name]=m;
+   if(/^l_/.test(o.name)){LR.add(m);const m2=new THREE.Mesh(o.geometry,mt);m2.name=o.name;m2.position.set(p.o[0],p.o[1],p.o[2]);LLM[o.name]=m2;LL.add(m2);}else scene.add(m);});
+  for(const k of ['a','l','p']){const c=DATA.extra.canales[k],P=c.path.map(V3),n=V3(c.n),mid=P[Math.floor(P.length/2)],cc=V3(DATA.extra.canales[k].c||c.piv);}
+  ROT=DATA.rot;
+  const vs=Q.get('s');if(vs)STEP=cl(+vs,1,NP[VIEW]);aplica();fit();ui();lbDirty=true;window.__listo=true;
+  window.__aud={relabel:()=>{lbDirty=true;dirty=true;},ui,M,LLM,PM,orb,ST,SIM,fit,camera:cam,setView,select,goStep,setInt,aplica,NP,TPL,PSY,giro,inclina,setFreq,HEAD,LR,LL,get HT(){return HT;},ROT:()=>ROT,get VIEW(){return VIEW;},get STEP(){return STEP;},get INT(){return INT;},get DATA(){return DATA;},R,scene};},undefined,e=>{console.error(e);$('load').textContent='⚠';});}).catch(e=>{console.error(e);$('load').textContent='⚠';});
+</script></body></html>

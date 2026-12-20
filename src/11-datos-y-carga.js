@@ -205,6 +205,7 @@ const TDOM={nervioso_central:'on',nervioso_periferico:'n',arterial:'cV',venoso:'
 /* espacios con líquido cefalorraquídeo (también los usa la superficie de los cortes) */
 const LCR=/\b(lateral|third|fourth) ventricle\b|^Aqueduct of midbrain|^Cerebral aqueduct|^Central canal/i;
 const TINT=[
+ [/^Cochlea$/,'#e69a86',1,0,'n'],[/^Vestibule$/,'#8fc88f',1,0,'n'],[/semicircular canal/i,'#78a8dc',1,0,'n'],
  [/^Renal pyramids/i,'#8a2e2a',1],[/^Renal papillae/i,'#e9c9b0',1],[/^Renal columns/i,'#c8604a',1],[/^Renal cortex/i,'#d9694f',1],
  [/^Macula lutea|^Fovea/i,'#c9a24a',1,0,'o'],[/^Optic disc/i,'#e7c9a8',1,0,'o'],[/^Ciliary (muscle|processes)/i,'#6b3a30',1,0,'o'],[/^Zonular/i,'#e6e2d6',1,0,'o'],[/^Trabecular meshwork|^Schlemm|^Scleral venous sinus/i,'#b9a89a',1,0,'o'],[/^Limbus/i,'#d9d4c8',1,0,'o'],[/^Bulbar conjunctiva/i,'#e9c9c2',1,0,'o'],[/^Tracheal cartilages|^Carina of trachea/i,'#c9d7dd',1],
  [/^(Sclera)$/,'#f3efe6',1,0,'o'],[/^Iris/,'#5a3a1f',1,0,'o'],[/^Lens/,'#e6dcae',.9,0,'o'],[/^Cornea/,'#e9eef0',.6,0,'o'],[/^Retina|eyeball/i,'#efe7dd',.8,0,'o'],
