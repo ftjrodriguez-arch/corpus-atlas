@@ -591,8 +591,25 @@
         0
        ],
        "txt": [
-        "A2 y A4: poleas principales",
-        "A2 and A4: main pulleys"
+        "Polea A2 del dedo medio (base de P1)",
+        "A2 pulley, middle finger (base of P1)"
+       ],
+       "t": [
+        4.5,
+        10
+       ]
+      },
+      {
+       "at": "Annular pulleys A4 of fingers",
+       "near": "Middle phalanx of third finger of hand",
+       "off": [
+        0,
+        0,
+        0
+       ],
+       "txt": [
+        "Polea A4 del dedo medio (falange media)",
+        "A4 pulley, middle finger (middle phalanx)"
        ],
        "t": [
         4.5,
