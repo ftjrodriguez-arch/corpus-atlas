@@ -29,3 +29,6 @@ Se va completando a medida que avanza `PLAN_FINAL.md`. Nada de esto se publica s
 ## Neurociencia (B11) — `X:\tmp\corpus-v173\FINAL\B11\`
 - Médula por niveles: 8 tractos «sin confirmar», cuadro medular anterior sin cita, intumescencia cervical C3–T2/T3 sin confirmar.
 - Polígono de Willis: Wallenberg y cuadros del tronco sin cita; territorios aproximados.
+
+## Cadera de la mujer (B3.8b) — `X:\tmp\corpus-v173\FINAL\B3\b38b\`
+- La cabeza femoral de la mujer pasa a medir como la del hombre (47 mm de diámetro) y, entre 33 y 75 mm del centro de la cadera, su forma se acerca a la del hombre (~3 mm en el marco obturador y el estrecho superior). ¿Aceptable o prefieres una cabeza femenina más pequeña con su propio centro de giro?
