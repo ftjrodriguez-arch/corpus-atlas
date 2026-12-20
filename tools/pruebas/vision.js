@@ -107,8 +107,8 @@ const url=(process.argv[2]||'http://localhost:8991/index.html')+'?qa';
   t('(b2) fichas: sin «estasis papilar / presión intracraneal»; lente de 4 mm y mácula a 3–4 mm marcadas [sin confirmar]',!/estasis papilar|presión intracraneal|papilloedema|intracranial/.test(CT.tx)&&/4 mm[^\]]*sin confirmar/.test(CT.tx)&&/3–4 mm[^\]]*sin confirmar/.test(CT.tx));
   const PR=JSON.parse(await ev(`JSON.stringify((()=>{const src=visDrawReflex.toString();return {unico:src.includes('p:[.5,.44]')&&!src.includes('pD:[.3'),area:src.includes('Área pretectal')};})())`));
   t('(b2) el circuito tiene un solo «Área pretectal» que inerva ambos núcleos de Edinger-Westphal (no «Pretectal D/I»)',PR.unico&&PR.area,JSON.stringify(PR));
-  const HC=JSON.parse(await ev(`JSON.stringify((()=>{const src=visDrawReflex.toString();return {vias:['Hipotálamo','Médula C8–T2','Gg. cervical sup.','Plexo carotídeo','M. dilatador'].every(x=>src.includes(x)),marca:src.includes("mark('g'+s)")};})())`));
-  t('(b2) Horner: el circuito dibuja la vía simpática (hipotálamo, médula C8–T2, ganglio cervical superior, plexo carotídeo, dilatador) con el corte marcado',HC.vias&&HC.marca,JSON.stringify(HC));
+  const HC=JSON.parse(await ev(`JSON.stringify((()=>{const src=visDrawReflex.toString();return {vias:['Hipotálamo','Médula T1','Gg. cervical sup.','Plexo carotídeo','M. dilatador'].every(x=>src.includes(x)),marca:src.includes("mark('g'+s)")};})())`));
+  t('(b2) Horner: el circuito dibuja la vía simpática (hipotálamo, médula T1, ganglio cervical superior, plexo carotídeo, dilatador) con el corte marcado',HC.vias&&HC.marca,JSON.stringify(HC));
   await ev("VIS.rl='';VIS.near=false;VIS.luz='D';visReflexApply(true);visRefresh()");}
  // ---- (e2) ojo en corte: retina translúcida, coroides propia, cámara anterior y «Cuerpo vítreo» sobre el vítreo ----
  {await ev("visMode('ojo');VIS.fv='sec';VIS.eye='D';visScene();visCam();visRefresh()");await w(1500);
