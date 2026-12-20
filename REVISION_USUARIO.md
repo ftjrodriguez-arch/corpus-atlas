@@ -32,3 +32,7 @@ Se va completando a medida que avanza `PLAN_FINAL.md`. Nada de esto se publica s
 
 ## Cadera de la mujer (B3.8b) — `X:\tmp\corpus-v173\FINAL\B3\b38b\`
 - La cabeza femoral de la mujer pasa a medir como la del hombre (47 mm de diámetro) y, entre 33 y 75 mm del centro de la cadera, su forma se acerca a la del hombre (~3 mm en el marco obturador y el estrecho superior). ¿Aceptable o prefieres una cabeza femenina más pequeña con su propio centro de giro?
+
+## Íleon, ciego y válvula ileocecal del hombre (B7.1 n.º 4) — `X:\tmp\corpus-v173\FINAL\B7\ileon\v3\`
+- Yeyuno 40 % / íleon 60 % (Snell p. 620); ciego de 45 mm (Snell da ~6 cm) desplazado 1–3 cm hacia delante y arriba para quitar los roces; contacto posterior a 2–5 mm con psoas e ilíaco. ¿Posición y tamaño aceptables?
+- Pendiente: orificio del apéndice en la pared del ciego y válvula con dos labios (ahora es un anillo).

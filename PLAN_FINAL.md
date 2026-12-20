@@ -80,7 +80,7 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 ## B7. Modelos nuevos (según B1)
 | N.º | Tarea | Estado |
 |---|---|---|
-| B7.1 | Integrar por orden de importancia los modelos de `MODELOS_FALTAN.md` | 🔧 n.º 1 ligamentos craneocervicales hecho (630578c, 0294e18; validado con correcciones; +2 ms en cervical alta a decidir). Siguen: n.º 4 íleon/ciego del hombre, n.º 5 frénico y plexos, n.º 7 conducto torácico… |
+| B7.1 | Integrar por orden de importancia los modelos de `MODELOS_FALTAN.md` | 🔧 n.º 1 ligamentos craneocervicales hecho (630578c, 0294e18; validado con correcciones; +2 ms en cervical alta a decidir). n.º 4 íleon/ciego/válvula del hombre hecho (9fad9ca→234dfa9; corte de sus propias mallas, válvula de la mujer, roces corregidos; validado con correcciones). Siguen: n.º 5 frénico y plexos, n.º 7 conducto torácico… |
 
 ## B8. Fuentes y datos
 | N.º | Tarea | Estado |
