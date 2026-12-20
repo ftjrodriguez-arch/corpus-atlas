@@ -97,7 +97,7 @@ galería de escenas en cuadrícula. Parece vídeo generado, no un modelo interac
 | B10.2 | Vista endoscópica: cámara dentro de la luz (tráquea y bronquios, esófago, colon) con las mallas existentes y rótulos | ⬜ |
 | B10.3 | Válvulas cardíacas con cuerdas tendinosas y músculos papilares (enlaza con B1: faltan las cuerdas) | ⬜ |
 | B10.4 | Galería «Explorar»: cuadrícula de escenas con miniatura (módulos, tráileres, micro, cortes) como puerta de entrada | ⬜ |
-| B10.5 | Ojo en primer plano (iris, pupila, capas de la retina) sobre el ojo HRA de v169 | ⬜ |
+| B10.5 | Ojo en primer plano (iris, pupila, capas de la retina) sobre el ojo HRA de v169 | 🔎 dentro de B12.5 |
 
 ## B11. Cerebro y neurociencia interactivos (pedido del usuario, 2026-12-19)
 «Un regalo para estudiantes de medicina, fisioterapia y salud»: buenas referencias, análisis e interpretación, fuentes citadas.
@@ -123,7 +123,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 | B12.2 | Nefrona y filtración (enlaza B2 y B10.1) | ⬜ |
 | B12.3 | Digestión: del bolo al borde en cepillo, peristaltismo (enlaza B10.1/B10.2) | ⬜ |
 | B12.4 | Contracción muscular: puentes cruzados actina-miosina (enlaza B10.1) | ⬜ |
-| B12.5 | Visión: del ojo a la corteza occipital (enlaza B10.5 y B11.3) | ⬜ |
+| B12.5 | Visión: del ojo a la corteza occipital (enlaza B10.5 y B11.3) | 🔎 rama `neuro` 944b9cb→5717bc9: ojo, retina (Blender), vía con lesión libre y campos calculados, reflejos; auditor y clínico aceptan |
 | B12.6 | Audición y equilibrio con el oído interno nuevo (enlaza B2.3b) | ⬜ |
 
 ## B9. Preparar la publicación (sin publicar)
