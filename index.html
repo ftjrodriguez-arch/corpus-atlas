@@ -3102,6 +3102,22 @@ const PXB=[['wrist',/^(Extensor|Flexor (carpi|digitorum|pollicis longus|retinacu
 function pxPrep(m,ops){const u=m.userData,c=u.c;if(!c||!/muscular|articular/.test(u.sys))return null;if(ops._npx===undefined)ops._npx=!ops.some(o=>/^(wrist|knee)_[RL]$/.test(o.jn));if(ops._npx)return null;/* W9: sin muñeca ni rodilla no hay nada que preparar */let out=null;for(let k=0;k<ops.length;k++){const r=/^(wrist|knee)_([RL])$/.exec(ops[k].jn);if(!r||c.side!==(r[2]==='R'?'derecho':'izquierdo'))continue;const P=PXB.find(p=>p[0]===r[1]&&p[1].test(c.en));if(!P)continue;
     const F=P[2].map(b=>bsdf(b,r[2]));if(F.some(f=>!f))continue;if(!u.px||u.pxG!==m.geometry){const R=u.rest||m.geometry.attributes.position.array,n=R.length/3;u.pxG=m.geometry;u.px=F.map(f=>{const a=new Float32Array(n);for(let i=0;i<n;i++){const d=bsdfAt(f,R[i*3],R[i*3+1],R[i*3+2]);a[i]=d===null?0.001:Math.min(d,0.001);}return a;});}
     out={k,F,B:u.px};}return out;}
+/* B3.7 (2026-12-20): el flexor superficial (y las lengüetas del quiasma) en la IFP. Las lengüetas pasan por la cara palmar de la cabeza de la
+   falange proximal y se insertan en la media; con el reparto mezclado entre las dos, al flexionar la IFP la cara interna del pliegue se
+   encogía y entraba hasta ~1,3 mm en las dos falanges (medido en B4). Tras girar la IFP el punto está en el marco de reposo de la proximal:
+   se saca de ella por su campo de distancias y, deshaciendo el giro, de la media (y otra vez de la proximal). Solo lo que queda a menos de
+   0,1 mm o ha entrado más que en reposo, y solo los puntos que en reposo están a menos de 6 mm de esas falanges */
+const PIPQ=/^Humero-ulnar head of flexor digitorum superficialis$/,PIPQ_N=['','first','second','third','fourth','fifth'],PIPQ_B=0.0001,PIPQ_R=0.006;
+function pipPrep(m,ops){const u=m.userData,c=u.c;if(!c||!PIPQ.test(c.en)||BS(u.sys)!=='muscular')return null;const S=c.side==='derecho'?'R':c.side==='izquierdo'?'L':'';if(!S)return null;
+  let out=null;for(let k=0;k<ops.length;k++){const r=/^pip([2-5])_([RL])$/.exec(ops[k].jn);if(!r||r[2]!==S||!ops[k].ang)continue;const f=+r[1],F1=bsdf('Proximal phalanx of '+PIPQ_N[f]+' finger of hand',S),F2=bsdf('Middle phalanx of '+PIPQ_N[f]+' finger of hand',S);if(!F1||!F2)continue;
+    if(u.pqG!==m.geometry){u.pqG=m.geometry;u.pq={};}let q=u.pq[f];
+    if(!q){const R=u.rest||m.geometry.attributes.position.array,n=R.length/3,ix=new Int32Array(n).fill(-1),B1=[],B2=[];for(let i=0;i<n;i++){const a=bsdfAt(F1,R[i*3],R[i*3+1],R[i*3+2]),b=bsdfAt(F2,R[i*3],R[i*3+1],R[i*3+2]);if((a===null||a>PIPQ_R)&&(b===null||b>PIPQ_R))continue;ix[i]=B1.length;B1.push(a===null?PIPQ_B:Math.min(a,PIPQ_B));B2.push(b===null?PIPQ_B:Math.min(b,PIPQ_B));}
+      q=u.pq[f]={ix,B1:Float32Array.from(B1),B2:Float32Array.from(B2)};}
+    (out||(out={}))[k]={F1,F2,ix:q.ix,B1:q.B1,B2:q.B2};}return out;}
+function pqPush(Q,i,o,c,s){const j=Q.ix[i];sdfPush(Q.F1,Q.B1[j],0.003);kxRot(o,c,-s);sdfPush(Q.F2,Q.B2[j],0.003);kxRot(o,c,s);sdfPush(Q.F1,Q.B1[j],0.003);}
+/* gira KXO un ángulo (coseno c, seno s) alrededor del eje de la operación o */
+function kxRot(o,c,s){const kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=KXO[0]-o.p.x,vy=KXO[1]-o.p.y,vz=KXO[2]-o.p.z,d=kx*vx+ky*vy+kz*vz;
+  KXO[0]=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c)+o.p.x;KXO[1]=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c)+o.p.y;KXO[2]=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c)+o.p.z;}
 /* E1c: bíceps femoral (cabezas larga y corta) en la rodilla: solo sigue a la pierna lo que está cerca de su inserción en la cabeza del peroné
    (1 a menos de 2 cm, 0 a más de 6,5 cm, y con una transición de 3,5 cm en altura alrededor de la interlínea; más estrecha daba picos). Con el reparto general, a más de ~110° el tendón distal giraba a medias, pasaba por delante del
    cóndilo lateral y volvía en U a la cabeza del peroné; así va recto, por detrás del eje (Gray PDF 624; validación anatómica N1). */
@@ -3610,7 +3626,7 @@ function* bsdfGen(name,S){const key=name+S,sd=S==='R'?'derecho':'izquierdo';
   const m=meshes.find(x=>x.userData.c&&x.userData.c.en===name&&x.userData.c.side===sd&&BS(x.userData.sys)==='oseo'&&sexOk(x.userData.sys));if(!m||!m.geometry.index)return null;
   if(PP.ok){const C=ppCampo(key,m);if(C)return yield* bsdfRec(key,m,C);}/* preparación guardada: el triángulo más cercano de cada celda y su signo */
   const A=m.userData.rest||m.geometry.attributes.position.array.slice()/* copia: si el hueso aún no se ha movido, esas posiciones son las vivas y pueden cambiar entre dos tandas */,I0=m.geometry.index.array,nt=I0.length/3,I=new Int32Array(I0.length);for(let t=0;t<I.length;t++)I[t]=I0[t]*3;
-  const h=0.004,M=0.035;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=0;i<A.length;i+=3){x0=Math.min(x0,A[i]);x1=Math.max(x1,A[i]);y0=Math.min(y0,A[i+1]);y1=Math.max(y1,A[i+1]);z0=Math.min(z0,A[i+2]);z1=Math.max(z1,A[i+2]);}
+  /* B3.7: las falanges de la mano son finas (8–10 mm): rejilla de 1 mm y margen de 7 mm (con 4 mm la interpolación erraba ~1 mm) */const fino=/ phalanx of \w+ finger of hand$/.test(name),h=fino?0.001:0.004,M=fino?0.007:0.035;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=0;i<A.length;i+=3){x0=Math.min(x0,A[i]);x1=Math.max(x1,A[i]);y0=Math.min(y0,A[i+1]);y1=Math.max(y1,A[i+1]);z0=Math.min(z0,A[i+2]);z1=Math.max(z1,A[i+2]);}
   x0-=M;y0-=M;z0-=M;const NX=Math.ceil((x1+M-x0)/h)+1,NY=Math.ceil((y1+M-y0)/h)+1,NZ=Math.ceil((z1+M-z0)/h)+1,NXY=NX*NY,NC=NXY*NZ,near=new Int32Array(NC).fill(-1),dd=new Float32Array(NC).fill(1e9),vt=new Uint8Array(NC),ab=new Uint8Array(NC);
   const N=[NX,NY,NZ],O=[x0,y0,z0],ST=[1,NX,NXY];
   for(let t=0;t<nt;t++){if(t%400===399)yield;const a=I[t*3],b=I[t*3+1],c=I[t*3+2],l=[0,0,0],u=[0,0,0];for(let k=0;k<3;k++){l[k]=Math.max(0,Math.floor((Math.min(A[a+k],A[b+k],A[c+k])-O[k])/h));u[k]=Math.min(N[k]-1,Math.ceil((Math.max(A[a+k],A[b+k],A[c+k])-O[k])/h));}
@@ -4366,13 +4382,13 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
     const FP=GG&&GG.some((g,k)=>g&&opsM[k].jn[0]==='f')?null:forePrep(m,opsM);let KX=null,kxi=-1;if(u.c&&(PAT||(u.sys!=='insercion'&&(KX_P.test(u.c.en)||KX_RE.test(u.c.en)))))for(let k=0;k<opsM.length;k++)if((KX=kxInit(m,opsM[k]))){kxi=k;break;}
     /* ACH: el tendón de Aquiles sigue recto hasta el calcáneo; cada punto toma la fracción de su altura del desplazamiento de la inserción y solo junto al hueso gira con él (antes hacía un escalón encima del talón) */
     let ACH=false;if(!FIB&&u.ach){const S=/der/.test(u.c.side)?'R':'L';if(opsM.some(o=>o.jn==='ankle_'+S)){ACH=true;FIB=[];let I=new V3(RIG['heel_'+S][0],0.045,RIG['heel_'+S][2]+0.003);for(const o of opsM){if(o.jn!=='ankle_'+S&&o.jn!=='subt_'+S){FIB.push(null);continue;}const q=I.clone().sub(o.p).applyAxisAngle(o.ax,o.ang).add(o.p);FIB.push([q.x-I.x,q.y-I.y,q.z-I.z]);I=q;}}}
-    const DP=digP(m),SK=DP&&DP.sl?opsM.map((o,k)=>{const r=digRank(o.jn);return !!r&&r[1]===DP.lv&&slideC(o,R,WsM[k]);}):null,PX=pxPrep(m,opsM),SL=retSlide(m,opsM,WsM);const RX=FP&&FRX.test(u.c.en)?foreRelax(m,FP,opsM,WsM):null,RP=RX?u.frx.rep:null;
-    if(!GG&&!FP&&!FIB&&kxi<0&&!SK&&!PX&&!SL)skinPlain(R,RN,P,N,n,opsM,WsM,LINs,CS);else
+    const DP=digP(m),SK=DP&&DP.sl?opsM.map((o,k)=>{const r=digRank(o.jn);return !!r&&r[1]===DP.lv&&slideC(o,R,WsM[k]);}):null,PX=pxPrep(m,opsM),PQ=pipPrep(m,opsM),SL=retSlide(m,opsM,WsM);const RX=FP&&FRX.test(u.c.en)?foreRelax(m,FP,opsM,WsM):null,RP=RX?u.frx.rep:null;
+    if(!GG&&!FP&&!FIB&&kxi<0&&!SK&&!PX&&!PQ&&!SL)skinPlain(R,RN,P,N,n,opsM,WsM,LINs,CS);else
     for(let i=0;i<n;i++){let x=R[i*3],y=R[i*3+1],z=R[i*3+2],nx=RN[i*3],ny=RN[i*3+1],nz=RN[i*3+2];if(RX){const q=RP[i]*3;x=RX[q];y=RX[q+1];z=RX[q+2];}
       for(let k=RX?FP.k:0;k<opsM.length;k++){if(SL&&k===SL.k+1){const g=SL.g[i];x+=g*SL.v[0];y+=g*SL.v[1];z+=g*SL.v[2];}const gk=GG&&GG[k];if(gk){if(k===gk.k0){const MM=gk.bd.MM,r=gk.bd.tp.rep[i]*3,A=gk.bd.A;let m0=0;if(MM)m0=r*4;else gxM(gk.bd,gk.G.M,i);const M=MM||KXM,a=x,b=y,c=z,p=nx,q=ny,e=nz;x=M[m0+0]*a+M[m0+1]*b+M[m0+2]*c+M[m0+9]+A[r];y=M[m0+3]*a+M[m0+4]*b+M[m0+5]*c+M[m0+10]+A[r+1];z=M[m0+6]*a+M[m0+7]*b+M[m0+8]*c+M[m0+11]+A[r+2];
           nx=M[m0+0]*p+M[m0+1]*q+M[m0+2]*e;ny=M[m0+3]*p+M[m0+4]*q+M[m0+5]*e;nz=M[m0+6]*p+M[m0+7]*q+M[m0+8]*e;const l=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);nx*=l;ny*=l;nz*=l;}continue;}
         const W=WsM[k];if(FP&&!RX&&k===FP.k){forePush(FP,i,x,y,z);x=KXO[0];y=KXO[1];z=KXO[2];}
-        if(!W&&k!==kxi)continue;let KE=0,kx0=0,kx1=0,kx2=0;if(k===kxi){KE=kxMap(KX,i,x,y,z);if(KE){if(!KX.mode&&KE===1)kxPush(KX,i);kx0=KXO[0];kx1=KXO[1];kx2=KXO[2];if(KE>=0.999||!W){const c=Math.cos(KXO[3]),s=Math.sin(KXO[3]),t=ny;x=kx0;y=kx1;z=kx2;ny=t*c-nz*s;nz=t*s+nz*c;continue;}}}if(!W)continue;const w=W[i];if(w<0.001){if(KE){x+=(kx0-x)*KE;y+=(kx1-y)*KE;z+=(kx2-z)*KE;}continue;}
+        if(!W&&k!==kxi)continue;let KE=0,kx0=0,kx1=0,kx2=0;if(k===kxi){KE=kxMap(KX,i,x,y,z);if(KE){if(!KX.mode&&KE===1)kxPush(KX,i);kx0=KXO[0];kx1=KXO[1];kx2=KXO[2];if(KE>=0.999||!W){const c=Math.cos(KXO[3]),s=Math.sin(KXO[3]),t=ny;x=kx0;y=kx1;z=kx2;ny=t*c-nz*s;nz=t*s+nz*c;continue;}}}if(!W)continue;const w=W[i];if(w<0.001){if(KE){x+=(kx0-x)*KE;y+=(kx1-y)*KE;z+=(kx2-z)*KE;}if(PQ&&PQ[k]&&PQ[k].ix[i]>=0){/* lo que se queda con la proximal también puede tocar la media al girar */KXO[0]=x;KXO[1]=y;KXO[2]=z;pqPush(PQ[k],i,opsM[k],CS[k*2],CS[k*2+1]);x=KXO[0];y=KXO[1];z=KXO[2];}continue;}
         if(FIB&&FIB[k]){const o=opsM[k],F=FIB[k],c=Math.cos(o.ang),s=Math.sin(o.ang),kx=o.ax.x,ky=o.ax.y,kz=o.ax.z,vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z;let d=kx*vx+ky*vy+kz*vz;
           const rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c)+o.p.x,ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c)+o.p.y,rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c)+o.p.z,q=ACH?Math.pow(w,10):w*w*w;
           const tx=x+w*F[0],ty=y+w*F[1],tz=z+w*F[2];x=tx+(rx-tx)*q;y=ty+(ry-ty)*q;z=tz+(rz-tz)*q;
@@ -4383,7 +4399,8 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
         let rx=vx*c+(ky*vz-kz*vy)*s+kx*d*(1-c),ry=vy*c+(kz*vx-kx*vz)*s+ky*d*(1-c),rz=vz*c+(kx*vy-ky*vx)*s+kz*d*(1-c);
         if(LIN){x=x+(rx+o.p.x-x)*w;y=y+(ry+o.p.y-y)*w;z=z+(rz+o.p.z-z)*w;}else{x=rx+o.p.x;y=ry+o.p.y;z=rz+o.p.z;}if(o.tr){x+=o.tr.x*w;y+=o.tr.y*w;z+=o.tr.z*w;}if(KE){x+=(kx0-x)*KE;y+=(kx1-y)*KE;z+=(kx2-z)*KE;}
         /* la normal gira según el peso (también en la interpolación lineal): si no, el tejido poco ponderado se sombrea como si hubiera girado entero */let cn=c,sn=s;if(LIN){const tn=o.ang*w;cn=Math.cos(tn);sn=Math.sin(tn);}d=kx*nx+ky*ny+kz*nz;rx=nx*cn+(ky*nz-kz*ny)*sn+kx*d*(1-cn);ry=ny*cn+(kz*nx-kx*nz)*sn+ky*d*(1-cn);rz=nz*cn+(kx*ny-ky*nx)*sn+kz*d*(1-cn);nx=rx;ny=ry;nz=rz;
-        if(PX&&PX.k===k){KXO[0]=x;KXO[1]=y;KXO[2]=z;for(let b=0;b<PX.F.length;b++)sdfPush(PX.F[b],PX.B[b][i],0.005);x=KXO[0];y=KXO[1];z=KXO[2];}}
+        if(PX&&PX.k===k){KXO[0]=x;KXO[1]=y;KXO[2]=z;for(let b=0;b<PX.F.length;b++)sdfPush(PX.F[b],PX.B[b][i],0.005);x=KXO[0];y=KXO[1];z=KXO[2];}
+        if(PQ&&PQ[k]&&PQ[k].ix[i]>=0){KXO[0]=x;KXO[1]=y;KXO[2]=z;pqPush(PQ[k],i,o,CS[k*2],CS[k*2+1]);x=KXO[0];y=KXO[1];z=KXO[2];}}
       if(SL&&SL.k===opsM.length-1){const g=SL.g[i];x+=g*SL.v[0];y+=g*SL.v[1];z+=g*SL.v[2];}
       if(FP&&!RX&&FP.k===opsM.length){forePush(FP,i,x,y,z);x=KXO[0];y=KXO[1];z=KXO[2];}
       P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z;N[i*3]=nx;N[i*3+1]=ny;N[i*3+2]=nz;}
