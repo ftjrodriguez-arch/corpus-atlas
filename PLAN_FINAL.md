@@ -55,6 +55,8 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B4.2 | W1 sin resolver: cadera de lado en escritorio, caja del ATFL de lado, «Vértebra L5» tras el ala ilíaca; hombro y rodilla con cámara quieta | ⬜ |
 | B4.3 | Rendimiento en móvil lento (5.1): primera imagen 21 s con CPU ×6 | ⬜ |
 | B4.6 | Esquirlas blancas sueltas sobre el acetábulo en los cuerpos izquierdos (visto en la auditoría de B3) | ⬜ |
+| B4.7 | Huecos antiguos de la piel en el codo y la muñeca (vistos en SUPERVISION_B36, sección B3.8) | ⬜ |
+| B4.8 | picos.js: artefacto intermitente (estado de la postura anterior) que suma picos del retináculo a posturas del brazo; vigilar o aislar cada postura | ⬜ |
 | B4.5 | Petición 404 de `m2/importado.txt` (sistema «importado», sin archivo) en los cinco idiomas: crear el archivo vacío o no pedirlo | ⬜ |
 | B4.4 | Prueba en un móvil real (5.5) y voz real de los tráileres (5.2) | 👤 |
 
