@@ -38,7 +38,7 @@ const visE=()=>VIS_IDS[VIS.eye];
 function visFront(){const el=document.getElementById('visPanel');if(el)el.hidden=false;}
 function visOpen(){if(VIS.on){visFront();return;}
   if(BODY==='vh'){toast(VT('La escena de la visión usa el cuerpo del hombre: cambia a «Hombre».','The vision scene uses the male body: switch to "Man".'));return;}
-  try{if(typeof VIA!=='undefined'&&VIA.on)viaClose();}catch(e){}try{if(typeof PCR!=='undefined'&&PCR.on)pcrClose();}catch(e){}try{if(typeof WIL!=='undefined'&&WIL.on)wilClose();}catch(e){}try{if(typeof MED!=='undefined'&&MED.on)medClose();}catch(e){}try{if(typeof ENC!=='undefined'&&ENC.on)encClose();}catch(e){}
+  try{if(typeof VIA!=='undefined'&&VIA.on)viaClose();}catch(e){}try{if(typeof PCR!=='undefined'&&PCR.on)pcrClose();}catch(e){}try{if(typeof WIL!=='undefined'&&WIL.on)wilClose();}catch(e){}try{if(typeof MED!=='undefined'&&MED.on)medClose();}catch(e){}try{if(typeof ENC!=='undefined'&&ENC.on)encClose();}catch(e){}try{if(typeof CAL!=='undefined'&&CAL.on)calClose();}catch(e){}
   try{if(typeof amStop==='function')amStop();}catch(e){}
   VIS.on=true;document.body.classList.add('vison');if(isPhone()){VIS.sheet0=sheetState;setSheet('mini');}
   VIS.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),iso:[isoSet,isoOnly],hid:new Set(hiddenIds),sel:selected&&selected.m};

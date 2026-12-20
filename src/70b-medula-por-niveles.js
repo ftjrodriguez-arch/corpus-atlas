@@ -64,7 +64,7 @@ function medBuild(){const s=SYS.nervioso_central;if(!MED.geo||!s||s.state!=='loa
 function medOpen(){if(MED.on){medFront();return;}
   try{if(typeof VIA!=='undefined'&&VIA.on)viaClose();}catch(e){}
   try{if(typeof PCR!=='undefined'&&PCR.on)pcrClose();}catch(e){}
-  try{if(typeof ENC!=='undefined'&&ENC.on)encClose();}catch(e){}try{if(typeof VIS!=='undefined'&&VIS.on)visClose();}catch(e){}try{if(typeof amStop==='function')amStop();}catch(e){}
+  try{if(typeof ENC!=='undefined'&&ENC.on)encClose();}catch(e){}try{if(typeof VIS!=='undefined'&&VIS.on)visClose();}catch(e){}try{if(typeof CAL!=='undefined'&&CAL.on)calClose();}catch(e){}try{if(typeof amStop==='function')amStop();}catch(e){}
   MED.on=true;document.body.classList.add('medon');if(isPhone()){MED.sheet0=sheetState;setSheet('mini');}/* teléfono: la hoja inferior baja a su barra para no tapar la ventana 2D ni el selector */
   MED.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),iso:[isoSet,isoOnly],hid:new Set(hiddenIds),sel:selected&&selected.m};
   const p=medData();SYS.nervioso_central.on=true;SYS.oseo.on=true;const l=loadSys('nervioso_central');

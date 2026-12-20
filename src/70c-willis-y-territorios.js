@@ -199,7 +199,7 @@ function wilBrain(){return Object.keys(WIL.R).filter(id=>byId[id]);}
 function wilOpen(){if(WIL.on){const el=document.getElementById('wilPanel');if(el)el.hidden=false;return;}
   try{if(typeof VIA!=='undefined'&&VIA.on)viaClose();}catch(e){}
   try{if(typeof PCR!=='undefined'&&PCR.on)pcrClose();}catch(e){}
-  try{if(typeof ENC!=='undefined'&&ENC.on)encClose();}catch(e){}try{if(typeof VIS!=='undefined'&&VIS.on)visClose();}catch(e){}try{if(typeof amStop==='function')amStop();}catch(e){}try{if(typeof MED!=='undefined'&&MED.on)medClose();}catch(e){}
+  try{if(typeof ENC!=='undefined'&&ENC.on)encClose();}catch(e){}try{if(typeof VIS!=='undefined'&&VIS.on)visClose();}catch(e){}try{if(typeof CAL!=='undefined'&&CAL.on)calClose();}catch(e){}try{if(typeof amStop==='function')amStop();}catch(e){}try{if(typeof MED!=='undefined'&&MED.on)medClose();}catch(e){}
   WIL.on=true;document.body.classList.add('wilon');if(isPhone()){WIL.sheet0=sheetState;setSheet('mini');}
   WIL.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),iso:[isoSet,isoOnly],hid:new Set(hiddenIds),sel:selected&&selected.m};
   SYS.nervioso_central.on=true;SYS.arterial.on=true;

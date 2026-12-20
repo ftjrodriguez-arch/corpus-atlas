@@ -70,6 +70,7 @@ const PARTES = [
   ['70e-vias-nerviosas.js', '/* ◆ vías nerviosas por niveles'],
   ['70f-partes-del-encefalo.js', '/* ◆ partes del encéfalo'],
   ['70g-vision.js', '/* ◆ visión: del ojo a la corteza'],
+  ['70h-calloso.js', '/* ◆ cuerpo calloso y comisuras'],
   ['71-tras-los-modulos.js', '/* ◆ fin de los módulos de articulaciones */'],
   ['80-app-instalable.html', '</script>\n\n<style>'],
 ];

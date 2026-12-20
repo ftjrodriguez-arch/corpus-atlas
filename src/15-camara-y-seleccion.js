@@ -60,7 +60,8 @@ function refreshState(m){const u=m.userData;const st=u.sel&&u.ghost?'ghost':u.se
 function select(m,point){
   if(m&&typeof PCR!=='undefined'&&PCR.on&&pcrPick(m))return;/* B11.8: con los pares craneales abiertos, tocar un nervio elige su par */
   if(m&&typeof WIL!=='undefined'&&WIL.on&&wilPick(m))return;
-  if(m&&typeof VIS!=='undefined'&&VIS.on&&visPick(m,point))return;/* B12.5: con la visión abierta, tocar una pieza muestra su ficha o corta la vía */
+  if(m&&typeof VIS!=='undefined'&&VIS.on&&visPick(m,point))return;
+  if(m&&typeof CAL!=='undefined'&&CAL.on&&calPick(m,point))return;/* B11.2: con el cuerpo calloso abierto, tocar una pieza muestra su ficha *//* B12.5: con la visión abierta, tocar una pieza muestra su ficha o corta la vía */
   if(m&&typeof ENC!=='undefined'&&ENC.on&&encPick(m))return;/* B11.1: con las partes del encéfalo abiertas, tocar una pieza muestra su ficha o responde a la pregunta *//* B11.9: con el polígono de Willis abierto, tocar una arteria muestra su territorio u ocluye */
   if(m&&!INFO_REQ)loadInfoMain();
   stopTools();clearLm();

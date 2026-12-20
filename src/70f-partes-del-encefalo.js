@@ -139,7 +139,7 @@ function encBuild(){const k=encSys(),cls={},byG={};
   for(const id in cls){const m=byId[id];m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),g=cls[id][0][0];if(g==='lob'||g==='tro'||g==='cer')bb.union(b);if(g==='tal')tb.union(b);if(g==='bas'||g==='tal')cb.union(b);}
   ENC.bb=bb;ENC.c=bb.getCenter(new V3());ENC.tc=tb.isEmpty()?ENC.c.clone():tb.getCenter(new V3());ENC.cc=cb.isEmpty()?ENC.c.clone():cb.getCenter(new V3());}
 function encOpen(){if(ENC.on){const el=document.getElementById('encPanel');if(el)el.hidden=false;return;}
-  try{if(typeof VIA!=='undefined'&&VIA.on)viaClose();}catch(e){}try{if(typeof PCR!=='undefined'&&PCR.on)pcrClose();}catch(e){}try{if(typeof MED!=='undefined'&&MED.on)medClose();}catch(e){}try{if(typeof WIL!=='undefined'&&WIL.on)wilClose();}catch(e){}try{if(typeof VIS!=='undefined'&&VIS.on)visClose();}catch(e){}
+  try{if(typeof VIA!=='undefined'&&VIA.on)viaClose();}catch(e){}try{if(typeof PCR!=='undefined'&&PCR.on)pcrClose();}catch(e){}try{if(typeof MED!=='undefined'&&MED.on)medClose();}catch(e){}try{if(typeof WIL!=='undefined'&&WIL.on)wilClose();}catch(e){}try{if(typeof VIS!=='undefined'&&VIS.on)visClose();}catch(e){}try{if(typeof CAL!=='undefined'&&CAL.on)calClose();}catch(e){}
   try{if(typeof amStop==='function')amStop();}catch(e){}
   ENC.on=true;document.body.classList.add('encon');if(isPhone()){ENC.sheet0=sheetState;setSheet('mini');}
   ENC.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),iso:[isoSet,isoOnly],hid:new Set(hiddenIds),sel:selected&&selected.m};
