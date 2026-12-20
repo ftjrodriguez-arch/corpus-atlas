@@ -46,6 +46,7 @@ h2{margin:0 0 2px;font-size:17px}
 #paso .ci{display:block;margin-top:4px;color:#94a3b8;font-size:12px}
 #ints{margin:6px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 #ints .lab{font-size:12px;color:#fcd34d;font-weight:700}
+#lista{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}#lista .lab{font-size:12px;color:#c4b5fd;font-weight:700}#lista .chip{padding:2px 7px;font-size:12px;min-height:26px}
 #chart{display:block;width:100%;height:96px;margin:6px 0 2px;border:1px solid #334155;border-radius:8px;background:#0f172a}
 #chartT{font-size:11.5px;color:#94a3b8}
 @media (max-width:1000px){
@@ -80,22 +81,22 @@ const T={
 es:{ttl:'Sinapsis',esc:'Esquema ampliado y NO a escala: tamaños, formas y proporciones son ilustrativos (sin cifras de tamaño).',esc2:'Esquema NO a escala',carga:'Cargando la sinapsis…',
  pend:'Contenido clínico pendiente de revisión profesional (anatomista o fisioterapeuta). Educativo; no sustituye el diagnóstico.',
  src:'Mallas modeladas con Blender (tools/neuro/sinapsis.py): sin primitivas. PRO = Prometheus, Neuroanatomía (página impresa); CHI = Chicharro, Fisiología del ejercicio (página del PDF). Referencias externas: solo se comprobó el resumen de cada una.',
- cl:'Clínica',nolab:'Toca un rótulo o una estructura para ver su ficha.',atras:'◀ Atrás',paso:'Paso ▶',play:'▶ Reproducir',pausa:'⏸ Pausa',lento:'Lento',
+ lista:'Todas las estructuras',nocuant:'Esquema no cuantitativo: la placa tiene factor de seguridad ×3 (CHI pág. PDF 62); perder receptores no basta por sí solo para bloquearla.',cl:'Clínica',nolab:'Toca un rótulo o una estructura para ver su ficha.',atras:'◀ Atrás',paso:'Paso ▶',play:'▶ Reproducir',pausa:'⏸ Pausa',lento:'Lento',
  views:['Sinapsis química','Placa motora','Sinapsis eléctrica'],modo:'Tipo de sinapsis',exc:'Excitadora',inh:'Inhibidora',
- intl:'Qué le pasa a la sinapsis',chT:'Potencial postsináptico local (esquema, sin cifras)',chE:'excitador (PPSE)',chI:'inhibidor (PPSI)',chN:'tiempo →',
+ intl:'Qué le pasa a la sinapsis',chT:'Potencial postsináptico local (esquema, sin cifras)',chE:'excitador (PEPS/PPSE)',chI:'inhibidor (PIPS/PPSI)',chN:'tiempo →',
  ints:{nor:'Normal',bot:'Toxina botulínica',isrs:'Inhibidor de la recaptación (ISRS)',tet:'Toxina del tétanos',mias:'Miastenia grave',cur:'Curare',ache:'Inhibidor de la acetilcolinesterasa'},
  pasos:{
  1:[['Llega el potencial de acción','El potencial de acción recorre el axón hasta el botón terminal, el segmento transmisor de la neurona (PRO p. 292 A). Lo que se ilumina es la despolarización que avanza; la velocidad es didáctica, no una medida.','PRO p. 292 A'],
-    ['Se abren los canales de calcio','El impulso aumenta la permeabilidad del botón al calcio iónico; el ion entra y es la señal molecular que desencadena la exocitosis de las vesículas (CHI pág. PDF 59). Que sean canales de Ca²⁺ dependientes del voltaje, junto a las vesículas, lo describe Südhof 2013 (Neuron 80:675, PMC3866025: solo se comprobó el resumen); los libros del usuario no los nombran: sin confirmar.','CHI pág. PDF 59 · canales: sin confirmar'],
-    ['Las vesículas se acoplan (SNARE)','Las vesículas con neurotransmisor se concentran frente a la zona activa de la membrana (CHI pág. PDF 59). El acoplamiento y la fusión por el complejo SNARE, con la sinaptotagmina como sensor de Ca²⁺, no constan en los libros del usuario: sin confirmar (ver Südhof 2013, PMC3866025; la bibliografía de CHI, pág. PDF 64, cita a Südhof, Nature 1995). Las cintas en hélice son un esquema, sin estructura atómica.','SNARE: sin confirmar'],
+    ['Se abren los canales de calcio','El impulso aumenta la permeabilidad del botón al calcio iónico; el ion entra y es la señal molecular que desencadena la exocitosis de las vesículas (CHI pág. PDF 59). Südhof 2013 (Neuron 80:675, PMC3866025; solo se comprobó el resumen) trata la liberación de vesículas; el tipo de canal (dependiente del voltaje, junto a las vesículas) no consta en los libros del usuario: sin confirmar.','CHI pág. PDF 59 · canales: sin confirmar'],
+    ['Las vesículas se acoplan (SNARE)','Las vesículas con neurotransmisor se concentran frente a la entrada de los pliegues sinápticos (placa motora; CHI pág. PDF 59). La «zona activa» como estructura del dibujo: sin confirmar. El acoplamiento y la fusión por el complejo SNARE, con la sinaptotagmina como sensor de Ca²⁺, no constan en los libros del usuario: sin confirmar (ver Südhof 2013, PMC3866025; la bibliografía de CHI, pág. PDF 64, cita a Südhof, Nature 1995). Las cintas en hélice son un esquema, sin estructura atómica.','SNARE: sin confirmar'],
     ['Fusión y liberación','Las membranas de la vesícula y del botón se fusionan y el transmisor sale por exocitosis a la hendidura sináptica (CHI pág. PDF 59; PRO p. 293 D). Cada escalón de liberación corresponde a una vesícula, un cuanto (CHI pág. PDF 60). El poro en omega y el aplanamiento de la vesícula son un esquema.','CHI pág. PDF 59-60 · PRO p. 293 D'],
     ['Unión a los receptores','El transmisor difunde por la hendidura hasta sus receptores en la membrana postsináptica (PRO p. 293 D). Ionotrópico: el receptor es un canal que se abre al unirse el transmisor (el nicotínico lo es, CHI pág. PDF 61). Metabotrópico: receptor acoplado a una proteína G que actúa sobre otro canal; no consta en los libros del usuario: sin confirmar.','PRO p. 293 D · CHI pág. PDF 61 · metabotrópico: sin confirmar'],
-    ['Potencial postsináptico','El potencial de membrana local sube (potencial postsináptico excitador, PPSE) o baja (inhibidor, PPSI) (PRO p. 292 A). Una motoneurona recibe unos 5 000-10 000 botones: la suma espacial y temporal decide si dispara un potencial de acción desde el cono axónico (CHI pág. PDF 67). Qué iones fluyen en un PPSI no consta en los libros: sin confirmar.','PRO p. 292 A · CHI pág. PDF 67'],
-    ['Terminación: recaptación y degradación','El transmisor se elimina para acabar la señal: se recapta o se degrada. Los astrocitos captan el transmisor sobrante (PRO p. 294 A) y la colina se recapta en el terminal (CHI pág. PDF 61). Los transportadores del dibujo son un esquema.','PRO p. 294 A · CHI pág. PDF 61']],
+    ['Potencial postsináptico','El potencial de membrana local sube (potencial postsináptico excitador: PEPS/PIPS en el libro, PPSE/PPSI aquí) o baja (inhibidor, PPSI = PIPS) (PRO p. 292 A). Una motoneurona recibe unos 5 000-10 000 botones: la suma espacial y temporal decide si dispara un potencial de acción desde el cono axónico (CHI pág. PDF 67). Qué iones fluyen en un PPSI no consta en los libros: sin confirmar.','PRO p. 292 A · CHI pág. PDF 67'],
+    ['Terminación: recaptación','El transmisor se elimina para acabar la señal: se recapta (los astrocitos captan el transmisor sobrante, PRO p. 294 A). La degradación enzimática consta solo para la acetilcolina (acetilcolinesterasa; la colina se recapta en el terminal, CHI pág. PDF 61): es la vista de la placa motora. Las partículas que entran en los transportadores del dibujo son un esquema.','PRO p. 294 A · CHI pág. PDF 61']],
  2:[['Llega el potencial de acción','La fibra nerviosa motora, grande y mielinizada, nace en las motoneuronas del asta anterior; cerca de la unión pierde la mielina y se divide en botones terminales (CHI pág. PDF 59). El impulso llega al terminal.','CHI pág. PDF 59'],
     ['Entra el calcio','El impulso aumenta la permeabilidad de los botones terminales al calcio iónico, que entra y desencadena la exocitosis (CHI pág. PDF 59). Los canales de Ca²⁺ dependientes del voltaje no se nombran en los libros: sin confirmar (Südhof 2013, PMC3866025).','CHI pág. PDF 59 · canales: sin confirmar'],
     ['Las vesículas con acetilcolina se acoplan','Las vesículas, claras y pequeñas, con acetilcolina, se concentran frente a la entrada de los pliegues sinápticos (CHI pág. PDF 59). El complejo SNARE no consta en los libros del usuario: sin confirmar; las cintas en hélice son un esquema.','CHI pág. PDF 59 · SNARE: sin confirmar'],
-    ['Se libera la acetilcolina','Se fusionan las membranas vesicular y celular y se libera acetilcolina a la hendidura (CHI pág. PDF 59). Cada impulso libera unas 60 vesículas, con unas 10 000 moléculas de transmisor (CHI pág. PDF 62). En el dibujo hay tres vesículas: esquema.','CHI pág. PDF 59, 62'],
+    ['Se libera la acetilcolina','Se fusionan las membranas vesicular y celular y se libera acetilcolina a la hendidura (CHI pág. PDF 59). Cada impulso libera unas 60 vesículas, con unas 10 000 moléculas de transmisor (CHI pág. PDF 62). En el dibujo hay tres vesículas: esquema. Con toxina botulínica este paso no ocurre.','CHI pág. PDF 59, 62'],
     ['La acetilcolina se une al receptor nicotínico','La acetilcolina difunde por la matriz de glucoproteínas hasta sus receptores, agrupados en las crestas de los pliegues (CHI pág. PDF 59). Son canales ionotrópicos de cinco subunidades, dos α; hacen falta dos moléculas para abrir el canal, que deja pasar Na⁺, K⁺ y Ca²⁺ (CHI pág. PDF 61).','CHI pág. PDF 59-61'],
     ['Potencial de placa','La entrada de cargas positivas crea el potencial de placa, que despolariza la fibra hasta su nivel de disparo y genera un potencial de acción que inicia la contracción (CHI pág. PDF 61). Cada impulso causa un potencial tres veces mayor que el necesario (factor de seguridad, CHI pág. PDF 62).','CHI pág. PDF 61-62'],
     ['Degradación y recaptación de la colina','La acetilcolina se elimina en muy pocos milisegundos por la acetilcolinesterasa, anclada al colágeno de la hendidura: la hidroliza en colina y acetato, y el terminal recapta la colina (CHI pág. PDF 61). Así el músculo no se excita de nuevo con el mismo impulso.','CHI pág. PDF 61-62']],
@@ -105,10 +106,10 @@ es:{ttl:'Sinapsis',esc:'Esquema ampliado y NO a escala: tamaños, formas y propo
  fi:{
   q:{boton:['Botón presináptico','Bulbo terminal del axón: segmento transmisor, con las vesículas que contienen el neurotransmisor (PRO p. 292 A y p. 293 D). Se dibuja cortado para ver el interior.'],
      ves:['Vesículas de reserva','Vesículas con neurotransmisor del botón (PRO p. 293 D). Su reparto y su número son un esquema.'],
-     vesd:['Vesícula acoplada','Vesícula frente a la zona activa, lista para fusionarse (CHI pág. PDF 59). Membrana dibujada con irregularidad; no a escala.'],
+     vesd:['Vesícula acoplada','Vesícula frente a la membrana presináptica, lista para fusionarse (se concentran frente a la entrada de los pliegues sinápticos en la placa motora, CHI pág. PDF 59). Membrana dibujada con irregularidad; no a escala.'],
      snare:['Complejo SNARE (esquema)','Cuatro cintas retorcidas que acercan la vesícula a la membrana. Sin estructura atómica y sin confirmar en los libros del usuario (Südhof 2013, PMC3866025); las proteínas reales son otra escena.'],
      ca:['Canales de Ca²⁺','Por ellos entra el calcio, señal que desencadena la exocitosis (CHI pág. PDF 59). Que sean dependientes del voltaje y su posición junto a las vesículas: sin confirmar (Südhof 2013, PMC3866025).'],
-     za:['Zona activa','Zona de la membrana presináptica frente a la que se concentran las vesículas (CHI pág. PDF 59, descrita frente a la entrada de los pliegues en la placa). Su forma densa es un esquema, sin confirmar.'],
+     za:['Zona activa (sin confirmar)','Las vesículas se concentran frente a la entrada de los pliegues sinápticos (placa motora; CHI pág. PDF 59). La «zona activa» como estructura densa de la membrana presináptica no consta en los libros: sin confirmar; su forma es un esquema.'],
      mito:['Mitocondrias','Orgánulos del botón (esquema). Presencia en el botón: sin confirmar en estos libros; las mitocondrias se concentran en los nodos de Ranvier (PRO p. 294 B).'],
      axon:['Axón','Segmento conductor: lleva el potencial de acción al botón terminal (PRO p. 292 A).'],
      ri:['Receptor ionotrópico','Receptor que es un canal: se abre al unirse el transmisor y deja pasar iones (el nicotínico, CHI pág. PDF 61). Cinco lóbulos (subunidades) en el dibujo; el número de subunidades de este receptor genérico es esquema.'],
@@ -126,8 +127,8 @@ es:{ttl:'Sinapsis',esc:'Esquema ampliado y NO a escala: tamaños, formas y propo
      vesd:['Vesícula con acetilcolina','Se concentran frente a la entrada de los pliegues sinápticos (CHI pág. PDF 59); cada una es un cuanto de acetilcolina (CHI pág. PDF 60).'],
      snare:['Complejo SNARE (esquema)','Cintas en hélice que acercan la vesícula: sin confirmar en los libros del usuario (Südhof 2013, PMC3866025); sin estructura atómica.'],
      ca:['Canales de Ca²⁺','El calcio que entra por la mayor permeabilidad del botón desencadena la exocitosis (CHI pág. PDF 59). El tipo de canal: sin confirmar.'],
-     za:['Zonas activas','Zonas del terminal frente a las que se concentran las vesículas (CHI pág. PDF 59). Forma y número del dibujo: esquema.'],
-     rn:['Receptor nicotínico de acetilcolina','Canal ionotrópico de cinco subunidades (dos α idénticas, más β, δ y γ); cada α une una acetilcolina y hacen falta las dos para abrirlo; pasan Na⁺, K⁺ y Ca²⁺ (CHI pág. PDF 61). Hay unos 15-40 millones por placa (CHI pág. PDF 62); se agrupan en las crestas de los pliegues (CHI pág. PDF 59).'],
+     za:['Zonas frente a los pliegues (sin confirmar)','Las vesículas se concentran frente a la entrada de los pliegues sinápticos (CHI pág. PDF 59). El engrosamiento denso del terminal que las acompaña («zona activa») no consta en los libros: sin confirmar; forma y número del dibujo: esquema.'],
+     rn:['Receptor nicotínico de acetilcolina','Canal ionotrópico de cinco subunidades (dos α idénticas, más β, δ y γ); cada α une una acetilcolina y hacen falta las dos para abrirlo; pasan Na⁺, K⁺ y Ca²⁺ (CHI pág. PDF 61). Su número por placa: «10⁷ a 10⁸» (CHI pág. PDF 61, lectura de OCR dudosa) frente a «15 a 40 millones» (CHI pág. PDF 62): los dos valores constan y no coinciden; se agrupan en las crestas de los pliegues (CHI pág. PDF 59).'],
      ache:['Acetilcolinesterasa','Enzima abundante en la hendidura, anclada a moléculas de colágeno; hidroliza la acetilcolina en colina y acetato en muy pocos milisegundos (CHI pág. PDF 61).'],
      lb:['Lámina basal','La hendidura contiene una sustancia amorfa rica en glucoproteínas (CHI pág. PDF 59); la lámina basal y el anclaje de la enzima aparecen en la figura 2.10 de CHI (pág. PDF 60). No se dan cifras de anchura.'],
      musc:['Membrana de la fibra muscular','Bajo el terminal la membrana se engrosa e invagina en pliegues sinápticos, que aumentan el área donde actúa el neurotransmisor (CHI pág. PDF 59).'],
@@ -140,35 +141,35 @@ es:{ttl:'Sinapsis',esc:'Esquema ampliado y NO a escala: tamaños, formas y propo
      axon:['Axón','Lleva el potencial de acción a la célula presináptica (PRO p. 292 A).'],
      mito:['Mitocondrias','Orgánulos de la célula (esquema); su presencia en este dibujo es sin confirmar en los libros del usuario.']}},
  clin:{
-  1:['Fármacos y toxinas en la sinapsis','«Un gran número de medicamentos y toxinas actúan sobre la transmisión sináptica (antidepresivos, relajantes musculares, gases tóxicos, toxina botulínica)» (PRO p. 293 D). Elige abajo qué le pasa a la sinapsis.'],
+  1:['Fármacos y toxinas en la sinapsis','«Existe un gran número de medicamentos y toxinas que actúan sobre la transmisión sináptica (antidepresivos, relajantes musculares, gases tóxicos, toxina botulínica)» (PRO p. 293 D). Elige abajo qué le pasa a la sinapsis.'],
   2:['Placa motora','La unión neuromuscular es una sinapsis muy estudiada como modelo de transmisión química (CHI pág. PDF 59). Tiene un factor de seguridad elevado (CHI pág. PDF 62). Elige abajo qué le pasa a la sinapsis: miastenia, toxina botulínica, curare o inhibidor de la acetilcolinesterasa.'],
   3:['Sin cuadro clínico en los libros','Los libros del usuario no describen sinapsis eléctricas ni cuadros clínicos asociados: sin confirmar.']},
  int:{
-  bot:['Toxina botulínica','Bloquea la liberación de acetilcolina por los terminales nerviosos; la forma más común de botulismo es por ingestión de toxinas en alimentos contaminados (CHI pág. PDF 62). Se cita entre las toxinas que actúan en la sinapsis (PRO p. 293 D) y su uso para inhibir pasajeramente los músculos de la mímica (PRO p. 78). En la imagen: las vesículas se acoplan pero no se fusionan y la hendidura queda vacía; el corte de las proteínas SNARE por la toxina y la parálisis flácida que produce no constan en los libros: sin confirmar.'],
-  isrs:['Inhibidores de la recaptación de serotonina','Las sustancias que aumentan la serotonina, como los inhibidores de la recaptación neuronal de serotonina (p. ej. fluoxetina), elevan su concentración en el SNC (CHI pág. PDF 788); los antidepresivos actúan sobre la transmisión sináptica (PRO p. 293 D). En la imagen: transportador bloqueado (gris) y el transmisor persiste en la hendidura. Su efecto sobre el potencial postsináptico: sin confirmar.'],
-  tet:['Tétanos','La toxina del tétanos inhibe la liberación de glicina por las células de Renshaw: se anula la inhibición de la motoneurona y se producen contracciones tetánicas (PRO p. 401). En la imagen (sinapsis inhibidora): no hay liberación, la hendidura queda vacía y no hay PPSI. El mecanismo molecular de la toxina no consta en los libros: sin confirmar.'],
-  mias:['Miastenia grave','Los músculos esqueléticos son débiles y se cansan con facilidad: se forman anticuerpos circulantes contra los receptores nicotínicos de acetilcolina, que destruyen algunos y eliminan otros por endocitosis (CHI pág. PDF 62). En la imagen: faltan receptores (tres de seis), los que quedan llevan anticuerpos y el potencial de placa es menor. Si el paciente muere por parálisis de los músculos respiratorios en casos graves, lo dice el mismo texto (CHI pág. PDF 62).'],
+  bot:['Toxina botulínica','Bloquea la liberación de acetilcolina en la placa motora (terminal colinérgico); la forma más común de botulismo es por ingestión de toxinas en alimentos contaminados (CHI pág. PDF 62). Se cita entre las toxinas que actúan en la sinapsis (PRO p. 293 D) y su uso para inhibir pasajeramente los músculos de la mímica (PRO p. 78). En la imagen (placa motora): las vesículas se acoplan pero no se fusionan y la hendidura queda vacía; el corte de las proteínas SNARE por la toxina y la parálisis flácida que produce no constan en los libros: sin confirmar.'],
+  isrs:['Inhibidores de la recaptación de serotonina','Los inhibidores de la recaptación neuronal de serotonina (p. ej. fluoxetina) son sustancias que aumentan la serotonina (definición en CHI pág. PDF 788). Hipótesis (no hecho): un aumento de serotonina central podría causar fatiga; la fluoxetina no aumentó el tiempo de resistencia en humanos (Meeusen 2001, citado en CHI pág. PDF 788). Los antidepresivos actúan sobre la transmisión sináptica (PRO p. 293 D). En la imagen: transportador bloqueado (gris) y el transmisor persiste en la hendidura. Su efecto sobre el potencial postsináptico: sin confirmar.'],
+  tet:['Tétanos','La toxina del tétanos inhibe la liberación de glicina por las células de Renshaw: se anula la inhibición de la motoneurona y se producen contracciones tetánicas (PRO p. 401). En la imagen (sinapsis inhibidora de glicina, vesículas turquesa, toxina violeta; el SNARE queda entero, a diferencia de la botulínica): no hay liberación, la hendidura queda vacía y no hay PPSI. La botulínica actúa en la placa motora (acetilcolina), el tétanos en la sinapsis inhibidora (glicina). El mecanismo molecular de la toxina no consta en los libros: sin confirmar.'],
+  mias:['Miastenia grave','Los músculos esqueléticos son débiles y se cansan con facilidad: se forman anticuerpos circulantes contra los receptores nicotínicos de acetilcolina, que destruyen algunos y eliminan otros por endocitosis (CHI pág. PDF 62). En la imagen: faltan receptores (tres de seis), los que quedan llevan anticuerpos y el potencial de placa es menor. Esquema no cuantitativo: la placa tiene un factor de seguridad ×3 (CHI pág. PDF 62), así que perder receptores no basta por sí solo para bloquearla. Si el paciente muere por parálisis de los músculos respiratorios en casos graves, lo dice el mismo texto (CHI pág. PDF 62).'],
   cur:['Curare','El curare y las sustancias curariformes evitan el paso de impulsos de la placa al músculo porque bloquean la acción de la acetilcolina sobre su receptor (CHI pág. PDF 62). En la imagen: el bloqueante (gris) ocupa el receptor; la acetilcolina llega y el canal no se abre.'],
   ache:['Inhibidores de la acetilcolinesterasa','La neostigmina, la fisostigmina y el diisopropil fluorofosfato inactivan la acetilcolinesterasa: la acetilcolina se acumula y produce estimulación repetida de la fibra y espasmo, incluso con pocos impulsos (CHI pág. PDF 62-63). En la imagen: enzima bloqueada (oscura), acetilcolina que persiste y receptores abiertos. La metacolina, el carbacol y la nicotina tampoco los destruye la enzima (CHI pág. PDF 62).']}},
 en:{ttl:'Synapse',esc:'Magnified schematic, NOT to scale: sizes, shapes and proportions are illustrative (no size figures).',esc2:'Schematic, NOT to scale',carga:'Loading the synapse…',
  pend:'Clinical content pending professional review (anatomist or physical therapist). Educational; not a diagnosis.',
  src:'Meshes modelled in Blender (tools/neuro/sinapsis.py): no primitives. PRO = Prometheus, Neuroanatomy (printed page); CHI = Chicharro, Exercise physiology (PDF page). External references: only each abstract was checked.',
- cl:'Clinical',nolab:'Tap a label or a structure to see its card.',atras:'◀ Back',paso:'Step ▶',play:'▶ Play',pausa:'⏸ Pause',lento:'Slow',
+ lista:'All structures',nocuant:'Non-quantitative schematic: the end plate has a safety factor of ×3 (CHI PDF p. 62); losing receptors alone is not enough to block it.',cl:'Clinical',nolab:'Tap a label or a structure to see its card.',atras:'◀ Back',paso:'Step ▶',play:'▶ Play',pausa:'⏸ Pause',lento:'Slow',
  views:['Chemical synapse','Motor end plate','Electrical synapse'],modo:'Type of synapse',exc:'Excitatory',inh:'Inhibitory',
  intl:'What happens to the synapse',chT:'Local postsynaptic potential (schematic, no figures)',chE:'excitatory (EPSP)',chI:'inhibitory (IPSP)',chN:'time →',
  ints:{nor:'Normal',bot:'Botulinum toxin',isrs:'Reuptake inhibitor (SSRI)',tet:'Tetanus toxin',mias:'Myasthenia gravis',cur:'Curare',ache:'Acetylcholinesterase inhibitor'},
  pasos:{
  1:[['The action potential arrives','The action potential runs along the axon to the end bouton, the transmitting segment of the neuron (PRO p. 292 A). What lights up is the advancing depolarisation; the speed is didactic, not a measurement.','PRO p. 292 A'],
-    ['Calcium channels open','The impulse raises the bouton\'s permeability to calcium; the ion enters and is the molecular signal that triggers vesicle exocytosis (CHI PDF p. 59). That these are voltage-gated Ca²⁺ channels next to the vesicles is described by Südhof 2013 (Neuron 80:675, PMC3866025: only the abstract was checked); the user\'s books do not name them: unconfirmed.','CHI PDF p. 59 · channels: unconfirmed'],
-    ['Vesicles dock (SNARE)','Vesicles loaded with neurotransmitter gather in front of the active zone of the membrane (CHI PDF p. 59). Docking and fusion by the SNARE complex, with synaptotagmin as the Ca²⁺ sensor, are not in the user\'s books: unconfirmed (see Südhof 2013, PMC3866025; the CHI bibliography, PDF p. 64, cites Südhof, Nature 1995). The helical ribbons are a schematic, with no atomic structure.','SNARE: unconfirmed'],
+    ['Calcium channels open','The impulse raises the bouton\'s permeability to calcium; the ion enters and is the molecular signal that triggers vesicle exocytosis (CHI PDF p. 59). Südhof 2013 (Neuron 80:675, PMC3866025; only the abstract was checked) deals with vesicle release; the channel type (voltage-gated, next to the vesicles) is not in the user\'s books: unconfirmed.','CHI PDF p. 59 · channels: unconfirmed'],
+    ['Vesicles dock (SNARE)','Vesicles loaded with neurotransmitter gather in front of the entrance of the junctional folds (motor end plate; CHI PDF p. 59). The "active zone" as a structure in the drawing: unconfirmed. Docking and fusion by the SNARE complex, with synaptotagmin as the Ca²⁺ sensor, are not in the user\'s books: unconfirmed (see Südhof 2013, PMC3866025; the CHI bibliography, PDF p. 64, cites Südhof, Nature 1995). The helical ribbons are a schematic, with no atomic structure.','SNARE: unconfirmed'],
     ['Fusion and release','The vesicle and bouton membranes fuse and the transmitter leaves by exocytosis into the synaptic cleft (CHI PDF p. 59; PRO p. 293 D). Each step of release is one vesicle, one quantum (CHI PDF p. 60). The omega pore and the flattening of the vesicle are a schematic.','CHI PDF p. 59-60 · PRO p. 293 D'],
     ['Binding to receptors','The transmitter diffuses across the cleft to its receptors on the postsynaptic membrane (PRO p. 293 D). Ionotropic: the receptor is a channel that opens when the transmitter binds (the nicotinic one is, CHI PDF p. 61). Metabotropic: a receptor coupled to a G protein that acts on another channel; not in the user\'s books: unconfirmed.','PRO p. 293 D · CHI PDF p. 61 · metabotropic: unconfirmed'],
-    ['Postsynaptic potential','The local membrane potential rises (excitatory postsynaptic potential, EPSP) or falls (inhibitory, IPSP) (PRO p. 292 A). A motor neuron receives about 5,000-10,000 boutons: spatial and temporal summation decides whether it fires an action potential from the axon hillock (CHI PDF p. 67). Which ions flow in an IPSP is not in the books: unconfirmed.','PRO p. 292 A · CHI PDF p. 67'],
-    ['Termination: reuptake and degradation','The transmitter is removed to end the signal: it is taken up again or degraded. Astrocytes take up the excess transmitter (PRO p. 294 A) and choline is taken up by the terminal (CHI PDF p. 61). The transporters in the drawing are a schematic.','PRO p. 294 A · CHI PDF p. 61']],
+    ['Postsynaptic potential','The local membrane potential rises (excitatory postsynaptic potential, EPSP; "PEPS/PIPS" in the Spanish book) or falls (inhibitory, IPSP) (PRO p. 292 A). A motor neuron receives about 5,000-10,000 boutons: spatial and temporal summation decides whether it fires an action potential from the axon hillock (CHI PDF p. 67). Which ions flow in an IPSP is not in the books: unconfirmed.','PRO p. 292 A · CHI PDF p. 67'],
+    ['Termination: reuptake','The transmitter is removed to end the signal: it is taken up again (astrocytes take up the excess transmitter, PRO p. 294 A). Enzymatic degradation is documented only for acetylcholine (acetylcholinesterase; choline is taken back up by the terminal, CHI PDF p. 61): that is the motor end plate view. The particles entering the transporters in the drawing are a schematic.','PRO p. 294 A · CHI PDF p. 61']],
  2:[['The action potential arrives','The large myelinated motor fibre arises in the anterior-horn motor neurons; near the junction it loses its myelin and divides into end boutons (CHI PDF p. 59). The impulse reaches the terminal.','CHI PDF p. 59'],
     ['Calcium enters','The impulse raises the permeability of the end boutons to calcium, which enters and triggers exocytosis (CHI PDF p. 59). Voltage-gated Ca²⁺ channels are not named in the books: unconfirmed (Südhof 2013, PMC3866025).','CHI PDF p. 59 · channels: unconfirmed'],
     ['Acetylcholine vesicles dock','Small clear vesicles with acetylcholine gather in front of the entrance of the junctional folds (CHI PDF p. 59). The SNARE complex is not in the user\'s books: unconfirmed; the helical ribbons are a schematic.','CHI PDF p. 59 · SNARE: unconfirmed'],
-    ['Acetylcholine is released','Vesicle and cell membranes fuse and acetylcholine is released into the cleft (CHI PDF p. 59). Each impulse releases about 60 vesicles holding about 10,000 transmitter molecules (CHI PDF p. 62). The drawing shows three vesicles: schematic.','CHI PDF p. 59, 62'],
+    ['Acetylcholine is released','Vesicle and cell membranes fuse and acetylcholine is released into the cleft (CHI PDF p. 59). Each impulse releases about 60 vesicles holding about 10,000 transmitter molecules (CHI PDF p. 62). The drawing shows three vesicles: schematic. With botulinum toxin this step does not happen.','CHI PDF p. 59, 62'],
     ['Acetylcholine binds the nicotinic receptor','Acetylcholine diffuses through the glycoprotein matrix to its receptors, clustered on the crests of the folds (CHI PDF p. 59). They are ionotropic channels of five subunits, two of them α; two molecules are needed to open the channel, which passes Na⁺, K⁺ and Ca²⁺ (CHI PDF p. 61).','CHI PDF p. 59-61'],
     ['End-plate potential','The inflow of positive charge creates the end-plate potential, which depolarises the fibre to its firing level and generates an action potential that starts contraction (CHI PDF p. 61). Each impulse causes a potential three times larger than needed (safety factor, CHI PDF p. 62).','CHI PDF p. 61-62'],
     ['Degradation and choline reuptake','Acetylcholine is removed within a few milliseconds by acetylcholinesterase, anchored to collagen in the cleft: it hydrolyses it into choline and acetate, and the terminal takes the choline back up (CHI PDF p. 61). So the muscle is not excited again by the same impulse.','CHI PDF p. 61-62']],
@@ -178,10 +179,10 @@ en:{ttl:'Synapse',esc:'Magnified schematic, NOT to scale: sizes, shapes and prop
  fi:{
   q:{boton:['Presynaptic bouton','Terminal bulb of the axon: transmitting segment, with the vesicles that hold the neurotransmitter (PRO p. 292 A and p. 293 D). Drawn cut open to show the inside.'],
      ves:['Reserve vesicles','Vesicles with neurotransmitter in the bouton (PRO p. 293 D). Their arrangement and number are schematic.'],
-     vesd:['Docked vesicle','Vesicle in front of the active zone, ready to fuse (CHI PDF p. 59). Membrane drawn with irregularity; not to scale.'],
+     vesd:['Docked vesicle','Vesicle in front of the presynaptic membrane, ready to fuse (they gather in front of the entrance of the junctional folds at the end plate, CHI PDF p. 59). Membrane drawn with irregularity; not to scale.'],
      snare:['SNARE complex (schematic)','Four twisted ribbons that bring the vesicle to the membrane. No atomic structure and unconfirmed in the user\'s books (Südhof 2013, PMC3866025); the real proteins are another scene.'],
      ca:['Ca²⁺ channels','Calcium enters through them, the signal that triggers exocytosis (CHI PDF p. 59). That they are voltage-gated and sit next to the vesicles: unconfirmed (Südhof 2013, PMC3866025).'],
-     za:['Active zone','Zone of the presynaptic membrane in front of which vesicles gather (CHI PDF p. 59, described in front of the fold entrances at the end plate). Its dense shape is a schematic, unconfirmed.'],
+     za:['Active zone (unconfirmed)','Vesicles gather in front of the entrance of the junctional folds (motor end plate; CHI PDF p. 59). The "active zone" as a dense structure of the presynaptic membrane is not in the books: unconfirmed; its shape is a schematic.'],
      mito:['Mitochondria','Organelles of the bouton (schematic). Presence in the bouton: unconfirmed in these books; mitochondria concentrate at the nodes of Ranvier (PRO p. 294 B).'],
      axon:['Axon','Conducting segment: carries the action potential to the end bouton (PRO p. 292 A).'],
      ri:['Ionotropic receptor','Receptor that is a channel: it opens when the transmitter binds and lets ions through (the nicotinic one, CHI PDF p. 61). Five lobes (subunits) in the drawing; the subunit number of this generic receptor is schematic.'],
@@ -199,8 +200,8 @@ en:{ttl:'Synapse',esc:'Magnified schematic, NOT to scale: sizes, shapes and prop
      vesd:['Acetylcholine vesicle','They gather in front of the entrance of the junctional folds (CHI PDF p. 59); each one is a quantum of acetylcholine (CHI PDF p. 60).'],
      snare:['SNARE complex (schematic)','Helical ribbons that bring the vesicle in: unconfirmed in the user\'s books (Südhof 2013, PMC3866025); no atomic structure.'],
      ca:['Ca²⁺ channels','The calcium that enters through the bouton\'s higher permeability triggers exocytosis (CHI PDF p. 59). The channel type: unconfirmed.'],
-     za:['Active zones','Zones of the terminal in front of which vesicles gather (CHI PDF p. 59). Shape and number in the drawing: schematic.'],
-     rn:['Nicotinic acetylcholine receptor','Ionotropic channel of five subunits (two identical α, plus β, δ and γ); each α binds one acetylcholine and both are needed to open it; Na⁺, K⁺ and Ca²⁺ pass (CHI PDF p. 61). There are about 15-40 million per plate (CHI PDF p. 62); they cluster on the crests of the folds (CHI PDF p. 59).'],
+     za:['Zones in front of the folds (unconfirmed)','Vesicles gather in front of the entrance of the junctional folds (CHI PDF p. 59). The dense thickening of the terminal that goes with them ("active zone") is not in the books: unconfirmed; shape and number in the drawing: schematic.'],
+     rn:['Nicotinic acetylcholine receptor','Ionotropic channel of five subunits (two identical α, plus β, δ and γ); each α binds one acetylcholine and both are needed to open it; Na⁺, K⁺ and Ca²⁺ pass (CHI PDF p. 61). Their number per plate: "10⁷ to 10⁸" (CHI PDF p. 61, doubtful OCR reading) versus "15 to 40 million" (CHI PDF p. 62): both figures appear and they do not agree; they cluster on the crests of the folds (CHI PDF p. 59).'],
      ache:['Acetylcholinesterase','Enzyme abundant in the cleft, anchored to collagen molecules; it hydrolyses acetylcholine into choline and acetate within a few milliseconds (CHI PDF p. 61).'],
      lb:['Basal lamina','The cleft holds an amorphous substance rich in glycoproteins (CHI PDF p. 59); the basal lamina and the enzyme anchoring appear in CHI figure 2.10 (PDF p. 60). No width figures are given.'],
      musc:['Muscle-fibre membrane','Under the terminal the membrane thickens and invaginates into junctional folds, which enlarge the area where the neurotransmitter acts (CHI PDF p. 59).'],
@@ -217,16 +218,16 @@ en:{ttl:'Synapse',esc:'Magnified schematic, NOT to scale: sizes, shapes and prop
   2:['Motor end plate','The neuromuscular junction is a synapse much studied as a model of chemical transmission (CHI PDF p. 59). It has a high safety factor (CHI PDF p. 62). Choose below what happens to the synapse: myasthenia, botulinum toxin, curare or an acetylcholinesterase inhibitor.'],
   3:['No clinical picture in the books','The user\'s books describe neither electrical synapses nor associated clinical pictures: unconfirmed.']},
  int:{
-  bot:['Botulinum toxin','It blocks acetylcholine release by the nerve terminals; the commonest form of botulism is by eating toxin in contaminated food (CHI PDF p. 62). It is cited among the toxins acting at the synapse (PRO p. 293 D) and for transiently inhibiting the muscles of expression (PRO p. 78). In the image: vesicles dock but do not fuse and the cleft stays empty; the toxin\'s cutting of the SNARE proteins and the flaccid paralysis it causes are not in the books: unconfirmed.'],
-  isrs:['Serotonin reuptake inhibitors','Substances that raise serotonin, such as serotonin reuptake inhibitors (e.g. fluoxetine), raise its concentration in the CNS (CHI PDF p. 788); antidepressants act on synaptic transmission (PRO p. 293 D). In the image: blocked transporter (grey) and the transmitter stays in the cleft. Its effect on the postsynaptic potential: unconfirmed.'],
-  tet:['Tetanus','Tetanus toxin inhibits the release of glycine by the Renshaw cells: inhibition of the motor neuron is lost and tetanic contractions appear (PRO p. 401). In the image (inhibitory synapse): there is no release, the cleft stays empty and there is no IPSP. The toxin\'s molecular mechanism is not in the books: unconfirmed.'],
-  mias:['Myasthenia gravis','Skeletal muscles are weak and tire easily: circulating antibodies form against the nicotinic acetylcholine receptors, destroying some and removing others by endocytosis (CHI PDF p. 62). In the image: receptors are missing (three of six), the remaining ones carry antibodies and the end-plate potential is smaller. The same text says severe cases can die from paralysis of the respiratory muscles (CHI PDF p. 62).'],
+  bot:['Botulinum toxin','It blocks acetylcholine release at the motor end plate (cholinergic terminal); the commonest form of botulism is by eating toxin in contaminated food (CHI PDF p. 62). It is cited among the toxins acting at the synapse (PRO p. 293 D) and for transiently inhibiting the muscles of expression (PRO p. 78). In the image (motor end plate): vesicles dock but do not fuse and the cleft stays empty; the toxin\'s cutting of the SNARE proteins and the flaccid paralysis it causes are not in the books: unconfirmed.'],
+  isrs:['Serotonin reuptake inhibitors','Serotonin reuptake inhibitors (e.g. fluoxetine) are substances that raise serotonin (definition in CHI PDF p. 788). Hypothesis (not a fact): a rise in central serotonin could cause fatigue; fluoxetine did not increase endurance time in humans (Meeusen 2001, cited in CHI PDF p. 788). Antidepressants act on synaptic transmission (PRO p. 293 D). In the image: blocked transporter (grey) and the transmitter stays in the cleft. Its effect on the postsynaptic potential: unconfirmed.'],
+  tet:['Tetanus','Tetanus toxin inhibits the release of glycine by the Renshaw cells: inhibition of the motor neuron is lost and tetanic contractions appear (PRO p. 401). In the image (inhibitory glycine synapse, teal vesicles, violet toxin; the SNARE stays whole, unlike botulinum): there is no release, the cleft stays empty and there is no IPSP. Botulinum acts at the motor end plate (acetylcholine), tetanus at the inhibitory synapse (glycine). The toxin\'s molecular mechanism is not in the books: unconfirmed.'],
+  mias:['Myasthenia gravis','Skeletal muscles are weak and tire easily: circulating antibodies form against the nicotinic acetylcholine receptors, destroying some and removing others by endocytosis (CHI PDF p. 62). In the image: receptors are missing (three of six), the remaining ones carry antibodies and the end-plate potential is smaller. Non-quantitative schematic: the end plate has a safety factor of ×3 (CHI PDF p. 62), so losing receptors alone is not enough to block it. The same text says severe cases can die from paralysis of the respiratory muscles (CHI PDF p. 62).'],
   cur:['Curare','Curare and curare-like substances stop impulses passing from the end plate to the muscle because they block the action of acetylcholine on its receptor (CHI PDF p. 62). In the image: the blocker (grey) occupies the receptor; acetylcholine arrives and the channel does not open.'],
   ache:['Acetylcholinesterase inhibitors','Neostigmine, physostigmine and diisopropyl fluorophosphate inactivate acetylcholinesterase: acetylcholine accumulates and causes repeated stimulation of the fibre and spasm, even with few impulses (CHI PDF p. 62-63). In the image: blocked enzyme (dark), acetylcholine that persists and open receptors. Methacholine, carbachol and nicotine are also not destroyed by the enzyme (CHI PDF p. 62).']}}
 };
 const L=()=>T[LANG];
 const VK={1:'q',2:'p',3:'e'};
-const INTS={1:['nor','bot','isrs','tet'],2:['nor','mias','bot','cur','ache'],3:['nor']};
+const INTS={1:['nor','isrs','tet'],2:['nor','mias','bot','cur','ache'],3:['nor']};
 /* ───── escena ───── */
 const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:/[?&]qa\b/.test(location.search)});
 R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.95;
@@ -262,8 +263,9 @@ const FITP={1:['s1_boton','s1_espina','s1_astrocito'],2:['s2_boton','s2_sarcolem
 function fit(){const b=new THREE.Box3();for(const n of FITP[VIEW]){const m=M[n];if(m)b.union(new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).translate(m.position));}if(b.isEmpty())return;
   const c=b.getCenter(new THREE.Vector3());orb.tx=c.x;orb.ty=c.y;orb.tz=c.z;orb.th=.08;orb.ph=1.5;
   const tg=Math.tan(cam.fov*Math.PI/360),H=cv.clientHeight||1,top=1-2*($('top').offsetHeight+8)/H,bot=-1+2*($('esc').offsetHeight+18)/H;
-  let bx0=b.min.x,bx1=b.max.x;if(cv.clientWidth<=520){const sz=b.getSize(new THREE.Vector3()),w2=sz.x*.6;bx0=c.x-w2/2;bx1=c.x+w2/2;}
-  const cs=[];for(const x of [bx0,bx1])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])cs.push(new THREE.Vector3(x,y,z));
+  let bx0=b.min.x,bx1=b.max.x,by0=b.min.y,by1=b.max.y;if(cv.clientWidth<=520){const sz=b.getSize(new THREE.Vector3()),w2=sz.x*.6;bx0=c.x-w2/2;bx1=c.x+w2/2;
+    if(VIEW<3){bx0=-40;bx1=40;by0=-16;by1=20;orb.tx=0;orb.ty=2;}}   // teléfono: se encuadra la hendidura con los receptores (el resto se alcanza desplazando)
+  const cs=[];for(const x of [bx0,bx1])for(const y of [by0,by1])for(const z of [b.min.z,b.max.z])cs.push(new THREE.Vector3(x,y,z));
   orb.r=Math.max(b.getSize(new THREE.Vector3()).length(),10);
   for(let it=0;it<8;it++){cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);cam.updateMatrixWorld();cam.updateProjectionMatrix();
     let mx=0,y0=9,y1=-9;for(const v of cs){const p=v.clone().project(cam);mx=Math.max(mx,Math.abs(p.x));y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
@@ -287,11 +289,12 @@ function pick(e){const r=cv.getBoundingClientRect();RC.setFromCamera(new THREE.V
   const ms=Object.values(M).filter(visP);const h=RC.intersectObjects(ms,false);if(!h.length)return;
   const nom=h[0].object.name.replace('_roto',''),q=DATA.rot.find(q=>q.v===VIEW&&q.p===nom);if(q)select(q.k);}
 /* ───── rótulos: un vértice visible de su propia pieza, sin pisarse ───── */
+const isPh=()=>cv.clientWidth<=520;const ESS={1:['boton','vesd','ca','ri','rm','ast'],2:['boton','vesd','rn','ache','musc','schw']};   // teléfono: solo estos rótulos sobre la escena; el resto, en la lista
 let lbDirty=true,LB=[];const svg=document.querySelector('#lbs svg');
 function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.innerHTML='';
   const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16,items=[];
   cam.updateMatrixWorld();const cp=cam.position;
-  for(const q of DATA.rot){if(q.v!==VIEW)continue;const pn=pieceOf(q.p),m=M[pn];if(!m||!visP(m))continue;
+  for(const q of DATA.rot){if(q.v!==VIEW)continue;if(isPh()&&ESS[VIEW]&&!ESS[VIEW].includes(q.k))continue;const pn=pieceOf(q.p),m=M[pn];if(!m||!visP(m))continue;
     const pos=m.geometry.attributes.position,n=pos.count,t=new THREE.Vector3(...q.q),mp=m.position;
     const sc=[];for(let i=0;i<n;i+=1){const dx=pos.getX(i)*m.scale.x+mp.x-t.x,dy=pos.getY(i)*m.scale.y+mp.y-t.y,dz=pos.getZ(i)*m.scale.z+mp.z-t.z;sc.push([dx*dx+dy*dy+dz*dz,i]);}
     sc.sort((a,b)=>a[0]-b[0]);let best=null;const blk=Object.values(M).filter(o=>visP(o)&&!(PM[o.name].op<1));
@@ -301,20 +304,24 @@ function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.inn
       if(h.length&&h[0].distance<d-.35&&h[0].object!==m)continue;if(h.length&&h[0].object===m&&h[0].distance<d-.35)continue;
       best={sx,sy,key:q.k,piece:pn};}
     if(best)items.push(best);}
-  const mid=W/2,Lf=items.filter(a=>a.sx<mid).sort((a,b)=>a.sy-b.sy),Rt=items.filter(a=>a.sx>=mid).sort((a,b)=>a.sy-b.sy);
-  const lo=topM,hi=H-botM-4,paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,Math.max(Lf.length,Rt.length))));
-  const place=(arr,left)=>{let last=lo-paso;for(const a of arr){a.ly=Math.max(a.sy,last+paso);last=a.ly;}
-    for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-paso;if(arr[i].ly>lim)arr[i].ly=lim;}
-    for(const a of arr)a.left=left;};
-  place(Lf,true);place(Rt,false);
-  const cruza=(a,b)=>{const ax=a.sx,bx=b.sx;const s=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const xe=a.left?6+80:W-6-80;const A1=[ax,a.sy],A2=[xe,a.ly],B1=[bx,b.sy],B2=[xe,b.ly];
-    return s(A1,A2,B1)*s(A1,A2,B2)<0&&s(B1,B2,A1)*s(B1,B2,A2)<0;};
-  for(const arr of [Lf,Rt])for(let it=0;it<30;it++){let sw=false;for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)if(cruza(arr[i],arr[j])){const t=arr[i].ly;arr[i].ly=arr[j].ly;arr[j].ly=t;sw=true;}if(!sw)break;}
-  const nm=k=>L().fi[VK[VIEW]][k][0];
-  for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.top=a.ly+'px';
-    $('lbs').appendChild(el);const w=el.offsetWidth,x=a.left?6:W-6-w;el.style.left=x+'px';a.w=w;
+  const nm=k=>L().fi[VK[VIEW]][k][0],mid=W/2,lo=topM,hi=H-botM-4,$l=$('lbs');
+  for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.visibility='hidden';$l.appendChild(el);a.el=el;a.w=el.offsetWidth;a.left=a.sx<mid;}
+  const paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,items.length/2+1)));
+  const placeSide=left=>{const arr=items.filter(a=>a.left===left).sort((a,b)=>a.sy-b.sy);let last=lo-paso;for(const a of arr){a.ly=Math.max(a.sy,last+paso);last=a.ly;}
+    for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-paso;if(arr[i].ly>lim)arr[i].ly=lim;}};
+  const ex=a=>a.left?6+a.w:W-6-a.w;
+  const sg=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const cruza=(a,b)=>{if(a.left!==b.left)return 0;const A1=[a.sx,a.sy],A2=[ex(a),a.ly],B1=[b.sx,b.sy],B2=[ex(b),b.ly];return sg(A1,A2,B1)*sg(A1,A2,B2)<0&&sg(B1,B2,A1)*sg(B1,B2,A2)<0?1:0;};
+  const total=()=>{let n=0;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)n+=cruza(items[i],items[j]);return n;};
+  /* se prueba a intercambiar huecos de dos rótulos del mismo lado hasta que sus líneas no se crucen */
+  const swapOpt=()=>{let tot=total();for(let it=0;it<20&&tot>0;it++){let imp=false;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){if(items[i].left!==items[j].left)continue;const a=items[i],b=items[j],t=a.ly;a.ly=b.ly;b.ly=t;const n=total();if(n<tot){tot=n;imp=true;}else{b.ly=a.ly;a.ly=t;}}if(!imp)break;}return tot;};
+  const evalCfg=()=>{placeSide(true);placeSide(false);return swapOpt();};
+  let best0=evalCfg();
+  for(let it=0;it<4&&best0>0;it++){let imp=false;for(const a of items){const lefts=items.map(x=>x.left);a.left=!a.left;const n=evalCfg();if(n<best0){best0=n;imp=true;}else{items.forEach((x,i)=>x.left=lefts[i]);evalCfg();}}if(!imp)break;}
+  window.__cruces=best0;
+  for(const a of items){const el=a.el,x=a.left?6:W-6-a.w;el.style.visibility='';el.style.top=a.ly+'px';el.style.left=x+'px';
     el.onclick=()=>select(a.key);LB.push({el,a});
-    const ex=a.left?x+w:x,ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',a.sx);ln.setAttribute('y1',a.sy);ln.setAttribute('x2',ex);ln.setAttribute('y2',a.ly);svg.appendChild(ln);
+    const e2=a.left?x+a.w:x,ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',a.sx);ln.setAttribute('y1',a.sy);ln.setAttribute('x2',e2);ln.setAttribute('y2',a.ly);svg.appendChild(ln);
     const ci=document.createElementNS('http://www.w3.org/2000/svg','circle');ci.setAttribute('cx',a.sx);ci.setAttribute('cy',a.sy);ci.setAttribute('r',3);ci.setAttribute('class','pt');svg.appendChild(ci);}
   window.__lb=LB.map(l=>({k:l.a.key,pieza:l.a.piece,sx:l.a.sx,sy:l.a.sy,x:l.el.offsetLeft,y:l.el.offsetTop,w:l.el.offsetWidth,h:l.el.offsetHeight}));}
 /* ───── interfaz ───── */
@@ -330,13 +337,14 @@ function ui(full=true){document.documentElement.lang=LANG;const t=L();$('ttl').t
   s+='<div id="paso"><b>'+k+'/'+np+' · '+ps[0]+'</b><br>'+ps[1]+'<span class="ci">'+ps[2]+'</span></div>';
   if(VIEW===1)s+='<div id="ints"><span class="lab">'+t.modo+':</span><button type="button" data-mo="exc" class="'+(MODO==='exc'?'on':'')+'">'+t.exc+'</button><button type="button" data-mo="inh" class="'+(MODO==='inh'?'on':'')+'">'+t.inh+'</button></div>';
   if(VIEW<3)s+='<div id="ints"><span class="lab">'+t.intl+':</span>'+INTS[VIEW].map(i=>'<button type="button" data-i="'+i+'" class="'+(INT===i?'on':'')+'">'+t.ints[i]+'</button>').join('')+'</div>';
-  s+='<canvas id="chart" width="360" height="96"></canvas><div id="chartT">'+t.chT+' · <b style="color:#fde047">'+(MODO==='exc'||VIEW!==1?t.chE:t.chI)+'</b></div>';
+  s+='<canvas id="chart" width="360" height="96"></canvas><div id="chartT">'+t.chT+' · <b style="color:#fde047">'+(MODO==='exc'||VIEW!==1?t.chE:t.chI)+'</b>'+(INT==='mias'?'<br>'+t.nocuant:'')+'</div>';
+  if(DATA&&isPh()&&ESS[VIEW]){s+='<div id="lista"><span class="lab">'+t.lista+':</span> '+DATA.rot.filter(q=>q.v===VIEW).map(q=>'<button type="button" data-k="'+q.k+'" class="chip'+(selK===q.k?' on':'')+'">'+t.fi[VK[VIEW]][q.k][0]+'</button>').join(' ')+'</div>';}
   if(selK&&t.fi[VK[VIEW]][selK]){const f=t.fi[VK[VIEW]][selK];s+='<div class="ficha"><b>'+f[0]+'</b><br>'+f[1]+'</div>';}else s+='<div class="cita">'+t.nolab+'</div>';
   const c=INT!=='nor'&&t.int[INT]?t.int[INT]:t.clin[VIEW];s+='<div class="clin" id="clin"><b>'+t.cl+' · '+c[0]+'</b><br>'+c[1]+'</div><div class="pend">'+t.pend+'</div><div class="src">'+t.esc+' '+t.src+'</div>';
   $('side').innerHTML=s;
   $('bAt').onclick=()=>goStep(k-1);$('bPa').onclick=()=>goStep(k+1);$('bPl').onclick=()=>{if(ST.run){ST.run=false;}else{if(ST.t>=np*D-.01)ST.t=0;ST.run=true;ST.stop=np*D;}ui(false);};
   $('bLe').onclick=()=>{ST.slow=!ST.slow;ui(false);};
-  document.querySelectorAll('#tl2 .chip').forEach(b=>b.onclick=()=>goStep(+b.dataset.k));
+  document.querySelectorAll('#tl2 .chip').forEach(b=>b.onclick=()=>goStep(+b.dataset.k));document.querySelectorAll('#lista .chip').forEach(b=>b.onclick=()=>select(b.dataset.k));
   document.querySelectorAll('#ints [data-i]').forEach(b=>b.onclick=()=>setInt(b.dataset.i));document.querySelectorAll('#ints [data-mo]').forEach(b=>b.onclick=()=>setModo(b.dataset.mo));
   $('bAt').disabled=k<=1&&ST.t<=0;$('bPa').disabled=k>=np&&ST.t>=np*D-.01;
   dirty=true;}
@@ -350,6 +358,7 @@ const botCut=()=>INT==='bot'&&ST.t>=2*D-.01;
 function recolor(){for(const n in M){const m=M[n].material;if(!m.userData.col)continue;let c=m.userData.col;const p=PM[n];
   if(p.rol==='trans'&&INT==='isrs')c=new THREE.Color(0x6b7280).convertSRGBToLinear();
   if(p.rol==='ache'&&INT==='ache')c=new THREE.Color(0x0b2f2c).convertSRGBToLinear();
+  if((p.rol==='ves'||p.rol==='reserva')&&p.v===1&&MODO==='inh'){c=new THREE.Color(0x2dd4bf).convertSRGBToLinear();m.emissive.setHex(0x0b3b36);}else if(p.rol==='ves'||p.rol==='reserva')m.emissive.setHex(0x4a3a08);
   m.color.copy(c);}dirty=true;}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(DATA)fit();lbDirty=true;dirty=true;}
 addEventListener('resize',size);
@@ -421,7 +430,7 @@ function aplica(){if(!DATA||!IM||!TM)return;const v=VIEW,pre=v===1?'s1_':v===2?'
   const molHide=i=>setI(MM,i,[0,-1e3,0],.0001);let nm=0;const NMo=v===3?0:NM;
   const nVes=ves.length||1,recs=v===1?SIT.ri.map(r=>({s:r.sitio,k:'ri'})).concat(SIT.rm.map(r=>({s:r.sitio,k:'rm'}))):v===2?SIT.rn.map((r,k)=>({s:r.sitio,k:'ri',gone:hidden.includes(k)})):[];
   const okRec=recs.map((r,i)=>({r,i})).filter(o=>!o.r.gone);
-  const ach=v===2?SIT.ache:[],trs=v===1?SIT.trp.concat(SIT.tra):(v===2?SIT.trp2:[]);
+  const ach=v===2?SIT.ache:[],trs=v===1?SIT.trp.concat(SIT.tra):(v===2?SIT.trp2:[]);const nTrp=v===1?SIT.trp.length:0;const trExit=k=>{const a=trs[k];return k<nTrp?[a[0],a[1]+10.5,a[2]]:[a[0]+11,a[1],a[2]];};
   const colinas=[];
   for(let i=0;i<NMo;i++){const q=i%nVes,vs=ves[q];if(!vs){molHide(i);continue;}
     const f=fus[q]||{y:vs.yd},rd=.3+(rnd(i,4)*.25),inV=[vs.x+(rnd(i,5)-.5)*5,f.y+(rnd(i,6)-.5)*4-.6,vs.z+(rnd(i,7)-.5)*5];
@@ -445,8 +454,11 @@ function aplica(){if(!DATA||!IM||!TM)return;const v=VIEW,pre=v===1?'s1_':v===2?'
         if(ST.t>=6*D&&(ache||isrs)){}
       }
       /* retirada: degradación (placa) o recaptación (química) */
-      if(ST.t>6*D&&!(ache||isrs)){const rp=cl((u(7)-.2-.5*rnd(i,11))/.3);
-        if(rp>0&&!(bound&&u(7)<.28)){const dest=v===2?ach[(i*3)%ach.length]:trs[i%trs.length];const from=p;
+      if(ST.t>6*D&&!(ache||isrs)&&v===1){const rp=cl((u(7)-.3-.35*rnd(i,11))/.35);
+        if(rp>0&&!(bound&&u(7)<.4)){const k=i%trs.length,ent=trs[k],ex=trExit(k);   /* la partícula llega a la boca del transportador, lo atraviesa y sale dentro de la célula, donde se desvanece */
+          if(rp<.5)p=lerp3(wand(),ent,ease(rp/.5));else{p=lerp3(ent,ex,ease((rp-.5)/.5));s=1-ease((rp-.82)/.18);}if(rp>=1)s=0;}}
+      if(ST.t>6*D&&!(ache||isrs)&&v===2){const rp=cl((u(7)-.2-.5*rnd(i,11))/.3);
+        if(rp>0&&!(bound&&u(7)<.28)){const dest=ach[(i*3)%ach.length];const from=p;
           const pp=lerp3(wand(),dest,ease(rp));p=pp;
           if(rp>=1){if(v===2){s=0;colinas.push({dest,i,q:ease(cl((u(7)-.2-.5*rnd(i,11)-.3)/.3))});}else s=Math.max(0,1-(u(7)-.9)*10)*0+0;}
           if(v===1&&rp>=1)s=0;}
@@ -472,11 +484,11 @@ function aplica(){if(!DATA||!IM||!TM)return;const v=VIEW,pre=v===1?'s1_':v===2?'
   if(v!==3)for(let i=0;i<24;i++){}
   IM.instanceMatrix.needsUpdate=true;if(IM.instanceColor)IM.instanceColor.needsUpdate=true;
   /* bloqueantes (curare), anticuerpos (miastenia), toxinas (botulínica) */
-  const rv=rec;for(let i=0;i<8;i++){let p=[0,-1e3,0],s=0;if(cur&&v===2&&i<rv.length*1){const r=rv[i%rv.length];p=[r.sitio[0],r.sitio[1]+.5,r.sitio[2]];s=1.35;}setI(BM,i,p,s,0x9ca3af);}
+  const rv=rec;for(let i=0;i<8;i++){let p=[0,-1e3,0],s=0;if(cur&&v===2&&i<rv.length*1){const r=rv[i%rv.length];p=[r.sitio[0],r.sitio[1]+1.6,r.sitio[2]];s=1.0;}setI(BM,i,p,s,0xcbd5e1);}
   BM.instanceMatrix.needsUpdate=true;BM.instanceColor.needsUpdate=true;
   for(let i=0;i<8;i++){let p=[0,-1e3,0],s=0,rx=0,rz=0;if(mias&&v===2){const ks=[0,2,4];if(i<ks.length*2){const r=rv[ks[i>>1]];const sg=i&1?1:-1;p=[r.sitio[0]+sg*3.2,r.sitio[1]+4.6,r.sitio[2]+1];s=.85;rz=-sg*.45;}}setI(AM,i,p,s,0xf0abfc,rx,rz);}
   AM.instanceMatrix.needsUpdate=true;AM.instanceColor.needsUpdate=true;
-  for(let i=0;i<4;i++){let p=[0,-1e3,0],s=0;if(bot&&INT==='bot'&&v<3&&ST.t>=2*D-.01&&i<ves.length){const vs=ves[i];const w=Math.sin(ST.t*2+i)*.3;p=[vs.x+5.6,vs.ym+5.2+w,vs.z+1];s=1;}setI(TM,i,p,s,0xa3e635);}
+  {const tet=INT==='tet'&&v===1,bo=INT==='bot'&&v===2;for(let i=0;i<4;i++){let p=[0,-1e3,0],s=0;if((tet||bo)&&ST.t>=2*D-.01&&i<ves.length){const vs=ves[i];const w=Math.sin(ST.t*2+i)*.3;p=tet?[vs.x-6.2,vs.ym+7.4+w,vs.z+2.5]:[vs.x+5.6,vs.ym+5.2+w,vs.z+1];s=tet?.85:1;}setI(TM,i,p,s,tet?0xe879f9:0xa3e635);}}
   TM.instanceMatrix.needsUpdate=true;TM.instanceColor.needsUpdate=true;
   dirty=true;}
 /* ───── gráfico del potencial postsináptico: se calcula con el mismo modelo, de 4D a 7D ───── */
@@ -508,8 +520,8 @@ fetch('sinapsis.json').then(r=>r.json()).then(j=>{DATA=j;SIT=j.sit;Object.assign
    o.geometry.computeVertexNormals();const m=new THREE.Mesh(o.geometry,mkMat(o.name,p));m.name=o.name;m.position.set(...p.o);m.visible=p.v===VIEW;if(p.op<1)m.renderOrder=2;
    if(p.mo&&p.mo.length)m.updateMorphTargets();
    M[o.name]=m;scene.add(m);});
-  IM=mkInst('tpl_ion',NI,0xe2e8f0);MM=mkInst('tpl_molecula',NM,0xfde047);AM=mkInst('tpl_anticuerpo',8,0xf0abfc);TM=mkInst('tpl_toxina',4,0xa3e635);BM=mkInst('tpl_molecula',8,0x9ca3af);
+  IM=mkInst('tpl_ion',NI,0xe2e8f0);MM=mkInst('tpl_molecula',NM,0xfde047);AM=mkInst('tpl_anticuerpo',8,0xf0abfc);TM=mkInst('tpl_toxina',4,0xa3e635);BM=mkInst('tpl_bloqueante',8,0xcbd5e1);
   const sv=Q.get('s');ST.t=sv?(+sv)*D:NP[VIEW]*D;
   recolor();aplica();fit();ui();lbDirty=true;window.__listo=true;
-  window.__sin={M,PM,orb,ST,U,fit,camera:cam,setView,select,goStep,setInt,setModo,aplica,get VIEW(){return VIEW;},get INT(){return INT;},get PSP(){return PSP;},D,NP,IM,MM,AM,TM,BM,SIT:()=>SIT};},undefined,e=>{console.error(e);$('load').textContent='⚠';});}).catch(e=>{console.error(e);$('load').textContent='⚠';});
+  window.__sin={ESS,M,PM,orb,ST,U,fit,camera:cam,setView,select,goStep,setInt,setModo,aplica,get VIEW(){return VIEW;},get INT(){return INT;},get PSP(){return PSP;},D,NP,IM,MM,AM,TM,BM,SIT:()=>SIT};},undefined,e=>{console.error(e);$('load').textContent='⚠';});}).catch(e=>{console.error(e);$('load').textContent='⚠';});
 </script></body></html>

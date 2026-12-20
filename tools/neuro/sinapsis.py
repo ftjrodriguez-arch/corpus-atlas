@@ -23,7 +23,7 @@ import bpy
 AQUI = os.path.dirname(os.path.abspath(__file__))
 _sp = importlib.util.spec_from_file_location('neurona_ayudas', os.path.join(AQUI, 'neurona.py'))
 NE = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(NE)
-nrm, smooth_path, frames, Malla, tubo, ruido, cuerpo = NE.nrm, NE.smooth_path, NE.frames, NE.Malla, NE.tubo, NE.ruido, NE.cuerpo
+nrm, smooth_path, frames, Malla, tubo, ruido, cuerpo, crece = NE.nrm, NE.smooth_path, NE.frames, NE.Malla, NE.tubo, NE.ruido, NE.cuerpo, NE.crece
 SAL = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'micro'
 RR = np.random.default_rng(1104)
 
@@ -96,8 +96,11 @@ def vesicula(r, seed, H=7.2, nu=20, nv=13):
             th = 2 * math.pi * j / nu
             rows.append((math.sin(ph) * math.cos(th), math.cos(ph), math.sin(ph) * math.sin(th))); T.append(i / nv)
     D = np.array(rows); T = np.array(T)
-    rad = 1 + ruido(D, 5, .075, seed)
-    base = D * rad[:, None] * r
+    rg = np.random.default_rng(seed + 77)
+    ax = np.array([rg.uniform(.9, 1.12), rg.uniform(.82, 1.0), rg.uniform(.92, 1.15)])        # achatada o alargada, nunca esfera
+    rad = 1 + ruido(D, 6, .12, seed) + ruido(D * 2.6, 6, .05, seed + 9)                        # ondulación y bultos pequeños (proteínas de membrana)
+    dn = nrm(rg.normal(size=3)); rad = rad - .16 * np.exp(-(1 - D @ dn) / .16)                  # una hendidura suave
+    base = D * rad[:, None] * ax * r
     base[T >= .999, 0] *= 0.03; base[T >= .999, 2] *= 0.03   # polo inferior cerrado (la base es una esfera irregular completa)
     V0 = base.copy()
     # omega: el casquete inferior baja hasta la membrana y se estrecha en un cuello que se ensancha en el poro
@@ -180,6 +183,11 @@ def plantillas():
     for s in (-1, 1):
         tubo(ac, smooth_path([(0, -.6, 0), (s * 1.4, 1.0, .1), (s * 2.9, 2.9, 0), (s * 3.4, 4.3, .1)], 10), np.linspace(.72, .58, 10), 7)
         cuerpo_tr(ac, (s * 3.5, 4.8, .1), .95, (1, 1.15, 1), (), 90 + (s > 0), nu=12, nv=8, rug=.08)
+    # bloqueante del receptor (curare, esquema): casquete aplanado con dos lóbulos que tapa la boca del receptor, como el anticuerpo de la miastenia
+    bl = pieza('tpl_bloqueante', 0, 'Bloqueante del receptor', 'Receptor blocker', '#cbd5e1')
+    cuerpo_tr(bl, (0, 0, 0), 4.5, (1, .5, 1), [((0, 1, 0), .12, .3)], 97, nu=26, nv=16, rug=.09)
+    for sg, (dx, dz) in enumerate([(2.6, 1.4), (-2.2, -1.9)]):
+        cuerpo_tr(bl, (dx, 2.0, dz), 1.7, (1, .9, 1), (), 98 + sg, nu=14, nv=9, rug=.10)
     # toxina botulínica: dos lóbulos unidos por un puente (cadena pesada y cadena ligera, esquema)
     tx = pieza('tpl_toxina', 0, 'Toxina botulínica', 'Botulinum toxin', '#a3e635')
     cuerpo_tr(tx, (0, 0, 0), 2.9, (1.2, .9, 1), [((1, 0, 0), .25, .2)], 95, nu=24, nv=16, rug=.11)
@@ -262,8 +270,17 @@ def vista_quimica():
     sp = pieza('s1_espina', 1, 'Espina dendrítica postsináptica', 'Postsynaptic dendritic spine', '#60a5fa', .30, 'post')
     cuenco_post(sp, (0, YP - 12, 0), (42, 13, 28), 21, zcut=.22, techo=YP + 1.0, nu=48, nv=28, abult=[((0, -1, 0), .25, .3)])
     cuello = pieza('s1_cuello', 1, 'Cuello de la espina y dendrita', 'Spine neck and dendrite', '#60a5fa', .22, '')
-    tubo(cuello, smooth_path([(0, -20, 0), (1, -28, 0), (-1, -36, 0), (0, -44, 0)], 14), np.array([10, 6.5, 5.2, 6, 7, 8, 9, 9.5, 10, 10, 10, 10, 10, 10])[:14] * 1.0, 14, cap0=False, cap1=False, rug=.04)
-    tubo(cuello, smooth_path([(-90, -62, -2), (-50, -56, -1), (0, -52, 0), (50, -56, 1), (90, -62, 0)], 30), 9.5, 14, cap0=False, cap1=False, rug=.05)
+    rd = np.random.default_rng(1131)
+    tubo(cuello, smooth_path([(0, -20, 0), (1.5, -27, .6), (-1.2, -35, -.4), (.4, -43, 0)], 16), np.array([10, 7.4, 5.4, 4.6, 4.9, 5.4, 6.5, 8.0, 9.5, 10, 10, 10, 10, 10, 10, 10])[:16], 14, cap0=False, cap1=False, rug=.10, ph=1.0)
+    # dendrita: recorrido curvo con diámetro variable (varicosidades), extremos que se afinan y una rama
+    xs = np.linspace(-92, 92, 70); ys = -56 + 3.2 * np.sin(xs * .045 + .6) - 2.0 * np.cos(xs * .11); zs = 2.5 * np.sin(xs * .06 + 1.2) + 1.5 * np.cos(xs * .13)
+    Rd = (8.6 + 1.7 * np.sin(xs * .12 + .4) + 1.1 * np.sin(xs * .31 + 2.0) + 1.3 * np.exp(-((xs - 2) / 10) ** 2)) * (.62 + .38 * np.clip((96 - np.abs(xs)) / 26, 0, 1) ** .7)
+    tubo(cuello, np.stack([xs, ys, zs], 1), Rd, 16, cap0=True, cap1=True, rug=.11, ph=.4)
+    tubo(cuello, smooth_path([(46, -57, 1), (58, -60, -9), (73, -63, -22), (90, -68, -36)], 24), np.linspace(5.4, 2.2, 24), 12, cap0=False, cap1=True, rug=.12, ph=2.0)
+    for k, (x0, dz, L, r0) in enumerate([(-66, -1, 13, 2.3), (-38, 1, 11, 2.0), (30, 1, 12, 2.2), (68, -1, 10, 1.9), (-84, 1, 9, 1.8)]):
+        i = int(np.argmin(np.abs(xs - x0))); base = np.array([xs[i], ys[i] - Rd[i] * .75, zs[i] + dz * 3]); d = nrm(np.array([rd.normal() * .3, -1, dz * .35 + rd.normal() * .25]))
+        ctrl = np.array([base, base + d * L * .35, base + d * L * .7 + [rd.normal() * .6, 0, 0], base + d * L * .88, base + d * L])
+        tubo(cuello, smooth_path(ctrl, 9), np.interp(np.linspace(0, 4, 9), np.arange(5), [r0 * .9, r0 * .55, r0 * .6, r0 * 1.5, r0 * .75]), 8, rug=.12, ph=k)
     # densidad postsináptica bajo el techo
     ps = pieza('s1_dens_post', 1, 'Densidad postsináptica', 'Postsynaptic density', '#1d4ed8', .95, 'psd')
     for k, x in enumerate((-30, -15, 0, 15, 30)):
@@ -290,19 +307,26 @@ def vista_quimica():
         V, Va, F = canal(4, 2.2, .9, 6.5, 970 + k, nu=14, nh=6, cierre=.4); ef.add(poner(V, (d['x'] + 17, YP - 5.6, d['z'])), F)
     # astrocito perisináptico a la derecha, con transportador
     asx = pieza('s1_astrocito', 1, 'Astrocito perisináptico', 'Perisynaptic astrocyte', '#34d399', .30, 'astro')
-    cuerpo_tr(asx, (74, 0, -6), 20, (.95, 1.15, 1.1), [((-1, 0, .3), .3, .3), ((-.8, -.9, 0), .35, .2), ((-.7, .9, 0), .3, .25)], 77, nu=40, nv=26, rug=.10)
+    # lámina perisináptica (aplanada, pegada a la hendidura), cuerpo con prolongaciones que se ramifican y las unen
+    cuerpo_tr(asx, (54.5, 0, -3), 1.0, (4.6, 18, 14), [((1, .2, 0), .12, .5)], 77, nu=36, nv=24, rug=.07)
+    cuerpo_tr(asx, (80, 2, -10), 12.5, (.95, 1.1, 1.0), [((-1, 0, .3), .25, .3), ((.4, .9, 0), .22, .25), ((.3, -.9, 0), .22, .25), ((.6, 0, -.8), .2, .25)], 78, nu=36, nv=24, rug=.13)
+    tubo(asx, smooth_path([(58, 2, -4), (63, 3, -6), (68, 3, -8), (72, 2, -9)], 12), np.linspace(5.2, 7.0, 12), 12, cap0=False, cap1=False, rug=.09, ph=1.0)
+    ra = np.random.default_rng(1171)
+    for (p0, d0, L0, r0) in [((78, 12, -10), (-.1, 1, -.2), 20, 3.2), ((79, -12, -8), (-.1, -1, .1), 20, 3.2), ((90, 7, -12), (1, .45, -.1), 14, 3.0), ((89, -7, -14), (.8, -.6, -.4), 14, 3.0), ((82, 5, -21), (.2, .2, -1), 14, 3.0)]:
+        for (P, Rr) in crece(ra, p0, d0, L0, r0, r0 * .55, 1, ang=.7, ramas=2, plano=.7, paso=5.5, salida=[]):
+            tubo(asx, smooth_path(P, max(6, len(P) * 2)), np.interp(np.linspace(0, 1, max(6, len(P) * 2)), np.linspace(0, 1, len(Rr)), Rr), 8, rug=.10, ph=len(P))
     ta = pieza('s1_transp_astro', 1, 'Transportador del astrocito', 'Astrocyte transporter', '#6ee7b7', 1.0, 'trans'); SIT['tra'] = []
-    # los transportadores del astrocito miran a la hendidura (eje −x)
+    # los transportadores del astrocito miran a la hendidura (eje −x) y están clavados en la lámina
     for k, (y, z) in enumerate([(5, -2), (-5, -1)]):
         V, Va, F = canal(5, 2.2, 1.0, 6.2, 990 + k, nu=14, nh=6, cierre=.5)
-        ta.add(poner(V, (49.5, y, z), rotacion((-1, 0, 0))), F); SIT['tra'].append([47.0, y, z])
+        ta.add(poner(V, (52.6, y, z), rotacion((-1, 0, 0))), F); SIT['tra'].append([46.8, y, z])
     SIT['cleft1'] = dict(x0=-52, x1=56, ym=YM, yp=YP)
     # etiquetas
     lab(1, 'boton', 's1_boton', (-42, 40, -14)); lab(1, 'ves', 's1_reserva', SIT['reserva1'][0]); lab(1, 'vesd', 's1_ves_b', (2, YD + 3, -3))
     lab(1, 'snare', 's1_snare_b', (2, YM + 4, -3)); lab(1, 'ca', 's1_canales_ca', SIT['ca'][1]); lab(1, 'za', 's1_zona_activa', (11, YM + 2.6, 0))
     lab(1, 'mito', 's1_mitocondrias', (-27, 34, -12)); lab(1, 'ri', 's1_ri_3', (8, YP + 3, 2)); lab(1, 'rm', 's1_rm_2', (17, YP + 7, 3)); lab(1, 'psd', 's1_dens_post', (0, YP - 4, -1))
-    lab(1, 'esp', 's1_espina', (-36, -20, 6)); lab(1, 'ast', 's1_astrocito', (80, 10, 6)); lab(1, 'trans', 's1_transportadores', (-38, YM + 3, 1)); lab(1, 'axon', 's1_axon', (-100, 50, 0))
-    lab(1, 'g', 's1_g_2', (17, YP - 8, 3)); lab(1, 'tra', 's1_transp_astro', (51, 5, -2))
+    lab(1, 'esp', 's1_espina', (-36, -20, 6)); lab(1, 'ast', 's1_astrocito', (82, 14, 4)); lab(1, 'trans', 's1_transportadores', (-38, YM + 3, 1)); lab(1, 'axon', 's1_axon', (-100, 50, 0))
+    lab(1, 'g', 's1_g_2', (17, YP - 8, 3)); lab(1, 'tra', 's1_transp_astro', (48, 5, -2))
 
 # ───────────────────────── vista 2: placa motora ─────────────────────────
 def perfil_fibra(x):
@@ -352,18 +376,25 @@ def vista_placa():
             F += [(a, b, c), (a, c, d)]
     mu.add(V, F)
     mc = pieza('s2_sarcoplasma', 2, 'Interior de la fibra (corte)', 'Fibre interior (section)', '#9a3412', .25, 'musc2')
+    # la fibra cortada a lo largo: pared de fondo y suelo de la fibra (artesa curva con extremos que se afinan), no un bloque
+    fz = np.array([-30, -37, -41, -38, -28, -12, 8.0]); fy = np.array([0, .16, .42, .70, .88, .97, 1.0]); NS = 22
+    cur = smooth_path(np.stack([fz, fy], 1), NS)
     V = []; F = []
     for i, x in enumerate(xs):
-        V.append((x, perfil_fibra(x), 8.0)); V.append((x, -58.0 + 1.5 * math.sin(.15 * x), 8.0))
+        tp = float(np.clip((86 - abs(x)) / 30.0, 0, 1)) ** .6; yt = perfil_fibra(x); yb = yt - (12 + 36 * tp) + 2.2 * math.sin(.16 * x + 1.0)
+        for j in range(NS):
+            f = cur[j, 1]; zz = cur[j, 0]; V.append((x + .8 * math.sin(.9 * j + .05 * x), yt + (yb - yt) * f + .9 * math.sin(.3 * x + 1.7 * j), zz * (.55 + .45 * tp)))
     for i in range(len(xs) - 1):
-        a, b, c, d = 2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2
-        F += [(a, b, c), (a, c, d)]
+        for j in range(NS - 1):
+            a, b, c, d = i * NS + j, i * NS + j + 1, (i + 1) * NS + j + 1, (i + 1) * NS + j
+            F += [(a, b, c), (a, c, d)]
     mc.add(V, F)
     mf = pieza('s2_miofibrillas', 2, 'Miofibrillas', 'Myofibrils', '#fb923c', .8, 'mf')
-    for k in range(3):
-        y = -28 - 8 * k; z = 2 - 5 * (k % 2)
-        xx = np.linspace(-82, 82, 54); rad = 3.0 + .45 * np.sin(xx * .9) + .15 * np.sin(xx * .31 + k)
-        tubo(mf, np.stack([xx, y + .8 * np.sin(xx * .05 + k), np.full_like(xx, z)], 1), rad, 8)
+    # haz de miofibrillas con estrías (sarcómeras: discos Z más finos cada 8 unidades de esquema), cada una algo distinta
+    for k, (y, z) in enumerate([(-22, -6), (-28, 2), (-30, -14), (-36, -4), (-41, 3), (-46, -10), (-50, -1)]):
+        xx = np.linspace(-80 + 3 * (k % 3), 80 - 4 * (k % 2), 190); per = 8.0
+        rad = (2.2 + .25 * math.sin(k)) * (1 - .30 * np.cos(2 * math.pi * xx / per)) * (.55 + .45 * np.clip((82 - np.abs(xx)) / 14, 0, 1))
+        tubo(mf, np.stack([xx, y + .8 * np.sin(xx * .045 + k) + .5 * np.sin(xx * .13 + 2 * k), z + .9 * np.sin(xx * .05 + 1.3 * k)], 1), rad, 8, rug=.05, ph=k)
     mit = pieza('s2_mito_musc', 2, 'Mitocondrias subsarcolémicas', 'Subsarcolemmal mitochondria', '#a78bfa', .85, 'mito')
     mitocondria(mit, (-14, -22, 0), 8, 3.0, 4, (1, .1, .1), .1); mitocondria(mit, (18, -23, 2), 7, 2.8, 5, (1, -.1, .2), .1); mitocondria(mit, (-52, -21, -2), 7, 2.8, 6, (1, .1, .1), .1)
     # lámina basal en la hendidura y acetilcolinesterasa anclada a ella (a las moléculas de colágeno)
