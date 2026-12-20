@@ -121,7 +121,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 | N.º | Tarea | Estado |
 |---|---|---|
 | B12.1 | Corazón: ciclo cardíaco con válvulas, cuerdas y sistema de conducción (enlaza B10.3) | ⬜ |
-| B12.2 | Nefrona y filtración (enlaza B2 y B10.1) | ⬜ |
+| B12.2 | Nefrona y filtración (enlaza B2 y B10.1) | 🔎 rama `neuro` 4d6bfdc→d70d92b y retoque: micro/nefrona.html (sustituye microNephron); auditor y clínico aceptan con reservas; sin histología renal en los libros (mucho sin confirmar; OpenStax a la espera del permiso) |
 | B12.3 | Digestión: del bolo al borde en cepillo, peristaltismo (enlaza B10.1/B10.2) | ⬜ |
 | B12.4 | Contracción muscular: puentes cruzados actina-miosina (enlaza B10.1) | 🔎 rama `neuro` e658c8b→63a0a0b: micro/contraccion.html (sustituye microSarc), 5 vistas, rigor/tetania/distrofia; auditor y clínico aceptan con reservas |
 | B12.5 | Visión: del ojo a la corteza occipital (enlaza B10.5 y B11.3) | 🔎 rama `neuro` 944b9cb→5717bc9: ojo, retina (Blender), vía con lesión libre y campos calculados, reflejos; auditor y clínico aceptan |
