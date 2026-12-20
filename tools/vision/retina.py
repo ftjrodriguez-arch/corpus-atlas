@@ -136,23 +136,23 @@ def build():
         meta.append({'id': id_, 'clave': k, 'tipo': 'celula', 'es': es, 'en': en, 'color': color})
     z0 = D / 2 + .04   # las células sobresalen de la cara frontal del corte (la cara que ve el observador)
     # cono (x = −1.7): segmento externo cónico, cuerpo en la capa nuclear externa, pie en la plexiforme externa
-    xc = -1.8
-    tubo('y13', [(CX + xc, yc('fotorec', xc, .15), CZ + z0, .02), (CX + xc, yc('fotorec', xc, .45), CZ + z0, .11), (CX + xc, yc('fotorec', xc, .85), CZ + z0, .07), (CX + xc, yc('nuc_ext', xc, .35), CZ + z0, .11),
-         (CX + xc, yc('nuc_ext', xc, .75), CZ + z0, .05), (CX + xc, yc('plex_ext', xc, .5), CZ + z0, .09)], '#f97316', 'cono', 'Cono (1.ª neurona)', 'Cone (1st neuron)')
-    xr = -1.35
-    tubo('y14', [(CX + xr, yc('fotorec', xr, .05), CZ + z0, .045), (CX + xr, yc('fotorec', xr, .9), CZ + z0, .05), (CX + xr, yc('nuc_ext', xr, .3), CZ + z0, .10),
+    xc = -2.9
+    tubo('y13', [(CX + xc, yc('fotorec', xc, .15), CZ + z0, .02), (CX + xc, yc('fotorec', xc, .45), CZ + z0, .15), (CX + xc, yc('fotorec', xc, .85), CZ + z0, .10), (CX + xc, yc('nuc_ext', xc, .35), CZ + z0, .13),
+         (CX + xc, yc('nuc_ext', xc, .75), CZ + z0, .05), (CX + xc, yc('plex_ext', xc, .5), CZ + z0, .09)], '#a3e635', 'cono', 'Cono (1.ª neurona)', 'Cone (1st neuron)')
+    xr = -2.3
+    tubo('y14', [(CX + xr, yc('fotorec', xr, .05), CZ + z0, .06), (CX + xr, yc('fotorec', xr, .9), CZ + z0, .07), (CX + xr, yc('nuc_ext', xr, .3), CZ + z0, .11),
          (CX + xr, yc('nuc_ext', xr, .8), CZ + z0, .04), (CX + xr, yc('plex_ext', xr, .5), CZ + z0, .07)], '#e879f9', 'baston', 'Bastón (1.ª neurona)', 'Rod (1st neuron)')
-    xb = -1.55
+    xb = -1.6
     tubo('y15', [(CX + xb, yc('plex_ext', xb, .6), CZ + z0, .05), (CX + xb, yc('nuc_int', xb, .25), CZ + z0, .05), (CX + xb, yc('nuc_int', xb, .55), CZ + z0, .13), (CX + xb, yc('nuc_int', xb, .9), CZ + z0, .05),
          (CX + xb, yc('plex_int', xb, .6), CZ + z0, .07)], '#10b981', 'bipolar', 'Célula bipolar (2.ª neurona)', 'Bipolar cell (2nd neuron)')
-    xg = -1.55
+    xg = -0.9
     tubo('y16', [(CX + xg, yc('plex_int', xg, .55), CZ + z0 + .02, .05), (CX + xg, yc('ganglionar', xg, .3), CZ + z0 + .02, .06), (CX + xg, yc('ganglionar', xg, .55), CZ + z0 + .02, .14),
          (CX + xg, yc('fibras', xg, .45), CZ + z0 + .02, .05), (CX + xg - 1.0, yc('fibras', xg - 1.0, .5), CZ + z0 + .02, .045), (CX + xg - 1.5, yc('fibras', xg - 1.5, .5), CZ + z0 + .02, .045)], '#ea580c', 'ganglionar', 'Célula ganglionar (3.ª neurona) y su axón hacia la papila', 'Ganglion cell (3rd neuron) and its axon towards the disc')
-    xh = -2.15
+    xh = -2.6
     tubo('y17', [(CX + xh - .55, yc('plex_ext', xh, .55), CZ + z0 + .04, .03), (CX + xh, yc('plex_ext', xh, .55), CZ + z0 + .04, .06), (CX + xh + .55, yc('plex_ext', xh, .5), CZ + z0 + .04, .03)], '#a78bfa', 'horizontal', 'Célula horizontal (conexión lateral)', 'Horizontal cell (lateral connection)')
-    xa = -1.1
+    xa = -0.1
     tubo('y18', [(CX + xa - .45, yc('plex_int', xa, .4), CZ + z0 + .04, .03), (CX + xa, yc('plex_int', xa, .5), CZ + z0 + .04, .07), (CX + xa + .5, yc('plex_int', xa, .6), CZ + z0 + .04, .03)], '#38bdf8', 'amacrina', 'Célula amacrina (conexión lateral)', 'Amacrine cell (lateral connection)')
-    xm = -0.55
+    xm = 0.7
     tubo('y19', [(CX + xm, yc('lim_ext', xm, .5), CZ + z0 + .06, .05), (CX + xm, yc('nuc_int', xm, .4), CZ + z0 + .06, .09), (CX + xm, yc('ganglionar', xm, .5), CZ + z0 + .06, .06), (CX + xm + .12, yc('lim_int', xm, .5), CZ + z0 + .06, .12)],
          '#facc15', 'muller', 'Célula de Müller (glía radial, de la limitante externa a la interna)', 'Müller cell (radial glia, from the external to the internal limiting layer)')
     bpy.ops.object.select_all(action='SELECT')
