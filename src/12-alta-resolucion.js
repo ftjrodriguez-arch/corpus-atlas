@@ -8,7 +8,7 @@ let autoHR=store.get('autoHR',true);
    reparto del pectoral guardado con la malla normal se aplicaba a la de alta resolución, que tiene más puntos: salían posiciones NaN
    y el músculo se dibujaba como tiras enormes. Además, la forma dependía de lo que se hubiera movido antes de que llegara */
 var BONEV=0,BONEV0=0,GEOV=0;
-function softReset(u){for(const k of ['shS','arcm','mp','mf','hq','lhD0','lhA','fpB','fpG','frx','frxQ','kxT','kxG','kxB','kxBG','kxM','kxV','kxVG','kxC','rsG','gb','ach','home','gxFar','insG','insB','dpG','dp','dtG','dt','pxG','px','kx4','kx4G','bp'])delete u[k];u.W={};u.lin={};}
+function softReset(u){for(const k of ['shS','arcm','mp','mf','hq','lhD0','lhA','fpB','fpG','frx','frxQ','kxT','kxG','kxB','kxBG','kxM','kxV','kxVG','kxC','rsG','gb','ach','home','gxFar','insG','insB','dpG','dp','dtG','dt','rtG','rt','pxG','px','kx4','kx4G','bp'])delete u[k];u.W={};u.lin={};}
 function geoChanged(m){GEOV++;softReset(m.userData);if(BS(m.userData.sys)==='oseo')BONEV++;}
 function boneReset(){GEOV++;BONEV0=BONEV;STC=null;STC_C.clear();for(const o of [BSDF,HUMHEAD,BONEH,GX,ITB_G,LH_B])for(const k in o)delete o[k];for(const m of meshes)softReset(m.userData);}
 function swapGeo(m,g){const u=m.userData;if(BODY==='f'&&u.geoF)return;if(u.rest){m.geometry.attributes.position.array.set(u.rest);m.geometry.attributes.normal.array.set(u.restN);m.geometry.attributes.position.needsUpdate=true;m.geometry.attributes.normal.needsUpdate=true;}
