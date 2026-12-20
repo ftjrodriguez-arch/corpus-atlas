@@ -473,7 +473,7 @@ setTimeout(()=>amLoad().then(()=>{renderAM();amLinkTxt();exLoad().then(()=>{if(A
    exo dorado, exn amarillo, exf fantasma al 15 %), rótulos, subtítulos y voz. La postura sale del simulador: pose libre por articulación
    (exMove crea un movimiento con helpFn, como fingAll) y applyPose; aquí no hay otra biomecánica. Pendiente de revisión profesional. ───── */
 var EXP={on:false,d:null,e:null,i:0,t:0,play:false,man:false,vox:false,el:null,mv:new Map(),cam:null,last:null,ids:null,key:''};
-const EX_ST={ag:'exag',agp:'exagp',tend:'ext',ant:'an',azul:'exb',polea:'exp',oro:'exo',nervio:'exn',fant:'exf',gris:'exg'};
+const EX_ST={ag:'exag',agp:'exagp',tend:'ext',ant:'an',azul:'exb',polea:'exp',oro:'exo',nervio:'exn',fant:'exf',gris:'exg',mix1:'exm1',mix2:'exm2',mix3:'exm3',mix4:'exm4'};
 /* eje y signo de la flexión de cada articulación (los mismos que ROM: dedos 'x' negativo; pulgar 'z' positivo en el lado derecho;
    cadera 'x' negativo; rodilla, tobillo —flexión plantar +, dorsal −— y MTF del pie 'x' positivo). E1: «kneeR» es la rotación de la tibia
    (interna +) y «kneeAR» la rotación automática (externa −), las dos en el eje y de la rodilla; el tercer valor es el nodo real */
@@ -538,7 +538,10 @@ function exScene(i){const e=EXP.e,P=e.planos[i];if(!P)return;EXP.c0=EXP.cam?{tgt
   if(EXP.vox&&!EXP.man)voxSay(E2(P.txt));const b=$('#artCard');if(b)b.querySelectorAll('[data-exp]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.exp===i));}
 /* t avanza con el reloj de la app o, en la grabación, a saltos fijos (exStep) */
 function exStep(dt){const P=EXP.e.planos[EXP.i];EXP.t+=dt;if(EXP.t>=P.dur){if(EXP.i+1<EXP.e.planos.length){exScene(EXP.i+1);return;}EXP.t=P.dur;EXP.play=false;renderAM();}
-  if(P.color2){const on=EXP.t>=(P.tc||0);if(on!==!!EXP.c2){EXP.c2=on;exApply(P,on?Object.assign({},P.color,P.color2):P.color);}}
+  /* B3.5b: con «tcd» el cambio a color2 es un degradado de tcd segundos (4 pasos intermedios, estados exm1-exm4), solo de naranja (ag) a
+     violeta (azul); el resto de cambios sigue siendo de golpe */
+  if(P.color2&&P.tcd){const f=(EXP.t-(P.tc||0))/P.tcd,k=f<0?0:f>=1?5:1+Math.min(3,Math.floor(f*4));if(k!==EXP.c2){EXP.c2=k;const C=Object.assign({},P.color);if(k)for(const sp in P.color2)C[sp]=k<5&&P.color[sp]==='ag'&&P.color2[sp]==='azul'?'mix'+k:P.color2[sp];exApply(P,C);}}
+  else if(P.color2){const on=EXP.t>=(P.tc||0);if(on!==!!EXP.c2){EXP.c2=on;exApply(P,on?Object.assign({},P.color,P.color2):P.color);}}
   exPose(P,EXP.t);exCam(P,EXP.t);exSub(P,EXP.t);exLabels(P,EXP.t);const f=EXP.el.querySelector('.exfade'),a=EXP.t<.45?1-EXP.t/.45:P.dur-EXP.t<.3&&EXP.i+1<EXP.e.planos.length?1-(P.dur-EXP.t)/.3:0;f.style.opacity=(EXP.i===0&&EXP.t<.45?0:a).toFixed(3);}
 function exTick(dt){if(!EXP.on)return;if(EXP.play&&!EXP.man)exStep(dt);else{const P=EXP.e.planos[EXP.i];exLabels(P,EXP.t);}}
 async function exStart(){if(!AM.on)return;let d;try{d=await exLoad();}catch(e){return;}const e=exFor(AM.mod.id);if(!e)return;const q=AM.seq;

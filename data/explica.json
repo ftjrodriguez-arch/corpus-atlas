@@ -3555,6 +3555,11 @@
       {
        "at": "Deep fibular nerve",
        "near": "ankle",
+       "off": [
+        0.004,
+        -0.016,
+        0.086
+       ],
        "txt": [
         "Nervio peroneo profundo",
         "Deep fibular nerve"
@@ -3590,8 +3595,8 @@
       }
      ],
      "txt": [
-      "El tibial anterior y los extensores suben el pie y se alargan al bajarlo. Los retináculos extensores los sujetan contra el tobillo (Gray, tabla 6.9).",
-      "Tibialis anterior and the extensors lift the foot and lengthen as it goes down. The extensor retinacula hold them against the ankle (Gray, table 6.9)."
+      "El tibial anterior y los extensores suben el pie y se alargan al bajarlo. Los retináculos extensores los sujetan contra el tobillo (Gray, PDF 673).",
+      "Tibialis anterior and the extensors lift the foot and lengthen as it goes down. The extensor retinacula hold them against the ankle (Gray, PDF 673)."
      ]
     },
     {
@@ -3628,6 +3633,7 @@
       "Calcaneal tendon": "tend"
      },
      "tc": 6,
+     "tcd": 1.2,
      "pose0": {
       "knee": 0,
       "ankle": 0,

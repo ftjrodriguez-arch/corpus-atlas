@@ -1549,7 +1549,7 @@ function baseMat(kk,variant,noTint){
 function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
   if(MAT[key]) return MAT[key];
-  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|agp|t|p|o|n|b)$/.test(state||''));
+  const m=baseMat(k,ins==='origen'?'o':'e',state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|agp|t|p|o|n|b|m[1-4])$/.test(state||''));
   if(state==='sel'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.5;}
   if(state==='ag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}
   if(state==='sq'){m.color=lin('#e23fbf');m.emissive=lin('#ff1fb4');m.emissiveIntensity=.45;}/* sentadilla: músculos activos en magenta */
@@ -1560,6 +1560,9 @@ function matFor(k,ins,state){
   /* módulos explicativos (data/explica.json): agonista naranja, su tendón naranja claro, poleas nacaradas, hueso clave dorado, nervio amarillo y fantasma al 15 % (sin rojo) */
   if(state==='exag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}if(state==='ext'){m.color=lin('#ffc98a');m.emissive=lin('#ff9a3c');m.emissiveIntensity=.25;}
   if(state==='exp'){m.color=lin('#eef6ff');m.emissive=lin('#9fd2ff');m.emissiveIntensity=.35;}if(state==='exo'){m.color=lin('#e8b93c');m.emissive=lin('#c98a00');m.emissiveIntensity=.35;}if(state==='exn'){m.color=lin('#ffe066');m.emissive=lin('#ffcc00');m.emissiveIntensity=.35;}/* exagp: agonista con la profundidad desplazada hacia atrás: las puntas que asoman menos de ~1 mm por el hueso quedan detrás de él (plano 3; la malla del superficial atraviesa la base de la falange media al flexionar la IFP) */if(state==='exagp'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;m.polygonOffset=true;m.polygonOffsetFactor=4;m.polygonOffsetUnits=1500;}if(state==='exb'){m.color=lin('#5b8cff');m.emissive=lin('#1f5bff');m.emissiveIntensity=.45;}if(state==='exf'){m.userData.exf=true;}/* E1b: fantasma gris neutro (el fantasma con la textura del músculo se veía granate sobre el fondo y junto a las arterias) */if(state==='exg'){m.color=lin('#2a2d32');if(m.map)m.map=null;m.emissive=lin('#a4aab2');m.emissiveIntensity=.7;m.userData.exf=true;}
+  /* B3.5b: degradado de naranja (exag) a violeta (exb) en 4 pasos, para un cambio de fase sin salto (plano 9 del tobillo) */
+  if(/^exm[1-4]$/.test(state||'')){const f=+state[3]/5,k=.6*4*f*(1-f),gr=c=>{const L=.2126*c.r+.7152*c.g+.0722*c.b;return c.lerp(new THREE.Color(L,L,L),k);};/* a mitad de camino, menos saturado: la mezcla directa pasaba por un rosa parecido al magenta de los ejercicios */
+    m.color=gr(lin('#f0a040').lerp(lin('#5b8cff'),f));m.emissive=gr(lin('#ff6a00').lerp(lin('#1f5bff'),f));m.emissiveIntensity=.45;}
   if(state==='an'){m.color=lin('#4f8df5');m.emissive=lin('#1457ff');m.emissiveIntensity=.12;}
   if(state==='memb'){m.userData.memb=true;}
   if(state==='semi'){m.userData.semi=true;}
@@ -13837,7 +13840,7 @@ setTimeout(()=>amLoad().then(()=>{renderAM();amLinkTxt();exLoad().then(()=>{if(A
    exo dorado, exn amarillo, exf fantasma al 15 %), rótulos, subtítulos y voz. La postura sale del simulador: pose libre por articulación
    (exMove crea un movimiento con helpFn, como fingAll) y applyPose; aquí no hay otra biomecánica. Pendiente de revisión profesional. ───── */
 var EXP={on:false,d:null,e:null,i:0,t:0,play:false,man:false,vox:false,el:null,mv:new Map(),cam:null,last:null,ids:null,key:''};
-const EX_ST={ag:'exag',agp:'exagp',tend:'ext',ant:'an',azul:'exb',polea:'exp',oro:'exo',nervio:'exn',fant:'exf',gris:'exg'};
+const EX_ST={ag:'exag',agp:'exagp',tend:'ext',ant:'an',azul:'exb',polea:'exp',oro:'exo',nervio:'exn',fant:'exf',gris:'exg',mix1:'exm1',mix2:'exm2',mix3:'exm3',mix4:'exm4'};
 /* eje y signo de la flexión de cada articulación (los mismos que ROM: dedos 'x' negativo; pulgar 'z' positivo en el lado derecho;
    cadera 'x' negativo; rodilla, tobillo —flexión plantar +, dorsal −— y MTF del pie 'x' positivo). E1: «kneeR» es la rotación de la tibia
    (interna +) y «kneeAR» la rotación automática (externa −), las dos en el eje y de la rodilla; el tercer valor es el nodo real */
@@ -13902,7 +13905,10 @@ function exScene(i){const e=EXP.e,P=e.planos[i];if(!P)return;EXP.c0=EXP.cam?{tgt
   if(EXP.vox&&!EXP.man)voxSay(E2(P.txt));const b=$('#artCard');if(b)b.querySelectorAll('[data-exp]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.exp===i));}
 /* t avanza con el reloj de la app o, en la grabación, a saltos fijos (exStep) */
 function exStep(dt){const P=EXP.e.planos[EXP.i];EXP.t+=dt;if(EXP.t>=P.dur){if(EXP.i+1<EXP.e.planos.length){exScene(EXP.i+1);return;}EXP.t=P.dur;EXP.play=false;renderAM();}
-  if(P.color2){const on=EXP.t>=(P.tc||0);if(on!==!!EXP.c2){EXP.c2=on;exApply(P,on?Object.assign({},P.color,P.color2):P.color);}}
+  /* B3.5b: con «tcd» el cambio a color2 es un degradado de tcd segundos (4 pasos intermedios, estados exm1-exm4), solo de naranja (ag) a
+     violeta (azul); el resto de cambios sigue siendo de golpe */
+  if(P.color2&&P.tcd){const f=(EXP.t-(P.tc||0))/P.tcd,k=f<0?0:f>=1?5:1+Math.min(3,Math.floor(f*4));if(k!==EXP.c2){EXP.c2=k;const C=Object.assign({},P.color);if(k)for(const sp in P.color2)C[sp]=k<5&&P.color[sp]==='ag'&&P.color2[sp]==='azul'?'mix'+k:P.color2[sp];exApply(P,C);}}
+  else if(P.color2){const on=EXP.t>=(P.tc||0);if(on!==!!EXP.c2){EXP.c2=on;exApply(P,on?Object.assign({},P.color,P.color2):P.color);}}
   exPose(P,EXP.t);exCam(P,EXP.t);exSub(P,EXP.t);exLabels(P,EXP.t);const f=EXP.el.querySelector('.exfade'),a=EXP.t<.45?1-EXP.t/.45:P.dur-EXP.t<.3&&EXP.i+1<EXP.e.planos.length?1-(P.dur-EXP.t)/.3:0;f.style.opacity=(EXP.i===0&&EXP.t<.45?0:a).toFixed(3);}
 function exTick(dt){if(!EXP.on)return;if(EXP.play&&!EXP.man)exStep(dt);else{const P=EXP.e.planos[EXP.i];exLabels(P,EXP.t);}}
 async function exStart(){if(!AM.on)return;let d;try{d=await exLoad();}catch(e){return;}const e=exFor(AM.mod.id);if(!e)return;const q=AM.seq;
