@@ -41,17 +41,19 @@ const LIMPIA={'Levator anguli oris':1,'Ary-epiglottic part of oblique arytenoid 
 const DISTAL=/^Psoas major$/;
 /* Un solo resultado para las tres mallas y los dos lados: el de la alta resolución derecha, trasladado por cercanía (reflejado
    en el izquierdo). Sin esto, la meseta del braquial quedaba justo en el umbral: salía en el lado derecho y no en el izquierdo.
-   La malla de la mujer tiene los mismos vértices que la normal, solo que deformados, y comparte su entrada. */
+   La malla de la mujer tiene los mismos vértices que la normal, solo que deformados, y comparte su entrada; si no los tiene en el
+   mismo orden (cadera de la mujer rehecha en B3.8b), lleva una entrada propia con «f» (ver tenFix). */
 const IGUAL=/^(Psoas major|Brachialis muscle|Obturator internus|Levator scapulae)$/;
 const CODIGO=`(async(SOLO,NO,FIJO,LIMPIA,DISTAL,IGUAL,modo)=>{const ST=.003,out={},rep=[];const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
- for(const m of meshes){const u=m.userData;if(BS(u.sys)!=='muscular'||FIBRO.test(u.c.en)||(SOLO&&!SOLO.test(u.c.en)))continue;const igu=IGUAL.test(u.c.en);if(modo==='ref'&&!(igu&&u.c.side==='derecho'))continue;if(modo==='mujer'&&igu){rep.push(u.c.en+' | '+u.c.id+' | '+m.geometry.attributes.position.count+' | comparte la malla normal');(out[u.c.id]=out[u.c.id]||[]).push({n:m.geometry.attributes.position.count,comp:1});continue;}const no=NO.test(u.c.en);
+ for(const m of meshes){const u=m.userData;if(BS(u.sys)!=='muscular'||FIBRO.test(u.c.en)||(SOLO&&!SOLO.test(u.c.en)))continue;const igu=IGUAL.test(u.c.en);if(modo==='ref'&&!(igu&&u.c.side==='derecho'))continue;const gM=m.userData.geoM,igualM=modo!=='mujer'||!!(gM&&gM.index&&gM.index.array.length===m.geometry.index.array.length&&gM.attributes.position.count===m.geometry.attributes.position.count&&gM.index.array.every((x,i)=>x===m.geometry.index.array[i]));
+  if(modo==='mujer'&&igu&&igualM){rep.push(u.c.en+' | '+u.c.id+' | '+m.geometry.attributes.position.count+' | comparte la malla normal');(out[u.c.id]=out[u.c.id]||[]).push({n:m.geometry.attributes.position.count,comp:1});continue;}const no=NO.test(u.c.en);
   const g=m.geometry,p=u.rest&&u.rest.length===g.attributes.position.array.length?u.rest:g.attributes.position.array,n=p.length/3,ix=g.index.array,va=g.attributes.vattr.array;await new Promise(z=>setTimeout(z,0));
   if(igu&&modo!=='ref'){const Q=window.__REF[u.c.en],sx=u.c.side==='izquierdo'?-1:1,d=[],r=[];let ld=0,lr=0,t0=0,t1=0,far=0;
    const pon=(L,k,v)=>{do{L.push(k>127?(k&127)|128:k);k>>=7;}while(k);L.push(v);};
    for(let i=0;i<n;i++){const x=p[i*3]*sx,y=p[i*3+1],z=p[i*3+2],B=[];for(let k=0;k<Q.g.length;k++){const e=(Q.p[k*3]-x)**2+(Q.p[k*3+1]-y)**2+(Q.p[k*3+2]-z)**2;if(B.length<4||e<B[3][0]){B.push([e,k]);B.sort((a,b)=>a[0]-b[0]);if(B.length>4)B.pop();}}
      let s=0,w=0;for(const [e,k] of B){const q=1/(1e-10+e);w+=q;s+=q*Q.g[k];}far=Math.max(far,B[0][0]);const v=Math.round(s/w),o=va[i*3+1];if(o>112)t0++;if(v>112)t1++;
      if(v>o+3&&ss(.15,.75,v/255)>ss(.15,.75,o/255)+.02){pon(d,i-ld,v);ld=i;}else if(v<o-3&&o>=38){pon(r,i-lr,v<=39?0:v);lr=i;}}
-   const b64=L=>{let s='';for(const x of L)s+=String.fromCharCode(x);return btoa(s);},E={n};if(d.length)E.d=b64(d);if(r.length)E.r=b64(r);(out[u.c.id]=out[u.c.id]||[]).push(E);
+   const b64=L=>{let s='';for(const x of L)s+=String.fromCharCode(x);return btoa(s);},E={n};if(!igualM)E.f=1;if(d.length)E.d=b64(d);if(r.length)E.r=b64(r);(out[u.c.id]=out[u.c.id]||[]).push(E);
    rep.push([u.c.en,u.c.id,u.c.side,n,'antes '+Math.round(t0/n*100)+' %','ahora '+Math.round(t1/n*100)+' %','de la referencia (vértice más lejano a '+(Math.sqrt(far)*1e3).toFixed(1)+' mm)'].join(' | '));continue;}
   const id=new Int32Array(n),H=new Map();for(let i=0;i<n;i++){const k=Math.round(p[i*3]*2e4)+'_'+Math.round(p[i*3+1]*2e4)+'_'+Math.round(p[i*3+2]*2e4),j=H.get(k);if(j===undefined){H.set(k,i);id[i]=i;}else id[i]=j;}
   const NB=new Map(),add=(a,b)=>{let l=NB.get(a);if(!l)NB.set(a,l=new Set());l.add(b);};for(let i=0;i<ix.length;i+=3)for(let j=0;j<3;j++){const a=id[ix[i+j]],b=id[ix[i+(j+1)%3]];if(a!==b){add(a,b);add(b,a);}}
@@ -123,19 +125,19 @@ const CODIGO=`(async(SOLO,NO,FIJO,LIMPIA,DISTAL,IGUAL,modo)=>{const ST=.003,out=
   const b=[];let last=0,c=0,old=0,nu=0;for(let i=0;i<n;i++){const t=TV[id[i]],o=va[i*3+1]/255,v=.15+.6*t;if(ss(.15,.75,o)>.5)old++;if(t<.02||ss(0,1,t)<=ss(.15,.75,o)+.02)continue;if(ss(0,1,t)>.5&&ss(.15,.75,o)<=.5)nu++;let k=i-last;last=i;do{b.push(k>127?(k&127)|128:k);k>>=7;}while(k);b.push(Math.min(255,Math.round(v*255)+(t>.98?40:0)));c++;}
   if(modo==='ref'){const G=Array.from({length:n},(_,i)=>{let o=va[i*3+1];if(o>=38&&K[i]<=.99){const v=Math.max(Math.round(o*K[i]),Math.round((.15+.6*TV[id[i]])*255));if(v<o-3)o=v<=39?0:v;}return Math.max(o,TV[id[i]]>=.02?Math.min(255,Math.round((.15+.6*TV[id[i]])*255)+(TV[id[i]]>.98?40:0)):0);});
    (window.__REF=window.__REF||{})[u.c.en]={p:Array.from(p),g:G};rep.push([u.c.en,u.c.id,n,...info].join(' | '));continue;}
-  if(nu<4&&!rc)continue;const b64=L=>{let s='';for(const x of L)s+=String.fromCharCode(x);return btoa(s);};const E={n};if(nu>=4)E.d=b64(b);if(rc)E.r=b64(rb);(out[u.c.id]=out[u.c.id]||[]).push(E);
+  if(nu<4&&!rc)continue;const b64=L=>{let s='';for(const x of L)s+=String.fromCharCode(x);return btoa(s);};const E={n};if(!igualM)E.f=1;if(nu>=4)E.d=b64(b);if(rc)E.r=b64(rb);(out[u.c.id]=out[u.c.id]||[]).push(E);
   if(u.c.side!=='izquierdo')rep.push([u.c.en,u.c.id,n,'antes '+Math.round(old/n*100)+' %','nuevos '+Math.round(nu/n*100)+' %','quitados '+Math.round(rc/n*100)+' %',info.join(' ')].join(' | '));}
  return {out,rep};})`;
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const p=await b.newPage({viewport:{width:700,height:600},locale:'es-ES'});p.on('pageerror',e=>console.error(e.message));
  await p.route(/tendones\.json/,r=>r.fulfill({status:404,body:''}));/* siempre desde el dato original */
  await p.goto(URL_+(URL_.includes('?')?'&':'?')+'qa');await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});const ev=s=>p.evaluate(s=>__qa.ev(s),s);
  await ev("(async()=>{document.querySelector('#welcome').hidden=true;autoHR=false;for(const k of ['oseo','muscular'])await loadSys(k);})()");await p.waitForTimeout(3000);
- const T={},une=r=>{for(const k in r.out)for(const q of r.out[k]){const l=T[k]=T[k]||[];if(!l.some(x=>x.n===q.n)){if(q.comp)throw new Error(k+': la malla de la mujer no coincide con la normal');l.push(q);}}};
+ const T={},une=r=>{for(const k in r.out)for(const q of r.out[k]){const l=T[k]=T[k]||[];if(!l.some(x=>x.n===q.n&&!!x.f===!!q.f)){if(q.comp)throw new Error(k+': la malla de la mujer no coincide con la normal');l.push(q);}}};
  const run=async (t,modo)=>{const r=await ev(CODIGO+`(${SOLO?'/'+SOLO+'/':'null'},${NO},${JSON.stringify(FIJO)},${JSON.stringify(LIMPIA)},${DISTAL},${IGUAL},'${modo}')`);console.log('== '+t+': '+r.rep.length+' músculos\n'+r.rep.join('\n'));une(r);};
  const HRon=async()=>{await ev("Promise.all(Object.keys(HR).map(loadHR)).then(()=>1)");await p.waitForTimeout(3000);};
  await HRon();await run('referencia (alta resolución derecha)','ref');await ev("Object.keys(HR).forEach(unloadHR);1");await p.waitForTimeout(1500);
  await run('malla normal','normal');await HRon();await run('alta resolución','alta');
  await ev("Object.keys(HR).forEach(unloadHR);setBody('f');1");await p.waitForFunction(()=>__qa.ev("BODY==='f'&&meshes.some(m=>m.userData.sys==='muscular'&&m.userData.geoF&&m.geometry===m.userData.geoF)"),null,{timeout:60000});await p.waitForTimeout(5000);await run('mujer','mujer');
  /* siempre en el mismo orden: el de las mallas depende de qué capa termina antes de cargar */
- const O={};for(const k of Object.keys(T).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a.slice(1)-b.slice(1)))O[k]=T[k].sort((a,b)=>a.n-b.n);
+ const O={};for(const k of Object.keys(T).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a.slice(1)-b.slice(1)))O[k]=T[k].sort((a,b)=>a.n-b.n||(a.f||0)-(b.f||0));
  fs.writeFileSync(OUT,JSON.stringify({v:1,t:O}));console.log(OUT,fs.statSync(OUT).size,'bytes',Object.keys(T).length,'piezas');await b.close();})().catch(e=>{console.error(e);process.exit(1);});

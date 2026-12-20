@@ -50,8 +50,9 @@ let SEAM=null;const SEAM_P=Promise.all([fetch('data/seam.json').then(r=>r.ok?r.j
   fetch('data/cartilago.json').then(r=>r.ok?r.json():null).then(j=>{CART.j=j;}).catch(()=>{})]);
 /* v173: proporción de tendón corregida por vértice (tools/tendones/generar.js compara la sección local con la del vientre).
    Cada entrada vale solo para la malla con ese número de vértices; si la malla cambia, no se aplica. «d» sube valores y
-   «r» baja las marcas antiguas que no eran tendón. */
-let TENF=null;function tenFix(id,geo){const L=TENF&&TENF[id],va=geo.attributes.vattr;if(!L||!va)return;const q=L.find(x=>x.n===va.count);if(!q)return;
+   «r» baja las marcas antiguas que no eran tendón. B3.8b: una entrada con «f» es solo de la malla de la mujer (m2/*__f), que puede
+   tener el mismo número de vértices que la del hombre en otro orden (cadera rehecha con tools/mallas/b38b_cadera_mujer.py). */
+let TENF=null;function tenFix(id,geo,fem){const L=TENF&&TENF[id],va=geo.attributes.vattr;if(!L||!va)return;const q=(fem&&L.find(x=>x.f&&x.n===va.count))||L.find(x=>!x.f&&x.n===va.count);if(!q)return;
   const a=va.array;for(const t of ['r','d']){if(!q[t])continue;const b=new Uint8Array(b64buf(q[t]));let v=0;for(let i=0;i<b.length;){let k=0,s=0,c;do{c=b[i++];k+=(c&127)*2**s;s+=7;}while(c&128);v+=k;const w=b[i++];if(v<va.count&&(t==='r'||a[v*3+1]<w))a[v*3+1]=w;}}}
 /* v173: piezas retiradas. No se crean ni entran en CAT, así que no salen en ningún cuerpo ni resolución, en el buscador ni en
    las preguntas: restos de 0,3 mm de la zónula (n3386, n3387; la completa es h17/h18), banda dorsolateral del pie sin identificar (n1928, n1943)
@@ -161,7 +162,7 @@ function gltfMeshes(g,cb,file){g.scene.updateMatrixWorld(true);g.scene.traverse(
   if(file)seamFix(file,o.name,pos);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
   const ix=o.geometry.index.array;geo.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(ix):new Uint32Array(ix),1));
-  setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo);cartFix(o.name,geo,'f');geo.computeVertexNormals();nrmNull(geo);vcNrm(o.name,geo);geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
+  setVattr(geo,o.geometry.attributes.color);tenFix(o.name,geo,/__f$/.test(file||''));cartFix(o.name,geo,'f');geo.computeVertexNormals();nrmNull(geo);vcNrm(o.name,geo);geo.computeBoundingSphere();cb(o.name,geo);o.geometry.dispose();});}
 /* v173 (auditoría de imagen del taller): los huesos propios de la mujer (m2/oseo__f.txt: lumbares, costillas 9–12, pelvis, fémur, húmero, cúbito,
    radio…) salieron de una reducción de la malla que dejó agujeros pequeños (de 7 a 335 aristas de borde por hueso; los del hombre, 0–12). Por un agujero
    se veía el fondo negro (mancha negra del húmero). El original para regenerar el archivo no está y aquí no hay codificador Draco, así que se cierran al
