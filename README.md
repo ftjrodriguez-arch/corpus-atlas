@@ -138,3 +138,6 @@ Para usar un dominio propio (por ejemplo `corpusatlas.org`):
 2. En su configuración DNS crea cuatro registros `A` hacia 185.199.108.153, 185.199.109.153, 185.199.110.153 y 185.199.111.153, y un registro `CNAME` de `www` hacia `ftjrodriguez-arch.github.io`.
 3. En GitHub, en Settings → Pages → Custom domain, escribe el dominio y activa «Enforce HTTPS».
 4. Crea en el repositorio un archivo `CNAME` con el dominio en una sola línea: el generador usará ese dominio en la vista previa al compartir.
+
+
+En B7.1 n.º 5 (rama web-final) el cuerpo de hombre gana el nervio frénico (x236/x237, con sus raíces C3–C5), el laríngeo recurrente (x238/x239) y el laríngeo superior con sus ramas interna y externa (x240–x245), modelados como tubos de grosor variable sobre las mallas (tools/mallas/b71_nervios*.py); solo hombre (MALE_NEW). Los plexos cervical, lumbar y sacro quedan pendientes.
