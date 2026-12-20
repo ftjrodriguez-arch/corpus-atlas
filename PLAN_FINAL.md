@@ -44,6 +44,7 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B3.4 | Flexor largo de los dedos dentro del hueso a 50° de flexión plantar; planos a 50° | 🔎 era artefacto de la medida, sin cambio de malla; planos 5 y 6 a 50° (FINAL\B3\ESTADO_B34.md) |
 | B3.5 | Retináculos extensores del tobillo y puntillas en cadena cerrada en el motor ex* (pies fijos) | ⬜ |
 | B3.6 | Bíceps femoral de la mujer 13–20 mm dentro del fémur a 120–140° (N1m) | 🔎 4c6c59f: causa = fémur y coxal de la mujer de v25; rehechos desde los del hombre + desplazamiento femenino; ahora 2–5 mm como el hombre. B3.6b: resto del esqueleto de mujer de v25 en curso |
+| B3.8 | Deformación de la pelvis de la mujer (`pelvis_warp.py`) llega hasta el codo: húmero y cúbito a 2,4 mm en el codo a 82°. Que no toque el miembro superior (SUPERVISION_B36) | ⬜ |
 | B3.7 | Mano: poleas del pulgar, vínculos, aparato extensor, lengüetas del quiasma ≤1,3 mm en la IFP | ⬜ |
 
 ## B4. Interfaz móvil y rótulos
@@ -126,6 +127,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 | N.º | Tarea | Estado |
 |---|---|---|
 | B9.1 | `APP_V`/`V` nuevos, `MV` 3→4 (mallas cambiadas), README «En v173…», `BG_FILES`, atribuciones | ⬜ |
+| B9.0 | Antes de publicar: repetir `rendimiento.js 6 f marcha 5` en base y nueva (mujer: −0,8 fps y +36 llamadas de dibujo sin explicar); cabecera de `b36_femur_mujer.py` con las órdenes; comentario de `femHoleFill`; `BG_FILES` con los tamaños nuevos | ⬜ |
 | B9.2 | Batería completa, actualización desde la v171-1, sin conexión, 5 idiomas cargan | ⬜ |
 | B9.3 | Revisión del usuario (`REVISION_USUARIO.md`) y su sí para publicar | 👤 |
 
