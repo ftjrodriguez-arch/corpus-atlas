@@ -42,6 +42,7 @@ ATLAS = [  # id, nombre de la pieza, color, opacidad, grupo, ¿visible en la vis
  ('n3522', 'c_traquea', '#9fb8c8', .7, 'ctx'), ('n13', 'c_maxilar', '#e8dcc0', 1.0, 'ctx'), ('n14', 'c_palatino', '#e8dcc0', 1.0, 'ctx'),
  ('n3500', 'a_tenia1', '#a87a3a', 1.0, 'colon'), ('n3501', 'a_tenia2', '#a87a3a', 1.0, 'colon'), ('n3502', 'a_tenia3', '#a87a3a', 1.0, 'colon')]
 NOMBRES = {}
+ESPESOR = {'a_epiglotis': 2.2, 'a_paladar': 2.4, 'a_orofaringe': 1.0}   # mm de semigrosor en el centro (esquema)
 def nom(id_):
     r = CAT.get(id_); return (r[2], r[1]) if r else (id_, id_)
 
@@ -68,7 +69,9 @@ def construye():
     # ─── piezas del atlas en la vista 1 (foco por grupo) y en el mapa de la vista 2
     for id_, nombre, col, op, grp in ATLAS:
         if id_ not in A: print('falta', id_); continue
-        V, F, _ = A[id_]; es, en = nom(id_); m = pz(nombre, [1, 2], es, en, col, grp, op=op); m.cur = lin(col); m.add(V, F)
+        V, F, _ = A[id_]; es, en = nom(id_)
+        if nombre in ESPESOR: V, F = TU.engrosa(V, F, ESPESOR[nombre])        # epiglotis y paladar blando con grosor (laminas de 0 mm en el atlas)
+        m = pz(nombre, [1, 2], es, en, col, grp, op=op); m.cur = lin(col); m.add(V, F)
         V3[nombre] = {1: [1]} if grp == 'ctx' else {1: None, 2: None}
         if grp in ('boca', 'ctx'): PZ[nombre]['meta']['clip'] = 1
     # ─── ejes (curva principal sobre las mallas del atlas)
@@ -112,9 +115,11 @@ def construye():
     jj = pz('a_yeyuno', [1, 2], 'Yeyuno (en el atlas: el intestino delgado)', 'Jejunum (the small bowel in the atlas)', '#e0907a', 'delgado', vc=True)
     jj.cur = lin('#e0907a'); jj.add(Vje, A['n3498'][1]); PZ['a_yeyuno']['codif'] = (Cje, sc); V3['a_yeyuno'] = {1: None, 2: None}
     # ─── bolo y partículas (formas orgánicas)
-    b = pz('tpl_bolo', [0], 'Bolo alimenticio', 'Food bolus', '#ffffff', 'bolo'); b.cur = lin('#ffffff'); lobulo(b, (0, 0, 0), 1.0, (1.25, .9, .9), 11, nu=18, nv=12, rug=.34, abult=[((1, .2, 0), .22, .4), ((-.6, .5, .3), .2, .35), ((.1, -.8, .5), .18, .3)])
-    ac = pz('tpl_acido', [0], 'Contenido ácido', 'Acid content', '#a3e635', 'acido'); ac.cur = lin('#a3e635'); lobulo(ac, (0, 0, 0), 1.0, (1, .85, .9), 12, nu=10, nv=7, rug=.2)
-    gs = pz('tpl_gas', [0], 'Gas', 'Gas', '#cbd5e1', 'gas'); gs.cur = lin('#cbd5e1'); lobulo(gs, (0, 0, 0), 1.0, (1, 1, .9), 13, nu=10, nv=7, rug=.12)
+    import digestion_forma as FO
+    b = pz('tpl_bolo', [0], 'Bolo alimenticio', 'Food bolus', '#ffffff', 'bolo'); FO.bolo(b, 11)
+    qm = pz('tpl_quimo', [0], 'Quimo', 'Chyme', '#ffffff', 'quimo'); FO.quimo(qm, 15)
+    ac = pz('tpl_acido', [0], 'Contenido ácido', 'Acid content', '#12a83c', 'acido'); FO.gota(ac, 12)
+    gs = pz('tpl_gas', [0], 'Gas', 'Gas', '#d5dcff', 'gas'); FO.burbuja(gs, 13)
     ba = pz('tpl_bilis', [0], 'Bilis y jugo pancreático', 'Bile and pancreatic juice', '#facc15', 'bilis'); ba.cur = lin('#facc15'); lobulo(ba, (0, 0, 0), 1.0, (1, .8, .8), 14, nu=10, nv=7, rug=.2)
     # ─── revestimientos para la endoscopia (vista 2)
     import digestion_luz as LZ

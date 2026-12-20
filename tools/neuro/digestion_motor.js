@@ -33,7 +33,8 @@ const hash=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.fl
 /* ───── rutas (en el sistema del esquema: mm del atlas menos E0) ───── */
 const RT={};
 function rutas(){const e=DATA.extra,m=a=>a.map(p=>new THREE.Vector3(p[0],p[1],p[2]));
-  RT[1]=m(e.boca);RT[2]=m(e.eso.P).reverse();RT[3]=m(e.est);RT[4]=m(e.duo);RT[5]=m(e.jej);RT[6]=m(e.col);RT.up=m(e.eso.P);
+  RT[1]=m(e.boca);RT[2]=m(e.eso.P).reverse();RT[3]=m(e.est);RT[4]=m(e.duo);RT[5]=m(e.jej);RT[6]=m(e.col);RT.up=m(e.eso.P);RT.acid=m(e.est).slice(0,15).reverse().concat(m(e.eso.P).slice(1));      // del charco del estómago, por el cardias, esófago arriba
+  
   RT.e2=m(e.eso.P).reverse();RT.e3=m(e.est);RT.e4=m(e.desc);}
 function samp(rt,f,o){f=cl(f,0,1);const x=f*(rt.length-1),i=Math.min(rt.length-2,Math.floor(x)),t=x-i;return (o||new THREE.Vector3()).copy(rt[i]).lerp(rt[i+1],t);}
 function tang(rt,f,o){const a=samp(rt,Math.max(0,f-.012),V4.clone()),b=samp(rt,Math.min(1,f+.012),V2.clone());return (o||new THREE.Vector3()).copy(b).sub(a).normalize();}
@@ -68,7 +69,7 @@ function esoFn(){if(VIEW!==1||STEP!==2)return t=>1;
   if(INT==='reflujo')return t=>1;
   return esoWave(1-ST.w);}
 function jejFn(){if(VIEW!==1||STEP!==5)return t=>1;
-  if(INT==='ileo')return t=>1.13;                                                        // asas dilatadas sin onda (GRA p. 352; esquema)
+  if(INT==='ileo')return t=>1.42;                                                        // asas dilatadas y distendidas, sin onda, con gas (GRA pág. PDF 352; esquema)
   const u=[0,1,2,3].map(k=>(ST.w+k*.27)%1);return t=>{let s=1;for(const x of u)s-=.42*GA(t-x,.022);return Math.max(.4,s);};}
 /* ───── epiglotis y paladar blando en la deglución ───── */
 const PIV={a_epiglotis:[0,481,3],a_paladar:[0,553,34]};
@@ -80,29 +81,30 @@ function pose(){
   const ef=esoFn();defo('g_esofago',ef);defo('a_yeyuno',jejFn());tintEso();}
 /* tinte: reflujo = mucosa inflamada en el tercio distal del esófago (SNE p. 605: puede inflamarse la membrana mucosa); en la endoscopia se tiñe la luz del esófago */
 function tintEso(){const d=DEF.g_esofago;if(d){const c=d.g.attributes.color,red=INT==='reflujo'&&(VIEW===1&&(STEP===2||STEP===3)||VIEW===2),ar=c.array;let ch=false;
-    for(let i=0;i<d.n;i++){const w=red?sm(.42,.03,d.t[i]):0,r=1,g=1-.62*w,b=1-.66*w;if(ar[3*i+1]!==g){ar[3*i]=r;ar[3*i+1]=g;ar[3*i+2]=b;ch=true;}}if(ch){c.needsUpdate=true;dirty=true;}}
+    for(let i=0;i<d.n;i++){const w=red?sm(.42,.03,d.t[i]):0,r=1,g=1-.74*w,b=1-.8*w;if(ar[3*i+1]!==g){ar[3*i]=r;ar[3*i+1]=g;ar[3*i+2]=b;ch=true;}}if(ch){c.needsUpdate=true;dirty=true;}}
   const l=M.l_esofago;if(l){const g=l.geometry,pos=g.attributes.position,c=g.attributes.color;if(!l.userData.c0){l.userData.c0=new Float32Array(c.array);let mn=1e9,mx=-1e9;for(let i=0;i<pos.count;i++){const y=pos.getY(i);mn=Math.min(mn,y);mx=Math.max(mx,y);}l.userData.y=[mn,mx];}
     const [mn,mx]=l.userData.y,red=INT==='reflujo'&&VIEW===2&&STEP===1,k=l.userData.k||0;const want=red?1:0;if(k!==want){l.userData.k=want;const ar=c.array,c0=l.userData.c0;
       for(let i=0;i<pos.count;i++){const t=(pos.getY(i)-mn)/(mx-mn);const w=want?Math.min(1,sm(.55,.05,t)*1.25)*(.7+.3*Math.sin(i*.37)):0;ar[3*i]=c0[3*i]*(1-w)+w*1.15;ar[3*i+1]=c0[3*i+1]*(1-w)+w*.06;ar[3*i+2]=c0[3*i+2]*(1-w)+w*.04;}c.needsUpdate=true;dirty=true;}}}
 /* ───── partículas y trenes de bolo ───── */
 const PSY=[];let PKEY='';
 const TP=n=>TPL['tpl_'+n];
-function mkInst(tp,n,tint){const mt=VCM();mt.roughness=.4;if(tint)mt.color.set(tint);const im=new THREE.InstancedMesh(TP(tp).geometry,mt,n);im.frustumCulled=false;scene.add(im);return im;}
+function mkInst(tp,n,tint){const mt=VCM();mt.roughness=.4;if(tint)mt.color.set(tint);if(tp==='acido'){mt.emissive.set(0x05521a);mt.emissiveIntensity=.7;mt.roughness=.3;}const im=new THREE.InstancedMesh(TP(tp).geometry,mt,n);im.frustumCulled=false;scene.add(im);return im;}
 function clearParts(){for(const s of PSY){scene.remove(s.im);s.im.material.dispose();}PSY.length=0;}
 function addSet(tp,n,fn,tint){if(!TP(tp)||n<=0)return;PSY.push({im:mkInst(tp,n,tint),n,fn});}
 const TINT={1:'#e2b66a',2:'#e2b66a',3:'#cdb27f',4:'#e6c36a',5:'#efe2b5',6:'#9a7440'};
+const TPQ={3:'quimo',4:'quimo',5:'quimo'};                                   // plantilla del contenido por paso: bolo (grumo) o quimo (papilla de fragmentos)
 const ROUTE={1:1,2:2,3:3,4:4,5:5,6:6};
 function buildParts(){if(!DATA)return;const key=[VIEW,STEP,INT].join();if(key===PKEY)return;PKEY=key;clearParts();
   if(VIEW===3){buildParts3();return;}
   if(VIEW!==1)return;const rt=RT[ROUTE[STEP]],len=LONG(rt);const o=new THREE.Vector3();
-  const tren=(n,gap,sz,f0,fixed)=>addSet('bolo',n,(i,tm,out)=>{const f=fixed!==undefined?fixed-i*gap/len:(ST.w-i*gap/len);if(f<0||f>1){out.s=0;out.p=o.set(0,-9999,0);return;}samp(rt,f,o);out.p=o.clone();out.s=sz*(1-.05*i)*(.85+.3*hash(i,3));out.r=i*1.7;},TINT[STEP]);
+  const tren=(n,gap,sz,f0,fixed)=>addSet(TPQ[STEP]||'bolo',n,(i,tm,out)=>{const f=fixed!==undefined?fixed-i*gap/len:(ST.w-i*gap/len);if(f<0||f>1){out.s=0;out.p=o.set(0,-9999,0);return;}samp(rt,f,o);out.p=o.clone();out.s=sz*(1-.05*i)*(.85+.3*hash(i,3));out.r=i*1.7;},TINT[STEP]);
   if(STEP===1)tren(1,0,6.5);
   else if(STEP===2){if(INT==='acalasia')tren(8,8,5.2,.80);else if(INT==='reflujo')tren(1,0,.001);else tren(1,0,5.2);}
   else if(STEP===3){if(INT==='reflujo')tren(6,14,7,.98);else tren(9,24,7.5);}
   else if(STEP===4){tren(8,12,5.2);addSet('bilis',14,(i,tm,out)=>{const f=cl(.05+((tm*.07+hash(i,1))%1)*.35);samp(RT[4],f,o);out.p=o.clone().add(V.set(hash(i,5)*4-2,hash(i,6)*4-2,hash(i,7)*4-2));out.s=1.1+hash(i,2)*.6;},null);}
-  else if(STEP===5){if(INT==='ileo'){addSet('gas',22,(i,tm,out)=>{samp(rt,hash(i,9),o);out.p=o.clone().add(V.set(Math.sin(tm*.7+i)*2,Math.cos(tm*.5+i*2)*2,0));out.s=2.6+hash(i,4)*1.4;},'#a5b4fc');tren(6,10,5,.3,.3);}else tren(11,22,5);}
+  else if(STEP===5){if(INT==='ileo'){addSet('gas',64,(i,tm,out)=>{samp(rt,hash(i,9),o);out.p=o.clone().add(V.set(Math.sin(tm*.7+i)*2.6,Math.cos(tm*.5+i*2)*2.6,Math.sin(tm*.4+i*3)*2));out.s=3.4+hash(i,4)*2.4;out.r=i;},'#b4bffc');tren(6,10,5,.3,.3);}else tren(11,22,5);}
   else if(STEP===6){tren(9,32,6.5);}
-  if(INT==='reflujo'&&(STEP===2||STEP===3)){const ru=RT.up;addSet('acido',16,(i,tm,out)=>{const f=cl(((tm*.14+hash(i,1))%1)*.32);samp(ru,f,o);out.p=o.clone().add(V.set(Math.sin(tm+i)*2.2,0,Math.cos(tm*1.3+i)*2.2));out.s=1.5+hash(i,3)*.9;out.r=i;},null);}
+  if(INT==='reflujo'&&(STEP===2||STEP===3)){const ru=RT.acid;addSet('acido',30,(i,tm,out)=>{const ph=(tm*.1+hash(i,1))%1,f=ph*.5;samp(ru,f,o);out.p=o.clone().add(V.set(Math.sin(tm+i)*1.6,Math.cos(tm*.8+i*2)*.9,Math.cos(tm*1.3+i)*1.6));out.s=(2.3+hash(i,3)*1.3)*sm(0,.05,ph)*(1-sm(.93,1,ph));out.r=i;},null);}
   dirty=true;}
 function buildParts3(){const o=new THREE.Vector3();
   if(STEP===3){const e=DATA.extra.vil,at=INT==='celiaquia',P=(at?e.Pa:e.P).map(p=>new THREE.Vector3(p[0],p[1],p[2])),n=P.length;
@@ -119,7 +121,7 @@ function buildParts3(){const o=new THREE.Vector3();
 function stepParts(dt){ST.t+=dt;for(const s of PSY){const o={p:null,s:1,r:0};for(let i=0;i<s.n;i++){o.s=1;o.r=0;s.fn(i,ST.t,o);dum.position.copy(o.p);dum.scale.setScalar(Math.max(.0001,o.s));dum.rotation.set(o.r*.7,o.r,o.r*.3);dum.updateMatrix();s.im.setMatrixAt(i,dum.matrix);}s.im.instanceMatrix.needsUpdate=true;}}
 /* ───── encuadre ───── */
 const FIT={1:{1:[-70,10,440,585,-60,100],2:[-34,34,186,486,-44,34],3:[-60,125,92,236,-44,74],4:[-96,62,28,162,-30,60],5:[-100,118,-54,110,-34,56],6:[-140,140,-196,150,-80,50]}};
-const FIT3={1:[-52,52,-4,56,-48,48],2:[-66,66,-16,26,-62,62],3:[-52,52,-12,124,-32,32],'3a':[-64,64,-34,48,-30,30],4:[-42,66,-20,76,-30,30],5:[-31,31,-7,41,-31,31]};
+const FIT3={1:[-52,52,-4,56,-48,48],2:[-66,66,-16,26,-62,62],3:[-52,52,-12,124,-32,32],'3a':[-27,27,-10,36,-22,22],4:[-42,66,-20,76,-30,30],5:[-31,31,-7,41,-31,31]};
 const ANG3={1:[.55,1.15],2:[1.15,1.2],3:[Math.PI,1.5],4:[.08,1.5],5:[.25,1.3]};
 const ANG={1:{1:[1.5708,1.5708],2:[.05,1.5],3:[.05,1.5],4:[.05,1.5],5:[.05,1.5],6:[.05,1.5]}};
 let tw=null;

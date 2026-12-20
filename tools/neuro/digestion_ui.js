@@ -5,13 +5,15 @@ let ROT=[];
 const visM=m=>{for(let o=m;o;o=o.parent){if(!o.visible)return false;}return true;};
 function inRot(q){if(!q.v.includes(VIEW))return false;if(q.s&&!q.s.includes(STEP))return false;if(q.i&&!q.i.includes(INT))return false;if(q.w&&VIEW===2&&(ST.w<q.w[0]||ST.w>q.w[1]))return false;return true;}
 const ESS={'1.1':['len','pal','epi','oro'],'1.2':['eso','eei'],'1.3':['car','fun','ant','pil'],'1.4':['duo','pan','hig','ves'],'1.5':['yej'],'1.6':['asc','tra2','desc','sig'],
-  '2.1':['pliegues','luz'],'2.2':['rugas','luz'],'2.3':['haustras','semil'],'3.1':['muc','sub','cir','lon','ser','mie'],'3.2':['pc','velp','atr'],'3.3':['epi3','cap','lac','crip'],'3.4':['nuc','junt','cep'],'3.5':['mv','glic','enz']};
+  '2.1':['pliegues','luz'],'2.2':['rugas','luz'],'2.3':['haustras','semil'],'3.1':['muc','sub','cir','mie','psu','vas'],'3.2':['pc','velp','atr'],'3.3':['epi3','cap','lac','crip'],'3.4':['nuc','junt','cep'],'3.5':['mv','glic','enz']};
 function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.innerHTML='';
   const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16+($('nota').hidden?0:$('nota').offsetHeight+4),items=[];
   cam.updateMatrixWorld();scene.updateMatrixWorld(true);const cp=cam.position;RC.layers.enableAll();
   const blk=Object.values(M).filter(o=>visM(o)&&!(o.material&&o.material.transparent)&&(VIEW!==2||o.layers.test(cam.layers)));
   const ess=isPh()?(ESS[VIEW+'.'+STEP]||null):null;const lim0=VIEW===2?W-Math.min(W*.36,300)-12:W;
-  for(const q of ROT){if(!inRot(q))continue;if(ess&&!ess.includes(q.k))continue;const m=M[q.p];if(!m||!visM(m))continue;
+  for(const q of ROT){if(!inRot(q)||q.ocu)continue;if(ess&&!ess.includes(q.k))continue;const m=M[q.p];if(!m||!visM(m))continue;
+    if(q.tg){const pt=new THREE.Vector3(...q.tg),dv=pt.clone().sub(cp),dl=dv.length(),fw=new THREE.Vector3();cam.getWorldDirection(fw);if(dl<6||dv.normalize().dot(fw)<.6)continue;
+      const pr=pt.clone().project(cam),sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;if(pr.z>1||sy<topM||sy>H-botM||sx>lim0||sx<10)continue;if(!items.some(x=>x.key===q.k))items.push({sx,sy,key:q.k,piece:q.p,wx:pt.x,wy:pt.y,wz:pt.z});continue;}
     if(q.scr){RC.layers.enableAll();RC.setFromCamera(new THREE.Vector2(q.scr[0]*2-1,-(q.scr[1]*2-1)),cam);RC.far=1e4;const h=RC.intersectObject(m,false);if(!h.length)continue;const pt=h[0].point,pr=pt.clone().project(cam),sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;
       if(sy<topM||sy>H-botM||sx>lim0)continue;if(!items.some(x=>x.key===q.k))items.push({sx,sy,key:q.k,piece:q.p,wx:pt.x,wy:pt.y,wz:pt.z});continue;}
     const pos=m.geometry.attributes.position,n=pos.count,t=new THREE.Vector3(...q.q);m.updateWorldMatrix(true,false);
@@ -72,7 +74,8 @@ function ui(full=true){document.documentElement.lang=LANG;const t=L();$('ttl').t
   document.querySelectorAll('#tl2 .chip').forEach(b=>b.onclick=()=>goStep(+b.dataset.k));document.querySelectorAll('#lista .chip').forEach(b=>b.onclick=()=>select(b.dataset.k));
   document.querySelectorAll('#ints [data-i]').forEach(b=>b.onclick=()=>setInt(b.dataset.i));document.querySelectorAll('#viaje .vj').forEach(b=>b.onclick=()=>goStep(+b.dataset.k));
   $('bAt').disabled=k<=1;$('bPa').disabled=k>=np;dirty=true;}
-function goStep(k){k=cl(k,1,NPV());STEP=k;ST.w=VIEW===2?0:0;eye.yaw=0;eye.pit=0;PKEY='';aplica();fit();ui(false);lbDirty=true;}
+function goStep(k){k=cl(k,1,NPV());STEP=k;ST.w=(VIEW===2&&k===2)?.76:0;       // el estómago por dentro empieza donde se ve la abertura pilórica (la luz)
+  eye.yaw=0;eye.pit=0;PKEY='';aplica();fit();ui(false);lbDirty=true;}
 function setInt(i){INT=i;if(VIEW===1){if(i==='acalasia')STEP=2;if(i==='reflujo')STEP=3;if(i==='ileo')STEP=5;}if(VIEW===2&&i==='reflujo')STEP=1;if(VIEW===3&&i==='celiaquia'&&STEP<2)STEP=3;PKEY='';ST.w=(VIEW===1&&i==='reflujo')?0:ST.w;aplica();fit();ui(false);lbDirty=true;}
 function setView(v){VIEW=v;STEP=1;selK=null;INT='nor';ST.w=0;ST.mov=true;ST.auto=false;eye.yaw=0;eye.pit=0;PKEY='';hemi.intensity=v===2?.3:.7;head.intensity=v===2?1.9:0;scene.fog=v===2?new THREE.FogExp2(0x1d0a0a,.011):null;aplica();fit(true);ui();lbDirty=true;}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(DATA)fit(true);lbDirty=true;dirty=true;}
@@ -114,5 +117,5 @@ fetch('digestion.json').then(r=>r.json()).then(j=>{DATA=j;Object.assign(PM,j.pie
    mt.roughness=/^l_/.test(o.name)?.38:.55;const m=new THREE.Mesh(o.geometry,mt);m.name=o.name;m.userData.p=p;m.matrixAutoUpdate=true;
    if(p.op<1){mt.transparent=true;mt.opacity=p.op;mt.depthWrite=false;}M[o.name]=m;scene.add(m);});
   const vs=Q.get('s'),vi=Q.get('i');if(vi)INT=vi;if(vs)STEP=cl(+vs,1,NPV());hemi.intensity=VIEW===2?.3:.7;head.intensity=VIEW===2?1.9:0;if(VIEW===2)scene.fog=new THREE.FogExp2(0x1d0a0a,.011);
-  aplica();fit(true);ui();lbDirty=true;window.__dig={M,PM,DEF,orb,eye,ST,cam,scene,R,RT,get STEP(){return STEP;},get VIEW(){return VIEW;},get INT(){return INT;},setView,goStep,setInt,select,defo,pose,redraw(){dirty=true;lbDirty=true;},get DATA(){return DATA;}};
+  aplica();fit(true);ui();lbDirty=true;window.__dig={M,PM,DEF,orb,eye,ST,cam,scene,R,RT,get STEP(){return STEP;},get VIEW(){return VIEW;},get INT(){return INT;},setView,goStep,setInt,select,defo,pose,fit(){fit(true);},redraw(){dirty=true;lbDirty=true;},get DATA(){return DATA;}};
  },undefined,e=>{console.error(e);$('load').textContent='Error';});});

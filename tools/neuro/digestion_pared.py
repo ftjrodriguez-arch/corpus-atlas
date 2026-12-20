@@ -8,6 +8,8 @@ Las formas y proporciones son ilustrativas: los libros del usuario solo dan que 
 import math
 import numpy as np
 from audicion_base import *
+import digestion_forma as FO
+from digestion_forma import sst
 
 def _c(h, j=0.0, rr=None):
     c = np.asarray(lin(h), float)
@@ -145,8 +147,8 @@ def vellosidad(pre, H, W, atrof):
     for q in range(3 if atrof else 7):
         tt = .15 + .62 * q / 6 * (.6 if atrof else 1); i = int(np.clip(np.searchsorted(t, tt), 0, n - 1)); ang = math.pi * (.8 + .25 * math.sin(q * 2.1)) + (q % 3 - 1) * .3
         d = N[i] * math.cos(ang) + Bn[i] * math.sin(ang); c = P[i] + d * A[i] * .98
-        cg.cur = lin('#8ec5ea'); lobulo(cg, c, W * .075, (1.0, 1.0, 1.5), 500 + q, nu=10, nv=8, rug=.1)
-        cg.cur = lin('#d6efff'); lobulo(cg, c + d * W * .06, W * .045, (1, 1, 1), 600 + q, nu=8, nv=6, rug=.18)
+        cg.cur = lin('#8ec5ea'); Hc = W * .30; bs = c - d * (Hc * .55); FO.copa(cg, bs, d, Hc, W * .085, W * .028, 500 + q, ring=18, n=20, rug=.1)
+        cg.cur = lin('#e6f5ff'); lobulo(cg, bs + d * Hc * .86, W * .045, (1, 1, 1), 600 + q, nu=8, nv=6, rug=.2)
     return P, A
 
 def base_criptas(pre, W, atrof):
@@ -159,19 +161,26 @@ def base_criptas(pre, W, atrof):
 
 # ───────────────────────── paso 4: el enterocito ─────────────────────────
 def columna(m, cx, cz, H, Wc, seed, y0=0.0):
-    """Cuerpo celular: prisma de contorno irregular (decágono deformado) algo más estrecho en la base, con cúpula."""
-    rr = np.random.default_rng(seed); k = 10; th = np.linspace(0, 2 * math.pi, k, endpoint=False); r = Wc / 2 * (1 + .1 * rr.uniform(-1, 1, k)); C = np.column_stack([cx + r * np.cos(th), cz + r * np.sin(th)])
-    ys = np.linspace(y0, y0 + H, 14); G = []; cen = C.mean(0)
+    """Cuerpo del enterocito: célula cilíndrica irregular. Contorno poligonal con tres armónicos que giran con la altura, base más estrecha con pies irregulares, ensanchamiento a la altura del núcleo,
+    hombro apical algo más estrecho y cúpula; el eje se tuerce un poco (esquema; la forma exacta no consta en los libros)."""
+    rr = np.random.default_rng(seed); k = 30; th = np.linspace(0, 2 * math.pi, k, endpoint=False); ph = rr.uniform(0, 6.28, 4); a2, a3, a4 = rr.uniform(.10, .15), rr.uniform(.07, .11), rr.uniform(.05, .08)
+    ys = np.linspace(y0, y0 + H, 28); G = []
     for y in ys:
-        tt = (y - y0) / H; s = (.72 + .28 * math.sin(math.pi / 2 * min(1, tt * 1.4))) * (1 - .06 * math.sin(tt * 9 + seed)); R = (C - cen) * s + cen
-        if tt < .06: R = (R - cen) * (.55 + .45 * math.sqrt(tt / .06)) + cen
-        G.append(np.column_stack([R[:, 0], np.full(k, y), R[:, 1]]))
-    G = np.array(G); malla_rejilla(m, G, cerrado_j=True); tapa_abanico(m, G[0], (cx, y0 - 1.5, cz), invertir=True); tapa_abanico(m, G[-1], (cx, y0 + H + 1.0, cz))
+        tt = (y - y0) / H
+        env = (.5 + .5 * math.sin(math.pi / 2 * min(1, tt / .30))) * (1 + .09 * math.exp(-((tt - .27) / .16) ** 2)) * (1 - .10 * sst3(.82, 1.0, tt)) * (1 + .09 * math.sin(tt * 7 + seed) + .05 * math.sin(tt * 17 + 2 * seed)) * (1 - .12 * math.exp(-((tt - .62) / .12) ** 2))
+        irr = 1 + a2 * np.cos(2 * th + ph[0] + 2.1 * tt) + a3 * np.cos(3 * th + ph[1] - 1.7 * tt) + a4 * np.cos(4 * th + ph[2] + 1.2 * tt) + (.22 * math.exp(-(tt / .05) ** 2)) * np.cos(5 * th + ph[3])
+        r = Wc / 2 * env * irr
+        if tt > .965: r = r * (1 - .35 * sst3(.965, 1.0, tt))
+        dx = 4.2 * math.sin(tt * 2.6 + seed) * tt; dz = 2.8 * math.sin(tt * 2.0 + seed * 1.3) * tt
+        G.append(np.column_stack([cx + dx + r * np.cos(th), np.full(k, y), cz + dz + r * np.sin(th)]))
+    G = np.array(G); malla_rejilla(m, G, cerrado_j=True); tapa_abanico(m, G[0], (cx, y0 - 1.5, cz), invertir=True); tapa_abanico(m, G[-1], (G[-1][:, 0].mean(), y0 + H + 1.2, G[-1][:, 2].mean()))
     return G[-1]
+
+sst3 = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1.0, max(0.0, (x - a) / (b - a))))
 
 def enterocitos():
     H, Wc = 62.0, 22.0; cel = pz('c_celulas', [3], 'Enterocitos (cuerpos celulares)', 'Enterocytes (cell bodies)', '#e9b9a8', 'cel', s={'3': [4]}, op=.40); cel.cur = lin('#e9b9a8')
-    pos = [(-23.0, 0.0), (0.0, 0.0), (46.0, 2.0)]; tops = [columna(cel, cx, cz, H, Wc, 40 + q) for q, (cx, cz) in enumerate(pos)]
+    pos = [(-23.0, 0.0), (0.0, 0.0), (46.0, 2.0)]; tops = [columna(cel, cx, cz, H * hh, Wc * ww, 40 + q) for q, ((cx, cz), hh, ww) in enumerate(zip(pos, (1.0, .95, 1.04), (1.0, 1.08, .94)))]
     nu = pz('c_nucleos', [3], 'Núcleos', 'Nuclei', '#8a7bd8', 'nuc', s={'3': [4]}); nu.cur = lin('#8a7bd8')
     mi = pz('c_mitocondrias', [3], 'Mitocondrias', 'Mitochondria', '#f0abfc', 'mit', s={'3': [4]})
     for q, (cx, cz) in enumerate(pos + [(23.0, 0.0)]):
@@ -181,11 +190,10 @@ def enterocitos():
     un = pz('c_union', [3], 'Unión apical entre células', 'Apical junction between cells', '#fde68a', 'junt', s={'3': [4]}); un.cur = lin('#fde68a')
     for q, top in enumerate(tops):
         c0 = np.array([pos[q][0], top[0][1], pos[q][1]]); P = np.vstack([top, top[:1]]); P = c0 + (P - c0) * .93 + np.array([0, -2.2, 0]); tubo(un, P, np.full(len(P), .75), 6, cap0=False, cap1=False, rug=.1, ph=q)
-    cg = pz('c_caliciforme', [3], 'Célula caliciforme', 'Goblet cell', '#8ec5ea', 'cal4', s={'3': [4]}, op=.55); cg.cur = lin('#8ec5ea')
-    cuerpo(cg, (23.0, 46.0, 0.0), 9.5, (1.0, 1.15, 1.0), [((0, 1, 0), .12, .5)], nu=18, nv=12, rug=.08, semilla=5)
-    tubo(cg, smooth_path([(23, 36, 0), (23.5, 20, 0.5), (22.5, 4, 0)], 14), np.linspace(5.5, 4.0, 14), 12, cap0=False, cap1=True, rug=.06)
+    cg = pz('c_caliciforme', [3], 'Célula caliciforme', 'Goblet cell', '#8ec5ea', 'cal4', s={'3': [4]}, op=.62); cg.cur = lin('#8ec5ea')
+    FO.copa(cg, np.array([23.0, 0.0, 0.0]), (0, 1, 0), 60.0, 10.5, 2.9, 5, ring=24, n=30, rug=.08)
     mu = pz('c_moco', [3], 'Gránulos de moco', 'Mucus granules', '#d6efff', 'moco', s={'3': [4]}); mu.cur = lin('#d6efff'); rr = np.random.default_rng(6)
-    for q in range(16): lobulo(mu, (23 + rr.uniform(-5.5, 5.5), 46 + rr.uniform(-5, 7), rr.uniform(-5.5, 5.5)), 1.5, (1, 1, 1), 700 + q, nu=8, nv=6, rug=.15)
+    for q in range(24): lobulo(mu, (23 + rr.uniform(-6.2, 6.2), 47 + rr.uniform(-5, 9), rr.uniform(-6.2, 6.2)), rr.uniform(1.3, 1.9), (1, 1, 1), 700 + q, nu=8, nv=6, rug=.2)
     lb = pz('c_lamina_basal', [3], 'Lámina basal', 'Basal lamina', '#b7a6f5', 'lb', s={'3': [4]}, op=.85)
     xs = np.linspace(-44, 66, 56); zs = np.linspace(-26, 30, 40); X, Z = np.meshgrid(xs, zs, indexing='ij'); Y = -3.6 + 1.1 * ond(X, Z, 31, 3, (.06, .2)); losa(lb, X, Z, Y - 1.6, Y, lin('#c8bcf8'), lin('#9d8de8'))
     cp = pz('c_capilar', [3], 'Capilar sanguíneo', 'Blood capillary', '#c93a52', 'cap4', s={'3': [4]}); cp.cur = lin('#c93a52')
@@ -224,7 +232,7 @@ def pared(V3):
     X2, Z2, top2 = segmento(); villi_segmento(X2, Z2, top2, False); villi_segmento(X2, Z2, top2, True)
     H, W = 110.0, 40.0; P1, A1 = vellosidad('v_', H, W, False); base_criptas('v_', W, False); P2, A2 = vellosidad('va_', 34.0, 52.0, True); base_criptas('va_', 52.0, True)
     EXTRA['vil'] = dict(H=H, W=W, P=np.round(P1, 1).tolist(), A=np.round(A1, 2).tolist(), Ha=34.0, Wa=52.0, Pa=np.round(P2, 1).tolist(), Aa=np.round(A2, 2).tolist())
-    tops, pos = enterocitos(); mv = pz('c_micro', [3], 'Microvellosidades', 'Microvilli', '#f2c4b4', 'mv4', s={'3': [4]}); microvellosidades(mv, pos + [], tops, ncel=48)
+    tops, pos = enterocitos(); mv = pz('c_micro', [3], 'Microvellosidades', 'Microvilli', '#f2c4b4', 'mv4', s={'3': [4]}); microvellosidades(mv, pos + [], tops, ncel=84)
     EXTRA['cel'] = dict(pos=[list(p) for p in pos], H=62.0); cepillo()
     for k in ('w_serosa', 'w_long', 'w_circ', 'w_sub', 'w_mm', 'w_mucosa', 'w_villi', 'w_plexo_m', 'w_plexo_s', 'w_arteria', 'w_vena'): V3[k] = {3: [1]}
     for k in ('p_pared', 'p_mucosa', 'p_villi', 'p_villi_atr'): V3[k] = {3: [2]}

@@ -10,10 +10,12 @@ def etiquetas(PZ, LAB, EXTRA):
         return v[np.argmax(v @ np.asarray(d, float))]
     def cen(p, cond=None):
         v = V(p); m = np.ones(len(v), bool) if cond is None else cond(v); return (v[m] if m.any() else v).mean(0)
-    def R(vs, steps, k, p, q, i=None, w=None, scr=None):
+    def R(vs, steps, k, p, q, i=None, w=None, scr=None, ocu=None, tg=None):
         d = dict(v=list(vs), s=steps, k=k, p=p, q=[round(float(x), 2) for x in q] if q is not None else [0, 0, 0], i=i)
         if w: d['w'] = w
         if scr: d['scr'] = scr
+        if ocu: d['ocu'] = 1
+        if tg is not None: d['tg'] = [round(float(x), 2) for x in tg]
         LAB.append(d)
     izq = lambda v: v[:, 0] < -1.5
     # ── vista 1: recorrido del bolo
@@ -30,12 +32,13 @@ def etiquetas(PZ, LAB, EXTRA):
     R([1], [6], 'sig', 'a_sigmoide', ext('a_sigmoide', (0, -1, .3))); R([1], [6], 'rec', 'a_recto', ext('a_recto', (0, -1, 1))); R([1], [6], 'ape', 'a_apendice', ext('a_apendice', (-1, -1, 1)))
     # ── vista 2: endoscopia (rayos desde la cámara)
     R([2], [1], 'pliegues', 'l_esofago', None, w=[0, .92], scr=[.2, .55]); R([2], [1], 'luz', 'l_esofago', None, w=[0, .8], scr=[.5, .5])
-    R([2], [2], 'rugas', 'l_estomago', None, w=[0, 1], scr=[.22, .5]); R([2], [2], 'luz', 'l_estomago', None, w=[0, 1], scr=[.5, .62])
+    R([2], [2], 'rugas', 'l_estomago', None, w=[0, 1], scr=[.22, .5]); R([2], [2], 'luz', 'l_estomago', None, w=[.4, .97], tg=np.array(EXTRA['est'][-1]) + [0, 0, -1.5])      # la luz se señala en la abertura pilórica (punto fijo del recorrido), no en un pliegue
     R([2], [3], 'haustras', 'l_colon', None, w=[0, 1], scr=[.2, .5]); R([2], [3], 'semil', 'l_colon', None, w=[0, 1], scr=[.56, .34]); R([2], [3], 'luz', 'l_colon', None, w=[0, .9], scr=[.46, .6])
     # ── vista 3: pared
     zc = 42.0
     for k, p, y in (('muc', 'w_mucosa', 33.5), ('mm', 'w_mm', 28.2), ('sub', 'w_sub', 23.0), ('cir', 'w_circ', 13.5), ('lon', 'w_long', 5.0), ('ser', 'w_serosa', .8)): R([3], [1], k, p, (-30, y, zc))
-    R([3], [1], 'vel', 'w_villi', (6, 41, 0)); R([3], [1], 'mie', 'w_plexo_m', (-22, 8.6, zc + 2.5)); R([3], [1], 'psu', 'w_plexo_s', (22, 18.6, zc + 2.5)); R([3], [1], 'art1', 'w_arteria', (-24, 22.5, zc + 3.5)); R([3], [1], 'ven1', 'w_vena', (8, 22.5, zc + 3.5))
+    # rótulos de la pared agrupados: las vellosidades se nombran con la mucosa y la arteria y la vena de la submucosa con un solo rótulo (vas); 'ocu' = sin rótulo, pero se puede tocar la pieza
+    R([3], [1], 'vel', 'w_villi', (6, 41, 0), ocu=1); R([3], [1], 'mie', 'w_plexo_m', (26, 8.6, zc + 2.5)); R([3], [1], 'psu', 'w_plexo_s', (30, 18.6, zc + 2.5)); R([3], [1], 'vas', 'w_vena', (8, 22.5, zc + 3.5)); R([3], [1], 'art1', 'w_arteria', (-24, 22.5, zc + 3.5), ocu=1)
     nor = ['nor', 'acalasia', 'reflujo', 'ileo']
     R([3], [2], 'pc', 'p_mucosa', ext('p_mucosa', (0, 1, 0), lambda v: (np.abs(v[:, 0]) < 8) & (v[:, 2] < -10))); R([3], [2], 'velp', 'p_villi', ext('p_villi', (0, 1, .2), lambda v: np.abs(v[:, 0]) < 14), i=nor)
     R([3], [2], 'par', 'p_pared', (0, -8, -56)); R([3], [2], 'atr', 'p_villi_atr', ext('p_villi_atr', (0, 1, .2), lambda v: np.abs(v[:, 0]) < 14), i=['celiaquia'])

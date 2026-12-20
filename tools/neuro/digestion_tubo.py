@@ -135,3 +135,31 @@ def centraliza(V, P, rho=30.0, it=6, k=.6):
             if m.sum() > 8: Q[i] = (1 - k) * P[i] + k * V[m].mean(0)
         P = remuestrea(suaviza(Q, 2.0), len(P))
     return P
+
+def engrosa(V, F, t, borde_fino=.35):
+    """Da grosor a una lámina de la malla del atlas (epiglotis, paladar blando): cara externa e interna desplazadas ±t a lo largo de la normal de cada vértice,
+    más gruesa en el centro y más fina hacia el borde (borde_fino = fracción del grosor en el borde), y paredes laterales cerradas en el borde. Solo numpy."""
+    from collections import defaultdict, deque
+    V = np.asarray(V, float); F = np.asarray(F, int); n = len(V)
+    N = np.zeros_like(V); fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    for k in range(3): np.add.at(N, F[:, k], fn)
+    N = nrm(N)
+    e = defaultdict(int); adj = defaultdict(set)
+    for f in F:
+        for a, b in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])): e[(min(a, b), max(a, b))] += 1; adj[a].add(b); adj[b].add(a)
+    borde = [(a, b) for (a, b), c in e.items() if c == 1]
+    d = np.full(n, -1); q = deque()
+    for a, b in borde:
+        for x in (a, b):
+            if d[x] < 0: d[x] = 0; q.append(x)
+    while q:
+        x = q.popleft()
+        for y in adj[x]:
+            if d[y] < 0: d[y] = d[x] + 1; q.append(y)
+    d = np.where(d < 0, d.max() if d.max() > 0 else 1, d).astype(float); u = np.clip(d / max(1.0, np.percentile(d, 85)), 0, 1)
+    th = t * (borde_fino + (1 - borde_fino) * (u * u * (3 - 2 * u)))
+    Vo = V + N * th[:, None]; Vi = V - N * th[:, None]
+    F2 = [tuple(f) for f in F] + [(f[0] + n, f[2] + n, f[1] + n) for f in F]
+    for a, b in borde:
+        F2 += [(a, b, b + n), (a, b + n, a + n)]
+    return np.vstack([Vo, Vi]), F2
