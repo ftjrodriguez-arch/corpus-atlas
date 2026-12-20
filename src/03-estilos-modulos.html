@@ -109,6 +109,20 @@ header .tools #phyBtn span{display:inline!important;font:600 12.5px var(--f-ui);
 .lbl.medl{transform:translate(calc(-100% - 5px),-50%);background:rgba(11,17,32,.82)}.lbl.medl.medc{transform:translate(-50%,-125%)}
 @media (min-width:880px){body.medon #toast{z-index:40;left:calc((100% - 468px)/2);max-width:calc(100% - 500px)}}
 @media (max-width:879px){html body.mnav #stage #medPanel{top:auto;left:6px;right:6px;width:auto;height:50%;bottom:calc(var(--mnav-h,64px) + 42px)}html body.mnav #stage #medPanel canvas{max-height:none}}
+#viaPanel{position:absolute;right:8px;top:8px;bottom:8px;width:min(460px,calc(100% - 16px));z-index:31;overflow:auto;background:rgba(11,17,32,.9);color:#e5ecf6;border:1px solid rgba(127,127,127,.35);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.38;box-shadow:0 10px 40px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+#viaPanel .mh{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:6px}
+#viaPanel .mx{border:0;background:transparent;color:inherit;font-size:22px;line-height:1;padding:2px 8px;cursor:pointer}
+#viaPanel .mrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+#viaPanel select,#viaPanel button:not(.mx){background:#1b2438;color:#e5ecf6;border:1px solid rgba(160,180,210,.35);border-radius:8px;padding:4px 8px;font:inherit;cursor:pointer}
+#viaPanel button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#viaPanel .mq{display:inline-flex;gap:4px}
+#viaPanel input[type=range]{width:100%}
+#viaPanel canvas,.stage #viaPanel canvas{position:static;inset:auto;width:100%;height:auto;border-radius:10px;display:block;margin:4px 0;border:1px solid rgba(160,180,210,.2);touch-action:auto}
+#viaPanel p{margin:5px 0}#viaPanel .mm{color:#b8c5db}#viaPanel ul{margin:4px 0 4px 16px;padding:0}#viaPanel .mnote{display:block;color:#8fa0ba;margin-top:6px}
+.lbl.vial{transform:translate(-50%,-130%);background:rgba(11,17,32,.82)}.lbl.vial.viac{transform:translate(-50%,-125%)}
+@media (min-width:880px){body.viaon #toast{z-index:40;left:calc((100% - 468px)/2);max-width:calc(100% - 500px)}}
+@media (max-width:879px){html body.mnav #stage #viaPanel{top:auto;left:6px;right:6px;width:auto;height:50%;bottom:calc(var(--mnav-h,64px) + 42px)}html body.mnav #stage #viaPanel canvas{max-height:none}}
+#viaPanel .vdef{background:rgba(120,80,10,.32);border:1px solid rgba(251,191,36,.55);border-radius:10px;padding:6px 9px;margin:6px 0}#viaPanel .vdef ul{margin:4px 0 2px 14px}#viaPanel #viaLv button{padding:3px 6px;font-size:11.5px}#viaPanel #viaLv{gap:4px}
 #wilPanel{position:absolute;right:8px;top:8px;bottom:8px;width:min(460px,calc(100% - 16px));z-index:31;overflow:auto;background:rgba(11,17,32,.9);color:#e5ecf6;border:1px solid rgba(127,127,127,.35);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.38;box-shadow:0 10px 40px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
 #wilPanel .mh{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:6px}
 #wilPanel .mx{border:0;background:transparent;color:inherit;font-size:22px;line-height:1;padding:2px 8px;cursor:pointer}

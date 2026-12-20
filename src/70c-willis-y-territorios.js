@@ -197,6 +197,7 @@ function wilData(){if(WIL.p)return WIL.p;
   WIL.p=Promise.all([loadSys('nervioso_central'),loadSys('arterial')]).then(()=>hra14Load()).catch(e=>{console.warn('WIL',e);WIL.p=null;});return WIL.p;}
 function wilBrain(){return Object.keys(WIL.R).filter(id=>byId[id]);}
 function wilOpen(){if(WIL.on){const el=document.getElementById('wilPanel');if(el)el.hidden=false;return;}
+  try{if(typeof VIA!=='undefined'&&VIA.on)viaClose();}catch(e){}
   try{if(typeof PCR!=='undefined'&&PCR.on)pcrClose();}catch(e){}
   try{if(typeof amStop==='function')amStop();}catch(e){}try{if(typeof MED!=='undefined'&&MED.on)medClose();}catch(e){}
   WIL.on=true;document.body.classList.add('wilon');if(isPhone()){WIL.sheet0=sheetState;setSheet('mini');}

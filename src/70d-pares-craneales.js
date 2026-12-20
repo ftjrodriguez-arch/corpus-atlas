@@ -165,6 +165,7 @@ function pcrData(){if(PCR.p)return PCR.p;
   PCR.p=Promise.all(['nervioso_central','nervioso_periferico','oseo','muscular','digestivo'].map(s=>loadSys(s))).catch(e=>{console.warn('PCR',e);PCR.p=null;});return PCR.p;}
 function pcrAllIds(){const s=new Set([...PCR_BONES,...PCR_BS_IDS]);for(let k=1;k<=12;k++){const N=PCR_N[k];for(const g of N.nv)g.ids.forEach(i=>s.add(i));for(const g of N.nu)g.ids.forEach(i=>s.add(i));N.ctx.forEach(i=>s.add(i));}return s;}
 function pcrOpen(){if(PCR.on){const el=document.getElementById('pcrPanel');if(el)el.hidden=false;return;}
+  try{if(typeof VIA!=='undefined'&&VIA.on)viaClose();}catch(e){}
   try{if(typeof amStop==='function')amStop();}catch(e){}try{if(typeof MED!=='undefined'&&MED.on)medClose();}catch(e){}try{if(typeof WIL!=='undefined'&&WIL.on)wilClose();}catch(e){}
   PCR.on=true;document.body.classList.add('pcron');if(isPhone()){PCR.sheet0=sheetState;setSheet('mini');}
   PCR.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),iso:[isoOnly,isoSet],hid:new Set(hiddenIds),sel:selected&&selected.m};

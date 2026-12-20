@@ -62,7 +62,7 @@ function applySheet(px){const p=$('#panel');if(!isPhone()){p.style.height='';doc
   const nv=(typeof window.MNAV_H==='number'&&document.body.classList.contains('mnav'))?window.MNAV_H:0;p.style.height=px+'px';p.style.bottom=nv+'px';document.documentElement.style.setProperty('--sheet',(px+nv)+'px');viewOffset();}
 var SHEET_PX=-1;function setSheet(st){sheetState=st;const px=sheetH(st);applySheet(px);if(px!==SHEET_PX){SHEET_PX=px;if(typeof refitSheet==='function')refitSheet();}}
 function viewOffset(){const r=stage.getBoundingClientRect();const sh=isPhone()?parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheet'))||SHEET.peek:0;
-  if(sh>0){const mo=(typeof medOff==='function'?medOff(r):0)||(typeof wilOff==='function'?wilOff(r):0)||(typeof pcrOff==='function'?pcrOff(r):0),off=mo||Math.min(r.height*0.36,sh/2);camera.setViewOffset(r.width,r.height,0,off,r.width,r.height);}else camera.clearViewOffset();}
+  if(sh>0){const mo=(typeof medOff==='function'?medOff(r):0)||(typeof wilOff==='function'?wilOff(r):0)||(typeof pcrOff==='function'?pcrOff(r):0)||(typeof viaOff==='function'?viaOff(r):0),off=mo||Math.min(r.height*0.36,sh/2);camera.setViewOffset(r.width,r.height,0,off,r.width,r.height);}else camera.clearViewOffset();}
 (()=>{const h=$('#sheetH'),p=$('#panel');let y0=null,h0=0,moved=false;
   const start=e=>{if(!isPhone())return;y0=e.clientY;h0=p.getBoundingClientRect().height;moved=false;p.classList.add('dragging');h.setPointerCapture(e.pointerId);};
   const move=e=>{if(y0==null)return;const d=y0-e.clientY;if(Math.abs(d)>4)moved=true;applySheet(Math.max(PHY.on?30:110,Math.min(sheetH('full'),h0+d)));};
