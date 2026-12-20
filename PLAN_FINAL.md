@@ -108,7 +108,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 |---|---|---|
 | B11.0 | Especificación (contenido, fuentes con cita, piezas que existen y faltan, diseño de cada escena) → `X:\tmp\corpus-v173\FINAL\B11\ESPEC_NEURO.md` | ✅ orden §3: médula, Willis, pares, vías, partes, visión, calloso, neurona/glía, sinapsis, proteínas |
 | B11.1 | Partes del cerebro: lóbulos, giros y surcos, núcleos basales, tálamo por núcleos, tronco del encéfalo, cerebelo, ventrículos; hombre igual que la mujer | 🔎 rama `neuro` e1abdc7→77946ec: 46 piezas transferidas al hombre (k1–k46), claustro rehecho, cortes, Pregunta; auditor y clínico aceptan |
-| B11.2 | Cuerpo calloso y comisuras (anterior, posterior, fórnix) con sus fibras en cortes sagital y coronal | ⬜ |
+| B11.2 | Cuerpo calloso y comisuras (anterior, posterior, fórnix) con sus fibras en cortes sagital y coronal | 🔎 rama `neuro` 3a97f34→585aea3 y nota final: 629 fibras en Blender, tapetum, 3 lesiones; auditor y clínico aceptan con reservas |
 | B11.3 | Vías con cortes: corticoespinal (piramidal), columna dorsal–lemnisco medial, espinotalámica, visual, auditiva, cerebelosas; recorrido animado con cortes a cada nivel (corteza, cápsula interna, mesencéfalo, puente, bulbo, médula) | 🔎 rama `neuro` 9080edf→5c2f33f: 18 haces modelados, 14 niveles, 19 lesiones + libre; auditor y clínico aceptan (reservas menores) |
 | B11.4 | Sinapsis (`micro/sinapsis.html`, como el acino): potencial de acción, vesículas, fusión por SNARE, liberación, receptor, recaptación; química y eléctrica | ⬜ |
 | B11.5 | Proteínas que se unen: receptor de acetilcolina con su ligando, complejo SNARE, canal de sodio (estructuras PDB citadas), animación del acoplamiento | ⬜ |
