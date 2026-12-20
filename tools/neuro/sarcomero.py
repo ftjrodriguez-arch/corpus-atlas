@@ -98,13 +98,13 @@ def mitocondria(m, c, L, r, seed, lado=1.0):
     for q in range(3, len(P) - 3, 2):
         lobulo(m, P[q] + np.array([0, -.15 * R[q], -.25 * R[q]]), R[q] * .8, (.13, .92, .72), 5000 + seed * 40 + q, nu=10, nv=7, rug=.14)
 
-def tubulo_t(m, P, R0, ramas, seed, ring=8):
+def tubulo_t(m, P, R0, ramas, seed, ring=8, recto=False):
     """Túbulo T: troncos de diámetro irregular con ramas laterales (no un tubo liso). P = camino del tronco; ramas = [(índice, dirección, longitud, radio)]."""
     n = len(P); tt = np.linspace(0, 1, n)
     R = R0 * (1 + .22 * np.sin(9 * tt + seed) + .12 * np.sin(23 * tt + 2 * seed))
     tubo(m, P, R, ring, cap0=False, cap1=True, rug=.1, ph=seed)
     for (i, d, ln, rr) in ramas:
-        d = nrm(np.asarray(d, float)); Q = np.array([P[i] + d * ln * u + np.array([0, 0, 0]) + np.cross(d, [0, 0, 1.]) * .25 * ln * math.sin(3 * u) for u in np.linspace(0, 1, 6)])
+        d = nrm(np.asarray(d, float)); Q = np.array([P[i] + d * ln * u + np.array([0, 0, 0]) + np.cross(d, [0, 0, 1.]) * (0. if recto else .25) * ln * math.sin(3 * u) for u in np.linspace(0, 1, 6)])
         tubo(m, Q, np.linspace(rr * 1.15, rr * .7, 6), 6, cap0=False, cap1=True, rug=.12, ph=seed + i)
 
 # ───────────────────────── filamento grueso ─────────────────────────
@@ -427,9 +427,11 @@ def nivel3():
     cascara(sa, -L, L, Rf, 64, 56, 31, .035, ventana=.92, cresta=.03, nr=11)
     pos = [(0., 0.)] + [(21 * math.cos(2 * math.pi * k / 6 + .5), 21 * math.sin(2 * math.pi * k / 6 + .5)) for k in range(6)]
     mf = pieza('n3_miofibrillas', 1, 'Miofibrillas', 'Myofibrils', '#be185d', 1.0, 'mf', lv=3, vc=True); miofibrillas(mf, L, 8.7, pos, 3100)
-    nu = pieza('n3_nucleos', 1, 'Núcleos (bajo el sarcolema)', 'Nuclei (beneath the sarcolemma)', '#4c1d95', 1.0, 'nuc', lv=3)
+    nu = pieza('n3_nucleos', 1, 'Núcleos (bajo el sarcolema)', 'Nuclei (beneath the sarcolemma)', '#4c1d95', 1.0, 'nuc', lv=3, vc=True)
     for k, (x, phi) in enumerate([(-85, -1.45), (-5, 1.5), (70, -1.5)]):
-        c = np.array([x, 36.0 * math.sin(phi), 36.0 * math.cos(phi)]); nucleo(nu, c, 4.6, (3.3, .8, 1.1), 3300 + k, bend=2.4 * (1 if k % 2 else -1), rug=.17)
+        c = np.array([x, 36.0 * math.sin(phi), 36.0 * math.cos(phi)]); nucleo(nu, c, 4.6, (3.3, .8, 1.1), 3300 + k, bend=2.4 * (1 if k % 2 else -1), rug=.30)
+    _cd, _cl = np.array(lin('#2e1065')), np.array(lin('#9477e0'))
+    nu.recolor(lambda q: _cd + (_cl - _cd) * float(np.clip(.5 + 1.6 * ruido(np.array([q[0] / 2.0, q[1] / 1.5, q[2] / 1.5]), 5, 1.0, 91), 0, 1)))   # cromatina: parches claros y oscuros, no un color liso
     mi = pieza('n3_mitocondrias', 1, 'Mitocondrias', 'Mitochondria', '#a78bfa', 1.0, 'mito', lv=3, vc=True)
     rr = np.random.default_rng(3401)
     for k in range(8):
@@ -454,10 +456,10 @@ def nivel3():
             xt = kx * PD + sgn * PD * .22
             if abs(xt) > L - 4: continue
             for q, phi in enumerate((-.55, -.2, .2, .55)):
-                ct = [(xt, 41 * math.sin(phi), 41 * math.cos(phi)), (xt + .9, 33 * math.sin(phi * 1.1), 33 * math.cos(phi * 1.1)), (xt - .7, 26 * math.sin(phi * 1.25), 26 * math.cos(phi * 1.25)),
-                      (xt + .5, 18 * math.sin(phi * 1.5), 18 * math.cos(phi * 1.5)), (xt - .3, 12 * math.sin(phi * 1.7), 12 * math.cos(phi * 1.7))]
+                ct = [(xt, 41 * math.sin(phi), 41 * math.cos(phi)), (xt + .2, 33 * math.sin(phi), 33 * math.cos(phi)), (xt - .15, 26 * math.sin(phi), 26 * math.cos(phi)),
+                      (xt + .1, 18 * math.sin(phi), 18 * math.cos(phi)), (xt, 12 * math.sin(phi), 12 * math.cos(phi))]   # tronco casi radial: sin ganchos
                 tg = (0., math.cos(phi), -math.sin(phi))
-                tubulo_t(tt, smooth_path(ct, 12), 1.5, [(4, (.45, tg[1], tg[2]), 8.0, .8), (6, (-.4, -tg[1], -tg[2]), 7.0, .75), (9, (.3, tg[1] * .8, tg[2] * .8), 5.0, .6)], q + kx)
+                tubulo_t(tt, smooth_path(ct, 12), 1.5, [(4, (.45, tg[1], tg[2]), 8.0, .8), (6, (-.4, -tg[1], -tg[2]), 7.0, .75), (9, (.3, tg[1] * .8, tg[2] * .8), 5.0, .6)], q + kx, recto=True)
     # variante distrófica (se muestra con la intervención «distrofia»)
     sd = pieza('d3_sarcolema', 1, 'Sarcolema roto (distrofia)', 'Torn sarcolemma (dystrophy)', '#92400e', .30, 'sarcd', lv=3)
     cascara(sd, -L, L, lambda x: 40.0 * (1 + .07 * math.sin(.04 * x) + .05 * math.cos(.11 * x)), 64, 48, 32, .12, ventana=.92)
