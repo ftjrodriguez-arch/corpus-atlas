@@ -77,6 +77,7 @@ const PARTES = [
   ['70l-nefrona.js', '/* ◆ nefrona y filtración (B12.2)'],
   ['70m-corazon.js', '/* ◆ corazón: cámaras y válvulas'],
   ['70n-audicion.js', '/* ◆ audición y equilibrio (B12.6)'],
+  ['70o-digestion.js', '/* ◆ digestión (B12.3)'],
   ['71-tras-los-modulos.js', '/* ◆ fin de los módulos de articulaciones */'],
   ['80-app-instalable.html', '</script>\n\n<style>'],
 ];
