@@ -111,7 +111,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 | B11.2 | Cuerpo calloso y comisuras (anterior, posterior, fórnix) con sus fibras en cortes sagital y coronal | 🔎 rama `neuro` 3a97f34→585aea3 y nota final: 629 fibras en Blender, tapetum, 3 lesiones; auditor y clínico aceptan con reservas |
 | B11.3 | Vías con cortes: corticoespinal (piramidal), columna dorsal–lemnisco medial, espinotalámica, visual, auditiva, cerebelosas; recorrido animado con cortes a cada nivel (corteza, cápsula interna, mesencéfalo, puente, bulbo, médula) | 🔎 rama `neuro` 9080edf→5c2f33f: 18 haces modelados, 14 niveles, 19 lesiones + libre; auditor y clínico aceptan (reservas menores) |
 | B11.4 | Sinapsis (`micro/sinapsis.html`, como el acino): potencial de acción, vesículas, fusión por SNARE, liberación, receptor, recaptación; química y eléctrica | 🔎 rama `neuro` f7cb39e→28c6aa3: 3 vistas, 6 intervenciones visibles; auditor y clínico aceptan con reservas |
-| B11.5 | Proteínas que se unen: receptor de acetilcolina con su ligando, complejo SNARE, canal de sodio (estructuras PDB citadas), animación del acoplamiento | ⬜ |
+| B11.5 | 👤 Espera el permiso del usuario para bajar estructuras de rcsb.org. Proteínas que se unen: receptor de acetilcolina con su ligando, complejo SNARE, canal de sodio (estructuras PDB citadas), animación del acoplamiento | ⬜ |
 | B11.6 | Neurona y glía: soma, dendritas, axón, mielina y nodos de Ranvier, astrocitos, oligodendrocitos, microglía | 🔎 rama `neuro` 7c959be→18e1c89: micro/neurona.html, modelado en Blender sin primitivas (sustituye microNeuron); auditor y clínico aceptan con reservas |
 | B11.7 | Médula espinal en cortes por niveles (cervical, torácica, lumbar, sacra) con astas y cordones | 🔎 rama `neuro` 366cf2a→37bb61a: 36 sólidos de Blender, escena 70b, 4 lesiones; auditor SE ACEPTA, clínico 11/14 + retoques; reserva: en el medular anterior la lista incluye la línea «Sin signo propio» del corticoespinal anterior (quitar) |
 | B11.8 | Pares craneales: origen aparente, recorrido y territorio | 🔎 rama `neuro` 20c5f0b→229af12; auditor y clínico aceptan (reservas en el teléfono) |
@@ -123,7 +123,7 @@ Protein Data Bank (datos CC0, cita del artículo de cada estructura), artículos
 | B12.1 | Corazón: ciclo cardíaco con válvulas, cuerdas y sistema de conducción (enlaza B10.3) | ⬜ |
 | B12.2 | Nefrona y filtración (enlaza B2 y B10.1) | ⬜ |
 | B12.3 | Digestión: del bolo al borde en cepillo, peristaltismo (enlaza B10.1/B10.2) | ⬜ |
-| B12.4 | Contracción muscular: puentes cruzados actina-miosina (enlaza B10.1) | ⬜ |
+| B12.4 | Contracción muscular: puentes cruzados actina-miosina (enlaza B10.1) | 🔎 rama `neuro` e658c8b→63a0a0b: micro/contraccion.html (sustituye microSarc), 5 vistas, rigor/tetania/distrofia; auditor y clínico aceptan con reservas |
 | B12.5 | Visión: del ojo a la corteza occipital (enlaza B10.5 y B11.3) | 🔎 rama `neuro` 944b9cb→5717bc9: ojo, retina (Blender), vía con lesión libre y campos calculados, reflejos; auditor y clínico aceptan |
 | B12.6 | Audición y equilibrio con el oído interno nuevo (enlaza B2.3b) | ⬜ |
 
