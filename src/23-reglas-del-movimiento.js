@@ -131,7 +131,7 @@ function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.sk
   active.sort((a,b)=>(DEPTH[b.k.split('_')[0]]||0)-(DEPTH[a.k.split('_')[0]]||0));
   if(gxHold(active)){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);return;}
   if(!MUS_HQ&&active.length&&gxCambio()){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);shpSwap(MUS_LAST,false);clearTimeout(GXA);GXA=setTimeout(applyPose,0);return;}
-  const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);{const kp=kpPose(active);if(kp===2){/* esta postura no se coloca ahora: se deja el cuerpo como estaba y se vuelve a pedir cuando toque (si era la última, por una pausa o al soltar el control, tiene que acabar colocada) */SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);clearTimeout(KP.skipT);KP.skipT=setTimeout(()=>{KP.skipT=0;applyPose();},Math.max(16,KP.cpuAt+KP.cpuMs*KP.lentoK-performance.now()+4));return;}
+  const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);/* B3.5: los planos de cadena cerrada del módulo explicativo colocan el cuerpo entero sobre el pie fijo */if(EXROOT&&!gOn&&!sqOn)EXROOT(active);{const kp=kpPose(active);if(kp===2){/* esta postura no se coloca ahora: se deja el cuerpo como estaba y se vuelve a pedir cuando toque (si era la última, por una pausa o al soltar el control, tiene que acabar colocada) */SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);clearTimeout(KP.skipT);KP.skipT=setTimeout(()=>{KP.skipT=0;applyPose();},Math.max(16,KP.cpuAt+KP.cpuMs*KP.lentoK-performance.now()+4));return;}
     if(kp){kpKeep(active,gOn);if(gOn)gaitFloor(kpLow());kpBI();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}return;}}
   const fin=()=>{if(gOn)gaitFloor();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}};
   /* sin claves todavía: la postura se coloca por trozos entre fotogramas (kpCpuStart), no en una sola tarea larga */
@@ -143,7 +143,7 @@ function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.sk
    applyPose (de distal a proximal): el giro de cada una se aplica sobre el pivote de reposo, y en otro orden la postura fija era otra */
 function romRK(s){if(!curM||!curJ)return undefined;const J=curJ,M=curM,side=romSide;return {id:kpOid(J)+'|'+kpOid(M)+'|'+side,s,at:t=>{const a0=angle,j0=curJ,m0=curM,r0=romSide;angle=t;curJ=J;curM=M;romSide=side;try{return kpSort(Object.entries(comps(t)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})));}finally{angle=a0;curJ=j0;curM=m0;romSide=r0;}}};}
 /* var: applyPose puede ejecutarse antes de llegar a esta línea */
-var GXT=0,GXA=0;
+var GXT=0,GXA=0,EXROOT=null;
 /* cadena proximal real: el húmero cuelga de la escápula (acromioclavicular y esternoclavicular), no solo del tronco */
 function arcChain(k){const P=PROX[k]||[];if(k==='shoulder')return ['acr','sc',...P];return P.flatMap(p=>p==='shoulder'?['shoulder','acr','sc']:[p]);}
 function posedPivot(k,active){const J=JOINTS[jname(k)];if(!J)return null;const p=J.pivot.clone();for(const pk of arcChain(k)){const a=active.find(x=>x.k===pk);if(!a)continue;const pv=JOINTS[a.jn].pivot;p.sub(pv).applyQuaternion(a.q).add(pv);}return p;}

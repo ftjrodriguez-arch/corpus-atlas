@@ -3294,6 +3294,17 @@
       "ph": 1.5,
       "r": 1.15
      },
+     "cam2": {
+      "tgt": "ankle",
+      "off": [
+       0,
+       0.07,
+       0
+      ],
+      "th": -0.45,
+      "ph": 1.42,
+      "r": 0.62
+     },
      "ver": [
       "@huesos",
       "Femur",
@@ -3302,14 +3313,18 @@
       "Lateral head of gastrocnemius",
       "Soleus muscle",
       "Calcaneal tendon",
-      "Tibialis anterior muscle"
+      "Tibialis anterior muscle",
+      "Superior extensor retinaculum of ankle",
+      "Inferior extensor retinaculum of ankle"
      ],
      "color": {
       "Medial head of gastrocnemius": "ag",
       "Lateral head of gastrocnemius": "ag",
       "Soleus muscle": "ag",
       "Calcaneal tendon": "tend",
-      "Tibialis anterior muscle": "ant"
+      "Tibialis anterior muscle": "ant",
+      "Superior extensor retinaculum of ankle": "azul",
+      "Inferior extensor retinaculum of ankle": "azul"
      },
      "color2": {
       "Medial head of gastrocnemius": "ant",
@@ -3411,6 +3426,18 @@
         5.6,
         10
        ]
+      },
+      {
+       "at": "Superior extensor retinaculum of ankle",
+       "near": "@cam",
+       "txt": [
+        "Retináculo extensor: sujeta los tendones",
+        "Extensor retinaculum: holds the tendons"
+       ],
+       "t": [
+        6,
+        10
+       ]
       }
      ],
      "txt": [
@@ -3432,9 +3459,9 @@
        0.03,
        0
       ],
-      "th": -0.7,
-      "ph": 1.45,
-      "r": 0.6
+      "th": 0.15,
+      "ph": 1.38,
+      "r": 0.5
      },
      "ver": [
       "@huesos",
@@ -3448,7 +3475,9 @@
       "Soleus muscle",
       "Calcaneal tendon",
       "Deep fibular nerve",
-      "Anterior tibial artery"
+      "Anterior tibial artery",
+      "Superior extensor retinaculum of ankle",
+      "Inferior extensor retinaculum of ankle"
      ],
      "color": {
       "Tibialis anterior muscle": "ag",
@@ -3460,7 +3489,9 @@
       "Lateral head of gastrocnemius": "ant",
       "Soleus muscle": "ant",
       "Calcaneal tendon": "gris",
-      "Deep fibular nerve": "nervio"
+      "Deep fibular nerve": "nervio",
+      "Superior extensor retinaculum of ankle": "azul",
+      "Inferior extensor retinaculum of ankle": "azul"
      },
      "pose0": {
       "knee": 0,
@@ -3529,14 +3560,178 @@
         "Deep fibular nerve"
        ],
        "t": [
-        3,
+        6,
+        9
+       ]
+      },
+      {
+       "at": "Superior extensor retinaculum of ankle",
+       "near": "@cam",
+       "txt": [
+        "Retináculo extensor superior",
+        "Superior extensor retinaculum"
+       ],
+       "t": [
+        2,
+        9
+       ]
+      },
+      {
+       "at": "Inferior extensor retinaculum of ankle",
+       "near": "@cam",
+       "txt": [
+        "Retináculo extensor inferior",
+        "Inferior extensor retinaculum"
+       ],
+       "t": [
+        3.6,
         9
        ]
       }
      ],
      "txt": [
-      "El tibial anterior y los extensores suben el pie y se alargan al bajarlo. Contenido educativo, pendiente de revisión profesional.",
-      "Tibialis anterior and the extensors lift the foot and lengthen as it goes down. Educational content, pending professional review."
+      "El tibial anterior y los extensores suben el pie y se alargan al bajarlo. Los retináculos extensores los sujetan contra el tobillo (Gray, tabla 6.9).",
+      "Tibialis anterior and the extensors lift the foot and lengthen as it goes down. The extensor retinacula hold them against the ankle (Gray, table 6.9)."
+     ]
+    },
+    {
+     "dur": 13,
+     "ancla": "mtp3",
+     "cam": {
+      "tgt": "mtp3",
+      "off": [
+       0,
+       0.14,
+       0
+      ],
+      "th": -1.57,
+      "ph": 1.5,
+      "r": 0.95
+     },
+     "ver": [
+      "@huesos",
+      "Medial head of gastrocnemius",
+      "Lateral head of gastrocnemius",
+      "Soleus muscle",
+      "Calcaneal tendon"
+     ],
+     "color": {
+      "Medial head of gastrocnemius": "ag",
+      "Lateral head of gastrocnemius": "ag",
+      "Soleus muscle": "ag",
+      "Calcaneal tendon": "tend"
+     },
+     "color2": {
+      "Medial head of gastrocnemius": "azul",
+      "Lateral head of gastrocnemius": "azul",
+      "Soleus muscle": "azul",
+      "Calcaneal tendon": "tend"
+     },
+     "tc": 6,
+     "pose0": {
+      "knee": 0,
+      "ankle": 0,
+      "mtp": 0
+     },
+     "mov": [
+      {
+       "t": [
+        0.8,
+        4.4
+       ],
+       "a": {
+        "ankle": 40,
+        "mtp": -40
+       }
+      },
+      {
+       "t": [
+        6,
+        11
+       ],
+       "a": {
+        "ankle": 0,
+        "mtp": 0
+       }
+      }
+     ],
+     "rot": [
+      {
+       "at": "mtp3",
+       "off": [
+        0,
+        0.012,
+        0
+       ],
+       "txt": [
+        "Pivote: articulaciones metatarsofalángicas",
+        "Pivot: metatarsophalangeal joints"
+       ],
+       "t": [
+        1.8,
+        13
+       ]
+      },
+      {
+       "at": "Soleus muscle",
+       "near": "ankle",
+       "off": [
+        0,
+        0.2,
+        -0.05
+       ],
+       "txt": [
+        "Sube: el tríceps se acorta (concéntrica)",
+        "Up: triceps shortens (concentric)"
+       ],
+       "t": [
+        1,
+        5.6
+       ]
+      },
+      {
+       "at": "Soleus muscle",
+       "near": "ankle",
+       "off": [
+        0,
+        0.2,
+        -0.05
+       ],
+       "txt": [
+        "Baja: se alarga frenando (excéntrica)",
+        "Down: lengthens while braking (eccentric)"
+       ],
+       "t": [
+        6.2,
+        13
+       ]
+      },
+      {
+       "at": "Calcaneal tendon",
+       "near": "ankle",
+       "off": [
+        0,
+        0.06,
+        -0.04
+       ],
+       "txt": [
+        "Tendón calcáneo",
+        "Calcaneal tendon"
+       ],
+       "t": [
+        2,
+        13
+       ]
+      }
+     ],
+     "txt": [
+      "De puntillas el pie no se mueve: sube el cuerpo. El giro es sobre las articulaciones metatarsofalángicas, y el tríceps sural se acorta para subirlo (Neumann PDF 536).",
+      "On tiptoe the foot does not move: the body rises. It turns on the metatarsophalangeal joints, and triceps surae shortens to lift it (Neumann PDF 536)."
+     ],
+     "tt": 6,
+     "txt2": [
+      "Al bajar, el tríceps se alarga mientras frena el descenso (contracción excéntrica), como entre el pie plano y el despegue del talón en la marcha (Neumann PDF 535).",
+      "On the way down, triceps lengthens while it brakes the descent (eccentric contraction), as between foot flat and heel off in gait (Neumann PDF 535)."
      ]
     }
    ],
@@ -3568,13 +3763,13 @@
       "Sural artery of its side, a branch of the popliteal artery."
      ],
      "acc": [
-      "Flexión plantar; cruza la rodilla. Con la rodilla extendida se estira y la dorsiflexión medida refleja su longitud; con la rodilla flexionada se afloja (Norkin). Gemelos y sóleo dan unos 80 % del momento de flexión plantar (Neumann). Con el pie libre, al volver a neutro se alarga sin trabajar (lo devuelve el tibial anterior); su trabajo excéntrico es con el pie apoyado: en la marcha, desde el pie plano hasta antes del despegue del talón, y concéntrico hasta el despegue de los dedos.",
-      "Plantar flexion; crosses the knee. With the knee straight it stretches and measured dorsiflexion reflects its length; with the knee bent it slackens (Norkin). Gastrocnemius and soleus give about 80 % of the plantar flexion moment (Neumann). With the foot free, it lengthens passively on the way back to neutral (tibialis anterior brings the foot back); its eccentric work happens with the foot on the ground: in gait, from foot flat to just before heel off, then concentric until toe off."
+      "Flexión plantar; cruza la rodilla. Con la rodilla extendida se estira y la dorsiflexión medida refleja su longitud; con la rodilla flexionada se afloja (Norkin). Gemelos y sóleo dan unos 80 % del momento de flexión plantar (Neumann). Con el pie libre, al volver a neutro se alarga sin trabajar (lo devuelve el tibial anterior); su trabajo excéntrico es con el pie apoyado: en la marcha, desde el pie plano hasta antes del despegue del talón, y concéntrico hasta el despegue de los dedos. De puntillas (cadena cerrada, plano 9) el giro es sobre las articulaciones metatarsofalángicas (Neumann PDF 536): se acorta al subir y se alarga frenando al bajar.",
+      "Plantar flexion; crosses the knee. With the knee straight it stretches and measured dorsiflexion reflects its length; with the knee bent it slackens (Norkin). Gastrocnemius and soleus give about 80 % of the plantar flexion moment (Neumann). With the foot free, it lengthens passively on the way back to neutral (tibialis anterior brings the foot back); its eccentric work happens with the foot on the ground: in gait, from foot flat to just before heel off, then concentric until toe off. On tiptoe (closed chain, shot 9) the pivot is the metatarsophalangeal joints (Neumann PDF 536): it shortens going up and lengthens, braking, coming down."
      ],
      "fuente": [
       "Gray PDF 647",
       "Latarjet PDF 850 y 852",
-      "Neumann PDF 532 y 535",
+      "Neumann PDF 532, 535 y 536",
       "Norkin PDF 245 y 252"
      ]
     },
@@ -3849,8 +4044,8 @@
     }
    ],
    "pendiente": [
-    "Por confirmar (fisioterapeuta): ponerse de puntillas (cadena cerrada) como partida por defecto o como plano aparte (aquí, pie libre); cifra de dorsiflexión con la rodilla extendida (en el plano 3 las dos fases usan el tope del modelo, −20°); inserciones del tibial anterior; irrigación del plantar.",
-    "To be confirmed (physiotherapist): tiptoe standing (closed chain) as the default start or as a separate shot (here, foot free); dorsiflexion figure with the knee straight (in shot 3 both phases use the model limit, −20°); tibialis anterior attachments; blood supply of plantaris."
+    "Por confirmar (fisioterapeuta): puntillas en el plano 9 con la tibia vertical y tobillo y MTF a 40° (en la realidad la tibia se inclina unos grados; sin cifra en los libros consultados); cifra de dorsiflexión con la rodilla extendida (en el plano 3 las dos fases usan el tope del modelo, −20°); inserciones del tibial anterior; irrigación del plantar.",
+    "To be confirmed (physiotherapist): tiptoe in shot 9 with the tibia vertical and ankle and MTP at 40° (in reality the tibia leans a few degrees; no figure in the books consulted); dorsiflexion figure with the knee straight (in shot 3 both phases use the model limit, −20°); tibialis anterior attachments; blood supply of plantaris."
    ]
   }
  ]

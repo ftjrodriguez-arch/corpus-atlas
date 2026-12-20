@@ -5080,7 +5080,7 @@ function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.sk
   active.sort((a,b)=>(DEPTH[b.k.split('_')[0]]||0)-(DEPTH[a.k.split('_')[0]]||0));
   if(gxHold(active)){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);return;}
   if(!MUS_HQ&&active.length&&gxCambio()){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);shpSwap(MUS_LAST,false);clearTimeout(GXA);GXA=setTimeout(applyPose,0);return;}
-  const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);{const kp=kpPose(active);if(kp===2){/* esta postura no se coloca ahora: se deja el cuerpo como estaba y se vuelve a pedir cuando toque (si era la última, por una pausa o al soltar el control, tiene que acabar colocada) */SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);clearTimeout(KP.skipT);KP.skipT=setTimeout(()=>{KP.skipT=0;applyPose();},Math.max(16,KP.cpuAt+KP.cpuMs*KP.lentoK-performance.now()+4));return;}
+  const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);/* B3.5: los planos de cadena cerrada del módulo explicativo colocan el cuerpo entero sobre el pie fijo */if(EXROOT&&!gOn&&!sqOn)EXROOT(active);{const kp=kpPose(active);if(kp===2){/* esta postura no se coloca ahora: se deja el cuerpo como estaba y se vuelve a pedir cuando toque (si era la última, por una pausa o al soltar el control, tiene que acabar colocada) */SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);clearTimeout(KP.skipT);KP.skipT=setTimeout(()=>{KP.skipT=0;applyPose();},Math.max(16,KP.cpuAt+KP.cpuMs*KP.lentoK-performance.now()+4));return;}
     if(kp){kpKeep(active,gOn);if(gOn)gaitFloor(kpLow());kpBI();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}return;}}
   const fin=()=>{if(gOn)gaitFloor();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}};
   /* sin claves todavía: la postura se coloca por trozos entre fotogramas (kpCpuStart), no en una sola tarea larga */
@@ -5092,7 +5092,7 @@ function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.sk
    applyPose (de distal a proximal): el giro de cada una se aplica sobre el pivote de reposo, y en otro orden la postura fija era otra */
 function romRK(s){if(!curM||!curJ)return undefined;const J=curJ,M=curM,side=romSide;return {id:kpOid(J)+'|'+kpOid(M)+'|'+side,s,at:t=>{const a0=angle,j0=curJ,m0=curM,r0=romSide;angle=t;curJ=J;curM=M;romSide=side;try{return kpSort(Object.entries(comps(t)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})));}finally{angle=a0;curJ=j0;curM=m0;romSide=r0;}}};}
 /* var: applyPose puede ejecutarse antes de llegar a esta línea */
-var GXT=0,GXA=0;
+var GXT=0,GXA=0,EXROOT=null;
 /* cadena proximal real: el húmero cuelga de la escápula (acromioclavicular y esternoclavicular), no solo del tronco */
 function arcChain(k){const P=PROX[k]||[];if(k==='shoulder')return ['acr','sc',...P];return P.flatMap(p=>p==='shoulder'?['shoulder','acr','sc']:[p]);}
 function posedPivot(k,active){const J=JOINTS[jname(k)];if(!J)return null;const p=J.pivot.clone();for(const pk of arcChain(k)){const a=active.find(x=>x.k===pk);if(!a)continue;const pv=JOINTS[a.jn].pivot;p.sub(pv).applyQuaternion(a.q).add(pv);}return p;}
@@ -13777,6 +13777,18 @@ function exMove(A,B){const k=JSON.stringify([A,B]);let m=EXP.mv.get(k);if(m)retu
   /* E1: varios ejes en un mismo nodo (rodilla: flexión y rotación) salen como lista de pares [eje, grados] (comps los suma) */
   m={n:'',ax:'x',sg:0,max:100,u:'%',pl:'sag',dir:[0,-1,0],mainNode:ks.length?(EX_AX(ks[0])[2]||ks[0]):'mcp3',ag:[],ant:[],lig:[],libre:1,helpFn:t=>{const f=t/100,h={};for(const j of ks){const [ax,s,nd]=EX_AX(j),a=A[j]||0,b=B[j]||0,n=nd||j,v=[ax,s*(a+(b-a)*f)];h[n]=!h[n]?v:Array.isArray(h[n][0])?[...h[n],v]:[h[n],v];}return h;}};EXP.mv.set(k,m);return m;}
 /* E1: la articulación del simulador es la de la entrada («rom»; la mano usa «dedos») */
+/* B3.5: cadena cerrada («ancla»: nodo que queda fijo en el suelo, p. ej. «mtp3»). El pie no se mueve: se mueve el grupo body entero (como la
+   sentadilla y los CTESTS con anchor), con una traslación que devuelve el pivote del ancla a su sitio de reposo. La pierna no gira (en
+   puntillas la tibia queda casi vertical y el pivote es la cabeza de los metatarsianos: Neumann PDF 536). El suelo es una rejilla a la altura
+   del punto más bajo de los huesos del pie en reposo. Devuelve cuánto se ha movido el cuerpo (m) en EXP.dz */
+function exAnclar(active){const P=EXP.e&&EXP.e.planos[EXP.i],an=P&&P.ancla;if(!EXP.on||!an||currentTab!=='mov'){return;}
+  const J=JOINTS[jname(an)];if(!J)return;const p=posedPivot(an,active);if(!p)return;const d=J.pivot.clone().sub(p);body.quaternion.identity();body.position.copy(d);body.updateMatrixWorld(true);EXP.dz=d.clone();}
+EXROOT=exAnclar;
+function exFloor(on){if(!on){if(EXP.fl)EXP.fl.visible=false;return;}if(!EXP.fl){const pos=[],N=9,S=0.05;for(let i=0;i<N;i++){const z=-0.2+i*S;pos.push(-0.2,0,z,0.2,0,z);}for(let i=0;i<9;i++){const x=-0.2+i*S;pos.push(x,0,-0.2,x,0,0.2);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));EXP.fl=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x7aa2c8,transparent:true,opacity:0.55,depthWrite:false}));EXP.fl.renderOrder=-1;scene.add(EXP.fl);}
+  /* suelo: punto más bajo de los huesos del pie en reposo (y, de la pieza en reposo) y centro del pie derecho/izquierdo */
+  let mn=1e9,cx=0,cz=0,n=0;const S=amSide();for(const m of gaitFootMs()){if(m.userData.c.side&&m.userData.c.side!==S)continue;const g=m.geometry,a=(g.userData&&g.userData.rest)||g.attributes.position.array;for(let k=0;k<a.length;k+=9){mn=Math.min(mn,a[k+1]);cx+=a[k];cz+=a[k+2];n++;}}
+  if(n){EXP.fl.position.set(cx/n,mn-0.002,cz/n);EXP.fl.visible=true;}}
 function exPose(P,t){const [A,B,f]=exSeg(P,t),m=exMove(A,B),rid=EXP.e&&EXP.e.rom||'dedos',J=ROM.find(j=>j.id===rid);if(curJ!==J)curJ=J;if(curM!==m)curM=m;const a=Math.round(f*1000)/10,k=kpOid(m)+'|'+a;if(a!==angle||EXP.key!==k){angle=a;EXP.key=k;applyPose();}}
 /* piezas: nombre en inglés, «re:…» o «@huesos» (expresión del módulo), del lado del módulo */
 function exMatch(sp,en){if(sp==='@huesos')return new RegExp(EXP.e.huesos.slice(3)).test(en);return sp.startsWith('re:')?new RegExp(sp.slice(3)).test(en):sp===en;}
@@ -13807,7 +13819,7 @@ function exLabels(P,t){camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math
     const a=x.t?Math.min(1,(t-x.t[0])/.5,(x.t[1]-t)/.4):Math.min(1,t/.6);s.style.opacity=Math.max(0,a).toFixed(2);const iz=X>r.width*.62;s.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)${iz?' translateX(-100%)':''}`;s.classList.toggle('izq',iz);});}
 /* subtítulo: «txt» y, desde «tt», «txt2» (un subtítulo largo tapaba lo que el plano enseña) */
 function exSub(P,t){const q=EXP.el.querySelector('.exsub p'),x=E2(P.txt2&&t>=P.tt?P.txt2:P.txt);if(q.textContent!==x){q.textContent=x;if(EXP.vox&&!EXP.man&&P.txt2&&t>=P.tt)voxSay(x);}}
-function exScene(i){const e=EXP.e,P=e.planos[i];if(!P)return;EXP.c0=EXP.cam?{tgt:EXP.cam.tgt.clone(),th:EXP.cam.th,ph:EXP.cam.ph,r:EXP.cam.r}:null;EXP.i=i;EXP.t=0;EXP.c2=false;exApply(P);exPose(P,0);exCam(P,0);
+function exScene(i){const e=EXP.e,P=e.planos[i];if(!P)return;EXP.c0=EXP.cam?{tgt:EXP.cam.tgt.clone(),th:EXP.cam.th,ph:EXP.cam.ph,r:EXP.cam.r}:null;EXP.i=i;EXP.t=0;EXP.c2=false;exApply(P);EXP.key='';exFloor(!!P.ancla);if(!P.ancla){body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);EXP.dz=null;}exPose(P,0);exCam(P,0);
   const el=exOverlay();el.querySelector('.extop b').textContent=E2(e.titulo);el.querySelector('.extop span').textContent=(i+1)+' / '+e.planos.length;el.querySelector('.exsub p').textContent=E2(P.txt);el.querySelector('.exsub small').textContent=E2(e.aviso||EXP.d.aviso);
   if(EXP.vox&&!EXP.man)voxSay(E2(P.txt));const b=$('#artCard');if(b)b.querySelectorAll('[data-exp]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.exp===i));}
 /* t avanza con el reloj de la app o, en la grabación, a saltos fijos (exStep) */
@@ -13819,7 +13831,7 @@ async function exStart(){if(!AM.on)return;let d;try{d=await exLoad();}catch(e){r
   for(const b of ['bolsas','nervioso_periferico','arterial','piel']){const k=amKs(b);if(k&&SYS[k].state!=='loaded'){try{await loadSys(k);}catch(x){}if(!AM.on||q!==AM.seq)return;}}
   if(AM.sec!=='ex')return;Object.assign(EXP,{on:true,e,cam:null,c0:null,play:false});amClear();amSec([]);for(const m of meshes)if(m.userData.ag||m.userData.an){m.userData.ag=m.userData.an=false;refreshState(m);}
   EXP.st0=studio;if(!studio)setStudio(true);exScene(EXP.i=(e.inicio&&e.inicio[AM.mod.id])||0);exStep(0);renderAM();}
-function exStop(){if(!EXP.on)return;EXP.on=false;EXP.play=false;voxStop();for(const m of meshes)if(m.userData.ex){m.userData.ex='';refreshState(m);}if(EXP.el){EXP.el.remove();EXP.el=null;}if(studio!==EXP.st0)setStudio(!!EXP.st0);EXP.cam=null;angle=0;}
+function exStop(){if(!EXP.on)return;EXP.on=false;EXP.play=false;voxStop();for(const m of meshes)if(m.userData.ex){m.userData.ex='';refreshState(m);}if(EXP.el){EXP.el.remove();EXP.el=null;}if(studio!==EXP.st0)setStudio(!!EXP.st0);EXP.cam=null;angle=0;exFloor(false);if(EXP.dz){EXP.dz=null;body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);}}
 function exBody(){const e=EXP.d&&exFor(AM.mod.id);if(!e)return `<p class="muted small">…</p>`;const F=e.fichas,T=x=>esc(E2(x)),li=(t,v)=>v?`<dt>${t}</dt><dd>${T(v)}</dd>`:'';
   return `<p class="small">${T(e.lead)}</p><div class="amctl"><button class="btn" data-exa aria-label="${EXP.play?E2(['Pausa','Pause']):E2(['Reproducir','Play'])}">${EXP.play?'❚❚':'▶'}</button><button class="btn" data-exr>${E2(['Desde el principio','From the start'])}</button><button class="btn" data-exv aria-pressed="${EXP.vox}">${E2(['Voz','Voice'])}</button></div>
    <div class="chips">${e.planos.map((P,i)=>`<button data-exp="${i}" aria-pressed="${i===EXP.i}" title="${T(P.txt)}">${i+1}</button>`).join('')}</div>
