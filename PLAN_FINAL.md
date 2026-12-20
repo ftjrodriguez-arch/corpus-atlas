@@ -94,8 +94,8 @@ borde en cepillo del duodeno (rótulo en inglés), iris en primer plano, válvul
 galería de escenas en cuadrícula. Parece vídeo generado, no un modelo interactivo: Corpus lo haría con mallas reales y rigor.
 | N.º | Tarea | Estado |
 |---|---|---|
-| B10.1 | «Viaje de escala»: del órgano del atlas a su tejido y su célula, como `micro/acino.html`. Primeros: vellosidad intestinal y borde en cepillo, nefrona (con el riñón de B2), sarcómero (fascículo → fibra → miofibrilla), osteona. Modelado en Blender, nada de primitivas | 🔧 vellosidad (B12.3), nefrona (B12.4) y sarcómero (B12.1) en `neuro`; falta osteona |
-| B10.2 | Vista endoscópica: cámara dentro de la luz (tráquea y bronquios, esófago, colon) con las mallas existentes y rótulos | 🔎 esófago, estómago y colon en B12.3 (neuro); falta tráquea y bronquios |
+| B10.1 | «Viaje de escala»: del órgano del atlas a su tejido y su célula, como `micro/acino.html`. Primeros: vellosidad intestinal y borde en cepillo, nefrona (con el riñón de B2), sarcómero (fascículo → fibra → miofibrilla), osteona. Modelado en Blender, nada de primitivas | 🔎 vellosidad (B12.3), nefrona (B12.4), sarcómero (B12.1) y osteona (2bf47b0→392ecfa, micro/osteona.html) en `neuro`; auditor y clínico aceptan con reservas |
+| B10.2 | Vista endoscópica: cámara dentro de la luz (tráquea y bronquios, esófago, colon) con las mallas existentes y rótulos | 🔎 esófago, estómago y colon en B12.3; broncoscopia (micro/broncoscopia.html, 392ecfa) en `neuro`; aceptada con reservas |
 | B10.3 | Válvulas cardíacas con cuerdas tendinosas y músculos papilares (enlaza con B1: faltan las cuerdas) | 🔎 hecho dentro de B12.5 corazón (neuro) |
 | B10.4 | Galería «Explorar»: cuadrícula de escenas con miniatura (módulos, tráileres, micro, cortes) como puerta de entrada | ⬜ |
 | B10.5 | Ojo en primer plano (iris, pupila, capas de la retina) sobre el ojo HRA de v169 | 🔎 dentro de B12.5 |
