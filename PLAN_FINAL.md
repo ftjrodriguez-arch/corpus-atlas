@@ -43,7 +43,7 @@ Estados: ⬜ por hacer · 🔧 en curso · 🔎 en revisión · ✅ hecho · �
 | B3.3 | Pata de ganso: inserción sin abanico desflecado (enlaza con M4c C2) | ⬜ |
 | B3.4 | Flexor largo de los dedos dentro del hueso a 50° de flexión plantar; planos a 50° | 🔎 era artefacto de la medida, sin cambio de malla; planos 5 y 6 a 50° (FINAL\B3\ESTADO_B34.md) |
 | B3.5 | Retináculos extensores del tobillo y puntillas en cadena cerrada en el motor ex* (pies fijos) | ⬜ |
-| B3.6 | Bíceps femoral de la mujer 13–20 mm dentro del fémur a 120–140° (N1m) | ⬜ |
+| B3.6 | Bíceps femoral de la mujer 13–20 mm dentro del fémur a 120–140° (N1m) | 🔎 4c6c59f: causa = fémur y coxal de la mujer de v25; rehechos desde los del hombre + desplazamiento femenino; ahora 2–5 mm como el hombre. B3.6b: resto del esqueleto de mujer de v25 en curso |
 | B3.7 | Mano: poleas del pulgar, vínculos, aparato extensor, lengüetas del quiasma ≤1,3 mm en la IFP | ⬜ |
 
 ## B4. Interfaz móvil y rótulos
