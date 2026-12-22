@@ -171,7 +171,7 @@ catch(e){$('msg').textContent=T().err;post({acino:'error'});return;}
 R.setPixelRatio(Math.min(LITE?1.5:2,devicePixelRatio||1));R.localClippingEnabled=true;R.outputEncoding=THREE.sRGBEncoding;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const cv=R.domElement,cv0=cv;cv.addEventListener('webglcontextlost',e=>e.preventDefault());
-const BG=0x0b1120;
+const BG=(()=>{try{return parent!==window&&parent.document.documentElement.classList.contains('da')?0x11171b:0x0b1120;}catch(e){return 0x0b1120;}})();/* diseño «Sala»: fondo neutro */
 const S=new THREE.Scene();S.background=new THREE.Color(BG);S.fog=new THREE.Fog(BG,30,60);
 const cam=new THREE.PerspectiveCamera(35,1,0.05,400);
 S.add(new THREE.HemisphereLight(0xfff1f2,0x2a1a22,0.55));const key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(6,10,9);S.add(key);

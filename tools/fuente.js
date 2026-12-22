@@ -22,6 +22,7 @@ const PARTES = [
   ['01-cabecera.html', null],
   ['02-estilos.html', '/* Layout: visor anatómico'],
   ['03-estilos-modulos.html', '/* ◆ estilos de los módulos de articulaciones */'],
+  ['03b-estilos-diseno-sala.html', '<script>/* ◆ diseño «Sala»'],
   ['04-pagina.html', '<header'],
   ['10-escena.js', "(function(){\n'use strict';\nif(!window.THREE"],
   ['11-datos-y-carga.js', '/* ───────── Datos ───────── */'],
@@ -85,6 +86,7 @@ const PARTES = [
   ['70s-trailers.js', '/* ◆ pantalla «Tráileres»'],
   ['70t-arreglos-telefono.js', '/* ◆ arreglos del repaso de módulos'],
   ['70u-constantes.js', '/* ◆ constantes y valores normales'],
+  ['70v-diseno-sala.js', '/* ◆ diseño «Sala» (propuesta A'],
   ['71-tras-los-modulos.js', '/* ◆ fin de los módulos de articulaciones */'],
   ['80-app-instalable.html', '</script>\n\n<style>'],
 ];
