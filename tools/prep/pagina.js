@@ -39,7 +39,7 @@ async function ppGenerar(){
   for(const b of HU)for(const S of ['R','L'])bsdf(b,S);
   /* pesos: todas las piezas y todas las articulaciones, en el orden de gxIdleGen (el tobillo antes que subt y mdt) */
   const ord=['trunk','lumb','thor'];for(const j of ['hip','knee','ankle','subt','mdt','shoulder','elbow','fore','mtp1','mtp2','mtp3','mtp4','mtp5'])for(const S of ['R','L']){const k=j+'_'+S;if(JOINTS[k]||/^(subt|mdt)_/.test(k))ord.push(k);}
-  for(const k of Object.keys(JOINTS))if(!ord.includes(k))ord.push(k);/* W9: los segmentos de la cadena de la columna (lumb1…lumb6, thor1…thor11; vcSubW) */for(const j of ['lumb','thor']){const C=vcChain(j);if(C)for(const s of C.segs)ord.push(s.jn);}
+  for(const k of Object.keys(JOINTS))if(!ord.includes(k))ord.push(k);
   /* primero se calculan todos (con su tiempo) y después se guardan solo las familias (capa y articulación sin lado) que tardan bastante
      para lo que ocupan: PESO_MS milisegundos a 1× por kB sin comprimir. Las demás se calculan al vuelo, igual de exactas */
   const RT=+(window.PESO_MS||0.4),ent=[],agg={};
@@ -57,7 +57,11 @@ async function ppGenerar(){
     if(!any)continue;if(E.home!==undefined){O.home=E.home;O.hs=E.hs;}if(E.shS)O.shS=E.shS;sec.m[ppKey(E.m)]=O;}
   for(const s in WS){const x=WS[s];out['w:'+s]=b64(pack({bk:x.bk,m:x.m,C:Uint8Array.from(x.c),F:Float32Array.from(x.f)}));}
   log.push('pesos: '+sel.size+' de '+Object.keys(agg).length+' familias guardadas ('+Math.round(tg)+' ms a 1×; quedan '+Math.round(tn)+' ms al vuelo)');
-  log.push('  guardadas: '+[...sel].sort().join(', '));
+  /* unión a la columna de las capas cargadas: nodos, niveles de los ligamentos y contactos */
+  {const M={};for(const m of meshes)if(m.userData.c&&sexOk(m.userData.sys)&&/^(oseo|articular|muscular)$/.test(BS(m.userData.sys))){const u=m.userData,E={h:ppMH(m)};let hay=false;const b=spBind0(m,spBones());if(b&&b.l&&(VC_AN.tri.test(u.c.en)||VC_AN.re.test(u.c.en))){E.l=Float32Array.from(b.l);hay=true;}if(u.spLg&&u.spLg.g&&u.spLg.g.de!==u.spLg.g.a){E.g=Float32Array.from(u.spLg.g.t);hay=true;}for(const q in u.spT||{}){E[q]=u.spT[q]?1:0;hay=true;}if(hay)M[ppKey(m)]=E;}
+   const nd=spBones().nd,K=[...nd.keys()].sort((a,b)=>a-b),N=[],e=[],f=[];for(const k of K){const r=nd.get(k);N.push(r.length/2);for(let i=0;i<r.length;i+=2){e.push(r[i]);f.push(r[i+1]);}}
+   out['s:columna']=b64(pack({bk:ppBoneKey(),m:M,K:Uint32Array.from(K),N:Uint8Array.from(N),E:Uint8Array.from(e),F:Float32Array.from(f)}));log.push('columna: '+K.length+' nodos, '+Object.keys(M).length+' piezas');}
+  log.push('  tronco y columna (ms, kB): '+Object.keys(agg).filter(k=>/ (lumb|thor|trunk|cervical)$/.test(k)).map(k=>k+' '+Math.round(agg[k].t)+' '+Math.round(agg[k].b/1024)+(sel.has(k)?' sí':' no')).join(' · '));log.push('  guardadas: '+[...sel].sort().join(', '));
   for(const k in PP.gen.campos){const C=PP.gen.campos[k];let mx=0;for(const v of C.near)if(v>mx)mx=v;const near=mx<65535?Uint16Array.from(C.near,v=>v<0?65535:v):C.near;out['c:'+k]=b64(pack({...C,near}));}
   log.push('campos: '+Object.keys(PP.gen.campos).length);
   PP.gen=null;log.push('tiempo '+Math.round(performance.now()-t0)+' ms');

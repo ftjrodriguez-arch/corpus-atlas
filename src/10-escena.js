@@ -6,6 +6,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('corpus3:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('corpus3:'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+/* la misma variable, leída como mucho cada medio segundo: para lo que se dibuja en cada fotograma (leerla obliga al navegador a repasar los estilos) */
+const CSSV=new Map();function cssVarC(v){const n=performance.now(),o=CSSV.get(v);if(o&&n-o[1]<500)return o[0];const r=cssVar(v);CSSV.set(v,[r,n]);return r;}
 const cssVar=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';
 
 /* ───────── Capas ───────── */

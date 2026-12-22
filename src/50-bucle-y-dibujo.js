@@ -79,7 +79,9 @@ function batchOK(m){if(!m.isMesh||!m.visible||m.userData.nobatch||m.isSkinnedMes
   if(g.morphAttributes&&Object.keys(g.morphAttributes).length)return false;
   if(!batchIdent(m.matrixWorld.elements)&&!(m.userData.kpS===2&&m.userData.kpC))return false;/* con las posturas en la GPU, las piezas rígidas de una misma portadora comparten matriz */
   let p=m.parent,top=m;while(p){if(!p.visible)return false;top=p;p=p.parent;}return top===scene;}
-function batchSig(L){let a=L.length|0,b=17;for(const m of L){const g=m.geometry;a=(Math.imul(a,31)+m.id)|0;a=(Math.imul(a,31)+g.id)|0;
+/* pieza rígida cuya portadora cabe en la paleta del sombreador (KP_PAL): puede ir en el mismo grupo que las de otras portadoras */
+function batchPal(m){const u=m.userData;return u.kpS===2&&u.kpC>0&&u.kpC<=KP_PAL;}
+function batchSig(L){let a=L.length|0,b=17;for(const m of L){const g=m.geometry;a=(Math.imul(a,31)+m.id)|0;a=(Math.imul(a,31)+g.id)|0;if(batchPal(m))a=(Math.imul(a,31)+m.userData.kpC)|0;
     b=(Math.imul(b,31)+g.index.version)|0;b=(Math.imul(b,31)+batchAid(g.index))|0;
     for(const n in g.attributes){const t=g.attributes[n];a=(Math.imul(a,31)+batchAid(t))|0;b=(Math.imul(b,31)+t.version)|0;}}
   return a+':'+b;}
@@ -91,6 +93,7 @@ function batchBuild(c){const L=c.cur,g0=L[0].geometry,names=Object.keys(g0.attri
   for(const n of names){const a0=g0.attributes[n],k=a0.itemSize,arr=new a0.array.constructor(nv*k);let o=0;
     for(const m of L){const a=m.geometry.attributes[n],len=a.count*k;arr.set(len===a.array.length?a.array:a.array.subarray(0,len),o);o+=len;}
     const A=new THREE.BufferAttribute(arr,k,a0.normalized);A.onUpload(batchFree);geo.setAttribute(n,A);}
+  c.pal=batchPal(L[0]);if(c.pal){const A=new Int16Array(nv*4);let o=0;for(const m of L){const v=m.userData.kpC;for(let i=m.geometry.attributes.position.count;i>0;i--,o+=4){A[o]=v;A[o+3]=1;}}const K=new THREE.BufferAttribute(A,4);K.onUpload(batchFree);geo.setAttribute('kpA',K);}
   const ix=new Uint32Array(ni);let p=0,base=0;
   for(const m of L){const g=m.geometry,src=g.index.array,cnt=g.index.count;for(let j=0;j<cnt;j++)ix[p++]=src[j]+base;base+=g.attributes.position.count;}
   const I=new THREE.BufferAttribute(ix,1);I.onUpload(batchFree);geo.setIndex(I);
@@ -99,14 +102,18 @@ function batchBuild(c){const L=c.cur,g0=L[0].geometry,names=Object.keys(g0.attri
   geo.boundingSphere=new THREE.Sphere();box.getBoundingSphere(geo.boundingSphere);geo.boundingBox=box.clone();
   if(c.proxy){c.proxy.geometry.dispose();c.proxy.geometry=geo;c.proxy.material=L[0].material;}
   else{c.proxy=new THREE.Mesh(geo,L[0].material);c.proxy.matrixAutoUpdate=false;c.proxy.raycast=()=>{};c.proxy.userData.batch=true;}
-  c.proxy.castShadow=L[0].castShadow;c.proxy.receiveShadow=L[0].receiveShadow;c.builtSig=c.sig;BATCH.vtx+=nv-(c.nv||0);c.nv=nv;BATCH.stats.builds++;}
+  c.proxy.castShadow=L[0].castShadow;c.proxy.receiveShadow=L[0].receiveShadow;c.proxy.frustumCulled=!c.pal;/* las portadoras se separan: la esfera del reposo no vale */c.builtSig=c.sig;BATCH.vtx+=nv-(c.nv||0);c.nv=nv;BATCH.stats.builds++;}
 function batchDrop(c){if(c.proxy){c.proxy.geometry.dispose();c.proxy=null;}BATCH.vtx-=c.nv||0;c.nv=0;c.builtSig=null;}
-function batchReset(){for(const c of BATCH.chunks.values())batchDrop(c);BATCH.chunks.clear();}
+function batchReset(){BATCH.q='';for(const c of BATCH.chunks.values())batchDrop(c);BATCH.chunks.clear();}
 function batchBegin(now){if(!BATCH.on||!meshes.length)return;const F=++BATCH.frame;
   try{scene.updateMatrixWorld();}catch(e){}
-  const seen=new Map();
-  for(let i=0;i<meshes.length;i++){const m=meshes[i];if(!batchOK(m))continue;const gs=batchGeoSig(m.geometry);if(gs==null)continue;
-    const k=m.material.id+'|'+gs+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|'+((i/BATCH.size)|0)+(m.userData.kpS===2?'|k'+m.userData.kpC:'');
+  /* con las claves ya calculadas y a la vista, los grupos no cambian de un fotograma a otro: se revisan uno de cada seis (o al momento si cambian las capas o las mallas) */
+  const T=KP.show,q=T&&T===KP.trk&&T.done?T.id+T.gs:'';if(q&&q===BATCH.q&&BATCH.qn<5){BATCH.qn++;batchShow();return;}
+  const cpu=T&&T.cpu.size?T.cpu:null;/* los huesos que la CPU recoloca en cada fotograma van sueltos: si no, su grupo nunca se quedaba quieto y se dibujaba pieza a pieza */
+  const seen=new Map(),nk=new Map();
+  for(let i=0;i<meshes.length;i++){const m=meshes[i];if(cpu&&cpu.has(m)||!batchOK(m))continue;const gs=batchGeoSig(m.geometry);if(gs==null)continue;
+    let k=m.material.id+'|'+gs+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|';/* las rígidas de una portadora, en tandas del mismo tamaño aunque estén lejos en la lista: con cada vértebra y cada costilla por su cuenta, partirlas por la lista dejaba grupos de una sola pieza */
+    if(m.userData.kpS===2){const c=m.userData.kpC;k+='k'+(c>0&&c<=KP_PAL?'P':c)+'|';const q=nk.get(k)||0;nk.set(k,q+1);k+=(q/BATCH.size)|0;}else k+=(i/BATCH.size)|0;
     let L=seen.get(k);if(!L){L=[];seen.set(k,L);}L.push(m);}
   for(const [k,L] of seen){if(L.length<2)continue;let c=BATCH.chunks.get(k);
     if(!c){c={sig:'',t:now,proxy:null,builtSig:null,cur:null,f:0};BATCH.chunks.set(k,c);}
@@ -114,9 +121,10 @@ function batchBegin(now){if(!BATCH.on||!meshes.length)return;const F=++BATCH.fra
   for(const [k,c] of BATCH.chunks)if(c.f!==F){batchDrop(c);BATCH.chunks.delete(k);}
   const t0=performance.now();
   for(const c of BATCH.chunks.values()){if(c.builtSig===c.sig||c.failed===c.sig||now-c.t<BATCH.settle||typeof KP!=='undefined'&&KP.cj/* postura por trozos: la CPU ya tiene piezas en la nueva y la tarjeta todavía no */)continue;if(performance.now()-t0>BATCH.budget)break;try{batchBuild(c);}catch(e){batchDrop(c);c.failed=c.sig;console.warn('batch',e);}}
-  let nc=0,nm=0;
+  let fijo=true;for(const c of BATCH.chunks.values())if(c.builtSig!==c.sig&&c.failed!==c.sig){fijo=false;break;}BATCH.q=fijo?q:'';BATCH.qn=0;batchShow();}
+function batchShow(){let nc=0,nm=0;
   for(const c of BATCH.chunks.values()){if(!c.proxy||c.builtSig!==c.sig)continue;nc++;
-    for(const m of c.cur){m.visible=false;BATCH.hidden.push(m);nm++;}const m0=c.cur[0],rg=m0.userData.kpS===2;c.proxy.matrix.copy(m0.matrixWorld);c.proxy.matrixWorldNeedsUpdate=true;if(rg)c.proxy.kpU=KP_RIG;else if(Object.prototype.hasOwnProperty.call(c.proxy,'kpU'))delete c.proxy.kpU;BATCH.grp.add(c.proxy);}
+    for(const m of c.cur){m.visible=false;BATCH.hidden.push(m);nm++;}const m0=c.cur[0],rg=m0.userData.kpS===2;c.proxy.matrix.copy(c.pal?m0.parent.matrixWorld:m0.matrixWorld);c.proxy.matrixWorldNeedsUpdate=true;if(rg)c.proxy.kpU=KP_RIG;else if(Object.prototype.hasOwnProperty.call(c.proxy,'kpU'))delete c.proxy.kpU;BATCH.grp.add(c.proxy);}
   BATCH.stats.chunks=nc;BATCH.stats.members=nm;
   if(nc)scene.add(BATCH.grp);}
 function batchEnd(){const H=BATCH.hidden;for(let i=0;i<H.length;i++)H[i].visible=true;H.length=0;
@@ -139,7 +147,7 @@ function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;las
   if(spin) orb.T.th+=dt*0.5;
   for(const m of meshes){const t=m.userData.offT;if(t){m.position.lerp(t,1-Math.pow(0.002,dt));if(m.position.distanceTo(t)<1e-4){m.position.copy(t);if(t.lengthSq()===0)m.userData.offT=null;}}}
   kpTick(now);tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);shpTick(now);if(typeof ctTick==='function')ctTick(dt);amTick(dt);
-  if(playing&&!GXH&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));$('#angle').value=Math.round(angle);updateReadout();applyPose();}
+  if(playing&&!GXH&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));if(!KP.show||now-(frame0.rd||0)>100||now<frame0.rd){frame0.rd=now;$('#angle').value=Math.round(angle);updateReadout();}/* el número, diez veces por segundo: cada cambio obliga a recalcular la página (al parar lo deja al día kpIdle) */applyPose();}
   axisGroup.visible=showAxes;
   const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function'&&!(KP.show&&KP.noAO))try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
   if(DRW||now-(frame0.lt||0)>120){frame0.lt=now;/* v155: en reposo las etiquetas se recolocan cada 120 ms (antes, en cada fotograma) */

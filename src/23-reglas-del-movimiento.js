@@ -166,7 +166,7 @@ function updateArc(active){
   const fan=[];for(let i=0;i<N;i++) fan.push(piv.x,piv.y,piv.z,pts[i].x,pts[i].y,pts[i].z,pts[i+1].x,pts[i+1].y,pts[i+1].z);
   arcFan.geometry.setAttribute('position',new THREE.Float32BufferAttribute(fan,3));arcFan.geometry.computeBoundingSphere();
   arcRays.geometry.setFromPoints([piv,piv.clone().add(pts[0].clone().sub(piv).multiplyScalar(1.25)),piv,piv.clone().add(pts[N].clone().sub(piv).multiplyScalar(1.25))]);
-  const col=new THREE.Color(cssVar(angle>curM.max?'--warn':'--ok'));
+  const col=new THREE.Color(cssVarC(angle>curM.max?'--warn':'--ok'));
   [arcLine,arcFan,arcRays].forEach(o=>{o.material.color.copy(col);o.visible=true;});mvAxis(k,piv,pq,R);mvLigTick();
   {const u0=pts[0].clone().sub(piv).normalize(),u1=pts[N].clone().sub(piv).normalize();const hc=compK(comps(Math.max(curM.max*0.5,10)),k);const uh=hc?dir.clone().applyQuaternion(pq.clone().multiply(qOf(jname(k),hc))).normalize():null;let n=uh?new V3().crossVectors(u0,uh):null;n=n&&n.lengthSq()>1e-6?n.normalize():null;
     let uf=u0;const rk=GON_REF[k];if(rk&&curM.pl!=='tra'&&!(curM.pl==='fro'&&(k==='hip'||k==='ankle'))){const rp=posedPivot(rk,active);if(rp){const d=rp.sub(piv);if(d.lengthSq()>1e-8)uf=d.normalize();}}

@@ -6,13 +6,15 @@
    · pesos (weightsFor): los valores tal cual (0 y 1 en dos bits, el resto en coma flotante de 32 bits) y las marcas que deja su
      cálculo en la pieza (lin, ach, arcm, shS, home), en el mismo orden en que las deja.
    · grafos de los músculos (gxBuildGen): todo menos la inversa de su matriz (gxInvGen) y las holguras (gxClear), que se repiten.
+   · unión a la columna (spBind0): el tirón de los huesos en cada nodo (spNode), el nivel de los ligamentos que van por vcTri y vcAnchor, y qué
+     piezas tocan los huesos del cuello o el hioides (spToca).
    · reparto de cada pieza en su grafo (gxBind): los 9 nodos más cercanos de cada punto y su fijación; los pesos se recalculan.
    Huella: el texto del código de la deformación (partes 20, 21 y 23) y rig.json; la geometría de reposo (posiciones e índices) de cada
    malla; los huesos (pesos) y las mallas de huesos, articulaciones y músculos cargadas (grafos y reparto). Si algo no coincide, esa
    parte se calcula como siempre. ?noprep lo desactiva.
    Formato: 'CPP1', longitud de la cabecera (u32), cabecera JSON {code,body,sec:[{n,o,l}]} y secciones comprimidas con gzip; cada
    sección es un paquete: longitud del JSON (u32), JSON y matrices tipadas alineadas a 8 bytes ({$a:tipo,o,n}). */
-const PP={ok:false,wait:false,body:null,tok:null,fb:null,fp:null,sec:{},st:{campos:0,pesos:0,grafos:0,reparto:0},gen:null,code:null,mh:new WeakMap(),kk:null,sk:null,bk:null,vk:null,v:null};
+const PP={ok:false,wait:false,body:null,tok:null,fb:null,fp:null,sec:{},st:{campos:0,pesos:0,grafos:0,reparto:0,columna:0},gen:null,code:null,mh:new WeakMap(),kk:null,sk:null,bk:null,vk:null,v:null};
 const PP_OFF=/[?&]noprep\b/.test(location.search),PP_W={espera:1};
 const PP_M=['/* ───────── Rig y deformación de mallas reales ───────── */','/* ───────── Pruebas clínicas animadas ───────── */','/* ───────── Reglas cinemáticas y ajustes del modelo','/* ───────── Ciclo de la marcha ───────── */'];
 /* huella de 64 bits (dos de 32) de textos y matrices tipadas */
@@ -28,7 +30,7 @@ const ppKey=m=>{const c=m.userData.c;return c.id+'|'+m.userData.sys+'|'+c.en+'|'
 function ppMH(m){const g=m.geometry;let h=PP.mh.get(g);if(!h){h=ppHash([m.userData.rest||g.attributes.position.array,g.index?g.index.array:null]);PP.mh.set(g,h);}return h;}
 function ppCode(){if(PP.code!==null)return PP.code;let t='';for(const s of document.scripts){const x=s.text;if(x&&x.includes(PP_M[0])){t=x;break;}}
   const cut=(a,b)=>{const i=t.indexOf(a),j=i<0?-1:t.indexOf(b,i);return j<0?'':t.slice(i,j);},s=cut(PP_M[0],PP_M[1]),r=cut(PP_M[2],PP_M[3]);
-  return PP.code=s&&r?ppHash([(s+r).replace(/\r/g,''),JSON.stringify(RIG)]):'';}
+  return PP.code=s&&r?ppHash([(s+r).replace(/\r/g,''),JSON.stringify(RIG),JSON.stringify(typeof ROM_AJ!=='undefined'&&ROM_AJ&&ROM_AJ.columna||null)]):'';}
 /* mallas de las que dependen los grafos (huesos, articulaciones y músculos cargados) y los pesos (huesos) */
 function ppSets(){const k=GEOV+':'+meshes.length+BODY;if(PP.kk===k)return;PP.kk=k;const S=[],B=[];
   for(const m of meshes){const u=m.userData;if(!u.c||!sexOk(u.sys))continue;const b=BS(u.sys);if(!/^(oseo|articular|muscular)$/.test(b))continue;const e=ppKey(m)+':'+ppMH(m);S.push(e);if(b==='oseo')B.push(e);}
@@ -61,6 +63,10 @@ function ppPesos(m,jn){const u=m.userData,S=PP.sec['w:'+u.sys];if(!S||!u.c||!SKI
   let W=null;if(n>=0){const C=S.C,F=S.F;W=new Float32Array(n);for(let i=0,p=co,q=fo;i<n;i++,p++){const c=(C[p>>2]>>((p&3)<<1))&3;W[i]=c===0?0:c===1?1:F[q++];}}
   if(fl&8&&E.shS){const s=E.shS;u.shS={S:s.S,s:s.s.slice(),bi:ArrayBuffer.isView(s.bi)?s.bi.slice():s.bi,pin:s.pin};}
   if(fl&1)(u.lin=u.lin||{})[jn]=true;if(fl&2)u.ach=true;if(fl&4)u.arcm=true;(u.W=u.W||{})[jn]=W;PP.st.pesos++;}
+/* unión a la columna: nodos (con los mismos huesos) y, por pieza, el dato q: 'l' niveles, 'h' y 'c' contactos, 'g' reparto de los que van entre dos huesos (spLig) */
+function ppCol(){const S=PP.ok&&PP.sec['s:columna'];if(!S)return null;const bk=ppBoneKey();if(S.okk!==bk){S.okk=bk;S.ok=S.bk===bk;}return S.ok?S:null;}
+function ppNodos(){const S=ppCol();if(!S)return null;const M=new Map(),F=new Float32Array(S.E.length*2);let k=0;for(let i=0;i<S.E.length;i++){F[i*2]=S.E[i];F[i*2+1]=S.F[i];}for(let i=0;i<S.K.length;i++){const n=S.N[i]*2;M.set(S.K[i],F.subarray(k,k+n));k+=n;}PP.st.columna=(PP.st.columna||0)+S.K.length;return M;}
+function ppColumna(m,q){const S=ppCol(),E=S&&S.m[ppKey(m)];return E&&q in E&&E.h===ppMH(m)?E[q]:undefined;}
 /* grafos y reparto: la variante guardada con las mismas mallas cargadas */
 function ppVar(){if(!PP.ok)return null;const sk=ppSysKey();if(PP.vk===sk)return PP.v;PP.vk=sk;PP.v=null;for(const n in PP.sec)if(n.startsWith('g:')&&PP.sec[n].sk===sk)PP.v=PP.sec[n];return PP.v;}
 /* una variante guarda solo lo que cambia respecto a otra (base): lo igual va como {same:1} */

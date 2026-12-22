@@ -59,7 +59,7 @@
   "fuente": "X:/tmp/corpus-v173/musculos/medidas/codo_tabla.json, 2026-12-02"
  },
  "tronco": {
-  "_doc": "Rango de flexión y extensión de la columna toracolumbar (W9, 2026-12-12; pendiente de revisión profesional). El giro pedido no va a la bisagra única «trunk» (pivote en L3): se reparte entre la cadena lumbar «lumb» (T12–S1) y la torácica «thor» (T1–T12), que lo parten a su vez por segmentos (VC_SEG, vcSplit). La pelvis queda fija: la cifra del rango es solo de la columna toracolumbar y no incluye la cadera (ritmo lumbopélvico en el ejercicio «Inclinarse», fase 2). La inclinación lateral y la rotación siguen en «trunk» (fase 2: reparto propio por eje).",
+  "_doc": "Rango de flexión y extensión de la columna toracolumbar (W9, 2026-12-12; pendiente de revisión profesional). El giro pedido no va a la bisagra única «trunk» (pivote en L3): se reparte entre la cadena lumbar «lumb» (T12–S1) y la torácica «thor» (T1–T12), que lo parten a su vez por segmentos (VC_SEG, vcSplit). La pelvis queda fija: la cifra del rango es solo de la columna toracolumbar y no incluye la cadera (ritmo lumbopélvico en el ejercicio «Inclinarse», fase 2). La inclinación lateral y la rotación también se reparten (2026-12-21). El nodo «trunk» de la marcha, la sentadilla y las pruebas usa el mismo reparto (spOps).",
   "reparto": {
    "x:1": {
     "movimiento": "flexión",
@@ -76,6 +76,22 @@
      "thor": 0.55
     },
     "motivo": "Neumann tablas 9.11 y 9.12: 15° lumbar frente a 20–25° torácica; Kapandji III p. 38: 20° frente a 40° (por resta)"
+   },
+   "z:1": {
+    "movimiento": "inclinación lateral",
+    "nodos": {
+     "lumb": 0.444,
+     "thor": 0.556
+    },
+    "motivo": "Neumann p. 295, fig. 9.57: 45° = 25° torácicos + 20° lumbares (Kapandji III p. 40: 20° lumbares y 20° torácicos)"
+   },
+   "y:-1": {
+    "movimiento": "rotación",
+    "nodos": {
+     "lumb": 0.111,
+     "thor": 0.889
+    },
+    "motivo": "Kapandji III pp. 42 y 132: 5° lumbares y 35–37° torácicos por lado (Neumann p. 294, fig. 9.56: 5° + 30°); a 45° pedidos: 5° y 40°"
    }
   },
   "fuente": "X:/tmp/corpus-v173/W9/ESPEC_W9.md §3 y §4.2 (biomecanico-jefe, con citas de Kapandji III y Neumann)",
@@ -338,6 +354,30 @@
     "T1-T2": [
      1425.6,
      -25.2
+    ],
+    "C7-T1": [
+     1440.5,
+     -18.5
+    ],
+    "C6-C7": [
+     1454.6,
+     -13.6
+    ],
+    "C5-C6": [
+     1469.6,
+     -10.3
+    ],
+    "C4-C5": [
+     1485.1,
+     -8.4
+    ],
+    "C3-C4": [
+     1501.3,
+     -7.8
+    ],
+    "C2-C3": [
+     1517.5,
+     -8.7
     ]
    },
    "f": {
@@ -408,7 +448,152 @@
     "T1-T2": [
      1425.2,
      -25.1
+    ],
+    "C7-T1": [
+     1440.5,
+     -18.5
+    ],
+    "C6-C7": [
+     1454.6,
+     -13.6
+    ],
+    "C5-C6": [
+     1469.6,
+     -10.3
+    ],
+    "C4-C5": [
+     1485.1,
+     -8.4
+    ],
+    "C3-C4": [
+     1501.3,
+     -7.8
+    ],
+    "C2-C3": [
+     1517.5,
+     -8.7
     ]
+   }
+  },
+  "fraccion_cervical": 0.5,
+  "fuente_cervical": "por revisar: sin cita del centro de giro cervical en los libros consultados; se usa el centro del disco",
+  "segmentos": {
+   "_doc": "Proporción de cada segmento dentro de su cadena, de abajo arriba y por plano (x flexoextensión, y rotación, z inclinación lateral). Solo cuenta la proporción: el total lo fija el movimiento. En lumb y thor, x está en VC_SEG (20-deformacion.js).",
+   "lumb": {
+    "y": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "z": [
+     2,
+     8,
+     8,
+     6,
+     6,
+     6
+    ],
+    "fuente_y": "Kapandji III pp. 94 y 132 (Gregersen y Lucas): 1° por lado en cada nivel de media",
+    "fuente_z": "Kapandji III p. 130 (Tanz), 35–64 años: L3-L4 y L4-L5 unos 8°, L5-S1 1–2°; L1-L3 por resta y T12-L1 igualado: por revisar"
+   },
+   "thor": {
+    "y": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "z": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "fuente_y": "Kapandji III p. 132: 3–4° por lado y segmento de media. Neumann p. 291: disminuye de craneal a caudal, sin cifras: por revisar",
+    "fuente_z": "Neumann p. 291: relativamente constante en toda la región torácica"
+   },
+   "cervical": {
+    "x": [
+     9,
+     22.5,
+     25.5,
+     21.8,
+     17.8,
+     11.7
+    ],
+    "y": [
+     4,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "z": [
+     4,
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "fuente_x": "C6-C7 … C2-C3: leído en la gráfica de Neumann p. 286, fig. 9.48 (máximo en C5-C6). C7-T1: por revisar, sin dato en los libros",
+    "fuente_y": "Neumann p. 288: máxima en los segmentos más craneales, sin cifras; la pendiente es por revisar",
+    "fuente_z": "por revisar: sin reparto por segmento en los libros; uniforme de C2 a C7 y menor en C7-T1"
+   }
+  },
+  "union": {
+   "_doc": "Cómo siguen los tejidos a los huesos del tronco y el cuello (20b-columna.js): cada punto se mueve con la media de los huesos cercanos, con peso 1/(distancia + margen_mm)^exponente (los «vecinos» más próximos); lejos de todos manda el reparto por altura, que pesa como un hueso a fondo_mm. recto_mm: suavizado del campo común del recto del abdomen, sus intersecciones y la línea alba. esternoclavicular: peso de esas dos articulaciones al colocar el esternón (cada costilla 1–7 pesa 1). seguimiento: parte del giro costovertebral que lleva el extremo anterior de las costillas 8–12 hacia la pieza de encima (1 = la acompaña del todo; 0 = va solo con su vértebra). Criterio de modelado, no dato clínico.",
+   "margen_mm": 9,
+   "exponente": 2,
+   "vecinos": 14,
+   "nodo_mm": 8,
+   "poda": 0.015,
+   "fondo_mm": 40,
+   "recto_mm": 10,
+   "esternoclavicular": 14,
+   "ligamentos": {"_doc": "Ligamentos y músculos entre el temporal, la mandíbula, el hioides (hyo) y la laringe (lar): huesos de sus dos inserciones, por anatomía descriptiva (suprahioideos: Gray para estudiantes, p. 1008). El geniogloso y el hiogloso terminan en la lengua: el segundo hueso es una aproximación, por revisar. A menos de insercion_mm (insercion_musculo_mm en los músculos) del hueso, el punto se mueve con él; entre los dos se reparte por distancia. Criterio de modelado, no dato clínico.", "insercion_mm": 2, "insercion_musculo_mm": 0.8, "lista": {"Stylohyoid ligament": ["temporal", "hyo"], "Lateral thyrohyoid ligament": ["hyo", "lar"], "Median thyrohyoid ligament": ["hyo", "lar"], "Median cricothyroid ligament": ["lar", "lar"], "Mylohyoid muscle": ["mandibula", "hyo"], "Geniohyoid muscle": ["mandibula", "hyo"], "Genioglossus muscle": ["mandibula", "hyo"], "Anterior belly of digastric muscle": ["mandibula", "hyo"], "Intermediate tendon of digastric muscle": ["hyo", "hyo"], "Posterior belly of digastric muscle": ["temporal", "hyo"], "Stylohyoid muscle": ["temporal", "hyo"], "Hyoglossus muscle": ["hyo", "mandibula"], "Styloglossus muscle": ["temporal", "mandibula"]}},
+   "cabeza": {
+    "_doc": "Parte del giro de la articulación atlantooccipital (ao) y atlantoaxoidea (aa) que llevan el hioides (hyo) y la laringe (lar), enteros. Sin dato en los libros consultados: criterio de modelado, por revisar.",
+    "hyo": {"ao": 0.5, "aa": 0.85},
+    "lar": {"ao": 0.25, "aa": 0.5}
+   },
+   "seguimiento": {
+    "8": 0.8,
+    "9": 0.75,
+    "10": 0.7,
+    "11": 0.9,
+    "12": 0.6
+   }
+  }
+ },
+ "cervical": {
+  "_doc": "Rotación cervical (2026-12-21; pendiente de revisión profesional). El movimiento «Columna cervical · Rotación» llega a 60° contando desde la cabeza (AAOS), y esa cifra incluye la columna alta: por eso la mitad va a C1-C2 («aa») y la otra mitad a C2-T1 («cervical»). Con los 60° por debajo de C2, el cuello bajo giraba más de lo que admite (45°).",
+  "reparto": {
+   "y:-1": {
+    "movimiento": "rotación",
+    "nodos": {
+     "aa": 0.5,
+     "cervical": 0.5
+    },
+    "motivo": "Neumann p. 282, tabla 9.10, y p. 286: 90° por lado, en torno a la mitad en C1-C2 (40–45°) y el resto en C2-C7 (45°). Discrepancia: Kapandji III p. 232 atribuye solo 12° a la atlantoaxoidea"
    }
   }
  }

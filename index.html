@@ -1626,6 +1626,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('corpus3:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('corpus3:'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+/* la misma variable, leída como mucho cada medio segundo: para lo que se dibuja en cada fotograma (leerla obliga al navegador a repasar los estilos) */
+const CSSV=new Map();function cssVarC(v){const n=performance.now(),o=CSSV.get(v);if(o&&n-o[1]<500)return o[0];const r=cssVar(v);CSSV.set(v,[r,n]);return r;}
 const cssVar=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';
 
 /* ───────── Capas ───────── */
@@ -3110,7 +3112,7 @@ function skF(part,node,S){if(part==='ax'||!part.endsWith('_'+S))return 0;const t
 function skinW(m,node,S,jn){const u=m.userData;const pos=(u.rest||m.geometry.attributes.position.array),n=pos.length/3;
   if(BS(u.sys)==='oseo'){const pr=skPartOf(m);if(pr==='ax'||/_$/.test(pr))return null;const fv=skF(pr,node,S);return fv?new Float32Array(n).fill(fv):null;}
   /* la mano nunca sigue a la cadera ni el muslo al hombro, aunque estén juntos en reposo */
-  if(u.home===undefined){const c0=restSph(m).center;let bk=null,bd=1e9;for(const k in SEGS){const d=segDist(c0.x,c0.y,c0.z,SEGS[k][0],SEGS[k][1]);if(d<bd){bd=d;bk=k;}}u.home=segLimb(bk);u.homeSeg=bk;}
+  homeOf(m);
   const lowJ=/^(hip|knee|ankle)$/.test(node);if((lowJ&&u.home==='U')||(!lowJ&&u.home==='L'))return null;
   /* pared abdominal y ligamento inguinal: se fijan a la pelvis (espina ilíaca, pubis), nunca siguen al muslo */
   if(lowJ&&ABDWALL.test(u.c.en))return null;
@@ -3394,7 +3396,8 @@ function weightsFor(m,jn){{const W=m.userData.W;if(W&&jn in W)return W[jn];}{con
    VC_C: centro de giro de cada segmento (y, z en mm; x = 0) medido en el disco de cada cuerpo; en L5-S1, disco en cuña de 29 mm,
    5 mm por encima de su centro. VP_U: altura del centro de cada vértebra como fracción de S1→C7 (cuerpo masculino medido). */
 const VC_SEG={lumb:[['L5','S1',18],['L4','L5',24],['L3','L4',18],['L2','L3',12],['L1','L2',11],['T12','L1',12]],
-  thor:[['T11','T12',12],['T10','T11',9],['T9','T10',6],['T8','T9',6],['T7','T8',6],['T6','T7',5],['T5','T6',4],['T4','T5',4],['T3','T4',4],['T2','T3',4],['T1','T2',4]]};
+  thor:[['T11','T12',12],['T10','T11',9],['T9','T10',6],['T8','T9',6],['T7','T8',6],['T6','T7',5],['T5','T6',4],['T4','T5',4],['T3','T4',4],['T2','T3',4],['T1','T2',4]],
+  cervical:[['C7','T1',1],['C6','C7',1],['C5','C6',1],['C4','C5',1],['C3','C4',1],['C2','C3',1]]};/* cervical: su reparto y sus centros están en data/rom_ajustes.json → columna */
 const VC_C={m:{'L5-S1':[967.1,-27.3],'L4-L5':[997.8,-16.7],'L3-L4':[1031.2,-11.5],'L2-L3':[1066.5,-12.1],'L1-L2':[1099.4,-16.2],'T12-L1':[1132.1,-24.8],'T11-T12':[1164.2,-33.8],'T10-T11':[1195.0,-41.4],'T9-T10':[1224.3,-48.3],'T8-T9':[1253.8,-54.4],'T7-T8':[1280.3,-59.2],'T6-T7':[1308.8,-61.5],'T5-T6':[1334.8,-59.2],'T4-T5':[1361.2,-56.4],'T3-T4':[1384.1,-48.9],'T2-T3':[1405.2,-39.5],'T1-T2':[1425.6,-31.8]},
   f:{'L5-S1':[965.5,-28.6],'L4-L5':[991.4,-21.5],'L3-L4':[1023.6,-17.2],'L2-L3':[1062.1,-15.4],'L1-L2':[1098.7,-16.6],'T12-L1':[1131.8,-24.7],'T11-T12':[1164.1,-33.7],'T10-T11':[1195.3,-41.4],'T9-T10':[1224.2,-48.4],'T8-T9':[1253.6,-54.5],'T7-T8':[1280.1,-59.2],'T6-T7':[1308.6,-61.4],'T5-T6':[1335.0,-59.2],'T4-T5':[1360.8,-56.3],'T3-T4':[1383.9,-48.9],'T2-T3':[1405.3,-39.5],'T1-T2':[1425.2,-31.7]}};
 const VP_U={L5:.033,L4:.0993,L3:.1566,L2:.2217,L1:.2828,T12:.3552,T11:.4167,T10:.475,T9:.5395,T8:.5987,T7:.659,T6:.7167,T5:.7852,T4:.8434,T3:.8924,T2:.9355,T1:.9731};
@@ -3402,8 +3405,8 @@ const VP_U={L5:.033,L4:.0993,L3:.1566,L2:.2217,L1:.2828,T12:.3552,T11:.4167,T10:
    debajo (F0) y encima (F1); Fv: peso acumulado de cada vértebra (la de abajo del todo, 0; la de arriba y las de encima, 1) */
 const VC_CACHE={};
 function vcChain(jn){const S=VC_SEG[jn];if(!S||!JOINTS[jn])return null;const k=jn+'|'+(BODY==='f'?'f':'m');if(VC_CACHE[k])return VC_CACHE[k];
-  const C=((ROM_AJ&&ROM_AJ.columna&&ROM_AJ.columna.centros)||VC_C)[BODY==='f'?'f':'m']/* W9 paso 2c: centros como dato (data/rom_ajustes.json → columna) */,tot=S.reduce((a,x)=>a+x[2],0),Fv={[S[0][1]]:0};let F=0;
-  const segs=S.map(([u,d,sh],i)=>{const c=C[u+'-'+d],F0=F;F+=sh/tot;Fv[u]=F;return {jn:jn+(i+1),p:new V3(0,c[0]/1000,c[1]/1000),f:sh/tot,F0,F1:F};});
+  const C=((ROM_AJ&&ROM_AJ.columna&&ROM_AJ.columna.centros)||VC_C)[BODY==='f'?'f':'m']/* W9 paso 2c: centros como dato (data/rom_ajustes.json → columna) */,X=ROM_AJ&&ROM_AJ.columna&&ROM_AJ.columna.segmentos&&ROM_AJ.columna.segmentos[jn],sh_=S.map((x,i)=>X&&X.x?X.x[i]:x[2]),tot=sh_.reduce((a,x)=>a+x,0),Fv={[S[0][1]]:0};let F=0;if(S.some(([u,d])=>!C[u+'-'+d]))return null;
+  const segs=S.map(([u,d],i)=>{const sh=sh_[i],c=C[u+'-'+d],F0=F;F+=sh/tot;Fv[u]=F;return {jn:jn+(i+1),p:new V3(0,c[0]/1000,c[1]/1000),f:sh/tot,F0,F1:F};});
   return VC_CACHE[k]={segs,Fv,top:S[S.length-1][0]};}
 /* pesos de un segmento de la cadena a partir del peso acumulado de la articulación */
 const VC_SUB=/^(lumb|thor)(\d+)$/;
@@ -3521,6 +3524,8 @@ function vertProf(jn){const C=vcChain(jn);if(!C)return null;if(!RIG||!RIG.s1||!R
   const pts=[];for(const k in C.Fv)pts.push([k==='S1'?0:VP_U[k],C.Fv[k]]);pts.sort((a,b)=>a[0]-b[0]);
   const top=VP_U[C.top];
   return y=>{const u=(y-y0)/H;if(u>=top)return 1;if(u<=pts[0][0])return 0;for(let i=1;i<pts.length;i++)if(u<=pts[i][0]){const a=pts[i-1],b=pts[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);}return 1;};}
+/* segmento del esqueleto más cercano a la pieza (u.homeSeg) y su región (u.home) */
+function homeOf(m){const u=m.userData;if(u.home===undefined){const c0=restSph(m).center;let bk=null,bd=1e9;for(const k in SEGS){const d=segDist(c0.x,c0.y,c0.z,SEGS[k][0],SEGS[k][1]);if(d<bd){bd=d;bk=k;}}u.home=segLimb(bk);u.homeSeg=bk;}return u.homeSeg||'';}
 function weightsFor0(m,jn){
   const u=m.userData;u.W=u.W||{};if(jn in u.W) return u.W[jn];if(/^(subt|mdt)_/.test(jn))return u.W[jn]=footW(m,jn);
   const J=JOINTS[jn];
@@ -3538,7 +3543,7 @@ function weightsFor0(m,jn){
   if(BS(u.sys)==='oseo'){const fv=digF(u.c.en,u.c.side,jn);if(fv!==undefined){u.W[jn]=fv?new Float32Array((u.rest||m.geometry.attributes.position.array).length/3).fill(fv):null;return u.W[jn];}}
   {const fw=fibW(m,jn);if(fw!==undefined){u.W[jn]=fw;return fw;}const fo=foreW(m,jn);if(fo!==undefined){u.W[jn]=fo;return fo;}}
   if(SKIN){const MJ=jn.match(/^(sc|acr|shoulder|elbow|fore|wrist|hip|knee|ankle)_([RL])$/);if(MJ){const r=skinW(m,MJ[1],MJ[2],jn);if(r!==undefined){u.W[jn]=r;return r;}}}if(J.force){const fv=J.force(u.c?u.c.en:'');if(fv===0){u.W[jn]=null;return null;}if(fv===1){const nn=(u.rest||m.geometry.attributes.position.array).length/3;u.W[jn]=new Float32Array(nn).fill(1);return u.W[jn];}}
-  if(u.home===undefined){const c0=restSph(m).center;let bk=null,bd=1e9;for(const k in SEGS){const d=segDist(c0.x,c0.y,c0.z,SEGS[k][0],SEGS[k][1]);if(d<bd){bd=d;bk=k;}}u.home=segLimb(bk);u.homeSeg=bk;}
+  homeOf(m);
   if(J.limb===undefined){J.limb='T';for(const k of J.child){const l=segLimb(k);if(l!=='T'){J.limb=l;break;}}}
   if(u.home!=='T'&&J.limb!=='T'&&u.home!==J.limb){u.W[jn]=null;return null;}
   if(/^shoulder_/.test(jn)&&SCAPTHOR.test(u.c?u.c.en:'')){u.W[jn]=null;return null;}
@@ -3570,7 +3575,7 @@ function weightsFor0(m,jn){
   const child=J.child.map(k=>SEGS[k]),other=Object.keys(SEGS).filter(k=>!J.child.includes(k)).map(k=>SEGS[k]);
   const sph=restSph(m),c=sph.center;
   let dc=Infinity,dp=Infinity;for(const s of child) dc=Math.min(dc,segDist(c.x,c.y,c.z,s[0],s[1]));for(const s of other) dp=Math.min(dp,segDist(c.x,c.y,c.z,s[0],s[1]));
-  if(dc-dp>sph.radius*2+J.blend+.02){u.W[jn]=null;return null;}
+  if(dc-dp>sph.radius*2+J.blend+.02){u.W[jn]=/^a[ao]$/.test(jn)?spHead(m,jn,null):null;return u.W[jn];}
   const pos=(u.rest||m.geometry.attributes.position.array),n=pos.length/3,W=new Float32Array(n);let any=false;
   for(let i=0;i<n;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];let a=Infinity,b=Infinity;
     for(const s of child){const d=segDist(x,y,z,s[0],s[1]);if(d<a)a=d;}
@@ -3580,7 +3585,7 @@ function weightsFor0(m,jn){
     if(J.gate&&w>0){const t=(x-J.pivot.x)*-J.long.x+(y-J.pivot.y)*-J.long.y+(z-J.pivot.z)*-J.long.z;let q=(t+0.008)/0.016;q=q<0?0:q>1?1:q*q*(3-2*q);w*=q;}
     W[i]=w;if(w>0.001)any=true;}
   if(any&&BS(u.sys)==='muscular'&&/^(shoulder|hip|sc|acr)_/.test(jn)){const nm=u.c?u.c.en:'';const ht=/^shoulder_/.test(jn)?HUM_TAIL.find(x=>x[0].test(nm)):null;smoothAlong(pos,W,n,ht?ht[1]:0,ht?SEGS['arm_'+jn.split('_')[1]]:null);if(ht||/deltoid/i.test(nm)){u.lin=u.lin||{};u.lin[jn]=true;}}
-  u.W[jn]=any?W:null;return u.W[jn];
+  u.W[jn]=/^a[ao]$/.test(jn)?spHead(m,jn,any?W:null):any?W:null;return u.W[jn];
 }
 /* ───── Partes blandas entre dos huesos concretos: reparto por fibra ─────
    Cada punto toma la fracción t = dA/(dA+dB) según su distancia en reposo al hueso fijo (A) y al móvil (B): junto a cada hueso se
@@ -4638,7 +4643,8 @@ function* gxCycGen(t,cy){const r=t.slice(0,-1),S=t.slice(-1),g=gxSig(t),nm=GX_RE
 function gxPose(sq,p){const q0=body.quaternion.clone(),p0=body.position.clone(),g=gait.p,k=['p','cur','root','lastPitch','lv'],v=k.map(x=>SQ[x]);if(SQ.lv)SQ.lv={...SQ.lv};/* cada pierna parte de su última solución (SQ.lv): si cambiara aquí, cambiarían los huesos */let A;try{if(sq){SQ.p=p;A=sqActive();}else{gait.p=p;A=gaitActive();}}finally{gait.p=g;k.forEach((x,i)=>SQ[x]=v[i]);body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);}return A;}
 /* en tiempo libre: los pesos que suelen hacer falta al empezar a moverse */
 function* gxIdleGen(k){yield* ppWaitGen();for(const S of ['R','L'])for(const b of ['Talus','Calcaneus'])if(!BSDF[b+S])yield* bsdfGen(b,S);
-  for(const j of ['trunk',...['hip','knee','ankle','subt','mdt','shoulder','elbow','fore','mtp1','mtp2','mtp3','mtp4','mtp5'].flatMap(j=>[j+'_R',j+'_L'])])if(JOINTS[j]||/^(subt|mdt)_/.test(j))for(const m of meshes){if(!visibleDeep(m)||m.userData.W&&j in m.userData.W)continue;weightsFor(m,j);yield;}
+  for(const j of ['lumb','thor',...['hip','knee','ankle','subt','mdt','shoulder','elbow','fore','mtp1','mtp2','mtp3','mtp4','mtp5'].flatMap(j=>[j+'_R',j+'_L'])])if(JOINTS[j]||/^(subt|mdt)_/.test(j))for(const m of meshes){if(!visibleDeep(m)||m.userData.W&&j in m.userData.W)continue;weightsFor(m,j);yield;}
+  if(spSegs()){if(!ppCol())for(const g of spBones().G){spGrid(g);yield;}/* con la unión guardada, las rejillas casi no hacen falta: se hacen las que se pidan */for(const m of meshes)if(visibleDeep(m)){spBind(m);yield;}}/* unión a la columna */
   GXD.pesos=k;}
 function gxRun(want){if(GXW){if(want.length)GXW.want=want;return;}const W=GXW={want,show:false};let gen=null,id='',st='',fin=performance.now(),g1=0;
   const pick=()=>{const cy=gxCyc();if(GXH)return ['espera',gxHoldGen(GXH)];W.want=W.want.filter(t=>!gxReady(t,cy));
@@ -4675,10 +4681,10 @@ const shpK=()=>{const t=SHP.a;return 1-t*t*(3-2*t);};
 function shpEnd(){if(!SHP||SHP_IN&&!MUS_HQ)return;const k=shpK();if(k>0)shpPut(k);else SHP=null;}
 function shpTick(){if(!SHP)return;const n=performance.now();SHP.a=Math.min(1,SHP.a+Math.min(0.125,(n-SHP.t)/SHP_T));SHP.t=n;const k=shpK();shpPut(k);if(k<=0)SHP=null;DRAW.force=true;}
 /* articulaciones de una postura, con el eje, el giro y el desplazamiento que usa deform */
-function poseOps(active){
+function poseOps(active){/* la columna va aparte: un giro por vértebra (20b-columna.js), siempre los últimos */const SX=active.some(a=>SP_AX.test(a.jn)&&!a.tr)?spOps(active.filter(a=>SP_AX.test(a.jn)&&!a.tr)):null;if(SX)active=active.filter(a=>!SP_AX.test(a.jn)||a.tr);
   active=active.map(a=>{if(a.tr||!/^(knee|cmc)_/.test(a.jn))return a;if(a.jn[0]==='c'){const t=cmcTr(a.q,a.jn);return t?Object.assign({},a,{tr:t}):a;}const t=kneeTr(a.q,a.jn);return t?Object.assign({},a,{tr:t}):a;});
-  return active.map(a=>{const q=a.q;let ang=2*Math.acos(Math.min(1,Math.abs(q.w)));const s=Math.sqrt(Math.max(0,1-q.w*q.w));
-    let ax=s>1e-6?new V3(q.x/s,q.y/s,q.z/s):new V3(1,0,0);if(q.w<0){ax.negate();}return {jn:a.jn,ang,ax,p:JOINTS[a.jn].pivot,cl:a.cl,rep:a.rep,tr:a.tr?a.tr.clone().applyQuaternion(a.q):null};}).flatMap(vcSplit).filter(o=>o.ang>1e-4||o.tr);
+  const O=active.map(a=>{const q=a.q;let ang=2*Math.acos(Math.min(1,Math.abs(q.w)));const s=Math.sqrt(Math.max(0,1-q.w*q.w));
+    let ax=s>1e-6?new V3(q.x/s,q.y/s,q.z/s):new V3(1,0,0);if(q.w<0){ax.negate();}return {jn:a.jn,ang,ax,p:JOINTS[a.jn].pivot,cl:a.cl,rep:a.rep,tr:a.tr?a.tr.clone().applyQuaternion(a.q):null};}).flatMap(vcSplit).filter(o=>o.ang>1e-4||o.tr);if(SX){O.push(...SX.ops);O.spS=SX.S;}return O;
 }
 /* columna lumbar o torácica: un giro por segmento, cada uno sobre su centro, de arriba (distal) abajo (proximal), como el resto de ops */
 function vcSplit(o){const C=!o.tr&&vcChain(o.jn);if(!C)return [o];return C.segs.slice().reverse().map(sg=>({jn:sg.jn,ang:o.ang*sg.f,ax:o.ax,p:sg.p,cl:o.cl,rep:o.rep,tr:null,vc:o.jn}));}
@@ -4740,7 +4746,7 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
   // active: [{jn,q}] sorted distal→proximal
   /* rodilla: en flexión el fémur rueda y se desliza hacia atrás sobre la meseta tibial; el desplazamiento de la tibia
      se toma de una tabla calculada para que los cóndilos no atraviesen la tibia en ningún ángulo (ver KNEE_TR) */
-  const ops=poseOps(active);ops.rk=active.rk;/* rango articular: parámetro y posturas a lo largo del movimiento (posturas fijas del grafo del hombro, gxKnotsR) */
+  const all=poseOps(active),SPX=all.spS,ops=SPX?all.filter(o=>!o.sp):all;/* con la columna en juego, aquí se calculan los miembros y la cabeza sobre el tronco en reposo; spStage lo lleva todo a su vértebra al final */ops.rk=active.rk;/* rango articular: parámetro y posturas a lo largo del movimiento (posturas fijas del grafo del hombro, gxKnotsR) */
   const touched=new Set();
   for(const m of meshes){
     if(!ops.length) break;
@@ -4795,12 +4801,242 @@ function deform(active){if(KP.show&&!KP.busy)kpHide();if(BONEV!==BONEV0)boneRese
   if(!GXL)try{latHug(touched,ops);}catch(e){}
   try{ccPost(touched,ops);}catch(e){}
   try{boneContact(touched,ops);}catch(e){}
+  if(SPX)spStage(touched,SPX);
   if(KP.only){if(KP.tch)for(const m of touched)KP.tch.add(m);GXL=null;return;}
   for(const m of deformed){if(!touched.has(m)){const u=m.userData,g=m.geometry;g.attributes.position.array.set(u.rest);g.attributes.normal.array.set(u.restN);g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}}
   deformed.clear();touched.forEach(m=>deformed.add(m));
   if(!deformed.size)GXLP=null;/* en reposo no hay nada provisional a la vista */GXL=null;if(FZ)FZ.g=GXLP?-1:GEOV;/* copia fija del cambio de malla (12-alta-resolucion): esta postura ya está completa con las mallas actuales */shpEnd();if(!KP.busy&&(KP.bad||KP.dirty.size))kpFlush();
 }
 
+/* ───────── Columna por vértebras y caja torácica (sp) ─────────
+   Los giros del tronco («trunk»), la columna lumbar («lumb»), la torácica («thor») y el cuello («cervical») se reparten entre 23 segmentos,
+   de L5-S1 a C2-C3 (vcChain), con una proporción distinta en cada plano (data/rom_ajustes.json → columna.segmentos y tronco.reparto).
+   · Nivel: S1 = 0, L5 = 1 … T12 = 6 … T1 = 17 … C2 = 23 (el mismo orden que VC_ORD). Cada hueso tiene un nivel y se mueve entero con la
+     transformación acumulada de su nivel. El atlas y el cráneo llevan el 23: su giro propio lo hacen «aa» y «ao», que van antes.
+   · Costillas: van con su vértebra y, además, giran sobre su cabeza (articulación costovertebral) hasta que su extremo anterior
+     acompaña al esternón (1–7) o, en parte, a la pieza de encima (8–12: columna.union.seguimiento). El esternón (manubrio, cuerpo y
+     xifoides) es una pieza: se coloca donde mejor encaja entre las dos esternoclaviculares (que van con T1) y los extremos de las
+     costillas 1–7 llevados por sus vértebras (Kapandji III p. 148: el esternón se inclina para seguir la rotación de los cuerpos
+     vertebrales). El cartílago costal pasa de la costilla al esternón (o al cartílago de encima) y absorbe la diferencia.
+   · Partes blandas: cada punto se mueve con la media de los huesos que tiene cerca, con un peso que decae con la distancia (spBind): sobre
+     un hueso va con él y entre dos pasa de uno a otro de forma continua. Así ni se despega del hueso ni se mete en él.
+   Todo se aplica al final de cada pieza (spStage), después de los giros de los miembros y de la cabeza. */
+const SP_CH=['lumb','thor','cervical'],SP_N=23,SP_RE=/^(?:(lumb|thor|cervical)(\d+)|cv(\d+)([RL])|stern)$/,SP_AX=/^(trunk|lumb|thor|cervical)$/;
+const SP_ORD=['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth'];
+const SP_SKULL=/^(Frontal bone|Parietal bone|Occipital bone|Temporal bone|Sphenoid|Sinus of|Ethmoid|.* cells of ethmoid|Zygomatic|Maxilla|Mandible|Nasal |Lacrimal|Palatine|Vomer|Inferior nasal concha|Upper |Lower |Malleus|Incus|Stapes|Major alar|Lateral process of nasal|Atlas)/;
+const SP_LARX=/^(Thyroid|Cricoid|Arytenoid|Corniculate|Cuneiform) cartilage$/,SP_HYO=/^Hyoid bone$/,SP_ST=/^(Manubrium of sternum|Body of sternum|Xiphoid process)$/,SP_GIR=/^(Clavicle|Scapula|Humerus|Radius|Ulna)$/;
+/* músculos que van solo de la escápula o la clavícula al brazo: se mueven enteros con la cintura escapular, no con las costillas que tienen debajo */
+const SP_CES=/^(Subscapularis|Supraspinatus|Infraspinatus|Teres (major|minor)|Coracobrachialis|(Acromial|Clavicular|Scapular spinal) part of deltoid|Deltoid)\b/;
+const SP_ARM=/^(arm|fore|hand|mc\d|fp\d|fm\d|fd\d|tm|tp|td)_/;
+let SPS=null,SPB=null;
+/* los 23 segmentos de abajo arriba: eje, centro y proporción en cada plano. null si faltan los datos (entonces «trunk» y «cervical» giran como una bisagra) */
+function spSegs(){if(!ROM_AJ||!ROM_AJ.columna||!ROM_AJ.columna.segmentos||!JOINTS.lumb)return null;if(SPS&&SPS.b===BODY&&SPS.J===JOINTS.lumb)return SPS.L;const L=[],Q=ROM_AJ.columna.segmentos;
+  for(const c of SP_CH){const C=vcChain(c);if(!C)return null;const y=Q[c].y,z=Q[c].z,sy=y.reduce((a,b)=>a+b,0),sz=z.reduce((a,b)=>a+b,0);C.segs.forEach((s,i)=>L.push({jn:s.jn,ch:c,p:s.p,f:[s.f,y[i]/sy,z[i]/sz]}));}
+  if(L.length!==SP_N)return null;SPS={b:BODY,J:JOINTS.lumb,L};return L;}
+/* matrices de 3×4 por filas: M[0…8] giro, M[9…11] desplazamiento */
+const spI=()=>{const M=new Float64Array(12);M[0]=M[4]=M[8]=1;return M;};
+function spRot(q,p,t){const x=q.x,y=q.y,z=q.z,w=q.w,M=new Float64Array(12);M[0]=1-2*(y*y+z*z);M[1]=2*(x*y-z*w);M[2]=2*(x*z+y*w);M[3]=2*(x*y+z*w);M[4]=1-2*(x*x+z*z);M[5]=2*(y*z-x*w);M[6]=2*(x*z-y*w);M[7]=2*(y*z+x*w);M[8]=1-2*(x*x+y*y);
+  for(let r=0;r<3;r++)M[9+r]=[p.x,p.y,p.z][r]-(M[r*3]*p.x+M[r*3+1]*p.y+M[r*3+2]*p.z)+(t?t[r]:0);return M;}
+function spMul(A,B){const M=new Float64Array(12);for(let r=0;r<3;r++){for(let c=0;c<3;c++)M[r*3+c]=A[r*3]*B[c]+A[r*3+1]*B[3+c]+A[r*3+2]*B[6+c];M[9+r]=A[r*3]*B[9]+A[r*3+1]*B[10]+A[r*3+2]*B[11]+A[9+r];}return M;}
+function spInv(A){const M=new Float64Array(12);for(let r=0;r<3;r++)for(let c=0;c<3;c++)M[r*3+c]=A[c*3+r];for(let r=0;r<3;r++)M[9+r]=-(M[r*3]*A[9]+M[r*3+1]*A[10]+M[r*3+2]*A[11]);return M;}
+const spMix=(A,B,t)=>{const M=new Float64Array(12);for(let k=0;k<12;k++)M[k]=A[k]+(B[k]-A[k])*t;return M;};
+const spPt=(M,p)=>new V3(M[0]*p.x+M[1]*p.y+M[2]*p.z+M[9],M[3]*p.x+M[4]*p.y+M[5]*p.z+M[10],M[6]*p.x+M[7]*p.y+M[8]*p.z+M[11]);
+const spLog=q=>{const s=q.w<0?-1:1,w=Math.min(1,q.w*s),n=Math.hypot(q.x,q.y,q.z);if(n<1e-12)return new V3();const a=2*Math.atan2(n,w)*s/n;return new V3(q.x*a,q.y*a,q.z*a);};
+const spExp=v=>{const a=v.length();return a<1e-12?new Q():new Q().setFromAxisAngle(v.clone().multiplyScalar(1/a),a);};
+/* fracción de cada segmento para una articulación («trunk» = lumbar y torácica con el reparto del movimiento del tronco) */
+function spFrac(jn,L,r){if(jn!=='trunk')return L.map(s=>s.ch===jn?s.f:null);const T=ROM_AJ.tronco.reparto,A=[T[r.x>=0?'x:1':'x:-1'].nodos,T['y:-1'].nodos,T['z:1'].nodos];return L.map(s=>s.ch==='cervical'?null:[0,1,2].map(e=>s.f[e]*A[e][s.ch]));}
+/* giros de la columna de una postura → un giro por segmento (de arriba abajo, como el resto de ops) más los de las costillas y el esternón */
+function spOps(A){const L=spSegs();if(!L)return null;const R=L.map(()=>new V3());
+  for(const a of A){const q=a.q.clone();if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);const r0=spLog(q),F=spFrac(a.jn,L,r0),r=r0.clone();
+    /* con giros en varios planos a la vez los segmentos no conmutan: se corrige hasta que la suma da el giro pedido */
+    for(let it=0;it<4;it++){const P=new Q();for(let k=0;k<SP_N;k++)if(F[k])P.multiply(spExp(new V3(r.x*F[k][0],r.y*F[k][1],r.z*F[k][2])));const e=spLog(q.clone().multiply(P.invert()));if(e.length()<1e-9)break;r.add(e);}
+    for(let k=0;k<SP_N;k++)if(F[k]){R[k].x+=r.x*F[k][0];R[k].y+=r.y*F[k][1];R[k].z+=r.z*F[k][2];}}
+  const T=[spI()],G=[];let lo=-1,hi=0;for(let k=0;k<SP_N;k++){const a=R[k].length();if(a>1e-7){if(lo<0)lo=k;hi=k+1;G.push({ax:R[k].clone().multiplyScalar(1/a),ang:a,p:L[k].p});T.push(spMul(T[k],spRot(spExp(R[k]),L[k].p)));}else{G.push(null);T.push(T[k]);}}
+  if(lo<0)return {ops:[],S:null};
+  const ops=[],S={T,G,lo,hi,X:null},B=spBones();if(B&&B.cj&&lo<17&&hi>6)spThorax(S,B,ops);
+  if(!S.X&&B)S.X=B.E.map(e=>T[e.lev]);
+  for(let k=SP_N-1;k>=0;k--)if(G[k])ops.push({jn:L[k].jn,ang:G[k].ang,ax:G[k].ax,p:L[k].p,tr:null,sp:1});
+  return {ops,S};}
+/* giro que mejor lleva los puntos A (con peso w) a los puntos B: cuaternión de Horn, por Jacobi */
+function spFit(A,B,w){let s=0;const a=new V3(),b=new V3();A.forEach((p,i)=>{s+=w[i];a.addScaledVector(p,w[i]);b.addScaledVector(B[i],w[i]);});a.multiplyScalar(1/s);b.multiplyScalar(1/s);const M=new Array(9).fill(0);
+  A.forEach((p,i)=>{const x=[p.x-a.x,p.y-a.y,p.z-a.z],y=[B[i].x-b.x,B[i].y-b.y,B[i].z-b.z];for(let r=0;r<3;r++)for(let c=0;c<3;c++)M[r*3+c]+=w[i]*x[r]*y[c];});
+  const [xx,xy,xz,yx,yy,yz,zx,zy,zz]=M,N=[[xx+yy+zz,yz-zy,zx-xz,xy-yx],[yz-zy,xx-yy-zz,xy+yx,zx+xz],[zx-xz,xy+yx,yy-xx-zz,yz+zy],[xy-yx,zx+xz,yz+zy,zz-xx-yy]],V=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+  for(let it=0;it<20;it++)for(let p=0;p<3;p++)for(let r=p+1;r<4;r++){if(Math.abs(N[p][r])<1e-20)continue;const t=.5*Math.atan2(2*N[p][r],N[r][r]-N[p][p]),c=Math.cos(t),n=Math.sin(t);for(let k=0;k<4;k++){const u=N[k][p],v=N[k][r];N[k][p]=c*u-n*v;N[k][r]=n*u+c*v;}for(let k=0;k<4;k++){const u=N[p][k],v=N[r][k];N[p][k]=c*u-n*v;N[r][k]=n*u+c*v;}for(let k=0;k<4;k++){const u=V[k][p],v=V[k][r];V[k][p]=c*u-n*v;V[k][r]=n*u+c*v;}}
+  let j=0;for(let k=1;k<4;k++)if(N[k][k]>N[j][j])j=k;const q=new Q(V[1][j],V[2][j],V[3][j],V[0][j]).normalize();if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);const o=b.sub(a.applyQuaternion(q));return {q,M:spRot(q,new V3(),[o.x,o.y,o.z])};}
+/* costillas, esternón y cartílagos de la postura: matriz de cada pieza (S.X) */
+function spThorax(S,B,ops){const T=S.T,X={},A=[],C=[],W=[];
+  for(const p of B.sc){A.push(p);C.push(spPt(T[17],p));W.push(ROM_AJ.columna.union.esternoclavicular);}
+  for(const c of B.cj)if(c.i<=7){A.push(c.J);C.push(spPt(T[18-c.i],c.J));W.push(1);}
+  const F=spFit(A,C,W);X.stern=F.M;
+  {const M=spMul(spInv(T[17]),F.M),q=spFit([new V3(),new V3(1,0,0),new V3(0,1,0),new V3(0,0,1)],[new V3(),new V3(1,0,0),new V3(0,1,0),new V3(0,0,1)].map(p=>spPt(M,p)),[1,1,1,1]).q,p=B.sc[0].clone().lerp(B.sc[1],.5),d=spPt(M,p).sub(p),v=spLog(q),a=v.length();ops.push({jn:'stern',ang:a,ax:a>1e-9?v.multiplyScalar(1/a):new V3(1,0,0),p,tr:d,sp:1});}
+  for(const c of B.cj){/* de la 1 a la 12: el extremo de cada una depende de la anterior */
+    const k=c.i+c.S,r0=X['r'+(c.i-1)+c.S],up=c.i<=7?F.M:c.i>10?r0:spMix(r0,X['e'+(c.i-1)+c.S],c.su),sg=ROM_AJ.columna.union.seguimiento[c.i],a=c.E.clone().sub(c.H).normalize(),b=spPt(spInv(T[18-c.i]),spPt(up,c.E)).sub(c.H).normalize(),q=new Q().setFromUnitVectors(a,b),v=spLog(q).multiplyScalar(sg===undefined?1:sg),n=v.length();q.copy(spExp(v));
+    X['r'+k]=spMul(T[18-c.i],spRot(q,c.H));X['e'+k]=up;ops.push({jn:'cv'+k,ang:n,ax:n>1e-9?v.multiplyScalar(1/n):new V3(1,0,0),p:c.H,tr:null,sp:1});}
+  S.X=B.E.map(e=>X[e.x]);}
+/* nivel de un hueso */
+function spLev(m){const c=m.userData.c,k=vcKey(c.en);if(k){const o=VC_ORD.indexOf(k);return Math.min(o,SP_N);}
+  const r=/^(\w+) rib$/.exec(c.en),i=r?SP_ORD.indexOf(r[1])+1:0;if(i)return 18-i;if(SP_ST.test(c.en))return 17;if(SP_SKULL.test(c.en))return SP_N;if(SP_GIR.test(c.en)||/finger of hand$|metacarpal|^(Scaphoid|Lunate|Triquetrum|Pisiform|Trapezium|Trapezoid|Capitate|Hamate) bone$/.test(c.en))return 17;
+  if(SP_HYO.test(c.en)||SP_LARX.test(c.en))return -1;return 0;}
+/* huesos del tronco y el cuello en reposo: puntos de unión de las costillas y distancia a cada hueso en una rejilla. Se rehace si cambian las mallas */
+function spKey(){return GEOV+':'+BONEV+':'+meshes.length+BODY;}
+function spRest(m){return m.userData.rest||m.geometry.attributes.position.array;}
+function spBones(){const key=spKey();if(SPB&&SPB.key===key)return SPB;const O=meshes.filter(m=>m.userData.c&&BS(m.userData.sys)==='oseo'&&sexOk(m.userData.sys)).sort((a,b)=>a.userData.c.id<b.userData.c.id?-1:a.userData.c.id>b.userData.c.id?1:0)/* siempre en el mismo orden: el resultado no depende de qué pieza cargó antes */,sig=BODY+O.map(m=>m.geometry.uuid).join();if(SPB&&SPB.sig===sig){SPB.key=key;return SPB;}
+  const B=SPB={key,sig,ix:{},E:[],cj:null,sc:null,G:[],n:(SPB?SPB.n:0)+1,lv:{}},by=(re,s)=>O.filter(m=>re.test(m.userData.c.en)&&(!s||m.userData.c.side===s)),near=(P,Z,mg)=>{/* centro de los puntos de P que están junto a Z. Los que están más lejos de la caja de Z que el mejor hallado no se miran */const st=Math.max(1,(Z.length/3/500)|0)*3,d=new Float64Array(P.length/3).fill(1e9),cZ=spCaja(Z);let mn=1e9;const dc=new Float64Array(d.length),od=[];for(let i=0;i<d.length;i++){dc[i]=spCajaD([P[i*3],P[i*3+1],P[i*3+2],P[i*3],P[i*3+1],P[i*3+2]],cZ);od.push(i);}od.sort((a,b)=>dc[a]-dc[b]);for(const i of od){if(dc[i]>mn+mg+1e-6)break;let b=1e9;for(let j=0;j<Z.length;j+=st){const e=(P[i*3]-Z[j])**2+(P[i*3+1]-Z[j+1])**2+(P[i*3+2]-Z[j+2])**2;if(e<b)b=e;}d[i]=Math.sqrt(b);if(d[i]<mn)mn=d[i];}const c=new V3();let n=0;for(let i=0;i<d.length;i++)if(d[i]<mn+mg){c.x+=P[i*3];c.y+=P[i*3+1];c.z+=P[i*3+2];n++;}return c.multiplyScalar(1/n);};
+  const cat=L=>{const n=L.reduce((a,m)=>a+spRest(m).length,0),o=new Float32Array(n);let k=0;for(const m of L){o.set(spRest(m),k);k+=spRest(m).length;}return o;};
+  const cat3=(P,y)=>{const o=[];for(let i=0;i<P.length;i+=3)if(P[i+1]>y||Math.abs(P[i])<0.12)o.push(P[i],P[i+1],P[i+2]);return Float32Array.from(o);};
+  const ST=by(SP_ST),MN=by(/^Manubrium/),CL=['derecho','izquierdo'].map(s=>by(/^Clavicle$/,s)[0]);
+  if(ST.length&&MN.length&&CL.every(Boolean)){B.sc=CL.map(c=>near(spRest(c),spRest(MN[0]),0.004));const st=cat(ST),cj=[];
+    for(const [S,sd] of [['R','derecho'],['L','izquierdo']]){let pr=null;for(let i=1;i<=10;i++){const r=by(new RegExp('^'+SP_ORD[i-1]+' rib$'),sd)[0],c=by(new RegExp('^Costal cartilage of '+SP_ORD[i-1].toLowerCase()+' rib$'),sd)[0];if(!r||!c){pr=null;break;}
+          const R=spRest(r),K=spRest(c),up=i<=7?st:spRest(pr.c),H=new V3();/* cabeza: los puntos más próximos a la línea media */let mn=1e9,n=0;for(let k=0;k<R.length;k+=3)mn=Math.min(mn,Math.abs(R[k]));for(let k=0;k<R.length;k+=3)if(Math.abs(R[k])<mn+0.004){H.x+=R[k];H.y+=R[k+1];H.z+=R[k+2];n++;}H.multiplyScalar(1/n);
+          const x={i,S,r,c,H,E:near(R,K,0.004),J:near(K,up,0.004),M:null,su:0};x.s=spCart(x,K);if(i>7)x.su=spCart(pr,Float32Array.of(x.J.x,x.J.y,x.J.z))[0];cj.push(x);pr=x;}}
+    if(cj.length===20){for(const [S,sd] of [['R','derecho'],['L','izquierdo']])for(const i of [11,12]){/* flotantes: del extremo de la cabeza a la punta */const r=by(new RegExp('^'+SP_ORD[i-1]+' rib$'),sd)[0];if(!r)continue;const R=spRest(r),H=new V3(),E=new V3();let a=0,b=0;for(let k=0;k<R.length;k+=3){if(Math.abs(R[k])<Math.abs(R[a]))a=k;}for(let k=0;k<R.length;k+=3)if((R[k]-R[a])**2+(R[k+1]-R[a+1])**2+(R[k+2]-R[a+2])**2>(R[b]-R[a])**2+(R[b+1]-R[a+1])**2+(R[b+2]-R[a+2])**2)b=k;cj.push({i,S,r,H:H.fromArray(R,a),E:E.fromArray(R,b)});}
+      B.cj=cj.sort((a,b)=>a.i-b.i);}}
+  /* nivel del hioides y de la laringe (rígida entera): el medio del reparto por altura en sus puntos */
+  for(const [k,re] of [['hyo',SP_HYO],['lar',/^Thyroid cartilage$/]]){const m=by(re)[0];if(!m)continue;const W=spCervW(spRest(m));let s=0;for(const v of W)s+=v;B.lv[k]=17+s/W.length;}
+  /* grupos de huesos con el mismo movimiento: nivel y, en costillas, esternón y cartílagos, el añadido (índice en B.E) */
+  const add=(P,lev,e,k,cj)=>{if(P.length)B.G.push({P:Float32Array.from(P)/* copia: la malla se mueve en su sitio y la rejilla se hace después */,lev,e:e===undefined?-1:e,k,cj});},ex=(x,lev)=>B.ix[x]=B.E.push({x,lev})-1,LV=new Map();
+  for(const m of O){const en=m.userData.c.en;if(/ rib$/.test(en)||SP_ST.test(en)||/^(Femur|Patella|Tibia|Fibula|Radius|Ulna|Scaphoid|Lunate|Triquetrum|Pisiform|Trapezium|Trapezoid|Capitate|Hamate)( bone)?$|finger of |metatars|metacarp|sesamoid/i.test(en))continue;const l=spLev(m),k=/^Atlas/.test(en)?'C1':l>=0?l:SP_HYO.test(en)?'hyo':'lar';if(!LV.has(k))LV.set(k,[]);LV.get(k).push(m);}
+  for(const [k,L] of LV){const l=typeof k==='number'?k:k==='C1'?SP_N:B.lv[k];if(l!==undefined){let P=cat(L);/* del brazo, solo el extremo de arriba: colgando, el codo y la mano quedan junto al tronco */if(k===17)P=cat3(P,1.3);/* y de la pelvis, sin el pie */if(k===0)P=cat3(P,0.75).filter((v,i,A)=>A[i-i%3+1]>0.75);add(P,l,undefined,k);}}
+  /* costillas, esternón y cartílagos: su movimiento es el de su pieza (B.E); el cartílago, una mezcla continua de la costilla (e) y su otro extremo (e2) */
+  if(B.cj){add(cat(ST),17,ex('stern',17));for(const c of B.cj){const k=c.i+c.S,a=ex('r'+k,18-c.i);add(spRest(c.r),18-c.i,a);if(c.i>10)continue;const e=c.i<=7?B.ix.stern:ex('e'+k,18-c.i);B.ix['e'+k]=e;add(spRest(c.c),18-c.i,a,undefined,{...c,e2:e});}}
+  else{for(const r of by(/ rib$/))if(spLev(r)>0)add(spRest(r),spLev(r));if(ST.length)add(cat(ST),17);}
+  return B;}
+/* fracción de cada punto del cartílago: 0 junto a la costilla y 1 junto al esternón (o al cartílago de encima) */
+function spCart(c,P){const d=c.J.clone().sub(c.E),l=d.lengthSq(),o=new Float32Array(P.length/3);for(let i=0;i<o.length;i++){let t=((P[i*3]-c.E.x)*d.x+(P[i*3+1]-c.E.y)*d.y+(P[i*3+2]-c.E.z)*d.z)/l;t=t<0?0:t>1?1:t;o[i]=t*t*(3-2*t);}return o;}
+/* reparto por altura en el cuello: niveles de C7 a C2 (0–6) según los planos de los discos, perpendiculares al eje de la columna cervical */
+function spCervW(P){const L=spSegs().slice(17),n=P.length/3,o=new Float32Array(n),c=L.map(s=>s.p),D=c.map((p,k)=>{const a=c[Math.max(0,k-1)],b=c[Math.min(5,k+1)],t=b.clone().sub(a).normalize(),h0=k?p.distanceTo(c[k-1]):p.distanceTo(c[1]),h1=k<5?p.distanceTo(c[k+1]):h0;return [t.y,t.z,p.y,p.z,h0,h1];});
+  for(let i=0;i<n;i++){let s=0;for(const d of D){const e=(P[i*3+1]-d[2])*d[0]+(P[i*3+2]-d[3])*d[1],w=.5+e/(e<0?d[4]:d[5]);s+=w<0?0:w>1?1:w;}o[i]=s;}return o;}
+/* distancia a cada grupo de huesos: rejilla fina (7 mm) hasta 28 mm y otra de todo el tronco (27 mm) más lejos */
+const SP_H=0.007,SP_R=0.028,SP_F={h:0.027,o:[-0.306,0.79,-0.27],d:[24,37,22]};
+function spVox(P,h){const q=new Set(),S=[];for(let i=0;i<P.length;i+=3){const k=(Math.round(P[i]/h)+500)*1e6+(Math.round(P[i+1]/h)+100)*1e3+Math.round(P[i+2]/h)+500;if(q.has(k))continue;q.add(k);S.push(P[i],P[i+1],P[i+2]);}return S;}
+function spGrid(g){if(g.D)return;const H=SP_H,R=SP_R,S=spVox(g.P,0.006),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<S.length;i++){const e=i%3;if(S[i]<lo[e])lo[e]=S[i];if(S[i]>hi[e])hi[e]=S[i];}
+  const o=lo.map(v=>Math.floor((v-R)/H)),d=hi.map((v,e)=>Math.ceil((v+R)/H)-o[e]+1),r=Math.ceil(R/H),D=new Float32Array(d[0]*d[1]*d[2]).fill(1e3);
+  for(let i=0;i<S.length;i+=3){const x=S[i]/H-o[0],y=S[i+1]/H-o[1],z=S[i+2]/H-o[2],a=Math.round(x),b=Math.round(y),c=Math.round(z);
+    for(let X=Math.max(0,a-r);X<=Math.min(d[0]-1,a+r);X++)for(let Y=Math.max(0,b-r);Y<=Math.min(d[1]-1,b+r);Y++){const e=(X-x)*(X-x)+(Y-y)*(Y-y);let k=(X*d[1]+Y)*d[2]+Math.max(0,c-r);for(let Z=Math.max(0,c-r);Z<=Math.min(d[2]-1,c+r);Z++,k++){const f=e+(Z-z)*(Z-z);if(f<D[k])D[k]=f;}}}
+  for(let k=0;k<D.length;k++)D[k]=Math.min(R*1.2,Math.sqrt(D[k])*H);
+  const F=SP_F,L=spVox(g.P,0.02),W=new Float32Array(F.d[0]*F.d[1]*F.d[2]);let k=0;for(let a=0;a<F.d[0];a++)for(let b=0;b<F.d[1];b++)for(let c=0;c<F.d[2];c++){const x=F.o[0]+a*F.h,y=F.o[1]+b*F.h,z=F.o[2]+c*F.h;let m=1e9;for(let i=0;i<L.length;i+=3){const u=L[i]-x,v=L[i+1]-y,w=L[i+2]-z,e=u*u+v*v+w*w;if(e<m)m=e;}W[k++]=Math.sqrt(m);}
+  g.o=o;g.d=d;g.D=D;g.F=W;}
+function spTri(D,d,a,b,c){const i=a|0,j=b|0,k=c|0,u=a-i,v=b-j,w=c-k,s=d[2],p=(i*d[1]+j)*s+k,q=p+d[1]*s,A=D[p]+(D[p+1]-D[p])*w,B=D[p+s]+(D[p+s+1]-D[p+s])*w,E=D[q]+(D[q+1]-D[q])*w,G=D[q+s]+(D[q+s+1]-D[q+s])*w,x=A+(B-A)*v;return x+(E+(G-E)*v-x)*u;}
+function spDist(g,x,y,z){const F=SP_F,cl=(v,n)=>v<0?0:v>n-1.001?n-1.001:v,f=spTri(g.F,F.d,cl((x-F.o[0])/F.h,F.d[0]),cl((y-F.o[1])/F.h,F.d[1]),cl((z-F.o[2])/F.h,F.d[2]));if(f>SP_R+0.012)return f;
+  const o=g.o,d=g.d,a=x/SP_H-o[0],b=y/SP_H-o[1],c=z/SP_H-o[2];if(!(a>=0&&b>=0&&c>=0&&a<d[0]-1&&b<d[1]-1&&c<d[2]-1))return f;const n=spTri(g.D,d,a,b,c);let t=(n-0.018)/(SP_R-0.018);if(t>=1)return f;if(t<=0)return n;t=t*t*(3-2*t);return n+(f-n)*t;}
+/* nivel que corresponde a un peso acumulado de la cadena lumbar o torácica (weightsFor): el reparto por altura */
+function spWLev(W,C,L){if(!W)return;const s=C.segs,n=W.length;for(let i=0;i<n;i++){const w=W[i];if(w<=0)continue;if(w>=0.9999){L[i]+=s.length;continue;}let k=0;while(k<s.length-1&&w>s[k].F1)k++;L[i]+=k+(w-s[k].F0)/(s[k].F1-s[k].F0);}}
+/* a qué va unida una pieza: {r:nivel, e} si es rígida; {l,J,c} por punto si no (hasta SP_K piezas de B.E, J−1, con su peso c; el resto del peso, al
+   nivel l); null si la columna no la mueve. */
+const SP_K=16;
+function spBind(m){const u=m.userData,B=spBones();if(u.sp&&u.sp.g===m.geometry&&u.sp.n===B.n)return u.sp.b;const b=spBind0(m,B);if(b){let mx=b.r||0;if(b.l){const L=b.l,J=b.J,v=new Uint8Array(256);for(let i=0;i<L.length;i++)if(L[i]>mx)mx=L[i];for(let i=0;i<J.length;i++)v[J[i]]=1;for(let j=1;j<256;j++)if(v[j])mx=Math.max(mx,B.E[j-1].lev+.01);}else if(b.e>=0)mx+=.01;/* la costilla gira además sobre su cabeza: se mueve aunque su vértebra sea la primera quieta (la 12.ª en los movimientos torácicos) */b.mx=mx;if(b.l)spPack(b);}u.sp={g:m.geometry,n:B.n,b};return b&&b.mx>1e-4?b:u.sp.b=null;}
+/* al terminar, los huecos se compactan: las piezas del punto i están en J y c desde o[i] hasta o[i+1]; ws, lo que queda por nivel */
+function spPack(b){const n=b.l.length,o=new Uint32Array(n+1),ws=new Float32Array(n);let t=0;for(let i=0;i<n;i++){o[i]=t;for(let j=i*SP_K;j<(i+1)*SP_K&&b.J[j];j++)t++;}o[n]=t;const J=new Uint8Array(t),c=new Float32Array(t);t=0;
+  for(let i=0;i<n;i++){let w=1;for(let j=i*SP_K;j<(i+1)*SP_K&&b.J[j];j++){J[t]=b.J[j];w-=c[t++]=b.c[j];}ws[i]=w<1e-6?0:w;}b.o=o;b.J=J;b.c=c;b.ws=ws;}
+const spFill=(n,l)=>({l:new Float32Array(n).fill(l),J:new Uint8Array(n*SP_K),c:new Float32Array(n*SP_K)});
+/* recto del abdomen, sus intersecciones tendinosas y la línea alba: un solo campo, sacado de la unión de los dos rectos y suavizado
+   (columna.union.recto_mm) en el plano del músculo (x, y), igual en todo su grosor. Así las intersecciones van dentro del recto, sus dos caras no se
+   cruzan y la pared se curva sin quebrarse bajo el reborde costal */
+const SP_REC=/^(Rectus abdominis muscle|Tendinous intersection of rectus abdominis|Linea alba)/;
+function spRecto(B){if(B.rec!==undefined)return B.rec;B.rec=null;const M=meshes.filter(m=>m.userData.c&&BS(m.userData.sys)==='muscular'&&/^Rectus abdominis muscle/.test(m.userData.c.en)&&sexOk(m.userData.sys));if(!M.length)return null;
+  const h=.004,V=M.map(m=>[spRest(m),spBind0(m,B,1)]).filter(v=>v[1]&&v[1].l),NC=B.E.length+2,NE=NC-2;if(!V.length)return null;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [R] of V)for(let i=0;i<R.length;i+=3){x0=Math.min(x0,R[i]);x1=Math.max(x1,R[i]);y0=Math.min(y0,R[i+1]);y1=Math.max(y1,R[i+1]);}
+  const nx=Math.ceil((x1-x0)/h)+2,ny=Math.ceil((y1-y0)/h)+2,N=nx*ny;let D=new Float32Array(N*(NC+1));const S=NC+1;
+  for(const [R,b] of V)for(let i=0;i<b.l.length;i++){const a=(R[i*3]-x0)/h,c=(R[i*3+1]-y0)/h,p=a|0,q=c|0;let ws=1;for(let k=i*SP_K;k<(i+1)*SP_K&&b.J[k];k++)ws-=b.c[k];
+    for(const [e,f,w] of [[0,0,(1-a+p)*(1-c+q)],[1,0,(a-p)*(1-c+q)],[0,1,(1-a+p)*(c-q)],[1,1,(a-p)*(c-q)]]){const o=((q+f)*nx+p+e)*S;D[o+NC]+=w;D[o+NE]+=w*ws;D[o+NE+1]+=w*ws*b.l[i];for(let k=i*SP_K;k<(i+1)*SP_K&&b.J[k];k++)D[o+b.J[k]-1]+=w*b.c[k];}}
+  const sg=ROM_AJ.columna.union.recto_mm/1000/h,r=Math.ceil(sg*3),K=[];for(let k=-r;k<=r;k++)K.push(Math.exp(-k*k/(2*sg*sg)));
+  for(const [dx,dy] of [[1,0],[0,1]]){const O=new Float32Array(D.length);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const o=(y*nx+x)*S;for(let k=-r;k<=r;k++){const a=x+dx*k,c=y+dy*k;if(a<0||c<0||a>=nx||c>=ny)continue;const q=(c*nx+a)*S;if(!D[q+NC])continue;const w=K[k+r];for(let e=0;e<S;e++)O[o+e]+=w*D[q+e];}}D=O;}
+  return B.rec={x0,y0,h,nx,ny,S,NC,NE,D};}
+function spRecBind(R,F){const n=R.length/3,b=spFill(n,0),{S,NC,NE,D,nx,ny}=F,A=new Float64Array(S),id=new Int32Array(SP_K);
+  for(let i=0;i<n;i++){const a=Math.min(nx-1.001,Math.max(0,(R[i*3]-F.x0)/F.h)),c=Math.min(ny-1.001,Math.max(0,(R[i*3+1]-F.y0)/F.h)),p=a|0,q=c|0;A.fill(0);
+    for(const [e,f,w] of [[0,0,(1-a+p)*(1-c+q)],[1,0,(a-p)*(1-c+q)],[0,1,(1-a+p)*(c-q)],[1,1,(a-p)*(c-q)]]){const o=((q+f)*nx+p+e)*S,s=D[o+NC];if(s>0)for(let k=0;k<NC;k++)A[k]+=w*D[o+k]/s;}
+    let k=0,t=A[NE];for(let e=0;e<NE;e++)t+=A[e];for(let e=0;e<NE;e++){const v=A[e];if(v<=1e-3)continue;let j=k<SP_K?k++:v>A[id[SP_K-1]]?SP_K-1:-1;if(j<0)continue;while(j>0&&A[id[j-1]]<v){id[j]=id[j-1];j--;}id[j]=e;}
+    let s=A[NE];for(let j=0;j<k;j++)s+=A[id[j]];for(let j=0;j<k;j++){b.J[i*SP_K+j]=id[j]+1;b.c[i*SP_K+j]=A[id[j]]/s;}b.l[i]=A[NE]>1e-9?A[NE+1]/A[NE]:0;}
+  return b;}
+/* tirón de los huesos en un nodo de una malla de Q.nodo_mm común a todas las piezas: [pieza de B.E, peso…], con el peso de lo que va por nivel en
+   NE y peso·nivel en NE+1. Los Q.vecinos huesos más cercanos; a cada peso se le resta el del siguiente, para que no haya saltos cuando entra o sale uno */
+/* huesos que pueden estar entre los más cercanos en una celda de la rejilla gruesa: los demás no se miran */
+function spCand(B,x,y,z){const F=SP_F,cl=(v,n)=>v<0?0:v>n-2?n-2:v|0,i=cl((x-F.o[0])/F.h,F.d[0]),j=cl((y-F.o[1])/F.h,F.d[1]),k=cl((z-F.o[2])/F.h,F.d[2]),q=(i*F.d[1]+j)*F.d[2]+k,C=B.cd||(B.cd=new Map());let o=C.get(q);if(o)return o;
+  const s=F.d[2],e=s*F.d[1],lo=[],hi=[];for(const g of B.G){spGrid(g);const D=g.F;let a=1e9,b=0;for(const p of [q,q+1,q+s,q+s+1,q+e,q+e+1,q+e+s,q+e+s+1]){const v=D[p];if(v<a)a=v;if(v>b)b=v;}lo.push(a);hi.push(b);}
+  const m=hi.slice().sort((a,b)=>a-b)[Math.min(hi.length-1,ROM_AJ.columna.union.vecinos)]+0.012;o=[];for(let g=0;g<lo.length;g++)if(lo[g]<=m)o.push(g);C.set(q,o);return o;}
+function spNode(B,ix,iy,iz){const M=B.nd||(B.nd=ppNodos()||new Map()),key=(((ix+256)&511)<<18|((iy+64)&511)<<9|(iz+256)&511),o=M.get(key);if(o)return o;
+  const Q=ROM_AJ.columna.union,h=Q.nodo_mm/1000,X=ix*h,Y=iy*h,Z=iz*h,mg=Q.margen_mm/1000,ex=Q.exponente,K=Q.vecinos,G=B.G,NE=B.E.length,id=[],w=[];let k=0;
+  for(const g of spCand(B,X,Y,Z)){const v=1/Math.pow(spDist(G[g],X,Y,Z)+mg,ex);w[g]=v;let j=k<=K?k++:v>w[id[K]]?K:-1;if(j<0)continue;while(j>0&&w[id[j-1]]<v){id[j]=id[j-1];j--;}id[j]=g;}
+  const S=new Map(),w0=w[id[K]],put=(e,v)=>{if(v>0)S.set(e,(S.get(e)||0)+v);};
+  for(let a=0;a<K;a++){const g=G[id[a]],v=w[id[a]]-w0;if(g.e<0){put(NE,v);put(NE+1,v*g.lev);}else if(g.cj){const t=spCart(g.cj,[X,Y,Z])[0];put(g.e,v*(1-t));put(g.cj.e2,v*t);}else put(g.e,v);}
+  const r=new Float32Array(S.size*2);let i=0;for(const [e,v] of S){r[i++]=e;r[i++]=v;}M.set(key,r);return r;}
+function spBind0(m,B,bruto){const u=m.userData,c=u.c;if(!c||!RIG)return null;const en=c.en,R=spRest(m),n=R.length/3,S=c.side==='derecho'?'R':'L',ix=k=>B.ix[k]===undefined?-1:B.ix[k];
+  if(SP_HYO.test(en)||SP_LARX.test(en)){const l=B.lv[SP_HYO.test(en)?'hyo':'lar'];return l===undefined?null:{r:l,e:-1};}
+  if(BS(u.sys)==='oseo'){let r=/^(\w+) rib$/.exec(en),i=r?SP_ORD.indexOf(r[1])+1:0;if(i)return {r:18-i,e:ix('r'+i+S)};if(SP_ST.test(en))return {r:17,e:ix('stern')};
+    r=/^Costal cartilage of (\w+) rib$/.exec(en);if(r&&B.cj){i=SP_ORD.findIndex(o=>o.toLowerCase()===r[1])+1;const cj=B.cj.find(x=>x.i===i&&x.S===S);if(cj){const b=spFill(n,18-i),t=spCart(cj,R),a=ix('r'+i+S),e=ix('e'+i+S);for(let k=0;k<n;k++){b.J[k*SP_K]=a+1;b.c[k*SP_K]=1-t[k];b.J[k*SP_K+1]=e+1;b.c[k*SP_K+1]=t[k];}return b;}}
+    const l=spLev(m);return l>0?{r:l,e:-1}:null;}
+  {const g=spLig(m);if(g){const b=spFill(n,0),v=k=>SP_CRA.test(k)?SP_N:B.lv[k],p=v(g.de),q=v(g.a);if(p!==undefined&&q!==undefined){if(g.de===g.a||p===q)return {r:p,e:-1};for(let i=0;i<n;i++)b.l[i]=p+(q-p)*g.t[i];return b;}}}
+  if(CC_LIG.some(F=>F[0].test(en))&&BS(u.sys)==='articular')return {r:SP_N,e:-1};
+  if(u.sys==='insercion'){const I=insBones(m);if(I){const b=spFill(n,0),V=I.bone.map(x=>x&&spBind(x));let ok=true;for(let k=0;k<n&&ok;k++){const v=V[I.of[k]];if(!v)continue;if(v.l){ok=false;break;}b.l[k]=v.r;if(v.e>=0){b.J[k*SP_K]=v.e+1;b.c[k*SP_K]=1;}}if(ok)return b;}}
+  if(VC_AN.tri.test(en)||VC_AN.re.test(en)){const l=ppColumna(m,'l');if(l&&l.length===n){const b=spFill(n,0);b.l.set(l);return b;}}
+  if(VC_AN.tri.test(en)){const T=vcTri(m);if(T){const P=T.L.map(([d,o])=>o>=0?Math.min(o,SP_N):spBind(d)),b=spFill(n,0);for(let i=0;i<n;i++){const p=P[T.pc[i]];b.l[i]=typeof p==='number'?p:!p?0:p.l?p.l[T.vi[i*3]]*T.bc[i*3]+p.l[T.vi[i*3+1]]*T.bc[i*3+1]+p.l[T.vi[i*3+2]]*T.bc[i*3+2]:p.r;}return b;}}
+  if(VC_AN.re.test(en)){const A=vcAnchor(m);if(A){const b=spFill(n,0);for(let i=0;i<n;i++){const a=Math.min(A.lo[i],SP_N);b.l[i]=a+(Math.min(A.up[i],SP_N)-a)*A.t[i];}return b;}}
+  if(VERT_FIX.test(en))return null;
+  const hs=homeOf(m);if(SP_CES.test(en)&&BS(u.sys)==='muscular'||SP_ARM.test(hs)&&!/^arm_/.test(hs))return {r:17,e:-1};
+  if(!bruto&&SP_REC.test(en)){const F=spRecto(B);if(F)return spRecBind(R,F);}
+  const Wl=weightsFor(m,'lumb'),Wt=weightsFor(m,'thor');if(!Wl&&!Wt)return null;
+  if(/^(head|jaw|maxilla)$/.test(hs)&&(!/^(muscular|piel|fascia)$/.test(BS(u.sys))||BS(u.sys)==='muscular'&&!spToca(m,g=>g.lev>0&&g.lev<SP_N||g.k==='C1',.008,'c')))return {r:SP_N,e:-1};/* cara, masticadores y demás músculos que solo tocan el cráneo y la mandíbula: enteros con la cabeza */
+  const b=spFill(n,0),L=b.l,arm=/^arm_/.test(hs),Q=ROM_AJ.columna.union,wb=1/Math.pow((Q.fondo_mm+Q.margen_mm)/1000,Q.exponente),NE=B.E.length,A=new Float64Array(NE+2),h0=Q.nodo_mm/1000,id=new Int32Array(SP_K),CN=[];let cx=1e9,cy=0,cz=0;
+  spWLev(Wl,vcChain('lumb'),L);spWLev(Wt,vcChain('thor'),L);{const C=spCervW(R);for(let i=0;i<n;i++)L[i]+=C[i];}
+  for(let i=0;i<n;i++){const X=R[i*3],Y=R[i*3+1],Z=R[i*3+2],o=i*SP_K;
+    let f=1;if(arm){f=(Y-1.25)/0.07;f=f<=0?0:f>1?1:f*f*(3-2*f);}/* del brazo, solo lo que está junto a la axila */
+    let h=(Y-0.84)/0.08;h=h<=0?0:h>1?1:h*h*(3-2*h);/* por debajo de la pelvis no hay columna que seguir */
+    if(f*h<=0){L[i]=17*(1-f)*h;continue;}
+    const gx=X/h0,gy=Y/h0,gz=Z/h0,x0=Math.floor(gx),y0=Math.floor(gy),z0=Math.floor(gz);
+    if(x0!==cx||y0!==cy||z0!==cz){cx=x0;cy=y0;cz=z0;for(let a=0;a<8;a++)CN[a]=spNode(B,x0+(a&1),y0+(a>>1&1),z0+(a>>2));}
+    A.fill(0);for(let a=0;a<8;a++){const p=(a&1?gx-x0:1-gx+x0)*(a&2?gy-y0:1-gy+y0)*(a&4?gz-z0:1-gz+z0);if(p<1e-4)continue;const N=CN[a];for(let q=0;q<N.length;q+=2)A[N[q]]+=p*N[q+1];}
+    let s=wb,sl=A[NE]+wb,l=A[NE+1]+wb*L[i],q=0;s+=A[NE];
+    for(let e=0;e<NE;e++){const v=A[e];if(v<=0)continue;s+=v;let k;if(q<SP_K)k=q++;else{const w=id[SP_K-1];if(A[w]>=v){sl+=v;l+=v*B.E[e].lev;continue;}sl+=A[w];l+=A[w]*B.E[w].lev;k=SP_K-1;}while(k>0&&A[id[k-1]]<v){id[k]=id[k-1];k--;}id[k]=e;}
+    const g=f*h/s,mn=s*Q.poda;let z=0;for(let k=0;k<q;k++){const e=id[k],v=A[e]-mn,c=v>0?v:0,d=A[e]-c;sl+=d;l+=d*B.E[e].lev;if(c>0){b.J[o+z]=e+1;b.c[o+z++]=c*g;}}
+    l=l*g+17*(1-f)*h;sl=sl*g+(1-f)*h+(1-h);L[i]=sl>1e-9?l/sl:0;}
+  /* lo que apenas cambia de nivel en toda la pieza va entero con el hueso de ese nivel: del axis al cráneo (suboccipitales), hioides (tendón del digástrico) o laringe (sus músculos propios) */
+  if(BS(u.sys)==='muscular'&&!b.c.some(v=>v>.06)){let lo=1e9,hi=-1e9;for(const v of L){if(v<lo)lo=v;if(v>hi)hi=v;}if(lo>17&&hi-lo<.9){const md=(lo+hi)/2;let r=null,d=.8;for(const v of [SP_N,B.lv.hyo,B.lv.lar])if(v!==undefined&&Math.abs(v-md)<d){d=Math.abs(v-md);r=v;}if(r!==null)return {r,e:-1};}}
+  return b;}
+/* cabeza («ao» y «aa»): mismos huesos y mismos pesos que en la columna. W: reparto de weightsFor0; cada punto se acerca al valor de los huesos que
+   tiene al lado (cráneo 1; atlas 0 y 1; del axis para abajo, 0). El hioides y la laringe van enteros con una parte del giro de la cabeza
+   (columna.union.cabeza, por revisar) */
+/* ¿tiene la pieza algún punto a menos de d de los huesos que cumplen f? */
+function spToca(m,f,d,q){const g0=ppColumna(m,q);if(g0!==undefined)return !!g0;const r=spToca0(m,f,d);(m.userData.spT=m.userData.spT||{})[q]=r;return r;}
+/* caja de unos puntos y distancia entre dos cajas */
+function spCaja(P){const c=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<P.length;i+=3)for(let e=0;e<3;e++){const v=P[i+e];if(v<c[e])c[e]=v;if(v>c[e+3])c[e+3]=v;}return c;}
+function spCajaD(a,b){let s=0;for(let e=0;e<3;e++){const v=Math.max(0,a[e]-b[e+3],b[e]-a[e+3]);s+=v*v;}return Math.sqrt(s);}
+function spToca0(m,f,d){const R=spRest(m),cR=spCaja(R),F=spBones().G.filter(f).filter(g=>spCajaD(cR,g.bx||(g.bx=spCaja(g.P)))<d+.02);/* 20 mm: más de lo que la rejilla puede acortar una distancia */for(const g of F)spGrid(g);for(let i=0;i<R.length;i+=3)for(const g of F)if(spDist(g,R[i],R[i+1],R[i+2])<d)return true;return false;}
+const SP_CRA=/^(temporal|mandibula)$/;
+/* ligamentos y músculos entre el cráneo, el hioides y la laringe (columna.union.ligamentos): t = 0 en la inserción del primer hueso y 1 en la del segundo, por la distancia a
+   cada uno; así los extremos llevan justo el giro de su hueso, en la columna y en la cabeza, y no se sueltan */
+function spLig(m){const u=m.userData;if(!/^(articular|muscular)$/.test(BS(u.sys)))return null;const F=ROM_AJ.columna.union.ligamentos.lista[u.c.en];if(!F)return null;const R=spRest(m),k=spKey();if(u.spLg&&u.spLg.R===R&&u.spLg.k===k)return u.spLg.g;
+  const re={temporal:/^Temporal bone$/,mandibula:/^Mandible$/,hyo:SP_HYO,lar:SP_LARX},z=ROM_AJ.columna.union.ligamentos[BS(u.sys)==='muscular'?'insercion_musculo_mm':'insercion_mm']/1000,P=F.map(x=>meshes.filter(o=>BS(o.userData.sys)==='oseo'&&sexOk(o.userData.sys)&&re[x].test(o.userData.c.en)&&(x!=='temporal'||!u.c.side||o.userData.c.side===u.c.side)).map(spRest));let g=null;const gd=ppColumna(m,'g');
+  if(gd&&gd.length===R.length/3)g={de:F[0],a:F[1],t:gd};else if(P[0].length&&P[1].length){const n=R.length/3,t=new Float32Array(n),D=(L,i)=>{let b=1e9;const x=R[i],y=R[i+1],w=R[i+2];for(const Q of L)for(let j=0;j<Q.length;j+=3){const e=(Q[j]-x)**2+(Q[j+1]-y)**2+(Q[j+2]-w)**2;if(e<b)b=e;}return Math.max(0,Math.sqrt(b)-z);};
+    if(F[0]!==F[1])for(let i=0;i<n;i++){const a=D(P[0],i*3),b=D(P[1],i*3);t[i]=a+b>1e-9?a/(a+b):.5;}g={de:F[0],a:F[1],t};}
+  u.spLg={R,k,g};return g;}
+function spHeadF(g,jn){if(g.k===SP_N)return 1;if(g.k==='C1')return jn==='aa'?1:0;return g.k==='hyo'||g.k==='lar'?ROM_AJ.columna.union.cabeza[g.k][jn]:0;}
+const spCuello=(en,jn)=>SP_HYO.test(en)?ROM_AJ.columna.union.cabeza.hyo[jn]:SP_LARX.test(en)?ROM_AJ.columna.union.cabeza.lar[jn]:null;
+function spHead(m,jn,W){const u=m.userData,c=u.c;if(!c||!spSegs())return W;const en=c.en,n=spRest(m).length/3;
+  {const f=spCuello(en,jn);if(f!==null)return f>0?new Float32Array(n).fill(f):null;}
+  {const g=spLig(m);if(g){const v=k=>SP_CRA.test(k)?1:ROM_AJ.columna.union.cabeza[k][jn],p=v(g.de),q=v(g.a);return g.t.map(t=>p+(q-p)*t);}}
+  /* los músculos que van enteros con la cabeza (spBind0) llevan todo su giro: también el masetero, que se quedaba atrás */
+  if(BS(u.sys)==='muscular'&&/^(head|jaw|maxilla)$/.test(homeOf(m))&&!spToca(m,g=>g.lev>0&&g.lev<SP_N||g.k==='C1',.008,'c'))return new Float32Array(n).fill(1);
+  if(BS(u.sys)==='oseo'||u.sys==='insercion'||SP_CES.test(en))return W;const R=spRest(m);let y=-1e9;for(let i=1;i<R.length;i+=3)if(R[i]>y)y=R[i];if(y<1.42)return W;if(!spToca(m,g=>g.k==='hyo'||g.k==='lar',.008,'h'))return W;/* solo lo que toca el hioides o la laringe */const hs=homeOf(m);if(SP_ARM.test(hs)||/^(head|jaw|maxilla)$/.test(hs)&&!/^(muscular|piel|fascia)$/.test(BS(u.sys)))return W;
+  const Q=ROM_AJ.columna.union,mg=Q.margen_mm/1000,wb=1/Math.pow(Q.fondo_mm/1000+mg,Q.exponente),G=spBones().G.filter(g=>g.lev>=17&&g.k!==undefined).map(g=>{spGrid(g);return [g,spHeadF(g,jn)];}),o=new Float32Array(n);let any=false;
+  for(let i=0;i<n;i++){const X=R[i*3],Y=R[i*3+1],Z=R[i*3+2];let s=wb,l=wb*(W?W[i]:0);for(const [g,f] of G){const w=1/Math.pow(spDist(g,X,Y,Z)+mg,Q.exponente);s+=w;l+=w*f;}const v=l/s;o[i]=v;if(v>0.001)any=true;}
+  return any?o:null;}
+/* matriz de una pieza rígida */
+function spRig(S,b){if(b.e>=0)return S.X[b.e];const k=Math.min(SP_N,Math.floor(b.r)),t=b.r-k,G=t>1e-6&&S.G[k];let M=S.T[k];if(G)M=spMul(M,spRot(new Q().setFromAxisAngle(G.ax,G.ang*t),G.p));return M;}
+/* giros (y su peso) que lleva entera una pieza rígida: su portadora en la GPU (kpCands) */
+function spCarN(b){const o=[];if(!b||b.l)return o;for(let k=0;k<Math.ceil(b.r-1e-6);k++)o.push([spSegs()[k].jn,Math.min(1,+(b.r-k).toFixed(4))]);if(b.e>=0){const x=SPB.E[b.e].x;o.push([x==='stern'?x:'cv'+x.slice(1),1]);}return o;}
+/* última etapa de deform: coloca todas las piezas visibles sobre la columna de la postura. Parte de lo ya calculado (miembros, cabeza) o del reposo */
+/* ¿llega la pieza a la altura del cuello? Si solo se mueve el cuello, las demás no se miran (ni se calcula su unión) */
+function spAlta(m){const u=m.userData;if(u.spY===undefined||u.spYg!==m.geometry){const R=spRest(m);let y=-1e9;for(let i=1;i<R.length;i+=3)if(R[i]>y)y=R[i];u.spY=y;u.spYg=m.geometry;}return u.spY>spSegs()[17].p.y-0.1;}
+function spStage(touched,S){const T=S.T.map(M=>Float64Array.from(M)),XX=S.X.map(M=>M&&Float64Array.from(M));
+  for(const m of meshes){if(KP.only&&!KP.only.has(m)||!visibleDeep(m)||S.lo>=17&&!spAlta(m))continue;const b=spBind(m);if(!b||b.mx<=S.lo+1e-5)continue;
+    const u=m.userData,g=m.geometry,pa=g.attributes.position,na=g.attributes.normal,P=pa.array,N=na.array;if(!u.rest){u.rest=P.slice();u.restN=N.slice();}const on=touched.has(m),A=on?P:u.rest,AN=on?N:u.restN,n=P.length/3;
+    if(!b.l){const M=spRig(S,b),[a,c,d,e,f,h,i,j,k,X,Y,Z]=M;for(let q=0;q<P.length;q+=3){const x=A[q],y=A[q+1],z=A[q+2],p=AN[q],r=AN[q+1],s=AN[q+2];P[q]=a*x+c*y+d*z+X;P[q+1]=e*x+f*y+h*z+Y;P[q+2]=i*x+j*y+k*z+Z;N[q]=a*p+c*r+d*s;N[q+1]=e*p+f*r+h*s;N[q+2]=i*p+j*r+k*s;}}
+    else{const L=b.l,J=b.J,C=b.c,O=b.o,WS=b.ws;for(let i=0;i<n;i++){const l=L[i],k=l>=SP_N?SP_N-1:l|0,t=l-k,E=T[k],F=T[k+1],q=i*3,w1=WS[i]*t,w0=WS[i]-w1;
+        let a=E[0]*w0+F[0]*w1,b1=E[1]*w0+F[1]*w1,c=E[2]*w0+F[2]*w1,d=E[3]*w0+F[3]*w1,e=E[4]*w0+F[4]*w1,f=E[5]*w0+F[5]*w1,h=E[6]*w0+F[6]*w1,i1=E[7]*w0+F[7]*w1,j1=E[8]*w0+F[8]*w1,tx=E[9]*w0+F[9]*w1,ty=E[10]*w0+F[10]*w1,tz=E[11]*w0+F[11]*w1;
+        for(let j=O[i],jf=O[i+1];j<jf;j++){const X=XX[J[j]-1],w=C[j];a+=X[0]*w;b1+=X[1]*w;c+=X[2]*w;d+=X[3]*w;e+=X[4]*w;f+=X[5]*w;h+=X[6]*w;i1+=X[7]*w;j1+=X[8]*w;tx+=X[9]*w;ty+=X[10]*w;tz+=X[11]*w;}
+        const x=A[q],y=A[q+1],z=A[q+2],p=AN[q],r=AN[q+1],s=AN[q+2];P[q]=a*x+b1*y+c*z+tx;P[q+1]=d*x+e*y+f*z+ty;P[q+2]=h*x+i1*y+j1*z+tz;
+        const nx=a*p+b1*r+c*s,ny=d*p+e*r+f*s,nz=h*p+i1*r+j1*s,v=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);N[q]=nx*v;N[q+1]=ny*v;N[q+2]=nz*v;}
+      if(VC_AN.tri.test(u.c.en)){g.computeVertexNormals();vcNrm(u.c.id,g);}}
+    pa.needsUpdate=true;na.needsUpdate=true;bsFast(g);touched.add(m);}}
 /* ───────── Rango articular ───────── */
 const PL_N={sag:'Sagital',fro:'Frontal',tra:'Transversal'},AX_N={sag:'Frontal (mediolateral)',fro:'Sagital (anteroposterior)',tra:'Longitudinal (vertical)'};
 const ROM=[
@@ -4898,7 +5134,7 @@ function buildRig2(){if(!RIG||!RIG.f21_R)return;const P=k=>new V3(...RIG[k]);
     Object.assign(DEPTH,{lumb:0,thor:0.3});Object.assign(PROX,{lumb:[],thor:[]});}
   if(RIG.c0c1&&RIG.c1c2){const oa=P('c0c1'),aa=P('c1c2');SEGS.neck=[P('c7'),oa.clone()];SEGS.head=[oa.clone(),P('headtop')];
     JOINTS.cervical.child=[...new Set([...JOINTS.cervical.child,'neck'])];JOINTS.trunk.child=[...new Set([...JOINTS.trunk.child,'neck'])];for(const k of ['lumb','thor'])if(JOINTS[k])JOINTS[k].child=[...new Set([...JOINTS[k].child,'neck'])];
-    const SK=/^(Frontal bone|Parietal bone|Occipital bone|Temporal bone|Sphenoid|Ethmoid|Zygomatic|Maxilla|Mandible|Nasal bone|Lacrimal|Palatine|Vomer|Inferior nasal concha|Upper |Lower )/;
+    const SK=/^(Frontal bone|Parietal bone|Occipital bone|Temporal bone|Sphenoid|Ethmoid|Zygomatic|Maxilla|Mandible|Nasal bone|Lacrimal|Palatine|Vomer|Inferior nasal concha|Upper |Lower |Malleus|Incus|Stapes)/;/* y los huesecillos del oído, dentro del temporal */
     JOINTS.ao={pivot:oa,child:['head','jaw','maxilla'],blend:.012,force:en=>SK.test(en)?1:/^(Atlas|Axis|Vertebra C)/.test(en)?0:null};
     JOINTS.aa={pivot:aa,child:['head','jaw','maxilla'],blend:.012,force:en=>SK.test(en)||/^Atlas/.test(en)?1:/^(Axis|Vertebra C)/.test(en)?0:null};
     Object.assign(DEPTH,{aa:1.5,ao:1.8});Object.assign(PROX,{aa:['cervical','trunk'],ao:['aa','cervical','trunk']});}
@@ -5641,7 +5877,7 @@ function updateArc(active){
   const fan=[];for(let i=0;i<N;i++) fan.push(piv.x,piv.y,piv.z,pts[i].x,pts[i].y,pts[i].z,pts[i+1].x,pts[i+1].y,pts[i+1].z);
   arcFan.geometry.setAttribute('position',new THREE.Float32BufferAttribute(fan,3));arcFan.geometry.computeBoundingSphere();
   arcRays.geometry.setFromPoints([piv,piv.clone().add(pts[0].clone().sub(piv).multiplyScalar(1.25)),piv,piv.clone().add(pts[N].clone().sub(piv).multiplyScalar(1.25))]);
-  const col=new THREE.Color(cssVar(angle>curM.max?'--warn':'--ok'));
+  const col=new THREE.Color(cssVarC(angle>curM.max?'--warn':'--ok'));
   [arcLine,arcFan,arcRays].forEach(o=>{o.material.color.copy(col);o.visible=true;});mvAxis(k,piv,pq,R);mvLigTick();
   {const u0=pts[0].clone().sub(piv).normalize(),u1=pts[N].clone().sub(piv).normalize();const hc=compK(comps(Math.max(curM.max*0.5,10)),k);const uh=hc?dir.clone().applyQuaternion(pq.clone().multiply(qOf(jname(k),hc))).normalize():null;let n=uh?new V3().crossVectors(u0,uh):null;n=n&&n.lengthSq()>1e-6?n.normalize():null;
     let uf=u0;const rk=GON_REF[k];if(rk&&curM.pl!=='tra'&&!(curM.pl==='fro'&&(k==='hip'||k==='ankle'))){const rp=posedPivot(rk,active);if(rp){const d=rp.sub(piv);if(d.lengthSq()>1e-8)uf=d.normalize();}}
@@ -5867,15 +6103,19 @@ $('#gaitView').onclick=()=>{if(!RIG)return;focusOn(new V3(0,0.8,0),2.9);setView(
 const KP={ok:true,on:true,BI:{value:new THREE.Matrix4()},trk:null,show:null,busy:false,bad:false,hold:false,keep:false,dirty:new Set(),E:null,cache:null,idle:0,skipT:0,lastB:0,costB:0,rev:0,last:null,fr:0,gsF:-1,gsV:'',chunk:30000,budShow:16,budShowMin:90,slow:false,oft:0,uLast:0,lentoK:4,/* en un equipo lento, tras una postura en la CPU que tarda d, la siguiente espera lentoK·d (con 7 no mejoraba) */budPre:90,budCpu:40,inT:-1e9,cj:null,cjChunk:30000,fT:0,fMs:0,fN:0,noAO:false,cpuMs:0,cpuAt:0,domT:0,only:null,tch:null,
   tol:0.0003,tolMax:0.0008,tolPeak:0.0018,tolSoft:0.0004,tolBone:0.00003,maxPoses:48,maxPosesSq:64,knExtra:16,tolN:12,maxBytes:0,split:2,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
 try{const q=new URLSearchParams(location.search);if(q.has('cpu'))KP.on=false;if(q.has('qa'))window.__kp=KP;}catch(e){}
-const KP_PARS='#define KP_ON\nattribute vec4 kpA;\nattribute vec4 kpB;\nuniform vec4 kpU;\nuniform mat4 kpBI;\nvec3 kpOct(float w){float a=floor(w/256.0);vec2 e=vec2(a+128.0,w-a*256.0)/127.5-1.0;vec3 v=vec3(e,1.0-abs(e.x)-abs(e.y));float t=max(-v.z,0.0);v.x+=v.x>=0.0?-t:t;v.y+=v.y>=0.0?-t:t;return normalize(v);}\nvec3 kpNrm(){return normalize(mix(kpOct(kpA.w),kpOct(kpB.w),kpU.x));}\n';
+/* Paleta de portadoras: las piezas rígidas de portadoras distintas (cada vértebra, cada costilla) se dibujan juntas si comparten material. Cada vértice
+   del grupo lleva en kpA el número de su portadora, (n,0,0,1), y el sombreador coge su matriz de aquí (tres filas por portadora). Sin esto, el
+   tronco, con casi 50 portadoras, hacía casi el doble de llamadas de dibujo. KP_PAL: cuántas caben con los uniformes del equipo (WebGL2 asegura 256) */
+const KP_PAL=(()=>{try{return Math.max(0,Math.min(64,Math.floor((renderer.capabilities.maxVertexUniforms-112)/3)));}catch(e){return 0;}})(),KP_PALV={value:new Float32Array(Math.max(1,KP_PAL)*12)};
+const KP_PARS='#define KP_ON\nuniform vec4 kpPal['+Math.max(1,KP_PAL)*3+'];\nattribute vec4 kpA;\nattribute vec4 kpB;\nuniform vec4 kpU;\nuniform mat4 kpBI;\nvec3 kpOct(float w){float a=floor(w/256.0);vec2 e=vec2(a+128.0,w-a*256.0)/127.5-1.0;vec3 v=vec3(e,1.0-abs(e.x)-abs(e.y));float t=max(-v.z,0.0);v.x+=v.x>=0.0?-t:t;v.y+=v.y>=0.0?-t:t;return normalize(v);}\nvec3 kpNrm(){return normalize(mix(kpOct(kpA.w),kpOct(kpB.w),kpU.x));}\n';
 (function(){try{const C=THREE.ShaderChunk,P=THREE.Material.prototype,base=P.onBeforeCompile;
   if(!/"kpU"/.test(String(THREE.WebGLRenderer)))throw new Error('three.js sin el uniforme por pieza');
   if(!C||!C.begin_vertex||!C.beginnormal_vertex||C.morphtarget_pars_vertex==null||!/vec3 transformed/.test(C.begin_vertex))throw new Error('trozos');
   C.morphtarget_pars_vertex=KP_PARS+C.morphtarget_pars_vertex;
-  C.begin_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){transformed=mix(kpA.xyz,kpB.xyz,kpU.x);}\n#endif\n';
-  C.beginnormal_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){objectNormal=kpNrm();}\n#endif\n';
+  C.begin_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){transformed=mix(kpA.xyz,kpB.xyz,kpU.x);}else if(kpA.x>0.5){int kq=int(kpA.x+0.5)*3-3;vec4 kv=vec4(transformed,1.0);transformed=vec3(dot(kpPal[kq],kv),dot(kpPal[kq+1],kv),dot(kpPal[kq+2],kv));}\n#endif\n';
+  C.beginnormal_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){objectNormal=kpNrm();}else if(kpA.x>0.5){int kn=int(kpA.x+0.5)*3-3;objectNormal=vec3(dot(kpPal[kn].xyz,objectNormal),dot(kpPal[kn+1].xyz,objectNormal),dot(kpPal[kn+2].xyz,objectNormal));}\n#endif\n';
   /* todos los materiales reciben la inversa de la matriz del cuerpo (para las texturas de procedimiento) */
-  Object.defineProperty(P,'onBeforeCompile',{configurable:true,get(){const f=this.__obc||base,me=this,w=function(sh,r){try{if(sh&&sh.uniforms)sh.uniforms.kpBI=KP.BI;}catch(e){}return f.call(me,sh,r);};w.toString=()=>f.toString();return w;},set(f){this.__obc=f;}});
+  Object.defineProperty(P,'onBeforeCompile',{configurable:true,get(){const f=this.__obc||base,me=this,w=function(sh,r){try{if(sh&&sh.uniforms){sh.uniforms.kpBI=KP.BI;sh.uniforms.kpPal=KP_PALV;}}catch(e){}return f.call(me,sh,r);};w.toString=()=>f.toString();return w;},set(f){this.__obc=f;}});
 }catch(e){KP.ok=false;KP.stats.fail='instalar: '+e.message;}})();
 /* todos los objetos tienen kpU (cero por defecto): así el uniforme nunca se queda con el valor de la pieza anterior */
 try{THREE.Object3D.prototype.kpU=new THREE.Vector4(0,0,0,0);}catch(e){}
@@ -5913,7 +6153,7 @@ function kpCar(E,set,cache){const k=set.k;let M=cache.get(k);if(M)return M;M=new
 function kpSet(pairs){pairs.sort((a,b)=>a[0]<b[0]?-1:1);const s=new Map(pairs);s.k=pairs.map(p=>p[0]+(p[1]===1?'':':'+p[1])).join(',');return s;}
 /* portadoras posibles: las cadenas de articulaciones con peso constante de las piezas que ya tienen pesos (los huesos, sobre todo) */
 function kpCands(){const o=new Map(),add=n=>{const s=kpSet(n);if(!o.has(s.k))o.set(s.k,s);};add([]);
-  for(const m of meshes){const W=m.userData.W;if(!W)continue;const n=[];for(const j in W){const w=W[j];if(!w||!w.length)continue;const a=w[0];if(a>0.001&&Math.abs(w[w.length-1]-a)<1e-4&&Math.abs(w[w.length>>1]-a)<1e-4)n.push([j,a>0.9999?1:+a.toFixed(4)]);}if(!n.length)continue;add(n.slice());const f=n.filter(p=>!/^(subt|mdt)_/.test(p[0]));if(f.length!==n.length&&f.length)add(f);}
+  for(const m of meshes){const W=m.userData.W||{},n=m.userData.sp?spCarN(m.userData.sp.b):[];for(const j in W){if(SP_AX.test(j)||SP_RE.test(j))continue;const w=W[j];if(!w||!w.length)continue;const a=w[0];if(a>0.001&&Math.abs(w[w.length-1]-a)<1e-4&&Math.abs(w[w.length>>1]-a)<1e-4)n.push([j,a>0.9999?1:+a.toFixed(4)]);}if(!n.length)continue;add(n.slice());const f=n.filter(p=>!/^(subt|mdt)_/.test(p[0]));if(f.length!==n.length&&f.length)add(f);}
   return [...o.values()];}
 function kpSamp(P,ns){const n=P.length/3,o=new Float32Array(ns*3);for(let k=0;k<ns;k++){const i=Math.floor(k*n/ns)*3;o[k*3]=P[i];o[k*3+1]=P[i+1];o[k*3+2]=P[i+2];}return o;}
 /* elige la portadora que deja más quieta la pieza entre las posturas observadas (la primera es el reposo) */
@@ -5924,7 +6164,7 @@ function kpAssign(T,m){const ns=Math.min(12,m.geometry.attributes.position.count
         if(q===0){L[k]=lx;L[k+1]=ly;L[k+2]=lz;}else{const e=Math.abs(lx-L[k])+Math.abs(ly-L[k+1])+Math.abs(lz-L[k+2]);if(e>d)d=e;}}}
     D.push(d);if(d<bd-1e-7||(d<bd+1e-7&&best&&c.size<best.size)){bd=d;best=c;}}
   /* con una postura en la que alguna articulación apenas gira, varias cadenas empatan: se prefiere la que dicen los pesos de la pieza */
-  const W=m.userData.W;if(W){const own=[];for(const j in W){const w=W[j];if(!w||!w.length)continue;let s=0;const st=Math.max(1,w.length>>5);let k=0;for(let i=0;i<w.length;i+=st){s+=w[i];k++;}if(s/k>0.5)own.push(j);}
+  const W=m.userData.W||{};{const own=m.userData.sp?spCarN(m.userData.sp.b).map(p=>p[0]):[];for(const j in W){if(SP_AX.test(j)||SP_RE.test(j))continue;const w=W[j];if(!w||!w.length)continue;let s=0;const st=Math.max(1,w.length>>5);let k=0;for(let i=0;i<w.length;i+=st){s+=w[i];k++;}if(s/k>0.5)own.push(j);}
     if(own.length){const key=own.sort().join(',');let alt=null,ad=Infinity;T.cands.forEach((c,i)=>{if([...c.keys()].sort().join(',')===key&&D[i]<ad){ad=D[i];alt=c;}});if(alt&&ad<=bd+0.004)best=alt;}}
   return best||T.cands[0];}
 function kpEntry(T,m){let e=T.em.get(m);if(e)return e;const u=m.userData,s=restSph(m),c=s.center,h=s.radius+0.15,q=h/32767,n=m.geometry.attributes.position.count,hard=BS(u.sys)==='oseo'||u.sys==='insercion';
@@ -6132,7 +6372,7 @@ function kpPose(active){if(!KP.ok||!KP.on||KP.hold||KP.busy)return false;let cx=
     return !T.done&&lento?2:false;}
   try{kpDraw(T,cx.s,active);}catch(e){KP.ok=false;KP.stats.fail='dibujo: '+(e&&e.message);console.warn('kp',e);try{kpHide();}catch(_){}return false;}
   clearTimeout(KP.idle);KP.idle=setTimeout(kpIdle,220);return true;}
-function kpIdle(){if(!KP.show)return;kpSync();/* los textos y colores se refrescaban a ritmo reducido: se dejan al día */try{if(gait.on){renderGait();gaitAgonists();}else if(SQ.on){renderSq();sqAgonists();}}catch(e){}}
+function kpIdle(){if(!KP.show)return;kpSync();/* los textos y colores se refrescaban a ritmo reducido: se dejan al día */try{if(gait.on){renderGait();gaitAgonists();}else if(SQ.on){renderSq();sqAgonists();}else if(currentTab==='mov'&&curM&&!(typeof CT!=='undefined'&&CT.on)){$('#angle').value=Math.round(angle);updateReadout();}}catch(e){}}
 /* con las claves, los textos y los colores de actividad se refrescan unas 15 veces por segundo; la postura, en cada fotograma */
 function kpDom(){if(!KP.show)return true;const n=performance.now();if(n-KP.domT<66)return false;KP.domT=n;return true;}
 function kpDraw(T,s,active){const E=KP.E=kpOps(active),cache=KP.cache=new Map(),R=T.hi-T.lo;
@@ -6142,7 +6382,7 @@ function kpDraw(T,s,active){const E=KP.E=kpOps(active),cache=KP.cache=new Map(),
   for(const e of T.es){const m=e.m,br=kpBr(T,e,s,true);if(!br)continue;
     if(e.pend){/* las claves nuevas entran cuando el cursor está fuera de su intervalo: sin saltos */const one=br.a===br.b,w=br.sb-br.sa;for(const k of e.K){if(k.on)continue;let x=k.s-br.sa;if(T.cyc)x=((x%R)+R)%R;if(one||!(x>0&&x<w)){k.on=true;e.pend--;}}}
     if(e.rig){/* rígida: la malla de reposo con su portadora (sin claves); el dibujo agrupado puede unirla a las que comparten portadora y material */
-      if(m.userData.kpS!==2)kpRigOn(T,e);const C=kpCar(E,e.set,cache).elements,M=m.matrix.elements,p=m.position;for(let i=0;i<12;i++)M[i]=C[i];M[12]=C[12]+p.x;M[13]=C[13]+p.y;M[14]=C[14]+p.z;M[15]=1;m.matrixWorldNeedsUpdate=true;continue;}
+      if(m.userData.kpS!==2)kpRigOn(T,e);const C=kpCar(E,e.set,cache).elements,M=m.matrix.elements,p=m.position;for(let i=0;i<12;i++)M[i]=C[i];M[12]=C[12]+p.x;M[13]=C[13]+p.y;M[14]=C[14]+p.z;M[15]=1;m.matrixWorldNeedsUpdate=true;const c=m.userData.kpC;if(c&&c<=KP_PAL){const V=KP_PALV.value,o=c*12-12;for(let r=0;r<3;r++){V[o+r*4]=C[r];V[o+r*4+1]=C[r+4];V[o+r*4+2]=C[r+8];V[o+r*4+3]=C[r+12];}}continue;}
     if(!m.userData.kpS){e.auto=m.matrixAutoUpdate;e.cull=m.frustumCulled;m.matrixAutoUpdate=false;m.frustumCulled=false;m.userData.kpS=1;e.ka=e.kb=null;}
     if(e.ka!==br.a.a){e.geo.setAttribute('kpA',br.a.a);e.ka=br.a.a;}if(e.kb!==br.b.a){e.geo.setAttribute('kpB',br.b.a);e.kb=br.b.a;}
     m.kpU.x=br.t;
@@ -6255,13 +6495,15 @@ function kpTick0(now){KP.fr++;kpFreeTick();if(KP.wg&&!KP.busy){if(kpWarmStep(kpB
    · pesos (weightsFor): los valores tal cual (0 y 1 en dos bits, el resto en coma flotante de 32 bits) y las marcas que deja su
      cálculo en la pieza (lin, ach, arcm, shS, home), en el mismo orden en que las deja.
    · grafos de los músculos (gxBuildGen): todo menos la inversa de su matriz (gxInvGen) y las holguras (gxClear), que se repiten.
+   · unión a la columna (spBind0): el tirón de los huesos en cada nodo (spNode), el nivel de los ligamentos que van por vcTri y vcAnchor, y qué
+     piezas tocan los huesos del cuello o el hioides (spToca).
    · reparto de cada pieza en su grafo (gxBind): los 9 nodos más cercanos de cada punto y su fijación; los pesos se recalculan.
    Huella: el texto del código de la deformación (partes 20, 21 y 23) y rig.json; la geometría de reposo (posiciones e índices) de cada
    malla; los huesos (pesos) y las mallas de huesos, articulaciones y músculos cargadas (grafos y reparto). Si algo no coincide, esa
    parte se calcula como siempre. ?noprep lo desactiva.
    Formato: 'CPP1', longitud de la cabecera (u32), cabecera JSON {code,body,sec:[{n,o,l}]} y secciones comprimidas con gzip; cada
    sección es un paquete: longitud del JSON (u32), JSON y matrices tipadas alineadas a 8 bytes ({$a:tipo,o,n}). */
-const PP={ok:false,wait:false,body:null,tok:null,fb:null,fp:null,sec:{},st:{campos:0,pesos:0,grafos:0,reparto:0},gen:null,code:null,mh:new WeakMap(),kk:null,sk:null,bk:null,vk:null,v:null};
+const PP={ok:false,wait:false,body:null,tok:null,fb:null,fp:null,sec:{},st:{campos:0,pesos:0,grafos:0,reparto:0,columna:0},gen:null,code:null,mh:new WeakMap(),kk:null,sk:null,bk:null,vk:null,v:null};
 const PP_OFF=/[?&]noprep\b/.test(location.search),PP_W={espera:1};
 const PP_M=['/* ───────── Rig y deformación de mallas reales ───────── */','/* ───────── Pruebas clínicas animadas ───────── */','/* ───────── Reglas cinemáticas y ajustes del modelo','/* ───────── Ciclo de la marcha ───────── */'];
 /* huella de 64 bits (dos de 32) de textos y matrices tipadas */
@@ -6277,7 +6519,7 @@ const ppKey=m=>{const c=m.userData.c;return c.id+'|'+m.userData.sys+'|'+c.en+'|'
 function ppMH(m){const g=m.geometry;let h=PP.mh.get(g);if(!h){h=ppHash([m.userData.rest||g.attributes.position.array,g.index?g.index.array:null]);PP.mh.set(g,h);}return h;}
 function ppCode(){if(PP.code!==null)return PP.code;let t='';for(const s of document.scripts){const x=s.text;if(x&&x.includes(PP_M[0])){t=x;break;}}
   const cut=(a,b)=>{const i=t.indexOf(a),j=i<0?-1:t.indexOf(b,i);return j<0?'':t.slice(i,j);},s=cut(PP_M[0],PP_M[1]),r=cut(PP_M[2],PP_M[3]);
-  return PP.code=s&&r?ppHash([(s+r).replace(/\r/g,''),JSON.stringify(RIG)]):'';}
+  return PP.code=s&&r?ppHash([(s+r).replace(/\r/g,''),JSON.stringify(RIG),JSON.stringify(typeof ROM_AJ!=='undefined'&&ROM_AJ&&ROM_AJ.columna||null)]):'';}
 /* mallas de las que dependen los grafos (huesos, articulaciones y músculos cargados) y los pesos (huesos) */
 function ppSets(){const k=GEOV+':'+meshes.length+BODY;if(PP.kk===k)return;PP.kk=k;const S=[],B=[];
   for(const m of meshes){const u=m.userData;if(!u.c||!sexOk(u.sys))continue;const b=BS(u.sys);if(!/^(oseo|articular|muscular)$/.test(b))continue;const e=ppKey(m)+':'+ppMH(m);S.push(e);if(b==='oseo')B.push(e);}
@@ -6310,6 +6552,10 @@ function ppPesos(m,jn){const u=m.userData,S=PP.sec['w:'+u.sys];if(!S||!u.c||!SKI
   let W=null;if(n>=0){const C=S.C,F=S.F;W=new Float32Array(n);for(let i=0,p=co,q=fo;i<n;i++,p++){const c=(C[p>>2]>>((p&3)<<1))&3;W[i]=c===0?0:c===1?1:F[q++];}}
   if(fl&8&&E.shS){const s=E.shS;u.shS={S:s.S,s:s.s.slice(),bi:ArrayBuffer.isView(s.bi)?s.bi.slice():s.bi,pin:s.pin};}
   if(fl&1)(u.lin=u.lin||{})[jn]=true;if(fl&2)u.ach=true;if(fl&4)u.arcm=true;(u.W=u.W||{})[jn]=W;PP.st.pesos++;}
+/* unión a la columna: nodos (con los mismos huesos) y, por pieza, el dato q: 'l' niveles, 'h' y 'c' contactos, 'g' reparto de los que van entre dos huesos (spLig) */
+function ppCol(){const S=PP.ok&&PP.sec['s:columna'];if(!S)return null;const bk=ppBoneKey();if(S.okk!==bk){S.okk=bk;S.ok=S.bk===bk;}return S.ok?S:null;}
+function ppNodos(){const S=ppCol();if(!S)return null;const M=new Map(),F=new Float32Array(S.E.length*2);let k=0;for(let i=0;i<S.E.length;i++){F[i*2]=S.E[i];F[i*2+1]=S.F[i];}for(let i=0;i<S.K.length;i++){const n=S.N[i]*2;M.set(S.K[i],F.subarray(k,k+n));k+=n;}PP.st.columna=(PP.st.columna||0)+S.K.length;return M;}
+function ppColumna(m,q){const S=ppCol(),E=S&&S.m[ppKey(m)];return E&&q in E&&E.h===ppMH(m)?E[q]:undefined;}
 /* grafos y reparto: la variante guardada con las mismas mallas cargadas */
 function ppVar(){if(!PP.ok)return null;const sk=ppSysKey();if(PP.vk===sk)return PP.v;PP.vk=sk;PP.v=null;for(const n in PP.sec)if(n.startsWith('g:')&&PP.sec[n].sk===sk)PP.v=PP.sec[n];return PP.v;}
 /* una variante guarda solo lo que cambia respecto a otra (base): lo igual va como {same:1} */
@@ -11837,7 +12083,9 @@ function batchOK(m){if(!m.isMesh||!m.visible||m.userData.nobatch||m.isSkinnedMes
   if(g.morphAttributes&&Object.keys(g.morphAttributes).length)return false;
   if(!batchIdent(m.matrixWorld.elements)&&!(m.userData.kpS===2&&m.userData.kpC))return false;/* con las posturas en la GPU, las piezas rígidas de una misma portadora comparten matriz */
   let p=m.parent,top=m;while(p){if(!p.visible)return false;top=p;p=p.parent;}return top===scene;}
-function batchSig(L){let a=L.length|0,b=17;for(const m of L){const g=m.geometry;a=(Math.imul(a,31)+m.id)|0;a=(Math.imul(a,31)+g.id)|0;
+/* pieza rígida cuya portadora cabe en la paleta del sombreador (KP_PAL): puede ir en el mismo grupo que las de otras portadoras */
+function batchPal(m){const u=m.userData;return u.kpS===2&&u.kpC>0&&u.kpC<=KP_PAL;}
+function batchSig(L){let a=L.length|0,b=17;for(const m of L){const g=m.geometry;a=(Math.imul(a,31)+m.id)|0;a=(Math.imul(a,31)+g.id)|0;if(batchPal(m))a=(Math.imul(a,31)+m.userData.kpC)|0;
     b=(Math.imul(b,31)+g.index.version)|0;b=(Math.imul(b,31)+batchAid(g.index))|0;
     for(const n in g.attributes){const t=g.attributes[n];a=(Math.imul(a,31)+batchAid(t))|0;b=(Math.imul(b,31)+t.version)|0;}}
   return a+':'+b;}
@@ -11849,6 +12097,7 @@ function batchBuild(c){const L=c.cur,g0=L[0].geometry,names=Object.keys(g0.attri
   for(const n of names){const a0=g0.attributes[n],k=a0.itemSize,arr=new a0.array.constructor(nv*k);let o=0;
     for(const m of L){const a=m.geometry.attributes[n],len=a.count*k;arr.set(len===a.array.length?a.array:a.array.subarray(0,len),o);o+=len;}
     const A=new THREE.BufferAttribute(arr,k,a0.normalized);A.onUpload(batchFree);geo.setAttribute(n,A);}
+  c.pal=batchPal(L[0]);if(c.pal){const A=new Int16Array(nv*4);let o=0;for(const m of L){const v=m.userData.kpC;for(let i=m.geometry.attributes.position.count;i>0;i--,o+=4){A[o]=v;A[o+3]=1;}}const K=new THREE.BufferAttribute(A,4);K.onUpload(batchFree);geo.setAttribute('kpA',K);}
   const ix=new Uint32Array(ni);let p=0,base=0;
   for(const m of L){const g=m.geometry,src=g.index.array,cnt=g.index.count;for(let j=0;j<cnt;j++)ix[p++]=src[j]+base;base+=g.attributes.position.count;}
   const I=new THREE.BufferAttribute(ix,1);I.onUpload(batchFree);geo.setIndex(I);
@@ -11857,14 +12106,18 @@ function batchBuild(c){const L=c.cur,g0=L[0].geometry,names=Object.keys(g0.attri
   geo.boundingSphere=new THREE.Sphere();box.getBoundingSphere(geo.boundingSphere);geo.boundingBox=box.clone();
   if(c.proxy){c.proxy.geometry.dispose();c.proxy.geometry=geo;c.proxy.material=L[0].material;}
   else{c.proxy=new THREE.Mesh(geo,L[0].material);c.proxy.matrixAutoUpdate=false;c.proxy.raycast=()=>{};c.proxy.userData.batch=true;}
-  c.proxy.castShadow=L[0].castShadow;c.proxy.receiveShadow=L[0].receiveShadow;c.builtSig=c.sig;BATCH.vtx+=nv-(c.nv||0);c.nv=nv;BATCH.stats.builds++;}
+  c.proxy.castShadow=L[0].castShadow;c.proxy.receiveShadow=L[0].receiveShadow;c.proxy.frustumCulled=!c.pal;/* las portadoras se separan: la esfera del reposo no vale */c.builtSig=c.sig;BATCH.vtx+=nv-(c.nv||0);c.nv=nv;BATCH.stats.builds++;}
 function batchDrop(c){if(c.proxy){c.proxy.geometry.dispose();c.proxy=null;}BATCH.vtx-=c.nv||0;c.nv=0;c.builtSig=null;}
-function batchReset(){for(const c of BATCH.chunks.values())batchDrop(c);BATCH.chunks.clear();}
+function batchReset(){BATCH.q='';for(const c of BATCH.chunks.values())batchDrop(c);BATCH.chunks.clear();}
 function batchBegin(now){if(!BATCH.on||!meshes.length)return;const F=++BATCH.frame;
   try{scene.updateMatrixWorld();}catch(e){}
-  const seen=new Map();
-  for(let i=0;i<meshes.length;i++){const m=meshes[i];if(!batchOK(m))continue;const gs=batchGeoSig(m.geometry);if(gs==null)continue;
-    const k=m.material.id+'|'+gs+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|'+((i/BATCH.size)|0)+(m.userData.kpS===2?'|k'+m.userData.kpC:'');
+  /* con las claves ya calculadas y a la vista, los grupos no cambian de un fotograma a otro: se revisan uno de cada seis (o al momento si cambian las capas o las mallas) */
+  const T=KP.show,q=T&&T===KP.trk&&T.done?T.id+T.gs:'';if(q&&q===BATCH.q&&BATCH.qn<5){BATCH.qn++;batchShow();return;}
+  const cpu=T&&T.cpu.size?T.cpu:null;/* los huesos que la CPU recoloca en cada fotograma van sueltos: si no, su grupo nunca se quedaba quieto y se dibujaba pieza a pieza */
+  const seen=new Map(),nk=new Map();
+  for(let i=0;i<meshes.length;i++){const m=meshes[i];if(cpu&&cpu.has(m)||!batchOK(m))continue;const gs=batchGeoSig(m.geometry);if(gs==null)continue;
+    let k=m.material.id+'|'+gs+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|';/* las rígidas de una portadora, en tandas del mismo tamaño aunque estén lejos en la lista: con cada vértebra y cada costilla por su cuenta, partirlas por la lista dejaba grupos de una sola pieza */
+    if(m.userData.kpS===2){const c=m.userData.kpC;k+='k'+(c>0&&c<=KP_PAL?'P':c)+'|';const q=nk.get(k)||0;nk.set(k,q+1);k+=(q/BATCH.size)|0;}else k+=(i/BATCH.size)|0;
     let L=seen.get(k);if(!L){L=[];seen.set(k,L);}L.push(m);}
   for(const [k,L] of seen){if(L.length<2)continue;let c=BATCH.chunks.get(k);
     if(!c){c={sig:'',t:now,proxy:null,builtSig:null,cur:null,f:0};BATCH.chunks.set(k,c);}
@@ -11872,9 +12125,10 @@ function batchBegin(now){if(!BATCH.on||!meshes.length)return;const F=++BATCH.fra
   for(const [k,c] of BATCH.chunks)if(c.f!==F){batchDrop(c);BATCH.chunks.delete(k);}
   const t0=performance.now();
   for(const c of BATCH.chunks.values()){if(c.builtSig===c.sig||c.failed===c.sig||now-c.t<BATCH.settle||typeof KP!=='undefined'&&KP.cj/* postura por trozos: la CPU ya tiene piezas en la nueva y la tarjeta todavía no */)continue;if(performance.now()-t0>BATCH.budget)break;try{batchBuild(c);}catch(e){batchDrop(c);c.failed=c.sig;console.warn('batch',e);}}
-  let nc=0,nm=0;
+  let fijo=true;for(const c of BATCH.chunks.values())if(c.builtSig!==c.sig&&c.failed!==c.sig){fijo=false;break;}BATCH.q=fijo?q:'';BATCH.qn=0;batchShow();}
+function batchShow(){let nc=0,nm=0;
   for(const c of BATCH.chunks.values()){if(!c.proxy||c.builtSig!==c.sig)continue;nc++;
-    for(const m of c.cur){m.visible=false;BATCH.hidden.push(m);nm++;}const m0=c.cur[0],rg=m0.userData.kpS===2;c.proxy.matrix.copy(m0.matrixWorld);c.proxy.matrixWorldNeedsUpdate=true;if(rg)c.proxy.kpU=KP_RIG;else if(Object.prototype.hasOwnProperty.call(c.proxy,'kpU'))delete c.proxy.kpU;BATCH.grp.add(c.proxy);}
+    for(const m of c.cur){m.visible=false;BATCH.hidden.push(m);nm++;}const m0=c.cur[0],rg=m0.userData.kpS===2;c.proxy.matrix.copy(c.pal?m0.parent.matrixWorld:m0.matrixWorld);c.proxy.matrixWorldNeedsUpdate=true;if(rg)c.proxy.kpU=KP_RIG;else if(Object.prototype.hasOwnProperty.call(c.proxy,'kpU'))delete c.proxy.kpU;BATCH.grp.add(c.proxy);}
   BATCH.stats.chunks=nc;BATCH.stats.members=nm;
   if(nc)scene.add(BATCH.grp);}
 function batchEnd(){const H=BATCH.hidden;for(let i=0;i<H.length;i++)H[i].visible=true;H.length=0;
@@ -11897,7 +12151,7 @@ function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;las
   if(spin) orb.T.th+=dt*0.5;
   for(const m of meshes){const t=m.userData.offT;if(t){m.position.lerp(t,1-Math.pow(0.002,dt));if(m.position.distanceTo(t)<1e-4){m.position.copy(t);if(t.lengthSq()===0)m.userData.offT=null;}}}
   kpTick(now);tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);shpTick(now);if(typeof ctTick==='function')ctTick(dt);amTick(dt);
-  if(playing&&!GXH&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));$('#angle').value=Math.round(angle);updateReadout();applyPose();}
+  if(playing&&!GXH&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));if(!KP.show||now-(frame0.rd||0)>100||now<frame0.rd){frame0.rd=now;$('#angle').value=Math.round(angle);updateReadout();}/* el número, diez veces por segundo: cada cambio obliga a recalcular la página (al parar lo deja al día kpIdle) */applyPose();}
   axisGroup.visible=showAxes;
   const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function'&&!(KP.show&&KP.noAO))try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
   if(DRW||now-(frame0.lt||0)>120){frame0.lt=now;/* v155: en reposo las etiquetas se recolocan cada 120 ms (antes, en cada fotograma) */
@@ -11956,7 +12210,7 @@ function lblTogRender(){lblTog.setAttribute('aria-pressed',LBL_ON);lblTog.innerH
 lblTog.onclick=()=>{LBL_ON=!LBL_ON;store.set('lblOn',LBL_ON);if(LBL_ON)for(const L of labels)L.off=false;lblTogRender();};lblTogRender();
 labelsEl.addEventListener('click',e=>{const el=e.target.closest('.lbl');if(!el)return;const L=labels.find(x=>x.el===el);if(L&&L.co){L.off=true;e.stopPropagation();}});
 function lblRect(el,r){if(!el||el.hidden)return null;const b=el.getBoundingClientRect();if(!b.width||!b.height)return null;return {x0:b.left-r.left,x1:b.right-r.left,y0:b.top-r.top,y1:b.bottom-r.top};}
-function coLayout(list,placed){const r=cv.getBoundingClientRect(),W=r.width,H=r.height;let svg='';
+function coLayout(list,placed){const r=cvRect(performance.now()),W=r.width,H=r.height;let svg='';
   if(!list.length){leadSvg.innerHTML='';return;}
   const obs=[lblRect($('#phyInset'),r),lblRect(lblTog,r),...[...document.querySelectorAll('.tools > *')].map(e=>lblRect(e,r))].filter(o=>o&&o.x1>0&&o.x0<W);
   const card=lblRect(document.querySelector('.phy .phycard'),r);const top=6,bot=Math.min(H,card?card.y0:H)-6;
@@ -11978,8 +12232,10 @@ function coLayout(list,placed){const r=cv.getBoundingClientRect(),W=r.width,H=r.
       placed.push({x0:x0,x1:x1,y0:y-h/2,y1:y+h/2});
       const ex=k?xR-2:xL+2,sx=k?ex-8:ex+8;const hc=L.el.classList.contains('hl')?' class="hl"':'';svg+=`<path${hc} d="M${ex.toFixed(1)} ${y.toFixed(1)}H${sx.toFixed(1)}L${L.ax.toFixed(1)} ${L.ay.toFixed(1)}"/><circle${hc} cx="${L.ax.toFixed(1)}" cy="${L.ay.toFixed(1)}" r="${hc?4.2:2.6}"/>`;});});
   leadSvg.innerHTML=svg;}
+/* rectángulos del lienzo y de las barras, leídos como mucho cada 250 ms: leerlos en cada fotograma obligaba a recalcular la página en mitad de él */
+let CLR=null,CLRt=-1e9;addEventListener('resize',()=>{CLR=null;});function railRects(){const n=performance.now();if(!CLR||n-CLRt>250){CLRt=n;CLR=[cv.getBoundingClientRect(),[...document.querySelectorAll('#qbar,.tools')].map(r=>r.getBoundingClientRect())];}return CLR;}
 function cullLabels(){/* la etiqueta del eje no puede quedar debajo de la barra de capas de la izquierda (teléfono) */
-  try{if(typeof axisLbl!=='undefined'&&axisLbl&&axisLbl.el&&!axisLbl.el.hidden){const cr=cv.getBoundingClientRect();for(const rail of document.querySelectorAll('#qbar,.tools')){const rr=rail.getBoundingClientRect(),el=axisLbl.el,x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+  try{if(typeof axisLbl!=='undefined'&&axisLbl&&axisLbl.el&&!axisLbl.el.hidden){const [cr,rails]=railRects();for(const rr of rails){const el=axisLbl.el,x=parseFloat(el.style.left),y=parseFloat(el.style.top);
     if(rr.width&&rr.left<cr.left+120&&!isNaN(x)&&!isNaN(y)){const minX=rr.right-cr.left+6,top=rr.top-cr.top,bot=rr.bottom-cr.top;if(y>top-20&&y<bot&&x-el.offsetWidth/2<minX)el.style.left=(minX+el.offsetWidth/2)+'px';}}}}catch(_){}if(typeof guideTick==='function')try{guideTick();}catch(_){}const vis=[],co=[];let tag=null;for(const L of labels){if(!L.show)continue;if(L.group==='par'||L.group==='vis'||L.group==='cal')continue;/* B12.5: los de la visión se reparten solos (visLblOk) y su punto no se mueve *//* B11.8: los rótulos de los pares craneales se reparten solos (parLblOk) y su punto no se mueve */if(L.co)co.push(L);else if(L.group==='tag')tag=L;else vis.push(L);}
   lblTog.hidden=!labels.some(L=>L.co&&L.on&&(L.group==='lm'||PHY.on));if(typeof mqBtn!=='undefined'){const av=mqAvail();mqBtn.hidden=!av;if(MQ&&!av)mqStop();}
   const placed=[];coLayout(co,placed);const order=tag?[tag,...vis]:vis;for(const L of order){const el=L.el;if(L._t!==el.textContent){L._t=el.textContent;L.w=el.offsetWidth;L.h=el.offsetHeight;}if(!L.w){L.w=el.offsetWidth;L.h=el.offsetHeight;}
@@ -12099,7 +12355,7 @@ renderQbar=function(){_renderQbar0();const el=$('#qbar');if(!el)return;
   el.querySelector('[data-x="all"]').onclick=()=>{if(SOLO||SOLO_SAVE)soloExit();else setView('reset');};};
 
 /* ───── Descarga en segundo plano: tras la carga visible baja todas las capas (hombre y mujer), la alta resolución y los textos a la caché local, de uno en uno y cediendo el paso a lo que pida el usuario ───── */
-const BG_FILES=[["data/vias.glb",298932],["data/neuro_k.glb",49968],["data/retina.glb",32568],["data/retina.json",2966],["data/calloso.glb",477700],["data/calloso.json",282845],["data/vias.json",73288],["data/medula.glb",82424],["data/willis.glb",2396],["data/medula.json",14027],["data/info.json",1114966],["data/bio.json",1145009],["data/rc.json",419302],["data/nuevos.json",2011096],["data/glossary.json",1447342],["m2/oseo.txt",2136288],["m2/muscular.txt",4060632],["m2/piel.txt",437568],["m2/arterial.txt",1442972],["m2/venoso.txt",693848],["m2/nervioso_periferico.txt",767264],["m2/nervioso_central.txt",2885656],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1160336],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",84892],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",353292],["m2/muscular__f.txt",1657320],["m2/arterial__f.txt",237168],["m2/venoso__f.txt",224040],["m2/nervioso_periferico__f.txt",168872],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",113132],["m2/articular__f.txt",208800],["m2/insercion__f.txt",157836],["m2/fascia__f.txt",172748],["m2/urinario__f.txt",232492],["m2/linfatico__f.txt",116460],["m2/bolsas__f.txt",42240],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1043280],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4691552],["hr/tronco_nv.txt",2915264],["hr/superior_loc.txt",4400060],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4123672],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4728812],["trailers/cerebro.js",11960],["trailers/cerebro_comun.js",3202],["trailers/columna.js",14170],["trailers/corazon.js",13561],["trailers/cuerpo.js",21417],["trailers/digestion.js",33791],["trailers/galeria.js",4018],["trailers/hombro.js",8116],["trailers/index.html",2481],["trailers/lista.js",6476],["trailers/mano.js",8415],["trailers/micro3d.js",9453],["trailers/micro_calloso.js",4036],["trailers/micro_cerebelo.js",7889],["trailers/micro_cerebro.js",377],["trailers/micro_columna.js",355],["trailers/micro_corazon.js",356],["trailers/micro_cuerpo.js",413],["trailers/micro_digestion.js",386],["trailers/micro_hombro.js",376],["trailers/micro_mano.js",337],["trailers/micro_musculo.js",396],["trailers/micro_oido.js",400],["trailers/micro_ojo.js",413],["trailers/micro_pulmones.js",365],["trailers/micro_rinones.js",365],["trailers/micro_rodilla.js",348],["trailers/micro_sinapsis.js",403],["trailers/mini/cerebro.jpg",87756],["trailers/mini/columna.jpg",67618],["trailers/mini/corazon.jpg",69908],["trailers/mini/cuerpo.jpg",102022],["trailers/mini/digestion.jpg",85467],["trailers/mini/hombro.jpg",97438],["trailers/mini/mano.jpg",46223],["trailers/mini/micro_calloso.jpg",113109],["trailers/mini/micro_cerebelo.jpg",78991],["trailers/mini/micro_cerebro.jpg",112139],["trailers/mini/micro_columna.jpg",62770],["trailers/mini/micro_corazon.jpg",83582],["trailers/mini/micro_cuerpo.jpg",149630],["trailers/mini/micro_digestion.jpg",154290],["trailers/mini/micro_hombro.jpg",78084],["trailers/mini/micro_mano.jpg",59848],["trailers/mini/micro_musculo.jpg",187000],["trailers/mini/micro_oido.jpg",79623],["trailers/mini/micro_ojo.jpg",139365],["trailers/mini/micro_pulmones.jpg",185031],["trailers/mini/micro_rinones.jpg",173552],["trailers/mini/micro_rodilla.jpg",56262],["trailers/mini/micro_sinapsis.jpg",135048],["trailers/mini/musculo.jpg",60612],["trailers/mini/oido.jpg",115040],["trailers/mini/ojo.jpg",145029],["trailers/mini/pulmones.jpg",91455],["trailers/mini/rinones.jpg",118424],["trailers/mini/rodilla.jpg",56930],["trailers/mini/sinapsis.jpg",173297],["trailers/modelos/brazo.bin",2169143],["trailers/modelos/cerebro.glb",2834892],["trailers/modelos/columna.bin",4768862],["trailers/modelos/corazon.glb",733152],["trailers/modelos/craneo.glb",1731148],["trailers/modelos/cuerpo.glb",3744636],["trailers/modelos/digestion.glb",1082360],["trailers/modelos/digestion_cuerpo.glb",4430848],["trailers/modelos/encefalo.glb",5447636],["trailers/modelos/hombro.bin",5155411],["trailers/modelos/mano.bin",1498808],["trailers/modelos/mano_derecha.glb",870640],["trailers/modelos/oido.glb",2898508],["trailers/modelos/oido_cuerpo.glb",1076852],["trailers/modelos/ojo.glb",2507032],["trailers/modelos/ojo_cuerpo.glb",659236],["trailers/modelos/rinones.glb",2481708],["trailers/modelos/rinones_cuerpo.glb",916024],["trailers/modelos/rodilla.bin",2442728],["trailers/modelos/sinapsis.glb",2137192],["trailers/modelos/torax.glb",3625684],["trailers/motor.js",32602],["trailers/movimiento.js",8634],["trailers/musculo.js",20705],["trailers/oido.js",29462],["trailers/ojo.js",37117],["trailers/pulmones.js",18777],["trailers/rinones.js",40275],["trailers/rodilla.js",6984],["trailers/sinapsis.js",26873]];
+const BG_FILES=[["data/vias.glb",298932],["data/neuro_k.glb",49968],["data/retina.glb",32568],["data/retina.json",2966],["data/calloso.glb",477700],["data/calloso.json",282845],["data/vias.json",73288],["data/medula.glb",82424],["data/willis.glb",2396],["data/medula.json",14027],["data/info.json",1114966],["data/bio.json",1145009],["data/rc.json",419302],["data/nuevos.json",2011096],["data/glossary.json",1447342],["m2/oseo.txt",2136288],["m2/muscular.txt",4060632],["m2/piel.txt",437568],["m2/arterial.txt",1442972],["m2/venoso.txt",693848],["m2/nervioso_periferico.txt",767264],["m2/nervioso_central.txt",2885656],["m2/digestivo.txt",191900],["m2/respiratorio.txt",148440],["m2/articular.txt",1160336],["m2/insercion.txt",1029372],["m2/fascia.txt",273580],["m2/urinario.txt",84892],["m2/endocrino.txt",33480],["m2/linfatico.txt",357448],["m2/reproductor.txt",34784],["m2/bolsas.txt",176336],["m2/mama.txt",988728],["m2/oseo__f.txt",353292],["m2/muscular__f.txt",1657320],["m2/arterial__f.txt",237168],["m2/venoso__f.txt",224040],["m2/nervioso_periferico__f.txt",168872],["m2/nervioso_central__f.txt",27728],["m2/digestivo__f.txt",113132],["m2/articular__f.txt",208800],["m2/insercion__f.txt",157836],["m2/fascia__f.txt",172748],["m2/urinario__f.txt",232492],["m2/linfatico__f.txt",116460],["m2/bolsas__f.txt",42240],["m2/f_articular.txt",59004],["m2/f_mama.txt",664588],["m2/f_muscular.txt",83228],["m2/f_nervioso.txt",1229276],["m2/f_ojos.txt",274360],["m2/f_oseo.txt",811416],["m2/f_piel.txt",242064],["m2/f_reproductor.txt",329712],["m2/f_vasos.txt",591280],["m2/f_visceras.txt",1251768],["m2/piel_f.txt",1043280],["m2/reproductor_f.txt",375248],["hr/tronco_loc.txt",4691552],["hr/tronco_nv.txt",2915264],["hr/superior_loc.txt",4400060],["hr/superior_nv.txt",1232632],["hr/inferior_loc.txt",4123672],["hr/inferior_nv.txt",1148316],["hr/cabeza_loc.txt",3669272],["hr/cabeza_nv.txt",4728812],["trailers/cerebro.js",11960],["trailers/cerebro_comun.js",3202],["trailers/columna.js",14170],["trailers/corazon.js",13502],["trailers/cuerpo.js",21502],["trailers/digestion.js",33896],["trailers/galeria.js",4002],["trailers/hombro.js",8116],["trailers/index.html",2481],["trailers/lista.js",6508],["trailers/mano.js",8415],["trailers/micro3d.js",9453],["trailers/micro_calloso.js",4019],["trailers/micro_cerebelo.js",7855],["trailers/micro_cerebro.js",374],["trailers/micro_columna.js",355],["trailers/micro_corazon.js",353],["trailers/micro_cuerpo.js",413],["trailers/micro_digestion.js",386],["trailers/micro_hombro.js",376],["trailers/micro_mano.js",337],["trailers/micro_musculo.js",399],["trailers/micro_oido.js",400],["trailers/micro_ojo.js",416],["trailers/micro_pulmones.js",362],["trailers/micro_rinones.js",362],["trailers/micro_rodilla.js",348],["trailers/micro_sinapsis.js",400],["trailers/mini/cerebro.jpg",87756],["trailers/mini/columna.jpg",67618],["trailers/mini/corazon.jpg",69908],["trailers/mini/cuerpo.jpg",102022],["trailers/mini/digestion.jpg",85467],["trailers/mini/hombro.jpg",97438],["trailers/mini/mano.jpg",46223],["trailers/mini/micro_calloso.jpg",113109],["trailers/mini/micro_cerebelo.jpg",78991],["trailers/mini/micro_cerebro.jpg",112139],["trailers/mini/micro_columna.jpg",62770],["trailers/mini/micro_corazon.jpg",83582],["trailers/mini/micro_cuerpo.jpg",149630],["trailers/mini/micro_digestion.jpg",154290],["trailers/mini/micro_hombro.jpg",78084],["trailers/mini/micro_mano.jpg",59848],["trailers/mini/micro_musculo.jpg",187000],["trailers/mini/micro_oido.jpg",79623],["trailers/mini/micro_ojo.jpg",139365],["trailers/mini/micro_pulmones.jpg",185031],["trailers/mini/micro_rinones.jpg",173552],["trailers/mini/micro_rodilla.jpg",56262],["trailers/mini/micro_sinapsis.jpg",135048],["trailers/mini/musculo.jpg",60612],["trailers/mini/oido.jpg",115040],["trailers/mini/ojo.jpg",145029],["trailers/mini/pulmones.jpg",91455],["trailers/mini/rinones.jpg",118424],["trailers/mini/rodilla.jpg",56930],["trailers/mini/sinapsis.jpg",173297],["trailers/modelos/brazo.bin",2169143],["trailers/modelos/cerebro.glb",2834892],["trailers/modelos/columna.bin",4768862],["trailers/modelos/corazon.glb",733152],["trailers/modelos/craneo.glb",1731148],["trailers/modelos/cuerpo.glb",3744636],["trailers/modelos/digestion.glb",1082360],["trailers/modelos/digestion_cuerpo.glb",4430848],["trailers/modelos/encefalo.glb",5447636],["trailers/modelos/hombro.bin",5155411],["trailers/modelos/mano.bin",1498808],["trailers/modelos/mano_derecha.glb",870640],["trailers/modelos/oido.glb",2898508],["trailers/modelos/oido_cuerpo.glb",1076852],["trailers/modelos/ojo.glb",2507032],["trailers/modelos/ojo_cuerpo.glb",659236],["trailers/modelos/rinones.glb",2481708],["trailers/modelos/rinones_cuerpo.glb",916024],["trailers/modelos/rodilla.bin",2442728],["trailers/modelos/sinapsis.glb",2137192],["trailers/modelos/torax.glb",3625684],["trailers/motor.js",32604],["trailers/movimiento.js",8676],["trailers/musculo.js",20716],["trailers/oido.js",29568],["trailers/ojo.js",37250],["trailers/pulmones.js",18777],["trailers/rinones.js",40275],["trailers/rodilla.js",7016],["trailers/sinapsis.js",26873]];
 const BG={on:store.get('bgdl',!(navigator.connection&&(navigator.connection.saveData||/(^|-)(2g|3g)$/.test(navigator.connection.effectiveType||'')))),i:0,done:0,bytes:0,total:BG_FILES.reduce((a,f)=>a+f[1],0),run:false,fin:false,err:0};
 function bgUI(){const el=$('#bgdlRow');if(!el)return;const mb=x=>(x/1e6).toFixed(0);
   el.querySelector('.sw').setAttribute('aria-checked',BG.on);
