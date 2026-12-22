@@ -1128,7 +1128,9 @@ const LH_B={};
    inferior (el dorsal que lo cubre no se desplaza: si no, asomaba a través de él),
    C clavícula, S escápula, H húmero. Opciones: y, altura por debajo de la cual todo va con un marco (yb; si falta, el húmero); Y, altura a partir de la cual no hay nodos; cap, grosor que se conserva por capas (m); fam, piezas que se apoyan en el resto
    sin ir unidas a él (el serrato bajo el dorsal ancho: aristas más débiles, mallas separadas y sin contacto con el húmero); nc, sin contacto
-   con la clavícula; th, separación del tórax que se conserva (m); inv, fascias que siguen la forma del grupo;
+   con la clavícula; th, separación del tórax que se conserva (m; -1, sin contacto: el subclavio está entre la clavícula y la 1.ª costilla, dentro del contorno
+   torácico, y el empuje lo plegaba); fh, familia que sí conserva el contacto con el húmero (el redondo mayor, que tenía
+   pocos nodos propios y se plegaba con el brazo arriba); tn, el contacto con el tórax solo en los nodos (el contorno va a saltos de 1 cm y 2° y, aplicado punto a punto, arrugaba la malla); inv, fascias que siguen la forma del grupo;
    rec, músculo recto, cuyo tendón de
    origen pivota sobre el hueso */
 const GX_REG={
@@ -1146,19 +1148,19 @@ const GX_T=[
  ['supra',/^Supraspinatus muscle$/,50,[['S',4,x=>x<-22],['H',4,x=>x>12]],{}],
  ['infra',/^Infraspinatus muscle$/,70,[['S',4,x=>x<-26],['H',4,x=>x>12]],{}],
  ['tmin',/^Teres minor muscle$/,45,[['S',4,x=>x<-24],['H',4,x=>x>12]],{}],
- ['subs',/^Subscapularis muscle$/,70,[['S',4,x=>x<-30],['H',4,x=>x>-8]],{}],
+ ['subs',/^Subscapularis muscle$/,70,[['S',4,x=>x<-30],['H',4,x=>x>-8]],{tn:1}],
  ['cora',/^Coracobrachialis muscle$/,45,[['S',4.5],['H',4]],{rec:1}],
  ['bsh',/^Short head of biceps brachii$/,45,[['S',4.5],['H',99,(x,y)=>y<-115]],{y:-135,rec:1}],
  ['blo',/^Long head of biceps brachii$/,45,[['S',4.5,x=>x<-21],['H',99,(x,y)=>y<-14||x>2]],{y:-60}],
  ['tri',/^Long head of triceps brachii$/,50,[['S',4.5],['H',99,(x,y)=>y<-130]],{y:-150}],
- ['lat',/^(Latissimus dorsi|Teres major|Serratus anterior) muscle$/,330,[['T',6,0,/^L/],['W',8,(x,y)=>y<-205,/^L/],['R',4,(x,y)=>y<-190,/^L/],['S',4,0,/^[LT]/],['H',4,0,/^[LT]/],['S',4,x=>x<-80,/^Se/],['R',4,(x,y,z)=>y<10&&z>(y>-20?0:22),/^Se/]],{fam:[/^Serratus/],nc:1}],
- ['pec',/^((Sternocostal|Clavicular) head|Abdominal part) of pectoralis major muscle$/,120,[['E',5],['C',4],['H',4]],{th:0.016,inv:/^Pectoral fascia$/}],
- ['rom',/^Rhomboid (major|minor) muscle$/,70,[['T',99,x=>x<-163],['S',4]],{}],
+ ['lat',/^(Latissimus dorsi|Teres major|Serratus anterior) muscle$/,330,[['T',6,0,/^L/],['W',8,(x,y)=>y<-205,/^L/],['R',4,(x,y)=>y<-190,/^L/],['S',4,0,/^[LT]/],['H',4,0,/^[LT]/],['S',4,x=>x<-80,/^Se/],['R',4,(x,y,z)=>y<10&&z>(y>-20?0:22),/^Se/]],{fam:[/^Serratus/,/^Teres/],fh:2,nc:1}],
+ ['pec',/^((Sternocostal|Clavicular) head|Abdominal part) of pectoralis major muscle$/,120,[['E',5],['C',4],['H',4]],{th:0.016,tn:1,inv:/^Pectoral fascia$/}],
+ ['rom',/^Rhomboid (major|minor) muscle$/,70,[['T',99,x=>x<-163],['S',4]],{tn:1}],
  ['trap',/^(Ascending|Descending|Transverse) part of trapezius muscle$/,130,[['T',99,x=>x<-163],['T',5],['S',4],['C',4]],{nc:1}],
  ['lev',/^Levator scapulae$/,45,[['T',5],['S',4]],{}],
  ['pmin',/^Pectoralis minor muscle$/,50,[['R',4,(x,y,z)=>y<-70||z>85],['S',4.5]],{inv:/^Clavipectoral fascia$/}],
  ['omo',/^Omohyoid muscle$/,40,[['T',99,x=>x<-118],['S',4.5]],{nc:1,th:-1}],
- ['subc',/^Subclavius muscle$/,40,[['E',4,x=>x<-130],['R',4,x=>x<-130],['C',2.5,x=>x>-112]],{nc:1}],
+ ['subc',/^Subclavius muscle$/,40,[['E',4,x=>x<-130],['R',4,x=>x<-130],['C',2.5,x=>x>-112]],{nc:1,th:-1}],
  ['cap',/^(Articular capsule of glenohumeral joint|(Superior|Middle|Inferior) glenohumeral ligament|Coracohumeral ligament)$/,110,[['S',4,x=>x<-19],['H',4,(x,y,z)=>0.65*y-0.7*x-0.3*z<-10||(z>15&&x>-10)]],{}],
  /* flexores y extensores del antebrazo: cada músculo es una familia (no van unidos, pero se agrupan para mantener la proximidad de las mallas) */
  ['tric',/^(Long|Lateral|Medial) head of triceps brachii$/,210,[['H',99,(x,y)=>y>125],['U',4.5],['H',3.5,(x,y)=>y>40]],{reg:'el',Y:130,cap:0.02}],
@@ -1241,7 +1243,7 @@ function* gxInvGen(n,B,e,ew,K){const ix=new Int32Array(n).fill(-1);let nf=0;for(
   const I=new Float64Array(nf*nf);for(let p=0;p<nf;p++)I[p*nf+p]=1;for(let p=0;p<nf;p++){if(p%24===23)yield;const d=1/M[p*nf+p];for(let q=0;q<nf;q++){M[p*nf+q]*=d;I[p*nf+q]*=d;}for(let r=0;r<nf;r++){if(r===p)continue;const f=M[r*nf+p];if(!f)continue;for(let q=0;q<nf;q++){M[r*nf+q]-=f*M[p*nf+q];I[r*nf+q]-=f*I[p*nf+q];}}}
   return I;}
 /* holgura de reposo con cada hueso (como mucho 8 mm con el húmero, porque los triángulos largos cortan su cabeza, 14 mm los nodos, que están más separados, 5 mm con la escápula y 3 mm con la clavícula) y con el tórax */
-function gxClear(S,X,n,Tg,fa,hm){const g=gxReg(Tg),nc=Tg[4].nc,F=g.b.map((b,k)=>nc&&k===2?null:bsdf(b[0],S)),T=g.th?stcInit():null,o=[];F.forEach((f,k)=>{const a=new Float32Array(n),mx=g.p==='knee'?(hm?0.012:0.006):g.p==='elbow'&&g.j[0]==='elbow'?(hm?0.012:0.008):!g.th?(hm?0.005:0.003):k===1?0.005:k?0.003:hm||0.008;for(let i=0;i<n;i++){const d=f?bsdfAt(f,X[i*3],X[i*3+1],X[i*3+2]):null;a[i]=!k&&g.th&&fa(i)?-1:d===null?mx:Math.min(d,mx);}o.push(a);});
+function gxClear(S,X,n,Tg,fa,hm){const g=gxReg(Tg),nc=Tg[4].nc,F=g.b.map((b,k)=>nc&&k===2?null:bsdf(b[0],S)),T=g.th&&(hm||!Tg[4].tn)?stcInit():null,o=[];F.forEach((f,k)=>{const a=new Float32Array(n),mx=g.p==='knee'?(hm?0.012:0.006):g.p==='elbow'&&g.j[0]==='elbow'?(hm?0.012:0.008):!g.th?(hm?0.005:0.003):k===1?0.005:k?0.003:hm||0.008;for(let i=0;i<n;i++){const d=f?bsdfAt(f,X[i*3],X[i*3+1],X[i*3+2]):null;a[i]=!k&&g.th&&fa(i)&&fa(i)!==Tg[4].fh?-1:d===null?mx:Math.min(d,mx);}o.push(a);});
   const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=T?Math.min(Tg[4].th||0.004,gxThx(T.map,X[i*3],X[i*3+1],X[i*3+2])):-1;o.push(a);if(Tg[4].cap){/* capa: la distancia al hueso más cercano, la misma para todos. Así el tendón conserva su grosor al pasar de un hueso a otro */
     for(let i=0;i<n;i++){let d=Tg[4].cap;for(const f of F){const q=f&&bsdfAt(f,X[i*3],X[i*3+1],X[i*3+2]);if(q!=null&&q<d)d=q;}F.forEach((f,k)=>{o[k][i]=d;});}}
   return {F,T,o,fr:g.b.map(b=>b[1])};}
