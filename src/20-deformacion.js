@@ -696,7 +696,8 @@ function foreW(m,jn){const J=/^fore_([RL])$/.exec(jn),u=m.userData;if(!J||!SKIN|
    vértice a la tibia y, por encima, el músculo se desliza hacia abajo por el muslo y se enrolla en la tróclea como una correa. */
 const PAT_K=[[0,0,0,0],[15,15.1,-1.3,-3.9],[30,31,-3.8,-8.7],[45,47.2,-6,-13.7],[60,64.2,-9,-19.7],[75,81.1,-11.1,-25.1],[90,97,-12.1,-29.8],[105,112,-12,-32.8],[120,126.5,-11.1,-35.8],[135,141,-10,-37.7],[150,156,-8.4,-40.8]];
 function patRow(v,col){/* interpola la tabla por la columna «col» (0: flexión, 1: φ) */if(v<=0)return col?[v,v,0,0]:[v,v,0,0];const K=PAT_K;for(let i=1;i<K.length;i++)if(v<=K[i][col]||i===K.length-1){const a=K[i-1],b=K[i],f=(v-a[col])/(b[col]-a[col]);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f];}}
-const KX_RE=/^((Rectus femoris|Vastus (lateralis|medialis|intermedius)) muscle|(Lateral|Medial) patellar retinaculum)$/,KX_P=/^(Patella|Infrapatellar fat pad|Meniscopatellar ligament|Medial patellofemoral ligament|Articular capsule of knee joint)$/;
+const KX_RE=/^(Rectus femoris|Vastus (lateralis|medialis|intermedius)) muscle$/,KX_P=/^(Patella|Infrapatellar fat pad|Meniscopatellar ligament|Medial patellofemoral ligament|(Lateral|Medial) patellar retinaculum|Articular capsule of knee joint)$/,
+  /* van de la rótula al epicóndilo del fémur (el haz transversal de los retináculos incluido): ninguno llega a la tibia */KX_FP=/^(Medial patellofemoral ligament|(Lateral|Medial) patellar retinaculum)$/;
 const KX_C=[-0.0127,0.042],KX_Y=[0.008,-0.032,-0.06];/* centro de la rótula, y alturas de su base, su vértice y la tuberosidad respecto al pivote */
 /* perfil sagital del muslo por encima de la rótula (mm): altura, cara anterior del fémur, superficie del tendón del cuádriceps */
 const KX_PR=[[8,33,46],[24,32,50],[36,32,54],[48,29,57],[60,27,61],[84,26,67],[120,26,74],[156,27,79],[240,27,79]];
@@ -724,7 +725,7 @@ const KX_RX=0.4;
 function kxDx(o){const v=_kx.set(0,-0.056,0.037).applyAxisAngle(o.ax,o.ang);return v.x*KX_RX;}
 function kxInit(m,o){const u=m.userData,c=u.c,S=c&&/^knee_(R|L)$/.exec(o.jn);if(!S||c.side!==(S[1]==='R'?'derecho':'izquierdo'))return null;const ins=u.sys==='insercion',pat=ins||KX_P.test(c.en);if(!pat&&!KX_RE.test(c.en))return null;
   let th=2*Math.atan2(o.ax.x*Math.sin(o.ang/2),Math.cos(o.ang/2));if(th>Math.PI)th-=2*Math.PI;th*=180/Math.PI;
-  const K={p:o.p,row:patRow(th,0),th,fl:S[1]==='R'?1:-1,mode:ins||c.en==='Patella'?1:c.en==='Articular capsule of knee joint'?3:c.en==='Medial patellofemoral ligament'?4:pat?2:0,o};K.T=patT(K.row[1],K.row[2],K.row[3]);K.dx=kxDx(o);
+  const K={p:o.p,row:patRow(th,0),th,fl:S[1]==='R'?1:-1,mode:ins||c.en==='Patella'?1:c.en==='Articular capsule of knee joint'?3:KX_FP.test(c.en)?4:pat?2:0,o};K.md=/^Lateral/.test(c.en)?-K.fl:K.fl;K.T=patT(K.row[1],K.row[2],K.row[3]);K.dx=kxDx(o);
   if(K.mode===4&&K.dx){const F=K.F4=bsdf('Femur',S[1]);if(F){if(!u.kx4||u.kx4G!==m.geometry){const R=u.rest,n=R.length/3;u.kx4G=m.geometry;u.kx4=new Float32Array(n);for(let i=0;i<n;i++){const d=bsdfAt(F,R[i*3],R[i*3+1],R[i*3+2]);u.kx4[i]=d===null?0.002:Math.min(d,0.002);}}K.b4=u.kx4;}}
   const r=K.row;K.Dl=Math.max(0,D(r[1])*(Math.hypot(KX_Y[0],0.046)+r[2]/1000*0.7));K.L=/^Rectus/.test(c.en)?0.36:0.2;K.G=K.mode||th<=0?null:itbGrid(S[1]);
   if((K.mode===2||K.mode===4)&&(!u.kxT||u.kxG!==m.geometry)){const sd=c.side,f=re=>{const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?boneHash(L):null;},a=f(/^Patella$/),b=f(K.mode===4?/^Femur$/:/^Tibia$/),R=u.rest;if(!a||!b)return null;
@@ -742,7 +743,7 @@ const kxSS=v=>v<0?0:v>1?1:v*v*(3-2*v);
    ella, se mueve con el hueso. Como el cóndilo es más ancho que en reposo, una rejilla de control (a lo largo t, a lo ancho v) mide
    cuánto hay que separarlo del fémur para rodearlo, hacia medial cerca del fémur y hacia fuera cerca de la rótula */
 function pflMap(K,t,x,y,z,h){const [a,b,A,q]=K.M,c=Math.cos(A)*q,s=Math.sin(A)*q,u=y-a,v=z-b,e=1-kxSS(t/0.3);kxPt(K.T,K,y,z);let Y=KXO[1]-K.p.y,Z=KXO[2]-K.p.z;Y+=(a+u*c-v*s-Y)*(1-e);Z+=(b+u*s+v*c-Z)*(1-e);KXO[3]+=(A-KXO[3])*(1-e);
-  const w=kxSS(t/0.8),r=Math.hypot(Y,Z)||1,nx=K.fl*(0.25+0.75*w),ny=(1-w)*Y/r,nz=(1-w)*Z/r,l=h/Math.hypot(nx,ny,nz);KXO[0]=x+nx*l;KXO[1]=K.p.y+Y+ny*l;KXO[2]=K.p.z+Z+nz*l;}
+  const w=kxSS(t/0.8),r=Math.hypot(Y,Z)||1,nx=K.md*(0.25+0.75*w),ny=(1-w)*Y/r,nz=(1-w)*Z/r,l=h/Math.hypot(nx,ny,nz);KXO[0]=x+nx*l;KXO[1]=K.p.y+Y+ny*l;KXO[2]=K.p.z+Z+nz*l;}
 function pflWrap(K,u,F){if(!F||K.th<=0)return null;const R=u.rest,n=R.length/3,NT=13,NV=3,v=u.kxV||(u.kxV=new Float32Array(n));
   if(u.kxVG!==u.kxT){u.kxVG=u.kxT;const [a,b,c,d]=u.kxM,l=Math.hypot(c-a,d-b);let m=0;for(let i=0;i<n;i++){v[i]=((R[i*3+1]-K.p.y-a)*(d-b)-(R[i*3+2]-K.p.z-b)*(c-a))/l;m=Math.max(m,Math.abs(v[i]));}for(let i=0;i<n;i++)v[i]=(v[i]/m+1)/2;
     u.kxC=[];for(let k=0;k<NT;k++)for(let j=0;j<NV;j++){let s=0,x=0,y=0,z=0;for(let i=0;i<n;i++){const g=Math.exp(-(((u.kxT[i]-k/(NT-1))*14)**2)-((v[i]-j/(NV-1))*2.5)**2);s+=g;x+=g*R[i*3];y+=g*R[i*3+1];z+=g*R[i*3+2];}u.kxC.push([x/s,y/s-K.p.y,z/s-K.p.z]);}}
