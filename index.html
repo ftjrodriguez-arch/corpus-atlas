@@ -93,6 +93,7 @@ main{flex:1;min-height:0;display:grid;gap:10px;grid-template-rows:minmax(0,1.15f
 .hint{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
 .hint p{margin:0;font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:62%}
 .quizbar{pointer-events:auto;font-weight:600;font-size:13px;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:6px 10px}
+#kpAviso{position:absolute;z-index:6;left:50%;bottom:76px;transform:translateX(-50%);width:min(250px,74%);box-sizing:border-box;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;pointer-events:none}#kpAviso[hidden]{display:none}#kpAviso i{display:block;height:3px;margin-top:8px;border-radius:2px;background:var(--line);overflow:hidden}#kpAviso b{display:block;height:100%;width:0;background:var(--accent)}
 .loader{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(280px,80%);background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
 .bar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
@@ -365,7 +366,7 @@ details.more > .card{margin-bottom:10px}
   .actbar{left:8px;right:62px;bottom:calc(var(--sheet,150px) + 8px)}.jleg{left:8px;bottom:calc(var(--sheet,150px) + 92px);font-size:10.5px}
   .hint{right:62px}
   .toast{bottom:calc(var(--sheet,150px) + 12px)}
-  .loader{top:35%}
+  .loader{top:35%}#kpAviso{top:64px;bottom:auto}
   .wgrid{grid-template-columns:1fr}
   .wcard{padding:16px}
   .setpop{top:58px}
@@ -1461,7 +1462,7 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
   & :is(.toast,.conchip,.solochip,.mqchip){border:0!important;border-radius:4px!important;background:#1c2227!important;color:var(--ink)!important;font:500 14.5px/1.4 var(--f-ui)!important;box-shadow:0 10px 30px rgba(0,0,0,.4)!important;padding:10px 16px!important}
   & #daAv{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:18px;width:max-content;max-width:calc(100vw - 32px);display:flex;flex-direction:column-reverse;align-items:center;gap:8px;pointer-events:none}
   & #daAv > *{position:static!important;transform:none!important;margin:0!important;max-width:100%!important;pointer-events:auto}& #daAv > [hidden]{display:none!important}
-  & #daAv > :is(.loader,#daPrep){box-sizing:border-box;border:0!important;border-radius:4px!important;background:#1c2227!important;color:var(--ink)!important;font:500 14.5px/1.4 var(--f-ui)!important;padding:10px 16px!important;text-align:center}& #daAv > .loader{width:280px!important}& .loader .bar{height:2px!important}
+  & #daAv > :is(.loader,#kpAviso){box-sizing:border-box;border:0!important;border-radius:4px!important;background:#1c2227!important;color:var(--ink)!important;font:500 14.5px/1.4 var(--f-ui)!important;padding:10px 16px!important;text-align:center}& #daAv > .loader{width:280px!important}& .loader .bar{height:2px!important}
   @media (prefers-reduced-motion:reduce){& #stage canvas{transition:none}}
   & #progBox b{font-size:12px!important}
   & .gloTop{flex-direction:column!important}& .gloTop :is(input,select){flex:none!important;width:100%!important;max-width:none!important;box-sizing:border-box}
@@ -1516,7 +1517,7 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
   & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) .mh{font-size:20px!important;font-weight:600}
   & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) :is(.mx,.wmn){min-width:44px;min-height:44px}
   & .gonibox,& .ecoebox{border:0!important;border-radius:4px!important;background:#14181c!important}& .lbl:is(:empty,.wlx,:has(> .wd)){background:none!important;padding:0!important}
-  & #daPrep i{display:block;height:3px;margin-top:8px;background:rgba(241,239,233,.18);overflow:hidden}& #daPrep i[hidden]{display:none}& #daPrep i b{display:block;height:100%;width:0;background:var(--accent)}
+  & #daAv > #kpAviso{position:static;transform:none;width:max-content}& #kpAviso i{display:block;height:3px;margin-top:8px;background:rgba(241,239,233,.18);overflow:hidden}& #kpAviso i[hidden]{display:none}& #kpAviso i b{display:block;height:100%;width:0;background:var(--accent)}
   & .da-ecoe #panel,& [data-eco]:not([data-eco=gonio]) .axl{display:none!important}
   @media (min-width:880px){& .da-ecoe .ecoebox{left:0!important;top:72px!important;bottom:0!important;width:440px!important;max-width:none!important;max-height:none!important;transform:none!important;background:var(--fondo2,#0c1013)!important;padding:28px 32px!important;border-radius:0!important;box-sizing:border-box}& .da-ecoe .ecoebox .ecoeq{font-size:17px!important;line-height:1.45!important;margin:18px 0!important}
     & .da-ecoe .gonibox{left:32px!important;bottom:28px!important;width:376px!important;transform:none!important;box-sizing:border-box;z-index:36!important}& .da-ecoe #daAv{left:calc(50% + 220px)!important}}
@@ -1532,7 +1533,7 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
     & [data-da=ini] #stage:after{display:block!important;content:''!important;position:absolute;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:50%!important;background:linear-gradient(transparent,#0a0d10 64%)!important;pointer-events:none;z-index:1}
     & #daCapas{right:20px;top:104px;bottom:130px;width:180px}& .da-rail li{opacity:0;font-size:14.5px}& .da-rail li:first-child,& .da-rail li:last-child{opacity:1;font-size:13px}& .da-rail li[data-on]{opacity:1;position:fixed;right:20px;top:66px;font-size:15px}
     & .da-pan #daCapas{display:none!important}
-    & .da-prep #daAv{left:14px!important;transform:none!important;align-items:flex-start!important}& .da-prep #daAv > #daPrep{width:94px;padding:0!important;background:none!important;text-align:left;font-size:13px!important;line-height:1.35!important}
+    & .kp-prep #daAv{left:14px!important;transform:none!important;align-items:flex-start!important}& .kp-prep #daAv > #kpAviso{width:94px;padding:0!important;background:none!important;text-align:left;font-size:13px!important;line-height:1.35!important}
     & #daTira{left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));flex-direction:row;justify-content:space-around;padding:0 10px}& #daTira button{min-height:48px;font-size:14.5px;padding:0 8px}
     & #daVis{right:8px;left:auto;top:56px;max-height:calc(100dvh - 130px)}& #daVis button{min-height:44px}
     & #daBus{padding:0}& #daBus>div{height:100%;border-radius:0;display:flex;flex-direction:column}& #results{max-height:calc(100dvh - 64px)!important}
@@ -2473,7 +2474,7 @@ function renderHR(){const el=$('#hrList');if(!el)return;
 function regionAt(v){if(!RIG)return null;const sx=Math.abs(RIG.shoulder_R[0])*0.85;
   if(v.y>1.47)return 'cabeza';if(Math.abs(v.x)>sx&&v.y>0.62)return 'superior';if(v.y<0.9)return 'inferior';return 'tronco';}
 let hrTick=0;
-function autoHRTick(dt){if(FZ)fzTick();hrTick+=dt;if(hrTick<1)return;hrTick=0;if(BODY==='vh'||!autoHR||orb.r>1.05)return;const r=regionAt(orb.tgt);if(BODY==='f'&&(r==='inferior'||r==='tronco'))return;if(r&&HR[r].state==='idle'){
+function autoHRTick(dt){if(FZ)fzTick();hrTick+=dt;if(hrTick<1)return;hrTick=0;if(BODY==='vh'||!autoHR||orb.r>1.05||KPW||currentTab==='mov'&&(gait.on&&gait.play||SQ.on&&SQ.play)/* en marcha no: habría que calcular otra vez todas las posturas; llega al pausar */)return;const r=regionAt(orb.tgt);if(BODY==='f'&&(r==='inferior'||r==='tronco'))return;if(r&&HR[r].state==='idle'){
   const loaded=Object.keys(HR).filter(k=>HR[k].state==='loaded');if(loaded.length>=2)unloadHR(loaded[0]);loadHR(r);}}
 
 /* ───────── Materiales realistas (shaders) ───────── */
@@ -4989,7 +4990,8 @@ function gxRun(want){if(GXW){if(want.length)GXW.want=want;return;}const W=GXW={w
 let SHP=null,SHP_HQ=false,SHP_IN=false;const SHP_T=260;
 function shpBegin(A){if(SHP&&(!A.length||MUS_HQ&&!SHP_IN))SHP=null;if(SHP)for(const e of SHP.l.values())e.P=null;}
 function shpHQ(A){SHP_IN=true;MUS_HQ=true;try{return deform(A);}finally{MUS_HQ=false;SHP_IN=false;}}
-function shpSwap(A,hq){const V=new Map();if(!KP.bad&&!KP.show)/* si se venía dibujando con las claves, la CPU no tiene la forma que se veía: no hay transición */for(const m of deformed){const u=m.userData;if(BS(u.sys)!=='oseo'&&u.sys!=='insercion'&&visibleDeep(m)){const G=m.geometry.attributes;V.set(m,[G.position.array.slice(),G.normal.array.slice()]);}}
+function shpSwap(A,hq){/* había una postura calculándose por trozos: se termina entera y en el acto (los dos escribían en las mismas mallas) */const J=KP.cj;if(J){KP.cj=null;SHP=null;SHP_IN=true;MUS_HQ=hq;try{deform(J.A);}finally{MUS_HQ=false;SHP_IN=false;}J.fin&&J.fin();KP.cpuAt=performance.now();DRAW.force=true;return;}
+  const V=new Map();if(!KP.bad&&!KP.show)/* si se venía dibujando con las claves, la CPU no tiene la forma que se veía: no hay transición */for(const m of deformed){const u=m.userData;if(BS(u.sys)!=='oseo'&&u.sys!=='insercion'&&visibleDeep(m)){const G=m.geometry.attributes;V.set(m,[G.position.array.slice(),G.normal.array.slice()]);}}
   SHP=null;SHP_IN=true;MUS_HQ=hq;try{deform(A);}finally{MUS_HQ=false;SHP_IN=false;}
   const l=new Map();for(const [m,[P0,N0]] of V){if(!deformed.has(m))continue;const G=m.geometry.attributes,P=G.position.array,N=G.normal.array;if(P.length!==P0.length)continue;let d=0;for(let i=0;i<P.length;i++){P0[i]-=P[i];N0[i]-=N[i];const e=Math.abs(P0[i]);if(e>d)d=e;}if(d>5e-5)l.set(m,{g:m.geometry,D:P0,E:N0,P:null,N:null});}
   if(l.size){SHP={l,t:performance.now(),a:0};shpPut(1);}}
@@ -6157,16 +6159,18 @@ const compK=(c,k)=>c[k]||(c.$tot&&c.$tot[k]);
 function tmjSide(a){const y=a.q.y;if(Math.abs(y)<1e-5||!RIG.tmj_R)return;const W=new V3(...RIG[y<0?'tmj_R':'tmj_L']).sub(JOINTS.tmj.pivot),d=W.clone().sub(W.clone().applyQuaternion(a.q));a.tr=d.applyQuaternion(a.q.clone().invert());}
 function applyPose(){clearTimeout(GXA);if(KP.skipT){clearTimeout(KP.skipT);KP.skipT=0;}/* si estaba pendiente colocarla, ya no hace falta */
   if(!RIG) return;if(typeof CT!=='undefined'&&CT.on&&currentTab==='mov')return;
+  /* al empezar la marcha o la sentadilla: primero el aviso en pantalla (dos fotogramas) y después el cálculo */
+  if(kpWaitWant()){if(!KPW)kpWaitStart();if(KP.fr-KPW.fr<2)return;}
   const q0=body.quaternion.clone(),p0=body.position.clone(),lp=SQ.lastPitch,lv=SQ.lv&&{...SQ.lv},sqOn=SQ.on&&currentTab==='mov';const active=(gait.on&&currentTab==='mov')?gaitActive():sqOn?sqActive():(currentTab==='mov'||contraction)?Object.entries(comps(angle)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)})):[];if(currentTab==='mov'&&!gait.on&&!sqOn&&!contraction)active.rk=romRK(angle);
   for(const a of active)if(a.k==='tmj')tmjSide(a);
   active.sort((a,b)=>(DEPTH[b.k.split('_')[0]]||0)-(DEPTH[a.k.split('_')[0]]||0));
   if(gxHold(active)){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);return;}
   if(!MUS_HQ&&active.length&&gxCambio()){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);shpSwap(MUS_LAST,false);clearTimeout(GXA);GXA=setTimeout(applyPose,0);return;}
-  const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);/* B3.5: los planos de cadena cerrada del módulo explicativo colocan el cuerpo entero sobre el pie fijo */if(EXROOT&&!gOn&&!sqOn)EXROOT(active);{const kp=kpPose(active);if(kp===2){/* esta postura no se coloca ahora: se deja el cuerpo como estaba y se vuelve a pedir cuando toque (si era la última, por una pausa o al soltar el control, tiene que acabar colocada) */SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);clearTimeout(KP.skipT);KP.skipT=setTimeout(()=>{KP.skipT=0;applyPose();},Math.max(16,KP.cpuAt+KP.cpuMs*KP.lentoK-performance.now()+4));return;}
-    if(kp){kpKeep(active,gOn);if(gOn)gaitFloor(kpLow());kpBI();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}return;}}
+  const gOn=gait.on&&currentTab==='mov';if(!gOn)sqApplyRoot(sqOn);/* B3.5: los planos de cadena cerrada del módulo explicativo colocan el cuerpo entero sobre el pie fijo */if(EXROOT&&!gOn&&!sqOn)EXROOT(active);{const kp=kpPose(active);if(kp===2&&KPW){SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);return;/* la vuelve a pedir kpWaitTick */}if(kp===2){/* esta postura no se coloca ahora: se deja el cuerpo como estaba y se vuelve a pedir cuando toque (si era la última, por una pausa o al soltar el control, tiene que acabar colocada) */SQ.lastPitch=lp;SQ.lv=lv;body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);clearTimeout(KP.skipT);KP.skipT=setTimeout(()=>{KP.skipT=0;applyPose();},Math.max(16,KP.cpuAt+KP.cpuMs*KP.lentoK-performance.now()+4));return;}
+    if(kp){if(KPW)kpWaitEnd();kpKeep(active,gOn);if(gOn)gaitFloor(kpLow());kpBI();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}return;}}
   const fin=()=>{if(gOn)gaitFloor();updateArc(active);if(currentTab==='mov'){clearTimeout(GXT);GXT=setTimeout(gxWarm,500);}};
   /* sin claves todavía: la postura se coloca por trozos entre fotogramas (kpCpuStart), no en una sola tarea larga */
-  if(!MUS_HQ&&active.length&&kpCpuWant()&&(kpCtx()||{}).play){kpCpuStart(active,fin);return;}if(KP.cj)kpCpuDrop();/* cualquier otra postura (parada, el reposo al salir, el cálculo completo, las pruebas) se coloca entera y en el acto: la que iba por trozos se abandona */
+  if(!MUS_HQ&&active.length&&kpCpuWant()&&(kpCtx()||{}).play){kpCpuStart(active,fin,[q0,p0]);return;}if(KP.cj)kpCpuDrop();/* cualquier otra postura (parada, el reposo al salir, el cálculo completo, las pruebas) se coloca entera y en el acto: la que iba por trozos se abandona */
   const tD=performance.now();deform(active);KP.cpuAt=performance.now();KP.cpuMs=KP.cpuAt-tD;fin();
 }
 /* el rango articular que se está mostrando: su parámetro s y la postura en cualquier otro punto del mismo movimiento (para las posturas fijas
@@ -6376,7 +6380,7 @@ function renderGait(){if(!gait.on)return;const p=gait.p,ph=gPhase(p),R=patAngles
   const f=v=>(v>=0?'':'−')+Math.abs(Math.round(v))+'°';
   $('#gaitAng').innerHTML=`<tr><td>Derecho</td><td>${f(R.hip)}</td><td>${f(R.knee)}</td><td>${f(R.ankle)}</td></tr><tr><td>Izquierdo <small class="muted">(<span style="text-transform:lowercase">${gPhase(p+50)[2]}</span>)</small></td><td>${f(L.hip)}</td><td>${f(L.knee)}</td><td>${f(L.ankle)}</td></tr>`;
   const act=gActive(p);$('#gaitMus').innerHTML='<h4 class="small" style="margin:8px 0 2px">Músculos activos · miembro derecho</h4>'+(act.map(({m,ty})=>`<div class="gm"><span>${ACT_LV?`<i class="lvb" style="--v:${Math.round(lvAt(GAIT_LV[GAIT_M.indexOf(m)]||[[0,0],[100,0]],p)*100)}%"></i>`:''}${m[2]}<br><small style="text-align:left;display:block">${m[4]}</small></span><span class="ty ${ty}">${TY[ty]}</span></div>`).join('')||'<p class="muted small">Balanceo pasivo: casi sin actividad muscular en este instante.</p>');}
-function gaitAgonists(){const ensR=new Set(),ensL=new Set();if(gait.on){gActive(gait.p).forEach(({m})=>m[0].forEach(e=>ensR.add(e)));gActive(gait.p+50).forEach(({m})=>m[0].forEach(e=>ensL.add(e)));}
+function gaitAgonists(){if(KPW)return;/* en la espera, colores de reposo */const ensR=new Set(),ensL=new Set();if(gait.on){gActive(gait.p).forEach(({m})=>m[0].forEach(e=>ensR.add(e)));gActive(gait.p+50).forEach(({m})=>m[0].forEach(e=>ensL.add(e)));}
   const pat=GAIT_P[gait.pat]||{},weak=new Set(gait.on&&currentTab==='mov'?pat.weak||[]:[]),spa=new Set(gait.on&&currentTab==='mov'?pat.spastic||[]:[]);
   const bil=gait.pat==='scissor'||gait.pat==='parkinson';
   for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c;const sideOk=bil||c.side!=='izquierdo';
@@ -6394,8 +6398,8 @@ function setGait(on){if(on){try{amStop();if(CT.on)ctStop();if(PHY.on)phyStop();i
   if(!on){applyPose();gaitRootOff();}/* al entrar ya la ha colocado setGaitPattern. Se borran los antagonistas y lo que dejara la sentadilla; al salir vuelven los agonistas y antagonistas del movimiento elegido */applyAntagonists();for(const m of meshes)if(m.userData.sq&&!SQ.on){m.userData.sq=false;refreshState(m);}gaitAgonists();if(!gait.on)applyAgonists();}
 function renderGaitBar(){$('#gaitBar').innerHTML=GAIT_PH.map(f=>`<span data-k="${f[3]}" style="flex:${f[1]-f[0]};background:${f[0]<50?'color-mix(in srgb,var(--accent) 45%,var(--panel2))':'var(--panel2)'}" title="${f[2]}">${f[1]-f[0]>=10?gAbbr(f[3]):''}</span>`).join('');
     $('#gaitBar').querySelectorAll('span').forEach((s,i)=>s.onclick=()=>{gait.p=GAIT_PH[i][0]+0.5;gait.play=false;$('#gaitPlay').textContent='Reproducir';gaitUpdate();});renderGait();}
-function gaitUpdate(){const d=kpDom();if(d)renderGait();applyPose();if(d)gaitAgonists();}
-function gaitTick(dt){if(GXH||!gait.on||!gait.play||currentTab!=='mov')return;gait.p=(gait.p+dt*100*((GAIT_P[gait.pat]||{}).speed||1)/(gait.slow?4.4:1.1))%100;gait.last+=dt;
+function gaitUpdate(){if(KPW&&gait.play)return kpWaitWant()?applyPose():void 0;const d=kpDom();if(d)renderGait();applyPose();if(d)gaitAgonists();}
+function gaitTick(dt){if(KPW||GXH||!gait.on||!gait.play||currentTab!=='mov')return;gait.p=(gait.p+dt*100*((GAIT_P[gait.pat]||{}).speed||1)/(gait.slow?4.4:1.1))%100;gait.last+=dt;
   if(gait.last>(KP.show?0:gait.slow?0.03:0.045)){gait.last=0;gaitUpdate();}}
 $('#gaitBtn').onclick=()=>setGait(!gait.on);
 $('#gaitR').oninput=e=>{gait.p=+e.target.value;gait.play=false;$('#gaitPlay').textContent='Reproducir';gaitUpdate();};
@@ -6420,8 +6424,10 @@ $('#gaitView').onclick=()=>{if(!RIG)return;focusOn(new V3(0,0.8,0),2.9);setView(
    · ?cpu lo desactiva; con ?qa, window.__kp. Si algo falla, se desactiva solo (KP.ok=false) y todo sigue con el método anterior.
    Enganche para un paso posterior (contracción, capas): el final del trozo begin_vertex, donde «transformed» ya es la
    posición interpolada en el sistema de la portadora; kpU.yzw quedan libres para datos por pieza y fotograma. */
+/* KPW: espera al empezar la marcha o la sentadilla (al final de este archivo) */
+let KPW=null;
 const KP={ok:true,on:true,BI:{value:new THREE.Matrix4()},trk:null,show:null,busy:false,bad:false,hold:false,keep:false,dirty:new Set(),E:null,cache:null,idle:0,skipT:0,lastB:0,costB:0,rev:0,last:null,fr:0,gsF:-1,gsV:'',chunk:30000,budShow:16,budShowMin:90,slow:false,oft:0,uLast:0,lentoK:4,/* en un equipo lento, tras una postura en la CPU que tarda d, la siguiente espera lentoK·d (con 7 no mejoraba) */budPre:90,budCpu:40,inT:-1e9,cj:null,cjChunk:30000,fT:0,fMs:0,fN:0,noAO:false,cpuMs:0,cpuAt:0,domT:0,only:null,tch:null,
-  tol:0.0003,tolMax:0.0008,tolPeak:0.0018,tolSoft:0.0004,tolBone:0.00003,maxPoses:48,maxPosesSq:64,knExtra:16,tolN:12,maxBytes:0,split:2,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
+  tol:0.0003,tolMax:0.0008,tolPeak:0.0018,tolSoft:0.0004,tolBone:0.00003,maxPoses:48,maxPosesSq:64,knExtra:16,tolN:12,maxBytes:0,urg:0.001,split:2,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
 try{const q=new URLSearchParams(location.search);if(q.has('cpu'))KP.on=false;if(q.has('qa'))window.__kp=KP;}catch(e){}
 /* Paleta de portadoras: las piezas rígidas de portadoras distintas (cada vértebra, cada costilla) se dibujan juntas si comparten material. Cada vértice
    del grupo lleva en kpA el número de su portadora, (n,0,0,1), y el sombreador coge su matriz de aquí (tres filas por portadora). Sin esto, el
@@ -6442,6 +6448,10 @@ try{THREE.Object3D.prototype.kpU=new THREE.Vector4(0,0,0,0);}catch(e){}
 const KP_RIG=new THREE.Vector4(0,1,0,0);
 const kpOids=new WeakMap();let kpOidN=0;function kpOid(o){if(!o||typeof o!=='object')return String(o);let k=kpOids.get(o);if(!k)kpOids.set(o,k=++kpOidN);return k;}
 /* movimiento en curso: firma (si cambia, las claves no valen), parámetro y la función que da la postura de cualquier valor */
+const kpSqAt=f=>{let a=SQ_PH[1][0],b=SQ_PH[1][1];for(let i=0;i<30;i++){const m=(a+b)/2;if(sqFrac(m)<f)a=m;else b=m;}const p=f<=0?0:f>=1?50:(a+b)/2;
+    /* postura de esa profundidad sin tocar la animación: el solucionador parte siempre del mismo estado (sqCanon), igual que la animación */
+    const k=['p','cur','root','lastPitch','lv'],v=k.map(x=>SQ[x]),q0=body.quaternion.clone(),p0=body.position.clone();let A;
+    try{SQ.canon=true;SQ.lv=null;SQ.lastPitch=0;SQ.p=p;A=sqActive();A.root=SQ.root?{q:SQ.root.q.clone(),pos:SQ.root.pos.clone()}:null;}finally{SQ.canon=false;k.forEach((x,i)=>SQ[x]=v[i]);body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);}return A;};
 function kpCtx(){if(currentTab!=='mov'||contraction||clipArr.length||(typeof PHY!=='undefined'&&PHY.on))return null;
   /* pruebas clínicas y ejercicios: el parámetro es la fracción k del recorrido */
   if(typeof CT!=='undefined'&&CT.on)return CT.test?{id:'c|'+kpOid(CT.test)+'|'+romSide,s:CT.k,lo:0,hi:1,cyc:false,play:true,at:k=>ctAct(k).act}:null;
@@ -6451,10 +6461,7 @@ function kpCtx(){if(currentTab!=='mov'||contraction||clipArr.length||(typeof PHY
   if(gait.on){const pt=GAIT_P[gait.pat]||GAIT_P.normal;if(pt.warp)return {id:'g|'+gait.pat,s:gait.p,lo:0,hi:100,cyc:true,play:gait.play,at:s=>gxPose(false,((s%100)+100)%100)};
     return {id:'g|'+gait.pat+'|u',s:kpGU(gait.p),lo:0,hi:100,cyc:true,kn:2,play:gait.play,at:u=>gxPose(false,kpGUi(u))};}
   /* la sentadilla baja y sube por las mismas posturas: el parámetro es la profundidad (0–1), no el tiempo */
-  if(SQ.on)return {id:'s|'+SQ.depth+JSON.stringify(sqProf()),s:sqFrac(SQ.p),lo:0,hi:1,cyc:false,play:SQ.play,at:f=>{let a=SQ_PH[1][0],b=SQ_PH[1][1];for(let i=0;i<30;i++){const m=(a+b)/2;if(sqFrac(m)<f)a=m;else b=m;}const p=f<=0?0:f>=1?50:(a+b)/2;
-    /* postura de esa profundidad sin tocar la animación: el solucionador parte siempre del mismo estado (sqCanon), igual que la animación */
-    const k=['p','cur','root','lastPitch','lv'],v=k.map(x=>SQ[x]),q0=body.quaternion.clone(),p0=body.position.clone();let A;
-    try{SQ.canon=true;SQ.lv=null;SQ.lastPitch=0;SQ.p=p;A=sqActive();A.root=SQ.root?{q:SQ.root.q.clone(),pos:SQ.root.pos.clone()}:null;}finally{SQ.canon=false;k.forEach((x,i)=>SQ[x]=v[i]);body.quaternion.copy(q0);body.position.copy(p0);body.updateMatrixWorld(true);}return A;}};
+  if(SQ.on)return {id:'s|'+SQ.depth+JSON.stringify(sqProf()),s:sqFrac(SQ.p),lo:0,hi:1,cyc:false,play:SQ.play,at:kpSqAt};
   if(!curM||!(curM.max>0))return null;
   return {id:'r|'+kpOid(curJ)+'|'+kpOid(curM)+'|'+romSide,s:angle,lo:0,hi:curM.max,cyc:false,play:playing||(typeof AM!=='undefined'&&AM.on&&!!(AM.play||AM.tr))||(typeof EXP!=='undefined'&&EXP.on&&EXP.play),kn:kpRomKn(),at:s=>{const a0=angle;angle=s;try{const A=Object.entries(comps(s)).map(([k,cm])=>({k,jn:jname(k),q:qOf(jname(k),cm)}));A.rk=romRK(s);return A;}finally{angle=a0;}}};}
 /* en el rango articular del hombro la forma de los músculos se mezcla entre posturas fijas cada GX_RD grados (gxKnotsR): ahí la velocidad
@@ -6556,8 +6563,14 @@ function kpAdd(T,e,s,E,P,N,cache,H){if(e.rig&&e.K.length)return 0;const I=_km.co
     err=Math.sqrt(mx)*q;
     /* la normal: más de KP.tolN grados cuenta como un error de posición proporcional (con el doble, el tramo se parte) */
     if(N&&br.a.smN&&br.b.smN){smN=kpSampN(e,N,I);const ne=kpNErr(br.a.smN,br.b.smN,t,smN);if(ne>KP.tolN)err=Math.max(err,KP.tolPeak*ne/KP.tolN);}
+    if(KPW&&T.ini){const d=kpFull(e,P,I,br);if(d>0.001&&d>err)err=d;}
     if(err<=e.tol)return err;}
   const out=new Int16Array(e.n*4),cl=kpQuant(e,P,N,I,out);if(cl){KP.stats.clamp+=cl;(KP.stats.who=KP.stats.who||{})[e.m.userData.c.id]=e.set.k+' s='+s;}const key={s,a:kpAttr(T,out),sm,smN:N?smN||kpSampN(e,N,I):null,on:!KP.show||!e.K.length,full:!e.K.length&&!e.si?out:null/* hasta elegir las muestras (kpHot) */};let i=0;while(i<e.K.length&&e.K[i].s<s)i++;e.K.splice(i,0,key);if(!key.on)e.pend++;KP.stats.keys++;return err;}
+/* error de la interpolación en todos los vértices. En la espera inicial las claves aún están enteras en la memoria (no se han subido): con solo
+   las muestras no se veían las puntas de los tendones del pie (tibial posterior al despegar los dedos: 21 mm) */
+function kpFull(e,P,I,br){const A=br.a.a.array,B=br.b.a.array,t=br.t,q=e.q;if(!A||!B||!A.length||!B.length)return 0;let mx=0;const X=e.cx,Y=e.cy,Z=e.cz;
+  for(let i=0,j=0,n=e.n;i<n;i++,j+=4){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],dx=(A[j]+(B[j]-A[j])*t)*q+X-(I[0]*x+I[4]*y+I[8]*z+I[12]),dy=(A[j+1]+(B[j+1]-A[j+1])*t)*q+Y-(I[1]*x+I[5]*y+I[9]*z+I[13]),dz=(A[j+2]+(B[j+2]-A[j+2])*t)*q+Z-(I[2]*x+I[6]*y+I[10]*z+I[14]),d=dx*dx+dy*dy+dz*dz;if(d>mx)mx=d;}
+  return Math.sqrt(mx);}
 /* calcula la postura de s con el deform completo, sin dejar rastro en lo que se ve */
 function kpPoseCPU(T,s,fn){const A=kpSort(T.cx.at(s)),E=kpOps(A);
   const sv={sig:MUS_SIG,prev:MUS_PREV,hq:MUS_HQ,in:SHP_IN,shp:SHP,shq:SHP_HQ,gxlp:GXLP},nM=meshes.length,ver=new Int32Array(nM*2);for(let i=0;i<nM;i++){const g=meshes[i].geometry.attributes;ver[i*2]=g.position.version;ver[i*2+1]=g.normal?g.normal.version:0;}
@@ -6571,7 +6584,7 @@ function kpPoseCPU(T,s,fn){const A=kpSort(T.cx.at(s)),E=kpOps(A);
     for(let i=0;i<nM&&i<meshes.length;i++){const g=meshes[i].geometry.attributes;g.position.version=ver[i*2];if(g.normal)g.normal.version=ver[i*2+1];}
     KP.busy=false;}
   return r;}
-function kpNew(cx,gs){const T={id:cx.id,gs,cx,lo:cx.lo,hi:cx.hi,cyc:cx.cyc,P:[],es:[],em:new Map(),attrs:[],bytes:0,obs:[{E:[],c:new Map(),pos:new Map()}],cands:null,q:[],saltos:[],sid:new Map(),cpu:new Set(),done:false,ls:null,lt:0,born:performance.now(),err:0,errMax:0,hold:true,jumps:[],kinks:[],scan:{i:0,M:cx.cyc?400:200,v:[],d:[],dd:[],done:false}};
+function kpNew(cx,gs){const T={id:cx.id,gs,cx,lo:cx.lo,hi:cx.hi,cyc:cx.cyc,P:[],es:[],em:new Map(),attrs:[],bytes:0,obs:[{E:[],c:new Map(),pos:new Map()}],cands:null,q:[],saltos:[],us:new Map(),urgF:false,sid:new Map(),cpu:new Set(),done:false,ls:null,lt:0,born:performance.now(),err:0,errMax:0,hold:true,jumps:[],kinks:[],scan:{i:0,M:cx.cyc?400:200,v:[],d:[],dd:[],done:false}};
   const R=cx.hi-cx.lo;T.probe=cx.cyc?[cx.lo+R*0.37,cx.lo+R*0.71]:[cx.hi];/* la postura de sondeo deja calculados los pesos de todas las piezas: de ellos salen las portadoras posibles */T.first=cx.cyc?[0,0.5,0.25,0.75].map(f=>{const s=cx.lo+R*f;return cx.kn?Math.round(s/cx.kn)*cx.kn:s;}):[cx.hi,cx.lo,cx.lo+R*0.5,cx.lo+R*0.002];/* justo después del reposo: al empezar a moverse, deform cambia de golpe algunas piezas (entra el grafo elástico); así el salto queda en ese primer tramo mínimo, como en el cálculo directo */return T;}
 /* ── Cálculo de una postura por trozos ──
    deform se llama varias veces con KP.only = unas pocas piezas: cada trozo dura unos milisegundos y entre trozos se dibuja.
@@ -6586,18 +6599,44 @@ function kpRV(A){const o=new Map();for(const a of A){const q=a.q;if(!q)continue;
 function kpRVd(A,B){let mx=0;for(const [k,a] of A){const b=B.get(k)||[0,0,0];mx=Math.max(mx,Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]));}for(const [k,b] of B)if(!A.has(k))mx=Math.max(mx,Math.abs(b[0]),Math.abs(b[1]),Math.abs(b[2]));return mx;}
 function kpRVd2(A,B,C){let mx=0;for(const [k,b] of B){const a=A.get(k)||[0,0,0],c=C.get(k)||[0,0,0];mx=Math.max(mx,Math.abs(a[0]-2*b[0]+c[0]),Math.abs(a[1]-2*b[1]+c[1]),Math.abs(a[2]-2*b[2]+c[2]));}return mx;}
 /* también los codos (la velocidad de un giro cambia de golpe: el ritmo escapulohumeral por tramos): una clave en el codo */
-function kpScanStep(T,budget){const S=T.scan,cx=T.cx,R=T.hi-T.lo,t0=performance.now(),M=S.M,at=s=>kpRV(kpSort(cx.at(s)));
+/* saltos y codos ya encontrados de cada movimiento (solo dependen de los giros) */
+const KP_SC={};
+function kpScanStep(T,budget){const c=KP_SC[T.id+BODY];if(c){T.first.push(...c.a);T.jumps=c.j.slice();T.kinks=c.k.slice();T.scan.done=true;return true;}
+  const S=T.scan,cx=T.cx,R=T.hi-T.lo,t0=performance.now(),M=S.M,at=s=>kpRV(kpSort(cx.at(s)));
   while(S.i<=M){const s=cx.lo+R*S.i/M,v=S.v;v.push(at(Math.min(s,cx.hi-(cx.cyc?1e-9:0))));const L=v.length;if(L>1)S.d.push(kpRVd(v[L-2],v[L-1]));if(L>2)S.dd.push(kpRVd2(v[L-3],v[L-2],v[L-1]));if(L>3)v[L-4]=null;S.i++;if(performance.now()-t0>budget||kpYield())return false;}
   const d=S.d,dd=S.dd,J=[];for(let i=0;i<d.length;i++){const nb=Math.max(i>0?d[i-1]:0,i+1<d.length?d[i+1]:0,0.02);if(d[i]>0.3&&d[i]>2.5*nb)J.push(i);}
   for(const i of J.slice(0,8)){let a=cx.lo+R*i/M,b=cx.lo+R*(i+1)/M,va=at(a),vb=at(b);for(let k=0;k<20;k++){const m=(a+b)/2,vm=at(m);if(kpRVd(va,vm)>=kpRVd(vm,vb)){b=m;vb=vm;}else{a=m;va=vm;}}T.first.push(a,b);T.jumps.push(+a.toFixed(6));}
   const Kk=[],g=j=>j>=0&&j<dd.length?dd[j]:0;for(let j=0;j<dd.length;j++){const c=dd[j],ce=j+1;if(c<=0.05||c<g(j-1)||c<g(j+1)||c<=4*Math.max(g(j-2),g(j+2),0.005))continue;if(J.some(i=>ce===i||ce===i+1))continue;Kk.push([c,ce]);}
   for(const [,ce] of Kk.sort((x,y)=>y[0]-x[0]).slice(0,8)){const s=cx.lo+R*ce/M;if(!T.first.some(x=>Math.abs(x-s)<1e-9)){T.first.push(s);T.kinks.push(+s.toFixed(4));}}
-  S.done=true;S.v=null;S.d=null;S.dd=null;return true;}
+  S.done=true;S.v=null;S.d=null;S.dd=null;KP_SC[T.id+BODY]={a:T.first.slice(T.first.length-T.jumps.length*2-T.kinks.length),j:T.jumps.slice(),k:T.kinks.slice()};return true;}
 /* tope de posturas: 48; en la marcha, una en cada nudo y KP.knExtra más (antes, 96 y 48 más los nudos: con los saltos y el ruido del
    cálculo directo quitados en su origen ya no hacen falta). En el rango del hombro los nudos caben en las 48 */
 function kpMaxP(T){return T.cx.kn&&T.cyc?(T.hi-T.lo)/T.cx.kn+KP.knExtra:T.id[0]==='s'?KP.maxPosesSq:KP.maxPoses;}/* sentadilla: 64 (con 48, según el orden en que se parten los tramos, el gemelo quedaba a 5,9 mm) */
-function kpJobNew(T){let s,kind='k',iv=null;if(T.scan&&!T.scan.done)kpScanStep(T,1e9);
-  if(T.probe.length){s=T.probe.shift();kind='p';}else if(T.first.length)s=T.first.shift();
+/* ── Arranque: qué falta para poder enseñar el movimiento ──
+   Con las primeras posturas (cuatro en la marcha) la pierna que oscila quedaba a varios centímetros de su sitio: tiras de músculo o tendones de
+   los dedos en el aire durante dos ciclos. Antes de enseñarlo se parten los tramos en los que alguna pieza puede apartarse más de KP.urg, y
+   cada postura se calcula solo para las piezas que la necesitan. Cada pieza lleva la lista de sus tramos (e.ui) con el error que se espera en
+   ellos. Después, el afinado de siempre recorre todas las piezas y se salta las que ya tienen esa postura */
+function kpNote(T,e,s,er){if(e.rig)return;const R=T.hi-T.lo,k=er===Infinity||!T.ini&&(er>0.0005||restSph(e.m).center.y<1.05)?Infinity:er/KP.split/* con las primeras posturas, solo se da por buena la pieza del tronco o del brazo que casi no se deforma: en la pierna, el pie apoya y despega entre ellas */,U=e.ui;
+  if(!U){e.ui=T.cyc?[{a:s,b:s+R,k:Infinity}]:[];e.u0=e.u1=s;return;}
+  if(!T.cyc){if(s<e.u0){U.push({a:s,b:e.u0,k:Infinity});e.u0=s;return;}if(s>e.u1){U.push({a:e.u1,b:s,k:Infinity});e.u1=s;return;}}
+  for(const v of U)for(const x of T.cyc?[s,s+R]:[s])if(x>v.a+1e-9&&x<v.b-1e-9){U.push({a:x,b:v.b,k});v.b=x;v.k=k;return;}}
+const kpNoted=(T,e,s)=>{const R=T.hi-T.lo,q=x=>Math.abs(x)<1e-9;return !!e.ui&&(T.cyc?e.ui.some(v=>q(v.a-s)||q(v.b-s)||q(v.a-s-R)||q(v.b-s-R)):q(e.u0-s)||q(e.u1-s)||e.ui.some(v=>q(v.a-s)||q(v.b-s)));};
+/* la siguiente postura urgente y las piezas que la necesitan; nada si ya se puede enseñar */
+function kpUrgNext(T){if(T.urgF)return null;
+  /* en la sentadilla, el tronco y los brazos sí necesitan los codos: el pectoral cambia y vuelve entre dos posturas que parecen iguales (18 mm) */
+  while(T.uk&&T.uk.length){const s=T.uk.shift(),L=new Set();for(const e of T.es)if(!e.rig&&restSph(e.m).center.y>=1.05)L.add(e.m);if(L.size)return {s,L};}
+  const R=T.hi-T.lo,kn=T.cx.kn||0,mn=kn?kn*1.01:R/64,M=new Map();
+  for(const e of T.es)if(!e.rig&&e.ui)for(const v of e.ui){if(!(v.k>KP.urg)||v.b-v.a<=mn)continue;const q=v.a.toFixed(6)+'|'+v.b.toFixed(6),o=M.get(q);if(o){if(v.k>o.k)o.k=v.k;o.L.push(e);}else M.set(q,{a:v.a,b:v.b,k:v.k,L:[e]});}
+  let w=null;for(const o of M.values())if(!w||(o.k===w.k?o.b-o.a>w.b-w.a:o.k>w.k))w=o;
+  if(!w||T.bytes>=KP.maxBytes){T.urgF=true;return null;}
+  let s=(w.a+w.b)/2;if(kn){const k=Math.round(s/kn)*kn;if(k>w.a+1e-9&&k<w.b-1e-9)s=k;}if(T.cyc&&s>=T.hi-1e-9)s-=R;
+  const L=new Set();for(const o of M.values())if([s,s+R].some((x,i)=>(!i||T.cyc)&&x>o.a+1e-9&&x<o.b-1e-9))for(const e of o.L)L.add(e.m);return {s,L};}
+const kpListo=T=>T.done||!T.probe.length&&!T.first.length&&T.urgF;
+function kpJobNew(T){let s,kind='k',iv=null,urg=null;if(T.scan&&!T.scan.done)kpScanStep(T,1e9);
+  /* los codos de los giros se dejan para después de enseñar el movimiento: antes, solo lo que hace falta para verlo bien (los saltos, sí) */
+  if(KPW&&!T.late&&!T.P.length){T.late=T.first.splice(4+T.jumps.length*2);T.uk=T.cyc?[]:T.late.slice();}
+  if(T.probe.length){s=T.probe.shift();kind='p';}else if(T.first.length)s=T.first.shift();else if(KPW&&(urg=kpUrgNext(T))){s=urg.s;kind='u';}else if(KPW)return null;/* listo: lo siguiente es enseñarlo */else if(T.late&&T.late.length)s=T.late.shift();
   else{/* claves progresivas: primero se afina lo que se está viendo. Los tramos que contienen la postura de ahora (o están a menos de un 8 % del
     recorrido) pasan delante con su error multiplicado por 4; el resto sigue por error */const vis=iv0=>{if(T.ls==null||T.P.length>=kpMaxP(T)*0.6)return 1;/* cerca del tope, solo el error: si no, el tope deja sin partir tramos con más error (gemelo de la sentadilla, 5,9 mm) */const R=T.hi-T.lo;let d=0;const x=T.ls;if(x<iv0.a||x>iv0.b){d=Math.min(Math.abs(x-iv0.a),Math.abs(x-iv0.b));if(T.cyc)d=Math.min(d,R-d);}return d<=R*0.08?4:1;};
     for(const v of T.q)v.pr=v.est*vis(v);T.q.sort((a,b)=>a.pr===b.pr?0:b.pr-a.pr);iv=T.q.shift();const kn=T.cx.kn,cap=T.P.length>=kpMaxP(T),kIn=v=>{const k=Math.ceil((v.a+1e-9)/kn)*kn;return k<v.b-1e-9?k:null;};
@@ -6607,13 +6646,14 @@ function kpJobNew(T){let s,kind='k',iv=null;if(T.scan&&!T.scan.done)kpScanStep(T
     if(!iv||T.bytes>=KP.maxBytes||cap&&forz===null){kpDone(T);return null;}s=(iv.a+iv.b)/2;
     /* con nudos (marcha), se parte en el nudo más cercano al centro si cae en la mitad central del tramo: en los nudos la velocidad de los ángulos cambia */
     if(forz!==null){const c=Math.round(s/kn)*kn;s=c>iv.a+1e-9&&c<iv.b-1e-9?c:forz;}else if(kn){const k=Math.round(s/kn)*kn,w=iv.b-iv.a;if(k>iv.a+w*0.25&&k<iv.b-w*0.25)s=k;}}
-  if(kind==='k'&&!T.cands)T.cands=kpCands();
+  if(kind==='k'&&!T.cands)T.cands=kpCands();const ya=kind==='k'&&T.us.get(s);let dq=false;
   const A=kpSort(T.cx.at(s)),E=kpOps(A),dep=E.some(o=>/^shoulder_/.test(o.jn)&&o.ang>0.45),L=[],D=[];
   for(const m of meshes){if(!visibleDeep(m))continue;const e=T.em.get(m),c=m.userData.c;if(e===null)continue;/* sigue en la CPU */
-    if(dep&&c&&(LH_MUS.test(c.en)||(/oseo/.test(m.userData.sys||'')&&LH_BONE.test(c.en)))){D.push(m);continue;}
-    if(e&&e.rig&&kind==='k')continue;L.push(m);}
+    if(dep&&c&&(LH_MUS.test(c.en)||(/oseo/.test(m.userData.sys||'')&&LH_BONE.test(c.en)))){D.push(m);if(urg&&urg.L.has(m))dq=true;continue;}
+    if(e&&e.rig&&kind!=='p'||urg&&!urg.L.has(m)||ya&&e&&kpNoted(T,e,s))continue;L.push(m);}
+  if(urg&&!dq)D.length=0;
   kpWarm(A);
-  return T.job={s,kind,iv,A,E,cache:new Map(),H:new Uint32Array(101),mx:0,L,D:D.length?D:null,i:0,obs:null,pos:kind==='p'?new Map():null,ms:0};}
+  return T.job={s,kind,iv,A,E,cache:new Map(),H:ya?ya.H.slice():new Uint32Array(101),mx:ya?ya.mx:0,L,D:D.length?D:null,i:0,obs:null,pos:kind==='p'?new Map():null,ms:0};}
 function kpChunk(T,J,ch){const only=new Set(ch),keep=!KP.show&&!KP.bad,snap=keep?ch.map(m=>{const g=m.geometry;return [g.attributes.position.array.slice(),g.attributes.normal.array.slice(),g.boundingSphere?g.boundingSphere.clone():null];}):null;
   const ver=ch.map(m=>{const g=m.geometry.attributes;return [g.position.version,g.normal?g.normal.version:0];}),sv={sig:MUS_SIG,prev:MUS_PREV,hq:MUS_HQ,in:SHP_IN,shp:SHP,shq:SHP_HQ,gxlp:GXLP};
   KP.busy=true;KP.only=only;const tch=KP.tch=new Set();SHP=null;SHP_IN=true;MUS_HQ=true;
@@ -6622,14 +6662,15 @@ function kpChunk(T,J,ch){const only=new Set(ch),keep=!KP.show&&!KP.bad,snap=keep
     else{const nu=[];for(const m of tch)if(!T.em.has(m))nu.push(m);
       if(nu.length){/* piezas nuevas: la postura de ahora también cuenta para elegir su portadora; en las posturas anteriores estaban en reposo */
         if(!J.obs){J.obs={E:J.E,c:J.cache,pos:new Map()};T.obs.push(J.obs);}for(const m of nu)J.obs.pos.set(m,kpSamp(m.geometry.attributes.position.array,Math.min(12,m.geometry.attributes.position.count)));
-        for(const m of nu){const e=kpEntry(T,m),u=m.userData;if(u.rest)for(const q of T.P)kpAdd(T,e,q.s,q.E,u.rest,u.restN,q.c);}}
-      for(const m of ch){const e=T.em.get(m);if(!e)continue;const u=m.userData,g=e.geo.attributes,on=tch.has(m),er=kpAdd(T,e,J.s,J.E,on?g.position.array:(u.rest||g.position.array),on?g.normal.array:(u.restN||g.normal.array),J.cache,J.H);if(er!==Infinity&&er>J.mx)J.mx=er;}}
+        for(const m of nu){const e=kpEntry(T,m),u=m.userData;if(u.rest)for(const q of T.P)kpNote(T,e,q.s,kpAdd(T,e,q.s,q.E,u.rest,u.restN,q.c));}}
+      for(const m of ch){const e=T.em.get(m);if(!e)continue;const u=m.userData,g=e.geo.attributes,on=tch.has(m),er=kpAdd(T,e,J.s,J.E,on?g.position.array:(u.rest||g.position.array),on?g.normal.array:(u.restN||g.normal.array),J.cache,J.H);if(er!==Infinity&&er>J.mx)J.mx=er;if(!T.done)kpNote(T,e,J.s,er);}}
   }finally{KP.only=null;KP.tch=null;KP.busy=false;MUS_HQ=sv.hq;SHP_IN=sv.in;SHP=sv.shp;SHP_HQ=sv.shq;GXLP=sv.gxlp;MUS_SIG=sv.sig;MUS_PREV=sv.prev;
     if(snap)ch.forEach((m,k)=>{const g=m.geometry,s=snap[k];g.attributes.position.array.set(s[0]);g.attributes.normal.array.set(s[1]);if(s[2])g.boundingSphere=s[2];});
     else{KP.bad=true;for(const m of tch){deformed.add(m);/* el próximo deform normal las recoloca o las devuelve al reposo */if(m.userData.kpS===2&&m.userData.rest){const A=m.geometry.attributes;A.position.array.set(m.userData.rest);A.normal.array.set(m.userData.restN);}}}
     ch.forEach((m,k)=>{const g=m.geometry.attributes;g.position.version=ver[k][0];if(g.normal)g.normal.version=ver[k][1];});}}
 function kpJobEnd(T,J){T.job=null;KP.stats.builds++;KP.stats.ms+=J.ms;KP.costB=J.ms;KP.lastB=performance.now();
   if(J.kind==='p'){T.obs.push({E:J.E,c:new Map(),pos:J.pos});return;}
+  if(J.kind==='u'){T.us.set(J.s,{H:J.H,mx:J.mx});return;}
   T.P.push({s:J.s,E:J.E,c:J.cache});const H=J.H,iv=J.iv;let tot=0;for(let i=0;i<101;i++)tot+=H[i];let acc=0,p=0,p4=0;for(let i=100;i>=0;i--){acc+=H[i];if(!p4&&acc>tot*0.0001)p4=(i+1)/20000;if(acc>tot*0.001){p=(i+1)/20000;break;}}
   const r={max:J.mx,p999:tot?p:0,p9999:tot?(p4||p):0};
   if(iv){const m=Math.max(r.p999/KP.tol,r.p9999/KP.tolMax,r.max/KP.tolPeak),est=m/KP.split;/* KP.split: cuánto se espera que baje el error al partir. Con 4 (movimiento suave) se escapaban los codos de la deformación (gemelo de la mujer en la sentadilla, f≈0,53: 5,4 mm); en un codo baja a la mitad *//* el máximo (de las muestras de cada pieza) también cuenta: con solo los percentiles quedaban puntos a 4–6 mm en la marcha. Donde el propio cálculo directo salta, partir no lo baja y se para (salto) */T.err=Math.max(T.err,r.p999);T.errMax=Math.max(T.errMax,r.max);
@@ -6639,7 +6680,8 @@ function kpJobEnd(T,J){T.job=null;KP.stats.builds++;KP.stats.ms+=J.ms;KP.costB=J
     const kn=T.cx.kn,nud=kn&&Math.floor((iv.b-1e-9)/kn)>Math.floor((iv.a+1e-9)/kn)&&(iv.b-iv.a)>kn*0.75;
     if((est>1||nud)&&!salto&&(iv.b-iv.a)/2>(T.hi-T.lo)/300){const e2=nud?Math.max(est,1):est;const kq=(a,b)=>{const k=kn&&Math.floor((b-1e-9)/kn)>Math.floor((a+1e-9)/kn);return est>1||k;};
       if(kq(iv.a,J.s))T.q.push({a:iv.a,b:J.s,est:e2,pe:m,nc});if(kq(J.s,iv.b))T.q.push({a:J.s,b:iv.b,est:e2,pe:m,nc});}}
-  else if(!T.first.length){kpHotAll(T);kpLivePick(T);/* los huesos y áreas de inserción que no han necesitado más que una clave son rígidos: no se recalculan */for(const e of T.es)if(e.K.length===1&&e.tol===KP.tolBone&&kpIsRest(e))e.rig=true;
+  else if(!T.first.length){if(!T.ini)kpHotAll(T);T.ini=true;kpLivePick(T);/* los huesos y áreas de inserción que no han necesitado más que una clave son rígidos: no se recalculan */for(const e of T.es)if(e.K.length===1&&e.tol===KP.tolBone&&kpIsRest(e))e.rig=true;
+    if(T.late&&T.late.length)return;
     const K=T.P.map(q=>q.s).sort((a,b)=>a-b);for(let i=0;i+1<K.length;i++)T.q.push({a:K[i],b:K[i+1],est:Infinity});if(T.cyc)T.q.push({a:K[K.length-1],b:K[0]+(T.hi-T.lo),est:Infinity});}
   if(!T.first.length&&!T.q.length)kpDone(T);}
 /* terminado: las piezas que no han necesitado más que una clave se tratan como rígidas (sin búfer, y agrupables) */
@@ -6659,7 +6701,7 @@ function kpJobStep(T,budget){const J=T.job,t0=performance.now();
 function kpBuild(T){if(!T.job&&!kpJobNew(T))return;kpJobStep(T,1e9);}
 /* huesos y áreas de inserción pequeños que no se mueven como un sólido con ninguna portadora (la rótula se desliza por su tabla):
    en vez de interpolarlos, se calculan en la CPU en cada fotograma con deform, solo ellos. Así ningún hueso se interpola */
-function kpLivePick(T){let nv=0;const L=T.es.filter(e=>e.K.length>2&&e.n<=4000&&(BS(e.m.userData.sys)==='oseo'||e.m.userData.sys==='insercion')).sort((a,b)=>a.n-b.n);
+function kpLivePick(T){let nv=0;for(const m of T.cpu)nv+=m.geometry.attributes.position.count;const L=T.es.filter(e=>e.K.length>2&&e.n<=4000&&(BS(e.m.userData.sys)==='oseo'||e.m.userData.sys==='insercion')).sort((a,b)=>a.n-b.n);
   for(const e of L){if(nv+e.n>6000)break;nv+=e.n;T.cpu.add(e.m);T.em.set(e.m,null);T.es.splice(T.es.indexOf(e),1);const m=e.m;if(m.userData.kpS){const g=e.geo;if(g.attributes.kpA)g.deleteAttribute('kpA');if(g.attributes.kpB)g.deleteAttribute('kpB');m.matrixAutoUpdate=e.auto;if(m.userData.kpS===1)m.frustumCulled=e.cull;m.kpU.set(0,0,0,0);m.userData.kpS=0;m.userData.kpC=null;m.updateMatrix();m.matrixWorldNeedsUpdate=true;KP.dirty.add(m);}}}
 function kpLive(T,A){if(!T.cpu.size)return;const sv={sig:MUS_SIG,prev:MUS_PREV,hq:MUS_HQ,in:SHP_IN,shp:SHP,shq:SHP_HQ,gxlp:GXLP};KP.busy=true;KP.only=T.cpu;SHP=null;SHP_IN=true;MUS_HQ=true;
   try{deform(A);}finally{KP.only=null;KP.busy=false;MUS_HQ=sv.hq;SHP_IN=sv.in;SHP=sv.shp;SHP_HQ=sv.shq;GXLP=sv.gxlp;MUS_SIG=sv.sig;MUS_PREV=sv.prev;}}
@@ -6672,19 +6714,26 @@ function kpFreeTick(){const B=KP_BIN;if(!B||!B.pend||!B.pend.length)return;if(B.
   const g=B.geometry;for(let i=0;i<B.pend.length;i++)g.setAttribute('k'+i,B.pend[i]);B.pend=[];g.dispose();const n=new THREE.BufferGeometry();n.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));B.geometry=n;}
 /* pérdida del contexto WebGL: las claves ya subidas no conservan sus datos en la CPU (kpAttr), así que no se pueden volver a subir; se
    descartan (también las que esperan a liberarse en KP_BIN) y se calculan otra vez. Al recuperarlo se descarta lo hecho mientras tanto */
-function kpLost(){try{kpDrop();if(KP_BIN){KP_BIN.pend=[];KP_BIN.geometry=new THREE.BufferGeometry();KP_BIN.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));}}catch(e){console.warn('kp',e);}DRAW.force=true;}
+function kpLost(){try{kpOldDrop();kpDrop();if(KP_BIN){KP_BIN.pend=[];KP_BIN.geometry=new THREE.BufferGeometry();KP_BIN.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));}}catch(e){console.warn('kp',e);}DRAW.force=true;}
 try{renderer.domElement.addEventListener('webglcontextlost',kpLost);renderer.domElement.addEventListener('webglcontextrestored',kpLost);}catch(e){}
+/* al salir de la marcha o de la sentadilla, sus posturas se guardan un minuto (solo en ordenador): si se vuelve a entrar, empieza en el acto */
+function kpStash(){const T=KP.trk;if(!T)return;if(isPhone()||!/^[gs]\|/.test(T.id)||!kpListo(T)||T.gs!==kpGlobalSig())return kpDrop();if(KP.show===T)kpHide();const J=T.job;T.job=null;if(J&&J.kind==='k'){if(J.iv)T.q.unshift(J.iv);else(T.late=T.late||[]).unshift(J.s);}
+  kpOldDrop();KP.trk=null;KP.old=T;KP.oldT=performance.now();}
+function kpUnstash(id,gs){const T=KP.old;if(!T)return false;if(T.id!==id||T.gs!==gs)return false;kpDrop();KP_ND.clear();KP_NDt=null;KP.old=null;KP.trk=T;return true;}
+function kpOldDrop(){const T=KP.old;if(!T)return;KP.old=null;const a=KP.trk;KP.trk=T;kpDrop();KP.trk=a;}
 function kpDrop(){const T=KP.trk;if(!T)return;KP_ND.clear();KP_NDt=null;T.job=null;if(KP.show===T)kpHide();KP.trk=null;KP.stats.drops++;kpFree(T.attrs);T.attrs=[];T.P=[];T.es=[];T.em=new Map();T.obs=[];}
 function kpPrepOK(A){try{if(!gxCan()||GXH||SHP)return false;const cy=gxCyc();return gxTags(A).every(t=>gxReady(t,cy));}catch(e){return false;}}
 function kpBudget(){if(KP.maxBytes)return KP.maxBytes;const ph=typeof isPhone==='function'&&isPhone(),dm=navigator.deviceMemory||4;return KP.maxBytes=(ph?(dm>=6?96:dm>=4?64:40):128)*1048576;}/* la marcha necesita unos 80 MB para quedar dentro de los límites de posturas.js */
-function kpReady(T,s){const n=T.P.length;if(n<(T.cyc?4:2))return false;if(T.cyc)return true;let lo=Infinity,hi=-Infinity;for(const p of T.P){if(p.s<lo)lo=p.s;if(p.s>hi)hi=p.s;}return s>=lo-1e-9&&s<=hi+1e-9;}
+function kpReady(T,s){if(KPW)return kpListo(T);const n=T.P.length;if(n<(T.cyc?4:2))return false;if(T.cyc)return true;let lo=Infinity,hi=-Infinity;for(const p of T.P){if(p.s<lo)lo=p.s;if(p.s>hi)hi=p.s;}return s>=lo-1e-9&&s<=hi+1e-9;}
 /* ¿se puede dibujar esta postura con las claves? Si se puede, la coloca y devuelve true (applyPose no llama a deform) */
 function kpPose(active){if(!KP.ok||!KP.on||KP.hold||KP.busy)return false;let cx=null;try{cx=kpCtx();}catch(e){}
   if(!cx||!active.length)return false;
-  const gs=kpGlobalSig(),now=performance.now();let T=KP.trk;if(T&&(T.id!==cx.id||T.gs!==gs)){kpDrop();T=null;}if(!T){T=KP.trk=kpNew(cx,gs);kpBudget();}T.cx=cx;T.live=now;
+  const gs=kpGlobalSig(),now=performance.now();let T=KP.trk;if(T&&(T.id!==cx.id||T.gs!==gs)){kpStash();T=null;}if(!T&&kpUnstash(cx.id,gs))T=KP.trk;if(!T){T=KP.trk=kpNew(cx,gs);kpBudget();}T.cx=cx;T.live=now;
   /* se dibuja con las claves mientras el parámetro cambia; también en las pausas de una animación en marcha (fondo de la sentadilla, final del rango) */
-  const mv=(T.ls!=null&&cx.s!==T.ls&&now-T.lt<Math.max(600,KP.cpuMs*3))||(cx.play&&KP.show===T);if(cx.s!==T.ls){T.ls=cx.s;T.lt=now;}
-  if(!mv)return false;
+  const mv=(T.ls!=null&&cx.s!==T.ls&&now-T.lt<Math.max(600,KP.cpuMs*3))||(cx.play&&(KP.show===T||(gait.on||SQ.on)&&!CT.on&&kpListo(T)));if(cx.s!==T.ls){T.ls=cx.s;T.lt=now;}
+  /* empezando la marcha o la sentadilla (KPW): el parámetro está quieto en el principio y no se colocan posturas de la CPU a la vista */
+  if(KPW&&cx.play){if(!kpPrepOK(active)){gxLater(active);return 2;}if(!kpListo(T))return 2;}
+  else if(!mv)return false;
   /* en un equipo lento (cada postura en la CPU tarda más de 60 ms), mientras se preparan los datos o faltan las primeras claves se coloca una postura de cada cinco partes del tiempo: el resto es para la preparación y las claves, que así terminan mucho antes */
   const lento=KP.cpuMs>60&&now-KP.cpuAt<KP.cpuMs*(cx.play?KP.lentoK:1.5)&&!GXH;/* si lo mueve la persona (deslizador), menos espera */
   if(!kpPrepOK(active))return lento&&!SHP?2:false;
@@ -6770,10 +6819,12 @@ try{for(const t of ['pointerdown','touchstart','keydown'])addEventListener(t,()=
    versión no cambia y la tarjeta gráfica sigue dibujando la postura anterior; al terminar se suben todas las piezas a la vez. Si se abandona,
    también se suben (kpCpuDrop), para que la tarjeta no se quede con otra forma que la CPU. Si llega otra postura, se termina la que va y luego se coloca la última. Solo con la animación en marcha: una postura pedida con el movimiento parado se coloca entera y en el acto (pruebas, deslizador soltado) */
 function kpCpuWant(){return KP.ok&&KP.on&&!MUS_HQ&&!KP.busy&&!KP.show&&currentTab==='mov'&&(!KP.trk||!KP.trk.done&&!kpReady(KP.trk,KP.trk.ls==null?KP.trk.lo:KP.trk.ls));}
-function kpCpuStart(A,fin){if(KP.cj){KP.cj.next=[A,fin];return;}kpWarm(A);
+function kpCpuStart(A,fin,rz){/* el cuerpo entero (pelvis, inclinación) cambia con las piezas, al terminar: antes se inclinaba en bloque con la postura anterior */
+  if(rz){const q=body.quaternion.clone(),p=body.position.clone(),f0=fin;body.quaternion.copy(rz[0]);body.position.copy(rz[1]);body.updateMatrixWorld(true);fin=()=>{body.quaternion.copy(q);body.position.copy(p);body.updateMatrixWorld(true);f0&&f0();};}
+  if(KP.cj){KP.cj.next=[A,fin];return;}kpWarm(A);
   const L=[],D=[],B=[],dep=A.some(a=>/^shoulder_/.test(a.jn));for(const m of meshes){if(!visibleDeep(m))continue;const c=m.userData.c;if(dep&&c&&(LH_MUS.test(c.en)||(/oseo/.test(m.userData.sys||'')&&LH_BONE.test(c.en)))){D.push(m);continue;}(BS(m.userData.sys)==='oseo'?B:L).push(m);}
   KP.cj={A,fin,L:[...B,...L],D:D.length?D:null,i:0,tch:new Set(),next:null,ms:0};}
-function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(KP.show||!kpCpuWant()){/* ya se dibuja con las claves (al parar, kpSync coloca la postura en la CPU) o ya no toca: se abandona */kpCpuDrop();return;}
+function kpCpuStep(budget){const J=KP.cj,t0=performance.now();if(SHP&&!KP.show)return;/* la transición entre dos formas (shpPut) escribe en las mismas mallas: primero termina ella */if(KP.show||!kpCpuWant()){/* ya se dibuja con las claves (al parar, kpSync coloca la postura en la CPU) o ya no toca: se abandona */kpCpuDrop();return;}
   try{for(;;){let ch;if(J.D){ch=J.D;J.D=null;}else{ch=[];let nv=0;while(J.i<J.L.length&&nv<KP.cjChunk){const m=J.L[J.i++];ch.push(m);nv+=m.geometry.attributes.position.count;}}
       if(ch.length){const c0=performance.now(),pv=MUS_PREV,V=ch.map(m=>{const g=m.geometry.attributes;return [g.position.version,g.normal?g.normal.version:0];});KP.only=new Set(ch);KP.tch=J.tch;MUS_PREV='\u0000';/* que no la tome por una postura repetida (cálculo completo) */
         try{deform(J.A);}finally{KP.only=null;KP.tch=null;/* la tarjeta gráfica sigue con la postura anterior hasta el final */ch.forEach((m,k)=>{const g=m.geometry.attributes;g.position.version=V[k][0];if(g.normal)g.normal.version=V[k][1];});}const sg=MUS_SIG;MUS_PREV=pv;J.sig=sg;
@@ -6796,17 +6847,66 @@ function kpShowBud(min){if(!KP.slow)return min;/* equipo rápido: como en 008083
    (marcha 936 ms de p95 frente a 352) */
 const KP_DM=(()=>{try{const d=navigator.deviceMemory;return d>0&&d<=4;}catch(e){return false;}})();
 function kpTick(now){const t0=performance.now(),dt=now-(KP.lf||now);KP.lf=now;if(dt>0&&dt<1000){KP.ft=KP.ft?KP.ft*0.8+dt*0.2:dt;if(!GXW||!GXW.want.length&&!GXH){const r=Math.max(0,dt-(KP.uLast||0));KP.oft=KP.oft?KP.oft*0.8+r*0.2:r;}KP.slow=KP_DM||(KP.slow?KP.oft>28:KP.oft>33);}try{kpTick0(now);}finally{KP.uLast=performance.now()-t0;KP.used=(KP.used||0)*0.8+KP.uLast*0.2;}}
-function kpTick0(now){KP.fr++;kpFreeTick();if(KP.wg&&!KP.busy){if(kpWarmStep(kpBud(now,KP.show?Math.max(KP.budCpu,kpShowBud(KP.budShow)):KP.budCpu)))return;}/* con las claves a la vista, las posturas fijas que necesita la siguiente clave tienen el mismo tiempo que las claves */if(KP.cj&&(KP.fr%4===0||!KP.trk||KP.trk.done)){kpCpuStep(kpBud(now,KP.budCpu));return;}/* uno de cada cuatro fotogramas para la postura por trozos y el resto para la preparación y las claves (con uno de cada dos, la sentadilla a ×6 tardaba 53 s en empezar las claves) */const T=KP.trk;if(!T||!KP.ok||!KP.on)return;if(now-T.live>3000){if(!T.job){if(!KP.show&&!KP.keep&&now-T.live>(typeof isPhone==='function'&&isPhone()?8000:20000))kpDrop();/* el movimiento se ha dejado: se liberan sus claves */return;}}
+function kpTick0(now){KP.fr++;kpFreeTick();if(KP.old&&(now-KP.oldT>60000||KP.old.gs!==kpGlobalSig()))kpOldDrop();if(KPW)kpWaitTick(now);if(KP.wg&&!KP.busy){if(kpWarmStep(kpBud(now,KP.show?Math.max(KP.budCpu,kpShowBud(KP.budShow)):KPW?KP.budPre:KP.budCpu)))return;}/* con las claves a la vista, las posturas fijas que necesita la siguiente clave tienen el mismo tiempo que las claves */if(KP.cj&&(KP.fr%4===0||!KP.trk||KP.trk.done)){kpCpuStep(kpBud(now,KP.budCpu));return;}/* uno de cada cuatro fotogramas para la postura por trozos y el resto para la preparación y las claves (con uno de cada dos, la sentadilla a ×6 tardaba 53 s en empezar las claves) */const T=KP.trk;if(!T||!KP.ok||!KP.on)return;if(now-T.live>3000){if(!T.job){if(!KP.show&&!KP.keep&&now-T.live>(typeof isPhone==='function'&&isPhone()?8000:20000))kpDrop();/* el movimiento se ha dejado: se liberan sus claves */return;}}
   if(T.done||KP.busy)return;
   /* si una clave termina pronto, la siguiente empieza en el mismo fotograma con lo que queda (antes se perdía el resto: unos 3 s de la sentadilla a ×4) */
-  const B=kpBud(now,KP.show?kpShowBud(T.P.length<12?KP.budShow*2.5:KP.budShow):KP.budPre),t0=performance.now();
-  for(let it=0;it<4;it++){
-  if(!T.job){if(now-T.born<250)return;let A=null;try{A=kpSort(T.cx.at(T.ls==null?T.lo:T.ls));}catch(e){return;}if(!kpPrepOK(A)||kpGlobalSig()!==T.gs)return;
+  const B=kpBud(now,KP.show?kpShowBud(T.P.length<12?KP.budShow*2.5:KP.budShow):KPW&&!KP.slow?150:KP.budPre),t0=performance.now();
+  for(let it=0;it<(KPW?24:4);it++){
+  if(!T.job){if(now-T.born<250&&!KPW)return;let A=null;try{A=kpSort(T.cx.at(T.ls==null?T.lo:T.ls));}catch(e){return;}if(!kpPrepOK(A)||kpGlobalSig()!==T.gs)return;
     if(T.scan&&!T.scan.done){try{kpScanStep(T,kpBud(now,KP.show?kpShowBud(KP.budShow):KP.budPre*0.5));}catch(e){T.scan.done=true;}return;}/* primero, los saltos de los giros (por trozos) */
-    try{if(!kpJobNew(T))return;}catch(e){KP.ok=false;KP.stats.fail='clave: '+(e&&e.message);return;}if(KP.wg)return;/* primero sus posturas fijas */}
+    try{if(!kpJobNew(T))return;}catch(e){KP.ok=false;KP.stats.fail='clave: '+(e&&e.message);return;}if(KP.wg&&(!KPW||kpWarmStep(Math.max(4,B-(performance.now()-t0)))))return;/* primero sus posturas fijas (en la espera, en el mismo fotograma: nadie ve nada moverse) */}
   else if(kpGlobalSig()!==T.gs){T.job=null;return;}
   /* con las claves a la vista: más tiempo por fotograma mientras hay pocas posturas (la forma aún es aproximada), menos después */
   const r=B-(performance.now()-t0);if(r<2)return;kpJobStep(T,r);if(T.job||T.done||!KP.ok||performance.now()-t0>B*0.6||kpYield())return;}}
+/* ───── Espera al empezar la marcha o la sentadilla ─────
+   Hasta que la tarjeta gráfica puede mover todas las piezas de forma continua, el cuerpo se queda de pie, en reposo y sin los colores de la
+   actividad, con un aviso y su barra. Antes se enseñaban posturas sueltas de la CPU con la fase y los colores avanzando: la postura por
+   trozos, la transición entre dos formas y el apoyo del cuerpo escribían a la vez y quedaban músculos sueltos. La fase no corre durante la
+   espera: movimiento, colores y números empiezan juntos. Si las claves no son posibles (?cpu, plano de corte…), no hay espera y va por la CPU */
+function kpWaitCx(){if(!KP.ok||!KP.on||KP.hold||KP.busy||MUS_HQ||!RIG||currentTab!=='mov'||typeof CT!=='undefined'&&CT.on||!(gait.on&&gait.play||SQ.on&&SQ.play))return null;try{return kpCtx();}catch(e){return null;}}
+function kpWaitWant(){const c=kpWaitCx();if(c&&KP.old&&!(KP.trk&&KP.trk.id===c.id)){if(KP.old.id===c.id&&KP.old.gs===kpGlobalSig()){if(KP.show)kpHide();if(KP.cj)kpCpuDrop();kpUnstash(c.id,KP.old.gs);}}const T=KP.trk;return !!c&&!(T&&T.id===c.id&&T.gs===kpGlobalSig()&&kpListo(T));}
+const kpAviso=(()=>{const d=document.createElement('div');d.id='kpAviso';d.setAttribute('role','status');d.hidden=true;d.innerHTML='<span></span><i><b></b></i>';($('#stage')||document.body).appendChild(d);return d;})();
+function kpWaitStart(){const era=!!KP.show,c=kpWaitCx();if(era)kpHide();if(KP.trk&&KP.trk.id!==(c&&c.id)){kpStash();KP.wg=null;}/* las claves de otro movimiento no quitan tiempo a este */if(KP.cj)kpCpuDrop();SHP=null;
+  body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);const h=MUS_HQ;SHP_IN=true;try{deform([]);}finally{SHP_IN=false;MUS_HQ=h;}
+  KPW={t:performance.now(),fr:KP.fr,a:0,p:0,b:0};for(const m of meshes){const u=m.userData;if(u.ag||u.an||u.sq||u.lv||u.hint){u.ag=u.an=u.sq=u.hint=false;u.lv=0;refreshState(m);}}
+  if(!era){gait.p=0;SQ.p=0;}/* si ya se movía (otra capa, otro patrón), sigue por donde iba */
+  kpAviso.firstChild.textContent=TL('Preparando el movimiento…','Preparing the movement…');kpAviso.querySelector('b').style.width='0';kpAviso.hidden=false;document.body.classList.add('kp-prep');updateArc([]);DRAW.force=true;kpPrec();}
+function kpWaitEnd(){KPW=null;kpAviso.hidden=true;document.body.classList.remove('kp-prep');KP.domT=0;DRAW.force=true;}
+/* El programa gráfico de los músculos con el color de la actividad se compilaba al empezar a moverse (0,7 s sin dibujar). Se pide al entrar en la
+   espera y el controlador lo compila en paralelo (KHR_parallel_shader_compile); three.js no sabe esperar sin bloquear, así que esa primera
+   copia se pide sin leer el resultado y se descarta: la de verdad sale ya hecha de la caché del controlador */
+let KP_PM=null;/* también el de la malla auxiliar que libera memoria (KP_BIN) y el de la cinta del suelo: 0,2 s más. Se conservan para que el programa no se borre */
+function kpPrecC(){const o=meshes.find(m=>m.userData.sys==='muscular'&&visibleDeep(m));if(!o)return null;if(!KP_PM)KP_PM=[new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false}),new THREE.LineBasicMaterial({transparent:true,opacity:.35,depthWrite:false})];const M=[matFor('muscular','','lv3'),...KP_PM],g=new THREE.BufferGeometry(),q=new THREE.Mesh(o.geometry,M[0]),S=new THREE.Scene();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));S.environment=scene.environment;S.fog=scene.fog;S.children=[q,new THREE.Mesh(g,M[1]),new THREE.LineSegments(g,M[2])];scene.traverseVisible(l=>{if(l.isLight)S.children.push(l);});renderer.compile(S,camera);return M;}
+function kpPrec(){if(KP.prec)return;const gl=renderer.getContext(),x=gl.getExtension('KHR_parallel_shader_compile');if(!x)return;const P=new Set();let M=null;
+  gl.getProgramParameter=p=>{P.add(p);return 0;};gl.deleteProgram=()=>{};try{M=kpPrecC();if(M&&P.size)for(const m of M)m.dispose();}catch(e){console.warn('kpPrec',e);}finally{delete gl.getProgramParameter;delete gl.deleteProgram;}
+  if(M)KP.prec={P:[...P],x,ok:!P.size};}
+function kpPrecTick(){const c=KP.prec;if(!c||c.ok)return;const gl=renderer.getContext();if(gl.isContextLost()||!c.P.every(p=>gl.getProgramParameter(p,c.x.COMPLETION_STATUS_KHR)))return;c.ok=true;for(const p of c.P){gl.getProgramParameter(p,gl.LINK_STATUS);}try{kpPrecC();}catch(e){}for(const p of c.P)gl.deleteProgram(p);c.P=[];}
+/* en cada fotograma de la espera: vuelve a pedir la postura, o la da por terminada si se ha parado o se ha salido */
+function kpWaitTick(now){const col=()=>{if(gait.on){renderGait();gaitAgonists();}else if(SQ.on){renderSq();sqAgonists();}};
+  if(!kpWaitCx()){if(KP.hold||KP.busy||MUS_HQ)return;kpWaitEnd();if(currentTab==='mov'&&(gait.on||SQ.on)){applyPose();col();}return;}
+  kpPrecTick();if(!GXH&&now-KPW.a>40){KPW.a=now;applyPose();if(!KPW){col();return;}}
+  if(now-KPW.b>120){KPW.b=now;let p=0;const T=KP.trk;if(GXH){let n=0;for(const [m,j] of GXH.L)if(m.userData.W&&j in m.userData.W)n++;p=.25*n/Math.max(1,GXH.L.length);}
+    else if(T){const J=T.job,f=J?J.i/Math.max(1,J.L.length):0;p=T.first.length||T.probe.length?.25+.25*Math.min(1,(T.obs.length-1+T.P.length+f)/6):.5+.48*(1-Math.exp(-T.us.size/12));}KPW.p=Math.max(KPW.p,p);kpAviso.querySelector('b').style.width=Math.round(KPW.p*100)+'%';}}
+/* ── Preparación en los ratos libres ──
+   En un ordenador, con las capas ya cargadas y sin nadie tocando, se deja hecho lo que necesita la marcha antes de calcular posturas (campos de los
+   huesos, pesos y posturas fijas de sus grafos): son las mismas cachés que se llenarían al pulsar «Ver marcha», en trozos de pocos ms. Si se
+   pulsa antes, lo hecho vale y el resto se calcula entonces. En el teléfono no se hace, para no gastar batería */
+function* kpPreScan(id,cx){const T={id,cx,lo:cx.lo,hi:cx.hi,first:[],jumps:[],kinks:[],scan:{i:0,M:cx.cyc?400:200,v:[],d:[],dd:[],done:false}};while(!kpScanStep(T,4))yield;}
+function* kpPreK(A){for(const t of gxTags(A)){const r=t.slice(0,-1),S=t.slice(-1),nm=GX_REG[r].j.map(j=>j+'_'+S),ch=poseOps(A).filter(o=>nm.includes(o.jn)),KN=ch.length&&gxKnots(r,S,ch);if(KN)yield* gxKnotsGen(t,null,KN);}}
+function* kpPreGen(){ppOpen();yield* ppWaitGen();const L=[0,50,26,76,37,71].map(u=>kpSort(gxPose(false,kpGUi(u))));
+  yield* gxHoldGen({B:gxBones(L[4]),L:gxMiss(L[4])});for(const t of gxTags(L[4]))if(GXD[t]!==gxSig(t))yield* gxPrepGen(t);
+  if(typeof gxIdleGen==='function')yield* gxIdleGen('');for(const A of L){yield* gxWarmGen(A);yield* kpPreK(A);}
+  yield* kpPreScan('g|normal|u',{lo:0,hi:100,cyc:true,at:u=>gxPose(false,kpGUi(u))});}
+/* y después, lo mismo para la sentadilla con la profundidad guardada */
+function* kpPreSq(){const k=['depth','bottom','base','st'],v=k.map(x=>SQ[x]);let L;try{SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=SQ.base=SQ.st=null;L=[1,0,.5,.002,.25,.75].map(f=>kpSort(kpSqAt(f)));}
+  finally{k.forEach((x,i)=>SQ[x]=v[i]);}
+  yield;for(const A of L){yield* gxWarmGen(A);yield* kpPreK(A);}}
+(function kpPre(){let g=null,sq=false,s='',cal=performance.now();const ric=window.requestIdleCallback;if(!ric||navigator.deviceMemory<=4||/[?&](cpu|nopre)/.test(location.search))return;
+  const sig=()=>GEOV+':'+BONEV+':'+meshes.length+BODY,paso=()=>ric(d=>{try{const n=performance.now(),q=sig();if(q!==s){s=q;g=null;sq=false;cal=n;}
+    const libre=RIG&&SKIN&&KP.ok&&KP.on&&SYS.muscular.state==='loaded'&&SYS.oseo.state==='loaded'&&!Object.keys(loadQueue.parts).length&&!document.hidden&&!GXW&&!GXH&&!KPW&&!KP.trk&&!KP.busy&&BONEV===BONEV0&&n-cal>800&&n-KP.inT>400;
+    if(!libre){if(KP.show||KP.trk&&KP.trk.done)return;return setTimeout(paso,250);}
+    if(!g)g=kpPreGen();const m=Math.max(4,Math.min(24,d.timeRemaining()-1));for(;;){const r=g.next();if(r.done){KP.pre=true;kpPrec();if(!sq){sq=true;g=kpPreSq();paso();return;}const e=()=>{kpPrecTick();if(KP.prec&&!KP.prec.ok)setTimeout(e,100);};e();return;}if(r.value===PP_W)return setTimeout(paso,60);if(performance.now()-n>=m)break;}paso();
+    }catch(e){console.warn('kpPre',e);}},{timeout:1500});setTimeout(()=>{if(!isPhone())paso();},600);})();
 /* ───────── Preparación guardada (pp) ─────────
    Lo que la preparación del movimiento calcula al empezar y solo depende de las mallas se guarda en data/prep_<cuerpo>.bin
    (tools/prep/generar.js). Así un equipo lento no espera ~20 s a los campos de distancia y a los pesos antes de la primera postura.
@@ -12363,7 +12463,7 @@ const DRAW={t:0,inp:-1e9,p:new THREE.Vector3(1e9,0,0),g:new THREE.Vector3(),forc
 document.addEventListener('visibilitychange',()=>{DRAW.force=true;});
 function needDraw(now){let go=DRAW.force||now-DRAW.inp<1500||now-DRAW.t>500;
   if(!go&&(camera.position.distanceToSquared(DRAW.p)>1e-12||orb.tgt.distanceToSquared(DRAW.g)>1e-12))go=true;
-  if(!go){try{go=!!(spin||contraction||SHP||!GXH&&(playing||gait.on&&gait.play||SQ.on&&SQ.play)||(typeof CT!=='undefined'&&CT.on)||PHY.on||fading.length||Object.keys(loadQueue.parts).length||document.body.classList.contains('teach')||meshes.some(m=>m.userData.offT));}catch(_){go=true;}}
+  if(!go){try{go=!!(spin||contraction||SHP||!GXH&&!KPW&&(playing||gait.on&&gait.play||SQ.on&&SQ.play)||(typeof CT!=='undefined'&&CT.on)||PHY.on||fading.length||Object.keys(loadQueue.parts).length||document.body.classList.contains('teach')||meshes.some(m=>m.userData.offT));}catch(_){go=true;}}
   if(go){DRAW.t=now;DRAW.p.copy(camera.position);DRAW.g.copy(orb.tgt);DRAW.force=false;}
   return go;}
 /* ───── Sombras en caché (v155). La luz de las sombras sigue al punto que se mira, no al ángulo de la cámara: al girar,
@@ -13872,7 +13972,7 @@ function sqTypeAt(p){const k=sqPhase(p)[3];return k==='DE'?0:k==='FO'?1:k==='AS'
 function sqMuscles(p){const i=sqTypeAt(p);if(i<0)return [];return SQ_M.map(m=>({m,ty:m[3][i]}));}
 const SQ_LVB=[1,.75,.5,.35,.3,.35,.3,.2,.45,.3,.25];/* v168: intensidad relativa de cada grupo de SQ_M en el fondo */
 function sqLevel(i,p){const f=sqFrac(p),b=SQ_LVB[i]??.3;if(i===10)return b*.8;if(i===8)return b*(.3+.7*f);return b*(.12+.88*Math.pow(f,1.3));}
-function sqAgonists(){const on=SQ.on&&currentTab==='mov',ens=new Set();if(on)sqMuscles(SQ.p).forEach(({m})=>m[0].forEach(e=>ens.add(e)));
+function sqAgonists(){if(KPW)return;const on=SQ.on&&currentTab==='mov',ens=new Set();if(on)sqMuscles(SQ.p).forEach(({m})=>m[0].forEach(e=>ens.add(e)));
   if(on&&ACT_LV){const L=new Map();SQ_M.forEach((g,i)=>{const v=sqLevel(i,SQ.p);g[0].forEach(e=>L.set(e,Math.max(L.get(e)||0,v)));});
     for(const m of meshes){if(m.userData.sys!=='muscular')continue;const u=m.userData;if(u.ag||u.sq||u.an||u.hint){u.ag=u.sq=u.an=u.hint=false;}u.lv=L.get(u.c.en)||0;refreshState(m);}return;}
   for(const m of meshes)if(m.userData.lv){m.userData.lv=0;refreshState(m);}
@@ -13939,7 +14039,7 @@ function sqUpdate(){applyPose();if(kpDom()){renderSq();sqAgonists();}}
 function setSq(on){if(on){try{amStop();if(CT.on)ctStop();if(PHY.on)phyStop();if(gait.on)setGait(false);}catch(e){}stopPlay();angle=0;SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=null;SQ.base=null;SQ.st=null;SQ.lv=null;SQ.lastPitch=0;SQ.p=0;SQ.play=true;if(!SYS.muscular.on)setOn('muscular',true);}
   SQ.on=on;renderSqCard();applyPose();if(on){renderSq();sqAgonists();focusOn(new V3(0,0.75,0),2.9);setView('latd');}else{sqAgonists();applyAgonists();}}
 /* el intervalo entre posturas se adapta a lo que tarda cada una, para que la página siga respondiendo en equipos lentos */
-function sqTick(dt){if(GXH||!SQ.on||!SQ.play||currentTab!=='mov')return;SQ.p=(SQ.p+dt*100/(SQ.slow?16:4))%100;SQ.last+=dt;if(SQ.last>(KP.show?0:Math.max(SQ.slow?0.03:0.045,(SQ.cost||0)*1.5/1000))){SQ.last=0;const t0=performance.now();MUS_SKIP=true;try{sqUpdate();}finally{MUS_SKIP=false;}SQ.cost=performance.now()-t0;}}
+function sqTick(dt){if(KPW||GXH||!SQ.on||!SQ.play||currentTab!=='mov')return;SQ.p=(SQ.p+dt*100/(SQ.slow?16:4))%100;SQ.last+=dt;if(SQ.last>(KP.show?0:Math.max(SQ.slow?0.03:0.045,(SQ.cost||0)*1.5/1000))){SQ.last=0;const t0=performance.now();MUS_SKIP=true;try{sqUpdate();}finally{MUS_SKIP=false;}SQ.cost=performance.now()-t0;}}
 renderSqCard();
 
 /* ───────── Inicio ───────── */
@@ -18361,7 +18461,7 @@ $('#cteBox').open=true;
 const NAV=['exp','mov','est','esc','tra'];
 const barra=el('<div id="daBar"></div>'),ini=el('<section id="daIni"></section>'),capas=el('<section id="daCapas"><div class="da-rail"><input type="range" min="0" step="1"><ol></ol></div></section>'),tira=el('<div id="daTira"></div>'),vis=el('<div id="daVis" role="group" hidden></div>'),bus=el('<div id="daBus" role="dialog" aria-modal="true" hidden><div></div></div>'),chip=el('<div id="daChip" hidden><b></b><button type="button"></button></div>');
 /* avisos y botones sueltos: una sola pila centrada en la zona libre, así no se pisan entre ellos */
-const avi=el('<div id="daAv"></div>'),prep=el('<div id="daPrep" role="status" hidden></div>');avi.append(...['#unhide','#soloChip','#conChip','#animChip','#toast','#loader'].map(q=>$(q)).filter(Boolean),chip,prep);
+const avi=el('<div id="daAv"></div>'),prep=kpAviso/* aviso de la espera (src/25), en la pila de avisos */;avi.append(...['#unhide','#soloChip','#conChip','#animChip','#toast','#loader'].map(q=>$(q)).filter(Boolean),chip,prep);
 const FIJOS=['#unhide','#soloChip','#conChip','#animChip','#daChip'].map(q=>avi.querySelector(q));
 B.append(barra,ini,capas,tira,vis,bus,avi);
 {const c=bus.firstChild,s=document.querySelector('.search');s.prepend(el(IC.lupa));s.append(el(`<button type="button" class="da-x">${IC.x}</button>`));c.append(s,el('<div class="da-sug"></div>'));}
@@ -18511,60 +18611,14 @@ function encuadra(de){const m=selected&&selected.m;if(!m)return;if(de!=='mov'&&(
  const b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3());fitSoon(b.getCenter(new V3()),Math.max(s.x,s.z)/2*1.15,s.y/2*1.15,0,{dmin:isPhone()?.24:/* un órgano, con lo que lo rodea, para poder situarlo *//^(oseo|muscular|articular|arterial|venoso|nervioso_periferico)$/.test(BS(m.userData.sys))?.24:.85});}
 {const sv0=setView;setView=function(v){sv0.apply(this,arguments);if(v==='reset'&&!fuera()&&!DA.arr)cuerpo();};}
 /* encuadre de la sentadilla y de cada paso de una lección: la figura o las piezas que se explican, centradas en la zona libre */
-{const s0=setSq;setSq=function(on){if(on){if(gait.on)setGait(false);espera();}s0.apply(this,arguments);if(on)fitSoon(new V3(0,.84,.24),.55,.88,0,{kf:.47});};
- const g0=setGait;setGait=function(on){if(on){if(SQ.on)setSq(false);espera();}return g0.apply(this,arguments);};
+{const s0=setSq;setSq=function(on){if(on){if(gait.on)setGait(false);}s0.apply(this,arguments);if(on)fitSoon(new V3(0,.84,.24),.55,.88,0,{kf:.47});};
+ const g0=setGait;setGait=function(on){if(on){if(SQ.on)setSq(false);}return g0.apply(this,arguments);};
  const l0=showStep;showStep=async function(){await l0.apply(this,arguments);if(!lesson||!isoSet)return;const b=new THREE.Box3();for(const id of isoSet){const m=findMesh(id);if(m)b.expandByObject(m);}if(b.isEmpty())return;const s=b.getSize(new V3());fitSoon(b.getCenter(new V3()),Math.max(s.x,s.z)/2*1.1,s.y/2*1.1,0,{kf:.35,dmin:.35});};}
 /* módulo del hombro: de tres cuartos y con sitio para el brazo elevado (de lado, el tórax y el cuello tapaban la articulación) */
 {const f0=amFit;amFit=function(th,ph){if(th!=null&&AM.mod&&AM.mod.id==='hombro'&&AM.sec!=='mv'){th=-.55;ph=1.42;}return f0.call(this,th,ph);};
  const c0=amCenter;amCenter=function(c,h,o){if(AM.mod&&AM.mod.id==='hombro'&&!o){c=c.clone().add(new V3(romSide==='L'?.03:-.03,.03,0));h*=1.5;}return c0.call(this,c,h,o);};}
 /* en inglés, los textos de la marcha se reescriben en cada paso: se traducen en el acto (si no, parpadeaban en español) */
 {const r0=renderGait;renderGait=function(){r0.apply(this,arguments);if(LANG!=='es'&&gait.on)for(const q of ['#gaitPhase','#gaitPct','#gaitGoal','#gaitAng','#gaitMus'])trNode($(q));};}
-/* ── arranque de la marcha y la sentadilla ──
-   Mientras se calculan las posturas, el cuerpo se queda de pie, en reposo y con sus colores, con el aviso y su barra; el movimiento, los
-   colores, el porcentaje y los números empiezan juntos y desde el principio cuando la tarjeta gráfica ya puede moverlo de forma continua
-   (KP.show). Lo que la CPU calcula entretanto no se sube: huesos y músculos no pueden salir en posturas distintas */
-const anda=()=>currentTab==='mov'&&(gait.on&&gait.play||SQ.on&&SQ.play);
-const raiz=(q,p)=>{body.quaternion.copy(q);body.position.copy(p);body.updateMatrixWorld(true);},Q0=new THREE.Quaternion(),P0=new V3();
-/* sube a la tarjeta la forma actual de todas las piezas visibles, estén o no en el encuadre */
-let rtS=null;function sube(){rtS=rtS||new THREE.WebGLRenderTarget(4,4);const c=new THREE.OrthographicCamera(-4,4,4,-4,.01,30),t=renderer.getRenderTarget(),e=renderer.shadowMap.autoUpdate,L=[];c.position.set(0,1,12);c.lookAt(0,1,0);c.updateMatrixWorld();for(const m of meshes)if(m.frustumCulled){m.frustumCulled=false;L.push(m);}
- try{renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rtS);renderer.render(scene,c);}finally{renderer.setRenderTarget(t);renderer.shadowMap.autoUpdate=e;for(const m of L)m.frustumCulled=true;}}
-/* foto de las versiones que tiene la tarjeta; antes de cada dibujo de la espera se vuelve a ellas */
-function congela(){const G=DA.gpu;for(const [g,v] of G.v){const a=g.attributes,n=a.normal;if(a.position.version!==v[0]||n&&n.version!==v[1]){G.d.add(g);a.position.version=v[0];if(n)n.version=v[1];}}}
-function suelta(){const G=DA.gpu;if(!G)return;congela();DA.gpu=null;for(const m of meshes)if(G.d.has(m.geometry)&&m.userData.kpS!==1){const a=m.geometry.attributes;a.position.needsUpdate=true;if(a.normal)a.normal.needsUpdate=true;}BATCH.on=G.b;}
-function reposo(){try{if(DA.gpu)suelta();if(KP.show)kpHide();if(KP.cj)kpCpuDrop();SHP=null;raiz(Q0,P0);const h=MUS_HQ;SHP_IN=true;try{deform([]);}finally{SHP_IN=false;MUS_HQ=h;}
-  for(const m of meshes){const u=m.userData;if(u.ag||u.an||u.sq||u.lv||u.hint){u.ag=u.an=u.sq=u.hint=false;u.lv=0;refreshState(m);}}
-  sube();DA.gpu={v:new Map(meshes.map(m=>{const a=m.geometry.attributes;return [m.geometry,[a.position.version,a.normal?a.normal.version:0]];})),d:new Set(),b:BATCH.on,n:meshes.length};BATCH.on=false;
- }catch(e){console.warn('sala',e);DA.gpu=null;}}
-function espera(){if(DA.prep||!RIG)return;reposo();DA.prep=performance.now();DA.pp=0;DA.pc=0;DA.pd=0;DA.pw='';prep.innerHTML=`<span>${TL('Preparando el movimiento…','Preparing the movement…')}</span><i><b></b></i>`;prep.hidden=false;B.classList.add('da-prep');}
-function esperaFin(){DA.prep=0;prep.hidden=true;B.classList.remove('da-prep');if(anda()){/* desde el principio del ciclo */gait.p=0;SQ.p=0;KP.domT=0;}suelta();if(anda())applyPose();DRAW.force=true;if(gait.on){renderGait();gaitAgonists();}if(SQ.on){renderSq();sqAgonists();}}
-function esperaMira(now){const t=now-DA.prep;let c=null;try{c=KP.ok&&KP.on&&kpCtx();}catch(e){}
- /* sin claves posibles (función desactivada, plano de corte…) basta con una postura completa */
- if(!anda()||KP.show||!c&&!GXH&&!SHP&&!KP.cj&&KP.cpuAt>DA.prep||t>180000)return esperaFin();
- if(now-DA.pc>200){DA.pc=now;let p=0;const T=KP.trk;if(GXH){let n=0;for(const [m,j] of GXH.L)if(m.userData.W&&j in m.userData.W)n++;p=.4*n/Math.max(1,GXH.L.length);}
-  else if(T){const N=T.cyc?5:4,J=T.job;p=.45+.5*Math.min(1,((T.obs.length-1?1:0)+T.P.length+(J?J.i/Math.max(1,J.L.length):0))/N);}DA.pp=Math.max(DA.pp,p);prep.querySelector('b').style.width=Math.round(DA.pp*100)+'%';}}
-{const g0=renderGait,s0=renderSq,ga=gaitAgonists,sa=sqAgonists,p=k=>{const v=k[0][k[1]];k[0][k[1]]=0;try{return k[2]();}finally{k[0][k[1]]=v;}};
- renderGait=function(){return DA.prep?p([gait,'p',()=>g0.apply(this,arguments)]):g0.apply(this,arguments);};renderSq=function(){if(!DA.prep)return s0.apply(this,arguments);const c=SQ.cur;SQ.cur=null;try{return p([SQ,'p',()=>s0.apply(this,arguments)]);}finally{SQ.cur=c;}};
- gaitAgonists=function(){if(DA.prep)return;return ga.apply(this,arguments);};sqAgonists=function(){if(DA.prep)return;return sa.apply(this,arguments);};}
-{const n0=needDraw;needDraw=function(now){if(DA.prep&&KP.show)esperaFin();if(!DA.prep)return n0.apply(this,arguments);
-  if(DA.gpu&&DA.gpu.n!==meshes.length)reposo();/* han llegado piezas: también en reposo */
-  /* en la espera solo se dibuja mientras la cámara llega a su sitio o cambia el tamaño: el resto del tiempo es para el cálculo */
-  const w=cv.width+'|'+cv.height,mv=Math.abs(orb.th-orb.T.th)+Math.abs(orb.ph-orb.T.ph)+Math.abs(orb.r-orb.T.r)+orb.tgt.distanceTo(orb.T.tgt)>.004,q=w!==DA.pw||mv||DA.pd<3||now-DA.prep<450;if(!q)return false;if(!mv)DA.pd++;DA.pw=w;n0.apply(this,arguments);if(DA.gpu)congela();return true;};
- const p0=applyPose,k0=kpPose,u0=autoHRTick,h0=shpTick;let rz=null;
- applyPose=function(){rz=[body.quaternion.clone(),body.position.clone()];const r=p0.apply(this,arguments);if(DA.prep&&!KP.show)raiz(Q0,P0);return r;};
- kpPose=function(A){const r=k0.apply(this,arguments),T=KP.trk;if(r!==false||!T||!anda())return r;
-  /* con los pesos listos no hacen falta posturas de la CPU: todo el tiempo para las claves */
-  if(DA.prep)return kpPrepOK(A)?2:r;
-  /* las claves se han perdido a mitad del movimiento (otro patrón, otra profundidad, otra capa): otra espera, en vez de posturas a saltos */
-  if(!kpPrepOK(A)||!kpReady(T,T.ls)){espera();return 2;}return r;};
- /* la malla fina de cerca no se cambia en marcha: obligaría a calcular otra vez todas las posturas */
- autoHRTick=function(){if(DA.prep||anda())return;return u0.apply(this,arguments);};
- shpTick=function(){if(DA.prep&&SHP)SHP.a=1;return h0.apply(this,arguments);};
- /* En el rango articular y los ejercicios la CPU sí coloca posturas a la vista. La transición entre dos formas y el cálculo por trozos
-    escriben en las mismas mallas: nunca a la vez */
- const s1=kpCpuStep;kpCpuStep=function(){if(SHP)return;return s1.apply(this,arguments);};
- /* y el apoyo del cuerpo (pelvis, tronco) cambia con las piezas, no antes */
- const c0=kpCpuStart;kpCpuStart=function(A,fin){const q=body.quaternion.clone(),p=body.position.clone();if(rz)raiz(rz[0],rz[1]);return c0.call(this,A,()=>{raiz(q,p);fin&&fin();});};
- const w0=shpSwap;shpSwap=function(A,hq){const J=KP.cj;if(!J)return w0.apply(this,arguments);/* se coloca entera en el acto: esta ya es una postura completa */KP.cj=null;SHP=null;SHP_IN=true;MUS_HQ=hq;try{deform(A);}finally{MUS_HQ=false;SHP_IN=false;}if(J.A===A){J.fin();KP.cpuAt=performance.now();}DRAW.force=true;};}
 /* ── ECOE: la caja ocupa el sitio del panel; el goniómetro nace en la zona libre ── */
 {const s0=setGoni;setGoni=function(on,o){s0.apply(this,arguments);if(on&&!(o&&o.keep)){const r=libre();GONI.x=r[0]+(r[2]-r[0])*.24;GONI.y=r[1]+(r[3]-r[1])*.42;GONI.L0=GONI.L1=Math.min(150,(r[2]-r[0])*.3);goniRefresh();}};window.setGoni=setGoni;
  const e0=ecoeRender;ecoeRender=function(){e0.apply(this,arguments);B.classList.toggle('da-ecoe',!!ECOE.on);const k=ECOE.on&&ECOE.st[ECOE.i];if(k)B.dataset.eco=k.kind;else delete B.dataset.eco;html.style.setProperty('--ecoe',ECOE.box.offsetHeight+'px');DA.lt=0;};}
@@ -18581,7 +18635,7 @@ function lento(){const micro=microAbierta().length>0,s=fuera()||micro;if(s!==DA.
  if(XPL.on&&DA.st!=='esc')ir('esc');if(TRL.el&&DA.st!=='tra')ir('tra');else if(!TRL.el&&DA.st==='tra'&&!DA.trl)ir('exp');
  if(ANIM.mode||DA.st!=='mov')for(const o of [arcLine,arcFan,arcRays,axisLine])if(o.visible){o.visible=false;DRAW.force=true;}
  const r=libre();if(DA.fz&&DA.fz!==Math.round(r[1])+'|'+Math.round(r[3])&&LAST_FIT&&!FIT_USER&&!fuera()&&!AM.on&&orb.T.r===DA.fr)fitNow(LAST_FIT[0],LAST_FIT[1],LAST_FIT[2],LAST_FIT[4]);DA.obj=[(r[0]+r[2])/2-stage.clientWidth/2,(r[1]+r[3])/2-stage.clientHeight/2];}
-function tic(now){requestAnimationFrame(tic);const dt=Math.min(.05,(now-tl)/1000);tl=now;if(DA.arr)return;if(DA.prep)esperaMira(now);if(!DA.lt||now-DA.lt>200){DA.lt=now;try{lento();}catch(e){if(!DA.err){DA.err=1;console.warn('sala',e);}}}
+function tic(now){requestAnimationFrame(tic);const dt=Math.min(.05,(now-tl)/1000);tl=now;if(DA.arr)return;if(!DA.lt||now-DA.lt>200){DA.lt=now;try{lento();}catch(e){if(!DA.err){DA.err=1;console.warn('sala',e);}}}
  if(DA.obj&&!fuera()){const a=calma.matches?1:1-Math.exp(-dt*7),dx=DA.obj[0]-DA.off[0],dy=DA.obj[1]-DA.off[1];if(Math.abs(dx)+Math.abs(dy)>.3){DA.off[0]+=dx*a;DA.off[1]+=dy*a;viewOffset();DRAW.force=true;}}
  if(DA.st==='ini'&&!calma.matches&&!ptrs.size&&vis.hidden&&bus.hidden){orb.T.th+=dt*.14;DRAW.force=true;}}
 cv.addEventListener('pointerup',()=>{if(DA.st==='ini'&&downInfo&&downInfo.moved<6)setTimeout(()=>{if(DA.st==='ini')ir('exp');},0);},true);

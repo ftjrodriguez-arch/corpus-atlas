@@ -236,7 +236,7 @@ function sqTypeAt(p){const k=sqPhase(p)[3];return k==='DE'?0:k==='FO'?1:k==='AS'
 function sqMuscles(p){const i=sqTypeAt(p);if(i<0)return [];return SQ_M.map(m=>({m,ty:m[3][i]}));}
 const SQ_LVB=[1,.75,.5,.35,.3,.35,.3,.2,.45,.3,.25];/* v168: intensidad relativa de cada grupo de SQ_M en el fondo */
 function sqLevel(i,p){const f=sqFrac(p),b=SQ_LVB[i]??.3;if(i===10)return b*.8;if(i===8)return b*(.3+.7*f);return b*(.12+.88*Math.pow(f,1.3));}
-function sqAgonists(){const on=SQ.on&&currentTab==='mov',ens=new Set();if(on)sqMuscles(SQ.p).forEach(({m})=>m[0].forEach(e=>ens.add(e)));
+function sqAgonists(){if(KPW)return;const on=SQ.on&&currentTab==='mov',ens=new Set();if(on)sqMuscles(SQ.p).forEach(({m})=>m[0].forEach(e=>ens.add(e)));
   if(on&&ACT_LV){const L=new Map();SQ_M.forEach((g,i)=>{const v=sqLevel(i,SQ.p);g[0].forEach(e=>L.set(e,Math.max(L.get(e)||0,v)));});
     for(const m of meshes){if(m.userData.sys!=='muscular')continue;const u=m.userData;if(u.ag||u.sq||u.an||u.hint){u.ag=u.sq=u.an=u.hint=false;}u.lv=L.get(u.c.en)||0;refreshState(m);}return;}
   for(const m of meshes)if(m.userData.lv){m.userData.lv=0;refreshState(m);}
@@ -303,6 +303,6 @@ function sqUpdate(){applyPose();if(kpDom()){renderSq();sqAgonists();}}
 function setSq(on){if(on){try{amStop();if(CT.on)ctStop();if(PHY.on)phyStop();if(gait.on)setGait(false);}catch(e){}stopPlay();angle=0;SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=null;SQ.base=null;SQ.st=null;SQ.lv=null;SQ.lastPitch=0;SQ.p=0;SQ.play=true;if(!SYS.muscular.on)setOn('muscular',true);}
   SQ.on=on;renderSqCard();applyPose();if(on){renderSq();sqAgonists();focusOn(new V3(0,0.75,0),2.9);setView('latd');}else{sqAgonists();applyAgonists();}}
 /* el intervalo entre posturas se adapta a lo que tarda cada una, para que la página siga respondiendo en equipos lentos */
-function sqTick(dt){if(GXH||!SQ.on||!SQ.play||currentTab!=='mov')return;SQ.p=(SQ.p+dt*100/(SQ.slow?16:4))%100;SQ.last+=dt;if(SQ.last>(KP.show?0:Math.max(SQ.slow?0.03:0.045,(SQ.cost||0)*1.5/1000))){SQ.last=0;const t0=performance.now();MUS_SKIP=true;try{sqUpdate();}finally{MUS_SKIP=false;}SQ.cost=performance.now()-t0;}}
+function sqTick(dt){if(KPW||GXH||!SQ.on||!SQ.play||currentTab!=='mov')return;SQ.p=(SQ.p+dt*100/(SQ.slow?16:4))%100;SQ.last+=dt;if(SQ.last>(KP.show?0:Math.max(SQ.slow?0.03:0.045,(SQ.cost||0)*1.5/1000))){SQ.last=0;const t0=performance.now();MUS_SKIP=true;try{sqUpdate();}finally{MUS_SKIP=false;}SQ.cost=performance.now()-t0;}}
 renderSqCard();
 

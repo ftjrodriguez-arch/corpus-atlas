@@ -24,7 +24,7 @@ const DRAW={t:0,inp:-1e9,p:new THREE.Vector3(1e9,0,0),g:new THREE.Vector3(),forc
 document.addEventListener('visibilitychange',()=>{DRAW.force=true;});
 function needDraw(now){let go=DRAW.force||now-DRAW.inp<1500||now-DRAW.t>500;
   if(!go&&(camera.position.distanceToSquared(DRAW.p)>1e-12||orb.tgt.distanceToSquared(DRAW.g)>1e-12))go=true;
-  if(!go){try{go=!!(spin||contraction||SHP||!GXH&&(playing||gait.on&&gait.play||SQ.on&&SQ.play)||(typeof CT!=='undefined'&&CT.on)||PHY.on||fading.length||Object.keys(loadQueue.parts).length||document.body.classList.contains('teach')||meshes.some(m=>m.userData.offT));}catch(_){go=true;}}
+  if(!go){try{go=!!(spin||contraction||SHP||!GXH&&!KPW&&(playing||gait.on&&gait.play||SQ.on&&SQ.play)||(typeof CT!=='undefined'&&CT.on)||PHY.on||fading.length||Object.keys(loadQueue.parts).length||document.body.classList.contains('teach')||meshes.some(m=>m.userData.offT));}catch(_){go=true;}}
   if(go){DRAW.t=now;DRAW.p.copy(camera.position);DRAW.g.copy(orb.tgt);DRAW.force=false;}
   return go;}
 /* ───── Sombras en caché (v155). La luz de las sombras sigue al punto que se mira, no al ángulo de la cámara: al girar,

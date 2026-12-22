@@ -1608,7 +1608,8 @@ function gxRun(want){if(GXW){if(want.length)GXW.want=want;return;}const W=GXW={w
 let SHP=null,SHP_HQ=false,SHP_IN=false;const SHP_T=260;
 function shpBegin(A){if(SHP&&(!A.length||MUS_HQ&&!SHP_IN))SHP=null;if(SHP)for(const e of SHP.l.values())e.P=null;}
 function shpHQ(A){SHP_IN=true;MUS_HQ=true;try{return deform(A);}finally{MUS_HQ=false;SHP_IN=false;}}
-function shpSwap(A,hq){const V=new Map();if(!KP.bad&&!KP.show)/* si se venía dibujando con las claves, la CPU no tiene la forma que se veía: no hay transición */for(const m of deformed){const u=m.userData;if(BS(u.sys)!=='oseo'&&u.sys!=='insercion'&&visibleDeep(m)){const G=m.geometry.attributes;V.set(m,[G.position.array.slice(),G.normal.array.slice()]);}}
+function shpSwap(A,hq){/* había una postura calculándose por trozos: se termina entera y en el acto (los dos escribían en las mismas mallas) */const J=KP.cj;if(J){KP.cj=null;SHP=null;SHP_IN=true;MUS_HQ=hq;try{deform(J.A);}finally{MUS_HQ=false;SHP_IN=false;}J.fin&&J.fin();KP.cpuAt=performance.now();DRAW.force=true;return;}
+  const V=new Map();if(!KP.bad&&!KP.show)/* si se venía dibujando con las claves, la CPU no tiene la forma que se veía: no hay transición */for(const m of deformed){const u=m.userData;if(BS(u.sys)!=='oseo'&&u.sys!=='insercion'&&visibleDeep(m)){const G=m.geometry.attributes;V.set(m,[G.position.array.slice(),G.normal.array.slice()]);}}
   SHP=null;SHP_IN=true;MUS_HQ=hq;try{deform(A);}finally{MUS_HQ=false;SHP_IN=false;}
   const l=new Map();for(const [m,[P0,N0]] of V){if(!deformed.has(m))continue;const G=m.geometry.attributes,P=G.position.array,N=G.normal.array;if(P.length!==P0.length)continue;let d=0;for(let i=0;i<P.length;i++){P0[i]-=P[i];N0[i]-=N[i];const e=Math.abs(P0[i]);if(e>d)d=e;}if(d>5e-5)l.set(m,{g:m.geometry,D:P0,E:N0,P:null,N:null});}
   if(l.size){SHP={l,t:performance.now(),a:0};shpPut(1);}}

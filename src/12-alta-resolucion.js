@@ -122,6 +122,6 @@ function renderHR(){const el=$('#hrList');if(!el)return;
 function regionAt(v){if(!RIG)return null;const sx=Math.abs(RIG.shoulder_R[0])*0.85;
   if(v.y>1.47)return 'cabeza';if(Math.abs(v.x)>sx&&v.y>0.62)return 'superior';if(v.y<0.9)return 'inferior';return 'tronco';}
 let hrTick=0;
-function autoHRTick(dt){if(FZ)fzTick();hrTick+=dt;if(hrTick<1)return;hrTick=0;if(BODY==='vh'||!autoHR||orb.r>1.05)return;const r=regionAt(orb.tgt);if(BODY==='f'&&(r==='inferior'||r==='tronco'))return;if(r&&HR[r].state==='idle'){
+function autoHRTick(dt){if(FZ)fzTick();hrTick+=dt;if(hrTick<1)return;hrTick=0;if(BODY==='vh'||!autoHR||orb.r>1.05||KPW||currentTab==='mov'&&(gait.on&&gait.play||SQ.on&&SQ.play)/* en marcha no: habría que calcular otra vez todas las posturas; llega al pausar */)return;const r=regionAt(orb.tgt);if(BODY==='f'&&(r==='inferior'||r==='tronco'))return;if(r&&HR[r].state==='idle'){
   const loaded=Object.keys(HR).filter(k=>HR[k].state==='loaded');if(loaded.length>=2)unloadHR(loaded[0]);loadHR(r);}}
 

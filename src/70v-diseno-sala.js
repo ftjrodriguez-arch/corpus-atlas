@@ -78,7 +78,7 @@ $('#cteBox').open=true;
 const NAV=['exp','mov','est','esc','tra'];
 const barra=el('<div id="daBar"></div>'),ini=el('<section id="daIni"></section>'),capas=el('<section id="daCapas"><div class="da-rail"><input type="range" min="0" step="1"><ol></ol></div></section>'),tira=el('<div id="daTira"></div>'),vis=el('<div id="daVis" role="group" hidden></div>'),bus=el('<div id="daBus" role="dialog" aria-modal="true" hidden><div></div></div>'),chip=el('<div id="daChip" hidden><b></b><button type="button"></button></div>');
 /* avisos y botones sueltos: una sola pila centrada en la zona libre, así no se pisan entre ellos */
-const avi=el('<div id="daAv"></div>'),prep=el('<div id="daPrep" role="status" hidden></div>');avi.append(...['#unhide','#soloChip','#conChip','#animChip','#toast','#loader'].map(q=>$(q)).filter(Boolean),chip,prep);
+const avi=el('<div id="daAv"></div>'),prep=kpAviso/* aviso de la espera (src/25), en la pila de avisos */;avi.append(...['#unhide','#soloChip','#conChip','#animChip','#toast','#loader'].map(q=>$(q)).filter(Boolean),chip,prep);
 const FIJOS=['#unhide','#soloChip','#conChip','#animChip','#daChip'].map(q=>avi.querySelector(q));
 B.append(barra,ini,capas,tira,vis,bus,avi);
 {const c=bus.firstChild,s=document.querySelector('.search');s.prepend(el(IC.lupa));s.append(el(`<button type="button" class="da-x">${IC.x}</button>`));c.append(s,el('<div class="da-sug"></div>'));}
@@ -228,60 +228,14 @@ function encuadra(de){const m=selected&&selected.m;if(!m)return;if(de!=='mov'&&(
  const b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3());fitSoon(b.getCenter(new V3()),Math.max(s.x,s.z)/2*1.15,s.y/2*1.15,0,{dmin:isPhone()?.24:/* un órgano, con lo que lo rodea, para poder situarlo *//^(oseo|muscular|articular|arterial|venoso|nervioso_periferico)$/.test(BS(m.userData.sys))?.24:.85});}
 {const sv0=setView;setView=function(v){sv0.apply(this,arguments);if(v==='reset'&&!fuera()&&!DA.arr)cuerpo();};}
 /* encuadre de la sentadilla y de cada paso de una lección: la figura o las piezas que se explican, centradas en la zona libre */
-{const s0=setSq;setSq=function(on){if(on){if(gait.on)setGait(false);espera();}s0.apply(this,arguments);if(on)fitSoon(new V3(0,.84,.24),.55,.88,0,{kf:.47});};
- const g0=setGait;setGait=function(on){if(on){if(SQ.on)setSq(false);espera();}return g0.apply(this,arguments);};
+{const s0=setSq;setSq=function(on){if(on){if(gait.on)setGait(false);}s0.apply(this,arguments);if(on)fitSoon(new V3(0,.84,.24),.55,.88,0,{kf:.47});};
+ const g0=setGait;setGait=function(on){if(on){if(SQ.on)setSq(false);}return g0.apply(this,arguments);};
  const l0=showStep;showStep=async function(){await l0.apply(this,arguments);if(!lesson||!isoSet)return;const b=new THREE.Box3();for(const id of isoSet){const m=findMesh(id);if(m)b.expandByObject(m);}if(b.isEmpty())return;const s=b.getSize(new V3());fitSoon(b.getCenter(new V3()),Math.max(s.x,s.z)/2*1.1,s.y/2*1.1,0,{kf:.35,dmin:.35});};}
 /* módulo del hombro: de tres cuartos y con sitio para el brazo elevado (de lado, el tórax y el cuello tapaban la articulación) */
 {const f0=amFit;amFit=function(th,ph){if(th!=null&&AM.mod&&AM.mod.id==='hombro'&&AM.sec!=='mv'){th=-.55;ph=1.42;}return f0.call(this,th,ph);};
  const c0=amCenter;amCenter=function(c,h,o){if(AM.mod&&AM.mod.id==='hombro'&&!o){c=c.clone().add(new V3(romSide==='L'?.03:-.03,.03,0));h*=1.5;}return c0.call(this,c,h,o);};}
 /* en inglés, los textos de la marcha se reescriben en cada paso: se traducen en el acto (si no, parpadeaban en español) */
 {const r0=renderGait;renderGait=function(){r0.apply(this,arguments);if(LANG!=='es'&&gait.on)for(const q of ['#gaitPhase','#gaitPct','#gaitGoal','#gaitAng','#gaitMus'])trNode($(q));};}
-/* ── arranque de la marcha y la sentadilla ──
-   Mientras se calculan las posturas, el cuerpo se queda de pie, en reposo y con sus colores, con el aviso y su barra; el movimiento, los
-   colores, el porcentaje y los números empiezan juntos y desde el principio cuando la tarjeta gráfica ya puede moverlo de forma continua
-   (KP.show). Lo que la CPU calcula entretanto no se sube: huesos y músculos no pueden salir en posturas distintas */
-const anda=()=>currentTab==='mov'&&(gait.on&&gait.play||SQ.on&&SQ.play);
-const raiz=(q,p)=>{body.quaternion.copy(q);body.position.copy(p);body.updateMatrixWorld(true);},Q0=new THREE.Quaternion(),P0=new V3();
-/* sube a la tarjeta la forma actual de todas las piezas visibles, estén o no en el encuadre */
-let rtS=null;function sube(){rtS=rtS||new THREE.WebGLRenderTarget(4,4);const c=new THREE.OrthographicCamera(-4,4,4,-4,.01,30),t=renderer.getRenderTarget(),e=renderer.shadowMap.autoUpdate,L=[];c.position.set(0,1,12);c.lookAt(0,1,0);c.updateMatrixWorld();for(const m of meshes)if(m.frustumCulled){m.frustumCulled=false;L.push(m);}
- try{renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rtS);renderer.render(scene,c);}finally{renderer.setRenderTarget(t);renderer.shadowMap.autoUpdate=e;for(const m of L)m.frustumCulled=true;}}
-/* foto de las versiones que tiene la tarjeta; antes de cada dibujo de la espera se vuelve a ellas */
-function congela(){const G=DA.gpu;for(const [g,v] of G.v){const a=g.attributes,n=a.normal;if(a.position.version!==v[0]||n&&n.version!==v[1]){G.d.add(g);a.position.version=v[0];if(n)n.version=v[1];}}}
-function suelta(){const G=DA.gpu;if(!G)return;congela();DA.gpu=null;for(const m of meshes)if(G.d.has(m.geometry)&&m.userData.kpS!==1){const a=m.geometry.attributes;a.position.needsUpdate=true;if(a.normal)a.normal.needsUpdate=true;}BATCH.on=G.b;}
-function reposo(){try{if(DA.gpu)suelta();if(KP.show)kpHide();if(KP.cj)kpCpuDrop();SHP=null;raiz(Q0,P0);const h=MUS_HQ;SHP_IN=true;try{deform([]);}finally{SHP_IN=false;MUS_HQ=h;}
-  for(const m of meshes){const u=m.userData;if(u.ag||u.an||u.sq||u.lv||u.hint){u.ag=u.an=u.sq=u.hint=false;u.lv=0;refreshState(m);}}
-  sube();DA.gpu={v:new Map(meshes.map(m=>{const a=m.geometry.attributes;return [m.geometry,[a.position.version,a.normal?a.normal.version:0]];})),d:new Set(),b:BATCH.on,n:meshes.length};BATCH.on=false;
- }catch(e){console.warn('sala',e);DA.gpu=null;}}
-function espera(){if(DA.prep||!RIG)return;reposo();DA.prep=performance.now();DA.pp=0;DA.pc=0;DA.pd=0;DA.pw='';prep.innerHTML=`<span>${TL('Preparando el movimiento…','Preparing the movement…')}</span><i><b></b></i>`;prep.hidden=false;B.classList.add('da-prep');}
-function esperaFin(){DA.prep=0;prep.hidden=true;B.classList.remove('da-prep');if(anda()){/* desde el principio del ciclo */gait.p=0;SQ.p=0;KP.domT=0;}suelta();if(anda())applyPose();DRAW.force=true;if(gait.on){renderGait();gaitAgonists();}if(SQ.on){renderSq();sqAgonists();}}
-function esperaMira(now){const t=now-DA.prep;let c=null;try{c=KP.ok&&KP.on&&kpCtx();}catch(e){}
- /* sin claves posibles (función desactivada, plano de corte…) basta con una postura completa */
- if(!anda()||KP.show||!c&&!GXH&&!SHP&&!KP.cj&&KP.cpuAt>DA.prep||t>180000)return esperaFin();
- if(now-DA.pc>200){DA.pc=now;let p=0;const T=KP.trk;if(GXH){let n=0;for(const [m,j] of GXH.L)if(m.userData.W&&j in m.userData.W)n++;p=.4*n/Math.max(1,GXH.L.length);}
-  else if(T){const N=T.cyc?5:4,J=T.job;p=.45+.5*Math.min(1,((T.obs.length-1?1:0)+T.P.length+(J?J.i/Math.max(1,J.L.length):0))/N);}DA.pp=Math.max(DA.pp,p);prep.querySelector('b').style.width=Math.round(DA.pp*100)+'%';}}
-{const g0=renderGait,s0=renderSq,ga=gaitAgonists,sa=sqAgonists,p=k=>{const v=k[0][k[1]];k[0][k[1]]=0;try{return k[2]();}finally{k[0][k[1]]=v;}};
- renderGait=function(){return DA.prep?p([gait,'p',()=>g0.apply(this,arguments)]):g0.apply(this,arguments);};renderSq=function(){if(!DA.prep)return s0.apply(this,arguments);const c=SQ.cur;SQ.cur=null;try{return p([SQ,'p',()=>s0.apply(this,arguments)]);}finally{SQ.cur=c;}};
- gaitAgonists=function(){if(DA.prep)return;return ga.apply(this,arguments);};sqAgonists=function(){if(DA.prep)return;return sa.apply(this,arguments);};}
-{const n0=needDraw;needDraw=function(now){if(DA.prep&&KP.show)esperaFin();if(!DA.prep)return n0.apply(this,arguments);
-  if(DA.gpu&&DA.gpu.n!==meshes.length)reposo();/* han llegado piezas: también en reposo */
-  /* en la espera solo se dibuja mientras la cámara llega a su sitio o cambia el tamaño: el resto del tiempo es para el cálculo */
-  const w=cv.width+'|'+cv.height,mv=Math.abs(orb.th-orb.T.th)+Math.abs(orb.ph-orb.T.ph)+Math.abs(orb.r-orb.T.r)+orb.tgt.distanceTo(orb.T.tgt)>.004,q=w!==DA.pw||mv||DA.pd<3||now-DA.prep<450;if(!q)return false;if(!mv)DA.pd++;DA.pw=w;n0.apply(this,arguments);if(DA.gpu)congela();return true;};
- const p0=applyPose,k0=kpPose,u0=autoHRTick,h0=shpTick;let rz=null;
- applyPose=function(){rz=[body.quaternion.clone(),body.position.clone()];const r=p0.apply(this,arguments);if(DA.prep&&!KP.show)raiz(Q0,P0);return r;};
- kpPose=function(A){const r=k0.apply(this,arguments),T=KP.trk;if(r!==false||!T||!anda())return r;
-  /* con los pesos listos no hacen falta posturas de la CPU: todo el tiempo para las claves */
-  if(DA.prep)return kpPrepOK(A)?2:r;
-  /* las claves se han perdido a mitad del movimiento (otro patrón, otra profundidad, otra capa): otra espera, en vez de posturas a saltos */
-  if(!kpPrepOK(A)||!kpReady(T,T.ls)){espera();return 2;}return r;};
- /* la malla fina de cerca no se cambia en marcha: obligaría a calcular otra vez todas las posturas */
- autoHRTick=function(){if(DA.prep||anda())return;return u0.apply(this,arguments);};
- shpTick=function(){if(DA.prep&&SHP)SHP.a=1;return h0.apply(this,arguments);};
- /* En el rango articular y los ejercicios la CPU sí coloca posturas a la vista. La transición entre dos formas y el cálculo por trozos
-    escriben en las mismas mallas: nunca a la vez */
- const s1=kpCpuStep;kpCpuStep=function(){if(SHP)return;return s1.apply(this,arguments);};
- /* y el apoyo del cuerpo (pelvis, tronco) cambia con las piezas, no antes */
- const c0=kpCpuStart;kpCpuStart=function(A,fin){const q=body.quaternion.clone(),p=body.position.clone();if(rz)raiz(rz[0],rz[1]);return c0.call(this,A,()=>{raiz(q,p);fin&&fin();});};
- const w0=shpSwap;shpSwap=function(A,hq){const J=KP.cj;if(!J)return w0.apply(this,arguments);/* se coloca entera en el acto: esta ya es una postura completa */KP.cj=null;SHP=null;SHP_IN=true;MUS_HQ=hq;try{deform(A);}finally{MUS_HQ=false;SHP_IN=false;}if(J.A===A){J.fin();KP.cpuAt=performance.now();}DRAW.force=true;};}
 /* ── ECOE: la caja ocupa el sitio del panel; el goniómetro nace en la zona libre ── */
 {const s0=setGoni;setGoni=function(on,o){s0.apply(this,arguments);if(on&&!(o&&o.keep)){const r=libre();GONI.x=r[0]+(r[2]-r[0])*.24;GONI.y=r[1]+(r[3]-r[1])*.42;GONI.L0=GONI.L1=Math.min(150,(r[2]-r[0])*.3);goniRefresh();}};window.setGoni=setGoni;
  const e0=ecoeRender;ecoeRender=function(){e0.apply(this,arguments);B.classList.toggle('da-ecoe',!!ECOE.on);const k=ECOE.on&&ECOE.st[ECOE.i];if(k)B.dataset.eco=k.kind;else delete B.dataset.eco;html.style.setProperty('--ecoe',ECOE.box.offsetHeight+'px');DA.lt=0;};}
@@ -298,7 +252,7 @@ function lento(){const micro=microAbierta().length>0,s=fuera()||micro;if(s!==DA.
  if(XPL.on&&DA.st!=='esc')ir('esc');if(TRL.el&&DA.st!=='tra')ir('tra');else if(!TRL.el&&DA.st==='tra'&&!DA.trl)ir('exp');
  if(ANIM.mode||DA.st!=='mov')for(const o of [arcLine,arcFan,arcRays,axisLine])if(o.visible){o.visible=false;DRAW.force=true;}
  const r=libre();if(DA.fz&&DA.fz!==Math.round(r[1])+'|'+Math.round(r[3])&&LAST_FIT&&!FIT_USER&&!fuera()&&!AM.on&&orb.T.r===DA.fr)fitNow(LAST_FIT[0],LAST_FIT[1],LAST_FIT[2],LAST_FIT[4]);DA.obj=[(r[0]+r[2])/2-stage.clientWidth/2,(r[1]+r[3])/2-stage.clientHeight/2];}
-function tic(now){requestAnimationFrame(tic);const dt=Math.min(.05,(now-tl)/1000);tl=now;if(DA.arr)return;if(DA.prep)esperaMira(now);if(!DA.lt||now-DA.lt>200){DA.lt=now;try{lento();}catch(e){if(!DA.err){DA.err=1;console.warn('sala',e);}}}
+function tic(now){requestAnimationFrame(tic);const dt=Math.min(.05,(now-tl)/1000);tl=now;if(DA.arr)return;if(!DA.lt||now-DA.lt>200){DA.lt=now;try{lento();}catch(e){if(!DA.err){DA.err=1;console.warn('sala',e);}}}
  if(DA.obj&&!fuera()){const a=calma.matches?1:1-Math.exp(-dt*7),dx=DA.obj[0]-DA.off[0],dy=DA.obj[1]-DA.off[1];if(Math.abs(dx)+Math.abs(dy)>.3){DA.off[0]+=dx*a;DA.off[1]+=dy*a;viewOffset();DRAW.force=true;}}
  if(DA.st==='ini'&&!calma.matches&&!ptrs.size&&vis.hidden&&bus.hidden){orb.T.th+=dt*.14;DRAW.force=true;}}
 cv.addEventListener('pointerup',()=>{if(DA.st==='ini'&&downInfo&&downInfo.moved<6)setTimeout(()=>{if(DA.st==='ini')ir('exp');},0);},true);
