@@ -10,6 +10,10 @@ const TRAILERES=[
  {id:'micro_pulmones',t:['Pulmones por partes','Lungs in parts'],d:['El aire, el árbol y el intercambio','Air, the tree and gas exchange'],seg:29,mini:26.5,partes:[['El aire entra','Air comes in'],['El árbol','The tree'],['El intercambio','Gas exchange']]},
  {id:'rinones',t:['Riñones','Kidneys'],d:['Del filtro a la vejiga','From the filter to the bladder'],seg:51,mini:18.5},
  {id:'micro_rinones',t:['Riñones por partes','Kidneys in parts'],d:['Filtran, recuperan y envían la orina','They filter, recover and send urine down'],seg:29,mini:7,partes:[['Filtran','They filter'],['Recuperan','They recover'],['La orina baja','Urine flows down']]},
+ {id:'hombro',t:['Hombro','Shoulder'],d:['La escápula, el manguito y el dorsal','Scapula, rotator cuff and latissimus'],seg:44,mini:8},
+ {id:'micro_hombro',t:['Hombro por partes','Shoulder in parts'],d:['Cómo se levanta el brazo','How the arm goes up'],seg:23,mini:21.5,partes:[['La escápula acompaña','The scapula joins in'],['El manguito','The rotator cuff'],['El dorsal se estira','Latissimus stretches']]},
+ {id:'rodilla',t:['Rodilla','Knee'],d:['Músculos, cruzados y meniscos','Muscles, cruciates and menisci'],seg:40,mini:7.5},
+ {id:'micro_rodilla',t:['Rodilla por partes','Knee in parts'],d:['Dobla, se sujeta y reparte la carga','It bends, holds and shares load'],seg:24,mini:12,partes:[['Dobla y estira','Bend and straighten'],['Los cruzados','The cruciates'],['Los meniscos','The menisci']]},
  {id:'micro_calloso',t:['Cuerpo calloso','Corpus callosum'],d:['Cómo se hablan los dos hemisferios','How the two halves talk'],seg:25,mini:14.5,partes:[['Dónde está','Where it is'],['Cómo cruza la señal','How the signal crosses'],['Qué pasa si se corta','What happens when it is cut']]},
  {id:'micro_cerebelo',t:['Cerebelo','Cerebellum'],d:['El que afina cada movimiento','It fine-tunes every movement'],seg:27,mini:7,partes:[['Dónde está','Where it is'],['Qué recibe y qué envía','What it receives and sends'],['Qué pasa si falla','What happens when it fails']]}
 ];
