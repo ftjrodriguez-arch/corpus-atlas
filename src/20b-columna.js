@@ -150,7 +150,7 @@ function spBind0(m,B){const u=m.userData,c=u.c;if(!c||!RIG)return null;const en=
   if(VERT_FIX.test(en))return null;
   const hs=homeOf(m);if(SP_CES.test(en)&&BS(u.sys)==='muscular'||SP_ARM.test(hs)&&!/^arm_/.test(hs))return {r:17,e:-1};
   const Wl=weightsFor(m,'lumb'),Wt=weightsFor(m,'thor');if(!Wl&&!Wt)return null;
-  if(/^(head|jaw|maxilla)$/.test(hs)&&!/^(muscular|piel|fascia)$/.test(BS(u.sys)))return {r:SP_N,e:-1};
+  if(/^(head|jaw|maxilla)$/.test(hs)&&(!/^(muscular|piel|fascia)$/.test(BS(u.sys))||BS(u.sys)==='muscular'&&!spToca(m,g=>g.lev>0&&g.lev<SP_N||g.k==='C1',.008)))return {r:SP_N,e:-1};/* cara, masticadores y demás músculos que solo tocan el cráneo y la mandíbula: enteros con la cabeza */
   const b=spFill(n,0),L=b.l,arm=/^arm_/.test(hs),Q=ROM_AJ.columna.union,wb=1/Math.pow((Q.fondo_mm+Q.margen_mm)/1000,Q.exponente),NE=B.E.length,A=new Float64Array(NE+2),h0=Q.nodo_mm/1000,id=new Int32Array(SP_K),CN=[];let cx=1e9,cy=0,cz=0;
   spWLev(Wl,vcChain('lumb'),L);spWLev(Wt,vcChain('thor'),L);{const C=spCervW(R);for(let i=0;i<n;i++)L[i]+=C[i];}
   for(let i=0;i<n;i++){const X=R[i*3],Y=R[i*3+1],Z=R[i*3+2],o=i*SP_K;
@@ -165,15 +165,19 @@ function spBind0(m,B){const u=m.userData,c=u.c;if(!c||!RIG)return null;const en=
     const g=f*h/s,mn=s*Q.poda;let z=0;for(let k=0;k<q;k++){const e=id[k],v=A[e]-mn,c=v>0?v:0,d=A[e]-c;sl+=d;l+=d*B.E[e].lev;if(c>0){b.J[o+z]=e+1;b.c[o+z++]=c*g;}}
     l=l*g+17*(1-f)*h;sl=sl*g+(1-f)*h+(1-h);L[i]=sl>1e-9?l/sl:0;}
   if(SP_FINA.test(en))spFina(b,R,NE,B);
+  /* lo que apenas cambia de nivel en toda la pieza va entero con el hueso de ese nivel: del axis al cráneo (suboccipitales), hioides (tendón del digástrico) o laringe (sus músculos propios) */
+  if(BS(u.sys)==='muscular'&&!b.c.some(v=>v>.06)){let lo=1e9,hi=-1e9;for(const v of L){if(v<lo)lo=v;if(v>hi)hi=v;}if(lo>17&&hi-lo<.9){const md=(lo+hi)/2;let r=null,d=.8;for(const v of [SP_N,B.lv.hyo,B.lv.lar])if(v!==undefined&&Math.abs(v-md)<d){d=Math.abs(v-md);r=v;}if(r!==null)return {r,e:-1};}}
   return b;}
 /* cabeza («ao» y «aa»): mismos huesos y mismos pesos que en la columna. W: reparto de weightsFor0; cada punto se acerca al valor de los huesos que
    tiene al lado (cráneo 1; atlas 0 y 1; del axis para abajo, 0). El hioides y la laringe van enteros con una parte del giro de la cabeza
    (columna.union.cabeza, por revisar) */
+/* ¿tiene la pieza algún punto a menos de d de los huesos que cumplen f? */
+function spToca(m,f,d){const R=spRest(m),F=spBones().G.filter(f);for(const g of F)spGrid(g);for(let i=0;i<R.length;i+=3)for(const g of F)if(spDist(g,R[i],R[i+1],R[i+2])<d)return true;return false;}
 function spHeadF(g,jn){if(g.k===SP_N)return 1;if(g.k==='C1')return jn==='aa'?1:0;return g.k==='hyo'||g.k==='lar'?ROM_AJ.columna.union.cabeza[g.k][jn]:0;}
 const spCuello=(en,jn)=>SP_HYO.test(en)?ROM_AJ.columna.union.cabeza.hyo[jn]:SP_LARX.test(en)?ROM_AJ.columna.union.cabeza.lar[jn]:null;
 function spHead(m,jn,W){const u=m.userData,c=u.c;if(!c||!spSegs())return W;const en=c.en,n=spRest(m).length/3;
   {const f=spCuello(en,jn);if(f!==null)return f>0?new Float32Array(n).fill(f):null;}
-  if(BS(u.sys)==='oseo'||u.sys==='insercion'||SP_CES.test(en))return W;const R=spRest(m);let y=-1e9;for(let i=1;i<R.length;i+=3)if(R[i]>y)y=R[i];if(y<1.42)return W;{const F=spBones().G.filter(g=>g.k==='hyo'||g.k==='lar');let ok=false;for(let i=0;i<n&&!ok;i++)for(const g of F){spGrid(g);if(spDist(g,R[i*3],R[i*3+1],R[i*3+2])<.004){ok=true;break;}}if(!ok)return W;}/* solo lo que toca el hioides o la laringe */const hs=homeOf(m);if(SP_ARM.test(hs)||/^(head|jaw|maxilla)$/.test(hs)&&!/^(muscular|piel|fascia)$/.test(BS(u.sys)))return W;
+  if(BS(u.sys)==='oseo'||u.sys==='insercion'||SP_CES.test(en))return W;const R=spRest(m);let y=-1e9;for(let i=1;i<R.length;i+=3)if(R[i]>y)y=R[i];if(y<1.42)return W;if(!spToca(m,g=>g.k==='hyo'||g.k==='lar',.008))return W;/* solo lo que toca el hioides o la laringe */const hs=homeOf(m);if(SP_ARM.test(hs)||/^(head|jaw|maxilla)$/.test(hs)&&!/^(muscular|piel|fascia)$/.test(BS(u.sys)))return W;
   const Q=ROM_AJ.columna.union,mg=Q.margen_mm/1000,wb=1/Math.pow(Q.fondo_mm/1000+mg,Q.exponente),G=spBones().G.filter(g=>g.lev>=17&&g.k!==undefined).map(g=>{spGrid(g);return [g,spHeadF(g,jn)];}),o=new Float32Array(n);let any=false;
   for(let i=0;i<n;i++){const X=R[i*3],Y=R[i*3+1],Z=R[i*3+2];let s=wb,l=wb*(W?W[i]:0);for(const [g,f] of G){const w=1/Math.pow(spDist(g,X,Y,Z)+mg,Q.exponente);s+=w;l+=w*f;}const v=l/s;o[i]=v;if(v>0.001)any=true;}
   return any?o:null;}
@@ -182,8 +186,10 @@ function spRig(S,b){if(b.e>=0)return S.X[b.e];const k=Math.min(SP_N,Math.floor(b
 /* giros (y su peso) que lleva entera una pieza rígida: su portadora en la GPU (kpCands) */
 function spCarN(b){const o=[];if(!b||b.l)return o;for(let k=0;k<Math.ceil(b.r-1e-6);k++)o.push([spSegs()[k].jn,Math.min(1,+(b.r-k).toFixed(4))]);if(b.e>=0){const x=SPB.E[b.e].x;o.push([x==='stern'?x:'cv'+x.slice(1),1]);}return o;}
 /* última etapa de deform: coloca todas las piezas visibles sobre la columna de la postura. Parte de lo ya calculado (miembros, cabeza) o del reposo */
+/* ¿llega la pieza a la altura del cuello? Si solo se mueve el cuello, las demás no se miran (ni se calcula su unión) */
+function spAlta(m){const u=m.userData;if(u.spY===undefined||u.spYg!==m.geometry){const R=spRest(m);let y=-1e9;for(let i=1;i<R.length;i+=3)if(R[i]>y)y=R[i];u.spY=y;u.spYg=m.geometry;}return u.spY>spSegs()[17].p.y-0.1;}
 function spStage(touched,S){const T=S.T.map(M=>Float64Array.from(M)),XX=S.X.map(M=>M&&Float64Array.from(M));
-  for(const m of meshes){if(KP.only&&!KP.only.has(m)||!visibleDeep(m))continue;const b=spBind(m);if(!b||b.mx<=S.lo+1e-5)continue;
+  for(const m of meshes){if(KP.only&&!KP.only.has(m)||!visibleDeep(m)||S.lo>=17&&!spAlta(m))continue;const b=spBind(m);if(!b||b.mx<=S.lo+1e-5)continue;
     const u=m.userData,g=m.geometry,pa=g.attributes.position,na=g.attributes.normal,P=pa.array,N=na.array;if(!u.rest){u.rest=P.slice();u.restN=N.slice();}const on=touched.has(m),A=on?P:u.rest,AN=on?N:u.restN,n=P.length/3;
     if(!b.l){const M=spRig(S,b),[a,c,d,e,f,h,i,j,k,X,Y,Z]=M;for(let q=0;q<P.length;q+=3){const x=A[q],y=A[q+1],z=A[q+2],p=AN[q],r=AN[q+1],s=AN[q+2];P[q]=a*x+c*y+d*z+X;P[q+1]=e*x+f*y+h*z+Y;P[q+2]=i*x+j*y+k*z+Z;N[q]=a*p+c*r+d*s;N[q+1]=e*p+f*r+h*s;N[q+2]=i*p+j*r+k*s;}}
     else{const L=b.l,J=b.J,C=b.c,O=b.o,WS=b.ws;for(let i=0;i<n;i++){const l=L[i],k=l>=SP_N?SP_N-1:l|0,t=l-k,E=T[k],F=T[k+1],q=i*3,w1=WS[i]*t,w0=WS[i]-w1;

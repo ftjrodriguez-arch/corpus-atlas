@@ -104,9 +104,10 @@ function batchDrop(c){if(c.proxy){c.proxy.geometry.dispose();c.proxy=null;}BATCH
 function batchReset(){for(const c of BATCH.chunks.values())batchDrop(c);BATCH.chunks.clear();}
 function batchBegin(now){if(!BATCH.on||!meshes.length)return;const F=++BATCH.frame;
   try{scene.updateMatrixWorld();}catch(e){}
-  const seen=new Map();
+  const seen=new Map(),nk=new Map();
   for(let i=0;i<meshes.length;i++){const m=meshes[i];if(!batchOK(m))continue;const gs=batchGeoSig(m.geometry);if(gs==null)continue;
-    const k=m.material.id+'|'+gs+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|'+((i/BATCH.size)|0)+(m.userData.kpS===2?'|k'+m.userData.kpC:'');
+    let k=m.material.id+'|'+gs+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|';/* las rígidas de una portadora, en tandas del mismo tamaño aunque estén lejos en la lista: con cada vértebra y cada costilla por su cuenta, partirlas por la lista dejaba grupos de una sola pieza */
+    if(m.userData.kpS===2){k+='k'+m.userData.kpC+'|';const q=nk.get(k)||0;nk.set(k,q+1);k+=(q/BATCH.size)|0;}else k+=(i/BATCH.size)|0;
     let L=seen.get(k);if(!L){L=[];seen.set(k,L);}L.push(m);}
   for(const [k,L] of seen){if(L.length<2)continue;let c=BATCH.chunks.get(k);
     if(!c){c={sig:'',t:now,proxy:null,builtSig:null,cur:null,f:0};BATCH.chunks.set(k,c);}
