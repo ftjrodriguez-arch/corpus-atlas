@@ -438,13 +438,15 @@ function kpShowBud(min){if(!KP.slow)return min;/* equipo rápido: como en 008083
    (marcha 936 ms de p95 frente a 352) */
 const KP_DM=(()=>{try{const d=navigator.deviceMemory;return d>0&&d<=4;}catch(e){return false;}})();
 function kpTick(now){const t0=performance.now(),dt=now-(KP.lf||now);KP.lf=now;if(dt>0&&dt<1000){KP.ft=KP.ft?KP.ft*0.8+dt*0.2:dt;if(!GXW||!GXW.want.length&&!GXH){const r=Math.max(0,dt-(KP.uLast||0));KP.oft=KP.oft?KP.oft*0.8+r*0.2:r;}KP.slow=KP_DM||(KP.slow?KP.oft>28:KP.oft>33);}try{kpTick0(now);}finally{KP.uLast=performance.now()-t0;KP.used=(KP.used||0)*0.8+KP.uLast*0.2;}}
-function kpTick0(now){KP.fr++;kpFreeTick();if(KP.old&&(now-KP.oldT>60000||KP.old.gs!==kpGlobalSig()))kpOldDrop();if(KPW)kpWaitTick(now);if(KP.wg&&!KP.busy){if(kpWarmStep(kpBud(now,KP.show?Math.max(KP.budCpu,kpShowBud(KP.budShow)):KPW?KP.budPre:KP.budCpu)))return;}/* con las claves a la vista, las posturas fijas que necesita la siguiente clave tienen el mismo tiempo que las claves */if(KP.cj&&(KP.fr%4===0||!KP.trk||KP.trk.done)){kpCpuStep(kpBud(now,KP.budCpu));return;}/* uno de cada cuatro fotogramas para la postura por trozos y el resto para la preparación y las claves (con uno de cada dos, la sentadilla a ×6 tardaba 53 s en empezar las claves) */const T=KP.trk;if(!T||!KP.ok||!KP.on)return;if(now-T.live>3000){if(!T.job){if(!KP.show&&!KP.keep&&now-T.live>(typeof isPhone==='function'&&isPhone()?8000:20000))kpDrop();/* el movimiento se ha dejado: se liberan sus claves */return;}}
+/* en la espera nada se mueve: en un equipo lento cada fotograma calcula más (con 90 ms, un tercio del tiempo se iba en dibujar lo mismo); un toque lo corta (kpYield) */
+function kpBudW(){return KP.slow?240:150;}
+function kpTick0(now){KP.fr++;kpFreeTick();if(KP.old&&(now-KP.oldT>60000||KP.old.gs!==kpGlobalSig()))kpOldDrop();if(KPW)kpWaitTick(now);if(KP.wg&&!KP.busy){if(kpWarmStep(kpBud(now,KP.show?Math.max(KP.budCpu,kpShowBud(KP.budShow)):KPW?kpBudW():KP.budCpu)))return;}/* con las claves a la vista, las posturas fijas que necesita la siguiente clave tienen el mismo tiempo que las claves */if(KP.cj&&(KP.fr%4===0||!KP.trk||KP.trk.done)){kpCpuStep(kpBud(now,KP.budCpu));return;}/* uno de cada cuatro fotogramas para la postura por trozos y el resto para la preparación y las claves (con uno de cada dos, la sentadilla a ×6 tardaba 53 s en empezar las claves) */const T=KP.trk;if(!T||!KP.ok||!KP.on)return;if(now-T.live>3000){if(!T.job){if(!KP.show&&!KP.keep&&now-T.live>(typeof isPhone==='function'&&isPhone()?8000:20000))kpDrop();/* el movimiento se ha dejado: se liberan sus claves */return;}}
   if(T.done||KP.busy)return;
   /* si una clave termina pronto, la siguiente empieza en el mismo fotograma con lo que queda (antes se perdía el resto: unos 3 s de la sentadilla a ×4) */
-  const B=kpBud(now,KP.show?kpShowBud(T.P.length<12?KP.budShow*2.5:KP.budShow):KPW&&!KP.slow?150:KP.budPre),t0=performance.now();
+  const B=kpBud(now,KP.show?kpShowBud(T.P.length<12?KP.budShow*2.5:KP.budShow):KPW?kpBudW():KP.budPre),t0=performance.now();
   for(let it=0;it<(KPW?24:4);it++){
   if(!T.job){if(now-T.born<250&&!KPW)return;let A=null;try{A=kpSort(T.cx.at(T.ls==null?T.lo:T.ls));}catch(e){return;}if(!kpPrepOK(A)||kpGlobalSig()!==T.gs)return;
-    if(T.scan&&!T.scan.done){try{kpScanStep(T,kpBud(now,KP.show?kpShowBud(KP.budShow):KP.budPre*0.5));}catch(e){T.scan.done=true;}return;}/* primero, los saltos de los giros (por trozos) */
+    if(T.scan&&!T.scan.done){try{kpScanStep(T,kpBud(now,KP.show?kpShowBud(KP.budShow):KPW?kpBudW():KP.budPre*0.5));}catch(e){T.scan.done=true;}return;}/* primero, los saltos de los giros (por trozos) */
     try{if(!kpJobNew(T))return;}catch(e){KP.ok=false;KP.stats.fail='clave: '+(e&&e.message);return;}if(KP.wg&&(!KPW||kpWarmStep(Math.max(4,B-(performance.now()-t0)))))return;/* primero sus posturas fijas (en la espera, en el mismo fotograma: nadie ve nada moverse) */}
   else if(kpGlobalSig()!==T.gs){T.job=null;return;}
   /* con las claves a la vista: más tiempo por fotograma mientras hay pocas posturas (la forma aún es aproximada), menos después */
@@ -481,7 +483,8 @@ function kpWaitTick(now){const col=()=>{if(gait.on){renderGait();gaitAgonists();
 /* ── Preparación en los ratos libres ──
    En un ordenador, con las capas ya cargadas y sin nadie tocando, se deja hecho lo que necesita la marcha antes de calcular posturas (campos de los
    huesos, pesos y posturas fijas de sus grafos): son las mismas cachés que se llenarían al pulsar «Ver marcha», en trozos de pocos ms. Si se
-   pulsa antes, lo hecho vale y el resto se calcula entonces. En el teléfono no se hace, para no gastar batería */
+   pulsa antes, lo hecho vale y el resto se calcula entonces. En el teléfono (o con poca memoria) solo se hace con el apartado Movimiento abierto:
+   fuera de él gastaría batería sin motivo */
 function* kpPreScan(id,cx){const T={id,cx,lo:cx.lo,hi:cx.hi,first:[],jumps:[],kinks:[],scan:{i:0,M:cx.cyc?400:200,v:[],d:[],dd:[],done:false}};while(!kpScanStep(T,4))yield;}
 function* kpPreK(A){for(const t of gxTags(A)){const r=t.slice(0,-1),S=t.slice(-1),nm=GX_REG[r].j.map(j=>j+'_'+S),ch=poseOps(A).filter(o=>nm.includes(o.jn)),KN=ch.length&&gxKnots(r,S,ch);if(KN)yield* gxKnotsGen(t,null,KN);}}
 function* kpPreGen(){ppOpen();yield* ppWaitGen();const L=[0,50,26,76,37,71].map(u=>kpSort(gxPose(false,kpGUi(u))));
@@ -489,12 +492,14 @@ function* kpPreGen(){ppOpen();yield* ppWaitGen();const L=[0,50,26,76,37,71].map(
   if(typeof gxIdleGen==='function')yield* gxIdleGen('');for(const A of L){yield* gxWarmGen(A);yield* kpPreK(A);}
   yield* kpPreScan('g|normal|u',{lo:0,hi:100,cyc:true,at:u=>gxPose(false,kpGUi(u))});}
 /* y después, lo mismo para la sentadilla con la profundidad guardada */
-function* kpPreSq(){const k=['depth','bottom','base','st'],v=k.map(x=>SQ[x]);let L;try{SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=SQ.base=SQ.st=null;L=[1,0,.5,.002,.25,.75].map(f=>kpSort(kpSqAt(f)));}
-  finally{k.forEach((x,i)=>SQ[x]=v[i]);}
-  yield;for(const A of L){yield* gxWarmGen(A);yield* kpPreK(A);}}
-(function kpPre(){let g=null,sq=false,s='',cal=performance.now();const ric=window.requestIdleCallback;if(!ric||navigator.deviceMemory<=4||/[?&](cpu|nopre)/.test(location.search))return;
+function* kpPreSq(){const k=['depth','bottom','base','st'];let v=null;/* el estado de la sentadilla se pone solo durante cada cálculo y se deja como estaba */
+  const con=f=>{const o=k.map(x=>SQ[x]);try{if(v)k.forEach((x,i)=>SQ[x]=v[i]);else{SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=SQ.base=SQ.st=null;}const r=f();v=k.map(x=>SQ[x]);return r;}finally{k.forEach((x,i)=>SQ[x]=o[i]);}};
+  const id=con(()=>'s|'+SQ.depth+JSON.stringify(sqProf())),W=function*(L){for(const f of L){const A=con(()=>kpSort(kpSqAt(f)));yield;yield* gxWarmGen(A);yield* kpPreK(A);}};
+  yield* W([1,0,.5,.002,.25,.75]);yield* kpPreScan(id,{lo:0,hi:1,cyc:false,at:f=>con(()=>kpSqAt(f))});
+  /* los codos y los primeros puntos medios que pide la espera */const c=KP_SC[id+BODY];yield* W([...(c?c.k:[]),.13,.126,.376,.625,.875,.188,.813,.938,.063,.313,.438]);}
+(function kpPre(){let g=null,sq=false,s='',cal=performance.now();const ric=window.requestIdleCallback;if(!ric||/[?&](cpu|nopre)/.test(location.search))return;
   const sig=()=>GEOV+':'+BONEV+':'+meshes.length+BODY,paso=()=>ric(d=>{try{const n=performance.now(),q=sig();if(q!==s){s=q;g=null;sq=false;cal=n;}
-    const libre=RIG&&SKIN&&KP.ok&&KP.on&&SYS.muscular.state==='loaded'&&SYS.oseo.state==='loaded'&&!Object.keys(loadQueue.parts).length&&!document.hidden&&!GXW&&!GXH&&!KPW&&!KP.trk&&!KP.busy&&BONEV===BONEV0&&n-cal>800&&n-KP.inT>400;
+    const poco=isPhone()||navigator.deviceMemory<=4,libre=(!poco||currentTab==='mov'||document.body.dataset.da==='mov')&&RIG&&SKIN&&KP.ok&&KP.on&&SYS.muscular.state==='loaded'&&SYS.oseo.state==='loaded'&&!Object.keys(loadQueue.parts).length&&!document.hidden&&!GXW&&!GXH&&!KPW&&!KP.trk&&!KP.busy&&BONEV===BONEV0&&n-cal>(poco?200:800)&&n-KP.inT>400;
     if(!libre){if(KP.show||KP.trk&&KP.trk.done)return;return setTimeout(paso,250);}
-    if(!g)g=kpPreGen();const m=Math.max(4,Math.min(24,d.timeRemaining()-1));for(;;){const r=g.next();if(r.done){KP.pre=true;kpPrec();if(!sq){sq=true;g=kpPreSq();paso();return;}const e=()=>{kpPrecTick();if(KP.prec&&!KP.prec.ok)setTimeout(e,100);};e();return;}if(r.value===PP_W)return setTimeout(paso,60);if(performance.now()-n>=m)break;}paso();
-    }catch(e){console.warn('kpPre',e);}},{timeout:1500});setTimeout(()=>{if(!isPhone())paso();},600);})();
+    if(!g)g=kpPreGen();const m=poco?40/* la lista está quieta: tandas algo más largas, que un toque interrumpe */:Math.max(4,Math.min(24,d.timeRemaining()-1));for(;;){const r=g.next();if(r.done){KP.pre=true;kpPrec();if(!sq){sq=true;g=kpPreSq();paso();return;}const e=()=>{kpPrecTick();if(KP.prec&&!KP.prec.ok)setTimeout(e,100);};e();return;}if(r.value===PP_W)return setTimeout(paso,60);if(performance.now()-n>=m||poco&&kpYield())break;}poco?setTimeout(paso,8):paso();
+    }catch(e){console.warn('kpPre',e);}},{timeout:1500});setTimeout(paso,600);})();
