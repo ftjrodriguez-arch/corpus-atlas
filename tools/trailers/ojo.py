@@ -62,7 +62,11 @@ def rehace(P,I,h,meta,it=6):
 Q=lee('n3392')[0]*1000;Q=Q[Q[:,2]<72];A=np.c_[2*Q,np.ones(len(Q))];s=np.linalg.lstsq(A,(Q**2).sum(1),rcond=None)[0];C=s[:3]/1000;print('centro',C*1000,'R',np.sqrt(s[3]+s[:3]@s[:3]))
 loc=lambda k,P,I:pon(k,(P-C)*100,I)
 for q,n,m in(('n1395','rl',22000),('n1403','rm',22000),('n1404','rs',22000),('n1400','ri',22000),('n1397','os',26000),('n1399','oi',18000),('n1402','elev',16000),('n1398','anillo',6000),('n1406','troclea',3000),('n1427','parp',26000),('n1426','orb',30000),('n3269','lagr',12000),('n3048','nII',9000),('n2262','aoft',9000)):
-    P,I=carga(q,m);loc(n,P,I)
+    P,I=carga(q,m)
+    if n=='oi':   # el origen del oblicuo inferior queda a 1–1,5 mm del suelo de la órbita: los últimos 6 mm se estiran hasta el maxilar (Gray p0966)
+        t=P[np.argsort(-P[:,0])[:60]];X,XI=lee('n13');cp,ds,_=trimesh.proximity.closest_point(trimesh.Trimesh(X,XI,process=False),t);k=ds.argmin();v=cp.mean(0)-t.mean(0);v*=1+.0007/np.linalg.norm(v)
+        w=np.clip(1-np.linalg.norm(P-t.mean(0),axis=1)/.006,0,1);w=w*w*(3-2*w);P=P+w[:,None]*v;print('  oblicuo inferior: hueco mm',round(ds.mean()*1000,2),'→',round(trimesh.proximity.closest_point(trimesh.Trimesh(X,XI,process=False),P[np.argsort(-P[:,0])[:60]])[1].mean()*1000,2))
+    loc(n,P,I)
 # arteria central de la retina: dentro del globo, sobre la retina
 P,I=suelda(*lee('n2248'));P=(P-C)*100
 S=P[P[:,2]>-1.1];A=np.c_[2*S,np.ones(len(S))];q=np.linalg.lstsq(A,(S**2).sum(1),rcond=None)[0];c0=q[:3];R0=np.sqrt(q[3]+c0@c0);d=P-c0;r=np.linalg.norm(d,axis=1);print('esfera de la arteria',c0.round(3),'R',R0.round(3),'dispersión',np.percentile(r[P[:,2]>-1.1]-R0,[1,50,99]).round(3))

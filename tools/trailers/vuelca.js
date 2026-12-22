@@ -1,0 +1,6 @@
+/* node dump.js <glb> <base>: vuelca posiciones (con matriz de nodo), normales, uv, color e índices; plan en base.json */
+const fs=require('fs'),MOD='X:/tmp/corpus-v173/FINAL/B2/trab/node_modules/';const {NodeIO}=require(MOD+'@gltf-transform/core'),{ALL_EXTENSIONS}=require(MOD+'@gltf-transform/extensions'),d3=require(MOD+'draco3dgltf');
+(async()=>{const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'draco3d.decoder':await d3.createDecoderModule()});const d=await io.read(process.argv[2]),pl=[],B=[];let o=0;
+for(const n of d.getRoot().listNodes()){const m=n.getMesh();if(!m)continue;const M=n.getWorldMatrix();for(const p of m.listPrimitives()){const e={id:n.getName()||m.getName(),at:{}};for(const s of p.listSemantics()){const a=p.getAttribute(s),k=a.getElementSize(),N=a.getCount(),f=new Float32Array(N*k),t=[];for(let i=0;i<N;i++){a.getElement(i,t);if(s==='POSITION'){const [x,y,z]=t;for(let c=0;c<3;c++)f[i*3+c]=M[c]*x+M[4+c]*y+M[8+c]*z+M[12+c];}else for(let c=0;c<k;c++)f[i*k+c]=t[c];}e.at[s]=[o,N,k];B.push(Buffer.from(f.buffer));o+=f.byteLength;}
+const I=Uint32Array.from(p.getIndices().getArray());e.i=[o,I.length];B.push(Buffer.from(I.buffer));o+=I.byteLength;e.morph=p.listTargets().length;pl.push(e);}}
+fs.writeFileSync(process.argv[3]+'.bin',Buffer.concat(B));fs.writeFileSync(process.argv[3]+'.json',JSON.stringify(pl));})();

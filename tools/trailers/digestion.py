@@ -112,11 +112,12 @@ for q,m in M.items():
     if m['sis']!='oseo' or m['oculta'] or q in {z[0] for z in piezas}: continue
     n=3400 if e.startswith(('Vertebra T','Vertebra L')) else 1500 if e.endswith('rib') else 900 if 'costal cart' in e.lower() else 6000 if e in('Hip bone','Sacrum','Frontal bone','Parietal bone','Temporal bone') else 2500 if e.startswith(('Body of sternum','Manubrium','Sternum','Zygomatic','Nasal bone')) else 0
     if n: P,I=carga(q,n);pon(q,P,I)
-# tráquea: pared con luz; velo del paladar sin Loop (la malla de origen trae puntas)
+# tráquea: pared con luz
 P,I=carga('n3522',22000);pon('n3522',P,I);interior('n3522',P,I,np.zeros_like(P),np.zeros(len(P)),.0016,lambda Q,ax,u,N:np.zeros(len(Q)))
-P,I=orienta(*suelda(*lee('n3597')))
-for _ in range(2): P,I=trimesh.remesh.subdivide(P,I);P=suave(P,I,2)
-pon('n3597',P,I)
+# velo del paladar y úvula (n3479) en un solo volumen macizo: así el corte sagital sale con una sola cara, continua hasta la úvula
+h=.00035;L=[orienta(*suelda(*lee(k))) for k in('n3597','n3479')];o=np.minimum(*[P.min(0) for P,_ in L])-.006;n=tuple(np.ceil((np.maximum(*[P.max(0) for P,_ in L])+.006-o)/h).astype(int))
+B=np.maximum(*[solido(P,I,o,h,n) for P,I in L])>.45;d=ni.distance_transform_edt(~B)*h;B=ni.distance_transform_edt(d<=.0016)*h>.0016  # cierre de 1,6 mm: une las dos piezas y rellena el pliegue
+B=ni.binary_opening(B,iterations=2);l,_=ni.label(B);B=l==1+np.argmax(np.bincount(l.ravel())[1:]);V,T=red(ni.gaussian_filter(B.astype(np.float32),1.4),o,h);V=suave(V,T,4);V,T=decima(V,T,16000);pon('n3597',V,T)
 # lengua maciza: la del atlas es una cáscara; se rellena con el geniogloso, el genihioideo y el milohioideo (corte sagital completo) y se resta la mandíbula
 from scipy import ndimage as ni
 h=.0005;o=np.array([-.024,1.488,.012]);n=(96,112,156);F=np.zeros(n,np.float32)
