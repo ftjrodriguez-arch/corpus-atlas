@@ -264,7 +264,11 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
   & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) :is(.mm,.mnote,small){color:var(--muted)!important;font-size:13.5px!important}
   & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) .mh{font-size:20px!important;font-weight:600}
   & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) :is(.mx,.wmn){min-width:44px;min-height:44px}
-  & .gonibox,& .ecoebox{border:0!important;border-radius:4px!important;background:#14181c!important}
+  & .gonibox,& .ecoebox{border:0!important;border-radius:4px!important;background:#14181c!important}& .lbl:is(:empty,.wlx,:has(> .wd)){background:none!important;padding:0!important}
+  & #daPrep i{display:block;height:3px;margin-top:8px;background:rgba(241,239,233,.18);overflow:hidden}& #daPrep i[hidden]{display:none}& #daPrep i b{display:block;height:100%;width:0;background:var(--accent)}
+  & .da-ecoe #panel,& [data-eco]:not([data-eco=gonio]) .axl{display:none!important}
+  @media (min-width:880px){& .da-ecoe .ecoebox{left:0!important;top:72px!important;bottom:0!important;width:440px!important;max-width:none!important;max-height:none!important;transform:none!important;background:var(--fondo2,#0c1013)!important;padding:28px 32px!important;border-radius:0!important;box-sizing:border-box}& .da-ecoe .ecoebox .ecoeq{font-size:17px!important;line-height:1.45!important;margin:18px 0!important}
+    & .da-ecoe .gonibox{left:32px!important;bottom:28px!important;width:376px!important;transform:none!important;box-sizing:border-box;z-index:36!important}& .da-ecoe #daAv{left:calc(50% + 220px)!important}}
   @media (min-width:880px){& .da-pan:not([data-da=fic]) #daAv{left:calc(50% + 220px)!important}& .da-pan:not([data-da=fic]) #daAv{max-width:calc(100vw - 480px)}& .da-pan .hint{left:440px!important}}
   /* ── teléfono ── */
   @media (max-width:879px){
@@ -297,6 +301,10 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
     & #phyInset{top:66px;left:12px}& #phySub{left:50%;font-size:14.5px;bottom:76px}
     & .lbltog{top:66px!important;right:10px!important;width:auto!important;height:auto!important}& .lbltog.mqbtn{right:auto!important;left:10px!important}
     & .hint{top:66px!important}& .quizbar{font-size:15px!important}
+    & .da-ecoe .ecoebox{top:auto!important;bottom:62px!important;left:0!important;right:0!important;max-height:calc(100% - 200px)!important;border-radius:0!important;padding:8px 16px 14px!important}& .da-ecoe .ecoebox .bioopts .btn{padding:8px 12px!important;font-size:14px!important;min-height:44px!important}
+    & .da-ecoe .gonibox{bottom:calc(62px + var(--ecoe,190px) + 6px)!important;padding:4px 12px 8px!important}& .da-ecoe #goniHelp{display:none!important}& .da-ecoe.da-ecoe.da-ecoe #daAv{bottom:calc(62px + var(--ecoe,190px) + 10px)!important}
+    & [data-da=esc]:not(.da-pan) #daAv{bottom:calc(62px + 62px)!important}
+    & .da-esc #daBar{background:#0a0d10!important}
     & #gloAZ button,& .asiaRow,& .da-h :is(button.link,#goalEdit){min-height:44px!important}
     & #daAv{bottom:calc(var(--sheet,62px) + 10px)!important}& [data-da=exp]:not(.da-pan) #daAv{bottom:120px!important}
     & [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl){left:16px!important;top:70px!important}

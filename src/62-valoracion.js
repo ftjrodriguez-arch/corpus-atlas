@@ -209,7 +209,7 @@ async function asiaShowPts(only,quiz){asiaClear();resetActivity();
   for(const side of ['derecho','izquierdo'])for(const [lv,txt] of ASIA_PTS){const p=ASIA.pts[side][lv];if(!p||(only&&only!==lv))continue;
     const s=new THREE.Mesh(new THREE.SphereGeometry(only?0.008:0.0055,14,10),new THREE.MeshBasicMaterial({color:asiaCol(lv),depthTest:false,transparent:true}));s.position.copy(p);s.renderOrder=33;ASIA.g.add(s);box.expandByPoint(p);
     if(!quiz&&(only||side==='derecho'||lv==='S4-5')){const L=addLabel(lv,()=>p,'','lm');L.on=true;L.pos=p;}}
-  if(only&&!box.isEmpty())focusOn(box.getCenter(new V3()),0.55);else{setView('ant');}
+  if(only&&!box.isEmpty())focusOn(box.getCenter(new V3()),/* los dos lados caben a lo ancho (en teléfono se cortaban) */Math.max(.55,(box.max.x-box.min.x+.05)*1.1/(2*Math.tan(camera.fov*Math.PI/360)*camera.aspect)));else{setView('ant');}
   if(isPhone())setSheet('peek');}
 async function asiaShowMus(list,how,quiz){asiaClear();resetActivity();const ks=k=>Object.keys(SYS).find(x=>BS(x)===k&&sexOk(x));
   for(const k of ['muscular','oseo']){const kk=ks(k);if(kk){SYS[kk].on=true;if(SYS[kk].state!=='loaded')await loadSys(kk);}}const kp=ks('piel');if(kp)SYS[kp].on=false;

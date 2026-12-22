@@ -102,6 +102,8 @@ const VOPS=()=>[['v:ant',TL('De frente','Front')],['v:post',TL('De espalda','Bac
  ['#xrayBtn',TL('Rayos X','X-ray'),1],['f:expl',TL('Nombres al deslizar el dedo','Names while sliding'),EXPL],['#pinModeBtn',TL('Etiquetar al tocar','Label on tap'),1],['#pinClearBtn',TL('Quitar etiquetas','Remove labels')],['#studioBtn',TL('Tejidos realzados','Enhanced tissues'),1],0,
  ['#shareBtn',TL('Copiar enlace a esta vista','Copy link to this view')],['#pngBtn',TL('Guardar imagen','Save image')],['#teachBtn',TL('Modo clase (proyector)','Class mode (projector)'),1],['#fsBtn',TL('Pantalla completa','Full screen'),1]];
 function pintaVis(){vis.innerHTML='<div>'+VOPS().map((v,i)=>{if(!v)return '</div><div>';const b=v[0][0]==='#'?$(v[0]):null;if(v[0][0]==='#'&&!b)return '';const p=v[2]===undefined?null:v[2]===1?b.getAttribute('aria-pressed')==='true':!!v[2];return `<button type="button" data-vi="${i}"${p===null?'':` aria-pressed="${p}"`}>${esc(v[1])}</button>`;}).join('')+'</div>';}
+/* en la mujer, las mamas acompañan también al músculo superficial, como en el aspecto actual */
+{const s0=setDissection;setDissection=function(i){s0.apply(this,arguments);if(BODY==='f'&&disStage===2&&SYS.mama){SYS.mama.on=true;SYS.mama.op=1;if(SYS.mama.state!=='loaded')loadSys('mama');applySystems();renderSysList();}};}
 /* al cambiar de cuerpo se conserva la capa que se estaba viendo */
 function cambiaCuerpo(k){const d=DA.st==='ini'?2:disStage;$(k).click();setTimeout(()=>{if(d>=0&&(DA.st==='ini'||DA.st==='exp'))setDissection(Math.min(d,etapas().length-1));cuerpo();},60);}
 function abreVis(o){if(o)pintaVis();vis.hidden=!o;const b=barra.querySelector('[data-ac=vis]');if(b)b.setAttribute('aria-expanded',!!o);}
@@ -126,13 +128,15 @@ function titulo(){const s=SEC[DA.st],t=DA.h&&HE[DA.h],b=cab.querySelector('.da-a
  const p=DA.st==='fic'?DA.prev&&DA.prev.st!=='exp'&&DA.prev.st!=='ini'?DA.prev:null:t?{st:DA.st}:null;b.hidden=!p;if(p){const n=p.h&&HE[p.h]?TL(...HE[p.h][1][2]):TL(...SEC[p.st].t);b.querySelector('span').textContent=n;b.setAttribute('aria-label',TL('Volver a ','Back to ')+n);}}
 function marca(){const k=DA.st==='fic'?(DA.prev&&DA.prev.st!=='ini'?DA.prev.st:'exp'):DA.st;barra.querySelectorAll('[data-ir]').forEach(b=>{if(b.dataset.ir===k&&k!=='ini')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 function pintaIndice(){const s=SEC[DA.st];if(!s||!s.g.length)return;indice.innerHTML=s.g.map(([g,L])=>`${g?`<h3>${esc(TL(...g))}</h3>`:''}<ul>${L.map(t=>`<li><button type="button" data-he="${t[0]}"><b>${esc(TL(...t[2]))}</b><small>${esc(TL(...t[3]))}</small></button></li>`).join('')}</ul>`).join('');}
+/* vasos y nervios, apagados mientras se trabaja el movimiento (sus ramas finas no siguen bien al músculo) y como estaban al salir */
+function vasos(off){if(off&&!DA.vn){DA.vn=VN.filter(k=>SYS[k].on&&sexOk(k));if(DA.vn.length){DA.vn.forEach(k=>SYS[k].on=false);applySystems();renderSysList();}}else if(!off&&DA.vn){const L=DA.vn;DA.vn=null;if(L.length){L.forEach(k=>{SYS[k].on=true;if(SYS[k].state!=='loaded')loadSys(k);});applySystems();renderSysList();}}}
 function ir(st,h,o){o=o||{};h=h||'';const mismo=DA.st===st&&DA.h===h;cierraBus();abreVis(false);
  /* lo que estaba en marcha en una herramienta se apaga al irse a otra (no al abrir una ficha ni los ajustes) */
  if(!mismo&&!o.deja&&st!=='fic'&&st!=='aju'){if(lesson&&h!=='lec')exitLesson();if(ANIM.mode&&h!=='lat')stopAnim();if(gait.on&&h!=='mar')setGait(false);if(SQ.on&&h!=='sen')setSq(false);if(CT.on&&h!=='pru'&&h!=='ter')ctStop();}
  if(!o.deja){if(PHY.on)phyStop();if(fuera()||microAbierta().length)xplCloseAll();else if(AM.on&&h!=='art')amStop();}
  let gira=DA.st==='fic'&&st!=='fic';if(gira){DA.int=1;try{select(null);}finally{DA.int=0;}}
  if(st==='fic'){if(DA.st!=='fic')DA.prev={st:DA.st,h:DA.h,ind:DA.ind};h='fic';}else if(st!=='aju')DA.prev=null;if(st==='aju')h='aju';
- DA.st=st;DA.h=h;DA.ind=!!o.ind;
+ DA.st=st;DA.h=h;DA.ind=!!o.ind;if(st!=='aju'){const q=st==='fic'?DA.prev||{}:{st,h};vasos(q.st==='mov'&&/^(rom|mar|sen|pru|ter|mob)$/.test(q.h));}
  const tab=st==='fic'?'estr':HE[h]?HE[h][1][1]:{est:'lec'}[st]||'sistemas';if(currentTab!==tab)T0(tab);
  if(st==='esc'){xplOpen();document.activeElement&&document.activeElement.blur();}else if(XPL.on)xplClose();if(st==='tra')trlOpen();else if(TRL.el)trlClose();
  pinta();if(isPhone()&&enPanel())setSheet(o.sheet||(st==='fic'?'half':h&&(st==='mov'||st==='exp')?'half':'full'));else setSheet('peek');
@@ -161,6 +165,7 @@ window.openKin=()=>{T0('lec');ir('est','kin',{deja:1});};
  const p0=phyStart;phyStart=async function(){if(DA.st!=='est')ir('est','rec',{deja:1,quieto:1});B.classList.add('da-pan');return p0.apply(this,arguments);};}
 /* las escenas al microscopio son páginas propias (micro/*.html): se les pone la misma ropa al cargar, sin tocar sus archivos */
 const MICSS=`:root{color-scheme:dark}html,body{background:#0a0d10;color:#f1efe9;font:14.5px/1.5 'Public Sans',system-ui,sans-serif}#stage,body.embed{background:radial-gradient(60% 75% at 50% 45%,#2b353d 0%,#161c21 50%,#0a0d10 100%)!important}
+#top button,#top select{background:#262b2f!important}#top button.on{background:#ff8d5c!important}
 button,select{font-family:inherit!important;color:#f1efe9!important;background:rgba(241,239,233,.1)!important;border:0!important;border-radius:4px!important;min-height:36px!important;padding:6px 12px!important;font-weight:500!important}select option{background:#14181c}button:hover{background:rgba(241,239,233,.18)!important}button.on,#ui button.on,button[aria-pressed=true]{background:#ff8d5c!important;color:#1c0d05!important}button:disabled{opacity:.45}:focus-visible{outline:2px solid #ffb48a!important;outline-offset:1px!important}
 #ttl{font:600 18px 'Public Sans',sans-serif!important;color:#f1efe9!important;text-shadow:none!important;margin-right:12px!important}#top{left:18px!important;top:14px!important}#side{background:#0d1114!important;border:0!important;padding:14px 22px 24px!important;line-height:1.55!important}#side h2,#info h2{font-size:21px!important;font-weight:600!important;letter-spacing:-.01em}#paso b,#paso h3{color:#f1efe9!important}#viaje b,#viaje .on{background:none!important;color:#ffb48a!important;border:0!important}.sub,#info .sub{color:#ffb48a!important;font-weight:500!important;font-size:14px!important}
 #paso,.ficha,.clin,#med,#viaje,.pan{border:0!important;border-radius:4px!important;background:rgba(241,239,233,.06)!important;padding:12px 14px!important}#info,#cap,#leg,#memW{background:rgba(13,17,20,.86)!important}#leg,#memW{padding:0!important}.ficha b,.clin b{color:#ffb48a!important}#chart,#side canvas{border:0!important;border-radius:4px!important}
@@ -195,23 +200,30 @@ const acts=el('<div class="da-acts"><h3></h3></div>');{const bt=document.querySe
   await g0(id);if(!x0&&xray)setXray(false);if(selected&&DA.st==='fic')encuadra('ini');};}
 /* ── atenuar lo demás: arcilla lisa; la estructura elegida conserva su color ── */
 const GRIS='pc4b545c';let dim=false;
-{const r0=refreshState;refreshState=function(m){r0(m);if(!dim)return;const u=m.userData;if(u.sel&&u.state==='sel')setState(m,'');else if(u.state===''&&!u.sel&&u.sys!=='insercion'&&BS(u.sys)!=='piel'&&!MEMB.test(u.c.en)&&!SEMI.test(u.c.en))setState(m,GRIS);};}
+{const r0=refreshState;refreshState=function(m){r0(m);if(!dim)return;const u=m.userData;if(u.sel&&u.state==='sel'){if(!/^(articular|bolsas|fascia)$/.test(BS(u.sys)))setState(m,'');/* lo blanquecino no destacaría sobre el gris: conserva el brillo de selección */}else if(u.state===''&&!u.sel&&u.sys!=='insercion'&&BS(u.sys)!=='piel'&&!MEMB.test(u.c.en)&&!SEMI.test(u.c.en))setState(m,GRIS);};}
 function atenua(){const d=DA.st==='fic'&&!!selected&&!PHY.on&&!AM.on&&!lesson&&!isoSet;const n=meshes.length;if(d===dim&&n===DA.nm&&!d)return;dim=d;DA.nm=n;for(const m of meshes){if(m.userData.state===GRIS)m.userData.state='?';refreshState(m);}DRAW.force=true;}
+/* lo que tapa la pieza elegida se vuelve translúcido; se repasa al girar */
+const TAP=new Set();let tapK='';
+function ventana(){if(!dim||!selected){if(TAP.size){tapaPon([],TAP);}tapK='';return;}if(Math.abs(orb.th-orb.T.th)+Math.abs(orb.ph-orb.T.ph)>.03&&tapK)return;
+ const m=selected.m,k=[m.userData.c.id,m.geometry.id,orb.T.th.toFixed(1),orb.T.ph.toFixed(1),orb.T.r.toFixed(1),disStage,meshes.length,BODY].join();if(k===tapK)return;tapK=k;tapaPon([],TAP);tapaPon(tapaMira(m,orb.T.th,orb.T.ph,Math.max(.3,orb.T.r)).L,TAP);}
 /* ── cámara: el cuerpo ocupa la zona libre de la pantalla ── */
 function libre(){const W=stage.clientWidth,H=stage.clientHeight,m=isPhone();if(DA.st==='ini')return m?[0,56,W,H-250]:[W*.3,78,W,H];
- const U=fu0();let r=[U.x0,U.y0,U.x1,U.y1];const tr=$('#amTr')||$('#exOv');if(tr)return r;
+ const U=fu0();let r=[U.x0,U.y0,U.x1,U.y1];if(ECOE.on){const b=ECOE.box.getBoundingClientRect(),g=$('#goniBox');if(m){const g1=g&&!g.hidden?g.getBoundingClientRect().height+8:0;return [6,60,W-6,Math.max(170,b.top-8-g1)];}return [464,80,W-24,H-30];}
+ const tr=$('#amTr')||$('#exOv');if(tr)return r;
  const qb=$('#quizbar');if(qb&&!qb.hidden)r[1]=Math.max(r[1],qb.getBoundingClientRect().bottom+8);
  if(m){r[1]=Math.max(r[1],58);r[3]=Math.min(r[3],H-66-(DA.st==='exp'&&!enPanel()?52:0));if(DA.st==='exp'&&!enPanel())r[2]=W-52;if(FIJOS.some(x=>x&&x.offsetHeight))r[3]-=54;}
  else{const p=panel.getBoundingClientRect();r[1]=Math.max(r[1],76);r[3]=Math.min(r[3],H-(DA.st==='exp'&&!enPanel()&&!FIJOS.some(x=>x&&x.offsetHeight)?28:78));if(p.width)r[0]=Math.max(r[0],p.right+16);if(DA.st==='exp')r[2]=W-(enPanel()?230:200);else r[2]=W-24;if(DA.st==='exp'&&!enPanel())r[0]=180;}
  if(r[3]-r[1]<120){r[1]=58;r[3]=Math.max(200,r[3]);}return r;}
 const fu0=fitUsable,fn0=fitNow,vo0=viewOffset;
+/* un encuadre directo anula el de cuerpo entero que estuviera en espera (la estación de dermatoma acababa lejos y no se veía el punto) */
+{const f0=focusOn;focusOn=function(){FIT_ID++;return f0.apply(this,arguments);};}
 fitNow=function(c,hx,hy,o){if(fuera()){if(o&&o.da)return;return fn0(c,hx,hy,o);}o=o||{};const r=libre(),W=Math.max(90,r[2]-r[0]),H=Math.max(90,r[3]-r[1]),f=(stage.clientHeight/2)/Math.tan(camera.fov*Math.PI/360),kf=o.kf||.37;orb.T.tgt.copy(c);orb.T.r=DA.fr=Math.min(12,Math.max(o.dmin||.25,hx*f/(kf*W),hy*f/(kf*H)));DA.fz=Math.round(r[1])+'|'+Math.round(r[3]);};
 viewOffset=function(){if(fuera())return vo0();const W=stage.clientWidth,H=stage.clientHeight;if(W&&H)camera.setViewOffset(W,H,-DA.off[0],-DA.off[1],W,H);};
 {const a0=applySheet;applySheet=function(px){a0(px);if(isPhone()&&(!enPanel()||DA.solo3D)){html.style.setProperty('--sheet',(window.MNAV_H||62)+'px');viewOffset();}};}
 SHEET.full=()=>innerHeight-(window.MNAV_H||62)-58;SHEET.half=()=>Math.round(innerHeight*.46);
 function cuerpo(gira){const m=isPhone();if(gira){orb.T.th=Math.round(orb.th/(2*Math.PI))*2*Math.PI;orb.T.ph=Math.PI/2;}if(DA.st==='ini')return fitSoon(new V3(0,m?1.2:1.17,0),.34,m?.56:.54,0,{kf:.5,da:1});fitSoon(new V3(0,.875,0),.36,.875,0,{kf:.485,da:1});}
-function encuadra(de){const m=selected&&selected.m;if(!m)return;if(de!=='mov'&&(de==='ini'||orb.r>1.3)){const b=new THREE.Box3().setFromObject(m),c=b.getCenter(new V3());let d=Math.atan2(c.x*1.15,c.z+.02+(Math.abs(c.z)<.03?.06:0))-orb.th;d=Math.atan2(Math.sin(d),Math.cos(d));orb.T.th=orb.th+d;orb.T.ph=1.42;}
- const b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3());fitSoon(b.getCenter(new V3()),Math.max(s.x,s.z)/2*1.15,s.y/2*1.15,0,{dmin:.42});}
+function encuadra(de){const m=selected&&selected.m;if(!m)return;if(de!=='mov'&&(de==='ini'||orb.r>1.3)){let d=tapaLado(m)-orb.th;d=Math.atan2(Math.sin(d),Math.cos(d));orb.T.th=orb.th+d;orb.T.ph=1.42;}
+ const b=new THREE.Box3().setFromObject(m),s=b.getSize(new V3());fitSoon(b.getCenter(new V3()),Math.max(s.x,s.z)/2*1.15,s.y/2*1.15,0,{dmin:.24});}
 {const sv0=setView;setView=function(v){sv0.apply(this,arguments);if(v==='reset'&&!fuera()&&!DA.arr)cuerpo();};}
 /* encuadre de la sentadilla y de cada paso de una lección: la figura o las piezas que se explican, centradas en la zona libre */
 {const s0=setSq;setSq=function(on){if(on)espera();s0.apply(this,arguments);if(on)fitSoon(new V3(0,.84,.24),.55,.88,0,{kf:.47});};
@@ -224,11 +236,15 @@ function encuadra(de){const m=selected&&selected.m;if(!m)return;if(de!=='mov'&&(
 {const r0=renderGait;renderGait=function(){r0.apply(this,arguments);if(LANG!=='es'&&gait.on)for(const q of ['#gaitPhase','#gaitPct','#gaitGoal','#gaitAng','#gaitMus'])trNode($(q));};}
 /* ── arranque de la marcha y la sentadilla ──
    Hasta que las posturas están calculadas, huesos, músculos y vasos llegan a la pantalla en momentos distintos: mientras tanto se conserva
-   la última imagen, atenuada y con un aviso, y el movimiento aparece ya entero. Si las claves tardan (equipo lento), basta con una postura completa */
-function espera(){if(KP.show||DA.prep)return;DA.prep=performance.now();DA.pw=cv.width+'|'+cv.height;prep.textContent=TL('Preparando el movimiento…','Preparing the movement…');prep.hidden=false;B.classList.add('da-prep');}
-function esperaFin(){DA.prep=0;prep.hidden=true;B.classList.remove('da-prep');DRAW.force=true;}
+   la última imagen, atenuada y con un aviso, y el movimiento aparece ya entero */
+function espera(){if(KP.show||DA.prep)return;DA.prep=performance.now();DA.pn=0;DA.pp=0;DA.pc=0;DA.pw=cv.width+'|'+cv.height;prep.innerHTML=`<span>${TL('Preparando el movimiento…','Preparing the movement…')}</span><i hidden><b></b></i>`;prep.hidden=false;B.classList.add('da-prep');}
+function esperaFin(){DA.prep=0;prep.hidden=true;B.classList.remove('da-prep');DRAW.force=true;if(gait.on)renderGait();if(SQ.on)renderSq();}
+/* listo = una postura completa ya colocada en todas las piezas (o las claves de la tarjeta gráfica); no hay tiempo mínimo */
 function esperaMira(now){const t=now-DA.prep,on=currentTab==='mov'&&(gait.on&&gait.play||SQ.on&&SQ.play);
- if(!on&&t>100||KP.show||t>8000&&!GXH&&!SHP&&!GXLP&&!KP.cj&&KP.cpuAt>DA.prep||t>40000)esperaFin();}
+ if(!on&&t>100||KP.show||!GXH&&KP.cpuAt>DA.prep||t>120000)return esperaFin();
+ if(t>1500&&now-DA.pc>250){DA.pc=now;let p=0;if(GXH){let n=0;for(const [m,j] of GXH.L)if(m.userData.W&&j in m.userData.W)n++;p=.5*n/Math.max(1,GXH.L.length);}else if(KP.cj)p=.5+.5*KP.cj.i/Math.max(1,KP.cj.L.length);DA.pp=Math.max(DA.pp,p);const i=prep.querySelector('i');i.hidden=false;i.firstChild.style.width=Math.round(DA.pp*100)+'%';}}
+/* los números del panel esperan a la figura */
+{const g0=renderGait,s0=renderSq;renderGait=function(){if(DA.prep&&DA.pn++>1)return;return g0.apply(this,arguments);};renderSq=function(){if(DA.prep&&DA.pn++>1)return;return s0.apply(this,arguments);};}
 {const n0=needDraw;needDraw=function(){if(DA.prep){const w=cv.width+'|'+cv.height;if(w===DA.pw)return false;DA.pw=w;DRAW.force=true;}return n0.apply(this,arguments);};
  /* la transición entre dos formas y el cálculo por trozos escriben en las mismas mallas: nunca a la vez */
  const k0=kpCpuStep;kpCpuStep=function(){if(SHP)return;return k0.apply(this,arguments);};
@@ -236,7 +252,10 @@ function esperaMira(now){const t=now-DA.prep,on=currentTab==='mov'&&(gait.on&&ga
  const raiz=(q,p)=>{body.quaternion.copy(q);body.position.copy(p);body.updateMatrixWorld(true);},p0=applyPose;let rz=null;
  applyPose=function(){rz=[body.quaternion.clone(),body.position.clone()];return p0.apply(this,arguments);};
  const c0=kpCpuStart;kpCpuStart=function(A,fin){const q=body.quaternion.clone(),p=body.position.clone();if(rz)raiz(rz[0],rz[1]);return c0.call(this,A,()=>{raiz(q,p);fin&&fin();});};
- const w0=shpSwap;shpSwap=function(A,hq){if(!KP.cj)return w0.apply(this,arguments);KP.cj=null;SHP=null;SHP_IN=true;MUS_HQ=hq;try{deform(A);}finally{MUS_HQ=false;SHP_IN=false;}DRAW.force=true;};}
+ const w0=shpSwap;shpSwap=function(A,hq){const J=KP.cj;if(!J)return w0.apply(this,arguments);/* se coloca entera en el acto: esta ya es una postura completa */KP.cj=null;SHP=null;SHP_IN=true;MUS_HQ=hq;try{deform(A);}finally{MUS_HQ=false;SHP_IN=false;}if(J.A===A){J.fin();KP.cpuAt=performance.now();}DRAW.force=true;};}
+/* ── ECOE: la caja ocupa el sitio del panel; el goniómetro nace en la zona libre ── */
+{const s0=setGoni;setGoni=function(on,o){s0.apply(this,arguments);if(on&&!(o&&o.keep)){const r=libre();GONI.x=r[0]+(r[2]-r[0])*.24;GONI.y=r[1]+(r[3]-r[1])*.42;GONI.L0=GONI.L1=Math.min(150,(r[2]-r[0])*.3);goniRefresh();}};window.setGoni=setGoni;
+ const e0=ecoeRender;ecoeRender=function(){e0.apply(this,arguments);B.classList.toggle('da-ecoe',!!ECOE.on);const k=ECOE.on&&ECOE.st[ECOE.i];if(k)B.dataset.eco=k.kind;else delete B.dataset.eco;html.style.setProperty('--ecoe',ECOE.box.offsetHeight+'px');DA.lt=0;};}
 /* ── luz de la sala ── */
 function luz(){const h=(l,c,i)=>{l.color.set(c);l.intensity=i;};h(key,0xfff1e2,1.9);h(rim,0xbcd6ff,1.5);h(rim2,0xffd2b0,.9);h(fill,0xffe3d0,.1);renderer.toneMappingExposure=1.02;DRAW.force=true;}
 {const s0=setStudio;setStudio=function(on){s0.apply(this,arguments);if(on)luz();else key.color.set(0xffffff);};}
@@ -245,8 +264,8 @@ let emoT=0;const emos=()=>{for(const i of document.querySelectorAll('.emo:not([d
 /* ── reloj propio: centro de la vista, escenas abiertas y piezas recién llegadas ── */
 let tl=performance.now();
 function lento(){const micro=microAbierta().length>0,s=fuera()||micro;if(s!==DA.solo3D){DA.solo3D=s;B.classList.toggle('da-esc',s);if(isPhone())setSheet(sheetState);viewOffset();if(!s&&DA.st==='esc'&&!PHY.on&&!AM.on)xplOpen();if(!s)DA.off=[DA.off[0]+.4,DA.off[1]];}
- B.classList.toggle('da-ecoe',!!ECOE.on);if(AM.on&&!(DA.st==='mov'&&DA.h==='art'))ir('mov','art',{deja:1,quieto:1});if(PHY.on!==DA.phy){DA.phy=PHY.on;B.classList.toggle('da-pan',enPanel());if(!PHY.on){pinta();if(isPhone())setSheet('full');titulo();}}
- const n=meshes.length;if(n!==DA.nm)atenua();$('#unhide').textContent=TL('Mostrar todo','Show everything');emos();
+ B.classList.toggle('da-ecoe',!!ECOE.on);if(!ECOE.on)delete B.dataset.eco;if(AM.on&&!(DA.st==='mov'&&DA.h==='art'))ir('mov','art',{deja:1,quieto:1});if(PHY.on!==DA.phy){DA.phy=PHY.on;B.classList.toggle('da-pan',enPanel());if(!PHY.on){pinta();if(isPhone())setSheet('full');titulo();}}
+ const n=meshes.length;if(n!==DA.nm)atenua();ventana();if(isPhone()&&s)for(const l of document.querySelectorAll('#stage .lbl:not([hidden]),#stage .pin')){const y=l.getBoundingClientRect().top;l.style.visibility=y<58?'hidden':'';}$('#unhide').textContent=TL('Mostrar todo','Show everything');emos();
  if(XPL.on&&DA.st!=='esc')ir('esc');if(TRL.el&&DA.st!=='tra')ir('tra');else if(!TRL.el&&DA.st==='tra'&&!DA.trl)ir('exp');
  if(ANIM.mode||DA.st!=='mov')for(const o of [arcLine,arcFan,arcRays,axisLine])if(o.visible){o.visible=false;DRAW.force=true;}
  const r=libre();if(DA.fz&&DA.fz!==Math.round(r[1])+'|'+Math.round(r[3])&&LAST_FIT&&!FIT_USER&&!fuera()&&!AM.on&&orb.T.r===DA.fr)fitNow(LAST_FIT[0],LAST_FIT[1],LAST_FIT[2],LAST_FIT[4]);DA.obj=[(r[0]+r[2])/2-stage.clientWidth/2,(r[1]+r[3])/2-stage.clientHeight/2];}
@@ -257,6 +276,8 @@ cv.addEventListener('pointerup',()=>{if(DA.st==='ini'&&downInfo&&downInfo.moved<
 /* ── arranque ── */
 {const _rf=window.retitleFolds;window.retitleFolds=function(){if(_rf)_rf.apply(this,arguments);textos();};}
 let ph0=isPhone();addEventListener('resize',()=>setTimeout(()=>{if(isPhone()!==ph0){ph0=isPhone();textos();}if(!DA.arr){if(isPhone())setSheet(sheetState);DA.lt=0;if(!selected&&!PHY.on&&!AM.on&&!fuera())cuerpo();}},200));
+/* en teléfono, el aviso de la descarga cabe en una línea */
+{const t0=toast;toast=function(t){return t0.call(this,isPhone()&&/^(Listo: todo el atlas|Done: the whole atlas)/.test(t)?TL('Atlas guardado en el teléfono','Atlas saved on this phone'):t);};}
 closeWelcome();B.classList.add('da-carga');textos();
 (async()=>{while(!CAT_READY||!RIG)await new Promise(r=>setTimeout(r,50));await new Promise(r=>setTimeout(r,0));
  const u=new URLSearchParams(location.search),qt=u.get('tab'),comp=!!location.hash&&location.hash.length>2;requestAnimationFrame(tic);setStudio(true);luz();DA.arr=false;

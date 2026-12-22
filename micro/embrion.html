@@ -109,7 +109,10 @@ function layout(){let x0=0;const gap=4,tot=ST.reduce((a,x)=>a+crl(x)*0.7+gap,-ga
     orb.r=Math.max(tot*1.12/(2*tg*cam.aspect),crl(ST[5])*1.5/(2*tg)*1.9);orb.th=0;orb.ph=1.5;orb.tx=0;orb.ty=-orb.r*tg*(estrecho?0.30:0.22);}
   else{orb.r=crl(c)*(estrecho?5.2:3.9);orb.tx=0;orb.ty=-orb.r*tg*(estrecho?0.42:0.12);}
   dirty=true;}
-function ui(){document.documentElement.lang=LANG;$('ttl').textContent=L().ttl;$('load').textContent=Object.keys(M).length?'':L().carga;
+/* diseño Sala en pantalla estrecha: el embrión entero entre los botones y el panel (los tapaba) */
+function hueco(){if(!document.getElementById('daMic')||cam.aspect>=0.8)return;const H=cv.clientHeight,a=$('top').getBoundingClientRect().bottom+12,b=$('info').getBoundingClientRect().top-12,h=Math.max(80,b-a),tg=Math.tan(cam.fov*Math.PI/360);
+  $('bar').style.top=a+'px';if(!cmp)orb.r=Math.max(crl(ST.find(x=>x.s===cur))*1.25*H/(2*tg*h),crl(ST.find(x=>x.s===cur))*1.15/(2*tg*cam.aspect));orb.ty=-(H/2-(a+b)/2)*2*orb.r*tg/H;dirty=true;}
+function ui(){requestAnimationFrame(hueco);document.documentElement.lang=LANG;$('ttl').textContent=L().ttl;$('load').textContent=Object.keys(M).length?'':L().carga;
   const st=$('st');st.innerHTML='';for(const x of ST){const b=document.createElement('button');b.type='button';b.textContent=x.s;b.title=L().est+' '+x.s;b.setAttribute('aria-pressed',x.s===cur);if(x.s===cur&&!cmp)b.className='on';
     b.onclick=()=>{cur=x.s;cmp=false;layout();ui();};st.append(b);}
   const e=$('esc');e.textContent=cmp?L().uno:L().esc;e.className=cmp?'on':'';
@@ -117,7 +120,7 @@ function ui(){document.documentElement.lang=LANG;$('ttl').textContent=L().ttl;$(
   $('info').innerHTML='<h2>'+(cmp?L().esc:L().est+' '+c.s)+'</h2><div class="sub">'+(cmp?L().est+' 12 → 23 · '+L().sem+' 4 → 8 · '+L().len+' 3–31 '+L().mm+'</div>'+'<div hidden>':'')+L().dia+' ≈ '+c.d+' · '+L().sem+' '+Math.ceil(c.d/7)+' · '+L().len+' '+c.mm[0]+'–'+c.mm[1]+' '+L().mm+'</div>'+(cmp?'':'<ul>'+h.map(t=>'<li>'+t+'</li>').join('')+'</ul>')+'<div class="src">'+L().src+'</div>';
   dirty=true;}
 $('esc').onclick=()=>{cmp=!cmp;layout();ui();};
-function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(cmp)layout();dirty=true;}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(cmp)layout();hueco();dirty=true;}
 addEventListener('resize',size);
 /* órbita: arrastrar gira, rueda o pellizco acerca, botón derecho o dos dedos desplaza */
 const P=new Map();let pd=0;

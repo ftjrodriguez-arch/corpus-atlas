@@ -13,7 +13,36 @@
     location.reload();};r.readAsText(f);};})();
 /* ───── Práctica ECOE (examen clínico objetivo estructurado): circuito de estaciones cronometradas, sin conexión ─────
    Estaciones: identificar una estructura, medir con el goniómetro, dermatoma, músculo clave, caso clínico y kinesiología. */
-const ECOE={on:false,st:[],i:0,t:0,dur:90,n:6,timer:0,ans:null};
+/* ───── Qué tapa a una pieza desde un punto de vista ─────
+   Se proyectan los puntos de la pieza en una cuadrícula y se mira qué otras piezas visibles quedan delante en esas casillas.
+   tapaMira: {f: parte tapada (0–1), L: piezas que tapan}; tapaLado: el giro de cámara desde el que menos se tapa; tapaPon: las vuelve translúcidas */
+function tapaEje(a,e,o){const q=[a.x*e[0]+a.y*e[1]+a.z*e[2],a.x*e[4]+a.y*e[5]+a.z*e[6],a.x*e[8]+a.y*e[9]+a.z*e[10],a.x*e[12]+a.y*e[13]+a.z*e[14]-a.dot(o)];return q;}
+function tapaMira(t,th,ph,R,pocos){const G=t.geometry;if(!G.boundingSphere)G.computeBoundingSphere();t.updateMatrixWorld(true);const C=G.boundingSphere.center.clone().applyMatrix4(t.matrixWorld),rt=G.boundingSphere.radius;
+  const D=new V3(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th)),eye=C.clone().addScaledVector(D,R),fw=D.clone().negate(),ri=new V3().crossVectors(fw,new V3(0,1,0)).normalize(),up=new V3().crossVectors(ri,fw);
+  const rows=m=>{const e=m.matrixWorld.elements;return [tapaEje(ri,e,eye),tapaEje(up,e,eye),tapaEje(fw,e,eye)];},A=t.geometry.attributes.position.array,n=A.length/3,[u,v,w]=rows(t),N=36;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const st=Math.max(1,Math.floor(n/12000)),P=[];for(let i=0;i<n;i+=st){const x=A[i*3],y=A[i*3+1],z=A[i*3+2],d=w[0]*x+w[1]*y+w[2]*z+w[3];if(d<.01)continue;const a=(u[0]*x+u[1]*y+u[2]*z+u[3])/d,b=(v[0]*x+v[1]*y+v[2]*z+v[3])/d;P.push(a,b,d);if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b;}
+  const c=Math.max(x1-x0,y1-y0,1e-5)/N,W=Math.floor((x1-x0)/c)+1,H=Math.floor((y1-y0)/c)+1,Z=new Float32Array(W*H).fill(1e9),K=new Uint8Array(W*H);let nT=0;
+  for(let i=0;i<P.length;i+=3){const k=Math.floor((P[i]-x0)/c)+W*Math.floor((P[i+1]-y0)/c);if(Z[k]===1e9)nT++;if(P[i+2]<Z[k])Z[k]=P[i+2];}
+  const L=[],s=new V3(),vis=new Int32Array(W*H);let id=0;
+  for(const m of meshes){if(m===t||!m.visible||!m.parent||!m.parent.visible||m.material.opacity<.35)continue;const g=m.geometry;if(!g.attributes.position)continue;if(!g.boundingSphere)g.computeBoundingSphere();s.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld);const rm=g.boundingSphere.radius;
+    /* fuera del cono de la pieza o por detrás */const q=s.clone().sub(eye),dz=q.dot(fw);if(dz-rm>R+rt||dz+rm<.02)continue;const lat=Math.sqrt(Math.max(0,q.lengthSq()-dz*dz));if(lat-rm>rt*Math.max(.05,(dz+rm)/R)*1.05)continue;
+    /* se recorren los triángulos (los grandes, en varios puntos): con solo los vértices, una lámina de pocos puntos parecía no tapar */
+    const B=g.attributes.position.array,I=g.index?g.index.array:null,nt=(I?I.length:B.length/3)/3,sb=Math.max(1,Math.floor(nt/(pocos?2500:20000))),[a,b,d]=rows(m);id++;let k=0,gp=0;
+    const X=[0,0,0],Y=[0,0,0],Q=[0,0,0];
+    for(let i=0;i<nt;i+=sb){let ok=true;for(let e=0;e<3;e++){const o=(I?I[i*3+e]:i*3+e)*3,x=B[o],y=B[o+1],z=B[o+2],h=d[0]*x+d[1]*y+d[2]*z+d[3];if(h<.01){ok=false;break;}Q[e]=h;X[e]=((a[0]*x+a[1]*y+a[2]*z+a[3])/h-x0)/c;Y[e]=((b[0]*x+b[1]*y+b[2]*z+b[3])/h-y0)/c;}
+      if(!ok)continue;const ax=Math.min(X[0],X[1],X[2]),bx=Math.max(X[0],X[1],X[2]),ay=Math.min(Y[0],Y[1],Y[2]),by=Math.max(Y[0],Y[1],Y[2]);if(bx<0||by<0||ax>=W||ay>=H)continue;const M=Math.min(24,Math.ceil(Math.max(bx-ax,by-ay)));
+      for(let p=0;p<=M;p++)for(let q=0;q<=M-p;q++){const u1=M?p/M:0,u2=M?q/M:0,u0=1-u1-u2,cx=Math.floor(u0*X[0]+u1*X[1]+u2*X[2]),cy=Math.floor(u0*Y[0]+u1*Y[1]+u2*Y[2]);if(cx<0||cy<0||cx>=W||cy>=H)continue;const j=cx+W*cy,h=u0*Q[0]+u1*Q[1]+u2*Q[2];if(Z[j]===1e9||h>Z[j]-.0015||vis[j]===id)continue;vis[j]=id;K[j]=1;k++;gp+=Z[j]-h;}}
+    if(k>=Math.max(2,nT*.012)){L.push(m);m.userData.tapG=gp/k;}}
+  /* de más cerca a más lejos de la pieza */L.sort((p,q)=>p.userData.tapG-q.userData.tapG);
+  let f=0;for(let i=0;i<K.length;i++)if(K[i]&&Z[i]!==1e9)f++;return {f:nT?f/nT:0,L};}
+function tapaLado(t,ph=1.45){const c=new THREE.Box3().setFromObject(t).getCenter(new V3()),fu=Math.atan2(c.x*1.15,c.z+.02+(Math.abs(c.z)<.03?.06:0)),R=Math.max(.5,t.geometry.boundingSphere?t.geometry.boundingSphere.radius*5:1);let me=null;
+  for(let i=0;i<8;i++){const th=fu+i*Math.PI/4,k=Math.min(i,8-i),p=tapaMira(t,th,ph,R,true).f+k*.06;if(!me||p<me[0])me=[p,th];}return me[1];}
+/* los huesos y las cuatro más cercanas, en gris translúcido (ayudan a situarla); las demás, sin dibujar: muchas capas translúcidas juntas formaban una niebla */
+const TAPA_G='pt9aa5ad',TAPA_NO=new Set();
+function tapaPon(L,S){for(const m of S){S.delete(m);if(TAPA_NO.delete(m))m.visible=true;if(m.userData.ex===TAPA_G){m.userData.ex='';refreshState(m);}}
+  L.forEach((m,i)=>{if(m.userData.ex)return;S.add(m);if(i>3&&BS(m.userData.sys)!=='oseo'){TAPA_NO.add(m);m.visible=false;return;}m.userData.ex=TAPA_G;refreshState(m);const M=m.material;if(!M.userData.exf){M.userData.exf=true;M.emissiveIntensity=.05;syncMat(M,m.userData.sys+'|'+(m.userData.c.ins||'')+'|'+TAPA_G);}});DRAW.force=true;}
+{const a0=applySystems;applySystems=function(){a0.apply(this,arguments);for(const m of TAPA_NO)m.visible=false;};}
+const ECOE={tap:new Set(),on:false,st:[],i:0,t:0,dur:90,n:6,timer:0,ans:null};
 (()=>{const st=$('#stage');const box=document.createElement('div');box.id='ecoeBox';box.className='ecoebox';box.hidden=true;st.appendChild(box);ECOE.box=box;})();
 const ecoeL=a=>TL(a[0],a[1],a[2]),shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 function ecoeMk(kind){
@@ -33,14 +62,16 @@ function ecoeMk(kind){
   if(kind==='kin'){if(typeof BIO_Q==='undefined'||!BIO_Q)return null;const L=BIO_Q.filter(q=>q.d);const q=L[Math.floor(Math.random()*L.length)];
     const o=shuf([ecoeL(q.a),...q.d[0].map((_,k)=>TL(q.d[0][k],q.d[1][k],q.d[2][k]))]);return {kind,bq:q,o,a:o.indexOf(ecoeL(q.a)),q:ecoeL(q.q)};}
   return null;}
-async function ecoeShow(){const S=ECOE.st[ECOE.i];if(!S)return ecoeEnd();try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}if(GONI.on)setGoni(false);
+async function ecoeShow(){tapaPon([],ECOE.tap);const S=ECOE.st[ECOE.i];if(!S)return ecoeEnd();try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}if(GONI.on)setGoni(false);
   const sysOn=async(k,on)=>{const kk=Object.keys(SYS).find(x=>BS(x)===k&&sexOk(x));if(!kk)return;SYS[kk].on=on;if(on&&SYS[kk].state!=='loaded')await loadSys(kk);if(on)SYS[kk].op=1;};
   if(S.kind==='ident'||S.kind==='gonio'){await sysOn('piel',false);await sysOn('muscular',true);applySystems();renderSysList();}
-  if(S.kind==='ident'){resetActivity();showTab('sistemas');S.m.userData.hint=true;refreshState(S.m);ECOE.hl=S.m;focusMesh(S.m);}
+  /* tras medir una articulación, el cuerpo vuelve a la postura de partida: quedaban la pierna girada, el eje y los agonistas en naranja */
+  if(S.kind!=='gonio'){resetActivity();if(ECOE.mv0){[curJ,curM]=ECOE.mv0;ECOE.mv0=null;angle=0;renderROM();applyPose();}if(currentTab!=='sistemas')showTab('sistemas');}else if(!ECOE.mv0)ECOE.mv0=[curJ,curM];
+  if(S.kind==='ident'){S.m.userData.hint=true;refreshState(S.m);ECOE.hl=S.m;/* desde el lado en que se ve y sin lo que lo tapa */const a=tapaLado(S.m)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.45;focusMesh(S.m);tapaPon(tapaMira(S.m,orb.T.th,1.45,Math.max(.4,orb.T.r)).L,ECOE.tap);}
   else if(S.kind==='gonio'){resetActivity();curJ=S.j;curM=S.mv;angle=S.a;GONI.quiz={a:S.a};if(currentTab!=='mov')showTab('mov');renderROM();try{applyPose();updateReadout();}catch(_){}
     try{setView(S.mv.pl==='sag'?(romSide==='L'?'lati':'latd'):S.mv.pl==='fro'?'ant':'sup');}catch(_){}setTimeout(()=>{try{$('#focusJ').click();}catch(_){}setGoni(true);},80);}
   else if(S.kind==='derm'){await asiaShowPts(S.lv,true);}
-  else if(S.kind==='mio'){await asiaShowMus(S.M[2],/S1|C7/.test(S.M[0])?'post':'ant',true);}
+  else if(S.kind==='mio'){await asiaShowMus(S.M[2],/S1|C7/.test(S.M[0])?'post':'ant',true);/* el músculo clave puede ser profundo o verse mejor por otro lado */const t=ASIA.marks.slice().sort((p,q)=>q.geometry.boundingSphere.radius-p.geometry.boundingSphere.radius)[0];if(t){const a=tapaLado(t)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.45;tapaPon([...new Set(ASIA.marks.flatMap(m=>tapaMira(m,orb.T.th,1.45,Math.max(.4,orb.T.r)).L))].filter(m=>!ASIA.marks.includes(m)),ECOE.tap);}}
   if(isPhone())setSheet('peek');ECOE.ans=null;ECOE.t=ECOE.dur;ecoeRender();clearInterval(ECOE.timer);
   ECOE.timer=setInterval(()=>{ECOE.t--;const b=ECOE.box.querySelector('.ecoebar i');if(b)b.style.width=Math.max(0,ECOE.t/ECOE.dur*100)+'%';const tt=ECOE.box.querySelector('#ecoeT');if(tt)tt.textContent=Math.max(0,ECOE.t)+' s';
     if(ECOE.t<=0){clearInterval(ECOE.timer);if(ECOE.ans==null)ecoeAnswer(-1);}},1000);}
@@ -65,7 +96,7 @@ function ecoeStop(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.g
 async function ecoeStart(){try{if(typeof loadBanks==='function')await loadBanks();}catch(_){}const kinds=['ident','gonio','derm','mio','caso','kin'];const st=[];
   for(const k of shuf(kinds).concat(shuf(kinds)).slice(0,ECOE.n)){let s=null;for(let t=0;t<5&&!s;t++)s=ecoeMk(k);if(s)st.push(s);}
   ECOE.saved=Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}]));ECOE.st=st;ECOE.i=0;ECOE.on=true;ECOE.last=null;ecoeShow();}
-function ecoeRestore(){if(!ECOE.saved)return;for(const k in ECOE.saved)if(SYS[k]){SYS[k].on=ECOE.saved[k].on;SYS[k].op=ECOE.saved[k].op;}ECOE.saved=null;try{syncAllMats();}catch(_){}applySystems();renderSysList();}
+function ecoeRestore(){tapaPon([],ECOE.tap);if(!ECOE.saved)return;for(const k in ECOE.saved)if(SYS[k]){SYS[k].on=ECOE.saved[k].on;SYS[k].op=ECOE.saved[k].op;}ECOE.saved=null;try{syncAllMats();}catch(_){}applySystems();renderSysList();}
 const ECOE_K={ident:['Identificación','Identification','Identificação'],gonio:['Goniometría','Goniometry','Goniometria'],derm:['Dermatoma','Dermatome','Dermátomo'],mio:['Miotoma','Myotome','Miótomo'],caso:['Caso clínico','Clinical case','Caso clínico'],kin:['Kinesiología','Kinesiology','Cinesiologia']};
 function renderEcoe(){const el=$('#ecoeCard');if(!el)return;
   el.innerHTML=`<p class="muted small">${TL('Un circuito de estaciones cronometradas como en el examen práctico: identificar una estructura, medir con el goniómetro, localizar un dermatoma, reconocer un músculo clave, resolver un caso y una pregunta de kinesiología.','A circuit of timed stations as in the practical exam: identify a structure, measure with the goniometer, place a dermatome, recognise a key muscle, solve a case and a kinesiology question.','Um circuito de estações cronometradas como na prova prática: identificar uma estrutura, medir com o goniômetro, localizar um dermátomo, reconhecer um músculo-chave, resolver um caso e uma pergunta de cinesiologia.')}</p>
