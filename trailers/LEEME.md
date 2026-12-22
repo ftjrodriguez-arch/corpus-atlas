@@ -1,5 +1,6 @@
 # Tráileres: cómo se hace uno
 - `motor.js`: motor común (luz, tejidos, cámara, textos, sonido propio, grabación). La cabecera del archivo explica el formato. **No se toca desde un tráiler**: si falta algo, se pide.
+- `movimiento.js` + `modelos/<id>.bin`: movimiento articular real sacado de la app con `tools/trailers/exportar_movimiento.js` (hombro y rodilla); la cabecera explica el formato.
 - `<id>.js`: un tráiler. `corazon.js` es el modelo a seguir. `guiones/<id>.json`: guion con fuentes. `modelos/`: solo los GLB que se usen.
 - Fotos: `NODE_PATH=X:\tmp\corpus-v173\biomec\node_modules BASE=http://localhost:PUERTO SAL=carpeta node tools/trailer.js fotos <id> 1280 720` (y `720 1280` para vertical). Vídeo: `… video <id> 1920 1080 60 es`.
 
