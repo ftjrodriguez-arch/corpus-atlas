@@ -253,7 +253,7 @@
     "micro/nefrona:n4_glomerulo",
     "micro/nefrona:n4_capsula"
    ],
-   "accion": "El filtrado recorre el túbulo; en el proximal las proteínas vuelven a la pared.",
+   "accion": "El filtrado recorre el túbulo; en el proximal la pared recoge la proteína, la cruza troceada y vuelve a la sangre del capilar de al lado (esquema).",
    "camara": "Seguimiento del filtrado por el túbulo proximal y bajada por el asa; se abre a la nefrona entera.",
    "texto": {
     "es": "Casi toda la proteína filtrada vuelve",

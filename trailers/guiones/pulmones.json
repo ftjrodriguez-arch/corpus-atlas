@@ -185,15 +185,26 @@
    "n": 8,
    "dur_s": 5.6,
    "que_se_ve": [
-    "micro/acino.bin (corte)"
+    "ESQUEMA modelado en pulmones.js: epitelio alveolar, membrana basal y capilar cortados, glóbulos rojos y gases (no a escala)"
    ],
-   "accion": "O₂ (azul claro) va del alvéolo al capilar y CO₂ (ámbar) al revés; pasan glóbulos rojos.",
-   "camara": "Entra en los alvéolos cortados.",
+   "accion": "El O₂ cruza la barrera hacia el glóbulo, que pasa de rojo oscuro a rojo vivo; el CO₂ hace el camino contrario.",
+   "camara": "Avance corto a lo largo del capilar.",
    "texto": {
     "es": "El oxígeno entra, el CO₂ sale",
     "en": "Oxygen goes in, CO₂ goes out"
    },
-   "rotulos": [],
+   "rotulos": [
+    {
+     "es": "Oxígeno",
+     "en": "Oxygen",
+     "pieza": "esquema"
+    },
+    {
+     "es": "CO₂",
+     "en": "CO₂",
+     "pieza": "esquema"
+    }
+   ],
    "datos": [
     {
      "afirmacion": "El O₂ difunde a la sangre y el CO₂ al alvéolo a través de la membrana respiratoria, siguiendo gradientes de presión",

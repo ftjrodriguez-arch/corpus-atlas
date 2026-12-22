@@ -79,10 +79,11 @@
     "Tibia",
     "Fibula",
     "Patella",
-    "cuádriceps (cristal)"
+    "cuádriceps opaco con su tendón y el ligamento rotuliano",
+    "meniscos"
    ],
-   "accion": "Flexoextensión 4–88°: la rótula recorre la tróclea.",
-   "camara": "De lateral a anterolateral.",
+   "accion": "Flexoextensión 4–52°: la rótula recorre la tróclea.",
+   "camara": "De anterolateral a anterior.",
    "texto": {
     "es": "La rótula da palanca al cuádriceps",
     "en": "The patella gives the quadriceps leverage"
@@ -92,6 +93,11 @@
      "es": "Rótula",
      "en": "Patella",
      "pieza": "Patella"
+    },
+    {
+     "es": "Ligamento rotuliano",
+     "en": "Patellar ligament",
+     "pieza": "Rectus femoris muscle"
     }
    ],
    "datos": [
@@ -109,9 +115,9 @@
     "Posterior cruciate ligament",
     "meniscos",
     "Tibia",
-    "Femur (cristal)"
+    "Femur cortado por un plano oblicuo (borde compacto, centro esponjoso)"
    ],
-   "accion": "Flexión 2→68°.",
+   "accion": "Flexión 2→24°.",
    "camara": "Gira por delante.",
    "texto": {
     "es": "Dos ligamentos se cruzan en el centro",
