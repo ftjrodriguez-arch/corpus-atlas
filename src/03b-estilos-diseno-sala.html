@@ -212,6 +212,7 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
   & #daAv > :is(.loader,#daPrep){box-sizing:border-box;border:0!important;border-radius:4px!important;background:#1c2227!important;color:var(--ink)!important;font:500 14.5px/1.4 var(--f-ui)!important;padding:10px 16px!important;text-align:center}& #daAv > .loader{width:280px!important}& .loader .bar{height:2px!important}
   & #stage canvas{transition:opacity .25s}& .da-prep #stage canvas{opacity:.3}
   @media (prefers-reduced-motion:reduce){& #stage canvas{transition:none}}
+  & #progBox b{font-size:12px!important}
   & .gloTop{flex-direction:column!important}& .gloTop :is(input,select){flex:none!important;width:100%!important;max-width:none!important;box-sizing:border-box}
   /* nombre del eje: leyenda fija arriba, con su trazo; sobre el modelo tapaba la mano */
   & [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl){left:464px!important;top:92px!important;transform:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--ink)!important;font:500 14px var(--f-ui)!important}& [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl)::before{content:'';display:inline-block;width:22px;border-top:2px dashed #ffd166;vertical-align:middle;margin-right:8px}
@@ -296,6 +297,7 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
     & #phyInset{top:66px;left:12px}& #phySub{left:50%;font-size:14.5px;bottom:76px}
     & .lbltog{top:66px!important;right:10px!important;width:auto!important;height:auto!important}& .lbltog.mqbtn{right:auto!important;left:10px!important}
     & .hint{top:66px!important}& .quizbar{font-size:15px!important}
+    & #gloAZ button,& .asiaRow,& .da-h :is(button.link,#goalEdit){min-height:44px!important}
     & #daAv{bottom:calc(var(--sheet,62px) + 10px)!important}& [data-da=exp]:not(.da-pan) #daAv{bottom:120px!important}
     & [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl){left:16px!important;top:70px!important}
     & #xplP{bottom:0!important}& #xplP .xplm{padding:78px 18px 96px!important}& #xplP .xplt b{font-size:36px!important}& #xplP .xplg{grid-template-columns:1fr 1fr!important;gap:22px 14px!important}& #xplP .xplf{flex-wrap:nowrap!important;padding:12px 0 18px!important}& #xplP #xplQ{max-width:none!important}
