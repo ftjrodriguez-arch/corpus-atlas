@@ -1,33 +1,19 @@
 {
  "id": "pulmones",
  "titulo": {
-  "es": "Una respiración por dentro",
-  "en": "One breath from the inside"
+  "es": "Pulmones",
+  "en": "Lungs"
  },
- "duracion_s": 42,
+ "duracion_s": 48.2,
  "planos": [
   {
    "n": 1,
-   "dur_s": 4,
+   "dur_s": 4.8,
    "que_se_ve": [
-    "n282 Diaphragm",
-    "n67 First rib",
-    "n187 First rib",
-    "n72 Third rib",
-    "n192 Third rib",
-    "n66 Fifth rib",
-    "n186 Fifth rib",
-    "n70 Seventh rib",
-    "n190 Seventh rib",
-    "n76 Ninth rib",
-    "n195 Ninth rib",
-    "n80 Body of sternum",
-    "n78 Manubrium of sternum",
-    "n1630 External intercostal muscles",
-    "n1637 External intercostal muscles"
+    "torax.glb: n1645 diafragma, vértebras, costillas y pulmones en transparencia"
    ],
-   "accion": "El diafragma se contrae y desciende; la caja se abre (thxPose, fase de inspiración).",
-   "camara": "A ras de la cúpula del diafragma, baja con él y gira.",
+   "accion": "El diafragma baja y sube.",
+   "camara": "A ras de la cúpula, pasa de un lado a otro.",
    "texto": {
     "es": "El diafragma manda en la inspiración",
     "en": "The diaphragm leads inspiration"
@@ -36,7 +22,7 @@
     {
      "es": "Diafragma",
      "en": "Diaphragm",
-     "pieza": "n282 Diaphragm"
+     "pieza": "n1645"
     }
    ],
    "datos": [
@@ -48,33 +34,14 @@
   },
   {
    "n": 2,
-   "dur_s": 5,
+   "dur_s": 5.6,
    "que_se_ve": [
-    "n67 First rib",
-    "n187 First rib",
-    "n72 Third rib",
-    "n192 Third rib",
-    "n66 Fifth rib",
-    "n186 Fifth rib",
-    "n70 Seventh rib",
-    "n190 Seventh rib",
-    "n76 Ninth rib",
-    "n195 Ninth rib",
-    "n80 Body of sternum",
-    "n78 Manubrium of sternum",
-    "n1630 External intercostal muscles",
-    "n1637 External intercostal muscles",
-    "n3546 Superior lobe of right lung",
-    "n3547 Middle lobe of right lung",
-    "n3548 Inferior lobe of right lung",
-    "n3549 Superior lobe of left lung",
-    "n3550 Inferior lobe of left lung",
-    "n282 Diaphragm"
+    "torax.glb: costillas, cartílagos, esternón, lóbulos, diafragma"
    ],
-   "accion": "Costillas y esternón se elevan y los pulmones crecen; el ciclo se repite.",
-   "camara": "Se aleja hasta ver el tórax completo y gira de frente a perfil para mostrar el avance del esternón.",
+   "accion": "Costillas y esternón se elevan (misma mecánica que thxPose) y los pulmones crecen.",
+   "camara": "De frente a perfil.",
    "texto": {
-    "es": "El tórax crece y los pulmones llenan",
+    "es": "El tórax crece y los pulmones se llenan",
     "en": "The chest expands and the lungs fill"
    },
    "rotulos": [],
@@ -87,16 +54,13 @@
   },
   {
    "n": 3,
-   "dur_s": 5,
+   "dur_s": 5.6,
    "que_se_ve": [
-    "n3546 Superior lobe of right lung",
-    "n3547 Middle lobe of right lung",
-    "n3548 Inferior lobe of right lung",
-    "n3549 Superior lobe of left lung",
-    "n3550 Inferior lobe of left lung"
+    "torax.glb: n3546-n3550, árbol bronquial",
+    "corazon.glb"
    ],
-   "accion": "Los cinco lóbulos se separan y cada uno toma un color.",
-   "camara": "Órbita frontal de derecha a izquierda del cuerpo mientras se separan.",
+   "accion": "Los cinco lóbulos toman color suave y se separan.",
+   "camara": "Órbita frontal.",
    "texto": {
     "es": "Derecho: tres lóbulos. Izquierdo: dos",
     "en": "Right: three lobes. Left: two"
@@ -105,7 +69,7 @@
     {
      "es": "Lóbulo medio",
      "en": "Middle lobe",
-     "pieza": "n3547 Middle lobe of right lung"
+     "pieza": "n3547"
     }
    ],
    "datos": [
@@ -121,24 +85,12 @@
   },
   {
    "n": 4,
-   "dur_s": 5,
+   "dur_s": 5.2,
    "que_se_ve": [
-    "n3522 Trachea",
-    "n3525 Right inferior lobar bronchus",
-    "n3540 Left main bronchus",
-    "n3530 Left superior lobar bronchus",
-    "n3538 Left inferior lobar bronchus",
-    "n3523 Superior segmental bronchus of right lung (BVI)",
-    "n3526 Posterior basal segmental bronchus of right lung (BX)",
-    "h27 Tracheal cartilages",
-    "n3546 Superior lobe of right lung",
-    "n3547 Middle lobe of right lung",
-    "n3548 Inferior lobe of right lung",
-    "n3549 Superior lobe of left lung",
-    "n3550 Inferior lobe of left lung"
+    "torax.glb: n3522, h27, bronquios"
    ],
-   "accion": "Los pulmones se vuelven translúcidos y queda el árbol; una partícula baja por la tráquea y toma la derecha.",
-   "camara": "Entra desde arriba por la tráquea y sigue la partícula hasta la bifurcación.",
+   "accion": "El aire baja por la tráquea y se reparte en la carina.",
+   "camara": "Sigue al aire hasta los bronquios principales.",
    "texto": {
     "es": "El bronquio derecho es más vertical",
     "en": "The right bronchus runs more vertically"
@@ -147,7 +99,12 @@
     {
      "es": "Tráquea",
      "en": "Trachea",
-     "pieza": "n3522 Trachea"
+     "pieza": "n3522"
+    },
+    {
+     "es": "Bronquio principal derecho",
+     "en": "Right main bronchus",
+     "pieza": "bronquio principal derecho"
     }
    ],
    "datos": [
@@ -161,21 +118,10 @@
    "n": 5,
    "dur_s": 5,
    "que_se_ve": [
-    "n3522 Trachea",
-    "n3525 Right inferior lobar bronchus",
-    "n3540 Left main bronchus",
-    "n3530 Left superior lobar bronchus",
-    "n3538 Left inferior lobar bronchus",
-    "n3523 Superior segmental bronchus of right lung (BVI)",
-    "n3526 Posterior basal segmental bronchus of right lung (BX)",
-    "h27 Tracheal cartilages",
-    "n2083 Apical segmental artery of right lung",
-    "n2084 Anterior segmental artery of right lung",
-    "n2087 Posterior basal segmental artery of right lung",
-    "n2100 Superior segmental artery of left lung"
+    "torax.glb: bronquios lobares y segmentarios"
    ],
-   "accion": "Cada rama se ilumina junto a su arteria segmentaria, segmento por segmento.",
-   "camara": "Vuela entre las ramas hacia la periferia, sin detenerse.",
+   "accion": "Una onda recorre el árbol y cada rama toma su color.",
+   "camara": "Órbita.",
    "texto": {
     "es": "Cada rama ventila su propio segmento",
     "en": "Each branch serves its own segment"
@@ -190,12 +136,39 @@
   },
   {
    "n": 6,
-   "dur_s": 4,
+   "dur_s": 5,
    "que_se_ve": [
-    "micro/acino.html?v=all"
+    "torax.glb: tronco, arterias (azul) y venas pulmonares (rojo)",
+    "corazon.glb"
    ],
-   "accion": "Salto de escala: el acino entero, bronquiolo, conducto y sacos, inflándose levemente.",
-   "camara": "Desde la punta de una rama entra al acino y lo rodea.",
+   "accion": "La sangre sale por las arterias y vuelve por las venas.",
+   "camara": "Órbita.",
+   "texto": {
+    "es": "Llega sangre pobre en oxígeno; vuelve oxigenada",
+    "en": "Blood arrives low in oxygen, returns oxygenated"
+   },
+   "rotulos": [
+    {
+     "es": "Tronco pulmonar",
+     "en": "Pulmonary trunk",
+     "pieza": "n2081"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Las arterias pulmonares llevan sangre desoxigenada a los pulmones y las venas pulmonares la devuelven oxigenada al corazón",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 200"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/acino.bin"
+   ],
+   "accion": "El acino respira; la red capilar pasa de azul a rojo.",
+   "camara": "Se acerca girando.",
    "texto": {
     "es": "Al final del árbol, los sacos alveolares",
     "en": "At the end of the tree, alveolar sacs"
@@ -209,13 +182,13 @@
    ]
   },
   {
-   "n": 7,
-   "dur_s": 5,
+   "n": 8,
+   "dur_s": 5.6,
    "que_se_ve": [
-    "micro/acino.html?v=gas"
+    "micro/acino.bin (corte)"
    ],
-   "accion": "Puntos celestes (O₂) pasan del aire a la sangre y ámbar (CO₂) al revés.",
-   "camara": "Cruza la pared alveolar de canto, del aire al capilar.",
+   "accion": "O₂ (azul claro) va del alvéolo al capilar y CO₂ (ámbar) al revés; pasan glóbulos rojos.",
+   "camara": "Entra en los alvéolos cortados.",
    "texto": {
     "es": "El oxígeno entra, el CO₂ sale",
     "en": "Oxygen goes in, CO₂ goes out"
@@ -229,69 +202,29 @@
    ]
   },
   {
-   "n": 8,
-   "dur_s": 4,
-   "que_se_ve": [
-    "micro/acino.html?v=blood",
-    "micro/acino.html?v=gas"
-   ],
-   "accion": "Los eritrocitos recorren la red capilar y cambian de azul a rojo.",
-   "camara": "Acompaña a un glóbulo rojo de la arteriola a la vénula.",
-   "texto": {
-    "es": "En reposo, unos 230 ml de O₂/min",
-    "en": "At rest, about 230 ml O₂ per minute"
-   },
-   "rotulos": [],
-   "datos": [
-    {
-     "afirmacion": "Difunden normalmente unos 230 ml de oxígeno por minuto en reposo",
-     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 382"
-    }
-   ]
-  },
-  {
    "n": 9,
-   "dur_s": 5,
+   "dur_s": 6.4,
    "que_se_ve": [
-    "n3546 Superior lobe of right lung",
-    "n3547 Middle lobe of right lung",
-    "n3548 Inferior lobe of right lung",
-    "n3549 Superior lobe of left lung",
-    "n3550 Inferior lobe of left lung",
-    "n282 Diaphragm",
-    "n67 First rib",
-    "n187 First rib",
-    "n72 Third rib",
-    "n192 Third rib",
-    "n66 Fifth rib",
-    "n186 Fifth rib",
-    "n70 Seventh rib",
-    "n190 Seventh rib",
-    "n76 Ninth rib",
-    "n195 Ninth rib",
-    "n80 Body of sternum",
-    "n78 Manubrium of sternum",
-    "n1630 External intercostal muscles",
-    "n1637 External intercostal muscles"
+    "torax.glb: conjunto",
+    "corazon.glb"
    ],
-   "accion": "El diafragma sube y el tórax se recoge: espiración completa y quietud.",
-   "camara": "Del acino salta al tórax y se aleja lentamente mientras sale el aire.",
+   "accion": "La jaula se desvanece y quedan los pulmones respirando.",
+   "camara": "Órbita lenta.",
    "texto": {
-    "es": "En reposo, soltar el aire casi no cuesta",
-    "en": "At rest, breathing out is mostly passive"
+    "es": "Pulmones",
+    "en": "Lungs"
    },
    "rotulos": [],
-   "datos": [
-    {
-     "afirmacion": "La espiración en reposo es en gran medida pasiva: retroceso elástico y relajación de diafragma e intercostales",
-     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 435"
-    }
-   ]
+   "datos": []
   }
  ],
  "revisar": [
-  "300 millones de alvéolos, 23 generaciones, superficie de 70 m² y grosor de 0,2–0,6 µm figuran en la app, sin cita de libro: no se usan.",
-  "La cifra de 230 ml/min sale de texto OCR de Chicharro (cuadra con 11 × 21 de la misma página).",
-  "El movimiento de los lóbulos al respirar depende de thxPose con lungs=true."
+  "La respiración es 1,5 veces la de reposo de la app para que se vea: comprobar que el descenso del diafragma (24 mm) y la elevación costal resultan creíbles.",
+  "Colores de sangre (azul/rojo), O₂ (azul claro) y CO₂ (ámbar): convención.",
+  "El acino es la escena esquemática de la app: tamaño de glóbulos y capilares aproximado; moléculas fuera de escala.",
+  "La vía del aire solo se dibuja hasta los bronquios principales; el resto es una onda de luz.",
+  "Los colores de los bronquios separan ramas vecinas, no son un código oficial de segmentos.",
+  "Las mallas de los lóbulos se rehicieron para quitar hilos sueltos del modelo (volumen y forma conservados).",
+  "No se usan 300 millones de alvéolos, 70 m² ni 23 generaciones: sin cita de libro."
  ]
 }
