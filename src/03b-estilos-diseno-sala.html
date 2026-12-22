@@ -282,7 +282,7 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
     & .da-pan[data-sheet=full] #unhide{display:none!important}& .ecoebox{top:64px!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;transform:none!important}
     & :is([data-sheet=peek],[data-sheet=mini]):not([data-da=fic]) #daCab .da-atr{display:none!important}& :is([data-sheet=peek],[data-sheet=mini]):not([data-da=fic]) #daCab h2{font-size:19px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel){max-height:50%!important;overflow:auto!important}
-    & .da-pan[data-sheet=full] #cv,& .da-pan[data-sheet=full] #stage .lbl{visibility:hidden!important}
+    & .da-pan[data-sheet=full]:not(.phy-on) #cv,& .da-pan[data-sheet=full]:not(.phy-on) #stage .lbl{visibility:hidden!important}
     & .btn,& .da-h :is(.btn,.opt,.jbtn),& .phycard .btn{min-height:44px!important}& .da-h :is(.chips,.patchips,.lms,.gloChips,.depth) button,& .seg button,& .actbtns button,& .phyopt button,& .phyopt select{min-height:44px!important}
     & .chk{min-height:44px}
     & .sysadv button,& .gloAZ button,& .asiaRow,& .da-h button.link,& .phymore{min-height:44px!important}

@@ -168,7 +168,7 @@ document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')visteMicro(e
 $('#animHeart').addEventListener('click',()=>setTimeout(()=>{if(isPhone()&&ANIM.mode==='heart'){orb.T.r*=1.9;DRAW.force=true;}},900));
 $('#gaitBtn').addEventListener('click',()=>{if(gait.on)setView('latd');});
 openWelcome=function(){ir('aju');};$('#helpBtn').onclick=openWelcome;
-{const f=e=>{if(isPhone()&&e.target.closest('#quizStart'))setSheet('peek');else if(isPhone()&&e.target.closest('#exStart'))setTimeout(()=>setSheet('half'),50);};document.addEventListener('click',f);}
+{const f=e=>{if(isPhone()&&e.target.closest('#quizStart'))setTimeout(()=>setSheet('peek'),50);else if(isPhone()&&e.target.closest('#exStart,.da-h .lesson .btn,.da-h[data-h=var] .chips button,.gloEx button,.asiaRow'))setTimeout(()=>setSheet('half'),50);};document.addEventListener('click',f,true);}
 /* ── ficha: nombre, acciones, datos y lo demás plegado ── */
 const acts=el('<div class="da-acts"><h3></h3></div>');{const bt=document.querySelector('.actbtns');acts.append(bt);const caja=el('<div hidden></div>');B.append(caja);caja.append(acts);
  const ra=renderActbar;renderActbar=function(){ra.apply(this,arguments);const mn=document.querySelector('#actbar .amenu');if(mn)[...mn.children].forEach(b=>bt.appendChild(b));acts.querySelector('h3').textContent=TL('En el modelo','On the model');acts.hidden=![...bt.children].some(b=>!b.hidden&&!/^(aHide|aCard|aMoreBtn)$/.test(b.id));
