@@ -1,22 +1,15 @@
 /* ◆ diseño «Sala» (propuesta A, oscuro como un tráiler): armazón nuevo de toda la app */
-/* ───── Se activa con ?diseno=a o en Ajustes (store 'diseno' = 'a'); sin eso no hace nada y la app queda como siempre. ─────
+/* ───── Es el aspecto de la app, oscuro («Sala») o claro («Lámina», 03c) según el tema; con ?diseno=actual no hace nada y se ve el anterior. ─────
    No duplica funciones: las tarjetas que ya existen (con sus identificadores y sus eventos) pasan a ser «herramientas», cada una en su
    propio apartado del único panel. ir(sección, herramienta) es la única puerta: lo que antes hacía showTab() o scrollIntoView() acaba aquí.
    Estilos en 03b-estilos-diseno-sala.html (todo cuelga de html.da). Inventario y decisiones: X:\tmp\corpus-v173\DISENO_A\ESTADO.md */
 const DA={on:document.documentElement.classList.contains('da'),st:'',h:'',prev:null,arr:true,off:[0,0],esc:false};
-/* Ajustes, en los dos aspectos: elegir el aspecto (recarga la página) */
-{const pop=$('#setPop'),fila=pop&&$('#langSeg').closest('.poprow');if(fila){const d=document.createElement('div');d.className='poprow';d.id='disenoFila';
-  const pinta=()=>{d.innerHTML=`<span>${TL('Aspecto','Look')}</span><div class="seg" role="group" aria-label="${TL('Aspecto','Look')}"><button data-dis="" aria-pressed="${!DA.on}">${TL('Actual','Current')}</button><button data-dis="a" aria-pressed="${DA.on}">${TL('Sala (en prueba)','Screening room (trial)')}</button></div>`;
-    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if((b.dataset.dis==='a')===DA.on)return;store.set('diseno',b.dataset.dis);const u=new URL(location.href);u.searchParams.delete('diseno');u.hash='';location.href=u.href;});};
-  pinta();fila.after(d);const _rf=window.retitleFolds;window.retitleFolds=function(){if(_rf)_rf.apply(this,arguments);pinta();};}}
 if(DA.on)(()=>{
 const B=document.body,html=document.documentElement,calma=matchMedia('(prefers-reduced-motion: reduce)');
 const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild;};
 const sv=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const IC={lupa:sv('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'),x:sv('<path d="M5 5l14 14M19 5 5 19"/>'),atr:sv('<path d="M15 5l-7 7 7 7"/>'),vista:sv('<circle cx="12" cy="12" r="3.2"/><path d="M2.5 12C5 7.5 8.3 5.5 12 5.5s7 2 9.5 6.500c-2.5 4.5-5.8 6.5-9.5 6.500S5 16.5 2.5 12z"/>'),aju:sv('<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.4"/><circle cx="15" cy="16" r="2.4"/>'),
  exp:sv('<circle cx="12" cy="4.6" r="2.2"/><path d="M12 7v8M7 9.500h10M9 21l3-6 3 6"/>'),mov:sv('<circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3.5 2 .5 4M11 15l1-5.5 4 3 3-1M12 9.5 8 11.500l-2 3"/>'),est:sv('<path d="M4 5.500C7 4.5 10 5 12 7c2-2 5-2.5 8-1.500V18c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.500zM12 7v12.5"/>'),esc:sv('<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.5 8-4.500M12 12v9"/>'),tra:sv('<rect x="3" y="5" width="18" height="14"/><path d="M10 9v6l5-3z"/>')};
-/* ── aspecto fijo: oscuro ── */
-{const f=()=>{if(html.dataset.theme!=='dark')html.dataset.theme='dark';};f();new MutationObserver(f).observe(html,{attributes:true,attributeFilter:['data-theme']});const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0a0d10');}
 /* ── capas de la piel al hueso: las de la app, con los órganos en su sitio ── */
 DIS.splice(6,0,{n:'Órganos',s:'Órg.',t:'Sin la caja torácica: pulmones, corazón, hígado, tubo digestivo y riñones en su sitio.',on:{oseo:1,respiratorio:1,digestivo:1,urinario:1,endocrino:1,arterial:1,venoso:1},flt:{oseo:/^(?!.*(\brib\b|\bribs\b|sternum|manubrium|xiphoid|costal|clavicle|scapula)).*$/i,digestivo:/^(?!.*(omentum|mesentery|mesocolon)).*$/i},dep:[]});
 const CORTO=[['Piel','Skin'],['Fascias','Fascia'],['Músculo superficial','Superficial muscle'],['Músculo intermedio','Middle muscle'],['Músculo profundo','Deep muscle'],['Vasos y nervios','Vessels and nerves'],['Órganos','Organs'],['Ligamentos','Ligaments'],['Hueso','Bone']];
@@ -99,6 +92,7 @@ capas.querySelector('input').addEventListener('input',e=>{const v=+e.target.valu
 /* vista */
 const VOPS=()=>[['v:ant',TL('De frente','Front')],['v:post',TL('De espalda','Back')],['v:latd',TL('Lado derecho','Right side')],['v:lati',TL('Lado izquierdo','Left side')],['v:sup',TL('Desde arriba','From above')],['v:inf',TL('Desde abajo','From below')],['f:todo',TL('Cuerpo entero','Whole body')],0,
  ['#b-m',TL('Hombre','Man'),1],['#b-f',TL('Mujer','Woman'),1],0,
+ ['t:light',TL('Fondo claro','Light background'),html.dataset.theme==='light'],['t:dark',TL('Fondo oscuro','Dark background'),html.dataset.theme!=='light'],0,
  ['#xrayBtn',TL('Rayos X','X-ray'),1],['f:expl',TL('Nombres al deslizar el dedo','Names while sliding'),EXPL],['#pinModeBtn',TL('Etiquetar al tocar','Label on tap'),1],['#pinClearBtn',TL('Quitar etiquetas','Remove labels')],['#studioBtn',TL('Tejidos realzados','Enhanced tissues'),1],0,
  ['#shareBtn',TL('Copiar enlace a esta vista','Copy link to this view')],['#pngBtn',TL('Guardar imagen','Save image')],['#teachBtn',TL('Modo clase (proyector)','Class mode (projector)'),1],['#fsBtn',TL('Pantalla completa','Full screen'),1]];
 function pintaVis(){vis.innerHTML='<div>'+VOPS().map((v,i)=>{if(!v)return '</div><div>';const b=v[0][0]==='#'?$(v[0]):null;if(v[0][0]==='#'&&!b)return '';const p=v[2]===undefined?null:v[2]===1?b.getAttribute('aria-pressed')==='true':!!v[2];return `<button type="button" data-vi="${i}"${p===null?'':` aria-pressed="${p}"`}>${esc(v[1])}</button>`;}).join('')+'</div>';}
@@ -108,7 +102,7 @@ function pintaVis(){vis.innerHTML='<div>'+VOPS().map((v,i)=>{if(!v)return '</div
 function cambiaCuerpo(k){const d=DA.st==='ini'?2:disStage;$(k).click();setTimeout(()=>{if(d>=0&&(DA.st==='ini'||DA.st==='exp'))setDissection(Math.min(d,etapas().length-1));cuerpo();},60);}
 function abreVis(o){if(o)pintaVis();vis.hidden=!o;const b=barra.querySelector('[data-ac=vis]');if(b)b.setAttribute('aria-expanded',!!o);}
 vis.addEventListener('click',e=>{const b=e.target.closest('[data-vi]');if(!b)return;const [k]=VOPS()[+b.dataset.vi],dos=b.hasAttribute('aria-pressed');
- if(k==='f:todo'){if(SOLO||SOLO_SAVE)soloExit();if(selected)cierraFicha();cuerpo(true);}else if(k==='f:expl'){EXPL=!EXPL;store.set('expl',EXPL);}else if(k[0]==='v'){setView(k.slice(2));if(DA.st==='ini')ir('exp');}else if(k==='#b-m'||k==='#b-f')cambiaCuerpo(k);else $(k).click();
+ if(k==='f:todo'){if(SOLO||SOLO_SAVE)soloExit();if(selected)cierraFicha();cuerpo(true);}else if(k[0]==='t')$('#themeSeg [data-theme-set='+k.slice(2)+']').click();else if(k==='f:expl'){EXPL=!EXPL;store.set('expl',EXPL);}else if(k[0]==='v'){setView(k.slice(2));if(DA.st==='ini')ir('exp');}else if(k==='#b-m'||k==='#b-f')cambiaCuerpo(k);else $(k).click();
  if(dos)pintaVis();else abreVis(false);});
 /* buscador: el de la app, con sugerencias al abrirlo */
 let foco0=null;
@@ -123,6 +117,8 @@ $('#results').addEventListener('keydown',e=>{const b=e.target.closest('button'),
 const T0=showTab;
 const escena3D=()=>MED.on||WIL.on||PCR.on||VIA.on||ENC.on||VIS.on||CAL.on||COR.on||EXP.on;
 const fuera=()=>{try{return !!escena3D();}catch(e){return false;}};
+/* la sombra del suelo sobra en las escenas (ojo, encéfalo, corazón…) y en el tema claro se suaviza */
+{const s=scene.getObjectByName('sombraSuelo');if(s)s.onBeforeRender=()=>{s.material.opacity=fuera()?0:html.dataset.theme==='light'?.6:1;};}
 const enPanel=()=>!!DA.h||DA.st==='mov'||DA.st==='est'||(DA.st==='exp'&&DA.ind);
 function titulo(){const s=SEC[DA.st],t=DA.h&&HE[DA.h],b=cab.querySelector('.da-atr'),h=cab.querySelector('h2');h.textContent=DA.st==='fic'?'':t?TL(...t[1][2]):TL(...s.t);
  const p=DA.st==='fic'?DA.prev&&DA.prev.st!=='exp'&&DA.prev.st!=='ini'?DA.prev:null:t?{st:DA.st}:null;b.hidden=!p;if(p){const n=p.h&&HE[p.h]?TL(...HE[p.h][1][2]):TL(...SEC[p.st].t);b.querySelector('span').textContent=n;b.setAttribute('aria-label',TL('Volver a ','Back to ')+n);}}

@@ -348,9 +348,9 @@ let BANKS_P=null;function loadBanks(){if(BANKS_P)return BANKS_P;
 {const _st=showTab;showTab=function(t){if(t==='lec')loadBanks();return _st.apply(this,arguments);};}
 $('#q').addEventListener('input',e=>{if(e.target.value.trim().length>=4)loadBanks();});
 /* tema: oscuro (por defecto), claro o automático según el sistema */
-(function(){const mq=matchMedia('(prefers-color-scheme: light)');let pref='dark';try{pref=store.get('theme','dark');}catch(e){}
- function apply(){const t=pref==='auto'?(mq.matches?'light':'dark'):pref;document.documentElement.dataset.theme=t;
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#f3f6f8':'#0d1117');
+(function(){const mq=matchMedia('(prefers-color-scheme: light)');let pref='dark';try{pref=store.get('theme','dark');}catch(e){}{const u=(/[?&]tema=(claro|oscuro)\b/.exec(location.search)||[])[1];if(u)pref=u==='claro'?'light':'dark';}
+ function apply(){const t=pref==='auto'?(mq.matches?'light':'dark'):pref;document.documentElement.dataset.theme=t;const da=document.documentElement.classList.contains('da');DRAW.force=true;
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?(da?'#dce3e4':'#f3f6f8'):(da?'#0a0d10':'#0d1117'));
   document.querySelectorAll('#themeSeg [data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeSet===pref));}
  document.querySelectorAll('#themeSeg [data-theme-set]').forEach(b=>b.onclick=()=>{pref=b.dataset.themeSet;try{store.set('theme',pref);}catch(e){}apply();});
  try{mq.addEventListener('change',()=>{if(pref==='auto')apply();});}catch(e){}apply();})();

@@ -23,6 +23,7 @@ const PARTES = [
   ['02-estilos.html', '/* Layout: visor anatómico'],
   ['03-estilos-modulos.html', '/* ◆ estilos de los módulos de articulaciones */'],
   ['03b-estilos-diseno-sala.html', '<script>/* ◆ diseño «Sala»'],
+  ['03c-estilos-diseno-lamina.html', '<style id="disLamina">'],
   ['04-pagina.html', '<header'],
   ['10-escena.js', "(function(){\n'use strict';\nif(!window.THREE"],
   ['11-datos-y-carga.js', '/* ───────── Datos ───────── */'],

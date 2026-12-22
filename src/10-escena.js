@@ -95,7 +95,7 @@ const fill=new THREE.DirectionalLight(0xffe3d0,0.35);fill.position.set(-2.2,0.6,
 const camLight=new THREE.DirectionalLight(0xffffff,0.25);scene.add(camLight);
 const body=new THREE.Group();scene.add(body);
 {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const gr=g.createRadialGradient(128,128,8,128,128,128);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.55,'rgba(0,0,0,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);
- const sh=new THREE.Mesh(new THREE.PlaneGeometry(0.75,0.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=0.001;sh.renderOrder=-1;scene.add(sh);}
+ const sh=new THREE.Mesh(new THREE.PlaneGeometry(0.75,0.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=0.001;sh.renderOrder=-1;sh.name='sombraSuelo';scene.add(sh);}
 const clipArr=[];
 const lin=hex=>new THREE.Color(hex).convertSRGBToLinear();
 
