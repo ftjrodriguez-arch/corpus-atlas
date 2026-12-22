@@ -1,4 +1,4 @@
-/* Tráiler del corazón. Guion y fuentes: trailers/guiones/corazon.json. El latido es el de la app (campo continuo base → punta, 70 por minuto);
+/* Tráiler del corazón. Guion y fuentes: trailers/guiones/corazon.json. El latido es el de la app (campo continuo base → punta, 66 por minuto);
    recorrido de cuerdas, nodos y Purkinje: piezas modeladas, esquemáticas. */
 (()=>{const {V,ss,cl,mix}=TR,BPM=66,TA=60/BPM;const Bc=V(0,0,0),U=V(0,0,0);let CUE=V(0,0,0),LAD=V(0,0,0);let Lg=.09,F={},CD=[],pared,flA,flB;
 const CAM=['n2072','n2077'],VEN=['n2076','n2079'],PAP=['xLVpa','n2078','n2073','n2074','n2075'];
