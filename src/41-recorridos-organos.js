@@ -188,7 +188,7 @@ function phyTourFor(q){q=gKey(q||'');if(typeof phyTourFor2==='function'){const x
   return null;}
 function phyPlace(){const card=$('.phycard');if(!card)return;const dock=!isPhone()&&PHY.on;document.body.classList.toggle('phy-dock',dock);
   if(dock){const pb=$('.pbody');if(card.parentElement!==pb){pb.prepend(card);pb.scrollTop=0;}card.classList.add('docked');}
-  else{const box=$('#phyBox');if(card.parentElement!==box)box.appendChild(card);card.classList.remove('docked');card.style.bottom=isPhone()&&PHY.on?(SHEET.mini+6+(typeof window.MNAV_H==='number'&&document.body.classList.contains('mnav')?window.MNAV_H:0))+'px':'';if(isPhone()&&PHY.on&&sheetState!=='mini')setSheet('mini');if(isPhone()&&!PHY.on&&sheetState==='mini')setSheet('peek');}}
+  else{const box=$('#phyBox');if(card.parentElement!==box)box.appendChild(card);card.classList.remove('docked');card.style.bottom=isPhone()&&PHY.on?(SHEET.mini+2+(typeof window.MNAV_H==='number'&&document.body.classList.contains('mnav')?window.MNAV_H:0))+'px':'';if(isPhone()&&PHY.on&&sheetState!=='mini')setSheet('mini');if(isPhone()&&!PHY.on&&sheetState==='mini')setSheet('peek');}}
 window.addEventListener('resize',()=>{if(PHY.on)phyPlace();});
 function phyFocus(c,r){fitSoon(c.clone(),0.26*r,0.26*r,isPhone()?r*1.7:r);}
 const pick2=(rx,need)=>meshes.filter(m=>rx.test(m.userData.c.en)&&(!need||need.includes(BS(m.userData.sys)))&&!m.userData.c.ins);
