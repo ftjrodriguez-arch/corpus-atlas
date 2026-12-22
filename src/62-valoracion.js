@@ -138,7 +138,7 @@ const ASIA_PTS=[
  ['C6',['Cara dorsal de la falange proximal del pulgar','Dorsal surface of the proximal phalanx of the thumb','Face dorsal da falange proximal do polegar'],'Proximal phalanx of first finger of hand',[.5,.5,.5],['lat','post']],
  ['C7',['Cara dorsal de la falange proximal del dedo medio','Dorsal surface of the proximal phalanx of the middle finger','Face dorsal da falange proximal do dedo médio'],'Proximal phalanx of third finger of hand',[.5,.5,.5],['post']],
  ['C8',['Cara dorsal de la falange proximal del meñique','Dorsal surface of the proximal phalanx of the little finger','Face dorsal da falange proximal do dedo mínimo'],'Proximal phalanx of fifth finger of hand',[.5,.5,.5],['post','med']],
- ['T1',['Cara medial de la fosa antecubital, justo por encima del epicóndilo medial','Medial antecubital fossa, just proximal to the medial epicondyle','Face medial da fossa cubital, logo acima do epicôndilo medial'],'Humerus',[.05,.12,.6],['med','ant']],
+ ['T1',['Cara medial de la fosa antecubital, justo por encima del epicóndilo medial','Medial antecubital fossa, just proximal to the medial epicondyle','Face medial da fossa cubital, logo acima do epicôndilo medial'],'Humerus',[.05,.12,.6],['med','ant'],0,1],
  ['T2',['Vértice de la axila','Apex of the axilla','Ápice da axila'],'Humerus',[-.15,.8,.5],['inf']],
  ['T3',['Tercer espacio intercostal, línea medioclavicular','Third intercostal space, midclavicular line','Terceiro espaço intercostal, linha hemiclavicular'],{ic:3}],
  ['T4',['Cuarto espacio intercostal (línea del pezón), línea medioclavicular','Fourth intercostal space (nipple line), midclavicular line','Quarto espaço intercostal (linha do mamilo), linha hemiclavicular'],{ic:4}],
@@ -156,7 +156,7 @@ const ASIA_PTS=[
  ['L4',['Maléolo medial','Medial malleolus','Maléolo medial'],'Tibia',[0,.02,.5],['med']],
  ['L5',['Dorso del pie, en la tercera articulación metatarsofalángica','Dorsum of the foot at the third metatarsophalangeal joint','Dorso do pé, na terceira articulação metatarsofalângica'],'Third metatarsal bone',[.5,.8,.95],['sup']],
  ['S1',['Cara lateral del talón','Lateral heel','Face lateral do calcanhar'],'Calcaneus',[1,.45,.25],['lat']],
- ['S2',['Línea media de la fosa poplítea','Midline of the popliteal fossa','Linha média da fossa poplítea'],'Femur',[.5,.04,0],['post']],
+ ['S2',['Línea media de la fosa poplítea','Midline of the popliteal fossa','Linha média da fossa poplítea'],'Femur',[.5,.04,0],['post'],0,1],
  ['S3',['Tuberosidad isquiática o pliegue infraglúteo','Ischial tuberosity or infragluteal fold','Tuberosidade isquiática ou prega infraglútea'],'Hip bone',[.4,.04,.25],['post','inf']],
  ['S4-5',['Zona perianal, a menos de 1 cm de la unión mucocutánea (punto único)','Perianal area, less than 1 cm lateral to the mucocutaneous junction (single point)','Região perianal, a menos de 1 cm da junção mucocutânea (ponto único)'],'Coccyx',[.5,0,.6],['inf'],1]];
 const ASIA_MUS=[
@@ -180,6 +180,10 @@ const asiaCol=l=>/^C/.test(l)?0x2dd4bf:/^T/.test(l)?0xfbbf24:/^L/.test(l)?0xfb92
 function asiaMesh(en,side){return meshes.find(m=>m.userData.c&&m.userData.c.en===en&&(!side||!m.userData.c.side||m.userData.c.side===side)&&sexOk(m.userData.sys));}
 function asiaBox(en,side){const m=asiaMesh(en,side);if(!m)return null;m.updateMatrixWorld(true);const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox.clone().applyMatrix4(m.matrixWorld);return b;}
 /* ejes del modelo: arriba = +y; anterior y derecho se miden con el propio esqueleto */
+/* caja del hueso solo a la altura del punto (±2 % del largo): la del hueso entero incluye la cabeza, que desplaza hacia dentro el codo (T1) y hacia fuera la fosa poplítea (S2) */
+function asiaCorte(en,side,b,fy){const m=asiaMesh(en,side),a=m&&m.geometry.attributes.position;if(!a)return b;const h=b.max.y-b.min.y,y=b.min.y+h*fy,c=new THREE.Box3(),v=new V3();
+  for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);if(Math.abs(v.y-y)<=h*.02)c.expandByPoint(v);}
+  if(c.isEmpty())return b;c.min.y=b.min.y;c.max.y=b.max.y;return c;}
 function asiaAxes(){const x=asiaBox('Xiphoid process'),c=asiaBox('Coccyx'),h=asiaBox('Humerus','derecho');if(!x||!c||!h)return null;
   return {ant:Math.sign(x.getCenter(new V3()).z-c.getCenter(new V3()).z)||1,right:Math.sign(h.getCenter(new V3()).x)||-1};}
 function asiaCompute(){const A=asiaAxes();if(!A)return null;const skin=meshes.filter(m=>/^piel/.test(BS(m.userData.sys))&&sexOk(m.userData.sys)&&m.visible);
@@ -192,8 +196,8 @@ function asiaCompute(){const A=asiaAxes();if(!A)return null;const skin=meshes.fi
     m.updateMatrixWorld(true);for(let i=0;i<a.count;i+=3){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);if(Math.abs(v.x-x0)<0.015&&(!best||v.z*A.ant>best.z*A.ant))best=v.clone();}return best?best.y:null;};
   for(const side of ['derecho','izquierdo']){const lat=side==='derecho'?A.right:-A.right;const R=out[side]={};
     const front=(y,fb)=>{const x0=mcl(side);const d=new V3(0,0,A.ant);const p=fb||new V3(x0,y,0.1*A.ant);ray.set(new V3(x0,y,A.ant*0.5),new V3(0,0,-A.ant));ray.far=1;const h=(skin.length?ray.intersectObjects(skin,false):[]).filter(x=>x.point.z*A.ant>0.02);return h.length?h[0].point.clone().addScaledVector(d,0.002):p;};
-    for(const P of ASIA_PTS){const [lv,,bn,f,dirs,single]=P;if(single&&side==='izquierdo')continue;
-      if(typeof bn==='string'){const sd=asiaMesh(bn,side)?side:null;const b=asiaBox(bn,sd);if(!b)continue;const mn=b.min,mx=b.max;
+    for(const P of ASIA_PTS){const [lv,,bn,f,dirs,single,corte]=P;if(single&&side==='izquierdo')continue;
+      if(typeof bn==='string'){const sd=asiaMesh(bn,side)?side:null;let b=asiaBox(bn,sd);if(!b)continue;if(corte)b=asiaCorte(bn,sd,b,f[1]);const mn=b.min,mx=b.max;
         const fx=lat>0?f[0]:1-f[0],fz=A.ant>0?f[2]:1-f[2];const p=new V3(mn.x+(mx.x-mn.x)*fx,mn.y+(mx.y-mn.y)*f[1],mn.z+(mx.z-mn.z)*fz);
         if(f[0]<0)p.x=(lat>0?mn.x:mx.x)-lat*0.025;R[lv]=onSkin(p,dirV(dirs,lat),dirs.includes('med')?0.03:0.07);}
       else if(bn.ic){const a=ribY(bn.ic,side),b=ribY(bn.ic+1,side);if(a!=null&&b!=null)R[lv]=front((a+b)/2);}
