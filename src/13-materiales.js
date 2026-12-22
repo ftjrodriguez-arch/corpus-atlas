@@ -52,7 +52,7 @@ const ATLAS_COL={/* v173: el matiz propio de cada músculo no tapa su tendón (a
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.58,0.66,0.74),ckCart*0.8);}`,
  artery:`if(ckAtlas>0.5){diffuseColor.rgb*=vec3(0.82,0.62,0.62);}`,
  lig:`if(ckAtlas>0.5){float fl=step(0.5,length(vFd));diffuseColor.rgb*=mix(1.0,mix(0.84,1.08,H),fl);}`,
- vein:`if(ckAtlas>0.5){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.03,0.13,0.30)*mix(0.85,1.1,H),0.75);}`,
+ vein:`if(ckAtlas>0.5&&!(vTn.a>0.6&&vTn.r>vTn.b)){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.03,0.13,0.30)*mix(0.85,1.1,H),0.75);}`,
  visc:`if(ckAtlas>0.5){vec3 c=diffuseColor.rgb;float ckM1=ckN(vObj*90.0),ckM2=ckN(vObj*260.0);ckSt=0.6*ckM1+0.4*ckM2;ckFa=1.0;
    float fat=smoothstep(0.03,0.12,c.g-c.b)*smoothstep(0.0,0.05,c.r-c.g+0.04)*step(0.25,c.g);
    c*=mix(0.8,1.1,ckSt);if(fat>0.0){float lob=ckN(vObj*380.0);ckSt=mix(ckSt,lob,fat);c=mix(c,c*mix(0.68,1.12,smoothstep(0.25,0.75,lob)),fat);}

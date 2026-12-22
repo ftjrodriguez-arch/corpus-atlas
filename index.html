@@ -2210,7 +2210,7 @@ const ATLAS_COL={/* v173: el matiz propio de cada músculo no tapa su tendón (a
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.58,0.66,0.74),ckCart*0.8);}`,
  artery:`if(ckAtlas>0.5){diffuseColor.rgb*=vec3(0.82,0.62,0.62);}`,
  lig:`if(ckAtlas>0.5){float fl=step(0.5,length(vFd));diffuseColor.rgb*=mix(1.0,mix(0.84,1.08,H),fl);}`,
- vein:`if(ckAtlas>0.5){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.03,0.13,0.30)*mix(0.85,1.1,H),0.75);}`,
+ vein:`if(ckAtlas>0.5&&!(vTn.a>0.6&&vTn.r>vTn.b)){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.03,0.13,0.30)*mix(0.85,1.1,H),0.75);}`,
  visc:`if(ckAtlas>0.5){vec3 c=diffuseColor.rgb;float ckM1=ckN(vObj*90.0),ckM2=ckN(vObj*260.0);ckSt=0.6*ckM1+0.4*ckM2;ckFa=1.0;
    float fat=smoothstep(0.03,0.12,c.g-c.b)*smoothstep(0.0,0.05,c.r-c.g+0.04)*step(0.25,c.g);
    c*=mix(0.8,1.1,ckSt);if(fat>0.0){float lob=ckN(vObj*380.0);ckSt=mix(ckSt,lob,fat);c=mix(c,c*mix(0.68,1.12,smoothstep(0.25,0.75,lob)),fat);}
@@ -8148,7 +8148,7 @@ function phyGo(i){/* v164: si se pulsa «Siguiente» mientras cargan los modelos
   else if(PHY_TOUR==='resp')phyGoResp(st,ins);else if(PHY_TOUR==='dig')phyGoDig(st,ins);else if(PHY_TOUR==='uri')phyGoUri(st,ins);else if(PHY_TOUR==='neuro')phyGoNeuro(st,ins);else if(PHY_TOUR==='musc')phyGoMusc(st,ins);else if(PHY_TOUR==='eye')phyGoEye(st,ins);else if(PHY_TOUR==='ear')phyGoEar(st,ins);else if(PHY_TOUR==='repro')phyGoRepro(st,ins);else if(PHY_TOUR==='knee')phyGoKnee(st,ins);else if(PHY_TOUR==='disc')phyGoDisc(st,ins);else if(PHY_TOUR==='lymph')phyGoLymph(st,ins);else if(PHY_TOUR==='male')phyGoMale(st,ins);else if(PHY_TOUR==='endo')phyGoEndo(st,ins);else if(PHY_TOUR==='brain')phyGoBrain(st,ins);else if(PHY_TOUR==='shoulder')phyGoShoulder(st,ins);else if(PHY_TOUR==='ankle')phyGoAnkle(st,ins);else if(PHY_TOUR==='hand')phyGoHand(st,ins);else if(PHY_TOUR==='hip')phyGoHip(st,ins);else if(PHY_TOUR==='elbow')phyGoElbow(st,ins);else if(PHY_TOUR==='cerv')phyGoCerv(st,ins);else if(PHY_TOUR==='preg')phyGoPreg(st,ins);else if(PHY_TOUR==='face')phyGoFace(st,ins);else if(typeof PHY_GO!=='undefined'&&PHY_GO[PHY_TOUR])PHY_GO[PHY_TOUR](st,ins);}catch(e){console.error('phyGo',e&&e.stack);}
   if(PHY.routes&&PHY.routes.length){phyParts(PHY.routes,PHY.nParts||PHY_N);phyPts.visible=true;}else phyPts.visible=false;
   applySystems();}
-function phyOxi(){/* color según el oxígeno, como en el texto: arterias pulmonares en azul y venas pulmonares en rojo */for(const m of PHY.gv){const e=m.userData.c.en;if(/^(Pulmonary trunk|Bifurcation of pulmonary trunk|(Left|Right) pulmonary artery)$/.test(e))phyTint(m,'#2c4fb8',1);else if(/pulmonary vein$/.test(e))phyTint(m,'#ff2410',1);}}
+function phyOxi(){/* color según el oxígeno, como en el texto: arterias pulmonares en azul y venas pulmonares en rojo */for(const m of PHY.gv){const e=m.userData.c.en;if(/^(Pulmonary trunk|Bifurcation of pulmonary trunk|(Left|Right) pulmonary artery)$/.test(e))phyTint(m,'#2c4fb8',1);else if(/pulmonary vein$/.test(e))phyTint(m,'#e02a20',1);}}
 function phyHeartReal(){const en=m=>m.userData.c.en,H=PHY.heart.concat(PHY.gv);
   const ch=H.filter(m=>/^(Right|Left) (atrium|ventricle)$/.test(en(m))),cor=H.filter(m=>/(coronary artery|interventricular artery|Circumflex artery of heart|inferolateral branch)/.test(en(m))),cv=H.filter(m=>/(cardiac vein|^Coronary sinus$)/.test(en(m)));
   PHY.anim=at26Keep(()=>{for(const m of ch)phyTint(m,'#9a3d33',0.9);for(const m of cor)phyTint(m,'#e02424',1);for(const m of cv)phyTint(m,'#2c4fb8',1);phyOxi();},2);
