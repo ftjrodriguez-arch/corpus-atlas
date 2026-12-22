@@ -28,7 +28,7 @@ function lblTogRender(){lblTog.setAttribute('aria-pressed',LBL_ON);lblTog.innerH
 lblTog.onclick=()=>{LBL_ON=!LBL_ON;store.set('lblOn',LBL_ON);if(LBL_ON)for(const L of labels)L.off=false;lblTogRender();};lblTogRender();
 labelsEl.addEventListener('click',e=>{const el=e.target.closest('.lbl');if(!el)return;const L=labels.find(x=>x.el===el);if(L&&L.co){L.off=true;e.stopPropagation();}});
 function lblRect(el,r){if(!el||el.hidden)return null;const b=el.getBoundingClientRect();if(!b.width||!b.height)return null;return {x0:b.left-r.left,x1:b.right-r.left,y0:b.top-r.top,y1:b.bottom-r.top};}
-function coLayout(list,placed){const r=cv.getBoundingClientRect(),W=r.width,H=r.height;let svg='';
+function coLayout(list,placed){const r=cvRect(performance.now()),W=r.width,H=r.height;let svg='';
   if(!list.length){leadSvg.innerHTML='';return;}
   const obs=[lblRect($('#phyInset'),r),lblRect(lblTog,r),...[...document.querySelectorAll('.tools > *')].map(e=>lblRect(e,r))].filter(o=>o&&o.x1>0&&o.x0<W);
   const card=lblRect(document.querySelector('.phy .phycard'),r);const top=6,bot=Math.min(H,card?card.y0:H)-6;
@@ -50,8 +50,10 @@ function coLayout(list,placed){const r=cv.getBoundingClientRect(),W=r.width,H=r.
       placed.push({x0:x0,x1:x1,y0:y-h/2,y1:y+h/2});
       const ex=k?xR-2:xL+2,sx=k?ex-8:ex+8;const hc=L.el.classList.contains('hl')?' class="hl"':'';svg+=`<path${hc} d="M${ex.toFixed(1)} ${y.toFixed(1)}H${sx.toFixed(1)}L${L.ax.toFixed(1)} ${L.ay.toFixed(1)}"/><circle${hc} cx="${L.ax.toFixed(1)}" cy="${L.ay.toFixed(1)}" r="${hc?4.2:2.6}"/>`;});});
   leadSvg.innerHTML=svg;}
+/* rectángulos del lienzo y de las barras, leídos como mucho cada 250 ms: leerlos en cada fotograma obligaba a recalcular la página en mitad de él */
+let CLR=null,CLRt=-1e9;addEventListener('resize',()=>{CLR=null;});function railRects(){const n=performance.now();if(!CLR||n-CLRt>250){CLRt=n;CLR=[cv.getBoundingClientRect(),[...document.querySelectorAll('#qbar,.tools')].map(r=>r.getBoundingClientRect())];}return CLR;}
 function cullLabels(){/* la etiqueta del eje no puede quedar debajo de la barra de capas de la izquierda (teléfono) */
-  try{if(typeof axisLbl!=='undefined'&&axisLbl&&axisLbl.el&&!axisLbl.el.hidden){const cr=cv.getBoundingClientRect();for(const rail of document.querySelectorAll('#qbar,.tools')){const rr=rail.getBoundingClientRect(),el=axisLbl.el,x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+  try{if(typeof axisLbl!=='undefined'&&axisLbl&&axisLbl.el&&!axisLbl.el.hidden){const [cr,rails]=railRects();for(const rr of rails){const el=axisLbl.el,x=parseFloat(el.style.left),y=parseFloat(el.style.top);
     if(rr.width&&rr.left<cr.left+120&&!isNaN(x)&&!isNaN(y)){const minX=rr.right-cr.left+6,top=rr.top-cr.top,bot=rr.bottom-cr.top;if(y>top-20&&y<bot&&x-el.offsetWidth/2<minX)el.style.left=(minX+el.offsetWidth/2)+'px';}}}}catch(_){}if(typeof guideTick==='function')try{guideTick();}catch(_){}const vis=[],co=[];let tag=null;for(const L of labels){if(!L.show)continue;if(L.group==='par'||L.group==='vis'||L.group==='cal')continue;/* B12.5: los de la visión se reparten solos (visLblOk) y su punto no se mueve *//* B11.8: los rótulos de los pares craneales se reparten solos (parLblOk) y su punto no se mueve */if(L.co)co.push(L);else if(L.group==='tag')tag=L;else vis.push(L);}
   lblTog.hidden=!labels.some(L=>L.co&&L.on&&(L.group==='lm'||PHY.on));if(typeof mqBtn!=='undefined'){const av=mqAvail();mqBtn.hidden=!av;if(MQ&&!av)mqStop();}
   const placed=[];coLayout(co,placed);const order=tag?[tag,...vis]:vis;for(const L of order){const el=L.el;if(L._t!==el.textContent){L._t=el.textContent;L.w=el.offsetWidth;L.h=el.offsetHeight;}if(!L.w){L.w=el.offsetWidth;L.h=el.offsetHeight;}

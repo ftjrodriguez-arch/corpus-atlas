@@ -63,7 +63,7 @@ function ppPesos(m,jn){const u=m.userData,S=PP.sec['w:'+u.sys];if(!S||!u.c||!SKI
   let W=null;if(n>=0){const C=S.C,F=S.F;W=new Float32Array(n);for(let i=0,p=co,q=fo;i<n;i++,p++){const c=(C[p>>2]>>((p&3)<<1))&3;W[i]=c===0?0:c===1?1:F[q++];}}
   if(fl&8&&E.shS){const s=E.shS;u.shS={S:s.S,s:s.s.slice(),bi:ArrayBuffer.isView(s.bi)?s.bi.slice():s.bi,pin:s.pin};}
   if(fl&1)(u.lin=u.lin||{})[jn]=true;if(fl&2)u.ach=true;if(fl&4)u.arcm=true;(u.W=u.W||{})[jn]=W;PP.st.pesos++;}
-/* unión a la columna: nodos (con los mismos huesos) y, por pieza, el dato q: 'l' niveles, 'h' y 'c' contactos */
+/* unión a la columna: nodos (con los mismos huesos) y, por pieza, el dato q: 'l' niveles, 'h' y 'c' contactos, 'g' reparto de los que van entre dos huesos (spLig) */
 function ppCol(){const S=PP.ok&&PP.sec['s:columna'];if(!S)return null;const bk=ppBoneKey();if(S.okk!==bk){S.okk=bk;S.ok=S.bk===bk;}return S.ok?S:null;}
 function ppNodos(){const S=ppCol();if(!S)return null;const M=new Map(),F=new Float32Array(S.E.length*2);let k=0;for(let i=0;i<S.E.length;i++){F[i*2]=S.E[i];F[i*2+1]=S.F[i];}for(let i=0;i<S.K.length;i++){const n=S.N[i]*2;M.set(S.K[i],F.subarray(k,k+n));k+=n;}PP.st.columna=(PP.st.columna||0)+S.K.length;return M;}
 function ppColumna(m,q){const S=ppCol(),E=S&&S.m[ppKey(m)];return E&&q in E&&E.h===ppMH(m)?E[q]:undefined;}

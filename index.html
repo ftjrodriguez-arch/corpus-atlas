@@ -1626,6 +1626,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('corpus3:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('corpus3:'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+/* la misma variable, leída como mucho cada medio segundo: para lo que se dibuja en cada fotograma (leerla obliga al navegador a repasar los estilos) */
+const CSSV=new Map();function cssVarC(v){const n=performance.now(),o=CSSV.get(v);if(o&&n-o[1]<500)return o[0];const r=cssVar(v);CSSV.set(v,[r,n]);return r;}
 const cssVar=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';
 
 /* ───────── Capas ───────── */
@@ -4622,7 +4624,7 @@ function gxPose(sq,p){const q0=body.quaternion.clone(),p0=body.position.clone(),
 /* en tiempo libre: los pesos que suelen hacer falta al empezar a moverse */
 function* gxIdleGen(k){yield* ppWaitGen();for(const S of ['R','L'])for(const b of ['Talus','Calcaneus'])if(!BSDF[b+S])yield* bsdfGen(b,S);
   for(const j of ['lumb','thor',...['hip','knee','ankle','subt','mdt','shoulder','elbow','fore','mtp1','mtp2','mtp3','mtp4','mtp5'].flatMap(j=>[j+'_R',j+'_L'])])if(JOINTS[j]||/^(subt|mdt)_/.test(j))for(const m of meshes){if(!visibleDeep(m)||m.userData.W&&j in m.userData.W)continue;weightsFor(m,j);yield;}
-  if(spSegs()){for(const g of spBones().G){spGrid(g);yield;}for(const m of meshes)if(visibleDeep(m)){spBind(m);yield;}}/* unión a la columna */
+  if(spSegs()){if(!ppCol())for(const g of spBones().G){spGrid(g);yield;}/* con la unión guardada, las rejillas casi no hacen falta: se hacen las que se pidan */for(const m of meshes)if(visibleDeep(m)){spBind(m);yield;}}/* unión a la columna */
   GXD.pesos=k;}
 function gxRun(want){if(GXW){if(want.length)GXW.want=want;return;}const W=GXW={want,show:false};let gen=null,id='',st='',fin=performance.now(),g1=0;
   const pick=()=>{const cy=gxCyc();if(GXH)return ['espera',gxHoldGen(GXH)];W.want=W.want.filter(t=>!gxReady(t,cy));
@@ -4859,7 +4861,7 @@ function spLev(m){const c=m.userData.c,k=vcKey(c.en);if(k){const o=VC_ORD.indexO
 function spKey(){return GEOV+':'+BONEV+':'+meshes.length+BODY;}
 function spRest(m){return m.userData.rest||m.geometry.attributes.position.array;}
 function spBones(){const key=spKey();if(SPB&&SPB.key===key)return SPB;const O=meshes.filter(m=>m.userData.c&&BS(m.userData.sys)==='oseo'&&sexOk(m.userData.sys)).sort((a,b)=>a.userData.c.id<b.userData.c.id?-1:a.userData.c.id>b.userData.c.id?1:0)/* siempre en el mismo orden: el resultado no depende de qué pieza cargó antes */,sig=BODY+O.map(m=>m.geometry.uuid).join();if(SPB&&SPB.sig===sig){SPB.key=key;return SPB;}
-  const B=SPB={key,sig,ix:{},E:[],cj:null,sc:null,G:[],n:(SPB?SPB.n:0)+1,lv:{}},by=(re,s)=>O.filter(m=>re.test(m.userData.c.en)&&(!s||m.userData.c.side===s)),near=(P,Z,mg)=>{/* centro de los puntos de P que están junto a Z */const st=Math.max(1,(Z.length/3/500)|0)*3,d=new Float64Array(P.length/3);let mn=1e9;for(let i=0;i<d.length;i++){let b=1e9;for(let j=0;j<Z.length;j+=st){const e=(P[i*3]-Z[j])**2+(P[i*3+1]-Z[j+1])**2+(P[i*3+2]-Z[j+2])**2;if(e<b)b=e;}d[i]=Math.sqrt(b);if(d[i]<mn)mn=d[i];}const c=new V3();let n=0;for(let i=0;i<d.length;i++)if(d[i]<mn+mg){c.x+=P[i*3];c.y+=P[i*3+1];c.z+=P[i*3+2];n++;}return c.multiplyScalar(1/n);};
+  const B=SPB={key,sig,ix:{},E:[],cj:null,sc:null,G:[],n:(SPB?SPB.n:0)+1,lv:{}},by=(re,s)=>O.filter(m=>re.test(m.userData.c.en)&&(!s||m.userData.c.side===s)),near=(P,Z,mg)=>{/* centro de los puntos de P que están junto a Z. Los que están más lejos de la caja de Z que el mejor hallado no se miran */const st=Math.max(1,(Z.length/3/500)|0)*3,d=new Float64Array(P.length/3).fill(1e9),cZ=spCaja(Z);let mn=1e9;const dc=new Float64Array(d.length),od=[];for(let i=0;i<d.length;i++){dc[i]=spCajaD([P[i*3],P[i*3+1],P[i*3+2],P[i*3],P[i*3+1],P[i*3+2]],cZ);od.push(i);}od.sort((a,b)=>dc[a]-dc[b]);for(const i of od){if(dc[i]>mn+mg+1e-6)break;let b=1e9;for(let j=0;j<Z.length;j+=st){const e=(P[i*3]-Z[j])**2+(P[i*3+1]-Z[j+1])**2+(P[i*3+2]-Z[j+2])**2;if(e<b)b=e;}d[i]=Math.sqrt(b);if(d[i]<mn)mn=d[i];}const c=new V3();let n=0;for(let i=0;i<d.length;i++)if(d[i]<mn+mg){c.x+=P[i*3];c.y+=P[i*3+1];c.z+=P[i*3+2];n++;}return c.multiplyScalar(1/n);};
   const cat=L=>{const n=L.reduce((a,m)=>a+spRest(m).length,0),o=new Float32Array(n);let k=0;for(const m of L){o.set(spRest(m),k);k+=spRest(m).length;}return o;};
   const cat3=(P,y)=>{const o=[];for(let i=0;i<P.length;i+=3)if(P[i+1]>y||Math.abs(P[i])<0.12)o.push(P[i],P[i+1],P[i+2]);return Float32Array.from(o);};
   const ST=by(SP_ST),MN=by(/^Manubrium/),CL=['derecho','izquierdo'].map(s=>by(/^Clavicle$/,s)[0]);
@@ -4902,7 +4904,7 @@ function spWLev(W,C,L){if(!W)return;const s=C.segs,n=W.length;for(let i=0;i<n;i+
 /* a qué va unida una pieza: {r:nivel, e} si es rígida; {l,J,c} por punto si no (hasta SP_K piezas de B.E, J−1, con su peso c; el resto del peso, al
    nivel l); null si la columna no la mueve. */
 const SP_K=16;
-function spBind(m){const u=m.userData,B=spBones();if(u.sp&&u.sp.g===m.geometry&&u.sp.n===B.n)return u.sp.b;const b=spBind0(m,B);if(b){let mx=b.r||0;if(b.l){for(const v of b.l)if(v>mx)mx=v;for(const j of new Set(b.J))if(j)mx=Math.max(mx,B.E[j-1].lev+.01);}else if(b.e>=0)mx+=.01;/* la costilla gira además sobre su cabeza: se mueve aunque su vértebra sea la primera quieta (la 12.ª en los movimientos torácicos) */b.mx=mx;if(b.l)spPack(b);}u.sp={g:m.geometry,n:B.n,b};return b&&b.mx>1e-4?b:u.sp.b=null;}
+function spBind(m){const u=m.userData,B=spBones();if(u.sp&&u.sp.g===m.geometry&&u.sp.n===B.n)return u.sp.b;const b=spBind0(m,B);if(b){let mx=b.r||0;if(b.l){const L=b.l,J=b.J,v=new Uint8Array(256);for(let i=0;i<L.length;i++)if(L[i]>mx)mx=L[i];for(let i=0;i<J.length;i++)v[J[i]]=1;for(let j=1;j<256;j++)if(v[j])mx=Math.max(mx,B.E[j-1].lev+.01);}else if(b.e>=0)mx+=.01;/* la costilla gira además sobre su cabeza: se mueve aunque su vértebra sea la primera quieta (la 12.ª en los movimientos torácicos) */b.mx=mx;if(b.l)spPack(b);}u.sp={g:m.geometry,n:B.n,b};return b&&b.mx>1e-4?b:u.sp.b=null;}
 /* al terminar, los huecos se compactan: las piezas del punto i están en J y c desde o[i] hasta o[i+1]; ws, lo que queda por nivel */
 function spPack(b){const n=b.l.length,o=new Uint32Array(n+1),ws=new Float32Array(n);let t=0;for(let i=0;i<n;i++){o[i]=t;for(let j=i*SP_K;j<(i+1)*SP_K&&b.J[j];j++)t++;}o[n]=t;const J=new Uint8Array(t),c=new Float32Array(t);t=0;
   for(let i=0;i<n;i++){let w=1;for(let j=i*SP_K;j<(i+1)*SP_K&&b.J[j];j++){J[t]=b.J[j];w-=c[t++]=b.c[j];}ws[i]=w<1e-6?0:w;}b.o=o;b.J=J;b.c=c;b.ws=ws;}
@@ -4974,13 +4976,16 @@ function spBind0(m,B,bruto){const u=m.userData,c=u.c;if(!c||!RIG)return null;con
    (columna.union.cabeza, por revisar) */
 /* ¿tiene la pieza algún punto a menos de d de los huesos que cumplen f? */
 function spToca(m,f,d,q){const g0=ppColumna(m,q);if(g0!==undefined)return !!g0;const r=spToca0(m,f,d);(m.userData.spT=m.userData.spT||{})[q]=r;return r;}
-function spToca0(m,f,d){const R=spRest(m),F=spBones().G.filter(f);for(const g of F)spGrid(g);for(let i=0;i<R.length;i+=3)for(const g of F)if(spDist(g,R[i],R[i+1],R[i+2])<d)return true;return false;}
+/* caja de unos puntos y distancia entre dos cajas */
+function spCaja(P){const c=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<P.length;i+=3)for(let e=0;e<3;e++){const v=P[i+e];if(v<c[e])c[e]=v;if(v>c[e+3])c[e+3]=v;}return c;}
+function spCajaD(a,b){let s=0;for(let e=0;e<3;e++){const v=Math.max(0,a[e]-b[e+3],b[e]-a[e+3]);s+=v*v;}return Math.sqrt(s);}
+function spToca0(m,f,d){const R=spRest(m),cR=spCaja(R),F=spBones().G.filter(f).filter(g=>spCajaD(cR,g.bx||(g.bx=spCaja(g.P)))<d+.02);/* 20 mm: más de lo que la rejilla puede acortar una distancia */for(const g of F)spGrid(g);for(let i=0;i<R.length;i+=3)for(const g of F)if(spDist(g,R[i],R[i+1],R[i+2])<d)return true;return false;}
 const SP_CRA=/^(temporal|mandibula)$/;
 /* ligamentos y músculos entre el cráneo, el hioides y la laringe (columna.union.ligamentos): t = 0 en la inserción del primer hueso y 1 en la del segundo, por la distancia a
    cada uno; así los extremos llevan justo el giro de su hueso, en la columna y en la cabeza, y no se sueltan */
 function spLig(m){const u=m.userData;if(!/^(articular|muscular)$/.test(BS(u.sys)))return null;const F=ROM_AJ.columna.union.ligamentos.lista[u.c.en];if(!F)return null;const R=spRest(m),k=spKey();if(u.spLg&&u.spLg.R===R&&u.spLg.k===k)return u.spLg.g;
-  const re={temporal:/^Temporal bone$/,mandibula:/^Mandible$/,hyo:SP_HYO,lar:SP_LARX},z=ROM_AJ.columna.union.ligamentos[BS(u.sys)==='muscular'?'insercion_musculo_mm':'insercion_mm']/1000,P=F.map(x=>meshes.filter(o=>BS(o.userData.sys)==='oseo'&&sexOk(o.userData.sys)&&re[x].test(o.userData.c.en)&&(x!=='temporal'||!u.c.side||o.userData.c.side===u.c.side)).map(spRest));let g=null;
-  if(P[0].length&&P[1].length){const n=R.length/3,t=new Float32Array(n),D=(L,i)=>{let b=1e9;const x=R[i],y=R[i+1],w=R[i+2];for(const Q of L)for(let j=0;j<Q.length;j+=3){const e=(Q[j]-x)**2+(Q[j+1]-y)**2+(Q[j+2]-w)**2;if(e<b)b=e;}return Math.max(0,Math.sqrt(b)-z);};
+  const re={temporal:/^Temporal bone$/,mandibula:/^Mandible$/,hyo:SP_HYO,lar:SP_LARX},z=ROM_AJ.columna.union.ligamentos[BS(u.sys)==='muscular'?'insercion_musculo_mm':'insercion_mm']/1000,P=F.map(x=>meshes.filter(o=>BS(o.userData.sys)==='oseo'&&sexOk(o.userData.sys)&&re[x].test(o.userData.c.en)&&(x!=='temporal'||!u.c.side||o.userData.c.side===u.c.side)).map(spRest));let g=null;const gd=ppColumna(m,'g');
+  if(gd&&gd.length===R.length/3)g={de:F[0],a:F[1],t:gd};else if(P[0].length&&P[1].length){const n=R.length/3,t=new Float32Array(n),D=(L,i)=>{let b=1e9;const x=R[i],y=R[i+1],w=R[i+2];for(const Q of L)for(let j=0;j<Q.length;j+=3){const e=(Q[j]-x)**2+(Q[j+1]-y)**2+(Q[j+2]-w)**2;if(e<b)b=e;}return Math.max(0,Math.sqrt(b)-z);};
     if(F[0]!==F[1])for(let i=0;i<n;i++){const a=D(P[0],i*3),b=D(P[1],i*3);t[i]=a+b>1e-9?a/(a+b):.5;}g={de:F[0],a:F[1],t};}
   u.spLg={R,k,g};return g;}
 function spHeadF(g,jn){if(g.k===SP_N)return 1;if(g.k==='C1')return jn==='aa'?1:0;return g.k==='hyo'||g.k==='lar'?ROM_AJ.columna.union.cabeza[g.k][jn]:0;}
@@ -5852,7 +5857,7 @@ function updateArc(active){
   const fan=[];for(let i=0;i<N;i++) fan.push(piv.x,piv.y,piv.z,pts[i].x,pts[i].y,pts[i].z,pts[i+1].x,pts[i+1].y,pts[i+1].z);
   arcFan.geometry.setAttribute('position',new THREE.Float32BufferAttribute(fan,3));arcFan.geometry.computeBoundingSphere();
   arcRays.geometry.setFromPoints([piv,piv.clone().add(pts[0].clone().sub(piv).multiplyScalar(1.25)),piv,piv.clone().add(pts[N].clone().sub(piv).multiplyScalar(1.25))]);
-  const col=new THREE.Color(cssVar(angle>curM.max?'--warn':'--ok'));
+  const col=new THREE.Color(cssVarC(angle>curM.max?'--warn':'--ok'));
   [arcLine,arcFan,arcRays].forEach(o=>{o.material.color.copy(col);o.visible=true;});mvAxis(k,piv,pq,R);mvLigTick();
   {const u0=pts[0].clone().sub(piv).normalize(),u1=pts[N].clone().sub(piv).normalize();const hc=compK(comps(Math.max(curM.max*0.5,10)),k);const uh=hc?dir.clone().applyQuaternion(pq.clone().multiply(qOf(jname(k),hc))).normalize():null;let n=uh?new V3().crossVectors(u0,uh):null;n=n&&n.lengthSq()>1e-6?n.normalize():null;
     let uf=u0;const rk=GON_REF[k];if(rk&&curM.pl!=='tra'&&!(curM.pl==='fro'&&(k==='hip'||k==='ankle'))){const rp=posedPivot(rk,active);if(rp){const d=rp.sub(piv);if(d.lengthSq()>1e-8)uf=d.normalize();}}
@@ -6078,15 +6083,19 @@ $('#gaitView').onclick=()=>{if(!RIG)return;focusOn(new V3(0,0.8,0),2.9);setView(
 const KP={ok:true,on:true,BI:{value:new THREE.Matrix4()},trk:null,show:null,busy:false,bad:false,hold:false,keep:false,dirty:new Set(),E:null,cache:null,idle:0,skipT:0,lastB:0,costB:0,rev:0,last:null,fr:0,gsF:-1,gsV:'',chunk:30000,budShow:16,budShowMin:90,slow:false,oft:0,uLast:0,lentoK:4,/* en un equipo lento, tras una postura en la CPU que tarda d, la siguiente espera lentoK·d (con 7 no mejoraba) */budPre:90,budCpu:40,inT:-1e9,cj:null,cjChunk:30000,fT:0,fMs:0,fN:0,noAO:false,cpuMs:0,cpuAt:0,domT:0,only:null,tch:null,
   tol:0.0003,tolMax:0.0008,tolPeak:0.0018,tolSoft:0.0004,tolBone:0.00003,maxPoses:48,maxPosesSq:64,knExtra:16,tolN:12,maxBytes:0,split:2,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
 try{const q=new URLSearchParams(location.search);if(q.has('cpu'))KP.on=false;if(q.has('qa'))window.__kp=KP;}catch(e){}
-const KP_PARS='#define KP_ON\nattribute vec4 kpA;\nattribute vec4 kpB;\nuniform vec4 kpU;\nuniform mat4 kpBI;\nvec3 kpOct(float w){float a=floor(w/256.0);vec2 e=vec2(a+128.0,w-a*256.0)/127.5-1.0;vec3 v=vec3(e,1.0-abs(e.x)-abs(e.y));float t=max(-v.z,0.0);v.x+=v.x>=0.0?-t:t;v.y+=v.y>=0.0?-t:t;return normalize(v);}\nvec3 kpNrm(){return normalize(mix(kpOct(kpA.w),kpOct(kpB.w),kpU.x));}\n';
+/* Paleta de portadoras: las piezas rígidas de portadoras distintas (cada vértebra, cada costilla) se dibujan juntas si comparten material. Cada vértice
+   del grupo lleva en kpA el número de su portadora, (n,0,0,1), y el sombreador coge su matriz de aquí (tres filas por portadora). Sin esto, el
+   tronco, con casi 50 portadoras, hacía casi el doble de llamadas de dibujo. KP_PAL: cuántas caben con los uniformes del equipo (WebGL2 asegura 256) */
+const KP_PAL=(()=>{try{return Math.max(0,Math.min(64,Math.floor((renderer.capabilities.maxVertexUniforms-112)/3)));}catch(e){return 0;}})(),KP_PALV={value:new Float32Array(Math.max(1,KP_PAL)*12)};
+const KP_PARS='#define KP_ON\nuniform vec4 kpPal['+Math.max(1,KP_PAL)*3+'];\nattribute vec4 kpA;\nattribute vec4 kpB;\nuniform vec4 kpU;\nuniform mat4 kpBI;\nvec3 kpOct(float w){float a=floor(w/256.0);vec2 e=vec2(a+128.0,w-a*256.0)/127.5-1.0;vec3 v=vec3(e,1.0-abs(e.x)-abs(e.y));float t=max(-v.z,0.0);v.x+=v.x>=0.0?-t:t;v.y+=v.y>=0.0?-t:t;return normalize(v);}\nvec3 kpNrm(){return normalize(mix(kpOct(kpA.w),kpOct(kpB.w),kpU.x));}\n';
 (function(){try{const C=THREE.ShaderChunk,P=THREE.Material.prototype,base=P.onBeforeCompile;
   if(!/"kpU"/.test(String(THREE.WebGLRenderer)))throw new Error('three.js sin el uniforme por pieza');
   if(!C||!C.begin_vertex||!C.beginnormal_vertex||C.morphtarget_pars_vertex==null||!/vec3 transformed/.test(C.begin_vertex))throw new Error('trozos');
   C.morphtarget_pars_vertex=KP_PARS+C.morphtarget_pars_vertex;
-  C.begin_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){transformed=mix(kpA.xyz,kpB.xyz,kpU.x);}\n#endif\n';
-  C.beginnormal_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){objectNormal=kpNrm();}\n#endif\n';
+  C.begin_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){transformed=mix(kpA.xyz,kpB.xyz,kpU.x);}else if(kpA.x>0.5){int kq=int(kpA.x+0.5)*3-3;vec4 kv=vec4(transformed,1.0);transformed=vec3(dot(kpPal[kq],kv),dot(kpPal[kq+1],kv),dot(kpPal[kq+2],kv));}\n#endif\n';
+  C.beginnormal_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){objectNormal=kpNrm();}else if(kpA.x>0.5){int kn=int(kpA.x+0.5)*3-3;objectNormal=vec3(dot(kpPal[kn].xyz,objectNormal),dot(kpPal[kn+1].xyz,objectNormal),dot(kpPal[kn+2].xyz,objectNormal));}\n#endif\n';
   /* todos los materiales reciben la inversa de la matriz del cuerpo (para las texturas de procedimiento) */
-  Object.defineProperty(P,'onBeforeCompile',{configurable:true,get(){const f=this.__obc||base,me=this,w=function(sh,r){try{if(sh&&sh.uniforms)sh.uniforms.kpBI=KP.BI;}catch(e){}return f.call(me,sh,r);};w.toString=()=>f.toString();return w;},set(f){this.__obc=f;}});
+  Object.defineProperty(P,'onBeforeCompile',{configurable:true,get(){const f=this.__obc||base,me=this,w=function(sh,r){try{if(sh&&sh.uniforms){sh.uniforms.kpBI=KP.BI;sh.uniforms.kpPal=KP_PALV;}}catch(e){}return f.call(me,sh,r);};w.toString=()=>f.toString();return w;},set(f){this.__obc=f;}});
 }catch(e){KP.ok=false;KP.stats.fail='instalar: '+e.message;}})();
 /* todos los objetos tienen kpU (cero por defecto): así el uniforme nunca se queda con el valor de la pieza anterior */
 try{THREE.Object3D.prototype.kpU=new THREE.Vector4(0,0,0,0);}catch(e){}
@@ -6343,7 +6352,7 @@ function kpPose(active){if(!KP.ok||!KP.on||KP.hold||KP.busy)return false;let cx=
     return !T.done&&lento?2:false;}
   try{kpDraw(T,cx.s,active);}catch(e){KP.ok=false;KP.stats.fail='dibujo: '+(e&&e.message);console.warn('kp',e);try{kpHide();}catch(_){}return false;}
   clearTimeout(KP.idle);KP.idle=setTimeout(kpIdle,220);return true;}
-function kpIdle(){if(!KP.show)return;kpSync();/* los textos y colores se refrescaban a ritmo reducido: se dejan al día */try{if(gait.on){renderGait();gaitAgonists();}else if(SQ.on){renderSq();sqAgonists();}}catch(e){}}
+function kpIdle(){if(!KP.show)return;kpSync();/* los textos y colores se refrescaban a ritmo reducido: se dejan al día */try{if(gait.on){renderGait();gaitAgonists();}else if(SQ.on){renderSq();sqAgonists();}else if(currentTab==='mov'&&curM&&!(typeof CT!=='undefined'&&CT.on)){$('#angle').value=Math.round(angle);updateReadout();}}catch(e){}}
 /* con las claves, los textos y los colores de actividad se refrescan unas 15 veces por segundo; la postura, en cada fotograma */
 function kpDom(){if(!KP.show)return true;const n=performance.now();if(n-KP.domT<66)return false;KP.domT=n;return true;}
 function kpDraw(T,s,active){const E=KP.E=kpOps(active),cache=KP.cache=new Map(),R=T.hi-T.lo;
@@ -6353,7 +6362,7 @@ function kpDraw(T,s,active){const E=KP.E=kpOps(active),cache=KP.cache=new Map(),
   for(const e of T.es){const m=e.m,br=kpBr(T,e,s,true);if(!br)continue;
     if(e.pend){/* las claves nuevas entran cuando el cursor está fuera de su intervalo: sin saltos */const one=br.a===br.b,w=br.sb-br.sa;for(const k of e.K){if(k.on)continue;let x=k.s-br.sa;if(T.cyc)x=((x%R)+R)%R;if(one||!(x>0&&x<w)){k.on=true;e.pend--;}}}
     if(e.rig){/* rígida: la malla de reposo con su portadora (sin claves); el dibujo agrupado puede unirla a las que comparten portadora y material */
-      if(m.userData.kpS!==2)kpRigOn(T,e);const C=kpCar(E,e.set,cache).elements,M=m.matrix.elements,p=m.position;for(let i=0;i<12;i++)M[i]=C[i];M[12]=C[12]+p.x;M[13]=C[13]+p.y;M[14]=C[14]+p.z;M[15]=1;m.matrixWorldNeedsUpdate=true;continue;}
+      if(m.userData.kpS!==2)kpRigOn(T,e);const C=kpCar(E,e.set,cache).elements,M=m.matrix.elements,p=m.position;for(let i=0;i<12;i++)M[i]=C[i];M[12]=C[12]+p.x;M[13]=C[13]+p.y;M[14]=C[14]+p.z;M[15]=1;m.matrixWorldNeedsUpdate=true;const c=m.userData.kpC;if(c&&c<=KP_PAL){const V=KP_PALV.value,o=c*12-12;for(let r=0;r<3;r++){V[o+r*4]=C[r];V[o+r*4+1]=C[r+4];V[o+r*4+2]=C[r+8];V[o+r*4+3]=C[r+12];}}continue;}
     if(!m.userData.kpS){e.auto=m.matrixAutoUpdate;e.cull=m.frustumCulled;m.matrixAutoUpdate=false;m.frustumCulled=false;m.userData.kpS=1;e.ka=e.kb=null;}
     if(e.ka!==br.a.a){e.geo.setAttribute('kpA',br.a.a);e.ka=br.a.a;}if(e.kb!==br.b.a){e.geo.setAttribute('kpB',br.b.a);e.kb=br.b.a;}
     m.kpU.x=br.t;
@@ -6523,7 +6532,7 @@ function ppPesos(m,jn){const u=m.userData,S=PP.sec['w:'+u.sys];if(!S||!u.c||!SKI
   let W=null;if(n>=0){const C=S.C,F=S.F;W=new Float32Array(n);for(let i=0,p=co,q=fo;i<n;i++,p++){const c=(C[p>>2]>>((p&3)<<1))&3;W[i]=c===0?0:c===1?1:F[q++];}}
   if(fl&8&&E.shS){const s=E.shS;u.shS={S:s.S,s:s.s.slice(),bi:ArrayBuffer.isView(s.bi)?s.bi.slice():s.bi,pin:s.pin};}
   if(fl&1)(u.lin=u.lin||{})[jn]=true;if(fl&2)u.ach=true;if(fl&4)u.arcm=true;(u.W=u.W||{})[jn]=W;PP.st.pesos++;}
-/* unión a la columna: nodos (con los mismos huesos) y, por pieza, el dato q: 'l' niveles, 'h' y 'c' contactos */
+/* unión a la columna: nodos (con los mismos huesos) y, por pieza, el dato q: 'l' niveles, 'h' y 'c' contactos, 'g' reparto de los que van entre dos huesos (spLig) */
 function ppCol(){const S=PP.ok&&PP.sec['s:columna'];if(!S)return null;const bk=ppBoneKey();if(S.okk!==bk){S.okk=bk;S.ok=S.bk===bk;}return S.ok?S:null;}
 function ppNodos(){const S=ppCol();if(!S)return null;const M=new Map(),F=new Float32Array(S.E.length*2);let k=0;for(let i=0;i<S.E.length;i++){F[i*2]=S.E[i];F[i*2+1]=S.F[i];}for(let i=0;i<S.K.length;i++){const n=S.N[i]*2;M.set(S.K[i],F.subarray(k,k+n));k+=n;}PP.st.columna=(PP.st.columna||0)+S.K.length;return M;}
 function ppColumna(m,q){const S=ppCol(),E=S&&S.m[ppKey(m)];return E&&q in E&&E.h===ppMH(m)?E[q]:undefined;}
@@ -12051,7 +12060,9 @@ function batchOK(m){if(!m.isMesh||!m.visible||m.userData.nobatch||m.isSkinnedMes
   if(g.morphAttributes&&Object.keys(g.morphAttributes).length)return false;
   if(!batchIdent(m.matrixWorld.elements)&&!(m.userData.kpS===2&&m.userData.kpC))return false;/* con las posturas en la GPU, las piezas rígidas de una misma portadora comparten matriz */
   let p=m.parent,top=m;while(p){if(!p.visible)return false;top=p;p=p.parent;}return top===scene;}
-function batchSig(L){let a=L.length|0,b=17;for(const m of L){const g=m.geometry;a=(Math.imul(a,31)+m.id)|0;a=(Math.imul(a,31)+g.id)|0;
+/* pieza rígida cuya portadora cabe en la paleta del sombreador (KP_PAL): puede ir en el mismo grupo que las de otras portadoras */
+function batchPal(m){const u=m.userData;return u.kpS===2&&u.kpC>0&&u.kpC<=KP_PAL;}
+function batchSig(L){let a=L.length|0,b=17;for(const m of L){const g=m.geometry;a=(Math.imul(a,31)+m.id)|0;a=(Math.imul(a,31)+g.id)|0;if(batchPal(m))a=(Math.imul(a,31)+m.userData.kpC)|0;
     b=(Math.imul(b,31)+g.index.version)|0;b=(Math.imul(b,31)+batchAid(g.index))|0;
     for(const n in g.attributes){const t=g.attributes[n];a=(Math.imul(a,31)+batchAid(t))|0;b=(Math.imul(b,31)+t.version)|0;}}
   return a+':'+b;}
@@ -12063,6 +12074,7 @@ function batchBuild(c){const L=c.cur,g0=L[0].geometry,names=Object.keys(g0.attri
   for(const n of names){const a0=g0.attributes[n],k=a0.itemSize,arr=new a0.array.constructor(nv*k);let o=0;
     for(const m of L){const a=m.geometry.attributes[n],len=a.count*k;arr.set(len===a.array.length?a.array:a.array.subarray(0,len),o);o+=len;}
     const A=new THREE.BufferAttribute(arr,k,a0.normalized);A.onUpload(batchFree);geo.setAttribute(n,A);}
+  c.pal=batchPal(L[0]);if(c.pal){const A=new Int16Array(nv*4);let o=0;for(const m of L){const v=m.userData.kpC;for(let i=m.geometry.attributes.position.count;i>0;i--,o+=4){A[o]=v;A[o+3]=1;}}const K=new THREE.BufferAttribute(A,4);K.onUpload(batchFree);geo.setAttribute('kpA',K);}
   const ix=new Uint32Array(ni);let p=0,base=0;
   for(const m of L){const g=m.geometry,src=g.index.array,cnt=g.index.count;for(let j=0;j<cnt;j++)ix[p++]=src[j]+base;base+=g.attributes.position.count;}
   const I=new THREE.BufferAttribute(ix,1);I.onUpload(batchFree);geo.setIndex(I);
@@ -12071,15 +12083,18 @@ function batchBuild(c){const L=c.cur,g0=L[0].geometry,names=Object.keys(g0.attri
   geo.boundingSphere=new THREE.Sphere();box.getBoundingSphere(geo.boundingSphere);geo.boundingBox=box.clone();
   if(c.proxy){c.proxy.geometry.dispose();c.proxy.geometry=geo;c.proxy.material=L[0].material;}
   else{c.proxy=new THREE.Mesh(geo,L[0].material);c.proxy.matrixAutoUpdate=false;c.proxy.raycast=()=>{};c.proxy.userData.batch=true;}
-  c.proxy.castShadow=L[0].castShadow;c.proxy.receiveShadow=L[0].receiveShadow;c.builtSig=c.sig;BATCH.vtx+=nv-(c.nv||0);c.nv=nv;BATCH.stats.builds++;}
+  c.proxy.castShadow=L[0].castShadow;c.proxy.receiveShadow=L[0].receiveShadow;c.proxy.frustumCulled=!c.pal;/* las portadoras se separan: la esfera del reposo no vale */c.builtSig=c.sig;BATCH.vtx+=nv-(c.nv||0);c.nv=nv;BATCH.stats.builds++;}
 function batchDrop(c){if(c.proxy){c.proxy.geometry.dispose();c.proxy=null;}BATCH.vtx-=c.nv||0;c.nv=0;c.builtSig=null;}
-function batchReset(){for(const c of BATCH.chunks.values())batchDrop(c);BATCH.chunks.clear();}
+function batchReset(){BATCH.q='';for(const c of BATCH.chunks.values())batchDrop(c);BATCH.chunks.clear();}
 function batchBegin(now){if(!BATCH.on||!meshes.length)return;const F=++BATCH.frame;
   try{scene.updateMatrixWorld();}catch(e){}
+  /* con las claves ya calculadas y a la vista, los grupos no cambian de un fotograma a otro: se revisan uno de cada seis (o al momento si cambian las capas o las mallas) */
+  const T=KP.show,q=T&&T===KP.trk&&T.done?T.id+T.gs:'';if(q&&q===BATCH.q&&BATCH.qn<5){BATCH.qn++;batchShow();return;}
+  const cpu=T&&T.cpu.size?T.cpu:null;/* los huesos que la CPU recoloca en cada fotograma van sueltos: si no, su grupo nunca se quedaba quieto y se dibujaba pieza a pieza */
   const seen=new Map(),nk=new Map();
-  for(let i=0;i<meshes.length;i++){const m=meshes[i];if(!batchOK(m))continue;const gs=batchGeoSig(m.geometry);if(gs==null)continue;
+  for(let i=0;i<meshes.length;i++){const m=meshes[i];if(cpu&&cpu.has(m)||!batchOK(m))continue;const gs=batchGeoSig(m.geometry);if(gs==null)continue;
     let k=m.material.id+'|'+gs+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+'|';/* las rígidas de una portadora, en tandas del mismo tamaño aunque estén lejos en la lista: con cada vértebra y cada costilla por su cuenta, partirlas por la lista dejaba grupos de una sola pieza */
-    if(m.userData.kpS===2){k+='k'+m.userData.kpC+'|';const q=nk.get(k)||0;nk.set(k,q+1);k+=(q/BATCH.size)|0;}else k+=(i/BATCH.size)|0;
+    if(m.userData.kpS===2){const c=m.userData.kpC;k+='k'+(c>0&&c<=KP_PAL?'P':c)+'|';const q=nk.get(k)||0;nk.set(k,q+1);k+=(q/BATCH.size)|0;}else k+=(i/BATCH.size)|0;
     let L=seen.get(k);if(!L){L=[];seen.set(k,L);}L.push(m);}
   for(const [k,L] of seen){if(L.length<2)continue;let c=BATCH.chunks.get(k);
     if(!c){c={sig:'',t:now,proxy:null,builtSig:null,cur:null,f:0};BATCH.chunks.set(k,c);}
@@ -12087,9 +12102,10 @@ function batchBegin(now){if(!BATCH.on||!meshes.length)return;const F=++BATCH.fra
   for(const [k,c] of BATCH.chunks)if(c.f!==F){batchDrop(c);BATCH.chunks.delete(k);}
   const t0=performance.now();
   for(const c of BATCH.chunks.values()){if(c.builtSig===c.sig||c.failed===c.sig||now-c.t<BATCH.settle||typeof KP!=='undefined'&&KP.cj/* postura por trozos: la CPU ya tiene piezas en la nueva y la tarjeta todavía no */)continue;if(performance.now()-t0>BATCH.budget)break;try{batchBuild(c);}catch(e){batchDrop(c);c.failed=c.sig;console.warn('batch',e);}}
-  let nc=0,nm=0;
+  let fijo=true;for(const c of BATCH.chunks.values())if(c.builtSig!==c.sig&&c.failed!==c.sig){fijo=false;break;}BATCH.q=fijo?q:'';BATCH.qn=0;batchShow();}
+function batchShow(){let nc=0,nm=0;
   for(const c of BATCH.chunks.values()){if(!c.proxy||c.builtSig!==c.sig)continue;nc++;
-    for(const m of c.cur){m.visible=false;BATCH.hidden.push(m);nm++;}const m0=c.cur[0],rg=m0.userData.kpS===2;c.proxy.matrix.copy(m0.matrixWorld);c.proxy.matrixWorldNeedsUpdate=true;if(rg)c.proxy.kpU=KP_RIG;else if(Object.prototype.hasOwnProperty.call(c.proxy,'kpU'))delete c.proxy.kpU;BATCH.grp.add(c.proxy);}
+    for(const m of c.cur){m.visible=false;BATCH.hidden.push(m);nm++;}const m0=c.cur[0],rg=m0.userData.kpS===2;c.proxy.matrix.copy(c.pal?m0.parent.matrixWorld:m0.matrixWorld);c.proxy.matrixWorldNeedsUpdate=true;if(rg)c.proxy.kpU=KP_RIG;else if(Object.prototype.hasOwnProperty.call(c.proxy,'kpU'))delete c.proxy.kpU;BATCH.grp.add(c.proxy);}
   BATCH.stats.chunks=nc;BATCH.stats.members=nm;
   if(nc)scene.add(BATCH.grp);}
 function batchEnd(){const H=BATCH.hidden;for(let i=0;i<H.length;i++)H[i].visible=true;H.length=0;
@@ -12112,7 +12128,7 @@ function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;las
   if(spin) orb.T.th+=dt*0.5;
   for(const m of meshes){const t=m.userData.offT;if(t){m.position.lerp(t,1-Math.pow(0.002,dt));if(m.position.distanceTo(t)<1e-4){m.position.copy(t);if(t.lengthSq()===0)m.userData.offT=null;}}}
   kpTick(now);tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);shpTick(now);if(typeof ctTick==='function')ctTick(dt);amTick(dt);
-  if(playing&&!GXH&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));$('#angle').value=Math.round(angle);updateReadout();applyPose();}
+  if(playing&&!GXH&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));if(!KP.show||now-(frame0.rd||0)>100||now<frame0.rd){frame0.rd=now;$('#angle').value=Math.round(angle);updateReadout();}/* el número, diez veces por segundo: cada cambio obliga a recalcular la página (al parar lo deja al día kpIdle) */applyPose();}
   axisGroup.visible=showAxes;
   const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function'&&!(KP.show&&KP.noAO))try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
   if(DRW||now-(frame0.lt||0)>120){frame0.lt=now;/* v155: en reposo las etiquetas se recolocan cada 120 ms (antes, en cada fotograma) */
@@ -12171,7 +12187,7 @@ function lblTogRender(){lblTog.setAttribute('aria-pressed',LBL_ON);lblTog.innerH
 lblTog.onclick=()=>{LBL_ON=!LBL_ON;store.set('lblOn',LBL_ON);if(LBL_ON)for(const L of labels)L.off=false;lblTogRender();};lblTogRender();
 labelsEl.addEventListener('click',e=>{const el=e.target.closest('.lbl');if(!el)return;const L=labels.find(x=>x.el===el);if(L&&L.co){L.off=true;e.stopPropagation();}});
 function lblRect(el,r){if(!el||el.hidden)return null;const b=el.getBoundingClientRect();if(!b.width||!b.height)return null;return {x0:b.left-r.left,x1:b.right-r.left,y0:b.top-r.top,y1:b.bottom-r.top};}
-function coLayout(list,placed){const r=cv.getBoundingClientRect(),W=r.width,H=r.height;let svg='';
+function coLayout(list,placed){const r=cvRect(performance.now()),W=r.width,H=r.height;let svg='';
   if(!list.length){leadSvg.innerHTML='';return;}
   const obs=[lblRect($('#phyInset'),r),lblRect(lblTog,r),...[...document.querySelectorAll('.tools > *')].map(e=>lblRect(e,r))].filter(o=>o&&o.x1>0&&o.x0<W);
   const card=lblRect(document.querySelector('.phy .phycard'),r);const top=6,bot=Math.min(H,card?card.y0:H)-6;
@@ -12193,8 +12209,10 @@ function coLayout(list,placed){const r=cv.getBoundingClientRect(),W=r.width,H=r.
       placed.push({x0:x0,x1:x1,y0:y-h/2,y1:y+h/2});
       const ex=k?xR-2:xL+2,sx=k?ex-8:ex+8;const hc=L.el.classList.contains('hl')?' class="hl"':'';svg+=`<path${hc} d="M${ex.toFixed(1)} ${y.toFixed(1)}H${sx.toFixed(1)}L${L.ax.toFixed(1)} ${L.ay.toFixed(1)}"/><circle${hc} cx="${L.ax.toFixed(1)}" cy="${L.ay.toFixed(1)}" r="${hc?4.2:2.6}"/>`;});});
   leadSvg.innerHTML=svg;}
+/* rectángulos del lienzo y de las barras, leídos como mucho cada 250 ms: leerlos en cada fotograma obligaba a recalcular la página en mitad de él */
+let CLR=null,CLRt=-1e9;addEventListener('resize',()=>{CLR=null;});function railRects(){const n=performance.now();if(!CLR||n-CLRt>250){CLRt=n;CLR=[cv.getBoundingClientRect(),[...document.querySelectorAll('#qbar,.tools')].map(r=>r.getBoundingClientRect())];}return CLR;}
 function cullLabels(){/* la etiqueta del eje no puede quedar debajo de la barra de capas de la izquierda (teléfono) */
-  try{if(typeof axisLbl!=='undefined'&&axisLbl&&axisLbl.el&&!axisLbl.el.hidden){const cr=cv.getBoundingClientRect();for(const rail of document.querySelectorAll('#qbar,.tools')){const rr=rail.getBoundingClientRect(),el=axisLbl.el,x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+  try{if(typeof axisLbl!=='undefined'&&axisLbl&&axisLbl.el&&!axisLbl.el.hidden){const [cr,rails]=railRects();for(const rr of rails){const el=axisLbl.el,x=parseFloat(el.style.left),y=parseFloat(el.style.top);
     if(rr.width&&rr.left<cr.left+120&&!isNaN(x)&&!isNaN(y)){const minX=rr.right-cr.left+6,top=rr.top-cr.top,bot=rr.bottom-cr.top;if(y>top-20&&y<bot&&x-el.offsetWidth/2<minX)el.style.left=(minX+el.offsetWidth/2)+'px';}}}}catch(_){}if(typeof guideTick==='function')try{guideTick();}catch(_){}const vis=[],co=[];let tag=null;for(const L of labels){if(!L.show)continue;if(L.group==='par'||L.group==='vis'||L.group==='cal')continue;/* B12.5: los de la visión se reparten solos (visLblOk) y su punto no se mueve *//* B11.8: los rótulos de los pares craneales se reparten solos (parLblOk) y su punto no se mueve */if(L.co)co.push(L);else if(L.group==='tag')tag=L;else vis.push(L);}
   lblTog.hidden=!labels.some(L=>L.co&&L.on&&(L.group==='lm'||PHY.on));if(typeof mqBtn!=='undefined'){const av=mqAvail();mqBtn.hidden=!av;if(MQ&&!av)mqStop();}
   const placed=[];coLayout(co,placed);const order=tag?[tag,...vis]:vis;for(const L of order){const el=L.el;if(L._t!==el.textContent){L._t=el.textContent;L.w=el.offsetWidth;L.h=el.offsetHeight;}if(!L.w){L.w=el.offsetWidth;L.h=el.offsetHeight;}

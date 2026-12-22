@@ -18,15 +18,19 @@
 const KP={ok:true,on:true,BI:{value:new THREE.Matrix4()},trk:null,show:null,busy:false,bad:false,hold:false,keep:false,dirty:new Set(),E:null,cache:null,idle:0,skipT:0,lastB:0,costB:0,rev:0,last:null,fr:0,gsF:-1,gsV:'',chunk:30000,budShow:16,budShowMin:90,slow:false,oft:0,uLast:0,lentoK:4,/* en un equipo lento, tras una postura en la CPU que tarda d, la siguiente espera lentoK·d (con 7 no mejoraba) */budPre:90,budCpu:40,inT:-1e9,cj:null,cjChunk:30000,fT:0,fMs:0,fN:0,noAO:false,cpuMs:0,cpuAt:0,domT:0,only:null,tch:null,
   tol:0.0003,tolMax:0.0008,tolPeak:0.0018,tolSoft:0.0004,tolBone:0.00003,maxPoses:48,maxPosesSq:64,knExtra:16,tolN:12,maxBytes:0,split:2,stats:{keys:0,builds:0,ms:0,drops:0,shown:0,clamp:0,fail:''}};
 try{const q=new URLSearchParams(location.search);if(q.has('cpu'))KP.on=false;if(q.has('qa'))window.__kp=KP;}catch(e){}
-const KP_PARS='#define KP_ON\nattribute vec4 kpA;\nattribute vec4 kpB;\nuniform vec4 kpU;\nuniform mat4 kpBI;\nvec3 kpOct(float w){float a=floor(w/256.0);vec2 e=vec2(a+128.0,w-a*256.0)/127.5-1.0;vec3 v=vec3(e,1.0-abs(e.x)-abs(e.y));float t=max(-v.z,0.0);v.x+=v.x>=0.0?-t:t;v.y+=v.y>=0.0?-t:t;return normalize(v);}\nvec3 kpNrm(){return normalize(mix(kpOct(kpA.w),kpOct(kpB.w),kpU.x));}\n';
+/* Paleta de portadoras: las piezas rígidas de portadoras distintas (cada vértebra, cada costilla) se dibujan juntas si comparten material. Cada vértice
+   del grupo lleva en kpA el número de su portadora, (n,0,0,1), y el sombreador coge su matriz de aquí (tres filas por portadora). Sin esto, el
+   tronco, con casi 50 portadoras, hacía casi el doble de llamadas de dibujo. KP_PAL: cuántas caben con los uniformes del equipo (WebGL2 asegura 256) */
+const KP_PAL=(()=>{try{return Math.max(0,Math.min(64,Math.floor((renderer.capabilities.maxVertexUniforms-112)/3)));}catch(e){return 0;}})(),KP_PALV={value:new Float32Array(Math.max(1,KP_PAL)*12)};
+const KP_PARS='#define KP_ON\nuniform vec4 kpPal['+Math.max(1,KP_PAL)*3+'];\nattribute vec4 kpA;\nattribute vec4 kpB;\nuniform vec4 kpU;\nuniform mat4 kpBI;\nvec3 kpOct(float w){float a=floor(w/256.0);vec2 e=vec2(a+128.0,w-a*256.0)/127.5-1.0;vec3 v=vec3(e,1.0-abs(e.x)-abs(e.y));float t=max(-v.z,0.0);v.x+=v.x>=0.0?-t:t;v.y+=v.y>=0.0?-t:t;return normalize(v);}\nvec3 kpNrm(){return normalize(mix(kpOct(kpA.w),kpOct(kpB.w),kpU.x));}\n';
 (function(){try{const C=THREE.ShaderChunk,P=THREE.Material.prototype,base=P.onBeforeCompile;
   if(!/"kpU"/.test(String(THREE.WebGLRenderer)))throw new Error('three.js sin el uniforme por pieza');
   if(!C||!C.begin_vertex||!C.beginnormal_vertex||C.morphtarget_pars_vertex==null||!/vec3 transformed/.test(C.begin_vertex))throw new Error('trozos');
   C.morphtarget_pars_vertex=KP_PARS+C.morphtarget_pars_vertex;
-  C.begin_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){transformed=mix(kpA.xyz,kpB.xyz,kpU.x);}\n#endif\n';
-  C.beginnormal_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){objectNormal=kpNrm();}\n#endif\n';
+  C.begin_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){transformed=mix(kpA.xyz,kpB.xyz,kpU.x);}else if(kpA.x>0.5){int kq=int(kpA.x+0.5)*3-3;vec4 kv=vec4(transformed,1.0);transformed=vec3(dot(kpPal[kq],kv),dot(kpPal[kq+1],kv),dot(kpPal[kq+2],kv));}\n#endif\n';
+  C.beginnormal_vertex+='\n#ifdef KP_ON\nif(kpA.w!=1.0){objectNormal=kpNrm();}else if(kpA.x>0.5){int kn=int(kpA.x+0.5)*3-3;objectNormal=vec3(dot(kpPal[kn].xyz,objectNormal),dot(kpPal[kn+1].xyz,objectNormal),dot(kpPal[kn+2].xyz,objectNormal));}\n#endif\n';
   /* todos los materiales reciben la inversa de la matriz del cuerpo (para las texturas de procedimiento) */
-  Object.defineProperty(P,'onBeforeCompile',{configurable:true,get(){const f=this.__obc||base,me=this,w=function(sh,r){try{if(sh&&sh.uniforms)sh.uniforms.kpBI=KP.BI;}catch(e){}return f.call(me,sh,r);};w.toString=()=>f.toString();return w;},set(f){this.__obc=f;}});
+  Object.defineProperty(P,'onBeforeCompile',{configurable:true,get(){const f=this.__obc||base,me=this,w=function(sh,r){try{if(sh&&sh.uniforms){sh.uniforms.kpBI=KP.BI;sh.uniforms.kpPal=KP_PALV;}}catch(e){}return f.call(me,sh,r);};w.toString=()=>f.toString();return w;},set(f){this.__obc=f;}});
 }catch(e){KP.ok=false;KP.stats.fail='instalar: '+e.message;}})();
 /* todos los objetos tienen kpU (cero por defecto): así el uniforme nunca se queda con el valor de la pieza anterior */
 try{THREE.Object3D.prototype.kpU=new THREE.Vector4(0,0,0,0);}catch(e){}
@@ -283,7 +287,7 @@ function kpPose(active){if(!KP.ok||!KP.on||KP.hold||KP.busy)return false;let cx=
     return !T.done&&lento?2:false;}
   try{kpDraw(T,cx.s,active);}catch(e){KP.ok=false;KP.stats.fail='dibujo: '+(e&&e.message);console.warn('kp',e);try{kpHide();}catch(_){}return false;}
   clearTimeout(KP.idle);KP.idle=setTimeout(kpIdle,220);return true;}
-function kpIdle(){if(!KP.show)return;kpSync();/* los textos y colores se refrescaban a ritmo reducido: se dejan al día */try{if(gait.on){renderGait();gaitAgonists();}else if(SQ.on){renderSq();sqAgonists();}}catch(e){}}
+function kpIdle(){if(!KP.show)return;kpSync();/* los textos y colores se refrescaban a ritmo reducido: se dejan al día */try{if(gait.on){renderGait();gaitAgonists();}else if(SQ.on){renderSq();sqAgonists();}else if(currentTab==='mov'&&curM&&!(typeof CT!=='undefined'&&CT.on)){$('#angle').value=Math.round(angle);updateReadout();}}catch(e){}}
 /* con las claves, los textos y los colores de actividad se refrescan unas 15 veces por segundo; la postura, en cada fotograma */
 function kpDom(){if(!KP.show)return true;const n=performance.now();if(n-KP.domT<66)return false;KP.domT=n;return true;}
 function kpDraw(T,s,active){const E=KP.E=kpOps(active),cache=KP.cache=new Map(),R=T.hi-T.lo;
@@ -293,7 +297,7 @@ function kpDraw(T,s,active){const E=KP.E=kpOps(active),cache=KP.cache=new Map(),
   for(const e of T.es){const m=e.m,br=kpBr(T,e,s,true);if(!br)continue;
     if(e.pend){/* las claves nuevas entran cuando el cursor está fuera de su intervalo: sin saltos */const one=br.a===br.b,w=br.sb-br.sa;for(const k of e.K){if(k.on)continue;let x=k.s-br.sa;if(T.cyc)x=((x%R)+R)%R;if(one||!(x>0&&x<w)){k.on=true;e.pend--;}}}
     if(e.rig){/* rígida: la malla de reposo con su portadora (sin claves); el dibujo agrupado puede unirla a las que comparten portadora y material */
-      if(m.userData.kpS!==2)kpRigOn(T,e);const C=kpCar(E,e.set,cache).elements,M=m.matrix.elements,p=m.position;for(let i=0;i<12;i++)M[i]=C[i];M[12]=C[12]+p.x;M[13]=C[13]+p.y;M[14]=C[14]+p.z;M[15]=1;m.matrixWorldNeedsUpdate=true;continue;}
+      if(m.userData.kpS!==2)kpRigOn(T,e);const C=kpCar(E,e.set,cache).elements,M=m.matrix.elements,p=m.position;for(let i=0;i<12;i++)M[i]=C[i];M[12]=C[12]+p.x;M[13]=C[13]+p.y;M[14]=C[14]+p.z;M[15]=1;m.matrixWorldNeedsUpdate=true;const c=m.userData.kpC;if(c&&c<=KP_PAL){const V=KP_PALV.value,o=c*12-12;for(let r=0;r<3;r++){V[o+r*4]=C[r];V[o+r*4+1]=C[r+4];V[o+r*4+2]=C[r+8];V[o+r*4+3]=C[r+12];}}continue;}
     if(!m.userData.kpS){e.auto=m.matrixAutoUpdate;e.cull=m.frustumCulled;m.matrixAutoUpdate=false;m.frustumCulled=false;m.userData.kpS=1;e.ka=e.kb=null;}
     if(e.ka!==br.a.a){e.geo.setAttribute('kpA',br.a.a);e.ka=br.a.a;}if(e.kb!==br.b.a){e.geo.setAttribute('kpB',br.b.a);e.kb=br.b.a;}
     m.kpU.x=br.t;
