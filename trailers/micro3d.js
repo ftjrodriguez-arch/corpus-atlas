@@ -41,6 +41,12 @@ const pieza=(g,m)=>{const x=new THREE.Mesh(g,m);x.frustumCulled=false;x.castShad
 /* halo de luz suave (aditivo) */
 let tx;const halo=(c,k=1)=>{if(!tx){const q=document.createElement('canvas');q.width=q.height=128;const g=q.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);for(let i=0;i<=10;i++){const u=i/10;r.addColorStop(u,`rgba(255,255,255,${Math.pow(1-u,2.2)})`);}g.fillStyle=r;g.fillRect(0,0,128,128);tx=new THREE.CanvasTexture(q);}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,color:new THREE.Color(c).convertSRGBToLinear(),transparent:true,opacity:k,blending:THREE.AdditiveBlending,depthWrite:false}));TR.S.add(s);return s;};
 /* geometría pesada: sale ya hecha del GLB (tools/hornear_micro.js la calcula una vez con ?hornea); sin GLB se calcula aquí */
-const HOR={},HO=/[?&]hornea/.test(location.search);const geo=(n,f)=>{const m=TR.p['g_'+n];if(m&&!HO){TR.S.remove(m);delete TR.p['g_'+n];const g=m.geometry;if(g.attributes._ad){g.setAttribute('aD',g.attributes._ad);g.deleteAttribute('_ad');}return g;}return HOR[n]=f();};
+const HOR={},HO=/[?&]hornea/.test(location.search);const geo=(n,f)=>{const m=TR.p['g_'+n];if(m&&!HO){TR.S.remove(m);delete TR.p['g_'+n];const g=m.geometry;for(const [a,b] of [['_ad','aD'],['_as','aS']])if(g.attributes[a]){g.setAttribute(b,g.attributes[a]);g.deleteAttribute(a);}return g;}return HOR[n]=f();};
 const h1=(i,k)=>h3(i,k,77);
-return{ru,sU,sX,elip,cap,red,une,pared,piel,inst,pieza,nie,halo,h1,h3,geo,HOR,ag};})();
+/* red de tubos: segmentos [x,y,z,r, x,y,z,r]; solo se miran los cercanos a cada bloque */
+const tubos=(L,k=.03,ex)=>(x,y,z,r)=>{const Q=L.filter(s=>cap(x,y,z,s)<r+k*2);if(!Q.length&&!ex)return null;return(x,y,z)=>{let d=ex?ex(x,y,z):9;for(const s of Q)d=sU(d,cap(x,y,z,s),k);return d;};};
+/* segmentos a lo largo de una curva; r(u) = radio */
+const tramo=(c,n,r)=>{const o=[];let a=c.getPoint(0);for(let i=1;i<=n;i++){const b=c.getPoint(i/n);o.push([a.x,a.y,a.z,r((i-1)/n),b.x,b.y,b.z,r(i/n)]);a=b;}return o;};
+/* glóbulo rojo: disco bicóncavo de radio 1 */
+const globulo=()=>red((x,y,z)=>{const q=Math.hypot(x,z),h=.36*Math.sqrt(Math.max(0,1-q*q))*(.42+1.5*q*q-.9*q*q*q*q);return q<1?(Math.abs(y)-h)*.7:Math.hypot(q-1,y);},[[-1.15,-.5,-1.15],[1.15,.5,1.15]],.075,{marg:2});
+return{tubos,tramo,globulo,ru,sU,sX,elip,cap,red,une,pared,piel,inst,pieza,nie,halo,h1,h3,geo,HOR,ag};})();

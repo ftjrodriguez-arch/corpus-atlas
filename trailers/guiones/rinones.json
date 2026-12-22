@@ -1,14 +1,14 @@
 {
  "id": "rinones",
  "titulo": {
-  "es": "Gota a gota",
-  "en": "Drop by drop"
+  "es": "Riñones",
+  "en": "Kidneys"
  },
- "duracion_s": 43,
+ "duracion_s": 50.8,
  "planos": [
   {
    "n": 1,
-   "dur_s": 4,
+   "dur_s": 4.8,
    "que_se_ve": [
     "micro/nefrona:c2_glomerulo",
     "micro/nefrona:c2_capsula",
@@ -72,7 +72,7 @@
   },
   {
    "n": 3,
-   "dur_s": 5,
+   "dur_s": 4.8,
    "que_se_ve": [
     "n3551 Kidney",
     "n3552 Kidney",
@@ -110,7 +110,7 @@
   },
   {
    "n": 4,
-   "dur_s": 5,
+   "dur_s": 5.2,
    "que_se_ve": [
     "n3552 Kidney",
     "h29 Renal cortex",
@@ -147,7 +147,7 @@
   },
   {
    "n": 5,
-   "dur_s": 4,
+   "dur_s": 4.4,
    "que_se_ve": [
     "h35 Renal papillae",
     "h43 Minor renal calyces",
@@ -210,7 +210,7 @@
   },
   {
    "n": 7,
-   "dur_s": 5,
+   "dur_s": 5.2,
    "que_se_ve": [
     "micro/nefrona:b3_endotelio",
     "micro/nefrona:b3_gbm",
@@ -241,7 +241,7 @@
   },
   {
    "n": 8,
-   "dur_s": 5,
+   "dur_s": 5.6,
    "que_se_ve": [
     "micro/nefrona:n4_pct",
     "micro/nefrona:n4_pct_epi",
@@ -275,7 +275,7 @@
   },
   {
    "n": 9,
-   "dur_s": 5,
+   "dur_s": 5.2,
    "que_se_ve": [
     "n3551 Kidney",
     "n3552 Kidney",
@@ -307,6 +307,15 @@
      "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 680"
     }
    ]
+  },
+  {
+   "n": 10,
+   "dur_s": 5.6,
+   "accion": "Riñones, uréteres y vejiga; dos ondas bajan por los uréteres. Cierre con el título.",
+   "camara": "Gira despacio.",
+   "texto": null,
+   "rotulos": [],
+   "datos": []
   }
  ],
  "revisar": [
@@ -314,6 +323,9 @@
   "La barrera de filtración (endotelio, membrana basal, pedicelos) no se describe con detalle en los libros: la escena la marca como esquema sin confirmar.",
   "Permeabilidad del asa de Henle y lugar de acción de la ADH: sin confirmar o discrepantes; se omiten.",
   "El 125 ml/min es un valor de referencia en condiciones normales.",
-  "El flujo renal y la orina por día no se localizaron: no se afirman."
- ]
+  "El flujo renal y la orina por día no se localizaron: no se afirman.",
+  "Corte coronal: ocho pirámides visibles, reparto en tres cálices mayores y grosor de la corteza (esquema).",
+  "Colores de los segmentos de la nefrona y capilares peritubulares: esquema."
+ ],
+ "nota": "Montaje final: cuerpo en trailers/modelos/rinones_cuerpo.glb (Z-Anatomy, HRA). La cara del corte coronal es pintada: contorno medido en n3551 y papilas orientadas con h32 y h34; relieve, cálices, pelvis izquierda y grasa del seno son esquema. Glomérulo, barrera y nefrona: modelado propio (micro3d.js, modelos/rinones.glb), no a escala."
 }
