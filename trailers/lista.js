@@ -1,7 +1,7 @@
 /* Catálogo de tráileres: id = archivo trailers/<id>.js, seg = duración, mini = instante de la miniatura, partes = títulos de cada parte (microtráileres) */
 const TRAILERES=[
  {id:'cerebro',t:['Cerebro','Brain'],d:['De la corteza al bulbo','From the cortex to the medulla'],seg:54,mini:13.5},
- {id:'micro_cerebro',t:['Cerebro por partes','Brain in parts'],d:['Lóbulos, orden de mover y arterias','Lobes, movement command and arteries'],seg:25,mini:3.6,partes:[['Sus lóbulos','Its lobes'],['La orden de mover','The command to move'],['La sangre que lo riega','Its blood supply']]},
+ {id:'micro_cerebro',t:['Cerebro por partes','Brain in parts'],d:['Lóbulos, orden de mover y arterias','Lobes, movement command and arteries'],seg:25,mini:22.6,partes:[['Sus lóbulos','Its lobes'],['La orden de mover','The command to move'],['La sangre que lo riega','Its blood supply']]},
  {id:'corazon',t:['Corazón','Heart'],d:['Late, se abre y se enciende','It beats, opens and lights up'],seg:44,mini:7.5},
  {id:'micro_corazon',t:['Corazón por partes','Heart in parts'],d:['Bombea, abre válvulas y se enciende','It pumps, opens valves and fires'],seg:28,mini:7,partes:[['Bombea','It pumps'],['Las válvulas','The valves'],['El impulso','The impulse']]},
  {id:'sinapsis',t:['Sinapsis','Synapse'],d:['El mensaje entre dos neuronas','The message between two neurons'],seg:46,mini:23},
