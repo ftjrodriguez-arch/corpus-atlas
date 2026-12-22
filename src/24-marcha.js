@@ -47,7 +47,7 @@ const GAIT_LV=[
  [[0,.02],[52,.03],[60,.2],[70,.2],[78,.03],[100,.02]]];
 function lvAt(P,p){p=((p%100)+100)%100;for(let i=1;i<P.length;i++)if(p<=P[i][0]){const a=P[i-1],b=P[i],t=(p-a[0])/Math.max(1e-6,b[0]-a[0]);return a[1]+(b[1]-a[1])*t;}return P[P.length-1][1];}
 let ACT_LV=store.get('actLv',true);
-function actLegend(){return `<div class="actleg"><label class="chk small" style="margin:0"><input type="checkbox" id="actLvChk"${ACT_LV?' checked':''}> ${TL('Intensidad de la actividad muscular','Muscle activity intensity','Intensidade da atividade muscular')}</label>`+(ACT_LV?`<div class="actbar" aria-hidden="true"></div><div class="row small muted" style="justify-content:space-between;margin:0"><span>${TL('poca','low','pouca')}</span><span>${TL('mucha','high','muita')}</span></div>`:'')+`</div>`;}
+function actLegend(){return `<div class="actleg"><label class="chk small" style="margin:0"><input type="checkbox" id="actLvChk"${ACT_LV?' checked':''}> ${TL('Intensidad de la actividad muscular','Muscle activity intensity','Intensidade da atividade muscular')}</label>`+(ACT_LV?`<div class="lvbar" aria-hidden="true"></div><div class="row small muted" style="justify-content:space-between;margin:0"><span>${TL('poca','low','pouca')}</span><span>${TL('mucha','high','muita')}</span></div>`:'')+`</div>`;}
 function actLegendWire(cb){const c=document.getElementById('actLvChk');if(c)c.onchange=()=>{ACT_LV=c.checked;store.set('actLv',ACT_LV);for(const m of meshes)if(m.userData.lv){m.userData.lv=0;refreshState(m);}cb&&cb();};}
 /* Marcha patológica: modificadores sobre la marcha normal. Lado afectado: derecho. */
 const sw=(p,a,b)=>{p=((p%100)+100)%100;if(p<a||p>b)return 0;const t=(p-a)/(b-a);return Math.sin(Math.PI*t);};

@@ -207,17 +207,23 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
   & [data-da=fic] .lbl.tag{display:none!important}
   & .hovtip{border:0!important;border-radius:3px!important;background:rgba(10,13,16,.9)!important;color:var(--ink)!important;font:500 14px var(--f-ui)!important;padding:6px 10px!important}
   & :is(.toast,.conchip,.solochip,.mqchip){border:0!important;border-radius:4px!important;background:#1c2227!important;color:var(--ink)!important;font:500 14.5px/1.4 var(--f-ui)!important;box-shadow:0 10px 30px rgba(0,0,0,.4)!important;padding:10px 16px!important}
-  & :is(.conchip,.animchip){top:auto!important;bottom:84px!important}& .toast{bottom:28px!important}
-  & .solochip{left:50%!important;transform:translateX(-50%);bottom:28px!important;top:auto!important;right:auto!important;display:flex;align-items:center;gap:14px}& .solochip button{min-height:36px;border:0!important;background:none!important;color:var(--rot)!important;font:600 14.5px var(--f-ui)!important;padding:0!important}
+  & #daAv{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:18px;width:max-content;max-width:calc(100vw - 32px);display:flex;flex-direction:column-reverse;align-items:center;gap:8px;pointer-events:none}
+  & #daAv > *{position:static!important;transform:none!important;margin:0!important;max-width:100%!important;pointer-events:auto}& #daAv > [hidden]{display:none!important}
+  & #daAv > :is(.loader,#daPrep){box-sizing:border-box;border:0!important;border-radius:4px!important;background:#1c2227!important;color:var(--ink)!important;font:500 14.5px/1.4 var(--f-ui)!important;padding:10px 16px!important;text-align:center}& #daAv > .loader{width:280px!important}& .loader .bar{height:2px!important}
+  & #stage canvas{transition:opacity .25s}& .da-prep #stage canvas{opacity:.3}
+  @media (prefers-reduced-motion:reduce){& #stage canvas{transition:none}}
+  & .gloTop{flex-direction:column!important}& .gloTop :is(input,select){flex:none!important;width:100%!important;max-width:none!important;box-sizing:border-box}
+  /* nombre del eje: leyenda fija arriba, con su trazo; sobre el modelo tapaba la mano */
+  & [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl){left:464px!important;top:92px!important;transform:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--ink)!important;font:500 14px var(--f-ui)!important}& [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl)::before{content:'';display:inline-block;width:22px;border-top:2px dashed #ffd166;vertical-align:middle;margin-right:8px}
+  & .solochip{display:flex;align-items:center;gap:14px}& .solochip button{min-height:36px;border:0!important;background:none!important;color:var(--rot)!important;font:600 14.5px var(--f-ui)!important;padding:0!important}
   & .legend{border:0!important;background:rgba(10,13,16,.7)!important;border-radius:3px!important;font-size:13.5px!important}
   & :is(.lbltog){border:0!important;border-radius:4px!important;background:rgba(10,13,16,.7)!important;font:500 14px var(--f-ui)!important;min-height:40px;padding:8px 14px!important;top:84px!important;right:24px!important}& .lbltog i{display:none!important}& .lbltog.mqbtn{top:130px!important}& .lbltog span{display:inline!important}
   & .hint{top:84px!important;left:0!important;right:0!important;justify-content:center!important}
   & .quizbar{background:#1c2227!important;color:var(--ink)!important;border-radius:4px!important;font:600 17px/1.35 var(--f-ui)!important;padding:12px 20px!important}
-  & .loader{top:auto!important;bottom:28px!important;border:0!important;background:none!important;text-align:center;font-size:14px;width:220px!important;padding:0!important}& .loader .bar{height:2px!important}
-  & #daChip,& #unhide{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:28px;background:#1c2227!important;border:0;border-radius:4px;color:var(--ink);font:500 14.5px var(--f-ui)}
+  & #daChip,& #unhide{background:#1c2227!important;border:0;border-radius:4px;color:var(--ink);font:500 14.5px var(--f-ui)}
   & #daChip{display:flex;align-items:center;gap:16px;padding:0 6px 0 18px;max-width:calc(100vw - 32px)}& #daChip b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}& #daChip button{min-height:44px;border:0;background:none;color:var(--rot);font:600 14.5px var(--f-ui);white-space:nowrap;padding:0 12px}
   & #unhide{min-height:44px;padding:0 18px;font-weight:600}
-  & [data-da=ini] #unhide,& [data-da=esc] #unhide,& [data-da=tra] #unhide,& [data-da=fic] #unhide,& .phy-on #unhide,& .da-esc #unhide,& .am-on #unhide{display:none!important}
+  & [data-da=ini] #unhide,& [data-da=est] #unhide,& [data-dah=lat] #unhide,& [data-da=esc] #unhide,& [data-da=tra] #unhide,& [data-da=fic] #unhide,& .phy-on #unhide,& .da-esc #unhide,& .am-on #unhide{display:none!important}
   & #updBar{background:#1c2227!important;border:0!important;border-radius:4px!important}
   & .instsheet>div{border:0;border-radius:4px;background:#14181c}
   /* recorridos narrados */
@@ -242,7 +248,7 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
   & #xplP .xplf{padding:24px 0 28px!important;gap:22px!important;flex-wrap:wrap}
   & #xplP .xplch{border:0!important;background:none!important;border-radius:0!important;padding:0!important;height:44px!important;font:500 15px var(--f-ui)!important;color:#c9cac6!important}& #xplP .xplch i{display:none}& #xplP .xplch[aria-pressed=true]{color:var(--ink)!important;box-shadow:inset 0 -2px var(--accent)!important}
   & #xplP .xplg{padding:0!important;gap:30px 20px!important;overflow:visible!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-  & #xplP .xplc{border:0!important;background:none!important;padding:0!important;border-radius:3px!important}& #xplP .xpli{border-radius:3px!important;background:#14191d!important;margin-bottom:6px}& #xplP .xpla{display:none!important}
+  & #xplP .xplc{border:0!important;background:none!important;padding:0!important;border-radius:3px!important}& #xplP .xpli{border-radius:3px!important;background:#1d242a!important;isolation:isolate;margin-bottom:6px}& #xplP .xpli img{mix-blend-mode:lighten}& #xplP .xpla{display:none!important}
   & #xplP .xplc b{font:600 16px/1.3 var(--f-ui)!important}& #xplP .xpld{font-size:14px!important}& #xplP .xplp{font-size:13px!important;color:var(--muted)!important}& #xplP .xplc:hover b{color:var(--rot)}
   & #trlP{z-index:40!important;top:var(--barra)!important;background:#0b0a0c!important}& #trlP>button{display:none!important}& #trlP.viendo{top:0!important;z-index:90!important}
   & [data-da=tra] #stage,& [data-da=esc]:not(.da-esc) #stage{visibility:hidden}
@@ -258,7 +264,7 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
   & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) .mh{font-size:20px!important;font-weight:600}
   & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) :is(.mx,.wmn){min-width:44px;min-height:44px}
   & .gonibox,& .ecoebox{border:0!important;border-radius:4px!important;background:#14181c!important}
-  @media (min-width:880px){& .da-pan:not([data-da=fic]) :is(#unhide,#daChip,.toast,.solochip,.conchip,.animchip,.loader){left:calc(50% + 220px)!important}& .da-pan .hint{left:440px!important}& .conchip,& .animchip{bottom:84px!important}}
+  @media (min-width:880px){& .da-pan:not([data-da=fic]) #daAv{left:calc(50% + 220px)!important}& .da-pan:not([data-da=fic]) #daAv{max-width:calc(100vw - 480px)}& .da-pan .hint{left:440px!important}}
   /* ── teléfono ── */
   @media (max-width:879px){
     & {--barra:58px}
@@ -290,11 +296,12 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
     & #phyInset{top:66px;left:12px}& #phySub{left:50%;font-size:14.5px;bottom:76px}
     & .lbltog{top:66px!important;right:10px!important;width:auto!important;height:auto!important}& .lbltog.mqbtn{right:auto!important;left:10px!important}
     & .hint{top:66px!important}& .quizbar{font-size:15px!important}
-    & #daChip,& #unhide,& .toast,& .solochip,& .loader{bottom:calc(var(--sheet,62px) + 12px)!important}& [data-da=exp]:not(.da-pan) :is(#unhide,.toast,.solochip,.loader),& [data-da=exp]:not(.da-pan) #unhide{bottom:120px!important}
-    & :is(.conchip,.animchip){bottom:calc(var(--sheet,62px) + 64px)!important}
+    & #daAv{bottom:calc(var(--sheet,62px) + 10px)!important}& [data-da=exp]:not(.da-pan) #daAv{bottom:120px!important}
+    & [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl){left:16px!important;top:70px!important}
     & #xplP{bottom:0!important}& #xplP .xplm{padding:78px 18px 96px!important}& #xplP .xplt b{font-size:36px!important}& #xplP .xplg{grid-template-columns:1fr 1fr!important;gap:22px 14px!important}& #xplP .xplf{flex-wrap:nowrap!important;padding:12px 0 18px!important}& #xplP #xplQ{max-width:none!important}
     & #trlP{bottom:62px!important}& #trlP.viendo{bottom:0!important}
     & :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame):not(.min){bottom:62px!important}
+    & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) .mrow:has(button){flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;margin-right:-18px!important;padding-right:18px!important;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}& #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) .mrow:has(button) > *{flex:none!important}& #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel){background:#0a0d10!important}
     & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel){left:0!important;right:0!important;top:auto!important;bottom:62px!important;padding:4px 18px 16px!important;width:auto!important}
     & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) :is(select,button:not(.mx):not(.wmn)){min-height:40px;padding:6px 9px!important;font-size:13.5px!important}
   }

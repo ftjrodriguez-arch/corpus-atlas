@@ -459,7 +459,7 @@ function Lof(){const v=VIEW,t=ST.t;
   if(v===2){const ks=[[L0,L0],[L0,(L0+LC)/2],[(L0+LC)/2,LC]];const i=Math.min(2,Math.max(0,Math.ceil(t/D-1e-6)-1));return ks[i][0]+(ks[i][1]-ks[i][0])*ease(t/D-i);}
   if(v===5){const ls=LS5.map(x=>x*96);const i=Math.min(4,Math.max(0,Math.ceil(t/D-1e-6)-1));const prev=i===0?ls[0]:ls[i-1];return prev+(ls[i]-prev)*ease(t/D-i);}
   return L0;}
-function aplica(){if(!DATA)return;const v=VIEW,t=ST.t,st=curStep();
+function aplica(){if(!DATA||!S5||!S4)return;const v=VIEW,t=ST.t,st=curStep();
   for(const n in M){const m=M[n];if(m.parent===scene&&PM[n]&&!(m.userData.grp))m.visible=pieceVisible(n);}
   if(v===1){const lv=lvOf(),u=ease((t-(lv-1)*D)/(D*.4));
     for(const n in M){const m=M[n];if(m.parent===scene&&m.visible){const k=.94+.06*u;m.scale.setScalar(k);}}
