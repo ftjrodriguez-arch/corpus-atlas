@@ -1834,7 +1834,7 @@ let TENF=null;function tenFix(id,geo,fem){const L=TENF&&TENF[id],va=geo.attribut
 /* v173: piezas retiradas. No se crean ni entran en CAT, así que no salen en ningún cuerpo ni resolución, en el buscador ni en
    las preguntas: restos de 0,3 mm de la zónula (n3386, n3387; la completa es h17/h18), banda dorsolateral del pie sin identificar (n1928, n1943)
    y áreas frontales del prócer (n290, n643: termina en la piel de la glabela, no en el hueso); áreas del recto del abdomen (n278, n639: una tira continua del pubis al xifoides que casi no toca el hueso) */
-const OCULTAS=new Set(['n3386','n3387','n1928','n1943','n290','n643','n278','n639']);
+const OCULTAS=new Set(['n3386','n3387','n1928','n1943','n290','n643','n278','n639',/* recurrente derecho: su recorrido bajo la subclavia no es correcto todavía */'x238']);
 /* piezas visibles sin identificar: no se preguntan */
 const sinId=c=>/\(unidentified\)$/.test(c.en);
 /* Músculos modelados aparte (no existen en Z-Anatomy): malla en enteros de 1e-5 m, coordenadas del atlas, por capa */
@@ -1905,7 +1905,7 @@ function loadSys(k){
         o.geometry.dispose();
         if(performance.now()-T0>12){await new Promise(z=>setTimeout(z,0));T0=performance.now();}}
       for(const [m,id] of MADE){meshes.push(m);(byId[id]=m);/* la alta resolución pudo cargarse o descargarse mientras tanto */if(HRA.hide.has(id)&&!HRGEO[id])hraHideGeo(m,id);const hg=HRGEO[id];if(hg){if(m.geometry!==hg)swapGeo(m,hg);}else if(m.userData.lrGeo)unswapGeo(m);}
-      if(NUEVOS&&NUEVOS[k])NUEVOS[k].forEach(q=>{if(byId[q.id])return;const geo=nuevosGeo(q);tenFix(q.id,geo);
+      if(NUEVOS&&NUEVOS[k])NUEVOS[k].forEach(q=>{if(byId[q.id]||OCULTAS.has(q.id))return;const geo=nuevosGeo(q);tenFix(q.id,geo);
         const c=entry(q.id)||{id:q.id,en:q.id,es:q.id,la:'',sys:k,side:'',ins:''};
         const m=new THREE.Mesh(geo,matFor(k,c.ins,''));m.userData={c,sys:k,state:'',nuevo:true};
         applyTint(m);if(BS(k)==='muscular'||fiberOK(m))addFiberDir(m);
