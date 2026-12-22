@@ -37,7 +37,7 @@ T.mat=(tej,o={})=>{const t=TEJ[tej]||TEJ.organo,m=new THREE.MeshPhysicalMaterial
       {vec3 q=vPo*uEsc;float e=.35,a=fb(q);vec3 g=vec3(fb(q+vec3(e,0,0))-a,fb(q+vec3(0,e,0))-a,fb(q+vec3(0,0,e))-a)/e;float lej=smoothstep(.9,.05,length(fwidth(q)));normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*uRel*lej);}`)
      .replace('#include <color_fragment>',`#include <color_fragment>
       {float a=fb(vPo*uEsc*.33),b=fb(vPo*uEsc*.09+5.);diffuseColor.rgb*=mix(.74,1.2,a)*mix(.85,1.13,b);${o.frag||''}}`)
-     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness*mix(.75,1.35,fb(vPo*uEsc*.6+2.)),.12,1.);').replace('#include <output_fragment>',`{vec3 nv=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(nv,normal)),0.,1.),3.);outgoingLight+=diffuseColor.rgb*vec3(1.,.34,.22)*fr*uCal;/* luz que atraviesa el borde del tejido */
+     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness*mix(.92,1.25,fb(vPo*uEsc*.6+2.)),.12,1.);').replace('#include <output_fragment>',`{vec3 nv=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(nv,normal)),0.,1.),3.);outgoingLight+=diffuseColor.rgb*vec3(1.,.34,.22)*fr*uCal;/* luz que atraviesa el borde del tejido */
       outgoingLight+=uGl*uGlK;${o.luz||''}}
       if(!gl_FrontFacing&&${o.tapa?'true':'false'}){outgoingLight=uCor*(.5+.55*fb(vPo*uEsc*.8))*(.75+.35*fb(vPo*uEsc*3.));}
       if(uOp<.996){/* pared fantasma: transparente de frente y visible en el borde */float fr=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),1.7);float g=smoothstep(.95,.55,uOp);diffuseColor.a*=mix(uOp,uOp*(.22+1.9*fr),g);outgoingLight=mix(outgoingLight,min(outgoingLight,vec3(.55))*.8,g);}
