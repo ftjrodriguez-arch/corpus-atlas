@@ -127,7 +127,13 @@ function gaitRoot(p){if(typeof body==='undefined'||!RIG||(typeof SQ!=='undefined
   _ge.set(0,gN(GN.rot,p)*d,-gN(GN.obl,p)*d,'YXZ');_gq.setFromEuler(_ge);_gq.multiply(_gt.setFromAxisAngle(_gx,GAIT_TILT*d));body.quaternion.copy(_gq);
   body.position.copy(P).sub(P.clone().applyQuaternion(_gq)).add(new V3(-gN(GN.coml,p)/100,gN(GN.comv,p)/100,0));body.updateMatrixWorld(true);}
 function gaitRootOff(){try{gaitGridOff();if(typeof SQ!=='undefined'&&SQ.on)return;body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);}catch(e){}}
-function renderGait(){if(!gait.on)return;const p=gait.p,ph=gPhase(p),R=patAngles('R',p),L=patAngles('L',p+50);
+function renderGait(){if(!gait.on)return;
+  if(KPW){/* en la espera el cuerpo está de pie y quieto: ni fase ni ángulos del ciclo, que no serían los que se ven */
+    $('#gaitR').value=0;$('#gaitPhase').textContent=TL('De pie','Standing');$('#gaitPct').textContent='';$('#gaitGoal').textContent=TL('La marcha empieza al terminar la preparación.','Walking starts when preparation finishes.');
+    $('#gaitBar').querySelectorAll('span').forEach(s=>s.setAttribute('aria-current',false));
+    $('#gaitAng').innerHTML=[TL('Derecho','Right'),TL('Izquierdo','Left')].map(n=>`<tr><td>${n}</td>${'<td>0°</td>'.repeat(3)}</tr>`).join('');
+    $('#gaitMus').innerHTML=`<p class="muted small">${TL('De pie: solo la actividad postural mínima.','Standing: only minimal postural activity.','Em pé: apenas atividade postural mínima.')}</p>`;return;}
+  const p=gait.p,ph=gPhase(p),R=patAngles('R',p),L=patAngles('L',p+50);
   $('#gaitR').value=Math.floor(p);$('#gaitPhase').textContent=ph[2]+' (derecho)';$('#gaitPct').textContent=Math.round(p)+' % del ciclo';$('#gaitGoal').textContent=ph[4];
   $('#gaitBar').querySelectorAll('span').forEach(s=>s.setAttribute('aria-current',s.dataset.k===ph[3]));
   const f=v=>(v>=0?'':'−')+Math.abs(Math.round(v))+'°';

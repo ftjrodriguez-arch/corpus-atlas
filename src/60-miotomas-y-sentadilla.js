@@ -286,9 +286,9 @@ function renderSqCard(){const c=$('#sqCard');if(!c)return;const P=sqProf(),on=SQ
   const ref=()=>{const P=sqProf();P.sex=$('#sqSex').value;P.age=Math.max(3,Math.min(100,+$('#sqAge').value||30));Object.assign(P,sqRef(P.sex,P.age));store.set('sqProf',P);SQ.bottom=null;renderSqCard();sqUpdate();c.querySelector('details').open=true;};
   $('#sqSex').onchange=ref;$('#sqAge').onchange=ref;$('#sqRef').onclick=ref;
   renderSq();}
-function renderSq(){if(!SQ.on||!$('#sqPhase'))return;const A=SQ.cur||sqAngles(SQ.p),ph=sqPhase(SQ.p),B=SQ.bottom;
-  $('#sqR').value=Math.floor(SQ.p);$('#sqPhase').textContent=sqT(SQ_PHN[ph[3]]);$('#sqPct').textContent=Math.round(SQ.p)+' %';$('#sqGoal').textContent=sqT(SQ_PHG[ph[3]]);
-  $('#sqBar').querySelectorAll('span').forEach(s=>s.setAttribute('aria-current',s.dataset.k===ph[3]&&(ph[3]!=='DP'||+s.dataset.i===(SQ.p<50?0:4))));
+function renderSq(){if(!SQ.on||!$('#sqPhase'))return;const sp=KPW?0:SQ.p,A=KPW?sqAngles(0):SQ.cur||sqAngles(sp),ph=sqPhase(sp),B=SQ.bottom;/* en la espera, los de la postura que se ve: de pie */
+  $('#sqR').value=Math.floor(sp);$('#sqPhase').textContent=sqT(SQ_PHN[ph[3]]);$('#sqPct').textContent=Math.round(sp)+' %';$('#sqGoal').textContent=sqT(SQ_PHG[ph[3]]);
+  $('#sqBar').querySelectorAll('span').forEach(s=>s.setAttribute('aria-current',s.dataset.k===ph[3]&&(ph[3]!=='DP'||+s.dataset.i===(sp<50?0:4))));
   const row=(n,X)=>`<tr><td>${n}</td><td>${sqF(X.H)}</td><td>${sqF(X.K)}</td><td>${sqF(X.A)}</td><td>${sqF(X.tau)}</td></tr>`;
   $('#sqAng').innerHTML=row(TL('Ahora','Now','Agora'),A)+(B?row(TL('Fondo','Bottom','Fundo'),B):'');
   const P=sqProf(),w=[];
@@ -297,7 +297,7 @@ function renderSq(){if(!SQ.on||!$('#sqPhase'))return;const A=SQ.cur||sqAngles(SQ
    if(B.limit==='knee')w.push(TL('La flexión de rodilla de la persona limita la profundidad.','The person\'s knee flexion limits the depth.','A flexão do joelho da pessoa limita a profundidade.'));
    if(B.limit==='hip')w.push(TL('No se alcanza la profundidad elegida sin una flexión lumbar excesiva: la sentadilla se detiene antes.','The chosen depth cannot be reached without excessive lumbar flexion, so the squat stops earlier.','A profundidade escolhida não é alcançada sem flexão lombar excessiva; o agachamento para antes.'));}
   $('#sqWarn').innerHTML=w.length?w.map(x=>`<span style="color:var(--warn)">⚠</span> ${x}`).join('<br>'):`<span class="muted">${TL('La persona alcanza esta profundidad con la columna neutra y los talones apoyados.','The person reaches this depth with a neutral spine and heels down.','A pessoa alcança esta profundidade com a coluna neutra e os calcanhares apoiados.')}</span>`;
-  const act=sqMuscles(SQ.p);
+  const act=KPW?[]:sqMuscles(sp);
   $('#sqMus').innerHTML=`<h4 class="small" style="margin:8px 0 2px">${TL('Músculos activos','Active muscles','Músculos ativos')}</h4>`+(act.map(({m,ty})=>`<div class="gm"><span>${ACT_LV?`<i class="lvb" style="--v:${Math.round(sqLevel(SQ_M.indexOf(m),SQ.p)*100)}%"></i>`:''}${sqT(m[1])}<br><small style="text-align:left;display:block">${sqT(m[2])}</small></span><span class="ty ${ty}">${TL(TY[ty],{exc:'eccentric',con:'concentric',iso:'isometric'}[ty],{exc:'excêntrica',con:'concêntrica',iso:'isométrica'}[ty])}</span></div>`).join('')||`<p class="muted small">${TL('De pie: solo la actividad postural mínima.','Standing: only minimal postural activity.','Em pé: apenas atividade postural mínima.')}</p>`);}
 function sqUpdate(){applyPose();if(kpDom()){renderSq();sqAgonists();}}
 function setSq(on){if(on){try{amStop();if(CT.on)ctStop();if(PHY.on)phyStop();if(gait.on)setGait(false);}catch(e){}stopPlay();angle=0;SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=null;SQ.base=null;SQ.st=null;SQ.lv=null;SQ.lastPitch=0;SQ.p=0;SQ.play=true;if(!SYS.muscular.on)setOn('muscular',true);}

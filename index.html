@@ -6434,7 +6434,13 @@ function gaitRoot(p){if(typeof body==='undefined'||!RIG||(typeof SQ!=='undefined
   _ge.set(0,gN(GN.rot,p)*d,-gN(GN.obl,p)*d,'YXZ');_gq.setFromEuler(_ge);_gq.multiply(_gt.setFromAxisAngle(_gx,GAIT_TILT*d));body.quaternion.copy(_gq);
   body.position.copy(P).sub(P.clone().applyQuaternion(_gq)).add(new V3(-gN(GN.coml,p)/100,gN(GN.comv,p)/100,0));body.updateMatrixWorld(true);}
 function gaitRootOff(){try{gaitGridOff();if(typeof SQ!=='undefined'&&SQ.on)return;body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);}catch(e){}}
-function renderGait(){if(!gait.on)return;const p=gait.p,ph=gPhase(p),R=patAngles('R',p),L=patAngles('L',p+50);
+function renderGait(){if(!gait.on)return;
+  if(KPW){/* en la espera el cuerpo está de pie y quieto: ni fase ni ángulos del ciclo, que no serían los que se ven */
+    $('#gaitR').value=0;$('#gaitPhase').textContent=TL('De pie','Standing');$('#gaitPct').textContent='';$('#gaitGoal').textContent=TL('La marcha empieza al terminar la preparación.','Walking starts when preparation finishes.');
+    $('#gaitBar').querySelectorAll('span').forEach(s=>s.setAttribute('aria-current',false));
+    $('#gaitAng').innerHTML=[TL('Derecho','Right'),TL('Izquierdo','Left')].map(n=>`<tr><td>${n}</td>${'<td>0°</td>'.repeat(3)}</tr>`).join('');
+    $('#gaitMus').innerHTML=`<p class="muted small">${TL('De pie: solo la actividad postural mínima.','Standing: only minimal postural activity.','Em pé: apenas atividade postural mínima.')}</p>`;return;}
+  const p=gait.p,ph=gPhase(p),R=patAngles('R',p),L=patAngles('L',p+50);
   $('#gaitR').value=Math.floor(p);$('#gaitPhase').textContent=ph[2]+' (derecho)';$('#gaitPct').textContent=Math.round(p)+' % del ciclo';$('#gaitGoal').textContent=ph[4];
   $('#gaitBar').querySelectorAll('span').forEach(s=>s.setAttribute('aria-current',s.dataset.k===ph[3]));
   const f=v=>(v>=0?'':'−')+Math.abs(Math.round(v))+'°';
@@ -6930,8 +6936,8 @@ function kpWaitStart(){const era=!!KP.show,c=kpWaitCx();if(era)kpHide();if(KP.tr
   body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);const h=MUS_HQ;SHP_IN=true;try{deform([]);}finally{SHP_IN=false;MUS_HQ=h;}
   KPW={t:performance.now(),fr:KP.fr,a:0,p:0,b:0};for(const m of meshes){const u=m.userData;if(u.ag||u.an||u.sq||u.lv||u.hint){u.ag=u.an=u.sq=u.hint=false;u.lv=0;refreshState(m);}}
   if(!era){gait.p=0;SQ.p=0;}/* si ya se movía (otra capa, otro patrón), sigue por donde iba */
-  kpAviso.firstChild.textContent=TL('Preparando el movimiento…','Preparing the movement…');kpAviso.querySelector('b').style.width='0';kpAviso.hidden=false;document.body.classList.add('kp-prep');updateArc([]);DRAW.force=true;kpPrec();}
-function kpWaitEnd(){KPW=null;kpAviso.hidden=true;document.body.classList.remove('kp-prep');KP.domT=0;DRAW.force=true;}
+  kpAviso.firstChild.textContent=TL('Preparando el movimiento…','Preparing the movement…');kpAviso.querySelector('b').style.width='0';kpAviso.hidden=false;document.body.classList.add('kp-prep');updateArc([]);DRAW.force=true;kpPrec();gait.on?renderGait():renderSq();}
+function kpWaitEnd(){KPW=null;kpAviso.hidden=true;document.body.classList.remove('kp-prep');KP.domT=0;DRAW.force=true;if(gait.on)renderGait();else if(SQ.on)renderSq();}
 /* El programa gráfico de los músculos con el color de la actividad se compilaba al empezar a moverse (0,7 s sin dibujar). Se pide al entrar en la
    espera y el controlador lo compila en paralelo (KHR_parallel_shader_compile); three.js no sabe esperar sin bloquear, así que esa primera
    copia se pide sin leer el resultado y se descarta: la de verdad sale ya hecha de la caché del controlador */
@@ -14082,9 +14088,9 @@ function renderSqCard(){const c=$('#sqCard');if(!c)return;const P=sqProf(),on=SQ
   const ref=()=>{const P=sqProf();P.sex=$('#sqSex').value;P.age=Math.max(3,Math.min(100,+$('#sqAge').value||30));Object.assign(P,sqRef(P.sex,P.age));store.set('sqProf',P);SQ.bottom=null;renderSqCard();sqUpdate();c.querySelector('details').open=true;};
   $('#sqSex').onchange=ref;$('#sqAge').onchange=ref;$('#sqRef').onclick=ref;
   renderSq();}
-function renderSq(){if(!SQ.on||!$('#sqPhase'))return;const A=SQ.cur||sqAngles(SQ.p),ph=sqPhase(SQ.p),B=SQ.bottom;
-  $('#sqR').value=Math.floor(SQ.p);$('#sqPhase').textContent=sqT(SQ_PHN[ph[3]]);$('#sqPct').textContent=Math.round(SQ.p)+' %';$('#sqGoal').textContent=sqT(SQ_PHG[ph[3]]);
-  $('#sqBar').querySelectorAll('span').forEach(s=>s.setAttribute('aria-current',s.dataset.k===ph[3]&&(ph[3]!=='DP'||+s.dataset.i===(SQ.p<50?0:4))));
+function renderSq(){if(!SQ.on||!$('#sqPhase'))return;const sp=KPW?0:SQ.p,A=KPW?sqAngles(0):SQ.cur||sqAngles(sp),ph=sqPhase(sp),B=SQ.bottom;/* en la espera, los de la postura que se ve: de pie */
+  $('#sqR').value=Math.floor(sp);$('#sqPhase').textContent=sqT(SQ_PHN[ph[3]]);$('#sqPct').textContent=Math.round(sp)+' %';$('#sqGoal').textContent=sqT(SQ_PHG[ph[3]]);
+  $('#sqBar').querySelectorAll('span').forEach(s=>s.setAttribute('aria-current',s.dataset.k===ph[3]&&(ph[3]!=='DP'||+s.dataset.i===(sp<50?0:4))));
   const row=(n,X)=>`<tr><td>${n}</td><td>${sqF(X.H)}</td><td>${sqF(X.K)}</td><td>${sqF(X.A)}</td><td>${sqF(X.tau)}</td></tr>`;
   $('#sqAng').innerHTML=row(TL('Ahora','Now','Agora'),A)+(B?row(TL('Fondo','Bottom','Fundo'),B):'');
   const P=sqProf(),w=[];
@@ -14093,7 +14099,7 @@ function renderSq(){if(!SQ.on||!$('#sqPhase'))return;const A=SQ.cur||sqAngles(SQ
    if(B.limit==='knee')w.push(TL('La flexión de rodilla de la persona limita la profundidad.','The person\'s knee flexion limits the depth.','A flexão do joelho da pessoa limita a profundidade.'));
    if(B.limit==='hip')w.push(TL('No se alcanza la profundidad elegida sin una flexión lumbar excesiva: la sentadilla se detiene antes.','The chosen depth cannot be reached without excessive lumbar flexion, so the squat stops earlier.','A profundidade escolhida não é alcançada sem flexão lombar excessiva; o agachamento para antes.'));}
   $('#sqWarn').innerHTML=w.length?w.map(x=>`<span style="color:var(--warn)">⚠</span> ${x}`).join('<br>'):`<span class="muted">${TL('La persona alcanza esta profundidad con la columna neutra y los talones apoyados.','The person reaches this depth with a neutral spine and heels down.','A pessoa alcança esta profundidade com a coluna neutra e os calcanhares apoiados.')}</span>`;
-  const act=sqMuscles(SQ.p);
+  const act=KPW?[]:sqMuscles(sp);
   $('#sqMus').innerHTML=`<h4 class="small" style="margin:8px 0 2px">${TL('Músculos activos','Active muscles','Músculos ativos')}</h4>`+(act.map(({m,ty})=>`<div class="gm"><span>${ACT_LV?`<i class="lvb" style="--v:${Math.round(sqLevel(SQ_M.indexOf(m),SQ.p)*100)}%"></i>`:''}${sqT(m[1])}<br><small style="text-align:left;display:block">${sqT(m[2])}</small></span><span class="ty ${ty}">${TL(TY[ty],{exc:'eccentric',con:'concentric',iso:'isometric'}[ty],{exc:'excêntrica',con:'concêntrica',iso:'isométrica'}[ty])}</span></div>`).join('')||`<p class="muted small">${TL('De pie: solo la actividad postural mínima.','Standing: only minimal postural activity.','Em pé: apenas atividade postural mínima.')}</p>`);}
 function sqUpdate(){applyPose();if(kpDom()){renderSq();sqAgonists();}}
 function setSq(on){if(on){try{amStop();if(CT.on)ctStop();if(PHY.on)phyStop();if(gait.on)setGait(false);}catch(e){}stopPlay();angle=0;SQ.depth=store.get('sqDepth','par');if(!SQ_DEPTH[SQ.depth])SQ.depth='par';SQ.bottom=null;SQ.base=null;SQ.st=null;SQ.lv=null;SQ.lastPitch=0;SQ.p=0;SQ.play=true;if(!SYS.muscular.on)setOn('muscular',true);}

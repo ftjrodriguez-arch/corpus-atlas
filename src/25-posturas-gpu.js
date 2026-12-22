@@ -461,8 +461,8 @@ function kpWaitStart(){const era=!!KP.show,c=kpWaitCx();if(era)kpHide();if(KP.tr
   body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);const h=MUS_HQ;SHP_IN=true;try{deform([]);}finally{SHP_IN=false;MUS_HQ=h;}
   KPW={t:performance.now(),fr:KP.fr,a:0,p:0,b:0};for(const m of meshes){const u=m.userData;if(u.ag||u.an||u.sq||u.lv||u.hint){u.ag=u.an=u.sq=u.hint=false;u.lv=0;refreshState(m);}}
   if(!era){gait.p=0;SQ.p=0;}/* si ya se movía (otra capa, otro patrón), sigue por donde iba */
-  kpAviso.firstChild.textContent=TL('Preparando el movimiento…','Preparing the movement…');kpAviso.querySelector('b').style.width='0';kpAviso.hidden=false;document.body.classList.add('kp-prep');updateArc([]);DRAW.force=true;kpPrec();}
-function kpWaitEnd(){KPW=null;kpAviso.hidden=true;document.body.classList.remove('kp-prep');KP.domT=0;DRAW.force=true;}
+  kpAviso.firstChild.textContent=TL('Preparando el movimiento…','Preparing the movement…');kpAviso.querySelector('b').style.width='0';kpAviso.hidden=false;document.body.classList.add('kp-prep');updateArc([]);DRAW.force=true;kpPrec();gait.on?renderGait():renderSq();}
+function kpWaitEnd(){KPW=null;kpAviso.hidden=true;document.body.classList.remove('kp-prep');KP.domT=0;DRAW.force=true;if(gait.on)renderGait();else if(SQ.on)renderSq();}
 /* El programa gráfico de los músculos con el color de la actividad se compilaba al empezar a moverse (0,7 s sin dibujar). Se pide al entrar en la
    espera y el controlador lo compila en paralelo (KHR_parallel_shader_compile); three.js no sabe esperar sin bloquear, así que esa primera
    copia se pide sin leer el resultado y se descarta: la de verdad sale ya hecha de la caché del controlador */
