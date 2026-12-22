@@ -2094,6 +2094,8 @@ const body=new THREE.Group();scene.add(body);
 const clipArr=[];
 const lin=hex=>new THREE.Color(hex).convertSRGBToLinear();
 
+/* color de lo elegido y lo resaltado en el 3D: en el tema claro el acento es rojo oscuro y no se distingue del músculo, así que se usa el naranja de Sala en los dos temas */
+const acento3D=()=>document.documentElement.classList.contains('da')?'#ff8d5c':cssVar('--accent');
 /* materiales compartidos por capa */
 const MAT={};
 function baseMat(kk,variant,noTint){
@@ -2115,11 +2117,11 @@ function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
   if(MAT[key]) return MAT[key];
   const m=baseMat(k,ins==='origen'?'o':'e',/^p[ct][0-9a-f]{6}$/.test(state||'')?'p':state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|agp|t|p|o|n|b|m[1-4])$/.test(state||'')||/^pc[0-9a-f]{6}$/.test(state||''));
-  if(state==='sel'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.5;}
+  if(state==='sel'){m.emissive=lin(acento3D());m.emissiveIntensity=.5;}
   if(state==='ag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}
   if(state==='sq'){m.color=lin('#e23fbf');m.emissive=lin('#ff1fb4');m.emissiveIntensity=.45;}/* sentadilla: músculos activos en magenta */
   if(state==='pzh'){m.color=lin('#19c3d6');m.emissive=lin('#00a8c8');m.emissiveIntensity=.45;}/* v173: pieza elegida en el taller de piezas: color propio (el brillo húmedo de los ligamentos la lavaba hasta el blanco) */
-  if(state==='hint'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.6;}
+  if(state==='hint'){m.emissive=lin(acento3D());m.emissiveIntensity=.6;}
   /* v168: escala continua (activación muscular o limitación de movilidad), de amarillo pálido a rojo */
   if(/^lv[1-5]$/.test(state||'')){const i=+state[2]-1,C=['#ffe680','#ffc533','#ff8f1f','#f2559a','#d42ac0'],E=['#ffd000','#ffa000','#ff6a00','#ff2a80','#ff1fb4'];m.color=lin(C[i]);m.emissive=lin(E[i]);m.emissiveIntensity=.3+.05*i;}
   /* módulos explicativos (data/explica.json): agonista naranja, su tendón naranja claro, poleas nacaradas, hueso clave dorado, nervio amarillo y fantasma al 15 % (sin rojo) */
@@ -2135,7 +2137,7 @@ function matFor(k,ins,state){
   if(/^p[ct][0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=state.slice(2)==='7d838d'?.12:.45;/* gris de «lo que falla»: casi sin brillo propio para no lavarse a blanco */if(m.isMeshPhysicalMaterial){m.sheen=0;}if(state[1]==='t')m.userData.semi2=true;}/* «pc»: color plano; «pt»: color plano semitransparente (territorio que taparía el nervio) */
   if(state==='memb'){m.userData.memb=true;}
   if(state==='semi'){m.userData.semi=true;}
-  if(state==='ghost'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.25;m.userData.ghost=true;}
+  if(state==='ghost'){m.emissive=lin(acento3D());m.emissiveIntensity=.25;m.userData.ghost=true;}
   MAT[key]=m;syncMat(m,key);return m;
 }
 const XRAY_SYS=['muscular','fascia','piel'];/* en la mujer la piel también se aclara en rayos X */let xray=false;
@@ -14540,12 +14542,12 @@ function ecoeMk(kind){
   if(kind==='kin'){if(typeof BIO_Q==='undefined'||!BIO_Q)return null;const L=BIO_Q.filter(q=>q.d);const q=L[Math.floor(Math.random()*L.length)];
     const o=shuf([ecoeL(q.a),...q.d[0].map((_,k)=>TL(q.d[0][k],q.d[1][k],q.d[2][k]))]);return {kind,bq:q,o,a:o.indexOf(ecoeL(q.a)),q:ecoeL(q.q)};}
   return null;}
-async function ecoeShow(){tapaPon([],ECOE.tap);const S=ECOE.st[ECOE.i];if(!S)return ecoeEnd();try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}if(GONI.on)setGoni(false);
+async function ecoeShow(){tapaPon([],ECOE.tap);const S=ECOE.st[ECOE.i];if(!S)return ecoeEnd();try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.wk=false;refreshState(ECOE.hl);ECOE.hl=null;}if(GONI.on)setGoni(false);
   const sysOn=async(k,on)=>{const kk=Object.keys(SYS).find(x=>BS(x)===k&&sexOk(x));if(!kk)return;SYS[kk].on=on;if(on&&SYS[kk].state!=='loaded')await loadSys(kk);if(on)SYS[kk].op=1;};
   if(S.kind==='ident'||S.kind==='gonio'){await sysOn('piel',false);await sysOn('muscular',true);applySystems();renderSysList();}
   /* tras medir una articulación, el cuerpo vuelve a la postura de partida: quedaban la pierna girada, el eje y los agonistas en naranja */
   if(S.kind!=='gonio'){resetActivity();if(ECOE.mv0){[curJ,curM]=ECOE.mv0;ECOE.mv0=null;angle=0;renderROM();applyPose();}if(currentTab!=='sistemas')showTab('sistemas');}else if(!ECOE.mv0)ECOE.mv0=[curJ,curM];
-  if(S.kind==='ident'){S.m.userData.hint=true;refreshState(S.m);ECOE.hl=S.m;/* desde el lado en que se ve y sin lo que lo tapa */const a=tapaLado(S.m)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.45;focusMesh(S.m);tapaPon(tapaMira(S.m,orb.T.th,1.45,Math.max(.4,orb.T.r)).L,ECOE.tap);}
+  if(S.kind==='ident'){S.m.userData.wk=true;refreshState(S.m);ECOE.hl=S.m;/* turquesa: el color de acento (hint) es rojo en el tema claro y no se distingue del músculo *//* desde el lado en que se ve y sin lo que lo tapa */const a=tapaLado(S.m)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.45;focusMesh(S.m);tapaPon(tapaMira(S.m,orb.T.th,1.45,Math.max(.4,orb.T.r)).L,ECOE.tap);}
   else if(S.kind==='gonio'){resetActivity();curJ=S.j;curM=S.mv;angle=S.a;GONI.quiz={a:S.a};if(currentTab!=='mov')showTab('mov');renderROM();try{applyPose();updateReadout();}catch(_){}
     try{setView(S.mv.pl==='sag'?(romSide==='L'?'lati':'latd'):S.mv.pl==='fro'?'ant':'sup');}catch(_){}setTimeout(()=>{/* si ya se ha pasado a otra estación, no se abre el goniómetro encima */if(!ECOE.on||ECOE.st[ECOE.i]!==S)return;try{$('#focusJ').click();}catch(_){}setGoni(true);},80);}
   else if(S.kind==='derm'){/* piel y huesos bastan para situar el punto; vasos y nervios lo tapaban */for(const k of ['arterial','venoso','nervioso_periferico','linfatico'])await sysOn(k,false);await asiaShowPts(S.lv,true);}
@@ -14572,9 +14574,9 @@ function ecoeRender(){const b=ECOE.box,S=ECOE.st[ECOE.i];if(!ECOE.on){b.hidden=t
   const g=b.querySelector('#ecoeG');if(g){const upd=()=>{const v=b.querySelector('#ecoeGv');if(v&&GONI.on)v.textContent=(document.getElementById('goniRead')||{}).textContent||'';};upd();clearInterval(ECOE.gt);ECOE.gt=setInterval(upd,400);
     g.onclick=()=>{clearInterval(ECOE.gt);const t=(document.getElementById('goniRead')||{}).textContent||'';const v=parseInt(t,10);ecoeAnswer(isNaN(v)?-1:v);};}
   const n=b.querySelector('#ecoeN');if(n)n.onclick=()=>{ECOE.i++;ecoeShow();};}
-function ecoeEnd(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}
+function ecoeEnd(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.wk=false;refreshState(ECOE.hl);ECOE.hl=null;}
   const tot=ECOE.st.reduce((a,s)=>a+(s.score||0),0);try{progMark('exam','ecoe',Math.round(tot),ECOE.st.length);}catch(_){}ECOE.last={tot,st:ECOE.st};showTab('lec');renderEcoe();const c=$('#ecoeCard');if(c)c.scrollIntoView({block:'start'});}
-function ecoeStop(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}}
+function ecoeStop(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.wk=false;refreshState(ECOE.hl);ECOE.hl=null;}}
 async function ecoeStart(){if(AREAS){patchFocus=null;isoSet=null;applySystems();}try{if(typeof loadBanks==='function')await loadBanks();}catch(_){}const kinds=['ident','gonio','derm','mio','caso','kin'];const st=[];
   for(const k of shuf(kinds).concat(shuf(kinds)).slice(0,ECOE.n)){let s=null;for(let t=0;t<5&&!s;t++)s=ecoeMk(k);if(s)st.push(s);}
   ECOE.saved=Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}]));ECOE.st=st;ECOE.i=0;ECOE.on=true;ECOE.last=null;ecoeShow();}
@@ -18812,7 +18814,7 @@ window.__da={DA,ir,libre};
 (()=>{if(!('serviceWorker' in navigator)||location.protocol==='file:')return;
  const FILES=["draco/draco_decoder.js", "draco/draco_decoder.wasm", "draco/draco_wasm_wrapper.js", "hr/cabeza_loc.txt", "hr/cabeza_nv.txt", "hr/inferior_loc.txt", "hr/inferior_nv.txt", "hr/superior_loc.txt", "hr/superior_nv.txt", "hr/tronco_loc.txt", "hr/tronco_nv.txt", "m2/arterial.txt", "m2/arterial__f.txt", "m2/articular.txt", "m2/articular__f.txt", "m2/bolsas.txt", "m2/bolsas__f.txt", "m2/digestivo.txt", "m2/digestivo__f.txt", "m2/endocrino.txt", "m2/f_articular.txt", "m2/f_mama.txt", "m2/f_muscular.txt", "m2/f_nervioso.txt", "m2/f_ojos.txt", "m2/f_oseo.txt", "m2/f_piel.txt", "m2/f_reproductor.txt", "m2/f_vasos.txt", "m2/f_visceras.txt", "m2/fascia.txt", "m2/fascia__f.txt", "m2/insercion.txt", "m2/insercion__f.txt", "m2/linfatico.txt", "m2/linfatico__f.txt", "m2/mama.txt", "m2/muscular.txt", "m2/muscular__f.txt", "m2/nervioso_central.txt", "m2/nervioso_central__f.txt", "m2/nervioso_periferico.txt", "m2/nervioso_periferico__f.txt", "m2/oseo.txt", "m2/oseo__f.txt", "m2/piel.txt", "m2/piel_f.txt", "m2/reproductor.txt", "m2/reproductor_f.txt", "m2/respiratorio.txt", "m2/urinario.txt", "m2/urinario__f.txt", "m2/venoso.txt", "m2/venoso__f.txt"],MODELS='corpus-models-3',MB=54;
  const L=(es,en,pt)=>{const l=document.documentElement.lang;return l==='en'?en:l==='pt'?pt:(l==='fr'||l==='de')&&window.__tlx?(window.__tlx(es)??en):es;};
- const APP_V='corpus-v174';/* igual que V en sw.js: se cambian juntos en cada publicación */
+ const APP_V='corpus-v175';/* igual que V en sw.js: se cambian juntos en cada publicación */
  const hadCtl=!!navigator.serviceWorker.controller;let upShown=false;
  /* aviso de versión nueva: si alguien tiene abierta (o instalada) una versión antigua, se le ofrece actualizar */
  const upBar=v=>{if(upShown)return;upShown=true;const d=document.createElement('div');d.id='updBar';d.setAttribute('role','alert');

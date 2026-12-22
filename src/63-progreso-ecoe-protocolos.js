@@ -83,12 +83,12 @@ function ecoeMk(kind){
   if(kind==='kin'){if(typeof BIO_Q==='undefined'||!BIO_Q)return null;const L=BIO_Q.filter(q=>q.d);const q=L[Math.floor(Math.random()*L.length)];
     const o=shuf([ecoeL(q.a),...q.d[0].map((_,k)=>TL(q.d[0][k],q.d[1][k],q.d[2][k]))]);return {kind,bq:q,o,a:o.indexOf(ecoeL(q.a)),q:ecoeL(q.q)};}
   return null;}
-async function ecoeShow(){tapaPon([],ECOE.tap);const S=ECOE.st[ECOE.i];if(!S)return ecoeEnd();try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}if(GONI.on)setGoni(false);
+async function ecoeShow(){tapaPon([],ECOE.tap);const S=ECOE.st[ECOE.i];if(!S)return ecoeEnd();try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.wk=false;refreshState(ECOE.hl);ECOE.hl=null;}if(GONI.on)setGoni(false);
   const sysOn=async(k,on)=>{const kk=Object.keys(SYS).find(x=>BS(x)===k&&sexOk(x));if(!kk)return;SYS[kk].on=on;if(on&&SYS[kk].state!=='loaded')await loadSys(kk);if(on)SYS[kk].op=1;};
   if(S.kind==='ident'||S.kind==='gonio'){await sysOn('piel',false);await sysOn('muscular',true);applySystems();renderSysList();}
   /* tras medir una articulación, el cuerpo vuelve a la postura de partida: quedaban la pierna girada, el eje y los agonistas en naranja */
   if(S.kind!=='gonio'){resetActivity();if(ECOE.mv0){[curJ,curM]=ECOE.mv0;ECOE.mv0=null;angle=0;renderROM();applyPose();}if(currentTab!=='sistemas')showTab('sistemas');}else if(!ECOE.mv0)ECOE.mv0=[curJ,curM];
-  if(S.kind==='ident'){S.m.userData.hint=true;refreshState(S.m);ECOE.hl=S.m;/* desde el lado en que se ve y sin lo que lo tapa */const a=tapaLado(S.m)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.45;focusMesh(S.m);tapaPon(tapaMira(S.m,orb.T.th,1.45,Math.max(.4,orb.T.r)).L,ECOE.tap);}
+  if(S.kind==='ident'){S.m.userData.wk=true;refreshState(S.m);ECOE.hl=S.m;/* turquesa: el color de acento (hint) es rojo en el tema claro y no se distingue del músculo *//* desde el lado en que se ve y sin lo que lo tapa */const a=tapaLado(S.m)-orb.th;orb.T.th=orb.th+Math.atan2(Math.sin(a),Math.cos(a));orb.T.ph=1.45;focusMesh(S.m);tapaPon(tapaMira(S.m,orb.T.th,1.45,Math.max(.4,orb.T.r)).L,ECOE.tap);}
   else if(S.kind==='gonio'){resetActivity();curJ=S.j;curM=S.mv;angle=S.a;GONI.quiz={a:S.a};if(currentTab!=='mov')showTab('mov');renderROM();try{applyPose();updateReadout();}catch(_){}
     try{setView(S.mv.pl==='sag'?(romSide==='L'?'lati':'latd'):S.mv.pl==='fro'?'ant':'sup');}catch(_){}setTimeout(()=>{/* si ya se ha pasado a otra estación, no se abre el goniómetro encima */if(!ECOE.on||ECOE.st[ECOE.i]!==S)return;try{$('#focusJ').click();}catch(_){}setGoni(true);},80);}
   else if(S.kind==='derm'){/* piel y huesos bastan para situar el punto; vasos y nervios lo tapaban */for(const k of ['arterial','venoso','nervioso_periferico','linfatico'])await sysOn(k,false);await asiaShowPts(S.lv,true);}
@@ -115,9 +115,9 @@ function ecoeRender(){const b=ECOE.box,S=ECOE.st[ECOE.i];if(!ECOE.on){b.hidden=t
   const g=b.querySelector('#ecoeG');if(g){const upd=()=>{const v=b.querySelector('#ecoeGv');if(v&&GONI.on)v.textContent=(document.getElementById('goniRead')||{}).textContent||'';};upd();clearInterval(ECOE.gt);ECOE.gt=setInterval(upd,400);
     g.onclick=()=>{clearInterval(ECOE.gt);const t=(document.getElementById('goniRead')||{}).textContent||'';const v=parseInt(t,10);ecoeAnswer(isNaN(v)?-1:v);};}
   const n=b.querySelector('#ecoeN');if(n)n.onclick=()=>{ECOE.i++;ecoeShow();};}
-function ecoeEnd(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}
+function ecoeEnd(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.wk=false;refreshState(ECOE.hl);ECOE.hl=null;}
   const tot=ECOE.st.reduce((a,s)=>a+(s.score||0),0);try{progMark('exam','ecoe',Math.round(tot),ECOE.st.length);}catch(_){}ECOE.last={tot,st:ECOE.st};showTab('lec');renderEcoe();const c=$('#ecoeCard');if(c)c.scrollIntoView({block:'start'});}
-function ecoeStop(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}}
+function ecoeStop(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.wk=false;refreshState(ECOE.hl);ECOE.hl=null;}}
 async function ecoeStart(){if(AREAS){patchFocus=null;isoSet=null;applySystems();}try{if(typeof loadBanks==='function')await loadBanks();}catch(_){}const kinds=['ident','gonio','derm','mio','caso','kin'];const st=[];
   for(const k of shuf(kinds).concat(shuf(kinds)).slice(0,ECOE.n)){let s=null;for(let t=0;t<5&&!s;t++)s=ecoeMk(k);if(s)st.push(s);}
   ECOE.saved=Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}]));ECOE.st=st;ECOE.i=0;ECOE.on=true;ECOE.last=null;ecoeShow();}

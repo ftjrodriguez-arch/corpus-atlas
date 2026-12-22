@@ -99,6 +99,8 @@ const body=new THREE.Group();scene.add(body);
 const clipArr=[];
 const lin=hex=>new THREE.Color(hex).convertSRGBToLinear();
 
+/* color de lo elegido y lo resaltado en el 3D: en el tema claro el acento es rojo oscuro y no se distingue del músculo, así que se usa el naranja de Sala en los dos temas */
+const acento3D=()=>document.documentElement.classList.contains('da')?'#ff8d5c':cssVar('--accent');
 /* materiales compartidos por capa */
 const MAT={};
 function baseMat(kk,variant,noTint){
@@ -120,11 +122,11 @@ function matFor(k,ins,state){
   const key=k+'|'+(ins||'')+'|'+(state||'');
   if(MAT[key]) return MAT[key];
   const m=baseMat(k,ins==='origen'?'o':'e',/^p[ct][0-9a-f]{6}$/.test(state||'')?'p':state==='an'?'a':state==='ag'||state==='sq'||state==='pzh'||/^lv/.test(state||'')||/^ex(ag|agp|t|p|o|n|b|m[1-4])$/.test(state||'')||/^pc[0-9a-f]{6}$/.test(state||''));
-  if(state==='sel'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.5;}
+  if(state==='sel'){m.emissive=lin(acento3D());m.emissiveIntensity=.5;}
   if(state==='ag'){m.color=lin('#f0a040');m.emissive=lin('#ff6a00');m.emissiveIntensity=.45;}
   if(state==='sq'){m.color=lin('#e23fbf');m.emissive=lin('#ff1fb4');m.emissiveIntensity=.45;}/* sentadilla: músculos activos en magenta */
   if(state==='pzh'){m.color=lin('#19c3d6');m.emissive=lin('#00a8c8');m.emissiveIntensity=.45;}/* v173: pieza elegida en el taller de piezas: color propio (el brillo húmedo de los ligamentos la lavaba hasta el blanco) */
-  if(state==='hint'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.6;}
+  if(state==='hint'){m.emissive=lin(acento3D());m.emissiveIntensity=.6;}
   /* v168: escala continua (activación muscular o limitación de movilidad), de amarillo pálido a rojo */
   if(/^lv[1-5]$/.test(state||'')){const i=+state[2]-1,C=['#ffe680','#ffc533','#ff8f1f','#f2559a','#d42ac0'],E=['#ffd000','#ffa000','#ff6a00','#ff2a80','#ff1fb4'];m.color=lin(C[i]);m.emissive=lin(E[i]);m.emissiveIntensity=.3+.05*i;}
   /* módulos explicativos (data/explica.json): agonista naranja, su tendón naranja claro, poleas nacaradas, hueso clave dorado, nervio amarillo y fantasma al 15 % (sin rojo) */
@@ -140,7 +142,7 @@ function matFor(k,ins,state){
   if(/^p[ct][0-9a-f]{6}$/.test(state||'')){const c='#'+state.slice(2);m.color=lin(c);m.emissive=lin(c);m.emissiveIntensity=state.slice(2)==='7d838d'?.12:.45;/* gris de «lo que falla»: casi sin brillo propio para no lavarse a blanco */if(m.isMeshPhysicalMaterial){m.sheen=0;}if(state[1]==='t')m.userData.semi2=true;}/* «pc»: color plano; «pt»: color plano semitransparente (territorio que taparía el nervio) */
   if(state==='memb'){m.userData.memb=true;}
   if(state==='semi'){m.userData.semi=true;}
-  if(state==='ghost'){m.emissive=lin(cssVar('--accent'));m.emissiveIntensity=.25;m.userData.ghost=true;}
+  if(state==='ghost'){m.emissive=lin(acento3D());m.emissiveIntensity=.25;m.userData.ghost=true;}
   MAT[key]=m;syncMat(m,key);return m;
 }
 const XRAY_SYS=['muscular','fascia','piel'];/* en la mujer la piel también se aclara en rayos X */let xray=false;
