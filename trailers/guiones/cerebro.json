@@ -1,58 +1,47 @@
 {
  "id": "cerebro",
  "titulo": {
-  "es": "Un cerebro que flota",
-  "en": "A brain that floats"
+  "es": "Cerebro",
+  "en": "Brain"
  },
- "duracion_s": 40,
+ "duracion_s": 54.2,
  "planos": [
   {
    "n": 1,
    "dur_s": 5,
    "que_se_ve": [
-    "data/organs.json:cerebro (grupo de 78 piezas)",
-    "n2925 Superior frontal gyrus",
-    "n3331 Superior frontal gyrus",
-    "n2922 Middle frontal gyrus",
-    "n3328 Middle frontal gyrus",
-    "n2924 Precentral gyrus",
-    "n3330 Precentral gyrus",
-    "n2935 Postcentral gyrus",
-    "n3341 Postcentral gyrus",
-    "n2934 Supramarginal gyrus",
-    "n3340 Supramarginal gyrus",
-    "n2933 Angular gyrus",
-    "n3339 Angular gyrus",
-    "n2950 Superior temporal gyrus (Lateral part)",
-    "n3356 Superior temporal gyrus (Lateral part)",
-    "n2955 Middle temporal gyrus",
-    "n3361 Middle temporal gyrus",
-    "n2954 Inferior temporal gyrus",
-    "n3360 Inferior temporal gyrus",
-    "n2942 Lateral occipital gyrus (Middle occipital gyrus)",
-    "n3348 Lateral occipital gyrus (Middle occipital gyrus)",
-    "data/organs.json:cerebelo (grupo de 20 piezas)",
-    "n3293 Tonsil of cerebellum",
-    "n3375 Tonsil of cerebellum",
-    "n3306 Culmen",
-    "n3305 Declive",
-    "n3304 Flocculus",
-    "n3382 Flocculus",
-    "n3022 Midbrain",
-    "n3025 Midbrain",
-    "n3034 Pons",
-    "n3035 Pons",
-    "n3038 Medulla oblongata",
-    "n3418 Medulla oblongata",
-    "n2984 Lateral ventricle",
-    "n2985 Lateral ventricle",
-    "n3000 Third ventricle",
-    "n3036 Fourth ventricle",
-    "n2902 Choroid plexus",
-    "n2903 Choroid plexus"
+    "encefalo.glb: cx_pre_d (giro precentral)",
+    "data/vias.glb: v1"
    ],
-   "accion": "Cráneo invisible; el encéfalo cabecea suavemente como suspendido en líquido (halo translúcido alrededor) y los ventrículos brillan por dentro.",
-   "camara": "Empieza rozando los surcos a contraluz y retrocede girando hasta verlo suspendido.",
+   "accion": "La corteza es un cristal; el giro precentral derecho manda pulsos que bajan por la vía corticoespinal.",
+   "camara": "Pegada al giro, baja con la señal hasta el tronco.",
+   "texto": {
+    "es": "Un movimiento empieza en la corteza motora",
+    "en": "A movement starts in the motor cortex"
+   },
+   "rotulos": [
+    {
+     "es": "Giro precentral",
+     "en": "Precentral gyrus",
+     "pieza": "cx_pre_d"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El giro precentral es el área motora; controla los movimientos voluntarios del lado opuesto",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 1127"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5.4,
+   "que_se_ve": [
+    "craneo.glb: n1, n2, n4, n5, n8, n157 y cara",
+    "encefalo.glb: hemisferios"
+   ],
+   "accion": "Los huesos de la bóveda se separan y aparece el encéfalo.",
+   "camara": "Se eleva de frente oblicuo a tres cuartos.",
    "texto": {
     "es": "En su líquido, 1.300 g pesan unos 50",
     "en": "In its fluid, 1,300 g weigh about 50"
@@ -62,60 +51,41 @@
     {
      "afirmacion": "Gracias a la flotación en líquido cefalorraquídeo el encéfalo pesa unos 50 g en lugar de casi 1.300 g",
      "fuente": "Prometheus, Neuroanatomía (PDF del usuario), pág. PDF 334"
-    },
-    {
-     "afirmacion": "Los plexos coroideos de los ventrículos producen el líquido cefalorraquídeo",
-     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 1123"
     }
    ]
   },
   {
-   "n": 2,
-   "dur_s": 5,
+   "n": 3,
+   "dur_s": 6.2,
    "que_se_ve": [
-    "n4 Frontal bone",
-    "n1 Parietal bone",
-    "n8 Temporal bone",
-    "n5 Occipital bone",
-    "n7 Sphenoid bone",
-    "data/organs.json:cerebro (grupo de 78 piezas)",
-    "n2925 Superior frontal gyrus",
-    "n3331 Superior frontal gyrus",
-    "n2922 Middle frontal gyrus",
-    "n3328 Middle frontal gyrus",
-    "n2924 Precentral gyrus",
-    "n3330 Precentral gyrus",
-    "n2935 Postcentral gyrus",
-    "n3341 Postcentral gyrus",
-    "n2934 Supramarginal gyrus",
-    "n3340 Supramarginal gyrus",
-    "n2933 Angular gyrus",
-    "n3339 Angular gyrus",
-    "n2950 Superior temporal gyrus (Lateral part)",
-    "n3356 Superior temporal gyrus (Lateral part)",
-    "n2955 Middle temporal gyrus",
-    "n3361 Middle temporal gyrus",
-    "n2954 Inferior temporal gyrus",
-    "n3360 Inferior temporal gyrus",
-    "n2942 Lateral occipital gyrus (Middle occipital gyrus)",
-    "n3348 Lateral occipital gyrus (Middle occipital gyrus)"
+    "encefalo.glb: cx_fro, cx_par, cx_tem, cx_occ, cx_lim y núcleos profundos"
    ],
-   "accion": "Los huesos del cráneo encajan y luego se separan hacia fuera, cada uno dejando debajo su lóbulo teñido del mismo color.",
-   "camara": "Órbita de 60° desde lateral derecho a oblicuo superior mientras se abre.",
+   "accion": "Los lóbulos toman color suave y se separan; dentro quedan los núcleos profundos.",
+   "camara": "Órbita lateral derecha hacia atrás.",
    "texto": {
     "es": "Cada lóbulo lleva nombre de hueso",
     "en": "Each lobe is named after a bone"
    },
    "rotulos": [
     {
-     "es": "Hueso frontal",
-     "en": "Frontal bone",
-     "pieza": "n4 Frontal bone"
+     "es": "Frontal",
+     "en": "Frontal",
+     "pieza": "cx_fro_d"
     },
     {
-     "es": "Hueso parietal",
-     "en": "Parietal bone",
-     "pieza": "n1 Parietal bone"
+     "es": "Parietal",
+     "en": "Parietal",
+     "pieza": "cx_par_d"
+    },
+    {
+     "es": "Temporal",
+     "en": "Temporal",
+     "pieza": "cx_tem_d"
+    },
+    {
+     "es": "Occipital",
+     "en": "Occipital",
+     "pieza": "cx_occ_d"
     }
    ],
    "datos": [
@@ -126,33 +96,13 @@
    ]
   },
   {
-   "n": 3,
-   "dur_s": 4,
+   "n": 4,
+   "dur_s": 4.6,
    "que_se_ve": [
-    "data/organs.json:cerebro (grupo de 78 piezas)",
-    "n2925 Superior frontal gyrus",
-    "n3331 Superior frontal gyrus",
-    "n2922 Middle frontal gyrus",
-    "n3328 Middle frontal gyrus",
-    "n2924 Precentral gyrus",
-    "n3330 Precentral gyrus",
-    "n2935 Postcentral gyrus",
-    "n3341 Postcentral gyrus",
-    "n2934 Supramarginal gyrus",
-    "n3340 Supramarginal gyrus",
-    "n2933 Angular gyrus",
-    "n3339 Angular gyrus",
-    "n2950 Superior temporal gyrus (Lateral part)",
-    "n3356 Superior temporal gyrus (Lateral part)",
-    "n2955 Middle temporal gyrus",
-    "n3361 Middle temporal gyrus",
-    "n2954 Inferior temporal gyrus",
-    "n3360 Inferior temporal gyrus",
-    "n2942 Lateral occipital gyrus (Middle occipital gyrus)",
-    "n3348 Lateral occipital gyrus (Middle occipital gyrus)"
+    "encefalo.glb: hemisferios y ramas arteriales"
    ],
-   "accion": "Los surcos se oscurecen uno tras otro, marcando los pliegues.",
-   "camara": "Vuelo bajo sobre la corteza, de la frente hacia el vértice.",
+   "accion": "Vuelo rasante sobre giros y surcos con sus arterias.",
+   "camara": "Rasante de delante atrás.",
    "texto": {
     "es": "Los pliegues multiplican la superficie cortical",
     "en": "Folds greatly enlarge the cortical surface"
@@ -166,95 +116,19 @@
    ]
   },
   {
-   "n": 4,
-   "dur_s": 5,
-   "que_se_ve": [
-    "data/organs.json:cerebro (grupo de 78 piezas)",
-    "n2925 Superior frontal gyrus",
-    "n3331 Superior frontal gyrus",
-    "n2922 Middle frontal gyrus",
-    "n3328 Middle frontal gyrus",
-    "n2924 Precentral gyrus",
-    "n3330 Precentral gyrus",
-    "n2935 Postcentral gyrus",
-    "n3341 Postcentral gyrus",
-    "n2934 Supramarginal gyrus",
-    "n3340 Supramarginal gyrus",
-    "n2933 Angular gyrus",
-    "n3339 Angular gyrus",
-    "n2950 Superior temporal gyrus (Lateral part)",
-    "n3356 Superior temporal gyrus (Lateral part)",
-    "n2955 Middle temporal gyrus",
-    "n3361 Middle temporal gyrus",
-    "n2954 Inferior temporal gyrus",
-    "n3360 Inferior temporal gyrus",
-    "n2942 Lateral occipital gyrus (Middle occipital gyrus)",
-    "n3348 Lateral occipital gyrus (Middle occipital gyrus)",
-    "v1 Vía corticoespinal (piramidal) (origen derecho)"
-   ],
-   "accion": "Se enciende el giro precentral derecho y una partícula sale por la vía corticoespinal (v1) hacia el lado izquierdo del cuerpo.",
-   "camara": "Sigue la partícula desde la cima del giro hacia abajo, atravesando la sustancia blanca atenuada hasta el bulbo.",
-   "texto": {
-    "es": "Este giro mueve el lado contrario",
-    "en": "This gyrus moves the opposite side"
-   },
-   "rotulos": [
-    {
-     "es": "Giro precentral",
-     "en": "Precentral gyrus",
-     "pieza": "n3330 Precentral gyrus"
-    }
-   ],
-   "datos": [
-    {
-     "afirmacion": "El giro precentral es el área motora; controla los movimientos voluntarios del lado opuesto",
-     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 1127"
-    }
-   ]
-  },
-  {
    "n": 5,
-   "dur_s": 5,
+   "dur_s": 5.4,
    "que_se_ve": [
-    "data/organs.json:cerebro (grupo de 78 piezas)",
-    "n2925 Superior frontal gyrus",
-    "n3331 Superior frontal gyrus",
-    "n2922 Middle frontal gyrus",
-    "n3328 Middle frontal gyrus",
-    "n2924 Precentral gyrus",
-    "n3330 Precentral gyrus",
-    "n2935 Postcentral gyrus",
-    "n3341 Postcentral gyrus",
-    "n2934 Supramarginal gyrus",
-    "n3340 Supramarginal gyrus",
-    "n2933 Angular gyrus",
-    "n3339 Angular gyrus",
-    "n2950 Superior temporal gyrus (Lateral part)",
-    "n3356 Superior temporal gyrus (Lateral part)",
-    "n2955 Middle temporal gyrus",
-    "n3361 Middle temporal gyrus",
-    "n2954 Inferior temporal gyrus",
-    "n3360 Inferior temporal gyrus",
-    "n2942 Lateral occipital gyrus (Middle occipital gyrus)",
-    "n3348 Lateral occipital gyrus (Middle occipital gyrus)",
-    "n2976 Corpus callosum",
-    "q2 Corpus callosum: genu and forceps minor",
-    "q3 Corpus callosum: body (callosal radiation)",
-    "q4 Corpus callosum: splenium and forceps major"
+    "encefalo.glb: hemisferios, n2976",
+    "data/calloso.glb"
    ],
-   "accion": "Los dos hemisferios se separan lateralmente y quedan unidos por el cuerpo calloso, con sus fibras iluminadas.",
-   "camara": "Desde arriba, desciende a la grieta entre hemisferios mientras se abre.",
+   "accion": "Los hemisferios se apartan y las fibras del cuerpo calloso se estiran entre ellos (recurso visual).",
+   "camara": "Cenital que gira.",
    "texto": {
     "es": "El cuerpo calloso une los hemisferios",
     "en": "The corpus callosum joins both hemispheres"
    },
-   "rotulos": [
-    {
-     "es": "Cuerpo calloso",
-     "en": "Corpus callosum",
-     "pieza": "n2976 Corpus callosum"
-    }
-   ],
+   "rotulos": [],
    "datos": [
     {
      "afirmacion": "Los dos hemisferios están conectados por el cuerpo calloso",
@@ -264,23 +138,12 @@
   },
   {
    "n": 6,
-   "dur_s": 5,
+   "dur_s": 6,
    "que_se_ve": [
-    "n2994 Thalamus",
-    "n2995 Thalamus",
-    "n2963 Hippocampus",
-    "n2964 Hippocampus",
-    "n2979 Fornix",
-    "n2980 Fornix",
-    "n2965 Amygdaloid body",
-    "n2966 Amygdaloid body",
-    "n2984 Lateral ventricle",
-    "n2985 Lateral ventricle",
-    "n3000 Third ventricle",
-    "n3036 Fourth ventricle"
+    "encefalo.glb: hemisferios, sustancia blanca y núcleos"
    ],
-   "accion": "La corteza se vuelve translúcida; aparecen tálamo, hipocampo y fórnix.",
-   "camara": "Atraviesa la corteza y rodea el tálamo, terminando a lo largo del hipocampo.",
+   "accion": "Un corte coronal avanza hasta el tálamo.",
+   "camara": "De tres cuartos a frontal.",
    "texto": {
     "es": "El tálamo: relevo hacia la corteza",
     "en": "Thalamus: relay station to the cortex"
@@ -289,22 +152,13 @@
     {
      "es": "Tálamo",
      "en": "Thalamus",
-     "pieza": "n2994 Thalamus"
-    },
-    {
-     "es": "Hipocampo",
-     "en": "Hippocampus",
-     "pieza": "n2963 Hippocampus"
+     "pieza": "n2994"
     }
    ],
    "datos": [
     {
      "afirmacion": "El tálamo es la gran estación de relevo sensitivo aferente hacia la corteza",
      "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 1129"
-    },
-    {
-     "afirmacion": "El hipocampo es especialmente el organizador de la memoria",
-     "fuente": "Prometheus, Neuroanatomía (PDF del usuario), pág. PDF 349"
     }
    ]
   },
@@ -312,22 +166,37 @@
    "n": 7,
    "dur_s": 5,
    "que_se_ve": [
-    "data/organs.json:cerebelo (grupo de 20 piezas)",
-    "n3293 Tonsil of cerebellum",
-    "n3375 Tonsil of cerebellum",
-    "n3306 Culmen",
-    "n3305 Declive",
-    "n3304 Flocculus",
-    "n3382 Flocculus",
-    "n3022 Midbrain",
-    "n3025 Midbrain",
-    "n3034 Pons",
-    "n3035 Pons",
-    "n3038 Medulla oblongata",
-    "n3418 Medulla oblongata"
+    "data/vias.glb: v1 (ámbar, origen derecho) y v2 (azul, origen izquierdo)",
+    "tronco"
    ],
-   "accion": "El cerebelo se desplaza hacia atrás, separándose del tronco, y vuelve.",
-   "camara": "Gira desde atrás y abajo, acercándose a las láminas del cerebelo.",
+   "accion": "Las dos vías bajan y se cruzan en el bulbo.",
+   "camara": "Frontal, muy cerca, con giro suave.",
+   "texto": {
+    "es": "En el bulbo cambian de lado",
+    "en": "In the medulla they switch sides"
+   },
+   "rotulos": [
+    {
+     "es": "Decusación piramidal",
+     "en": "Pyramidal decussation",
+     "pieza": "v1/v2 en y = 1,550"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La mayoría de las fibras corticoespinales cruza al lado opuesto en la decusación de las pirámides, en el bulbo",
+     "fuente": "Prometheus, Neuroanatomía (PDF del usuario), pág. PDF 473"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "dur_s": 5,
+   "que_se_ve": [
+    "encefalo.glb: cbl y tronco"
+   ],
+   "accion": "El cerebelo se separa del tronco y vuelve.",
+   "camara": "De lateral a posterior.",
    "texto": {
     "es": "El cerebelo: más de la mitad de neuronas",
     "en": "Cerebellum: over half of the brain’s neurons"
@@ -336,7 +205,7 @@
     {
      "es": "Cerebelo",
      "en": "Cerebellum",
-     "pieza": "n3306 Culmen"
+     "pieza": "cbl"
     }
    ],
    "datos": [
@@ -347,53 +216,13 @@
    ]
   },
   {
-   "n": 8,
-   "dur_s": 6,
+   "n": 9,
+   "dur_s": 5.6,
    "que_se_ve": [
-    "n2312 Internal carotid artery",
-    "n2313 Internal carotid artery",
-    "n2336 Vertebral artery",
-    "n2338 Vertebral artery",
-    "n2715 Anterior cerebral artery",
-    "n2717 Anterior cerebral artery",
-    "n2309 Middle cerebral artery (M1-segment)",
-    "n2311 Middle cerebral artery (M1-segment)",
-    "n2329 Posterior cerebral artery",
-    "n2331 Posterior cerebral artery",
-    "n2315 Posterior communicating artery",
-    "n2316 Posterior communicating artery",
-    "n2314 Anterior communicating artery",
-    "n2333 Basilar artery",
-    "n3022 Midbrain",
-    "n3025 Midbrain",
-    "n3034 Pons",
-    "n3035 Pons",
-    "n3038 Medulla oblongata",
-    "n3418 Medulla oblongata",
-    "data/organs.json:cerebro (grupo de 78 piezas)",
-    "n2925 Superior frontal gyrus",
-    "n3331 Superior frontal gyrus",
-    "n2922 Middle frontal gyrus",
-    "n3328 Middle frontal gyrus",
-    "n2924 Precentral gyrus",
-    "n3330 Precentral gyrus",
-    "n2935 Postcentral gyrus",
-    "n3341 Postcentral gyrus",
-    "n2934 Supramarginal gyrus",
-    "n3340 Supramarginal gyrus",
-    "n2933 Angular gyrus",
-    "n3339 Angular gyrus",
-    "n2950 Superior temporal gyrus (Lateral part)",
-    "n3356 Superior temporal gyrus (Lateral part)",
-    "n2955 Middle temporal gyrus",
-    "n3361 Middle temporal gyrus",
-    "n2954 Inferior temporal gyrus",
-    "n3360 Inferior temporal gyrus",
-    "n2942 Lateral occipital gyrus (Middle occipital gyrus)",
-    "n3348 Lateral occipital gyrus (Middle occipital gyrus)"
+    "encefalo.glb: carótidas, vertebrales, basilar, comunicantes y ramas"
    ],
-   "accion": "Las arterias suben, se cierran en anillo en la base y las ramas se extienden sobre la corteza, ya muy tenue.",
-   "camara": "Desde debajo, centrada en el anillo; después se aleja y sube hasta una vista frontal completa.",
+   "accion": "La sangre recorre el anillo y se reparte por las ramas.",
+   "camara": "Desde abajo, se aleja.",
    "texto": {
     "es": "Cuatro arterias forman un anillo debajo",
     "en": "Four arteries form a ring below"
@@ -402,7 +231,7 @@
     {
      "es": "Círculo arterial (Willis)",
      "en": "Circle of Willis",
-     "pieza": "n2314 Anterior communicating artery"
+     "pieza": "n2309 / comunicante posterior"
     }
    ],
    "datos": [
@@ -411,12 +240,30 @@
      "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 1131 y 1187"
     }
    ]
+  },
+  {
+   "n": 10,
+   "dur_s": 6,
+   "que_se_ve": [
+    "encefalo.glb: encéfalo entero con sus arterias"
+   ],
+   "accion": "Cierre con el título.",
+   "camara": "Órbita lenta.",
+   "texto": {
+    "es": "Cerebro",
+    "en": "Brain"
+   },
+   "rotulos": [],
+   "datos": []
   }
  ],
  "revisar": [
-  "«50 g» y «casi 1.300 g» son cifras del Prometheus, aproximadas (lectura del texto del PDF).",
-  "El cerebelo del catálogo está por lóbulos (culmen, declive, flóculo, amígdala): confirmar que el conjunto se ve entero; añadir el resto de piezas cerebelosas.",
-  "Comprobar en pantalla que v1 (origen derecho) cruza en el bulbo hacia el lado izquierdo.",
-  "La flotación y la separación de hemisferios son efectos de cámara, no movimientos reales."
+  "«50 g» y «casi 1.300 g» son cifras aproximadas del Prometheus.",
+  "Texto «En el bulbo cambian de lado»: cruza la mayoría de las fibras, no todas; el modelo solo enseña el haz que cruza.",
+  "La vía v1 (origen derecho) pasa al lado izquierdo a la altura y = 1,55, comprobado con las coordenadas de la malla.",
+  "Espesor de la corteza (2,7 mm) y folias del cerebelo: textura y corte esquemáticos sobre el modelo, no medidos.",
+  "El surco circular de la ínsula se colorea con el lóbulo frontal y el surco lateral queda hueco en el corte coronal (así viene en el modelo).",
+  "El hemisferio izquierdo del modelo es la imagen especular del derecho.",
+  "La separación de huesos, lóbulos y hemisferios es un recurso visual, no un movimiento real."
  ]
 }
