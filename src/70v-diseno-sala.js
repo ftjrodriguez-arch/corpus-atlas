@@ -117,6 +117,8 @@ $('#results').addEventListener('keydown',e=>{const b=e.target.closest('button'),
 const T0=showTab;
 const escena3D=()=>MED.on||WIL.on||PCR.on||VIA.on||ENC.on||VIS.on||CAL.on||COR.on||EXP.on;
 const fuera=()=>{try{return !!escena3D();}catch(e){return false;}};
+/* la línea del eje es amarilla sobre oscuro; sobre claro no se ve: en tinta roja, como su leyenda */
+{const f=()=>{axisLine.material.color.set(html.dataset.theme==='light'?0x96291f:0xffe066);DRAW.force=true;};f();new MutationObserver(f).observe(html,{attributes:true,attributeFilter:['data-theme']});}
 /* la sombra del suelo sobra en las escenas (ojo, encéfalo, corazón…) y en el tema claro se suaviza */
 {const s=scene.getObjectByName('sombraSuelo');if(s)s.onBeforeRender=()=>{s.material.opacity=fuera()?0:html.dataset.theme==='light'?.6:1;};}
 const enPanel=()=>!!DA.h||DA.st==='mov'||DA.st==='est'||(DA.st==='exp'&&DA.ind);

@@ -1581,8 +1581,7 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
   --t3:24,36,46;--f3:220,227,228;--a3:163,52,42;--velo:rgba(196,206,206,.82);--fondo:#dce3e4;--fondo1:#dce3e4;--sup:#fbfcfa;--sup2:#fbfcfa;--inv:#fbfcfa;--ahov:#86251c;--g1:#22303b;--g2:#2c3b46;--g3:#36454f;--g4:#46555f;--g5:#51606a;--g6:#7a878e;--eje:#96291f;--mini:#cbd4d5;--escena:#dce3e4;
   --f-ui:'Spectral',Georgia,'Times New Roman',serif;--f-display:'Spectral',Georgia,serif;font-size-adjust:.5;color-scheme:light;
   /* línea de tinta bajo la barra y al lado del panel, como en una lámina */
-  & #daBar{background:var(--fondo);padding:0;margin:0 32px;height:calc(var(--barra) - 6px);border-bottom:1px solid var(--ink)}
-  & [data-da=ini] #daBar,& [data-da=exp]:not(.da-pan) #daBar{background:none}
+  & #daBar{background:var(--fondo);height:calc(var(--barra) - 6px);padding:0 32px;border-bottom:1px solid var(--ink)}
   & #daBar .da-marca{font-weight:600;font-size:18px}
   & #daBar nav [aria-current]{color:var(--rot);font-style:italic}& #daBar nav [aria-current]:after{display:none}
   & #panel{border-right:1px solid var(--ink)!important;background:var(--fondo)!important}
@@ -1599,7 +1598,7 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
   /* colores claros fijos de la app que aquí no se leerían */
   & :is(.phymicro,.amicro) *{color:var(--rot)!important}
   & .leads path:not(.hl){stroke:rgba(24,36,46,.6)}& .leads circle:not(.hl){fill:#18242e;stroke:#fbfcfa}& .leads path.hl{stroke:#96291f}& .leads circle.hl{fill:#96291f;stroke:#fbfcfa}
-  & #goniSvg .g-disk{fill:rgba(24,36,46,.07);stroke:rgba(24,36,46,.6)}& #goniSvg .g-tick{stroke:rgba(24,36,46,.65)}& #goniSvg .g-fix{stroke:#18242e}& #goniSvg .g-mov{stroke:#0f766e}
+  & #goniSvg .g-disk{fill:rgba(24,36,46,.07);stroke:rgba(24,36,46,.6)}& #goniSvg .g-tick{stroke:rgba(24,36,46,.65)}& #goniSvg .g-fix{stroke:#18242e}& #goniSvg .g-mov{stroke:#0f766e} #goniSvg .g-mov{stroke:#0f766e}& #goniSvg .g-val{fill:#18242e;stroke:#fbfcfa}
   & .pbody :is([style*="#f0a040"],[style*="#ff8a6b"],[style*="240, 160, 64"],[style*="255, 138, 107"]){color:#8a3f00!important}
   /* escenas sobre el cuerpo: leyenda y rótulos en tinta; las escenas al microscopio y los tráileres siguen a oscuras, como una pantalla */
   & #stage :is(.wleg summary,.wlgs,.wlg){color:var(--ink)!important}
@@ -1607,12 +1606,14 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
   & :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame):not(.min){background:#0a0d10!important}& :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame):not(.min) .btn{background:rgba(241,239,233,.14)!important;color:#f1efe9!important}
   & .gaitBar span{opacity:.85}& .gaitBar span[aria-current=true]{opacity:1}
   & #cteBox .small.muted{opacity:1!important}
+  & .pinsvg line{stroke:var(--pin,rgba(24,36,46,.75))}
+  & .asiaRow b[style*="2dd4bf"]{color:#0b5f56!important}& .asiaRow b[style*="fbbf24"]{color:#6d4a00!important}& .asiaRow b[style*="fb923c"]{color:#8a3a08!important}& .asiaRow b[style*="e23fbf"]{color:#8c1a74!important}
   & .gm .ty.exc{color:#8a3f00;border-color:#8a3f00}
   & :is(.link,.pbody a){color:var(--rot)!important}
   & #phySub{background:rgba(251,252,250,.94)!important;color:var(--ink)!important;text-shadow:none!important}
   @media (min-width:880px){& .da-ecoe .ecoebox{border-right:1px solid var(--ink)!important}}
   @media (max-width:879px){
-    & #daBar{margin:0;padding:0 6px 0 18px;height:var(--barra);background:var(--fondo)!important}
+    & #daBar{padding:0 6px 0 18px;height:var(--barra);background:var(--fondo)!important}
     & #daBar nav{border-top:1px solid var(--ink)}
     & #panel{border-right:0!important;border-top:1px solid var(--ink)!important}
     & [data-da=fic] #panel{top:auto!important;padding-top:18px}
@@ -14195,7 +14196,7 @@ const GONI={on:false,x:0,y:0,a0:-90,a1:-30,L0:130,L1:130,sc:'sup',quiz:null};
   const romOk=()=>currentTab==='mov'&&!(typeof CT!=='undefined'&&CT.on)&&!(typeof SQ!=='undefined'&&SQ.on)&&!(typeof gait!=='undefined'&&gait.on)&&curM&&(curM.u||'°')==='°';
   function panel(){if(!GONI.on){box.hidden=true;return;}box.hidden=false;
     box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:6px"><b>${TL('Goniómetro','Goniometer','Goniômetro')} <span id="goniRead" class="mono">${reading()}°</span></b><button class="btn" id="goniX" aria-label="${TL('Cerrar','Close','Fechar')}">✕</button></div>
-      <p class="small muted" id="goniHelp" style="margin:2px 0 4px"${GONI.moved?' hidden':''}>${TL('Arrastra el círculo central hasta la articulación (fulcro) y cada extremo a lo largo de su segmento: brazo fijo (blanco) y brazo móvil (verde).','Drag the centre circle onto the joint (fulcrum) and each end along its segment: stationary arm (white) and moving arm (green).','Arraste o círculo central até a articulação (fulcro) e cada extremo ao longo do seu segmento: braço fixo (branco) e braço móvel (verde).')}</p>
+      <p class="small muted" id="goniHelp" style="margin:2px 0 4px"${GONI.moved?' hidden':''}>${TL('Arrastra el círculo central hasta la articulación (fulcro) y cada extremo a lo largo de su segmento: brazo fijo y brazo móvil (verde).','Drag the centre circle onto the joint (fulcrum) and each end along its segment: stationary arm and moving arm (green).','Arraste o círculo central até a articulação (fulcro) e cada extremo ao longo do seu segmento: braço fixo e braço móvel (verde).')}</p>
       <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="goniSc" title="${TL('Cambiar la escala de lectura','Switch reading scale','Trocar a escala de leitura')}">${GONI.sc==='sup'?TL('0° = brazos juntos','0° = arms together','0° = braços juntos'):TL('0° = brazos en línea','0° = arms in line','0° = braços em linha')}</button>
       ${romOk()&&curJ.id==='codo'?`<p class="small muted" style="margin:4px 0">${esc(codoAviso())}</p>`:''}${(typeof ECOE==='undefined'||!ECOE.on)?`<button class="btn" id="goniView">${TL('Mirar el plano de frente','Face the plane','Olhar o plano de frente')}</button><button class="btn pri" id="goniChk">${TL('Comprobar','Check','Conferir')}</button>`:''}</div>
       <p class="small" id="goniMsg" style="margin:4px 0 0"></p>`;
@@ -18549,6 +18550,8 @@ $('#results').addEventListener('keydown',e=>{const b=e.target.closest('button'),
 const T0=showTab;
 const escena3D=()=>MED.on||WIL.on||PCR.on||VIA.on||ENC.on||VIS.on||CAL.on||COR.on||EXP.on;
 const fuera=()=>{try{return !!escena3D();}catch(e){return false;}};
+/* la línea del eje es amarilla sobre oscuro; sobre claro no se ve: en tinta roja, como su leyenda */
+{const f=()=>{axisLine.material.color.set(html.dataset.theme==='light'?0x96291f:0xffe066);DRAW.force=true;};f();new MutationObserver(f).observe(html,{attributes:true,attributeFilter:['data-theme']});}
 /* la sombra del suelo sobra en las escenas (ojo, encéfalo, corazón…) y en el tema claro se suaviza */
 {const s=scene.getObjectByName('sombraSuelo');if(s)s.onBeforeRender=()=>{s.material.opacity=fuera()?0:html.dataset.theme==='light'?.6:1;};}
 const enPanel=()=>!!DA.h||DA.st==='mov'||DA.st==='est'||(DA.st==='exp'&&DA.ind);
