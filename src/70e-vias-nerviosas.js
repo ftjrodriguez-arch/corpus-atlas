@@ -3,7 +3,7 @@
    puntos medidos en las mallas del atlas) por vía y lado de origen, y la cápsula interna como lámina. El tramo medular de cada vía son los tractos m5–m36 de la médula por niveles (70b).
    El corte es el de siempre (sectLocal → clipArr + tapa); la ventana 2D se calcula de las mismas mallas. Cada vértice de un haz lleva en UV0 (parámetro en el sentido de la conducción, rama):
    con él se apaga «lo que queda más allá de la lesión» y se anima el pulso (velocidad didáctica, no fisiológica). Citas: PRO = Prometheus (página impresa). Todo el contenido clínico:
-   pendiente de revisión profesional; «[sin confirmar]» = sin cita en los libros del usuario. ───── */
+   pendiente de revisión profesional; «[sin confirmar]» = sin cita en los libros consultados. ───── */
 var VIA={on:false,p:null,d:null,geo:null,ids:[],g:'cs',lv:'cap',les:null,r:4,lado:'D',sw:0,saved:null,lab:[],cv:null,M:null,pulso:1,t0:0,ctx:null,preset:'',anim:0};
 const VIA_GC=[107,114,128];
 /* grupos: claves de vías de vias.json, color del grupo, sentido de la conducción y altura (mm) del nivel «corteza» */

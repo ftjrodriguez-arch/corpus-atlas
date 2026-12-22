@@ -202,13 +202,29 @@ function asiaCompute(){const A=asiaAxes();if(!A)return null;const skin=meshes.fi
     for(const P of ASIA_PTS){const [lv,,bn]=P;if(bn&&bn.mix){const a=R[bn.mix[0]],b=R[bn.mix[1]];if(a&&b){const p=a.clone().lerp(b,bn.mix[2]);R[lv]=front(p.y,p);if(lv==='L1'){R[lv]=onSkin(a.clone().lerp(b,.5),new V3(0,0,A.ant));}}}}}
   return out;}
 function asiaClear(){ASIA.g.clear();removeLabels('lm');for(const m of (ASIA.marks||[])){m.userData.sq=false;m.userData.hint=false;refreshState(m);}ASIA.marks=[];for(const P of (ASIA.pins||[]))removePin(P);ASIA.pins=[];}
+/* un punto suelto: la cámara mira hacia él por la cara en la que está (el talón, desde fuera; el hueco poplíteo, desde atrás…), con el
+   menor desvío posible para que no quede delante otra parte del cuerpo. No depende de cómo estuviera girado el modelo */
+const asiaDir=(th,ph)=>new V3(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th));
+/* parte libre (0–1) de un disco de 1,5 cm alrededor del punto, visto desde esa dirección */
+function asiaLibre(p,d,skin){const ry=new THREE.Raycaster(),u=new V3().crossVectors(Math.abs(d.y)>.95?new V3(0,0,1):new V3(0,1,0),d).normalize(),v=new V3().crossVectors(d,u);let n=0;
+  /* un punto calculado algo por dentro de la piel (cara interna del muslo, glúteo, axila) se mira desde la superficie que lo cubre */
+  ry.set(p.clone().addScaledVector(d,.08),d.clone().negate());ry.far=.078;const c=ry.intersectObjects(skin,false);if(c.length)p=c[c.length-1].point;
+  for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){ry.set(p.clone().addScaledVector(d,a||b?.02:.006).addScaledVector(u,a*.015).addScaledVector(v,b*.015),d);ry.far=1.6;const h=ry.intersectObjects(skin,false).length>0;if(h&&!a&&!b)return 0;if(!h)n++;}return n/5;}
+function asiaVista(lv){const A=asiaAxes(),P=ASIA_PTS.find(p=>p[0]===lv),R=ASIA.pts.derecho[lv]||ASIA.pts.izquierdo[lv];if(!A||!P||!R)return null;
+  const S0=ASIA.pts.derecho[lv]?A.right:-A.right,ds=lv==='T2'?/* axila, con el brazo caído */['ant']:lv==='S4-5'?['post','inf']:typeof P[2]==='string'?P[4]:['ant'],w=new V3();for(const n of ds)if(n==='ant')w.z+=A.ant;else if(n==='post')w.z-=A.ant;else if(n==='sup')w.y+=1;else if(n==='inf')w.y-=1;else w.x+=n==='lat'?S0:-S0;w.normalize();
+  const skin=meshes.filter(m=>/^piel/.test(BS(m.userData.sys))&&sexOk(m.userData.sys)&&m.visible),C=[];for(const ph of [1.45,1.15,.85,.55,1.75,2.05])for(let i=0;i<24;i++){const th=i*Math.PI/12,d=asiaDir(th,ph);C.push({th,ph,d,k:d.dot(w)-.12*Math.abs(ph-1.45)});}
+  C.sort((a,b)=>b.k-a.k);let me=null;for(const c of C.slice(0,60)){const l=asiaLibre(R,c.d,skin);if(l>=1){me=c;c.l=l;break;}}
+  if(!me)for(const c of C.slice(0,60)){c.l=asiaLibre(R,c.d,skin);if(!me||c.l*1.5+c.k>me.l*1.5+me.k)me=c;}
+  /* el otro lado solo se enseña si se ve igual de bien desde ahí */
+  const o=ASIA.pts.izquierdo[lv],los2=!!(ASIA.pts.derecho[lv]&&o&&Math.abs(w.x)<.3&&Math.abs(o.x-R.x)<.5&&asiaLibre(o,me.d,skin)>=.8);return {th:me.th,ph:me.ph,l:me.l,cara:me.d.dot(w),dos:los2};}
 async function asiaShowPts(only,quiz){asiaClear();resetActivity();
   const ks=k=>Object.keys(SYS).find(x=>BS(x)===k&&sexOk(x));const kp=ks('piel');if(kp){SYS[kp].on=true;if(SYS[kp].state!=='loaded')await loadSys(kp);SYS[kp].op=0.55;}const ko=ks('oseo');if(ko){SYS[ko].on=true;if(SYS[ko].state!=='loaded')await loadSys(ko);}
   const km=ks('muscular');if(km)SYS[km].on=false;applySystems();renderSysList();try{syncAllMats();}catch(_){}
-  if(!ASIA.pts)ASIA.pts=asiaCompute();if(!ASIA.pts)return;const box=new THREE.Box3();
-  for(const side of ['derecho','izquierdo'])for(const [lv,txt] of ASIA_PTS){const p=ASIA.pts[side][lv];if(!p||(only&&only!==lv))continue;
+  if(!ASIA.pts)ASIA.pts=asiaCompute();if(!ASIA.pts)return;const box=new THREE.Box3(),V=only?asiaVista(only):null;ASIA.vista=V;
+  for(const side of ['derecho','izquierdo'])for(const [lv,txt] of ASIA_PTS){const p=ASIA.pts[side][lv];if(!p||(only&&only!==lv)||V&&!V.dos&&side==='izquierdo'&&ASIA.pts.derecho[lv])continue;
     const s=new THREE.Mesh(new THREE.SphereGeometry(only?0.008:0.0055,14,10),new THREE.MeshBasicMaterial({color:asiaCol(lv),depthTest:false,transparent:true}));s.position.copy(p);s.renderOrder=33;ASIA.g.add(s);box.expandByPoint(p);
     if(!quiz&&(only||side==='derecho'||lv==='S4-5')){const L=addLabel(lv,()=>p,'','lm');L.on=true;L.pos=p;}}
+  if(V){orb.T.th=orb.th+Math.atan2(Math.sin(V.th-orb.th),Math.cos(V.th-orb.th));orb.T.ph=V.ph;}
   if(only&&!box.isEmpty())focusOn(box.getCenter(new V3()),/* los dos lados caben a lo ancho (en teléfono se cortaban) */Math.max(.55,(box.max.x-box.min.x+.05)*1.1/(2*Math.tan(camera.fov*Math.PI/360)*camera.aspect)));else{setView('ant');}
   if(isPhone())setSheet('peek');}
 async function asiaShowMus(list,how,quiz){asiaClear();resetActivity();const ks=k=>Object.keys(SYS).find(x=>BS(x)===k&&sexOk(x));

@@ -3,7 +3,7 @@
    No hay mallas nuevas: se usan las piezas del catálogo (nervios n3046–n3099, núcleos n3011–n3043 y n3406–n3419, tronco, huesos de la base del cráneo y los músculos y órganos del territorio).
    Los orificios del cráneo no son piezas: su rótulo se ancla en el vértice del propio nervio más cercano al punto medido en el modelo (PCR_FO), dentro del hueso.
    Citas: PRO = Prometheus (página impresa), SNE = Snell (pág. PDF), GRA = Gray (página impresa; tabla «Lesiones de los nervios craneales», p. 901), LAT = Latarjet (pág. del archivo, OCR).
-   «[sin confirmar]» = sin cita legible en los libros del usuario. Todo el contenido clínico: pendiente de revisión profesional. ───── */
+   «[sin confirmar]» = sin cita legible en los libros consultados. Todo el contenido clínico: pendiente de revisión profesional. ───── */
 var PCR={on:false,k:1,lado:'der',vis:'inf',nuc:true,expl:false,les:-1,saved:null,lab:[],R:null,min:false,init:false,p:null,anc:{}};
 const PT=(es,en)=>LANG==='es'?es:en;
 /* color por componente (nervio); núcleo y territorio comparten color entre pares; gris = lo que deja de funcionar con la lesión */

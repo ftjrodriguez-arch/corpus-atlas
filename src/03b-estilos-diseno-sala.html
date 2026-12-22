@@ -210,7 +210,6 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
   & #daAv{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:18px;width:max-content;max-width:calc(100vw - 32px);display:flex;flex-direction:column-reverse;align-items:center;gap:8px;pointer-events:none}
   & #daAv > *{position:static!important;transform:none!important;margin:0!important;max-width:100%!important;pointer-events:auto}& #daAv > [hidden]{display:none!important}
   & #daAv > :is(.loader,#daPrep){box-sizing:border-box;border:0!important;border-radius:4px!important;background:#1c2227!important;color:var(--ink)!important;font:500 14.5px/1.4 var(--f-ui)!important;padding:10px 16px!important;text-align:center}& #daAv > .loader{width:280px!important}& .loader .bar{height:2px!important}
-  & #stage canvas{transition:opacity .25s}& .da-prep #stage canvas{opacity:.3}
   @media (prefers-reduced-motion:reduce){& #stage canvas{transition:none}}
   & #progBox b{font-size:12px!important}
   & .gloTop{flex-direction:column!important}& .gloTop :is(input,select){flex:none!important;width:100%!important;max-width:none!important;box-sizing:border-box}
@@ -279,8 +278,9 @@ try{const q=(/[?&]diseno=(\w+)/.exec(location.search)||[])[1];if((q?q==='a':JSON
     & #daBar nav [aria-current]{color:var(--rot)}& #daBar nav [aria-current]:after{top:0;bottom:auto;left:28%;right:28%}
     & #daIni{left:20px;right:20px;width:auto;bottom:88px}& #daIni h1{font-size:42px}& #daIni div{margin-top:22px}& #daIni button{padding:0 18px!important}
     & [data-da=ini] #stage:after{display:block!important;content:''!important;position:absolute;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:50%!important;background:linear-gradient(transparent,#0a0d10 64%)!important;pointer-events:none;z-index:1}
-    & #daCapas{right:20px;top:84px;bottom:130px;width:180px}& .da-rail li{opacity:0;font-size:14.5px}& .da-rail li:first-child,& .da-rail li:last-child{opacity:1;font-size:13px}& .da-rail li[data-on]{opacity:1;font-size:16px;text-shadow:0 1px 8px #000,0 0 3px #000}
+    & #daCapas{right:20px;top:104px;bottom:130px;width:180px}& .da-rail li{opacity:0;font-size:14.5px}& .da-rail li:first-child,& .da-rail li:last-child{opacity:1;font-size:13px}& .da-rail li[data-on]{opacity:1;position:fixed;right:20px;top:66px;font-size:15px}
     & .da-pan #daCapas{display:none!important}
+    & .da-prep #daAv{left:14px!important;transform:none!important;align-items:flex-start!important}& .da-prep #daAv > #daPrep{width:94px;padding:0!important;background:none!important;text-align:left;font-size:13px!important;line-height:1.35!important}
     & #daTira{left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));flex-direction:row;justify-content:space-around;padding:0 10px}& #daTira button{min-height:48px;font-size:14.5px;padding:0 8px}
     & #daVis{right:8px;left:auto;top:56px;max-height:calc(100dvh - 130px)}& #daVis button{min-height:44px}
     & #daBus{padding:0}& #daBus>div{height:100%;border-radius:0;display:flex;flex-direction:column}& #results{max-height:calc(100dvh - 64px)!important}
