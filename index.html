@@ -14144,13 +14144,13 @@ const ASIA={on:false,mode:'derm',sel:null,g:new THREE.Group(),pts:null};scene.ad
 const ASIA_PTS=[
  ['C2',['Al menos 1 cm lateral a la protuberancia occipital externa','At least 1 cm lateral to the external occipital protuberance','Pelo menos 1 cm lateral à protuberância occipital externa'],'Occipital bone',[.62,.35,0],['post']],
  ['C3',['Fosa supraclavicular, en la línea medioclavicular','Supraclavicular fossa, at the midclavicular line','Fossa supraclavicular, na linha hemiclavicular'],'Clavicle',[.5,1,.35],['sup','ant']],
- ['C4',['Sobre la articulación acromioclavicular','Over the acromioclavicular joint','Sobre a articulação acromioclavicular'],'Clavicle',[.97,1,.45],['sup']],
+ ['C4',['Sobre la articulación acromioclavicular','Over the acromioclavicular joint','Sobre a articulação acromioclavicular'],'Clavicle',[.5,1,.5],['sup'],0,2],
  ['C5',['Cara lateral de la fosa antecubital, justo por encima del pliegue del codo','Lateral antecubital fossa, just proximal to the elbow crease','Face lateral da fossa cubital, logo acima da prega do cotovelo'],'Humerus',[.95,.1,.65],['lat','ant']],
  ['C6',['Cara dorsal de la falange proximal del pulgar','Dorsal surface of the proximal phalanx of the thumb','Face dorsal da falange proximal do polegar'],'Proximal phalanx of first finger of hand',[.5,.5,.5],['lat','post']],
  ['C7',['Cara dorsal de la falange proximal del dedo medio','Dorsal surface of the proximal phalanx of the middle finger','Face dorsal da falange proximal do dedo médio'],'Proximal phalanx of third finger of hand',[.5,.5,.5],['post']],
  ['C8',['Cara dorsal de la falange proximal del meñique','Dorsal surface of the proximal phalanx of the little finger','Face dorsal da falange proximal do dedo mínimo'],'Proximal phalanx of fifth finger of hand',[.5,.5,.5],['post','med']],
  ['T1',['Cara medial de la fosa antecubital, justo por encima del epicóndilo medial','Medial antecubital fossa, just proximal to the medial epicondyle','Face medial da fossa cubital, logo acima do epicôndilo medial'],'Humerus',[.05,.12,.6],['med','ant'],0,1],
- ['T2',['Vértice de la axila','Apex of the axilla','Ápice da axila'],'Humerus',[-.15,.8,.5],['inf']],
+ ['T2',['Vértice de la axila','Apex of the axilla','Ápice da axila'],{ax:1}],
  ['T3',['Tercer espacio intercostal, línea medioclavicular','Third intercostal space, midclavicular line','Terceiro espaço intercostal, linha hemiclavicular'],{ic:3}],
  ['T4',['Cuarto espacio intercostal (línea del pezón), línea medioclavicular','Fourth intercostal space (nipple line), midclavicular line','Quarto espaço intercostal (linha do mamilo), linha hemiclavicular'],{ic:4}],
  ['T5',['Quinto espacio intercostal, línea medioclavicular','Fifth intercostal space, midclavicular line','Quinto espaço intercostal, linha hemiclavicular'],{ic:5}],
@@ -14162,14 +14162,14 @@ const ASIA_PTS=[
  ['T11',['Línea medioclavicular, a mitad de camino entre T10 y T12','Midclavicular line, halfway between T10 and T12','Linha hemiclavicular, a meio caminho entre T10 e T12'],{mix:['T10','T12',.5]}],
  ['T12',['Punto medio del ligamento inguinal','Midpoint of the inguinal ligament','Ponto médio do ligamento inguinal'],'Inguinal ligament',[.5,.5,1],['ant']],
  ['L1',['A mitad de camino entre T12 y L2','Halfway between T12 and L2','A meio caminho entre T12 e L2'],{mix:['T12','L2',.5]}],
- ['L2',['Cara anteromedial del muslo, a mitad de camino entre T12 y el cóndilo femoral medial','Anteromedial thigh, halfway between T12 and the medial femoral condyle','Face anteromedial da coxa, a meio caminho entre T12 e o côndilo femoral medial'],'Femur',[.35,.58,1],['ant','med']],
+ ['L2',['Cara anteromedial del muslo, a mitad de camino entre T12 y el cóndilo femoral medial','Anteromedial thigh, halfway between T12 and the medial femoral condyle','Face anteromedial da coxa, a meio caminho entre T12 e o côndilo femoral medial'],'Femur',[.35,.58,1],['ant','med'],0,0,.12],
  ['L3',['Cóndilo femoral medial, por encima de la rodilla','Medial femoral condyle, above the knee','Côndilo femoral medial, acima do joelho'],'Femur',[0,.07,.55],['med']],
  ['L4',['Maléolo medial','Medial malleolus','Maléolo medial'],'Tibia',[0,.02,.5],['med']],
  ['L5',['Dorso del pie, en la tercera articulación metatarsofalángica','Dorsum of the foot at the third metatarsophalangeal joint','Dorso do pé, na terceira articulação metatarsofalângica'],'Third metatarsal bone',[.5,.8,.95],['sup']],
  ['S1',['Cara lateral del talón','Lateral heel','Face lateral do calcanhar'],'Calcaneus',[1,.45,.25],['lat']],
  ['S2',['Línea media de la fosa poplítea','Midline of the popliteal fossa','Linha média da fossa poplítea'],'Femur',[.5,.04,0],['post'],0,1],
- ['S3',['Tuberosidad isquiática o pliegue infraglúteo','Ischial tuberosity or infragluteal fold','Tuberosidade isquiática ou prega infraglútea'],'Hip bone',[.4,.04,.25],['post','inf']],
- ['S4-5',['Zona perianal, a menos de 1 cm de la unión mucocutánea (punto único)','Perianal area, less than 1 cm lateral to the mucocutaneous junction (single point)','Região perianal, a menos de 1 cm da junção mucocutânea (ponto único)'],'Coccyx',[.5,0,.6],['inf'],1]];
+ ['S3',['Tuberosidad isquiática o pliegue infraglúteo','Ischial tuberosity or infragluteal fold','Tuberosidade isquiática ou prega infraglútea'],'Hip bone',[.4,.04,.25],['post','inf'],0,0,.14],
+ ['S4-5',['Zona perianal, a menos de 1 cm de la unión mucocutánea (punto único)','Perianal area, less than 1 cm lateral to the mucocutaneous junction (single point)','Região perianal, a menos de 1 cm da junção mucocutânea (ponto único)'],'Coccyx',[.8,0,.6],['inf'],1,0,.12]];
 const ASIA_MUS=[
  ['C5',['Flexores del codo','Elbow flexors','Flexores do cotovelo'],['Biceps brachii muscle','Long head of biceps brachii','Short head of biceps brachii','Brachialis muscle']],
  ['C6',['Extensores de la muñeca','Wrist extensors','Extensores do punho'],['Extensor carpi radialis longus','Extensor carpi radialis brevis']],
@@ -14195,6 +14195,10 @@ function asiaBox(en,side){const m=asiaMesh(en,side);if(!m)return null;m.updateMa
 function asiaCorte(en,side,b,fy){const m=asiaMesh(en,side),a=m&&m.geometry.attributes.position;if(!a)return b;const h=b.max.y-b.min.y,y=b.min.y+h*fy,c=new THREE.Box3(),v=new V3();
   for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);if(Math.abs(v.y-y)<=h*.02)c.expandByPoint(v);}
   if(c.isEmpty())return b;c.min.y=b.min.y;c.max.y=b.max.y;return c;}
+/* C4: extremo acromial de la clavícula (el 6 % más lateral); en la caja del hueso entero, la mitad anteroposterior queda por delante de la articulación */
+function asiaPunta(en,side,b,lat){const m=asiaMesh(en,side),a=m&&m.geometry.attributes.position;if(!a)return b;const w=b.max.x-b.min.x,c=new THREE.Box3(),v=new V3();
+  for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);if((lat>0?b.max.x-v.x:v.x-b.min.x)<=w*.06)c.expandByPoint(v);}
+  return c.isEmpty()?b:c;}
 function asiaAxes(){const x=asiaBox('Xiphoid process'),c=asiaBox('Coccyx'),h=asiaBox('Humerus','derecho');if(!x||!c||!h)return null;
   return {ant:Math.sign(x.getCenter(new V3()).z-c.getCenter(new V3()).z)||1,right:Math.sign(h.getCenter(new V3()).x)||-1};}
 function asiaCompute(){const A=asiaAxes();if(!A)return null;const skin=meshes.filter(m=>/^piel/.test(BS(m.userData.sys))&&sexOk(m.userData.sys)&&m.visible);
@@ -14207,12 +14211,17 @@ function asiaCompute(){const A=asiaAxes();if(!A)return null;const skin=meshes.fi
     m.updateMatrixWorld(true);for(let i=0;i<a.count;i+=3){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);if(Math.abs(v.x-x0)<0.015&&(!best||v.z*A.ant>best.z*A.ant))best=v.clone();}return best?best.y:null;};
   for(const side of ['derecho','izquierdo']){const lat=side==='derecho'?A.right:-A.right;const R=out[side]={};
     const front=(y,fb)=>{const x0=mcl(side);const d=new V3(0,0,A.ant);const p=fb||new V3(x0,y,0.1*A.ant);ray.set(new V3(x0,y,A.ant*0.5),new V3(0,0,-A.ant));ray.far=1;const h=(skin.length?ray.intersectObjects(skin,false):[]).filter(x=>x.point.z*A.ant>0.02);return h.length?h[0].point.clone().addScaledVector(d,0.002):p;};
-    for(const P of ASIA_PTS){const [lv,,bn,f,dirs,single,corte]=P;if(single&&side==='izquierdo')continue;
-      if(typeof bn==='string'){const sd=asiaMesh(bn,side)?side:null;let b=asiaBox(bn,sd);if(!b)continue;if(corte)b=asiaCorte(bn,sd,b,f[1]);const mn=b.min,mx=b.max;
+    for(const P of ASIA_PTS){const [lv,,bn,f,dirs,single,corte,lejos]=P;if(single&&side==='izquierdo')continue;
+      if(typeof bn==='string'){const sd=asiaMesh(bn,side)?side:null;let b=asiaBox(bn,sd);if(!b)continue;if(corte===2)b=asiaPunta(bn,sd,b,lat);else if(corte)b=asiaCorte(bn,sd,b,f[1]);const mn=b.min,mx=b.max;
         const fx=lat>0?f[0]:1-f[0],fz=A.ant>0?f[2]:1-f[2];const p=new V3(mn.x+(mx.x-mn.x)*fx,mn.y+(mx.y-mn.y)*f[1],mn.z+(mx.z-mn.z)*fz);
-        if(f[0]<0)p.x=(lat>0?mn.x:mx.x)-lat*0.025;R[lv]=onSkin(p,dirV(dirs,lat),dirs.includes('med')?0.03:0.07);}
+        if(f[0]<0)p.x=(lat>0?mn.x:mx.x)-lat*0.025;R[lv]=onSkin(p,dirV(dirs,lat),lejos||(dirs.includes('med')?0.03:0.07));}
+      else if(bn.ax){/* T2, vértice de la axila: desde el hueco entre el brazo y el tronco, el punto más alto de la piel que cierra ese hueco */
+        const h=asiaBox('Humerus',side);if(!h||!skin.length)continue;const H=h.max.y-h.min.y,xc=lat>0?h.min.x:h.max.x,zc=(h.min.z+h.max.z)/2,y0=h.min.y+H*.3,n=new V3();let q=null;
+        for(let i=-6;i<=12;i++)for(let k=-4;k<=4;k++){ray.set(new V3(xc+lat*i*.005,y0,zc+k*.008),new V3(0,1,0));ray.far=H*.75;const t=ray.intersectObjects(skin,false)[0];if(!t)continue;
+          n.copy(t.face.normal).transformDirection(t.object.matrixWorld);if(n.y<-.2&&(!q||t.point.y>q.y))q=t.point.clone();}
+        if(q)R[lv]=q.add(new V3(0,-.002,0));}
       else if(bn.ic){const a=ribY(bn.ic,side),b=ribY(bn.ic+1,side);if(a!=null&&b!=null)R[lv]=front((a+b)/2);}
-      else if(bn.lv==='xif'){const b=asiaBox('Xiphoid process');if(b){let y=b.getCenter(new V3()).y;if(R.T5)y=Math.min(y,R.T5.y-0.03);R[lv]=front(y);}}
+      else if(bn.lv==='xif'){const b=asiaBox('Xiphoid process');if(b){let y=b.getCenter(new V3()).y;if(R.T5)y=Math.min(y,R.T5.y-0.015);R[lv]=front(y);}}
       else if(bn.lv==='umb'){const b=asiaBox('Hip bone',side);if(b)R[lv]=front(b.max.y+0.025);}}
     for(const P of ASIA_PTS){const [lv,,bn]=P;if(bn&&bn.mix){const a=R[bn.mix[0]],b=R[bn.mix[1]];if(a&&b){const p=a.clone().lerp(b,bn.mix[2]);R[lv]=front(p.y,p);if(lv==='L1'){R[lv]=onSkin(a.clone().lerp(b,.5),new V3(0,0,A.ant));}}}}}
   return out;}
