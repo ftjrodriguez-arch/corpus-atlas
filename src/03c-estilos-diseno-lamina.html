@@ -1,0 +1,48 @@
+<style id="disLamina">
+/* ◆ diseño «Lámina»: el tema claro (propuesta B). Mismo armazón que Sala: solo redefine los colores (tokens de 03b), la letra y las líneas finas de tinta */
+:is(html.da[data-theme="light"],#da#da#da#da){
+  --bg:#dce3e4;--panel:#dce3e4;--panel2:#fbfcfa;--ink:#18242e;--muted:#46555f;--line:rgba(24,36,46,.22);
+  --accent:#a3342a;--accent-ink:#ffffff;--accent-soft:rgba(163,52,42,.13);--acc:#a3342a;--stage:#dce3e4;--stage2:#dce3e4;--chip:rgba(251,252,250,.92);--glass:rgba(251,252,250,.94);--soft:rgba(24,36,46,.07);--soft2:rgba(24,36,46,.13);
+  --rot:#96291f;--ok:#14663a;--bad:#b01e1e;
+  --t3:24,36,46;--f3:220,227,228;--a3:163,52,42;--velo:rgba(196,206,206,.82);--fondo:#dce3e4;--fondo1:#dce3e4;--sup:#fbfcfa;--sup2:#fbfcfa;--inv:#fbfcfa;--ahov:#86251c;--g1:#22303b;--g2:#2c3b46;--g3:#36454f;--g4:#46555f;--g5:#51606a;--g6:#7a878e;--eje:#96291f;--mini:#cbd4d5;--escena:#dce3e4;
+  --f-ui:'Spectral',Georgia,'Times New Roman',serif;--f-display:'Spectral',Georgia,serif;font-size-adjust:.5;color-scheme:light;
+  /* línea de tinta bajo la barra y al lado del panel, como en una lámina */
+  & #daBar{background:var(--fondo);padding:0;margin:0 32px;height:calc(var(--barra) - 6px);border-bottom:1px solid var(--ink)}
+  & [data-da=ini] #daBar,& [data-da=exp]:not(.da-pan) #daBar{background:none}
+  & #daBar .da-marca{font-weight:600;font-size:18px}
+  & #daBar nav [aria-current]{color:var(--rot);font-style:italic}& #daBar nav [aria-current]:after{display:none}
+  & #panel{border-right:1px solid var(--ink)!important;background:var(--fondo)!important}
+  & [data-da=fic] #panel{top:var(--barra)!important;background:var(--fondo)!important;padding-top:30px}
+  & #daIni h1{font-weight:500;letter-spacing:-.015em}
+  & #daCab h2,& #infoBox h2,& #xplP .xplt b{font-weight:500!important;letter-spacing:-.012em}
+  & #infoBox .latin{font-style:italic!important;font-weight:500!important;font-size:17px!important}
+  & #infoBox .kv dt{font-style:italic!important;font-weight:500!important;border-top:1px solid rgba(24,36,46,.25);padding-top:10px}
+  & .da-rail input::-webkit-slider-thumb{box-shadow:0 0 0 6px rgba(163,52,42,.22)}
+  & :is(#kpAviso,#daVis,#daBus>div,.toast,.solochip,.conchip,.mqchip,#daChip,#unhide,.quizbar,#updBar,.gonibox){border:1px solid rgba(24,36,46,.45)!important;box-shadow:none!important}
+  & .lbl:not(:empty,.wlx,:has(> .wd)){background:rgba(251,252,250,.92)!important}& [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl){background:none!important}
+  & .sw::after{background:#fbfcfa!important}& .sw{background:rgba(24,36,46,.42)!important}& .sw[aria-checked=true]{background:var(--accent)!important}& .sw[aria-checked=true]::after{background:#fff!important}
+  & #xplP .xpli img{mix-blend-mode:normal}
+  /* colores claros fijos de la app que aquí no se leerían */
+  & :is(.phymicro,.amicro) *{color:var(--rot)!important}
+  & .leads path:not(.hl){stroke:rgba(24,36,46,.6)}& .leads circle:not(.hl){fill:#18242e;stroke:#fbfcfa}& .leads path.hl{stroke:#96291f}& .leads circle.hl{fill:#96291f;stroke:#fbfcfa}
+  & #goniSvg .g-disk{fill:rgba(24,36,46,.07);stroke:rgba(24,36,46,.6)}& #goniSvg .g-tick{stroke:rgba(24,36,46,.65)}& #goniSvg .g-fix{stroke:#18242e}& #goniSvg .g-mov{stroke:#0f766e}
+  & .pbody :is([style*="#f0a040"],[style*="#ff8a6b"],[style*="240, 160, 64"],[style*="255, 138, 107"]){color:#8a3f00!important}
+  /* escenas sobre el cuerpo: leyenda y rótulos en tinta; las escenas al microscopio y los tráileres siguen a oscuras, como una pantalla */
+  & #stage :is(.wleg summary,.wlgs,.wlg){color:var(--ink)!important}
+  & .lbl.wlx .wt,& #corLbls .corl{background:rgba(251,252,250,.94)!important;color:var(--ink)!important;border-color:rgba(24,36,46,.4)!important}& .lbl.wlx .wl{border-top-color:rgba(24,36,46,.65);filter:none}
+  & :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame):not(.min){background:#0a0d10!important}& :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame):not(.min) .btn{background:rgba(241,239,233,.14)!important;color:#f1efe9!important}
+  & .gaitBar span{opacity:.85}& .gaitBar span[aria-current=true]{opacity:1}
+  & #cteBox .small.muted{opacity:1!important}
+  & .gm .ty.exc{color:#8a3f00;border-color:#8a3f00}
+  & :is(.link,.pbody a){color:var(--rot)!important}
+  & #phySub{background:rgba(251,252,250,.94)!important;color:var(--ink)!important;text-shadow:none!important}
+  @media (min-width:880px){& .da-ecoe .ecoebox{border-right:1px solid var(--ink)!important}}
+  @media (max-width:879px){
+    & #daBar{margin:0;padding:0 6px 0 18px;height:var(--barra);background:var(--fondo)!important}
+    & #daBar nav{border-top:1px solid var(--ink)}
+    & #panel{border-right:0!important;border-top:1px solid var(--ink)!important}
+    & [data-da=fic] #panel{top:auto!important;padding-top:18px}
+    & .phy .phycard{border-top:1px solid var(--ink)!important}
+  }
+}
+</style>

@@ -85,7 +85,10 @@ const buscar=(p,t)=>p.evaluate(async t=>{const q=document.querySelector('#q');q.
  const m=await abrir(b,390,844);
  const mv=await m.p.evaluate(()=>{const pn=document.querySelector('.panel').getBoundingClientRect();const big=[...document.querySelectorAll('button,[role=switch]')].filter(e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height||e.closest('[hidden]'))return false;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return false;return document.documentElement.scrollWidth>innerWidth;});
    return {hoja:Math.round(pn.height),ancho:document.documentElement.scrollWidth-innerWidth};});
- ok(mv.hoja>0&&mv.hoja<200,'Teléfono: hoja inferior en reposo',mv.hoja+' px');ok(mv.ancho<=0,'Teléfono: sin desplazamiento horizontal');
+ /* en el diseño nuevo el inicio no lleva hoja: tiene que estar cerrada y abrirse al tocar «Movimiento» */
+ if(await m.p.evaluate(()=>document.documentElement.classList.contains('da'))){await m.p.locator('#daBar nav button').nth(1).click();await m.p.waitForTimeout(700);
+  const h=await m.p.evaluate(()=>Math.round(document.querySelector('#panel').getBoundingClientRect().height));ok(mv.hoja===0&&h>200,'Teléfono: hoja cerrada en el inicio y abierta en Movimiento',mv.hoja+' y '+h+' px');}
+ else ok(mv.hoja>0&&mv.hoja<200,'Teléfono: hoja inferior en reposo',mv.hoja+' px');ok(mv.ancho<=0,'Teléfono: sin desplazamiento horizontal');
  const peq=await m.p.evaluate(()=>{window.__corpus.showTab('sistemas');const out=[];for(const e of document.querySelectorAll('#tab-sistemas button,#tab-sistemas [role=switch]')){const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;const b=getComputedStyle(e,'::before');let w=r.width,h=r.height;if(b.content!=='none'&&b.position==='absolute'){w-=2*parseFloat(b.left||0);h-=2*parseFloat(b.top||0);}if(w<24||h<24)out.push(Math.round(w)+'x'+Math.round(h)+' '+(e.textContent.trim().slice(0,15)||e.getAttribute('aria-label')));}return out;});
  ok(!peq.length,'Teléfono: zonas táctiles ≥ 24 px en Capas',peq.slice(0,3).join(' | '));
  ok(!m.errs.length,'Sin errores de JavaScript (teléfono)',m.errs.slice(0,2).join(' | '));
