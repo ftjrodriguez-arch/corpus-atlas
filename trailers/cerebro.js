@@ -4,7 +4,7 @@
 const L4=['fro','par','tem','occ'],cx=(l,s)=>'cx_'+l+'_'+s,LOB=['d','i'].flatMap(s=>[...L4,'lim'].map(l=>cx(l,s))),HEM=['hem_d','hem_i'],SB=['wm_d','wm_i'],PRE=['cx_pre_d','cx_pre_i'],CBL=['cbl'],
 TRO=['n3022','n3025','n3034','n3035','n3038','n3418','n3009','n3010','n3039','n3042','n3040','n3041','n3018','n3019','n3020','n3021','n3377','n3295','n3001','n3002','n3006','n3007'],TAL=['n2994','n2995'],CAU=['n2968','n2969'],PUT=['n2970','n2971'],PAL=['n2972','n2973'],HIP=['n2963','n2964'],AMI=['n2965','n2966'],FOR=['n2979','n2980','n2978'],VEN=['n2984','n2985','n3000','n3036','n3017'],
 CC=['n2976'],BAS=['n2996','n3003','n3004','n3005','n3008','n2992','n2993','n3048','n3049','n3577','n3578','n2977'],REL=['d','i'].flatMap(s=>['cap_'+s,'bla_'+s,'gri_'+s]),/* cápsula interna, sustancia blanca y corteza de la ínsula y los opérculos: tools/trailers/encefalo_red.py */
-CAR=['n2312','n2313'],VERT=['n2336','n2338'],ANI=['wil','n2333','n2314','n2315','n2316','n2715','n2717'],MED=['n2309','n2311','n2329','n2331'];let RAMAS=[],CRA=[];
+CAR=['n2312','n2313'],VERT=['n2336','n2338'],ANI=['wil','n2333','n2315','n2316','n2715','n2717'],MED=['n2309','n2311','n2329','n2331'];let RAMAS=[],CRA=[];
 let CARA=[];const LAT={},lat=k=>{const P=TR.p[k].geometry.attributes.position,q=V(9,0,0);for(let i=0;i<P.count;i++)if(P.getX(i)<q.x)q.fromBufferAttribute(P,i);return q;},enl=(l,x=0,y=0,z=0)=>()=>LAT[l].clone().add(TR.p[cx(l,'d')].position).add(V(x,y,z));/* punto más lateral de cada lóbulo, para su rótulo */
 /* grupos que se ven en cada plano; lo que no se nombra queda oculto */
 const capas=o=>{const d={hem:0,pre:0,lob:0,sb:0,cbl:0,tro:0,tal:0,cau:0,put:0,hip:0,ami:0,forn:0,ven:0,cc:0,bas:0,rel:0,anillo:0,ramas:0,cra:0,via:0,lem:0,...o};
@@ -25,6 +25,8 @@ const reset=()=>{for(const k in TR.p){const m=TR.p[k];if(m.position.lengthSq()>0
 TR.def({titulo:['Cerebro','Brain'],fondo:['#4a4350','#0e0d12'],tono:52,modelos:['modelos/encefalo.glb','modelos/encefalo_red.glb','modelos/craneo.glb','../data/vias.glb'],
 prepara(){
  for(const k of Object.keys(TR.p))if(/^r2\d\d\d$/.test(k)){const n='n'+k.slice(1);if(TR.p[n])TR.S.remove(TR.p[n]);TR.p[n]=TR.p[k];delete TR.p[k];}/* ramas corticales posadas en la corteza */
+
+ if(TR.p.n2314){TR.S.remove(TR.p.n2314);delete TR.p.n2314;}/* la comunicante anterior va en «wil» */
  const usa=new Set([...HEM,...LOB,'cx_pre_d','cx_pre_i',...SB,...CBL,...TRO,...TAL,...CAU,...PUT,...PAL,...HIP,...AMI,...FOR,...VEN,...CC,...BAS,...REL,...CAR,...VERT,...ANI,...MED,'v1','v2','v3','v4']);
  RAMAS=Object.keys(TR.p).filter(k=>/^n2[23]\d\d$|^n27\d\d$/.test(k)&&!usa.has(k));CRA=Object.keys(TR.p).filter(k=>/^n(\d{1,3})$/.test(k));CARA=CRA.filter(k=>!['n1','n2','n4','n5','n7','n8','n157'].includes(k));
  for(const k of Object.keys(TR.p))if(!usa.has(k)&&!RAMAS.includes(k)&&!CRA.includes(k)){TR.S.remove(TR.p[k]);delete TR.p[k];}
