@@ -7,7 +7,7 @@
 ## Calidad exigida
 1. Arranca con un detalle en movimiento, no con un rótulo. Cada plano enseña algo que se mueve o se abre, no solo un giro.
 2. La cámara no para, sin tirones ni atravesar piezas. El sujeto ocupa 60 % o más del alto y no queda tapado por otra pieza ni por el texto.
-3. Texto ≤ 8 palabras por plano, 1 o 2 rótulos, siempre sobre la pieza correcta y legibles. Texto a la izquierda en horizontal (`dx` negativo corre el sujeto a la derecha); abajo en vertical.
+3. Texto ≤ 8 palabras por plano, 1 o 2 rótulos, siempre sobre la pieza correcta y legibles. Texto a la izquierda en horizontal (`dx` negativo corre el sujeto a la derecha); abajo en vertical. Si un rótulo cae sobre una pieza clara, `placa:1` en el rótulo le pone una sombra detrás; `placa:1` en el plano hace lo mismo con el título de la parte.
 4. Aspecto de disección con luz de estudio: rojo granate, marfil, humedad; nada de plástico, zonas quemadas ni brillos blancos grandes.
 5. Al atravesar paredes, `TR.op(piezas,.15–.3)` deja una silueta de cristal. `TR.op(piezas,0)` las quita. Dos piezas con el mismo material comparten opacidad y brillo: `TR.propio` para separarlas.
 6. Todo depende solo de `t`: nada de `Math.random`, relojes ni estado acumulado (se graba en 4 procesos a la vez).
