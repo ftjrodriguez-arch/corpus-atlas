@@ -53,7 +53,7 @@ def frenico():
             # derecho: por el lado de la cava y de la aurícula, hasta la cara superior del tendón central junto al orificio de la cava
             fin = [-0.0340, 1.2590, 0.0260]
             bajo = [[-0.0405, 1.4110, 0.0095], [-0.0350, 1.395, 0.0150], [-0.0320, 1.370, 0.0300], [-0.0345, 1.345, 0.0360],
-                    [-0.0400, 1.310, 0.0400], [-0.0400, 1.282, 0.0360], fin]
+                    [-0.0400, 1.310, 0.0400], [-0.0360, 1.282, 0.0310], fin]
             vec = ['n1528', 'n2136', 'n2588', 'n2503', 'n2499', 'n2072', 'n3546', 'n1645', 'n3090']
             ad = {'ids': ['n2072', 'n2503', 'n2499', 'n2076'], 'gap': 0.0018, 'alcance': 0.010}
             peso = 0.02
@@ -67,7 +67,7 @@ def frenico():
         pts = alto + bajo
         rr = [1.1e-3] * 4 + [1.0e-3] * (len(pts) - 4)
         T.append(tubo('fr_' + lado, pz, 'frenico', pts, rr, fijos=[0, len(pts) - 1], corr=0.020, peso=peso, h=0.0015, pad=0.02,
-                      vecinos=vec, adherir=ad, suav=(60 if sg > 0 else 8), cerca={'ids': CORAZON, 'max': 0.010}, fin=['n1645']))
+                      vecinos=vec, adherir=ad, suav=60, cerca={'ids': CORAZON, 'max': 0.010}, fin=['n1645']))
         T.append(tubo('fr_%s_c3' % lado, pz, 'frenico', [[sg * 0.0255, 1.521, -0.017], [sg * 0.0258, 1.507, -0.0075]], 0.7e-3, fijos=[0, 1], corr=0.006))
         T.append(tubo('fr_%s_c4' % lado, pz, 'frenico', [[sg * 0.0258, 1.507, -0.0075], [sg * 0.0395, 1.490, -0.0035], J], 0.8e-3, fijos=[0, 2], corr=0.014))
         T.append(tubo('fr_%s_c5' % lado, pz, 'frenico', [[sg * 0.0235, 1.490, -0.0105], J], 0.7e-3, fijos=[1], corr=0.014))
@@ -86,9 +86,9 @@ def laringeos():
     T = []
     # recurrente derecho: nace del vago bajo la subclavia, la rodea por abajo y por detrás y sube por el surco traqueoesofágico hasta el cricoides
     T.append(tubo('rec_D', 'x238', 'laringeos',
-                  [[-0.0172, 1.4075, -0.0035], [-0.0215, 1.4015, -0.0075], [-0.0160, 1.4090, -0.0085], [-0.0140, 1.4200, -0.0010],
+                  [[-0.0172, 1.4075, -0.0035], [-0.0190, 1.4045, 0.0050], [-0.0170, 1.4075, 0.0125], [-0.0155, 1.4150, 0.0105], [-0.0140, 1.4250, 0.0040],
                    [-0.0130, 1.4400, 0.0030], [-0.0120, 1.4500, 0.0025], [-0.0110, 1.4580, 0.0020]],
-                  [0.9e-3, 0.9e-3, 0.85e-3, 0.8e-3, 0.8e-3, 0.7e-3, 0.5e-3], fijos=[0], corr=0.010, h=0.001,
+                  [0.9e-3, 0.9e-3, 0.9e-3, 0.85e-3, 0.8e-3, 0.8e-3, 0.7e-3, 0.5e-3], fijos=[0], corr=0.010, h=0.001,
                   vecinos=['n2136', 'n3522', 'n3495', 'n3579', 'n1530', 'n39', 'n1506', 'n3090', 'n2347']))
     # recurrente izquierdo: nace del vago bajo el cayado, por detrás del ligamento arterioso, y sube por el surco traqueoesofágico
     T.append(tubo('rec_I', 'x239', 'laringeos',
