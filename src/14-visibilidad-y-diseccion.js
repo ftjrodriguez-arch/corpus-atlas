@@ -3,10 +3,13 @@ const hiddenIds=new Set();let patchFocus=null;
 const _bb=new THREE.Box3();
 function slabHit(m){const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();_bb.copy(g.boundingBox).applyMatrix4(m.matrixWorld);const n=SLAB_U.value,w=n.w;
   const a=n.x*(n.x>0?_bb.min.x:_bb.max.x)+n.y*(n.y>0?_bb.min.y:_bb.max.y)+n.z*(n.z>0?_bb.min.z:_bb.max.z)+w,b=n.x*(n.x>0?_bb.max.x:_bb.min.x)+n.y*(n.y>0?_bb.max.y:_bb.min.y)+n.z*(n.z>0?_bb.max.z:_bb.min.z)+w;return a<0.006&&b>0;}
-function applySystems(){
-  for(const k in SYS){const s=SYS[k];if(s.group) s.group.visible=s.on&&sexOk(k);}
-  syncAllMats();
-  for(const m of meshes){let v=!hiddenIds.has(m.userData.c.id);
+/* zonas de origen e inserción de un músculo («Ver origen e inserción»): la capa se enciende solo mientras se miran; al ir a otra cosa vuelve a como estaba */
+let AREAS=null;
+function areasPon(m,ids,on0){if(AREAS)on0=AREAS.on;else AREAS={tap:new Set()};AREAS.on=on0;AREAS.m=m;AREAS.k='';AREAS.ids=ids;patchFocus=new Set(ids);isoSet=new Set([m.userData.c.id,...ids]);m.userData.ghost=true;refreshState(m);
+  /* las zonas se pintan después de lo translúcido (músculo y huesos atenuados), con su color entero */for(const i of ids){const p=findMesh(i);if(p){p.renderOrder=40;p.material.userData.area=true;}}}
+function areasQuita(){const A=AREAS;AREAS=null;tapaPon([],A.tap);for(const i of A.ids){const p=findMesh(i);if(p){p.renderOrder=0;p.material.userData.area=false;}}SYS.insercion.on=A.on;if(A.m.userData.ghost){A.m.userData.ghost=false;refreshState(A.m);}$('#hintTxt').hidden=true;renderSysList();}
+/* si una pieza se dibuja o no, con todo lo que la puede quitar (capas, aislar, disección, plano…) */
+function seVe(m){let v=!hiddenIds.has(m.userData.c.id);
     if(v&&patchFocus&&m.userData.sys==='insercion') v=patchFocus.has(m.userData.c.id);
     if(v&&isoSet) v=isoSet.has(m.userData.c.id)||(BS(m.userData.sys)==='oseo'&&!isoOnly);
     if(v&&DIS_EXC&&DIS_EXC.test(m.userData.c.en)) v=false;
@@ -17,10 +20,15 @@ function applySystems(){
     if(v&&DIS_FLT&&DIS_FLT[m.userData.sys]&&!DIS_FLT[m.userData.sys].test(m.userData.c.en)) v=false;
     if(v&&SLABON_U.value) v=slabHit(m);
     if(v&&m.userData.sys==='muscular'&&DEPTH_OFF.size&&DEPTH_OFF.has(EX.dep[m.userData.c.id]||'')) v=false;
-    m.visible=v;}
+    return v;}
+function applySystems(){
+  if(AREAS&&!patchFocus)areasQuita();
+  for(const k in SYS){const s=SYS[k];if(s.group) s.group.visible=s.on&&sexOk(k);}
+  syncAllMats();
+  for(const m of meshes)m.visible=seVe(m);
   $('#unhide').hidden=hiddenIds.size===0&&!isoSet&&!DIS_EXC;
-  $('#legend').hidden=!(SYS.insercion.on&&SYS.insercion.state==='loaded');
-  store.set('sys',Object.fromEntries(Object.entries(SYS).map(([k,v])=>{let on=v.on,op=v.op;try{const sv=(PHY.on&&PHY.saved&&PHY.saved.sys[k])||(CT.saved&&CT.saved[k])||(AM.saved&&AM.saved.sys[k]);if(sv){on=sv.on;op=sv.op;}if(JV&&JV.op!=null&&BS(k)==='oseo')op=JV.op;}catch(e){}return [k,{on,op}];})));
+  {const l=$('#legend'),q=AREAS&&AREAS.ids.map(i=>entry(i).ins);l.hidden=!(SYS.insercion.on&&SYS.insercion.state==='loaded');/* si del músculo solo hay una de las dos zonas, la leyenda no anuncia la otra */[...l.children].forEach((s,i)=>s.hidden=!!q&&!q.includes(i?'inserción':'origen'));}
+  store.set('sys',Object.fromEntries(Object.entries(SYS).map(([k,v])=>{let on=v.on,op=v.op;try{const sv=(PHY.on&&PHY.saved&&PHY.saved.sys[k])||(CT.saved&&CT.saved[k])||(AM.saved&&AM.saved.sys[k]);if(sv){on=sv.on;op=sv.op;}if(JV&&JV.op!=null&&BS(k)==='oseo')op=JV.op;if(AREAS&&k==='insercion')on=AREAS.on;}catch(e){}return [k,{on,op}];})));
   if(typeof SQ!=='undefined'&&RIG&&currentTab==='mov'&&(SQ.on||gait.on||angle)){clearTimeout(applySystems.t);applySystems.t=setTimeout(()=>{try{applyPose();}catch(e){}},0);}
 }
 let isoSet=null;let DIS_FLT=null,DIS_EXC=null;

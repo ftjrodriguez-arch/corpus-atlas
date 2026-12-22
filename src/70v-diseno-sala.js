@@ -128,7 +128,7 @@ function marca(){const k=DA.st==='fic'?(DA.prev&&DA.prev.st!=='ini'?DA.prev.st:'
 function pintaIndice(){const s=SEC[DA.st];if(!s||!s.g.length)return;indice.innerHTML=s.g.map(([g,L])=>`${g?`<h3>${esc(TL(...g))}</h3>`:''}<ul>${L.map(t=>`<li><button type="button" data-he="${t[0]}"><b>${esc(TL(...t[2]))}</b><small>${esc(TL(...t[3]))}</small></button></li>`).join('')}</ul>`).join('');}
 /* vasos y nervios, apagados mientras se trabaja el movimiento (sus ramas finas no siguen bien al músculo) y como estaban al salir */
 function vasos(off){if(off&&!DA.vn){DA.vn=VN.filter(k=>SYS[k].on&&sexOk(k));if(DA.vn.length){DA.vn.forEach(k=>SYS[k].on=false);applySystems();renderSysList();}}else if(!off&&DA.vn){const L=DA.vn;DA.vn=null;if(L.length){L.forEach(k=>{SYS[k].on=true;if(SYS[k].state!=='loaded')loadSys(k);});applySystems();renderSysList();}}}
-function ir(st,h,o){o=o||{};h=h||'';const mismo=DA.st===st&&DA.h===h;cierraBus();abreVis(false);
+function ir(st,h,o){o=o||{};h=h||'';const mismo=DA.st===st&&DA.h===h;if(AREAS&&st!=='fic'){if(vecGroup.children.length)stopTools();patchFocus=null;isoSet=null;applySystems();}cierraBus();abreVis(false);
  /* lo que estaba en marcha en una herramienta se apaga al irse a otra (no al abrir una ficha ni los ajustes) */
  if(!mismo&&!o.deja&&st!=='fic'&&st!=='aju'){if(lesson&&h!=='lec')exitLesson();if(ANIM.mode&&h!=='lat')stopAnim();if(gait.on&&h!=='mar')setGait(false);if(SQ.on&&h!=='sen')setSq(false);if(CT.on&&h!=='pru'&&h!=='ter')ctStop();if(h!=='asi'&&h!=='eco'&&(ASIA.g.children.length||(ASIA.marks||[]).length||(ASIA.pins||[]).length))asiaClear();}
  if(!o.deja){if(PHY.on)phyStop();if(fuera()||microAbierta().length)xplCloseAll();else if(AM.on&&h!=='art')amStop();}
@@ -204,6 +204,8 @@ function atenua(){const d=DA.st==='fic'&&!!selected&&!PHY.on&&!AM.on&&!lesson&&!
 const TAP=new Set();let tapK='';
 function ventana(){if(!dim||!selected){if(TAP.size){tapaPon([],TAP);}tapK='';return;}if(Math.abs(orb.th-orb.T.th)+Math.abs(orb.ph-orb.T.ph)>.03&&tapK)return;
  const m=selected.m,k=[m.userData.c.id,m.geometry.id,orb.T.th.toFixed(1),orb.T.ph.toFixed(1),orb.T.r.toFixed(1),disStage,meshes.length,BODY].join();if(k===tapK)return;tapK=k;tapaPon([],TAP);tapaPon(tapaMira(m,orb.T.th,orb.T.ph,Math.max(.3,orb.T.r)).L,TAP);}
+/* al ver las zonas de origen e inserción no se atenúa lo demás: lo que tapa lo aparta areasTick */
+{const a0=areasPon,q0=areasQuita;areasPon=function(){a0.apply(this,arguments);atenua();ventana();};areasQuita=function(){q0.apply(this,arguments);atenua();};}
 /* ── cámara: el cuerpo ocupa la zona libre de la pantalla ── */
 function libre(){const W=stage.clientWidth,H=stage.clientHeight,m=isPhone();if(DA.st==='ini')return m?[0,56,W,H-250]:[W*.3,78,W,H];
  const U=fu0();let r=[U.x0,U.y0,U.x1,U.y1];if(ECOE.on){const b=ECOE.box.getBoundingClientRect(),g=$('#goniBox');if(m){const g1=g&&!g.hidden?g.getBoundingClientRect().height+8:0;return [6,60,W-6,Math.max(170,b.top-8-g1)];}return [464,80,W-24,H-30];}

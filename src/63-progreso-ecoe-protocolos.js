@@ -38,10 +38,22 @@ function tapaMira(t,th,ph,R,pocos){const G=t.geometry;if(!G.boundingSphere)G.com
 function tapaLado(t,ph=1.45){const c=new THREE.Box3().setFromObject(t).getCenter(new V3()),fu=Math.atan2(c.x*1.15,c.z+.02+(Math.abs(c.z)<.03?.06:0)),R=Math.max(.5,t.geometry.boundingSphere?t.geometry.boundingSphere.radius*5:1);let me=null;
   for(let i=0;i<8;i++){const th=fu+i*Math.PI/4,k=Math.min(i,8-i),p=tapaMira(t,th,ph,R,true).f+k*.06;if(!me||p<me[0])me=[p,th];}return me[1];}
 /* los huesos y las cuatro más cercanas, en gris translúcido (ayudan a situarla); las demás, sin dibujar: muchas capas translúcidas juntas formaban una niebla */
-const TAPA_G='pt9aa5ad',TAPA_NO=new Set();
-function tapaPon(L,S){for(const m of S){S.delete(m);if(TAPA_NO.delete(m))m.visible=true;if(m.userData.ex===TAPA_G){m.userData.ex='';refreshState(m);}}
-  L.forEach((m,i)=>{if(m.userData.ex)return;S.add(m);if(i>3&&BS(m.userData.sys)!=='oseo'){TAPA_NO.add(m);m.visible=false;return;}m.userData.ex=TAPA_G;refreshState(m);const M=m.material;if(!M.userData.exf){M.userData.exf=true;M.emissiveIntensity=.05;syncMat(M,m.userData.sys+'|'+(m.userData.c.ins||'')+'|'+TAPA_G);}});DRAW.force=true;}
+const TAPA_G='pt9aa5ad',TAPA_NO=new Set(),TAPA_H='pt9aa5ae';/* TAPA_H: menos transparente, para no perder el hueso donde se inserta un músculo */
+function tapaPon(L,S,G=TAPA_G){for(const m of S){S.delete(m);if(TAPA_NO.delete(m))m.visible=seVe(m);if(m.userData.ex===TAPA_G||m.userData.ex===TAPA_H){m.userData.ex='';refreshState(m);}}
+  L.forEach((m,i)=>{if(m.userData.ex)return;S.add(m);if(i>3&&BS(m.userData.sys)!=='oseo'){TAPA_NO.add(m);m.visible=false;return;}m.userData.ex=G;refreshState(m);const M=m.material;if(!M.userData.exf){M.userData.exf=true;if(G===TAPA_H){M.userData.exo=.36;M.userData.semi2=false;}M.emissiveIntensity=.05;syncMat(M,m.userData.sys+'|'+(m.userData.c.ins||'')+'|'+G);}});DRAW.force=true;}
 {const a0=applySystems;applySystems=function(){a0.apply(this,arguments);for(const m of TAPA_NO)m.visible=false;};}
+/* zonas de origen e inserción: la cámara va al lado desde el que menos se tapan entre todas, y lo que quede delante se vuelve translúcido (se repasa al girar) */
+function areasMs(){return AREAS?AREAS.ids.map(findMesh).filter(x=>x&&x.visible):[];}
+function areasMira(){const P=areasMs(),m=AREAS&&AREAS.m;if(!m)return;let me=null;
+  for(let i=0;i<8;i++){const th=orb.th+i*Math.PI/4;let s=Math.min(i,8-i)*.05;for(const t of P)s+=tapaMira(t,th,1.45,Math.max(.5,t.geometry.boundingSphere?t.geometry.boundingSphere.radius*5:1),true).f**2;if(!me||s<me[0]-1e-6)me=[s,th];}
+  if(me){orb.T.th=orb.th+Math.atan2(Math.sin(me[1]-orb.th),Math.cos(me[1]-orb.th));orb.T.ph=1.45;}fitMeshes([m,...P]);}
+function areasTick(){if(!AREAS)return;if(!patchFocus||selected&&selected.m!==AREAS.m){patchFocus=null;isoSet=null;applySystems();return;}
+  if(Math.abs(orb.th-orb.T.th)+Math.abs(orb.ph-orb.T.ph)>.03&&AREAS.k)return;const k=[orb.T.th.toFixed(1),orb.T.ph.toFixed(1),orb.T.r.toFixed(1),meshes.length].join();if(k===AREAS.k)return;AREAS.k=k;tapaPon([],AREAS.tap);
+  const P=areasMs(),L=new Set();for(const t of P)for(const o of tapaMira(t,orb.T.th,orb.T.ph,Math.max(.3,orb.T.r)).L)if(o!==AREAS.m&&!P.includes(o))L.add(o);tapaPon([...L],AREAS.tap,TAPA_H);}
+setInterval(areasTick,250);
+/* al cambiar de herramienta se apagan */
+{const fin=()=>{if(vecGroup.children.length)stopTools();if(AREAS){patchFocus=null;isoSet=null;applySystems();}},r0=resetActivity,s0=showTab;resetActivity=function(){fin();return r0.apply(this,arguments);};showTab=function(t){if(t!=='estr')fin();return s0.apply(this,arguments);};
+  const g0=setGait,q0=setSq,c0=ctStart;setGait=function(on){if(on)fin();return g0.apply(this,arguments);};setSq=function(on){if(on)fin();return q0.apply(this,arguments);};ctStart=function(t){if(t)fin();return c0.apply(this,arguments);};}
 const ECOE={tap:new Set(),on:false,st:[],i:0,t:0,dur:90,n:6,timer:0,ans:null};
 (()=>{const st=$('#stage');const box=document.createElement('div');box.id='ecoeBox';box.className='ecoebox';box.hidden=true;st.appendChild(box);ECOE.box=box;})();
 const ecoeL=a=>TL(a[0],a[1],a[2]),shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
@@ -97,7 +109,7 @@ function ecoeRender(){const b=ECOE.box,S=ECOE.st[ECOE.i];if(!ECOE.on){b.hidden=t
 function ecoeEnd(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}
   const tot=ECOE.st.reduce((a,s)=>a+(s.score||0),0);try{progMark('exam','ecoe',Math.round(tot),ECOE.st.length);}catch(_){}ECOE.last={tot,st:ECOE.st};showTab('lec');renderEcoe();const c=$('#ecoeCard');if(c)c.scrollIntoView({block:'start'});}
 function ecoeStop(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}}
-async function ecoeStart(){try{if(typeof loadBanks==='function')await loadBanks();}catch(_){}const kinds=['ident','gonio','derm','mio','caso','kin'];const st=[];
+async function ecoeStart(){if(AREAS){patchFocus=null;isoSet=null;applySystems();}try{if(typeof loadBanks==='function')await loadBanks();}catch(_){}const kinds=['ident','gonio','derm','mio','caso','kin'];const st=[];
   for(const k of shuf(kinds).concat(shuf(kinds)).slice(0,ECOE.n)){let s=null;for(let t=0;t<5&&!s;t++)s=ecoeMk(k);if(s)st.push(s);}
   ECOE.saved=Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}]));ECOE.st=st;ECOE.i=0;ECOE.on=true;ECOE.last=null;ecoeShow();}
 function ecoeRestore(){tapaPon([],ECOE.tap);if(!ECOE.saved)return;for(const k in ECOE.saved)if(SYS[k]){SYS[k].on=ECOE.saved[k].on;SYS[k].op=ECOE.saved[k].op;}ECOE.saved=null;try{syncAllMats();}catch(_){}applySystems();renderSysList();}

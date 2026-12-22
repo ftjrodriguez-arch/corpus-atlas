@@ -198,7 +198,7 @@ async function bgStart(){if(BG.run||BG.fin||!BG.on||!window.caches||!window.__CC
     if(BG.i>=BG_FILES.length&&BG.on){BG.fin=BG.err===0;bgUI();if(BG.fin&&!store.get('bgdlToast',false)){store.set('bgdlToast',true);toast(TL('Listo: todo el atlas quedó guardado en este dispositivo.','Done: the whole atlas is saved on this device.','Pronto: todo o atlas ficou salvo neste dispositivo.'));}}
   }catch(e){}finally{BG.run=false;}}
 /* leyenda origen/inserción: solo cuando la cámara está lo bastante cerca para distinguir las marcas */
-(()=>{const lg=$('#legend');if(!lg)return;setInterval(()=>{lg.classList.toggle('far',orb.r>1.9&&!vecGroup.children.length);},400);})();
+(()=>{const lg=$('#legend');if(!lg)return;setInterval(()=>{lg.classList.toggle('far',orb.r>1.9&&!vecGroup.children.length&&!AREAS);},400);})();
 /* arranca cuando ya se ve el modelo y no hay nada cargando */
 (function bgWait(){const ready=SYS.muscular&&SYS.muscular.state==='loaded'&&!Object.keys(loadQueue.parts).length;if(ready)setTimeout(bgStart,2500);else setTimeout(bgWait,1000);})();
 

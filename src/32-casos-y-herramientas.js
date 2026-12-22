@@ -158,7 +158,7 @@ function marker(p,col,txt){const g=new THREE.Group();const s=new THREE.Mesh(new 
   const L=addLabel(txt,()=>g.parent?g.position:null,'',`vec`);L.el.style.borderColor=col;return g;}
 $('#aVec').onclick=async()=>{if(!selected)return;if(vecGroup.children.length){stopTools();renderActbar();return;}
   const m=selected.m,c=m.userData.c;const ids=patchesFor(c);let O=null,I=null,approx=false;
-  if(ids.length){SYS.insercion.on=true;SYS.oseo.on=true;await loadSys('insercion');patchFocus=new Set(ids);
+  if(ids.length){const on0=SYS.insercion.on;SYS.insercion.on=true;SYS.oseo.on=true;await loadSys('insercion');if(!selected||selected.m!==m){SYS.insercion.on=on0;applySystems();return;}areasPon(m,ids,on0);
     const pm=ids.map(findMesh).filter(Boolean);O=centroid(pm.filter(x=>x.userData.c.ins==='origen'));I=centroid(pm.filter(x=>x.userData.c.ins==='inserción'));}
   if(!O||!I){[O,I]=pca(m);approx=true;}
   marker(O,cssVar('--orig'),approx?TL('Origen (aprox.)','Origin (approx.)','Origem (aprox.)'):'Origen');marker(I,cssVar('--ins'),approx?TL('Inserción (aprox.)','Insertion (approx.)','Inserção (aprox.)'):'Inserción');
@@ -167,7 +167,7 @@ $('#aVec').onclick=async()=>{if(!selected)return;if(vecGroup.children.length){st
   shaft.position.copy(I.clone().addScaledVector(dir,len*0.43));shaft.quaternion.setFromUnitVectors(new V3(0,1,0),dir);
   const head=new THREE.Mesh(new THREE.ConeGeometry(0.009,0.026,16),new THREE.MeshBasicMaterial({color:0xffd34d,depthTest:false,transparent:true}));
   head.position.copy(I.clone().addScaledVector(dir,len*0.86+0.012));head.quaternion.copy(shaft.quaternion);[shaft,head].forEach(o=>{o.renderOrder=31;vecGroup.add(o);});
-  m.userData.ghost=true;refreshState(m);isoSet=new Set([c.id,...ids]);applySystems();$('#legend').hidden=false;focusMesh(m);
+  m.userData.ghost=true;refreshState(m);isoSet=new Set([c.id,...ids]);applySystems();$('#legend').hidden=false;AREAS?areasMira():focusMesh(m);
   $('#hintTxt').hidden=false;$('#hintTxt').textContent=`${TL('Vector de tracción (amarillo): la inserción se acerca al origen al contraerse. Longitud','Line of pull (yellow): the insertion moves toward the origin on contraction. Length','Vetor de tração (amarelo): a inserção se aproxima da origem ao contrair. Comprimento')} ${(len*100).toFixed(1)} cm${approx?TL(' (estimada por la forma del músculo)',' (estimated from muscle shape)',' (estimada pela forma do músculo)'):''}.`;
   renderActbar();};
 $('#aCon').onclick=()=>{if(!selected)return;if(contraction){stopTools();renderActbar();return;}

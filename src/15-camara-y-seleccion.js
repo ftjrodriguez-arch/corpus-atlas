@@ -136,8 +136,8 @@ function renderInfo(){
   $('#iHide').onclick=()=>{hiddenIds.add(c.id);select(null);applySystems();};
   $('#iIso').onclick=()=>{isoSet=new Set([c.id]);applySystems();if(typeof isoView==='function')isoView(m);focusMesh(m);};
   if(patches.length) $('#iPatch').onclick=async()=>{
-    SYS.insercion.on=true;SYS.oseo.on=true;await loadSys('insercion');patchFocus=new Set(patches);isoSet=new Set([c.id,...patches]);
-    m.userData.ghost=true;refreshState(m);applySystems();renderSysList();focusMesh(m);
+    const on0=SYS.insercion.on;SYS.insercion.on=true;SYS.oseo.on=true;await loadSys('insercion');if(!selected||selected.m!==m){SYS.insercion.on=on0;applySystems();return;}
+    areasPon(m,patches,on0);applySystems();renderSysList();areasMira();
     $('#hintTxt').hidden=false;$('#hintTxt').textContent='Rojo: origen · azul: inserción. Pulsa Mostrar estructuras ocultas en Capas para volver al modelo completo.';};
 }
 

@@ -104,7 +104,7 @@ main{flex:1;min-height:0;display:grid;gap:10px;grid-template-rows:minmax(0,1.15f
 .actbtns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .conchip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .legend{position:absolute;right:10px;top:52px;display:flex;flex-direction:column;gap:4px;font-size:12px;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:6px 8px;pointer-events:none}
-.legend span{display:flex;align-items:center;gap:6px}
+.legend span{display:flex;align-items:center;gap:6px}.legend span[hidden]{display:none}
 .jgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.jbtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px}.jbtn small{font-weight:500;opacity:.7;font-size:11px}
 .jleg{top:auto;right:auto;left:10px;bottom:96px;flex-direction:row;flex-wrap:wrap;gap:4px 10px;max-width:calc(100% - 100px);font-size:11.5px}
 .views{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
@@ -1471,6 +1471,8 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
   & [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl){left:464px!important;top:92px!important;transform:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--ink)!important;font:500 14px var(--f-ui)!important}& [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl)::before{content:'';display:inline-block;width:22px;border-top:2px dashed var(--eje);vertical-align:middle;margin-right:8px}
   & .solochip{display:flex;align-items:center;gap:14px}& .solochip button{min-height:36px;border:0!important;background:none!important;color:var(--rot)!important;font:600 14.5px var(--f-ui)!important;padding:0!important}
   & .legend{border:0!important;background:rgba(var(--f3),.7)!important;border-radius:3px!important;font-size:13.5px!important}
+  & #legend.legend{top:auto;right:32px;bottom:14px;flex-direction:row;gap:16px;white-space:nowrap;padding:6px 12px!important}
+  @media(max-width:879px){& #stage:has(.actbar) #legend.legend,& #legend.legend{top:66px!important;left:12px!important;right:auto!important;bottom:auto!important;font-size:12.5px!important}}
   & :is(.lbltog){border:0!important;border-radius:4px!important;background:rgba(var(--f3),.7)!important;font:500 14px var(--f-ui)!important;min-height:40px;padding:8px 14px!important;top:84px!important;right:24px!important}& .lbltog i{display:none!important}& .lbltog.mqbtn{top:130px!important}& .lbltog span{display:inline!important}
   & .hint{top:84px!important;left:0!important;right:0!important;justify-content:center!important}
   & .quizbar{background:var(--sup2)!important;color:var(--ink)!important;border-radius:4px!important;font:600 17px/1.35 var(--f-ui)!important;padding:12px 20px!important}
@@ -2135,7 +2137,7 @@ function matFor(k,ins,state){
   MAT[key]=m;syncMat(m,key);return m;
 }
 const XRAY_SYS=['muscular','fascia','piel'];/* en la mujer la piel también se aclara en rayos X */let xray=false;
-function syncMat(m,key){const [k,,st]=key.split('|');const s=SYS[k];let op=m.userData.ghost?.32:s.op;if(m.userData.memb)op=Math.min(op,.2);if(m.userData.exf)op=Math.min(op,.15);if(m.userData.semi)op=Math.min(op,.42);if(m.userData.semi2)op=Math.min(op,.3);if(xray&&XRAY_SYS.includes(BS(k))&&!st)op=Math.min(op,.14);m.opacity=op;m.transparent=op<.99;m.depthWrite=op>=.99;if(studio&&BS(k)==='piel'&&!clipArr.length){m.transparent=true;m.depthWrite=false;}
+function syncMat(m,key){const [k,,st]=key.split('|');const s=SYS[k];let op=m.userData.ghost?.32:s.op;if(m.userData.memb)op=Math.min(op,.2);if(m.userData.exf)op=Math.min(op,m.userData.exo||.15);if(m.userData.semi)op=Math.min(op,.42);if(m.userData.semi2)op=Math.min(op,.3);if(xray&&XRAY_SYS.includes(BS(k))&&!st)op=Math.min(op,.14);m.opacity=op;m.transparent=op<.99||!!m.userData.area;m.depthWrite=op>=.99;if(studio&&BS(k)==='piel'&&!clipArr.length){m.transparent=true;m.depthWrite=false;}
   const want=clipArr.length?THREE.DoubleSide:m.userData.baseSide;if(m.side!==want){m.side=want;m.needsUpdate=true;}}
 function syncAllMats(){for(const key in MAT) syncMat(MAT[key],key);}
 const autoLite=(navigator.deviceMemory&&navigator.deviceMemory<=3)||((navigator.hardwareConcurrency||8)<=4&&matchMedia('(pointer:coarse)').matches);
@@ -2632,10 +2634,13 @@ const hiddenIds=new Set();let patchFocus=null;
 const _bb=new THREE.Box3();
 function slabHit(m){const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();_bb.copy(g.boundingBox).applyMatrix4(m.matrixWorld);const n=SLAB_U.value,w=n.w;
   const a=n.x*(n.x>0?_bb.min.x:_bb.max.x)+n.y*(n.y>0?_bb.min.y:_bb.max.y)+n.z*(n.z>0?_bb.min.z:_bb.max.z)+w,b=n.x*(n.x>0?_bb.max.x:_bb.min.x)+n.y*(n.y>0?_bb.max.y:_bb.min.y)+n.z*(n.z>0?_bb.max.z:_bb.min.z)+w;return a<0.006&&b>0;}
-function applySystems(){
-  for(const k in SYS){const s=SYS[k];if(s.group) s.group.visible=s.on&&sexOk(k);}
-  syncAllMats();
-  for(const m of meshes){let v=!hiddenIds.has(m.userData.c.id);
+/* zonas de origen e inserción de un músculo («Ver origen e inserción»): la capa se enciende solo mientras se miran; al ir a otra cosa vuelve a como estaba */
+let AREAS=null;
+function areasPon(m,ids,on0){if(AREAS)on0=AREAS.on;else AREAS={tap:new Set()};AREAS.on=on0;AREAS.m=m;AREAS.k='';AREAS.ids=ids;patchFocus=new Set(ids);isoSet=new Set([m.userData.c.id,...ids]);m.userData.ghost=true;refreshState(m);
+  /* las zonas se pintan después de lo translúcido (músculo y huesos atenuados), con su color entero */for(const i of ids){const p=findMesh(i);if(p){p.renderOrder=40;p.material.userData.area=true;}}}
+function areasQuita(){const A=AREAS;AREAS=null;tapaPon([],A.tap);for(const i of A.ids){const p=findMesh(i);if(p){p.renderOrder=0;p.material.userData.area=false;}}SYS.insercion.on=A.on;if(A.m.userData.ghost){A.m.userData.ghost=false;refreshState(A.m);}$('#hintTxt').hidden=true;renderSysList();}
+/* si una pieza se dibuja o no, con todo lo que la puede quitar (capas, aislar, disección, plano…) */
+function seVe(m){let v=!hiddenIds.has(m.userData.c.id);
     if(v&&patchFocus&&m.userData.sys==='insercion') v=patchFocus.has(m.userData.c.id);
     if(v&&isoSet) v=isoSet.has(m.userData.c.id)||(BS(m.userData.sys)==='oseo'&&!isoOnly);
     if(v&&DIS_EXC&&DIS_EXC.test(m.userData.c.en)) v=false;
@@ -2646,10 +2651,15 @@ function applySystems(){
     if(v&&DIS_FLT&&DIS_FLT[m.userData.sys]&&!DIS_FLT[m.userData.sys].test(m.userData.c.en)) v=false;
     if(v&&SLABON_U.value) v=slabHit(m);
     if(v&&m.userData.sys==='muscular'&&DEPTH_OFF.size&&DEPTH_OFF.has(EX.dep[m.userData.c.id]||'')) v=false;
-    m.visible=v;}
+    return v;}
+function applySystems(){
+  if(AREAS&&!patchFocus)areasQuita();
+  for(const k in SYS){const s=SYS[k];if(s.group) s.group.visible=s.on&&sexOk(k);}
+  syncAllMats();
+  for(const m of meshes)m.visible=seVe(m);
   $('#unhide').hidden=hiddenIds.size===0&&!isoSet&&!DIS_EXC;
-  $('#legend').hidden=!(SYS.insercion.on&&SYS.insercion.state==='loaded');
-  store.set('sys',Object.fromEntries(Object.entries(SYS).map(([k,v])=>{let on=v.on,op=v.op;try{const sv=(PHY.on&&PHY.saved&&PHY.saved.sys[k])||(CT.saved&&CT.saved[k])||(AM.saved&&AM.saved.sys[k]);if(sv){on=sv.on;op=sv.op;}if(JV&&JV.op!=null&&BS(k)==='oseo')op=JV.op;}catch(e){}return [k,{on,op}];})));
+  {const l=$('#legend'),q=AREAS&&AREAS.ids.map(i=>entry(i).ins);l.hidden=!(SYS.insercion.on&&SYS.insercion.state==='loaded');/* si del músculo solo hay una de las dos zonas, la leyenda no anuncia la otra */[...l.children].forEach((s,i)=>s.hidden=!!q&&!q.includes(i?'inserción':'origen'));}
+  store.set('sys',Object.fromEntries(Object.entries(SYS).map(([k,v])=>{let on=v.on,op=v.op;try{const sv=(PHY.on&&PHY.saved&&PHY.saved.sys[k])||(CT.saved&&CT.saved[k])||(AM.saved&&AM.saved.sys[k]);if(sv){on=sv.on;op=sv.op;}if(JV&&JV.op!=null&&BS(k)==='oseo')op=JV.op;if(AREAS&&k==='insercion')on=AREAS.on;}catch(e){}return [k,{on,op}];})));
   if(typeof SQ!=='undefined'&&RIG&&currentTab==='mov'&&(SQ.on||gait.on||angle)){clearTimeout(applySystems.t);applySystems.t=setTimeout(()=>{try{applyPose();}catch(e){}},0);}
 }
 let isoSet=null;let DIS_FLT=null,DIS_EXC=null;
@@ -2870,8 +2880,8 @@ function renderInfo(){
   $('#iHide').onclick=()=>{hiddenIds.add(c.id);select(null);applySystems();};
   $('#iIso').onclick=()=>{isoSet=new Set([c.id]);applySystems();if(typeof isoView==='function')isoView(m);focusMesh(m);};
   if(patches.length) $('#iPatch').onclick=async()=>{
-    SYS.insercion.on=true;SYS.oseo.on=true;await loadSys('insercion');patchFocus=new Set(patches);isoSet=new Set([c.id,...patches]);
-    m.userData.ghost=true;refreshState(m);applySystems();renderSysList();focusMesh(m);
+    const on0=SYS.insercion.on;SYS.insercion.on=true;SYS.oseo.on=true;await loadSys('insercion');if(!selected||selected.m!==m){SYS.insercion.on=on0;applySystems();return;}
+    areasPon(m,patches,on0);applySystems();renderSysList();areasMira();
     $('#hintTxt').hidden=false;$('#hintTxt').textContent='Rojo: origen · azul: inserción. Pulsa Mostrar estructuras ocultas en Capas para volver al modelo completo.';};
 }
 
@@ -7797,7 +7807,7 @@ function marker(p,col,txt){const g=new THREE.Group();const s=new THREE.Mesh(new 
   const L=addLabel(txt,()=>g.parent?g.position:null,'',`vec`);L.el.style.borderColor=col;return g;}
 $('#aVec').onclick=async()=>{if(!selected)return;if(vecGroup.children.length){stopTools();renderActbar();return;}
   const m=selected.m,c=m.userData.c;const ids=patchesFor(c);let O=null,I=null,approx=false;
-  if(ids.length){SYS.insercion.on=true;SYS.oseo.on=true;await loadSys('insercion');patchFocus=new Set(ids);
+  if(ids.length){const on0=SYS.insercion.on;SYS.insercion.on=true;SYS.oseo.on=true;await loadSys('insercion');if(!selected||selected.m!==m){SYS.insercion.on=on0;applySystems();return;}areasPon(m,ids,on0);
     const pm=ids.map(findMesh).filter(Boolean);O=centroid(pm.filter(x=>x.userData.c.ins==='origen'));I=centroid(pm.filter(x=>x.userData.c.ins==='inserción'));}
   if(!O||!I){[O,I]=pca(m);approx=true;}
   marker(O,cssVar('--orig'),approx?TL('Origen (aprox.)','Origin (approx.)','Origem (aprox.)'):'Origen');marker(I,cssVar('--ins'),approx?TL('Inserción (aprox.)','Insertion (approx.)','Inserção (aprox.)'):'Inserción');
@@ -7806,7 +7816,7 @@ $('#aVec').onclick=async()=>{if(!selected)return;if(vecGroup.children.length){st
   shaft.position.copy(I.clone().addScaledVector(dir,len*0.43));shaft.quaternion.setFromUnitVectors(new V3(0,1,0),dir);
   const head=new THREE.Mesh(new THREE.ConeGeometry(0.009,0.026,16),new THREE.MeshBasicMaterial({color:0xffd34d,depthTest:false,transparent:true}));
   head.position.copy(I.clone().addScaledVector(dir,len*0.86+0.012));head.quaternion.copy(shaft.quaternion);[shaft,head].forEach(o=>{o.renderOrder=31;vecGroup.add(o);});
-  m.userData.ghost=true;refreshState(m);isoSet=new Set([c.id,...ids]);applySystems();$('#legend').hidden=false;focusMesh(m);
+  m.userData.ghost=true;refreshState(m);isoSet=new Set([c.id,...ids]);applySystems();$('#legend').hidden=false;AREAS?areasMira():focusMesh(m);
   $('#hintTxt').hidden=false;$('#hintTxt').textContent=`${TL('Vector de tracción (amarillo): la inserción se acerca al origen al contraerse. Longitud','Line of pull (yellow): the insertion moves toward the origin on contraction. Length','Vetor de tração (amarelo): a inserção se aproxima da origem ao contrair. Comprimento')} ${(len*100).toFixed(1)} cm${approx?TL(' (estimada por la forma del músculo)',' (estimated from muscle shape)',' (estimada pela forma do músculo)'):''}.`;
   renderActbar();};
 $('#aCon').onclick=()=>{if(!selected)return;if(contraction){stopTools();renderActbar();return;}
@@ -12865,7 +12875,7 @@ async function bgStart(){if(BG.run||BG.fin||!BG.on||!window.caches||!window.__CC
     if(BG.i>=BG_FILES.length&&BG.on){BG.fin=BG.err===0;bgUI();if(BG.fin&&!store.get('bgdlToast',false)){store.set('bgdlToast',true);toast(TL('Listo: todo el atlas quedó guardado en este dispositivo.','Done: the whole atlas is saved on this device.','Pronto: todo o atlas ficou salvo neste dispositivo.'));}}
   }catch(e){}finally{BG.run=false;}}
 /* leyenda origen/inserción: solo cuando la cámara está lo bastante cerca para distinguir las marcas */
-(()=>{const lg=$('#legend');if(!lg)return;setInterval(()=>{lg.classList.toggle('far',orb.r>1.9&&!vecGroup.children.length);},400);})();
+(()=>{const lg=$('#legend');if(!lg)return;setInterval(()=>{lg.classList.toggle('far',orb.r>1.9&&!vecGroup.children.length&&!AREAS);},400);})();
 /* arranca cuando ya se ve el modelo y no hay nada cargando */
 (function bgWait(){const ready=SYS.muscular&&SYS.muscular.state==='loaded'&&!Object.keys(loadQueue.parts).length;if(ready)setTimeout(bgStart,2500);else setTimeout(bgWait,1000);})();
 
@@ -14466,10 +14476,22 @@ function tapaMira(t,th,ph,R,pocos){const G=t.geometry;if(!G.boundingSphere)G.com
 function tapaLado(t,ph=1.45){const c=new THREE.Box3().setFromObject(t).getCenter(new V3()),fu=Math.atan2(c.x*1.15,c.z+.02+(Math.abs(c.z)<.03?.06:0)),R=Math.max(.5,t.geometry.boundingSphere?t.geometry.boundingSphere.radius*5:1);let me=null;
   for(let i=0;i<8;i++){const th=fu+i*Math.PI/4,k=Math.min(i,8-i),p=tapaMira(t,th,ph,R,true).f+k*.06;if(!me||p<me[0])me=[p,th];}return me[1];}
 /* los huesos y las cuatro más cercanas, en gris translúcido (ayudan a situarla); las demás, sin dibujar: muchas capas translúcidas juntas formaban una niebla */
-const TAPA_G='pt9aa5ad',TAPA_NO=new Set();
-function tapaPon(L,S){for(const m of S){S.delete(m);if(TAPA_NO.delete(m))m.visible=true;if(m.userData.ex===TAPA_G){m.userData.ex='';refreshState(m);}}
-  L.forEach((m,i)=>{if(m.userData.ex)return;S.add(m);if(i>3&&BS(m.userData.sys)!=='oseo'){TAPA_NO.add(m);m.visible=false;return;}m.userData.ex=TAPA_G;refreshState(m);const M=m.material;if(!M.userData.exf){M.userData.exf=true;M.emissiveIntensity=.05;syncMat(M,m.userData.sys+'|'+(m.userData.c.ins||'')+'|'+TAPA_G);}});DRAW.force=true;}
+const TAPA_G='pt9aa5ad',TAPA_NO=new Set(),TAPA_H='pt9aa5ae';/* TAPA_H: menos transparente, para no perder el hueso donde se inserta un músculo */
+function tapaPon(L,S,G=TAPA_G){for(const m of S){S.delete(m);if(TAPA_NO.delete(m))m.visible=seVe(m);if(m.userData.ex===TAPA_G||m.userData.ex===TAPA_H){m.userData.ex='';refreshState(m);}}
+  L.forEach((m,i)=>{if(m.userData.ex)return;S.add(m);if(i>3&&BS(m.userData.sys)!=='oseo'){TAPA_NO.add(m);m.visible=false;return;}m.userData.ex=G;refreshState(m);const M=m.material;if(!M.userData.exf){M.userData.exf=true;if(G===TAPA_H){M.userData.exo=.36;M.userData.semi2=false;}M.emissiveIntensity=.05;syncMat(M,m.userData.sys+'|'+(m.userData.c.ins||'')+'|'+G);}});DRAW.force=true;}
 {const a0=applySystems;applySystems=function(){a0.apply(this,arguments);for(const m of TAPA_NO)m.visible=false;};}
+/* zonas de origen e inserción: la cámara va al lado desde el que menos se tapan entre todas, y lo que quede delante se vuelve translúcido (se repasa al girar) */
+function areasMs(){return AREAS?AREAS.ids.map(findMesh).filter(x=>x&&x.visible):[];}
+function areasMira(){const P=areasMs(),m=AREAS&&AREAS.m;if(!m)return;let me=null;
+  for(let i=0;i<8;i++){const th=orb.th+i*Math.PI/4;let s=Math.min(i,8-i)*.05;for(const t of P)s+=tapaMira(t,th,1.45,Math.max(.5,t.geometry.boundingSphere?t.geometry.boundingSphere.radius*5:1),true).f**2;if(!me||s<me[0]-1e-6)me=[s,th];}
+  if(me){orb.T.th=orb.th+Math.atan2(Math.sin(me[1]-orb.th),Math.cos(me[1]-orb.th));orb.T.ph=1.45;}fitMeshes([m,...P]);}
+function areasTick(){if(!AREAS)return;if(!patchFocus||selected&&selected.m!==AREAS.m){patchFocus=null;isoSet=null;applySystems();return;}
+  if(Math.abs(orb.th-orb.T.th)+Math.abs(orb.ph-orb.T.ph)>.03&&AREAS.k)return;const k=[orb.T.th.toFixed(1),orb.T.ph.toFixed(1),orb.T.r.toFixed(1),meshes.length].join();if(k===AREAS.k)return;AREAS.k=k;tapaPon([],AREAS.tap);
+  const P=areasMs(),L=new Set();for(const t of P)for(const o of tapaMira(t,orb.T.th,orb.T.ph,Math.max(.3,orb.T.r)).L)if(o!==AREAS.m&&!P.includes(o))L.add(o);tapaPon([...L],AREAS.tap,TAPA_H);}
+setInterval(areasTick,250);
+/* al cambiar de herramienta se apagan */
+{const fin=()=>{if(vecGroup.children.length)stopTools();if(AREAS){patchFocus=null;isoSet=null;applySystems();}},r0=resetActivity,s0=showTab;resetActivity=function(){fin();return r0.apply(this,arguments);};showTab=function(t){if(t!=='estr')fin();return s0.apply(this,arguments);};
+  const g0=setGait,q0=setSq,c0=ctStart;setGait=function(on){if(on)fin();return g0.apply(this,arguments);};setSq=function(on){if(on)fin();return q0.apply(this,arguments);};ctStart=function(t){if(t)fin();return c0.apply(this,arguments);};}
 const ECOE={tap:new Set(),on:false,st:[],i:0,t:0,dur:90,n:6,timer:0,ans:null};
 (()=>{const st=$('#stage');const box=document.createElement('div');box.id='ecoeBox';box.className='ecoebox';box.hidden=true;st.appendChild(box);ECOE.box=box;})();
 const ecoeL=a=>TL(a[0],a[1],a[2]),shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
@@ -14525,7 +14547,7 @@ function ecoeRender(){const b=ECOE.box,S=ECOE.st[ECOE.i];if(!ECOE.on){b.hidden=t
 function ecoeEnd(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}
   const tot=ECOE.st.reduce((a,s)=>a+(s.score||0),0);try{progMark('exam','ecoe',Math.round(tot),ECOE.st.length);}catch(_){}ECOE.last={tot,st:ECOE.st};showTab('lec');renderEcoe();const c=$('#ecoeCard');if(c)c.scrollIntoView({block:'start'});}
 function ecoeStop(){ecoeRestore();clearInterval(ECOE.timer);clearInterval(ECOE.gt);ECOE.on=false;ECOE.box.hidden=true;if(GONI.on)setGoni(false);GONI.quiz=null;try{asiaClear();}catch(_){}if(ECOE.hl){ECOE.hl.userData.hint=false;refreshState(ECOE.hl);ECOE.hl=null;}}
-async function ecoeStart(){try{if(typeof loadBanks==='function')await loadBanks();}catch(_){}const kinds=['ident','gonio','derm','mio','caso','kin'];const st=[];
+async function ecoeStart(){if(AREAS){patchFocus=null;isoSet=null;applySystems();}try{if(typeof loadBanks==='function')await loadBanks();}catch(_){}const kinds=['ident','gonio','derm','mio','caso','kin'];const st=[];
   for(const k of shuf(kinds).concat(shuf(kinds)).slice(0,ECOE.n)){let s=null;for(let t=0;t<5&&!s;t++)s=ecoeMk(k);if(s)st.push(s);}
   ECOE.saved=Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}]));ECOE.st=st;ECOE.i=0;ECOE.on=true;ECOE.last=null;ecoeShow();}
 function ecoeRestore(){tapaPon([],ECOE.tap);if(!ECOE.saved)return;for(const k in ECOE.saved)if(SYS[k]){SYS[k].on=ECOE.saved[k].on;SYS[k].op=ECOE.saved[k].op;}ECOE.saved=null;try{syncAllMats();}catch(_){}applySystems();renderSysList();}
@@ -18561,7 +18583,7 @@ function marca(){const k=DA.st==='fic'?(DA.prev&&DA.prev.st!=='ini'?DA.prev.st:'
 function pintaIndice(){const s=SEC[DA.st];if(!s||!s.g.length)return;indice.innerHTML=s.g.map(([g,L])=>`${g?`<h3>${esc(TL(...g))}</h3>`:''}<ul>${L.map(t=>`<li><button type="button" data-he="${t[0]}"><b>${esc(TL(...t[2]))}</b><small>${esc(TL(...t[3]))}</small></button></li>`).join('')}</ul>`).join('');}
 /* vasos y nervios, apagados mientras se trabaja el movimiento (sus ramas finas no siguen bien al músculo) y como estaban al salir */
 function vasos(off){if(off&&!DA.vn){DA.vn=VN.filter(k=>SYS[k].on&&sexOk(k));if(DA.vn.length){DA.vn.forEach(k=>SYS[k].on=false);applySystems();renderSysList();}}else if(!off&&DA.vn){const L=DA.vn;DA.vn=null;if(L.length){L.forEach(k=>{SYS[k].on=true;if(SYS[k].state!=='loaded')loadSys(k);});applySystems();renderSysList();}}}
-function ir(st,h,o){o=o||{};h=h||'';const mismo=DA.st===st&&DA.h===h;cierraBus();abreVis(false);
+function ir(st,h,o){o=o||{};h=h||'';const mismo=DA.st===st&&DA.h===h;if(AREAS&&st!=='fic'){if(vecGroup.children.length)stopTools();patchFocus=null;isoSet=null;applySystems();}cierraBus();abreVis(false);
  /* lo que estaba en marcha en una herramienta se apaga al irse a otra (no al abrir una ficha ni los ajustes) */
  if(!mismo&&!o.deja&&st!=='fic'&&st!=='aju'){if(lesson&&h!=='lec')exitLesson();if(ANIM.mode&&h!=='lat')stopAnim();if(gait.on&&h!=='mar')setGait(false);if(SQ.on&&h!=='sen')setSq(false);if(CT.on&&h!=='pru'&&h!=='ter')ctStop();if(h!=='asi'&&h!=='eco'&&(ASIA.g.children.length||(ASIA.marks||[]).length||(ASIA.pins||[]).length))asiaClear();}
  if(!o.deja){if(PHY.on)phyStop();if(fuera()||microAbierta().length)xplCloseAll();else if(AM.on&&h!=='art')amStop();}
@@ -18637,6 +18659,8 @@ function atenua(){const d=DA.st==='fic'&&!!selected&&!PHY.on&&!AM.on&&!lesson&&!
 const TAP=new Set();let tapK='';
 function ventana(){if(!dim||!selected){if(TAP.size){tapaPon([],TAP);}tapK='';return;}if(Math.abs(orb.th-orb.T.th)+Math.abs(orb.ph-orb.T.ph)>.03&&tapK)return;
  const m=selected.m,k=[m.userData.c.id,m.geometry.id,orb.T.th.toFixed(1),orb.T.ph.toFixed(1),orb.T.r.toFixed(1),disStage,meshes.length,BODY].join();if(k===tapK)return;tapK=k;tapaPon([],TAP);tapaPon(tapaMira(m,orb.T.th,orb.T.ph,Math.max(.3,orb.T.r)).L,TAP);}
+/* al ver las zonas de origen e inserción no se atenúa lo demás: lo que tapa lo aparta areasTick */
+{const a0=areasPon,q0=areasQuita;areasPon=function(){a0.apply(this,arguments);atenua();ventana();};areasQuita=function(){q0.apply(this,arguments);atenua();};}
 /* ── cámara: el cuerpo ocupa la zona libre de la pantalla ── */
 function libre(){const W=stage.clientWidth,H=stage.clientHeight,m=isPhone();if(DA.st==='ini')return m?[0,56,W,H-250]:[W*.3,78,W,H];
  const U=fu0();let r=[U.x0,U.y0,U.x1,U.y1];if(ECOE.on){const b=ECOE.box.getBoundingClientRect(),g=$('#goniBox');if(m){const g1=g&&!g.hidden?g.getBoundingClientRect().height+8:0;return [6,60,W-6,Math.max(170,b.top-8-g1)];}return [464,80,W-24,H-30];}
