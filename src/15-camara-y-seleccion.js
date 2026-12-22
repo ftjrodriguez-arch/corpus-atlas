@@ -56,7 +56,7 @@ function pick(cx,cy){
 const SEMI=/omentum|^Palmar aponeurosis$|^Plantar aponeurosis$|^Articular capsules? of|^Pubic symphysis$|Synovial membrane|^Frenula capsulae$/i;
 const MEMB=/^(Pleura|Spinal dura|Pericardium|Peritoneum)$|cornea|conjunctiva|aqueous|vitreous|tear film|anterior chamber|posterior chamber/i;
 function setState(m,st){m.userData.state=st;m.material=matFor(m.userData.sys,m.userData.c.ins,st===''&&MEMB.test(m.userData.c.en)?'memb':st===''&&SEMI.test(m.userData.c.en)?'semi':st);}
-function refreshState(m){const u=m.userData;const st=u.sel&&u.ghost?'ghost':u.sel?'sel':u.hint?(u.pzh?'pzh':'hint'):u.ex?u.ex:u.lv>0.05?'lv'+Math.min(5,1+Math.floor(u.lv*5)):u.sq?'sq':u.ag?'ag':u.an?'an':'';if(st!==u.state) setState(m,st);}
+function refreshState(m){const u=m.userData;const st=u.sel&&u.ghost?'ghost':u.sel?'sel':u.wk?'pc12b4cb':u.hint?(u.pzh?'pzh':'hint'):u.ex?u.ex:u.lv>0.05?'lv'+Math.min(5,1+Math.floor(u.lv*5)):u.sq?'sq':u.ag?'ag':u.an?'an':'';if(st!==u.state) setState(m,st);}
 function select(m,point){
   if(m&&typeof PCR!=='undefined'&&PCR.on&&pcrPick(m))return;/* B11.8: con los pares craneales abiertos, tocar un nervio elige su par */
   if(m&&typeof WIL!=='undefined'&&WIL.on&&wilPick(m))return;

@@ -143,7 +143,7 @@ function gaitAgonists(){if(KPW)return;/* en la espera, colores de reposo */const
   const pat=GAIT_P[gait.pat]||{},weak=new Set(gait.on&&currentTab==='mov'?pat.weak||[]:[]),spa=new Set(gait.on&&currentTab==='mov'?pat.spastic||[]:[]);
   const bil=gait.pat==='scissor'||gait.pat==='parkinson';
   for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c;const sideOk=bil||c.side!=='izquierdo';
-    const wk=weak.has(c.en)&&sideOk,sp=spa.has(c.en)&&sideOk;if(!!m.userData.hint!==wk){m.userData.hint=wk;refreshState(m);}
+    const wk=weak.has(c.en)&&sideOk,sp=spa.has(c.en)&&sideOk;if(!!m.userData.wk!==wk){m.userData.wk=wk;refreshState(m);}/* turquesa propio, como dice el texto: el de «hint» usa el color de acento, que en Sala es naranja */
     if(sp){m.userData.lv=0;if(!m.userData.ag)m.userData.ag=true;refreshState(m);continue;}
     const want=!wk&&gait.on&&currentTab==='mov'&&((c.side!=='izquierdo'&&ensR.has(c.en))||(c.side!=='derecho'&&ensL.has(c.en)));
     if(ACT_LV&&gait.on&&currentTab==='mov'){/* v168: color según la intensidad (miembro derecho con p, izquierdo con p+50) */const gi=GAIT_GI.get(c.en);let lv=0;if(gi!=null&&!wk)lv=lvAt(GAIT_LV[gi],c.side==='izquierdo'?gait.p+50:gait.p);

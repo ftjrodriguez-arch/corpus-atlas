@@ -2802,7 +2802,7 @@ function pick(cx,cy){
 const SEMI=/omentum|^Palmar aponeurosis$|^Plantar aponeurosis$|^Articular capsules? of|^Pubic symphysis$|Synovial membrane|^Frenula capsulae$/i;
 const MEMB=/^(Pleura|Spinal dura|Pericardium|Peritoneum)$|cornea|conjunctiva|aqueous|vitreous|tear film|anterior chamber|posterior chamber/i;
 function setState(m,st){m.userData.state=st;m.material=matFor(m.userData.sys,m.userData.c.ins,st===''&&MEMB.test(m.userData.c.en)?'memb':st===''&&SEMI.test(m.userData.c.en)?'semi':st);}
-function refreshState(m){const u=m.userData;const st=u.sel&&u.ghost?'ghost':u.sel?'sel':u.hint?(u.pzh?'pzh':'hint'):u.ex?u.ex:u.lv>0.05?'lv'+Math.min(5,1+Math.floor(u.lv*5)):u.sq?'sq':u.ag?'ag':u.an?'an':'';if(st!==u.state) setState(m,st);}
+function refreshState(m){const u=m.userData;const st=u.sel&&u.ghost?'ghost':u.sel?'sel':u.wk?'pc12b4cb':u.hint?(u.pzh?'pzh':'hint'):u.ex?u.ex:u.lv>0.05?'lv'+Math.min(5,1+Math.floor(u.lv*5)):u.sq?'sq':u.ag?'ag':u.an?'an':'';if(st!==u.state) setState(m,st);}
 function select(m,point){
   if(m&&typeof PCR!=='undefined'&&PCR.on&&pcrPick(m))return;/* B11.8: con los pares craneales abiertos, tocar un nervio elige su par */
   if(m&&typeof WIL!=='undefined'&&WIL.on&&wilPick(m))return;
@@ -6452,7 +6452,7 @@ function gaitAgonists(){if(KPW)return;/* en la espera, colores de reposo */const
   const pat=GAIT_P[gait.pat]||{},weak=new Set(gait.on&&currentTab==='mov'?pat.weak||[]:[]),spa=new Set(gait.on&&currentTab==='mov'?pat.spastic||[]:[]);
   const bil=gait.pat==='scissor'||gait.pat==='parkinson';
   for(const m of meshes){if(m.userData.sys!=='muscular')continue;const c=m.userData.c;const sideOk=bil||c.side!=='izquierdo';
-    const wk=weak.has(c.en)&&sideOk,sp=spa.has(c.en)&&sideOk;if(!!m.userData.hint!==wk){m.userData.hint=wk;refreshState(m);}
+    const wk=weak.has(c.en)&&sideOk,sp=spa.has(c.en)&&sideOk;if(!!m.userData.wk!==wk){m.userData.wk=wk;refreshState(m);}/* turquesa propio, como dice el texto: el de «hint» usa el color de acento, que en Sala es naranja */
     if(sp){m.userData.lv=0;if(!m.userData.ag)m.userData.ag=true;refreshState(m);continue;}
     const want=!wk&&gait.on&&currentTab==='mov'&&((c.side!=='izquierdo'&&ensR.has(c.en))||(c.side!=='derecho'&&ensL.has(c.en)));
     if(ACT_LV&&gait.on&&currentTab==='mov'){/* v168: color según la intensidad (miembro derecho con p, izquierdo con p+50) */const gi=GAIT_GI.get(c.en);let lv=0;if(gi!=null&&!wk)lv=lvAt(GAIT_LV[gi],c.side==='izquierdo'?gait.p+50:gait.p);
@@ -6834,6 +6834,7 @@ function kpRigOn(T,e){const m=e.m,g=e.geo,u=m.userData,A=g.attributes;if(u.kpS==
 function kpBI(){if(!KP.show)return;body.updateMatrixWorld(true);KP.BI.value.copy(body.matrixWorld).invert();}
 /* vuelve al dibujo normal. La postura de la CPU ya no vale: quien llama debe ejecutar deform después (o usar kpSync) */
 function kpHide(){const T=KP.show;if(!T)return;KP.show=null;clearTimeout(KP.idle);for(const e of T.es){const m=e.m,g=e.geo;if(e.pend){for(const k of e.K)k.on=true;e.pend=0;}if(!m.userData.kpS)continue;if(g.attributes.kpA)g.deleteAttribute('kpA');if(g.attributes.kpB)g.deleteAttribute('kpB');e.ka=e.kb=null;m.matrixAutoUpdate=e.auto;if(m.userData.kpS===1)m.frustumCulled=e.cull;m.kpU.set(0,0,0,0);m.userData.kpS=0;m.userData.kpC=null;m.updateMatrix();m.matrixWorldNeedsUpdate=true;KP.dirty.add(m);}
+  for(const m of T.cpu)if(m.userData.rest)deformed.add(m);/* las que iban por la CPU (rótulas, cartílagos costales) también vuelven al reposo: se quedaban sueltas al cambiar de marcha */
   KP.bad=true;KP.rev++;}
 /* al final de cada deform normal: lo que hay en la CPU vuelve a ser lo que se ve */
 function kpFlush(){for(const m of KP.dirty){const g=m.geometry.attributes;if(g.position)g.position.needsUpdate=true;if(g.normal)g.normal.needsUpdate=true;}KP.dirty.clear();KP.bad=false;}
@@ -6938,7 +6939,7 @@ function kpWaitWant(){const c=kpWaitCx();if(c&&KP.old&&!(KP.trk&&KP.trk.id===c.i
 const kpAviso=(()=>{const d=document.createElement('div');d.id='kpAviso';d.setAttribute('role','status');d.hidden=true;d.innerHTML='<span></span><i><b></b></i>';($('#stage')||document.body).appendChild(d);return d;})();
 function kpWaitStart(){const era=!!KP.show,c=kpWaitCx();if(era)kpHide();if(KP.trk&&KP.trk.id!==(c&&c.id)){kpStash();KP.wg=null;}/* las claves de otro movimiento no quitan tiempo a este */if(KP.cj)kpCpuDrop();SHP=null;
   body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);const h=MUS_HQ;SHP_IN=true;try{deform([]);}finally{SHP_IN=false;MUS_HQ=h;}
-  KPW={t:performance.now(),fr:KP.fr,a:0,p:0,b:0};for(const m of meshes){const u=m.userData;if(u.ag||u.an||u.sq||u.lv||u.hint){u.ag=u.an=u.sq=u.hint=false;u.lv=0;refreshState(m);}}
+  KPW={t:performance.now(),fr:KP.fr,a:0,p:0,b:0};for(const m of meshes){const u=m.userData;if(u.ag||u.an||u.sq||u.lv||u.hint||u.wk){u.ag=u.an=u.sq=u.hint=u.wk=false;u.lv=0;refreshState(m);}}
   if(!era){gait.p=0;SQ.p=0;}/* si ya se movía (otra capa, otro patrón), sigue por donde iba */
   kpAviso.firstChild.textContent=TL('Preparando el movimiento…','Preparing the movement…');kpAviso.querySelector('b').style.width='0';kpAviso.hidden=false;document.body.classList.add('kp-prep');updateArc([]);DRAW.force=true;kpPrec();gait.on?renderGait():renderSq();}
 function kpWaitEnd(){KPW=null;kpAviso.hidden=true;document.body.classList.remove('kp-prep');KP.domT=0;DRAW.force=true;if(gait.on)renderGait();else if(SQ.on)renderSq();}
@@ -10057,7 +10058,7 @@ function phyGoWalk(st,ins){const idx=TOURS.walk.steps.findIndex(s=>s.id===st.id)
     PHY.walkP=p;};
   ins.hidden=false;phyBig(true);PHY.insetFn=()=>phyDrawWalk(PHY.walkP||0,idx);
   phyFocus(new V3(0.12,0.86,0),isPhone()?3.4:2.95);orb.T.ph=1.52;orb.T.th=-Math.PI/2+0.25;}
-function phyWalkReset(){gaitRootOff();try{if(typeof axisLbl!=='undefined'&&axisLbl)axisLbl.on=false;if(typeof axisLine!=='undefined'&&axisLine)axisLine.visible=false;}catch(e){}if(PHY.pgH){for(const m of PHY.pgH){m.userData.hint=false;refreshState(m);}PHY.pgH=null;}if(PHY.walk){gait.pat=PHY.walkPat||'normal';PHY.walk=false;deform([]);for(const m of meshes)if(m.userData.ag){m.userData.ag=false;refreshState(m);}}
+function phyWalkReset(){gaitRootOff();try{if(typeof axisLbl!=='undefined'&&axisLbl)axisLbl.on=false;if(typeof axisLine!=='undefined'&&axisLine)axisLine.visible=false;}catch(e){}if(PHY.pgH){for(const m of PHY.pgH){m.userData.wk=false;refreshState(m);}PHY.pgH=null;}if(PHY.walk){gait.pat=PHY.walkPat||'normal';PHY.walk=false;deform([]);for(const m of meshes)if(m.userData.ag){m.userData.ag=false;refreshState(m);}}
   if(PHY.dfm){PHY.dfm=false;deform([]);for(const m of meshes)if(m.userData.ag){m.userData.ag=false;refreshState(m);}}phyBig(false);}
 
 Object.assign(PHY_GO,{syn:phyGoSyn,walk:phyGoWalk});
@@ -10283,7 +10284,7 @@ function phyDrawPGait(p,key){const S=phyInsetBase('rgba(18,8,16,0.95)');if(!S)re
 function phyGoPGait(st,ins){const key=st.id==='pgint'?'normal':st.id;phyShowOnly(['muscular','oseo'],{muscular:0.95});isoOnly=false;isoSet=null;applySystems();
   PHY.walk=true;PHY.walkPat=gait.pat;gait.pat=key;const pat=GAIT_P[key]||{};const mus=meshes.filter(m=>BS(m.userData.sys)==='muscular');
   PHY.pgH=[];const weak=new Set(pat.weak||[]),spa=new Set(pat.spastic||[]),bil=key==='scissor'||key==='parkinson';
-  for(const m of mus){const c=m.userData.c,ok=bil||c.side!=='izquierdo';if(ok&&weak.has(c.en)){m.userData.hint=true;refreshState(m);PHY.pgH.push(m);}if(ok&&spa.has(c.en)){m.userData.ag=true;refreshState(m);}}
+  for(const m of mus){const c=m.userData.c,ok=bil||c.side!=='izquierdo';if(ok&&weak.has(c.en)){m.userData.wk=true;refreshState(m);PHY.pgH.push(m);}if(ok&&spa.has(c.en)){m.userData.ag=true;refreshState(m);}}
   let p=0,last=0;const sp=pat.speed||1;PHY.anim=t=>{const dt=Math.min(0.05,Math.max(0,t-last));last=t;p+=dt*(PHY.slow?0.5:1)*24*sp;gait.p=p;deform(gaitActive());gaitFloor();PHY.walkP=p;};
   ins.hidden=false;phyBig(true);PHY.insetFn=()=>phyDrawPGait(PHY.walkP||0,key);
   const front=key==='trend'||key==='scissor'||key==='hemi';phyFocus(new V3(0,0.8,0),2.6);orb.T.ph=1.5;orb.T.th=key==='trend'?Math.PI:key==='hemi'||key==='scissor'?0.25:-Math.PI/2+0.25;}

@@ -357,6 +357,7 @@ function kpRigOn(T,e){const m=e.m,g=e.geo,u=m.userData,A=g.attributes;if(u.kpS==
 function kpBI(){if(!KP.show)return;body.updateMatrixWorld(true);KP.BI.value.copy(body.matrixWorld).invert();}
 /* vuelve al dibujo normal. La postura de la CPU ya no vale: quien llama debe ejecutar deform después (o usar kpSync) */
 function kpHide(){const T=KP.show;if(!T)return;KP.show=null;clearTimeout(KP.idle);for(const e of T.es){const m=e.m,g=e.geo;if(e.pend){for(const k of e.K)k.on=true;e.pend=0;}if(!m.userData.kpS)continue;if(g.attributes.kpA)g.deleteAttribute('kpA');if(g.attributes.kpB)g.deleteAttribute('kpB');e.ka=e.kb=null;m.matrixAutoUpdate=e.auto;if(m.userData.kpS===1)m.frustumCulled=e.cull;m.kpU.set(0,0,0,0);m.userData.kpS=0;m.userData.kpC=null;m.updateMatrix();m.matrixWorldNeedsUpdate=true;KP.dirty.add(m);}
+  for(const m of T.cpu)if(m.userData.rest)deformed.add(m);/* las que iban por la CPU (rótulas, cartílagos costales) también vuelven al reposo: se quedaban sueltas al cambiar de marcha */
   KP.bad=true;KP.rev++;}
 /* al final de cada deform normal: lo que hay en la CPU vuelve a ser lo que se ve */
 function kpFlush(){for(const m of KP.dirty){const g=m.geometry.attributes;if(g.position)g.position.needsUpdate=true;if(g.normal)g.normal.needsUpdate=true;}KP.dirty.clear();KP.bad=false;}
@@ -461,7 +462,7 @@ function kpWaitWant(){const c=kpWaitCx();if(c&&KP.old&&!(KP.trk&&KP.trk.id===c.i
 const kpAviso=(()=>{const d=document.createElement('div');d.id='kpAviso';d.setAttribute('role','status');d.hidden=true;d.innerHTML='<span></span><i><b></b></i>';($('#stage')||document.body).appendChild(d);return d;})();
 function kpWaitStart(){const era=!!KP.show,c=kpWaitCx();if(era)kpHide();if(KP.trk&&KP.trk.id!==(c&&c.id)){kpStash();KP.wg=null;}/* las claves de otro movimiento no quitan tiempo a este */if(KP.cj)kpCpuDrop();SHP=null;
   body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);const h=MUS_HQ;SHP_IN=true;try{deform([]);}finally{SHP_IN=false;MUS_HQ=h;}
-  KPW={t:performance.now(),fr:KP.fr,a:0,p:0,b:0};for(const m of meshes){const u=m.userData;if(u.ag||u.an||u.sq||u.lv||u.hint){u.ag=u.an=u.sq=u.hint=false;u.lv=0;refreshState(m);}}
+  KPW={t:performance.now(),fr:KP.fr,a:0,p:0,b:0};for(const m of meshes){const u=m.userData;if(u.ag||u.an||u.sq||u.lv||u.hint||u.wk){u.ag=u.an=u.sq=u.hint=u.wk=false;u.lv=0;refreshState(m);}}
   if(!era){gait.p=0;SQ.p=0;}/* si ya se movía (otra capa, otro patrón), sigue por donde iba */
   kpAviso.firstChild.textContent=TL('Preparando el movimiento…','Preparing the movement…');kpAviso.querySelector('b').style.width='0';kpAviso.hidden=false;document.body.classList.add('kp-prep');updateArc([]);DRAW.force=true;kpPrec();gait.on?renderGait():renderSq();}
 function kpWaitEnd(){KPW=null;kpAviso.hidden=true;document.body.classList.remove('kp-prep');KP.domT=0;DRAW.force=true;if(gait.on)renderGait();else if(SQ.on)renderSq();}

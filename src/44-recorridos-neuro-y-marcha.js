@@ -208,7 +208,7 @@ function phyGoWalk(st,ins){const idx=TOURS.walk.steps.findIndex(s=>s.id===st.id)
     PHY.walkP=p;};
   ins.hidden=false;phyBig(true);PHY.insetFn=()=>phyDrawWalk(PHY.walkP||0,idx);
   phyFocus(new V3(0.12,0.86,0),isPhone()?3.4:2.95);orb.T.ph=1.52;orb.T.th=-Math.PI/2+0.25;}
-function phyWalkReset(){gaitRootOff();try{if(typeof axisLbl!=='undefined'&&axisLbl)axisLbl.on=false;if(typeof axisLine!=='undefined'&&axisLine)axisLine.visible=false;}catch(e){}if(PHY.pgH){for(const m of PHY.pgH){m.userData.hint=false;refreshState(m);}PHY.pgH=null;}if(PHY.walk){gait.pat=PHY.walkPat||'normal';PHY.walk=false;deform([]);for(const m of meshes)if(m.userData.ag){m.userData.ag=false;refreshState(m);}}
+function phyWalkReset(){gaitRootOff();try{if(typeof axisLbl!=='undefined'&&axisLbl)axisLbl.on=false;if(typeof axisLine!=='undefined'&&axisLine)axisLine.visible=false;}catch(e){}if(PHY.pgH){for(const m of PHY.pgH){m.userData.wk=false;refreshState(m);}PHY.pgH=null;}if(PHY.walk){gait.pat=PHY.walkPat||'normal';PHY.walk=false;deform([]);for(const m of meshes)if(m.userData.ag){m.userData.ag=false;refreshState(m);}}
   if(PHY.dfm){PHY.dfm=false;deform([]);for(const m of meshes)if(m.userData.ag){m.userData.ag=false;refreshState(m);}}phyBig(false);}
 
 Object.assign(PHY_GO,{syn:phyGoSyn,walk:phyGoWalk});
@@ -434,7 +434,7 @@ function phyDrawPGait(p,key){const S=phyInsetBase('rgba(18,8,16,0.95)');if(!S)re
 function phyGoPGait(st,ins){const key=st.id==='pgint'?'normal':st.id;phyShowOnly(['muscular','oseo'],{muscular:0.95});isoOnly=false;isoSet=null;applySystems();
   PHY.walk=true;PHY.walkPat=gait.pat;gait.pat=key;const pat=GAIT_P[key]||{};const mus=meshes.filter(m=>BS(m.userData.sys)==='muscular');
   PHY.pgH=[];const weak=new Set(pat.weak||[]),spa=new Set(pat.spastic||[]),bil=key==='scissor'||key==='parkinson';
-  for(const m of mus){const c=m.userData.c,ok=bil||c.side!=='izquierdo';if(ok&&weak.has(c.en)){m.userData.hint=true;refreshState(m);PHY.pgH.push(m);}if(ok&&spa.has(c.en)){m.userData.ag=true;refreshState(m);}}
+  for(const m of mus){const c=m.userData.c,ok=bil||c.side!=='izquierdo';if(ok&&weak.has(c.en)){m.userData.wk=true;refreshState(m);PHY.pgH.push(m);}if(ok&&spa.has(c.en)){m.userData.ag=true;refreshState(m);}}
   let p=0,last=0;const sp=pat.speed||1;PHY.anim=t=>{const dt=Math.min(0.05,Math.max(0,t-last));last=t;p+=dt*(PHY.slow?0.5:1)*24*sp;gait.p=p;deform(gaitActive());gaitFloor();PHY.walkP=p;};
   ins.hidden=false;phyBig(true);PHY.insetFn=()=>phyDrawPGait(PHY.walkP||0,key);
   const front=key==='trend'||key==='scissor'||key==='hemi';phyFocus(new V3(0,0.8,0),2.6);orb.T.ph=1.5;orb.T.th=key==='trend'?Math.PI:key==='hemi'||key==='scissor'?0.25:-Math.PI/2+0.25;}
