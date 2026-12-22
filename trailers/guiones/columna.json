@@ -1,241 +1,172 @@
 {
  "id": "columna",
  "titulo": {
-  "es": "Un eje que amortigua y conduce",
-  "en": "An axis that cushions and conducts"
+  "es": "Columna",
+  "en": "Spine"
  },
- "duracion_s": 38,
+ "duracion_s": 44.1,
  "planos": [
   {
    "n": 1,
-   "dur_s": 4,
+   "dur_s": 4.8,
    "que_se_ve": [
+    "L1-S1 cortadas por la mitad",
     "n1023 Intervertebral disc L4-L5",
-    "n1038 Nucleus pulposus L4-L5",
-    "n62 Vertebra L4",
-    "n63 Vertebra L5"
+    "n1038 Nucleus pulposus L4-L5"
    ],
-   "accion": "Las dos vértebras se acercan: el disco se abomba y el núcleo cambia de forma.",
-   "camara": "Macro lateral que rota hasta ver el disco cortado.",
+   "accion": "De 22° de extensión a 60° de flexión toracolumbar: el disco se acuña.",
+   "camara": "Corte sagital, macro lateral.",
    "texto": {
-    "es": "El centro del disco es sobre todo agua",
-    "en": "The disc’s centre is mostly water"
+    "es": "Al flexionar, el disco se comprime por delante",
+    "en": "Bending forward squeezes the front of the disc"
    },
    "rotulos": [
     {
      "es": "Núcleo pulposo",
      "en": "Nucleus pulposus",
-     "pieza": "n1038 Nucleus pulposus L4-L5"
+     "pieza": "n1038"
     },
     {
      "es": "Disco",
      "en": "Disc",
-     "pieza": "n1023 Intervertebral disc L4-L5"
+     "pieza": "n1023"
     }
    ],
    "datos": [
     {
-     "afirmacion": "El núcleo pulposo es un gel con 70-90 % de agua que amortigua y transfiere cargas",
-     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 287"
+     "afirmacion": "La flexión lumbar comprime el lado anterior del disco",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 311"
+    },
+    {
+     "afirmacion": "El disco toma forma de cuña de base posterior",
+     "fuente": "Kapandji, Fisiología articular III, pág. PDF 102"
     }
    ]
   },
   {
    "n": 2,
-   "dur_s": 5,
+   "dur_s": 4.8,
    "que_se_ve": [
-    "n42 Atlas (C1)",
-    "n148 Axis (C2)",
-    "n44 Vertebra C3",
-    "n47 Vertebra C4",
-    "n45 Vertebra C5",
-    "n43 Vertebra C6",
-    "n46 Vertebra C7",
-    "n59 Vertebra T1",
-    "n48 Vertebra T2",
-    "n49 Vertebra T3",
-    "n50 Vertebra T4",
-    "n51 Vertebra T5",
-    "n52 Vertebra T6",
-    "n53 Vertebra T7",
-    "n58 Vertebra T8",
-    "n54 Vertebra T9",
-    "n55 Vertebra T10",
-    "n56 Vertebra T11",
-    "n57 Vertebra T12",
-    "n60 Vertebra L1",
-    "n61 Vertebra L2",
-    "n64 Vertebra L3",
-    "n62 Vertebra L4",
-    "n63 Vertebra L5",
-    "n156 Sacrum",
-    "n65 Coccyx",
-    "n1014 Intervertebral disc C2-C3",
-    "n1017 Intervertebral disc C5-C6",
-    "n1033 Intervertebral disc T6-T7",
-    "n1028 Intervertebral disc T12-L1",
-    "n1020 Intervertebral disc L1-L2",
-    "n1022 Intervertebral disc L3-L4",
-    "n1024 Intervertebral disc L5-S1"
+    "Columna entera, sacro y coxales"
    ],
-   "accion": "La cámara revela la columna entera; las curvas se marcan con una línea.",
-   "camara": "Sube desde L4 hasta el atlas, apartándose a vista lateral.",
+   "accion": "De −18° a 60°, con el reparto lumbar y torácico de la app.",
+   "camara": "Lateral derecha.",
    "texto": {
-    "es": "Unas 33 vértebras, en cinco grupos",
-    "en": "About 33 vertebrae in five groups"
+    "es": "La columna lumbar flexiona más que la torácica",
+    "en": "The lumbar spine bends more than the thoracic"
    },
-   "rotulos": [],
+   "rotulos": [
+    {
+     "es": "Torácica",
+     "en": "Thoracic",
+     "pieza": "n53"
+    },
+    {
+     "es": "Lumbar",
+     "en": "Lumbar",
+     "pieza": "n64"
+    }
+   ],
    "datos": [
     {
-     "afirmacion": "Hay aproximadamente 33 vértebras en cinco grupos",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 90"
+     "afirmacion": "Flexión toracolumbar de 85°: unos 35° torácicos y 50° lumbares",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 303 (fig. 9.54)"
     }
    ]
   },
   {
    "n": 3,
-   "dur_s": 5,
+   "dur_s": 4.8,
    "que_se_ve": [
-    "n42 Atlas (C1)",
-    "n148 Axis (C2)",
-    "n44 Vertebra C3",
-    "n47 Vertebra C4",
-    "n45 Vertebra C5",
-    "n43 Vertebra C6",
-    "n46 Vertebra C7",
-    "n59 Vertebra T1",
-    "n48 Vertebra T2",
-    "n49 Vertebra T3",
-    "n50 Vertebra T4",
-    "n51 Vertebra T5",
-    "n52 Vertebra T6",
-    "n53 Vertebra T7",
-    "n58 Vertebra T8",
-    "n54 Vertebra T9",
-    "n55 Vertebra T10",
-    "n56 Vertebra T11",
-    "n57 Vertebra T12",
-    "n60 Vertebra L1",
-    "n61 Vertebra L2",
-    "n64 Vertebra L3",
-    "n62 Vertebra L4",
-    "n63 Vertebra L5",
-    "n156 Sacrum",
-    "n65 Coccyx"
+    "Columna entera, sacro y coxales"
    ],
-   "accion": "Las regiones se separan verticalmente y toman color: cervical, torácica, lumbar, sacro y cóccix.",
-   "camara": "Órbita de 70° mientras se separan.",
+   "accion": "Rotación de 34° a un lado a 34° al otro (5° lumbares y 31° torácicos a tope).",
+   "camara": "Posterior y alta.",
    "texto": {
-    "es": "Siete cervicales, doce torácicas, cinco lumbares",
-    "en": "Seven cervical, twelve thoracic, five lumbar"
+    "es": "Al girar, la torácica rota; la lumbar, apenas",
+    "en": "Turning rotates the thoracic spine, barely the lumbar"
    },
    "rotulos": [
     {
-     "es": "Atlas (C1)",
-     "en": "Atlas (C1)",
-     "pieza": "n42 Atlas (C1)"
+     "es": "Torácica",
+     "en": "Thoracic",
+     "pieza": "n53"
     },
     {
-     "es": "Sacro",
-     "en": "Sacrum",
-     "pieza": "n156 Sacrum"
+     "es": "Lumbar",
+     "en": "Lumbar",
+     "pieza": "n64"
     }
    ],
    "datos": [
     {
-     "afirmacion": "Siete cervicales, doce torácicas y cinco lumbares",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 82 y 90"
+     "afirmacion": "35° de rotación toracolumbar: 30° dorsales y 5° lumbares",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 304"
     }
    ]
   },
   {
    "n": 4,
-   "dur_s": 4,
+   "dur_s": 4.8,
    "que_se_ve": [
-    "n42 Atlas (C1)",
-    "n148 Axis (C2)",
-    "n44 Vertebra C3",
-    "n47 Vertebra C4",
-    "n45 Vertebra C5",
-    "n43 Vertebra C6",
-    "n46 Vertebra C7",
-    "n59 Vertebra T1",
-    "n48 Vertebra T2",
-    "n49 Vertebra T3",
-    "n50 Vertebra T4",
-    "n51 Vertebra T5",
-    "n52 Vertebra T6",
-    "n53 Vertebra T7",
-    "n58 Vertebra T8",
-    "n54 Vertebra T9",
-    "n55 Vertebra T10",
-    "n56 Vertebra T11",
-    "n57 Vertebra T12",
-    "n60 Vertebra L1",
-    "n61 Vertebra L2",
-    "n64 Vertebra L3",
-    "n62 Vertebra L4",
-    "n63 Vertebra L5",
-    "n156 Sacrum",
-    "n65 Coccyx",
-    "n1008 Anterior longitudinal ligament",
-    "n1009 Posterior longitudinal ligament",
-    "n1014 Intervertebral disc C2-C3",
-    "n1017 Intervertebral disc C5-C6",
-    "n1033 Intervertebral disc T6-T7",
-    "n1028 Intervertebral disc T12-L1",
-    "n1020 Intervertebral disc L1-L2",
-    "n1022 Intervertebral disc L3-L4",
-    "n1024 Intervertebral disc L5-S1"
+    "Longísimo torácico, iliocostales, espinoso torácico, multífidos, costillas"
    ],
-   "accion": "Las bandas longitudinales se tienden por delante y por detrás de los cuerpos.",
-   "camara": "Baja rozando el ligamento anterior y pasa por un costado al posterior.",
+   "accion": "De 55° de flexión a la postura erguida; los erectores se encienden.",
+   "camara": "De lateral a posterior.",
    "texto": {
-    "es": "Dos largas cintas unen los cuerpos",
-    "en": "Two long bands bind the bodies"
+    "es": "Los erectores enderezan la columna",
+    "en": "The erector spinae straighten the spine"
    },
    "rotulos": [
     {
-     "es": "Longitudinal anterior",
-     "en": "Anterior longitudinal",
-     "pieza": "n1008 Anterior longitudinal ligament"
+     "es": "Erectores de la columna",
+     "en": "Erector spinae",
+     "pieza": "n1563"
     }
    ],
    "datos": [
     {
-     "afirmacion": "Los ligamentos longitudinales anterior y posterior recorren las caras anterior y posterior de los cuerpos vertebrales",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 106"
+     "afirmacion": "Son los extensores primarios de la columna; de forma bilateral enderezan la espalda",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 121"
     }
    ]
   },
   {
    "n": 5,
-   "dur_s": 5,
+   "dur_s": 4.5,
+   "que_se_ve": [
+    "n1008 Anterior longitudinal ligament",
+    "Vértebras y discos"
+   ],
+   "accion": "De 18° de flexión a 25° de extensión; el ligamento se ilumina al tensarse.",
+   "camara": "Anterolateral, sube.",
+   "texto": {
+    "es": "El ligamento anterior frena la extensión",
+    "en": "The anterior ligament limits extension"
+   },
+   "rotulos": [
+    {
+     "es": "Longitudinal anterior",
+     "en": "Anterior longitudinal",
+     "pieza": "n1008"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Limita la extensión o la lordosis excesiva",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 273; Snell, pág. PDF 114"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 4.8,
    "que_se_ve": [
     "m1 Spinal cord (by level)",
-    "m2 Grey matter of spinal cord (by level)",
-    "n42 Atlas (C1)",
-    "n148 Axis (C2)",
-    "n44 Vertebra C3",
-    "n47 Vertebra C4",
-    "n45 Vertebra C5",
-    "n43 Vertebra C6",
-    "n46 Vertebra C7",
-    "n59 Vertebra T1",
-    "n48 Vertebra T2",
-    "n49 Vertebra T3",
-    "n50 Vertebra T4",
-    "n51 Vertebra T5",
-    "n52 Vertebra T6",
-    "n53 Vertebra T7",
-    "n58 Vertebra T8",
-    "n54 Vertebra T9",
-    "n55 Vertebra T10",
-    "n56 Vertebra T11",
-    "n57 Vertebra T12"
+    "Vértebras y discos cortados por la mitad"
    ],
-   "accion": "Corte sagital: aparece la médula dentro del conducto, con un pulso que baja.",
-   "camara": "Entra por el agujero magno y desciende por dentro del conducto.",
+   "accion": "La cámara baja por el conducto mientras la columna flexiona un poco.",
+   "camara": "De C6 a T11, por dentro del corte.",
    "texto": {
     "es": "La médula viaja dentro de las vértebras",
     "en": "The spinal cord runs inside the vertebrae"
@@ -244,41 +175,12 @@
     {
      "es": "Médula espinal",
      "en": "Spinal cord",
-     "pieza": "m1 Spinal cord (by level)"
+     "pieza": "m1"
     }
    ],
    "datos": [
     {
-     "afirmacion": "La médula espinal ocupa el conducto vertebral, sin llegar a toda su longitud",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 88"
-    }
-   ]
-  },
-  {
-   "n": 6,
-   "dur_s": 4,
-   "que_se_ve": [
-    "m1 Spinal cord (by level)",
-    "m2 Grey matter of spinal cord (by level)",
-    "n60 Vertebra L1",
-    "n61 Vertebra L2"
-   ],
-   "accion": "La médula termina en punta a la altura de L1-L2.",
-   "camara": "Llega al extremo y se detiene derivando hacia lateral.",
-   "texto": {
-    "es": "La médula acaba entre L1 y L2",
-    "en": "The cord ends between L1 and L2"
-   },
-   "rotulos": [
-    {
-     "es": "L1",
-     "en": "L1",
-     "pieza": "n60 Vertebra L1"
-    }
-   ],
-   "datos": [
-    {
-     "afirmacion": "En el adulto la médula finaliza normalmente entre L I y L II, con variaciones",
+     "afirmacion": "La médula ocupa el conducto vertebral, sin llegar a toda su longitud",
      "fuente": "Gray, Anatomía para estudiantes, pág. PDF 88"
     }
    ]
@@ -288,115 +190,111 @@
    "dur_s": 5,
    "que_se_ve": [
     "m1 Spinal cord (by level)",
-    "m2 Grey matter of spinal cord (by level)",
-    "n3448 Spinal ganglion",
-    "n3449 Spinal ganglion",
-    "n42 Atlas (C1)",
-    "n148 Axis (C2)",
-    "n44 Vertebra C3",
-    "n47 Vertebra C4",
-    "n45 Vertebra C5",
-    "n43 Vertebra C6",
-    "n46 Vertebra C7",
-    "n59 Vertebra T1",
-    "n48 Vertebra T2",
-    "n49 Vertebra T3",
-    "n50 Vertebra T4",
-    "n51 Vertebra T5",
-    "n52 Vertebra T6",
-    "n53 Vertebra T7",
-    "n58 Vertebra T8",
-    "n54 Vertebra T9",
-    "n55 Vertebra T10",
-    "n56 Vertebra T11",
-    "n57 Vertebra T12",
-    "n60 Vertebra L1",
-    "n61 Vertebra L2",
-    "n64 Vertebra L3",
-    "n62 Vertebra L4",
-    "n63 Vertebra L5",
-    "n156 Sacrum",
-    "n65 Coccyx"
+    "cola de caballo (esquema)",
+    "T11-L4 sin arcos posteriores"
    ],
-   "accion": "A cada nivel se encienden los ganglios y salen pares a ambos lados.",
-   "camara": "Sube de vuelta por la médula mientras se encienden en cascada.",
+   "accion": "El cono medular se afila y siguen las raíces.",
+   "camara": "Posterior, baja.",
    "texto": {
-    "es": "31 pares de nervios salen de ella",
-    "en": "31 pairs of nerves leave it"
+    "es": "La médula acaba entre L1 y L2",
+    "en": "The cord ends between L1 and L2"
    },
    "rotulos": [
     {
-     "es": "Ganglio espinal",
-     "en": "Spinal ganglion",
-     "pieza": "n3448 Spinal ganglion"
+     "es": "Vértebra L1",
+     "en": "L1 vertebra",
+     "pieza": "n60"
+    },
+    {
+     "es": "Cola de caballo",
+     "en": "Cauda equina",
+     "pieza": "esquema"
     }
    ],
    "datos": [
     {
-     "afirmacion": "Hay unos 31 pares de nervios espinales: 8 cervicales, 12 torácicos, 5 lumbares y el resto sacros y coccígeo",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 86 y 135"
+     "afirmacion": "La médula finaliza alrededor del disco L1-L2 en el adulto, con variaciones",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 88 y 132"
+    },
+    {
+     "afirmacion": "Las raíces lumbares y sacras forman la cola de caballo",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 133"
     }
    ]
   },
   {
    "n": 8,
-   "dur_s": 6,
+   "dur_s": 4.8,
    "que_se_ve": [
-    "m1 Spinal cord (by level)",
-    "m2 Grey matter of spinal cord (by level)",
-    "v1 Vía corticoespinal (piramidal) (origen derecho)",
-    "v3 Columna dorsal – lemnisco medial (origen derecho)",
-    "n42 Atlas (C1)",
-    "n148 Axis (C2)",
-    "n44 Vertebra C3",
-    "n47 Vertebra C4",
-    "n45 Vertebra C5",
-    "n43 Vertebra C6",
-    "n46 Vertebra C7",
-    "n59 Vertebra T1",
-    "n48 Vertebra T2",
-    "n49 Vertebra T3",
-    "n50 Vertebra T4",
-    "n51 Vertebra T5",
-    "n52 Vertebra T6",
-    "n53 Vertebra T7",
-    "n58 Vertebra T8",
-    "n54 Vertebra T9",
-    "n55 Vertebra T10",
-    "n56 Vertebra T11",
-    "n57 Vertebra T12",
-    "n60 Vertebra L1",
-    "n61 Vertebra L2",
-    "n64 Vertebra L3",
-    "n62 Vertebra L4",
-    "n63 Vertebra L5",
-    "n156 Sacrum",
-    "n65 Coccyx"
+    "L2-L5, discos y nervios lumbares (esquema)"
    ],
-   "accion": "Una partícula baja por la vía motora y otra sube por la columna dorsal.",
-   "camara": "Cruza la médula en corte transversal y se abre hasta el eje completo con el encéfalo.",
+   "accion": "De 25° de extensión a 60° de flexión.",
+   "camara": "Lateral, a la altura de L3-L4.",
    "texto": {
-    "es": "Las órdenes bajan, las sensaciones suben",
-    "en": "Commands go down, sensations go up"
+    "es": "Al flexionar, el agujero del nervio se abre",
+    "en": "Bending forward opens the nerve’s exit hole"
    },
    "rotulos": [
     {
-     "es": "Vía corticoespinal",
-     "en": "Corticospinal tract",
-     "pieza": "v1 Vía corticoespinal (piramidal) (origen derecho)"
+     "es": "Nervio L3",
+     "en": "L3 nerve",
+     "pieza": "esquema"
     }
    ],
    "datos": [
     {
-     "afirmacion": "v1 es la vía motora corticoespinal (desciende) y v3 la columna dorsal-lemnisco medial (asciende)",
-     "fuente": "data/vias.json"
+     "afirmacion": "La flexión lumbar completa aumenta un 19 % el diámetro de los agujeros intervertebrales; la extensión lo reduce un 11 %",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 310-311"
     }
    ]
+  },
+  {
+   "n": 9,
+   "dur_s": 5.8,
+   "que_se_ve": [
+    "Columna entera con ligamentos, médula y nervios"
+   ],
+   "accion": "Se endereza.",
+   "camara": "Media vuelta.",
+   "texto": {
+    "es": "",
+    "en": ""
+   },
+   "rotulos": [],
+   "datos": []
   }
  ],
  "revisar": [
-  "La terminación de la médula en el modelo m1 debe coincidir con L1-L2: comprobarlo en pantalla.",
-  "Ganglios espinales en el catálogo: verificar que hay uno por nivel; si no, no mostrar «31 pares» sobre la geometría (el texto habla de la anatomía).",
-  "El abombamiento del disco es animación nueva o de la app: no exagerar."
+  "La médula m1 de la app termina en el disco T12-L1; aquí se alarga su tramo final hasta L1-L2 (exportar_movimiento.js). Conviene corregirlo también en la app.",
+  "Cola de caballo y nervios lumbares: modelado propio, esquemático (4 hebras por raíz lumbar y 3 por sacra).",
+  "El núcleo pulposo del atlas es una esfera: se aplana y ensancha. No se anima su desplazamiento (el texto no lo dice).",
+  "El cuello va rígido con T1: la app no reparte la flexión cervical por vértebras.",
+  "Costillas: la app las deforma unos milímetros al flexionar (hasta 6 mm) y hasta 17 mm al rotar; por eso no salen en la rotación."
+ ],
+ "partes": [
+  {
+   "n": 1,
+   "tema": "Se dobla y gira",
+   "planos": [
+    2,
+    3
+   ]
+  },
+  {
+   "n": 2,
+   "tema": "El disco y sus frenos",
+   "planos": [
+    1,
+    5
+   ]
+  },
+  {
+   "n": 3,
+   "tema": "La médula y los nervios",
+   "planos": [
+    7,
+    8
+   ]
+  }
  ]
 }
