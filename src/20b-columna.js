@@ -114,7 +114,7 @@ function spWLev(W,C,L){if(!W)return;const s=C.segs,n=W.length;for(let i=0;i<n;i+
 /* a qué va unida una pieza: {r:nivel, e} si es rígida; {l,J,c} por punto si no (hasta SP_K piezas de B.E, J−1, con su peso c; el resto del peso, al
    nivel l); null si la columna no la mueve. */
 const SP_K=16;
-function spBind(m){const u=m.userData,B=spBones();if(u.sp&&u.sp.g===m.geometry&&u.sp.n===B.n)return u.sp.b;const b=spBind0(m,B);if(b){let mx=b.r||0;if(b.l){for(const v of b.l)if(v>mx)mx=v;for(const j of new Set(b.J))if(j)mx=Math.max(mx,B.E[j-1].lev);}b.mx=mx;if(b.l)spPack(b);}u.sp={g:m.geometry,n:B.n,b};return b&&b.mx>1e-4?b:u.sp.b=null;}
+function spBind(m){const u=m.userData,B=spBones();if(u.sp&&u.sp.g===m.geometry&&u.sp.n===B.n)return u.sp.b;const b=spBind0(m,B);if(b){let mx=b.r||0;if(b.l){for(const v of b.l)if(v>mx)mx=v;for(const j of new Set(b.J))if(j)mx=Math.max(mx,B.E[j-1].lev+.01);}else if(b.e>=0)mx+=.01;/* la costilla gira además sobre su cabeza: se mueve aunque su vértebra sea la primera quieta (la 12.ª en los movimientos torácicos) */b.mx=mx;if(b.l)spPack(b);}u.sp={g:m.geometry,n:B.n,b};return b&&b.mx>1e-4?b:u.sp.b=null;}
 /* al terminar, los huecos se compactan: las piezas del punto i están en J y c desde o[i] hasta o[i+1]; ws, lo que queda por nivel */
 function spPack(b){const n=b.l.length,o=new Uint32Array(n+1),ws=new Float32Array(n);let t=0;for(let i=0;i<n;i++){o[i]=t;for(let j=i*SP_K;j<(i+1)*SP_K&&b.J[j];j++)t++;}o[n]=t;const J=new Uint8Array(t),c=new Float32Array(t);t=0;
   for(let i=0;i<n;i++){let w=1;for(let j=i*SP_K;j<(i+1)*SP_K&&b.J[j];j++){J[t]=b.J[j];w-=c[t++]=b.c[j];}ws[i]=w<1e-6?0:w;}b.o=o;b.J=J;b.c=c;b.ws=ws;}
