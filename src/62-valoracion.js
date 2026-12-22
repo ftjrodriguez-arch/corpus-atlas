@@ -49,9 +49,10 @@ const GONI={on:false,x:0,y:0,a0:-90,a1:-30,L0:130,L1:130,sc:'sup',quiz:null};
         (d<=5?TL('Muy bien: en la práctica se considera habitual una diferencia de hasta unos 5° entre mediciones.','Well done: differences of up to about 5° between measurements are considered usual in practice.','Muito bem: na prática considera-se habitual uma diferença de até uns 5° entre medições.')
              :TL('Revisa el fulcro y la alineación de los brazos con sus referencias, mira el plano de frente y comprueba la escala de lectura.','Check the fulcrum and the alignment of the arms with their landmarks, face the plane and check the reading scale.','Revise o fulcro e o alinhamento dos braços com as referências, olhe o plano de frente e confira a escala de leitura.'));
       if(GONI.quiz){GONI.quiz=null;try{updateReadout();}catch(_){}}};}
-  window.setGoni=function(on,opt){GONI.on=on;const b=$('#gonBtn');if(b)b.setAttribute('aria-pressed',on);
+  window.setGoni=function(on,opt){GONI.on=on;if(on&&isPhone()&&!(typeof ECOE!=='undefined'&&ECOE.on)&&!['peek','mini'].includes(document.body.dataset.sheet))setSheet('peek');/* en el teléfono, el panel se recoge: la tarjeta y los brazos no caben encima */const b=$('#gonBtn');if(b)b.setAttribute('aria-pressed',on);
     if(on&&!(opt&&opt.keep)){const r=st.getBoundingClientRect(),sh=isPhone()?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheet'))||0):0;
-      panel();const bb=box.getBoundingClientRect(),top=70,bot=bb.top-r.top-20;GONI.x=r.width*0.28;GONI.y=Math.max(top+40,(top+bot)/2);GONI.a0=-90;GONI.a1=-35;GONI.L0=GONI.L1=Math.min(150,r.width*0.32);}
+      panel();const bb=box.getBoundingClientRect(),top=70,bot=bb.top-r.top-20;GONI.x=r.width*0.28;GONI.y=Math.max(top+40,(top+bot)/2);GONI.a0=-90;GONI.a1=-35;GONI.L0=GONI.L1=Math.min(150,r.width*0.32);
+      /* al recogerse el panel queda más sitio: se vuelve a centrar si aún no se ha tocado */let y0=GONI.y;if(isPhone())for(const t of [300,700,1400])setTimeout(()=>{if(!GONI.on||GONI.y!==y0||drag)return;GONI.y=Math.max(top+40,(top+box.getBoundingClientRect().top-st.getBoundingClientRect().top-20)/2);y0=GONI.y;draw();},t);}
     if(!on&&GONI.quiz){GONI.quiz=null;try{updateReadout();}catch(_){}}draw();panel();};
   window.goniRefresh=()=>{if(GONI.on){panel();draw();}};window.goniReading=()=>GONI.on?reading():null;
   addEventListener('resize',()=>{if(GONI.on){const r=st.getBoundingClientRect();GONI.x=Math.min(GONI.x,r.width-10);GONI.y=Math.min(GONI.y,r.height-10);draw();}});

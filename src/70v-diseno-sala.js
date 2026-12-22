@@ -213,6 +213,7 @@ function libre(){const W=stage.clientWidth,H=stage.clientHeight,m=isPhone();if(D
  const qb=$('#quizbar');if(qb&&!qb.hidden)r[1]=Math.max(r[1],qb.getBoundingClientRect().bottom+8);
  if(m){r[1]=Math.max(r[1],58);r[3]=Math.min(r[3],H-66-(DA.st==='exp'&&!enPanel()?52:0));if(DA.st==='exp'&&!enPanel())r[2]=W-52;if(FIJOS.some(x=>x&&x.offsetHeight))r[3]-=54;}
  else{const p=panel.getBoundingClientRect();r[1]=Math.max(r[1],76);r[3]=Math.min(r[3],H-(DA.st==='exp'&&!enPanel()&&!FIJOS.some(x=>x&&x.offsetHeight)?28:78));if(p.width)r[0]=Math.max(r[0],p.right+16);if(DA.st==='exp')r[2]=W-(enPanel()?230:200);else r[2]=W-24;if(DA.st==='exp'&&!enPanel())r[0]=180;}
+ if(m&&GONI.on&&!ECOE.on)r[3]-=$('#goniBox').offsetHeight+8;
  if(r[3]-r[1]<120){r[1]=58;r[3]=Math.max(200,r[3]);}return r;}
 const fu0=fitUsable,fn0=fitNow,vo0=viewOffset;
 /* un encuadre directo anula el de cuerpo entero que estuviera en espera (la estación de dermatoma acababa lejos y no se veía el punto) */
@@ -237,7 +238,7 @@ function encuadra(de){const m=selected&&selected.m;if(!m)return;if(de!=='mov'&&(
 /* en inglés, los textos de la marcha se reescriben en cada paso: se traducen en el acto (si no, parpadeaban en español) */
 {const r0=renderGait;renderGait=function(){r0.apply(this,arguments);if(LANG!=='es'&&gait.on)for(const q of ['#gaitPhase','#gaitPct','#gaitGoal','#gaitAng','#gaitMus'])trNode($(q));};}
 /* ── ECOE: la caja ocupa el sitio del panel; el goniómetro nace en la zona libre ── */
-{const s0=setGoni;setGoni=function(on,o){s0.apply(this,arguments);if(on&&!(o&&o.keep)){const r=libre();GONI.x=r[0]+(r[2]-r[0])*.24;GONI.y=r[1]+(r[3]-r[1])*.42;GONI.L0=GONI.L1=Math.min(150,(r[2]-r[0])*.3);goniRefresh();}};window.setGoni=setGoni;
+{const s0=setGoni;setGoni=function(on,o){s0.apply(this,arguments);if(on&&!(o&&o.keep)){const pon=()=>{const r=libre();GONI.x=r[0]+(r[2]-r[0])*.24;GONI.y=r[1]+(r[3]-r[1])*.42;GONI.L0=GONI.L1=Math.min(150,(r[2]-r[0])*.3);goniRefresh();return GONI.y;};let y=pon();/* al recogerse el panel del teléfono cambia el sitio: se recoloca si aún no se ha tocado */if(isPhone())for(const t of [300,700,1400])setTimeout(()=>{if(GONI.on&&GONI.y===y)y=pon();},t);}};window.setGoni=setGoni;
  const e0=ecoeRender;ecoeRender=function(){e0.apply(this,arguments);B.classList.toggle('da-ecoe',!!ECOE.on);const k=ECOE.on&&ECOE.st[ECOE.i];if(k)B.dataset.eco=k.kind;else delete B.dataset.eco;html.style.setProperty('--ecoe',ECOE.box.offsetHeight+'px');DA.lt=0;};}
 /* ── luz de la sala ── */
 function luz(){const h=(l,c,i)=>{l.color.set(c);l.intensity=i;};h(key,0xfff1e2,1.9);h(rim,0xbcd6ff,1.5);h(rim2,0xffd2b0,.9);h(fill,0xffe3d0,.1);renderer.toneMappingExposure=1.02;DRAW.force=true;}

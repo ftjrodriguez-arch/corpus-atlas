@@ -1536,7 +1536,7 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
     & [data-da=ini] #stage:after{display:block!important;content:''!important;position:absolute;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:50%!important;background:linear-gradient(transparent,var(--fondo) 64%)!important;pointer-events:none;z-index:1}
     & #daCapas{right:20px;top:104px;bottom:130px;width:180px}& .da-rail li{opacity:0;font-size:14.5px}& .da-rail li:first-child,& .da-rail li:last-child{opacity:1;font-size:13px}& .da-rail li[data-on]{opacity:1;position:fixed;right:20px;top:66px;font-size:15px}
     & .da-pan #daCapas{display:none!important}
-    & .kp-prep #daAv{left:14px!important;transform:none!important;align-items:flex-start!important}& .kp-prep #daAv > #kpAviso{width:94px;padding:0!important;background:none!important;text-align:left;font-size:13px!important;line-height:1.35!important}
+    & .kp-prep #daAv{left:14px!important;transform:none!important;align-items:flex-start!important}& .kp-prep #daAv > #kpAviso{width:114px;padding:8px 10px!important;text-align:left;font-size:13px!important;line-height:1.35!important}
     & #daTira{left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));flex-direction:row;justify-content:space-around;padding:0 10px}& #daTira button{min-height:48px;font-size:14.5px;padding:0 8px}
     & #daVis{right:8px;left:auto;top:56px;max-height:calc(100dvh - 130px)}& #daVis button{min-height:44px}
     & #daBus{padding:0}& #daBus>div{height:100%;border-radius:0;display:flex;flex-direction:column}& #results{max-height:calc(100dvh - 64px)!important}
@@ -1555,7 +1555,8 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
     & .sysadv button,& .gloAZ button,& .asiaRow,& .da-h button.link,& .phymore{min-height:44px!important}
     & .phy .phycard{left:0!important;right:0!important;bottom:62px!important;max-width:none!important;background:var(--fondo1)!important;padding:12px 20px 14px!important}& .phycard h2{font-size:22px!important}& .phycard p{font-size:15px!important}
     & #phyInset{top:66px;left:12px}& #phySub{left:50%;font-size:14.5px;bottom:76px}
-    & .lbltog{top:66px!important;right:10px!important;width:auto!important;height:auto!important}& .lbltog.mqbtn{right:auto!important;left:10px!important}
+    & .lbltog{top:66px!important;right:10px!important;width:auto!important;height:auto!important}& .lbltog.mqbtn{right:auto!important;left:10px!important}& [data-da=exp]:not(.da-pan) .lbltog:not(.mqbtn){right:auto!important;left:10px!important}& [data-da=exp]:not(.da-pan) .lbltog.mqbtn{top:114px!important}/* arriba a la derecha está el nombre de la capa */
+    & .gonibox .btn{padding:6px 11px!important;font-size:13.5px!important}
     & .hint{top:66px!important}& .quizbar{font-size:15px!important}
     & .da-ecoe .ecoebox{top:auto!important;bottom:62px!important;left:0!important;right:0!important;max-height:calc(100% - 200px)!important;border-radius:0!important;padding:8px 16px 14px!important}& .da-ecoe .ecoebox .bioopts .btn{padding:8px 12px!important;font-size:14px!important;min-height:44px!important}
     & .da-ecoe .gonibox{bottom:calc(62px + var(--ecoe,190px) + 6px)!important;padding:4px 12px 8px!important}& .da-ecoe #goniHelp{display:none!important}& .da-ecoe.da-ecoe.da-ecoe #daAv{bottom:calc(62px + var(--ecoe,190px) + 10px)!important}
@@ -14226,9 +14227,10 @@ const GONI={on:false,x:0,y:0,a0:-90,a1:-30,L0:130,L1:130,sc:'sup',quiz:null};
         (d<=5?TL('Muy bien: en la práctica se considera habitual una diferencia de hasta unos 5° entre mediciones.','Well done: differences of up to about 5° between measurements are considered usual in practice.','Muito bem: na prática considera-se habitual uma diferença de até uns 5° entre medições.')
              :TL('Revisa el fulcro y la alineación de los brazos con sus referencias, mira el plano de frente y comprueba la escala de lectura.','Check the fulcrum and the alignment of the arms with their landmarks, face the plane and check the reading scale.','Revise o fulcro e o alinhamento dos braços com as referências, olhe o plano de frente e confira a escala de leitura.'));
       if(GONI.quiz){GONI.quiz=null;try{updateReadout();}catch(_){}}};}
-  window.setGoni=function(on,opt){GONI.on=on;const b=$('#gonBtn');if(b)b.setAttribute('aria-pressed',on);
+  window.setGoni=function(on,opt){GONI.on=on;if(on&&isPhone()&&!(typeof ECOE!=='undefined'&&ECOE.on)&&!['peek','mini'].includes(document.body.dataset.sheet))setSheet('peek');/* en el teléfono, el panel se recoge: la tarjeta y los brazos no caben encima */const b=$('#gonBtn');if(b)b.setAttribute('aria-pressed',on);
     if(on&&!(opt&&opt.keep)){const r=st.getBoundingClientRect(),sh=isPhone()?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheet'))||0):0;
-      panel();const bb=box.getBoundingClientRect(),top=70,bot=bb.top-r.top-20;GONI.x=r.width*0.28;GONI.y=Math.max(top+40,(top+bot)/2);GONI.a0=-90;GONI.a1=-35;GONI.L0=GONI.L1=Math.min(150,r.width*0.32);}
+      panel();const bb=box.getBoundingClientRect(),top=70,bot=bb.top-r.top-20;GONI.x=r.width*0.28;GONI.y=Math.max(top+40,(top+bot)/2);GONI.a0=-90;GONI.a1=-35;GONI.L0=GONI.L1=Math.min(150,r.width*0.32);
+      /* al recogerse el panel queda más sitio: se vuelve a centrar si aún no se ha tocado */let y0=GONI.y;if(isPhone())for(const t of [300,700,1400])setTimeout(()=>{if(!GONI.on||GONI.y!==y0||drag)return;GONI.y=Math.max(top+40,(top+box.getBoundingClientRect().top-st.getBoundingClientRect().top-20)/2);y0=GONI.y;draw();},t);}
     if(!on&&GONI.quiz){GONI.quiz=null;try{updateReadout();}catch(_){}}draw();panel();};
   window.goniRefresh=()=>{if(GONI.on){panel();draw();}};window.goniReading=()=>GONI.on?reading():null;
   addEventListener('resize',()=>{if(GONI.on){const r=st.getBoundingClientRect();GONI.x=Math.min(GONI.x,r.width-10);GONI.y=Math.min(GONI.y,r.height-10);draw();}});
@@ -18674,6 +18676,7 @@ function libre(){const W=stage.clientWidth,H=stage.clientHeight,m=isPhone();if(D
  const qb=$('#quizbar');if(qb&&!qb.hidden)r[1]=Math.max(r[1],qb.getBoundingClientRect().bottom+8);
  if(m){r[1]=Math.max(r[1],58);r[3]=Math.min(r[3],H-66-(DA.st==='exp'&&!enPanel()?52:0));if(DA.st==='exp'&&!enPanel())r[2]=W-52;if(FIJOS.some(x=>x&&x.offsetHeight))r[3]-=54;}
  else{const p=panel.getBoundingClientRect();r[1]=Math.max(r[1],76);r[3]=Math.min(r[3],H-(DA.st==='exp'&&!enPanel()&&!FIJOS.some(x=>x&&x.offsetHeight)?28:78));if(p.width)r[0]=Math.max(r[0],p.right+16);if(DA.st==='exp')r[2]=W-(enPanel()?230:200);else r[2]=W-24;if(DA.st==='exp'&&!enPanel())r[0]=180;}
+ if(m&&GONI.on&&!ECOE.on)r[3]-=$('#goniBox').offsetHeight+8;
  if(r[3]-r[1]<120){r[1]=58;r[3]=Math.max(200,r[3]);}return r;}
 const fu0=fitUsable,fn0=fitNow,vo0=viewOffset;
 /* un encuadre directo anula el de cuerpo entero que estuviera en espera (la estación de dermatoma acababa lejos y no se veía el punto) */
@@ -18698,7 +18701,7 @@ function encuadra(de){const m=selected&&selected.m;if(!m)return;if(de!=='mov'&&(
 /* en inglés, los textos de la marcha se reescriben en cada paso: se traducen en el acto (si no, parpadeaban en español) */
 {const r0=renderGait;renderGait=function(){r0.apply(this,arguments);if(LANG!=='es'&&gait.on)for(const q of ['#gaitPhase','#gaitPct','#gaitGoal','#gaitAng','#gaitMus'])trNode($(q));};}
 /* ── ECOE: la caja ocupa el sitio del panel; el goniómetro nace en la zona libre ── */
-{const s0=setGoni;setGoni=function(on,o){s0.apply(this,arguments);if(on&&!(o&&o.keep)){const r=libre();GONI.x=r[0]+(r[2]-r[0])*.24;GONI.y=r[1]+(r[3]-r[1])*.42;GONI.L0=GONI.L1=Math.min(150,(r[2]-r[0])*.3);goniRefresh();}};window.setGoni=setGoni;
+{const s0=setGoni;setGoni=function(on,o){s0.apply(this,arguments);if(on&&!(o&&o.keep)){const pon=()=>{const r=libre();GONI.x=r[0]+(r[2]-r[0])*.24;GONI.y=r[1]+(r[3]-r[1])*.42;GONI.L0=GONI.L1=Math.min(150,(r[2]-r[0])*.3);goniRefresh();return GONI.y;};let y=pon();/* al recogerse el panel del teléfono cambia el sitio: se recoloca si aún no se ha tocado */if(isPhone())for(const t of [300,700,1400])setTimeout(()=>{if(GONI.on&&GONI.y===y)y=pon();},t);}};window.setGoni=setGoni;
  const e0=ecoeRender;ecoeRender=function(){e0.apply(this,arguments);B.classList.toggle('da-ecoe',!!ECOE.on);const k=ECOE.on&&ECOE.st[ECOE.i];if(k)B.dataset.eco=k.kind;else delete B.dataset.eco;html.style.setProperty('--ecoe',ECOE.box.offsetHeight+'px');DA.lt=0;};}
 /* ── luz de la sala ── */
 function luz(){const h=(l,c,i)=>{l.color.set(c);l.intensity=i;};h(key,0xfff1e2,1.9);h(rim,0xbcd6ff,1.5);h(rim2,0xffd2b0,.9);h(fill,0xffe3d0,.1);renderer.toneMappingExposure=1.02;DRAW.force=true;}
