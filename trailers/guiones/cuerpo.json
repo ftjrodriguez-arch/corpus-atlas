@@ -1,29 +1,31 @@
 {
  "id": "cuerpo",
  "titulo": {
-  "es": "De la piel al hueso",
-  "en": "From skin to bone"
+  "es": "El cuerpo",
+  "en": "The body"
  },
- "duracion_s": 38,
+ "duracion_s": 47,
+ "micro": "micro_cuerpo.js: parte 1 = planos 2, 3 y 5; parte 2 = planos 6 y 4; parte 3 = planos 7 y 8",
  "planos": [
   {
    "n": 1,
-   "dur_s": 4,
-   "que_se_ve": [
-    "data/catalog.json: sistema «piel» (256 piezas)",
-    "n1784 Palmar aponeurosis",
-    "n471 Flexor digitorum superficialis"
-   ],
-   "accion": "En la palma, la piel se abre y deja ver los tendones que mueven un dedo.",
-   "camara": "Macro de una mano que se flexiona, retrocediendo por el brazo.",
+   "dur_s": 4.8,
+   "que_se_ve": "modelos/mano.bin y piel del atlas",
+   "accion": "La piel de la mano se abre de la muñeca a los dedos y el puño se cierra con el movimiento de la app.",
    "texto": {
     "es": "Bajo esta piel trabajan tendones largos",
     "en": "Long tendons work beneath this skin"
    },
-   "rotulos": [],
+   "rotulos": [
+    {
+     "es": "Tendones flexores",
+     "en": "Flexor tendons",
+     "pieza": "tendón del flexor superficial de los dedos"
+    }
+   ],
    "datos": [
     {
-     "afirmacion": "Los tendones de los flexores de los dedos cruzan la palma hacia los dedos",
+     "afirmacion": "Los tendones de los flexores superficial y profundo salen del túnel del carpo y cruzan la palma hacia los dedos",
      "fuente": "Gray, Anatomía para estudiantes, pág. PDF 827"
     }
    ]
@@ -31,11 +33,8 @@
   {
    "n": 2,
    "dur_s": 5,
-   "que_se_ve": [
-    "data/catalog.json: sistema «piel» (256 piezas)"
-   ],
-   "accion": "Cuerpo entero con piel, girando; una onda de luz lo recorre.",
-   "camara": "Del brazo a figura completa, en órbita ascendente.",
+   "que_se_ve": "piel, músculos",
+   "accion": "La piel entera se vuelve de cristal mientras la cámara se aleja.",
    "texto": {
     "es": "La piel es el órgano más extenso",
     "en": "Skin is the largest organ"
@@ -43,21 +42,16 @@
    "rotulos": [],
    "datos": [
     {
-     "afirmacion": "La piel es el órgano más extenso del cuerpo: epidermis y dermis",
+     "afirmacion": "La piel es el órgano más extenso del cuerpo",
      "fuente": "Gray, Anatomía para estudiantes, pág. PDF 50"
     }
    ]
   },
   {
    "n": 3,
-   "dur_s": 5,
-   "que_se_ve": [
-    "data/catalog.json: sistema «muscular» (584 piezas)",
-    "data/catalog.json: sistema «fascia» (56 piezas)",
-    "n1915 Fascia lata"
-   ],
-   "accion": "La piel se disuelve de cabeza a pies y quedan fascias y músculos.",
-   "camara": "Baja de la cara a los pies acompañando el borde de disolución.",
+   "dur_s": 5.6,
+   "que_se_ve": "piel, músculos, n1915/n1917 Fascia lata, n1921/n1936 Fascia crural",
+   "accion": "La piel se retira de arriba abajo y quedan los músculos con la fascia del muslo.",
    "texto": {
     "es": "Debajo, músculos envueltos en fascia",
     "en": "Underneath: muscles wrapped in fascia"
@@ -66,170 +60,158 @@
     {
      "es": "Fascia lata",
      "en": "Fascia lata",
-     "pieza": "n1915 Fascia lata"
+     "pieza": "n1915/n1917 Fascia lata"
     }
    ],
    "datos": [
     {
-     "afirmacion": "La fascia profunda envuelve la mayoría de los músculos esqueléticos",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 30"
+     "afirmacion": "Las extensiones de la fascia rodean músculos aislados y forman la fascia profunda",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 50-51"
     }
    ]
   },
   {
    "n": 4,
    "dur_s": 5,
-   "que_se_ve": [
-    "data/catalog.json: sistema «arterial» (448 piezas)",
-    "data/catalog.json: sistema «venoso» (231 piezas)",
-    "n2079 Left ventricle",
-    "n2076 Right ventricle",
-    "n2137 Aortic arch",
-    "n2145 Thoracic aorta",
-    "n2179 Abdominal aorta",
-    "n2503 Superior vena cava"
-   ],
-   "accion": "Los músculos se vuelven translúcidos; el corazón late y el rojo y el azul se extienden.",
-   "camara": "Empuje hacia el corazón y salida siguiendo la aorta hasta las piernas.",
+   "que_se_ve": "modelos/rodilla.bin, músculos",
+   "accion": "La rodilla se flexiona y se extiende con el movimiento de la app; el cuádriceps se enciende al extender.",
    "texto": {
-    "es": "",
-    "en": ""
+    "es": "Los músculos mueven el esqueleto",
+    "en": "Muscles move the skeleton"
    },
    "rotulos": [
     {
-     "es": "Aorta",
-     "en": "Aorta",
-     "pieza": "n2145 Thoracic aorta"
-    },
-    {
-     "es": "Vena cava superior",
-     "en": "Superior vena cava",
-     "pieza": "n2503 Superior vena cava"
+     "es": "Cuádriceps",
+     "en": "Quadriceps",
+     "pieza": "Rectus femoris"
     }
    ],
    "datos": [
     {
-     "afirmacion": "La sangre sale del ventrículo izquierdo por la aorta hacia todo el cuerpo y vuelve por las cavas",
-     "fuente": "index.html, recorrido del corazón, paso «flow»; confirmar en Gray, Conceptos generales"
+     "afirmacion": "Los músculos esqueléticos son los responsables de los movimientos del esqueleto",
+     "fuente": "Snell, Anatomía clínica por regiones, pág. PDF 46"
     }
    ]
   },
   {
    "n": 5,
    "dur_s": 5,
-   "que_se_ve": [
-    "data/catalog.json: sistema «nervioso_central» (468 piezas)",
-    "data/catalog.json: sistema «nervioso_periferico» (282 piezas)",
-    "n3185 Median nerve"
-   ],
-   "accion": "Los vasos se apagan y la red nerviosa se enciende desde el encéfalo hacia las manos y pies.",
-   "camara": "Desde la cabeza baja por la médula y abre hacia un brazo.",
+   "que_se_ve": "huesos, ligamentos",
+   "accion": "Los músculos desaparecen de abajo arriba; el fémur se ilumina.",
    "texto": {
-    "es": "De la médula salen 31 pares",
-    "en": "31 pairs branch from the cord"
+    "es": "El fémur es el hueso más largo",
+    "en": "The femur is the longest bone"
    },
    "rotulos": [
     {
-     "es": "Nervio mediano",
-     "en": "Median nerve",
-     "pieza": "n3185 Median nerve"
+     "es": "Fémur (solo en horizontal)",
+     "en": "Femur (landscape only)",
+     "pieza": "n152 Femur"
     }
    ],
    "datos": [
     {
-     "afirmacion": "Unos 31 pares de nervios espinales",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 135"
+     "afirmacion": "El fémur es el hueso más largo del cuerpo",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 580; Neumann, pág. PDF 407"
     }
    ]
   },
   {
    "n": 6,
    "dur_s": 5,
-   "que_se_ve": [
-    "n3496 Stomach",
-    "n3515 Liver",
-    "n3498 Jejunum",
-    "n3553 Urinary bladder",
-    "n3551 Kidney",
-    "n3552 Kidney",
-    "n3546 Superior lobe of right lung",
-    "n3550 Inferior lobe of left lung"
-   ],
-   "accion": "Aparecen los órganos; pulmones respirando y corazón latiendo.",
-   "camara": "Órbita frontal del tronco con acercamiento.",
+   "que_se_ve": "encéfalo, data/medula.glb (m1), nervios periféricos",
+   "accion": "La luz baja del encéfalo a la médula y los nervios.",
    "texto": {
-    "es": "",
-    "en": ""
+    "es": "De la médula salen 31 pares",
+    "en": "31 pairs branch from the cord"
    },
    "rotulos": [
     {
-     "es": "Hígado",
-     "en": "Liver",
-     "pieza": "n3515 Liver"
-    },
-    {
-     "es": "Pulmón",
-     "en": "Lung",
-     "pieza": "n3546 Superior lobe of right lung"
+     "es": "Médula espinal",
+     "en": "Spinal cord",
+     "pieza": "m1"
     }
    ],
    "datos": [
     {
-     "afirmacion": "Disposición de las vísceras torácicas y abdominales en el tronco",
-     "fuente": "data/catalog.json (piezas y posición del atlas)"
+     "afirmacion": "Aproximadamente 31 pares de nervios espinales",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 135"
     }
    ]
   },
   {
    "n": 7,
-   "dur_s": 5,
-   "que_se_ve": [
-    "data/catalog.json: sistema «articular» (424 piezas)",
-    "data/catalog.json: sistema «oseo» (277 piezas)",
-    "n152 Femur"
-   ],
-   "accion": "Se apaga lo blando: queda el esqueleto con sus ligamentos.",
-   "camara": "De la pelvis sube al cráneo rozando las costillas.",
+   "dur_s": 5.2,
+   "que_se_ve": "corazón HRA, arterias, venas",
+   "accion": "El corazón late y los vasos crecen desde él hasta llenar la silueta.",
    "texto": {
-    "es": "La columna suma unas 33 vértebras",
-    "en": "The spine has about 33 vertebrae"
+    "es": "El corazón son dos bombas",
+    "en": "The heart is two pumps"
    },
    "rotulos": [
     {
-     "es": "Fémur",
-     "en": "Femur",
-     "pieza": "n152 Femur"
+     "es": "Aorta",
+     "en": "Aorta",
+     "pieza": "n2202 Ascending aorta"
+    },
+    {
+     "es": "Cava superior",
+     "en": "Superior vena cava",
+     "pieza": "n2503 Superior vena cava"
     }
    ],
    "datos": [
     {
-     "afirmacion": "Hay aproximadamente 33 vértebras",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 90"
+     "afirmacion": "El corazón tiene dos bombas (fig. 3.62)",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 216"
     }
    ]
   },
   {
    "n": 8,
-   "dur_s": 4,
-   "que_se_ve": [
-    "data/catalog.json: sistema «oseo» (277 piezas)",
-    "data/catalog.json: sistema «muscular» (584 piezas)",
-    "data/catalog.json: sistema «piel» (256 piezas)"
-   ],
-   "accion": "Las capas vuelven de dentro afuera y la figura queda en pie, quieta.",
-   "camara": "Alejamiento continuo hasta plano entero centrado.",
+   "dur_s": 5,
+   "que_se_ve": "pulmones, hígado, estómago, intestino y demás vísceras",
+   "accion": "Los pulmones respiran y el hígado baja con ellos.",
    "texto": {
-    "es": "",
-    "en": ""
+    "es": "El hígado es la víscera más grande",
+    "en": "The liver is the largest viscus"
+   },
+   "rotulos": [
+    {
+     "es": "Pulmón",
+     "en": "Lung",
+     "pieza": "n3546-n3547"
+    },
+    {
+     "es": "Hígado",
+     "en": "Liver",
+     "pieza": "n3515 Liver"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El hígado es la víscera más grande del organismo",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 354"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "dur_s": 6.4,
+   "que_se_ve": "todas las capas",
+   "accion": "Las capas vuelven de dentro afuera hasta la figura entera.",
+   "texto": {
+    "es": "El cuerpo",
+    "en": "The body"
    },
    "rotulos": [],
    "datos": []
   }
  ],
  "revisar": [
-  "Número de huesos (206) no se localizó en los libros: no se usa.",
-  "Planos 4 y 6 van sin texto: no hay cita de libro localizada para una frase general.",
-  "Cargar todos los sistemas a la vez pesa mucho: grabar por capas si la GPU no llega.",
-  "Las piezas de sexo: en el cuerpo de mujer hay piezas solo masculinas ocultas; decidir qué modelo se graba."
+  "Quitado el dato de las 33 vértebras (no hacía falta) y no se usa el de los 206 huesos (sin fuente localizada).",
+  "Latido, respiración y luz de los nervios y vasos: esquemáticos.",
+  "No se muestran cifras de la app (84 recorridos, 4.719 estructuras el 2026-12-22) para que el tráiler no caduque.",
+  "El cono medular se alarga hasta L1-L2 como en columna.js."
  ]
 }

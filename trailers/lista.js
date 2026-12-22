@@ -1,5 +1,7 @@
 /* Catálogo de tráileres: id = archivo trailers/<id>.js, seg = duración, mini = instante de la miniatura, partes = títulos de cada parte (microtráileres) */
 const TRAILERES=[
+ {id:'cuerpo',t:['El cuerpo','The body'],d:['De la piel al hueso, capa a capa','From skin to bone, layer by layer'],seg:47,mini:11.6},
+ {id:'micro_cuerpo',t:['El cuerpo por partes','The body in parts'],d:['Las capas, lo que nos mueve y lo que nos mantiene vivos','The layers, what moves us and what keeps us alive'],seg:29,mini:22,partes:[['De la piel al hueso','From skin to bone'],['Lo que nos mueve','What moves us'],['Lo que nos mantiene vivos','What keeps us alive']]},
  {id:'cerebro',t:['Cerebro','Brain'],d:['De la corteza al bulbo','From the cortex to the medulla'],seg:54,mini:13.5},
  {id:'micro_cerebro',t:['Cerebro por partes','Brain in parts'],d:['Lóbulos, orden de mover y arterias','Lobes, movement command and arteries'],seg:25,mini:22.6,partes:[['Sus lóbulos','Its lobes'],['La orden de mover','The command to move'],['La sangre que lo riega','Its blood supply']]},
  {id:'corazon',t:['Corazón','Heart'],d:['Late, se abre y se enciende','It beats, opens and lights up'],seg:44,mini:7.5},
