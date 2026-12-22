@@ -1,14 +1,14 @@
 {
  "id": "ojo",
  "titulo": {
-  "es": "De la luz a la corteza",
-  "en": "From light to cortex"
+  "es": "Ojo",
+  "en": "The eye"
  },
- "duracion_s": 35,
+ "duracion_s": 46,
  "planos": [
   {
    "n": 1,
-   "dur_s": 4,
+   "dur_s": 4.8,
    "que_se_ve": [
     "n3398 Iris",
     "n3396 Lens"
@@ -49,7 +49,7 @@
    "accion": "Los músculos mueven el ojo a un lado y a otro.",
    "camara": "Se aparta hasta ver el globo con sus músculos y rodea hacia lateral.",
    "texto": {
-    "es": "La córnea transparente deja entrar luz",
+    "es": "La córnea transparente deja entrar la luz",
     "en": "The clear cornea lets light in"
    },
    "rotulos": [
@@ -73,7 +73,7 @@
   },
   {
    "n": 3,
-   "dur_s": 6,
+   "dur_s": 5.4,
    "que_se_ve": [
     "n3396 Lens",
     "h12 Ciliary body",
@@ -84,8 +84,8 @@
    "accion": "Corte del segmento anterior: el músculo ciliar se contrae, las fibras se aflojan y el cristalino se redondea.",
    "camara": "Perfil del corte, acercándose al anillo ciliar.",
    "texto": {
-    "es": "Para ver cerca, el cristalino engorda",
-    "en": "For near vision, the lens rounds up"
+    "es": "Para ver cerca, el cristalino se redondea",
+    "en": "For near vision, the lens gets rounder"
    },
    "rotulos": [
     {
@@ -108,7 +108,7 @@
   },
   {
    "n": 4,
-   "dur_s": 5,
+   "dur_s": 5.4,
    "que_se_ve": [
     "n3388 Vitreous body",
     "n3390 Retina",
@@ -143,16 +143,11 @@
   },
   {
    "n": 5,
-   "dur_s": 5,
+   "dur_s": 5.2,
    "que_se_ve": [
-    "y4 Photoreceptor processes (outer segments)",
-    "y3 Pigment epithelium",
-    "y13 Cone (1st neuron)",
-    "y14 Rod (1st neuron)",
-    "y15 Bipolar cell (2nd neuron)",
-    "y16 Ganglion cell (3rd neuron) and its axon towards the disc"
+    "modelado en trailers/ojo.js (micro3d); data/retina.glb era demasiado basta para este aumento"
    ],
-   "accion": "La señal nace en conos y bastones y pasa a bipolares y ganglionares.",
+   "accion": "La luz llega desde el vítreo y destella en los segmentos externos de conos y bastones.",
    "camara": "Salto de escala: entra en la pared y sube neurona a neurona.",
    "texto": {
     "es": "Muchos más bastones que conos",
@@ -181,6 +176,35 @@
    "n": 6,
    "dur_s": 5,
    "que_se_ve": [
+    "modelado en trailers/ojo.js (micro3d): conos, bastones, bipolares, ganglionares y sus axones"
+   ],
+   "accion": "La señal sube de los fotorreceptores a las bipolares y las ganglionares, y sale por los axones.",
+   "camara": "Asciende con la señal.",
+   "texto": {
+    "es": "La señal pasa de neurona a neurona",
+    "en": "The signal passes from neuron to neuron"
+   },
+   "rotulos": [
+    {
+     "es": "Célula bipolar",
+     "en": "Bipolar cell"
+    },
+    {
+     "es": "Célula ganglionar",
+     "en": "Ganglion cell"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Fotorreceptor (1.ª neurona), bipolar (2.ª) y ganglionar (3.ª)",
+     "fuente": "Prometheus, Neuroanatomía (PDF del usuario), pág. PDF 186"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 5,
+   "que_se_ve": [
     "n3048 Optic nerve (II)",
     "n3049 Optic nerve (II)",
     "n3005 Optic chiasm",
@@ -193,7 +217,7 @@
    "accion": "Dos haces de color salen de cada ojo; las fibras nasales cruzan en el quiasma.",
    "camara": "Sale por detrás del globo, siguiendo el nervio, y pasa a vista superior.",
    "texto": {
-    "es": "En el quiasma cruzan las nasales",
+    "es": "En el quiasma cruzan las fibras nasales",
     "en": "At the chiasm, nasal fibres cross"
    },
    "rotulos": [
@@ -211,8 +235,8 @@
    ]
   },
   {
-   "n": 7,
-   "dur_s": 5,
+   "n": 8,
+   "dur_s": 5.2,
    "que_se_ve": [
     "n3001 Lateral geniculate body",
     "n3006 Lateral geniculate body",
@@ -224,8 +248,8 @@
    "accion": "Las señales hacen relevo en los geniculados y se abren hacia el polo occipital, que se enciende.",
    "camara": "Sigue un haz hasta la parte posterior del cráneo y gira para mirar la cisura.",
    "texto": {
-    "es": "La imagen se procesa en la parte posterior",
-    "en": "Images are processed at the back"
+    "es": "La corteza visual está en la parte posterior",
+    "en": "The visual cortex sits at the back"
    },
    "rotulos": [
     {
@@ -240,11 +264,33 @@
      "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 1128"
     }
    ]
+  },
+  {
+   "n": 9,
+   "dur_s": 5,
+   "que_se_ve": [
+    "globo, músculos y órbita abierta"
+   ],
+   "accion": "El ojo gira hacia la cámara y la pupila se cierra. Título.",
+   "camara": "Retroceso.",
+   "texto": {
+    "es": "",
+    "en": ""
+   },
+   "rotulos": [],
+   "datos": []
   }
  ],
  "revisar": [
-  "Las piezas y1–y19 están en data/retina.glb: comprobar los nombres por nodo antes de montar.",
-  "Contracción pupilar y acomodación deben animarse; si no existen en la app, usar cambio de forma simple y marcarlo como esquema.",
-  "Cifras de fotorreceptores de Prometheus; otros libros difieren."
+  "Cifras de fotorreceptores de Prometheus; otros libros difieren (en pantalla solo «muchos más»).",
+  "La fóvea se dibuja en el eje del globo; en el ojo real queda algo temporal.",
+  "Citas comprobadas en el texto extraído de los libros el 2026-12-22."
+ ],
+ "esquemas": [
+  "Capas del globo, iris, cuerpo ciliar, zónula y cristalino: superficies lisas reconstruidas con las medidas del ojo HRA del atlas",
+  "Amplitud y duración de la acomodación y de la contracción pupilar",
+  "Rayos de luz",
+  "Retina: forma, tamaño y número relativo de las células, y colores; la señal se dibuja como un frente de luz",
+  "Venas de la retina: la misma arborización de la arteria, girada"
  ]
 }

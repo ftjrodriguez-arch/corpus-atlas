@@ -22,5 +22,7 @@ const TRAILERES=[
  {id:'digestion',t:['Digestión','Digestion'],d:['El camino de un bocado','The path of a mouthful'],seg:42,mini:14},
  {id:'micro_digestion',t:['Digestión por partes','Digestion in parts'],d:['El bocado baja, se mezcla y se absorbe','Food goes down, is mixed and absorbed'],seg:28,mini:25.5,partes:[['El bocado baja','The mouthful goes down'],['Se mezcla','It is mixed'],['Se absorbe','It is absorbed']]},
  {id:'oido',t:['Oído','Hearing'],d:['El sonido se vuelve señal','Sound becomes a signal'],seg:46,mini:29.3},
- {id:'micro_oido',t:['Oído por partes','Hearing in parts'],d:['Entra, se separa en tonos y se vuelve señal','In, sorted by tone, turned into a signal'],seg:29,mini:16.8,partes:[['El sonido entra','Sound comes in'],['La cóclea separa los tonos','The cochlea sorts the tones'],['Se vuelve señal','It becomes a signal']]}
+ {id:'micro_oido',t:['Oído por partes','Hearing in parts'],d:['Entra, se separa en tonos y se vuelve señal','In, sorted by tone, turned into a signal'],seg:29,mini:16.8,partes:[['El sonido entra','Sound comes in'],['La cóclea separa los tonos','The cochlea sorts the tones'],['Se vuelve señal','It becomes a signal']]},
+ {id:'ojo',t:['Ojo','The eye'],d:['De la pupila a la corteza visual','From the pupil to the visual cortex'],seg:46,mini:2.4},
+ {id:'micro_ojo',t:['Ojo por partes','The eye in parts'],d:['Regula y enfoca, capta la luz y la envía','It adjusts, catches light and sends it on'],seg:29,mini:13.4,partes:[['Regula y enfoca','It adjusts and focuses'],['La retina capta la luz','The retina catches light'],['La señal llega a la corteza','The signal reaches the cortex']]}
 ];
