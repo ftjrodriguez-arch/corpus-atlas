@@ -74,8 +74,10 @@ function buildRig2(){if(!RIG||!RIG.f21_R)return;const P=k=>new V3(...RIG[k]);
     for(const j of ['hip','knee','ankle'])JOINTS[j+'_'+S].child=[...new Set([...JOINTS[j+'_'+S].child,...fs])];
     JOINTS['knee_'+S].long=P('knee_'+S).sub(P('ankle_'+S)).normalize();
     JOINTS.trunk.child=[...new Set([...JOINTS.trunk.child,...hs,'clv_'+S,'scap_'+S])];}
+  /* ni un extremo en la mandíbula: huesecillos, faringe, laringe, paladar blando, cuello y músculos de la oreja no la siguen al abrir la boca */
+  const TMJ_FIJO=/^(Malleus|Incus|Stapes|Sinus of|Thyroid cartilage|Major alar cartilage|Auricularis|Temporoparietalis|Depressor septi|Stapedius|Tensor (tympani|veli)|Levator veli|Musculus uvulae|(Palato|Salpingo|Stylo)pharyngeus|(Stylo|Sterno|Thyro|Omo)hyoid muscle|(Middle|Inferior) pharyngeal constrictor|.*arytenoid muscle|Sternocleidomastoid|(Longissimus|Splenius|Longus) capitis|Rectus (anterior|lateralis) capitis)/;
   const tm=P('tmj_R').lerp(P('tmj_L'),.5);SEGS.jaw=[tm,P('chin')];SEGS.maxilla=[new V3(0,1.6,0.035),new V3(0,1.556,0.074)];
-  JOINTS.tmj={pivot:tm,child:['jaw'],blend:.012,force:en=>/^Mandible$|^Lower /.test(en)?1:/^(Maxilla|Upper |Zygomatic|Temporal bone|Sphenoid|Nasal bone|Palatine|Vomer|Frontal bone|Parietal|Occipital bone|Ethmoid|Lacrimal|Inferior nasal concha|Hyoid)/.test(en)?0:null};
+  JOINTS.tmj={pivot:tm,child:['jaw'],blend:.012,force:en=>/^Mandible$|^Lower /.test(en)?1:/^(Maxilla|Upper |Zygomatic|Temporal bone|Sphenoid|Nasal bone|Palatine|Vomer|Frontal bone|Parietal|Occipital bone|Ethmoid|Lacrimal|Inferior nasal concha|Hyoid)/.test(en)||TMJ_FIJO.test(en)?0:null};
   JOINTS.cervical.child=[...new Set([...JOINTS.cervical.child,'jaw','maxilla'])];JOINTS.trunk.child=[...new Set([...JOINTS.trunk.child,'jaw','maxilla'])];
   /* centros de giro de los dedos (mm respecto a la interlínea, lado derecho; el izquierdo en espejo): centro de la cabeza del hueso
      proximal, ajustado a las mallas para que la base de la falange ruede sobre ella con la holgura de reposo. Girando sobre la interlínea

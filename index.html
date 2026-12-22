@@ -3313,7 +3313,7 @@ function slideX(o,x,y,z,C){if(!C)return false;const F=C.F,a=o.ax,px=x-o.p.x,py=y
 /* ───── Contacto con el hueso proximal ─────
    Las articulaciones se aplican de distal a proximal: tras girar una, el punto está en el marco de reposo del hueso proximal y basta
    con mirar su campo de distancias. PXB: [articulación, piezas, huesos]; solo corrige lo que ha entrado más que en reposo (hasta 5 mm) */
-const PXB=[['wrist',/^(Extensor|Flexor (carpi|digitorum|pollicis longus|retinaculum of wrist)|(Humeral|Ulnar|Radial|Humero-ulnar) head of (flexor|extensor)|Palmaris longus|Abductor pollicis longus)/,['Radius','Ulna']],['knee',/^Anterolateral ligament of knee$/,['Femur']]];
+const PXB=[['wrist',/^(Extensor|Flexor (carpi|digitorum|pollicis longus)|(Humeral|Ulnar|Radial|Humero-ulnar) head of (flexor|extensor)|Palmaris longus|Abductor pollicis longus)/,['Radius','Ulna']],['knee',/^Anterolateral ligament of knee$/,['Femur']]];
 function pxPrep(m,ops){const u=m.userData,c=u.c;if(!c||!/muscular|articular/.test(u.sys))return null;if(ops._npx===undefined)ops._npx=!ops.some(o=>/^(wrist|knee)_[RL]$/.test(o.jn));if(ops._npx)return null;/* W9: sin muñeca ni rodilla no hay nada que preparar */let out=null;for(let k=0;k<ops.length;k++){const r=/^(wrist|knee)_([RL])$/.exec(ops[k].jn);if(!r||c.side!==(r[2]==='R'?'derecho':'izquierdo'))continue;const P=PXB.find(p=>p[0]===r[1]&&p[1].test(c.en));if(!P)continue;
     const F=P[2].map(b=>bsdf(b,r[2]));if(F.some(f=>!f))continue;if(!u.px||u.pxG!==m.geometry){const R=u.rest||m.geometry.attributes.position.array,n=R.length/3;u.pxG=m.geometry;u.px=F.map(f=>{const a=new Float32Array(n);for(let i=0;i<n;i++){const d=bsdfAt(f,R[i*3],R[i*3+1],R[i*3+2]);a[i]=d===null?0.001:Math.min(d,0.001);}return a;});}
     out={k,F,B:u.px};}return out;}
@@ -3579,13 +3579,22 @@ const FIBR=[
  [/^(Annular ligament of radius|Quadrate ligament|Oblique cord)$/,'elbow',1],
  [/^(Articular capsule of elbow joint|(Ulnar|Radial) collateral ligament|Annular ligament of radius|Anconeus muscle|(Long|Lateral|Medial) head of triceps brachii|Brachialis muscle)$/,'fore',0],
  [/^(Interosseous membrane of forearm|Oblique cord|Quadrate ligament|(Palmar|Dorsal) radio-ulnar ligament|Articular disc of distal radio-ulnar joint)$/,'fore',/^Ulna$/,/^Radius$/,1],
+ [/^Flexor retinaculum of (wrist|hand)$/,'wrist',1],/* une los dos bordes del carpo: va con la mano */
  [/^(Supinator|Pronator quadratus|(Superficial|Deep) head of pronator teres)$/,'fore',/^(Ulna|Humerus)$/,/^Radius$/,0],
- [/^(Transverse|Oblique) head of adductor pollicis$/,'cmc',/^((Second|Third) metacarpal|Capitate|Trapezoid) bone$/,/^(First metacarpal bone|(Proximal|Distal) phalanx of first finger of hand)$/,1]];
-function fibW(m,jn){const u=m.userData,J=/^(knee|elbow|fore|cmc|ankle)_([RL])$/.exec(jn);if(!J||!u.c||BS(u.sys)==='oseo')return undefined;const F=FIBR.find(x=>x[1]===J[1]&&x[0].test(u.c.en));if(!F)return undefined;
+ [/^(Transverse|Oblique) head of adductor pollicis$/,'cmc',/^((Second|Third) metacarpal|Capitate|Trapezoid) bone$/,/^(First metacarpal bone|(Proximal|Distal) phalanx of first finger of hand)$/,1],
+ [/^(Opponens pollicis muscle|(Superficial|Deep) head of flexor pollicis brevis|Abductor pollicis brevis)$/,'cmc',/^(Trapezium|Scaphoid|Trapezoid|Capitate|Hamate) bone$/,/^(First metacarpal bone|(Proximal|Distal) phalanx of first finger of hand)$/,0],/* eminencia tenar: del carpo al primer metacarpiano */
+ /* masticadores, buccinador y faringe: del cráneo (fijo) a la mandíbula. El suelo de la boca sigue entero a la mandíbula: el hioides de la app no baja al abrir y, repartidos, esos músculos se aplastaban. Antes seguían casi enteros a la mandíbula y se soltaban de su origen */
+ [/^(Superficial|Deep) part of masseter$/,'tmj',/^(Zygomatic|Temporal) bone$/,/^Mandible$/,2],
+ [/^Temporalis muscle$/,'tmj',/^(Temporal|Parietal|Frontal|Sphenoid) bone$/,/^Mandible$/,1],
+ [/^(Medial pterygoid muscle|(Superior|Inferior) head of lateral pterygoid muscle)$/,'tmj',/^(Sphenoid|Palatine) bone$/,/^Mandible$/,2],
+ [/^Styloglossus muscle$/,'tmj',/^Temporal bone$/,/^Mandible$/,2],
+ [/^Buc+inator$/,'tmj',/^(Maxilla|Sphenoid bone|Palatine bone)$/,/^Mandible$/,1],
+ [/^Superior pharyngeal constrictor$/,'tmj',/^(Sphenoid bone|Occipital bone|Atlas.*|Axis.*|Palatine bone)$/,/^Mandible$/,1]];
+function fibW(m,jn){const u=m.userData,J=jn==='tmj'?[jn,jn,u.c&&u.c.side==='izquierdo'?'L':'R']:/^(knee|elbow|fore|cmc|ankle|wrist)_([RL])$/.exec(jn);if(!J||!u.c||BS(u.sys)==='oseo')return undefined;const F=FIBR.find(x=>x[1]===J[1]&&x[0].test(u.c.en));if(!F)return undefined;
   const sd=J[2]==='R'?'derecho':'izquierdo';if(u.c.side!==sd)return null;const R=u.rest||m.geometry.attributes.position.array,n=R.length/3;
   if(typeof F[2]==='number')return F[2]?new Float32Array(n).fill(F[2]):null;
   if(Array.isArray(F[2])){const W=new Float32Array(n),[a,b]=F[2],py=JOINTS[jn].pivot.y;for(let i=0;i<n;i++){const t=Math.max(0,Math.min(1,(R[i*3+1]-py-a)/(b-a)));W[i]=F[3]==='ach'?t:t*t*(3-2*t);}u.ach=u.ach||F[3]==='ach';return W;}
-  const set=re=>{const k='f'+re.source+J[2];if(BONEH[k])return BONEH[k];const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&b.userData.c.side===sd);return L.length?BONEH[k]=boneHash(L):null;};
+  const set=re=>{const k='f'+re.source+J[2];if(BONEH[k])return BONEH[k];const L=meshes.filter(b=>b.userData.c&&BS(b.userData.sys)==='oseo'&&sexOk(b.userData.sys)&&re.test(b.userData.c.en)&&(b.userData.c.side===sd||J[1]==='tmj'&&!b.userData.c.side));return L.length?BONEH[k]=boneHash(L):null;};
   const A=set(F[2]),B=set(F[3]);if(!A||!B)return undefined;const W=new Float32Array(n);
   if(F[4]===2){const T=axisT(R,n);let a0=0,b0=0,a1=0,b1=0;for(let i=0;i<n;i++){if(T[i]>0.15&&T[i]<0.85)continue;const p=[R[i*3],R[i*3+1],R[i*3+2]],d=A(p)-B(p);if(T[i]<0.5){a0+=d;b0++;}else{a1+=d;b1++;}}const inv=a0/(b0||1)>a1/(b1||1);
     for(let i=0;i<n;i++){const t=((inv?1-T[i]:T[i])-0.12)/0.76;W[i]=t<0?0:t>1?1:t;}u.lin=u.lin||{};u.lin[jn]=true;return W;}
@@ -4207,10 +4216,12 @@ const GX_T=[
  ['cap',/^(Articular capsule of glenohumeral joint|(Superior|Middle|Inferior) glenohumeral ligament|Coracohumeral ligament)$/,110,[['S',4,x=>x<-19],['H',4,(x,y,z)=>0.65*y-0.7*x-0.3*z<-10||(z>15&&x>-10)]],{}],
  /* flexores y extensores del antebrazo: cada músculo es una familia (no van unidos, pero se agrupan para mantener la proximidad de las mallas) */
  ['tric',/^(Long|Lateral|Medial) head of triceps brachii$/,210,[['H',99,(x,y)=>y>125],['U',4.5],['H',3.5,(x,y)=>y>40]],{reg:'el',Y:130,cap:0.02}],
- ['anc',/^Anconeus muscle$/,40,[['H',4,(x,y)=>y>4],['U',4,(x,y)=>y<-16]],{reg:'el',cap:0.012}],
+ ['anc',/^Anconeus muscle$/,40,[['H',2.5,(x,y)=>y>8],['U',4,(x,y)=>y<-30]],{reg:'el',rec:1}],
  ['capc',/^Articular capsule of elbow joint$/,90,[['H',3.5,(x,y)=>y>14||x<-24],['U',3.5,(x,y)=>y<-8],['A',3.5,(x,y)=>y<-8]],{reg:'el'}],
  /* origen epicondíleo de los extensores: solo el tramo que cruza el codo */
  ['exc',/^(Extensor carpi radialis brevis|Extensor digitorum|Extensor digiti minimi|Humeral head of extensor carpi ulnaris|Supinator)$/,130,[['H',4],['U',99,(x,y)=>y<-65],['U',3.5,(x,y)=>y<-16,/^Sup/],['A',3.5,(x,y)=>y<-25,/^Sup/]],{reg:'el',y:-110,yb:2,cap:0.014,fam:[/brevis/,/digitorum/,/minimi/,/ulnaris/,/^Sup/]}],
+ /* origen epitroclear de los flexores: igual, solo el tramo que cruza el codo */
+ ['fxc',/^(Superficial head of pronator teres|Flexor carpi radialis|Palmaris longus muscle|Humeral head of flexor carpi ulnaris|Humero-ulnar head of flexor digitorum superficialis)$/,130,[['H',4],['U',99,(x,y)=>y<-90]],{reg:'el',rec:1,y:-110,yb:2,cap:0.014,fam:[/teres/,/radialis/,/Palmaris/,/ulnaris/,/superficialis/]}],
  /* músculos cortos de la cadera (aductores cortos, pectíneo y rotadores profundos) */
  ['cad',/^(Pectineus|Adductor (brevis|minimus)|Quadratus femoris|(Superior|Inferior) gemellus|Obturator (externus|internus)|Piriformis)( muscle)?$/,320,[['T',2.5,x=>x<20],['M',4,x=>x>36,/gemellus|^Pir/],['M',4,x=>x>30,/^Quad|externus/],['M',4,x=>x>27,/internus/],['M',4,(x,y)=>y<-45,/^(Pect|Add)/]],{reg:'hi',k:5,fl:5,fam:[/^Pect/,/brevis/,/minimus/,/^Quad/,/^Sup/,/^Inf/,/externus/,/internus/,/^Pir/]}],
  ['ilp',/^(Iliacus muscle|Psoas major)$/,200,[['T',3,(x,y)=>y>25],['M',4,(x,y)=>y<-35]],{reg:'hi',k:5}],
@@ -4219,11 +4230,12 @@ const GX_T=[
  ['gem',/^((Medial|Lateral) head of gastrocnemius|Plantaris muscle)$/,150,[['M',4],['N',99,(x,y)=>y<-125]],{reg:'kn',rec:1,y:-150,yb:2,fam:[/^Medial/,/^Lateral/,/^Plantaris/]}],
  ['pop',/^Popliteus muscle$/,50,[['M',4,x=>x>25],['N',4]],{reg:'kn'}],
  ['capk',/^Articular capsule of knee joint$/,130,[['K',5],['M',3,(x,y)=>y>2],['N',3.5,(x,y)=>y<-25]],{reg:'kn'}],
- ['flex',/^((Superficial|Deep) head of pronator teres|(Humeral|Ulnar) head of flexor carpi ulnaris|(Humero-ulnar|Radial) head of flexor digitorum superficialis|Flexor digitorum profundus|Flexor carpi radialis|Palmaris longus muscle)$/,270,
-  [['H',4],['U',4,(x,y)=>y>-120,/ulnaris|profundus/],['U',4,(x,y)=>y>-40,/superficialis|teres/],['Q',4,(x,y)=>y<-90,/teres/],['Q',4,(x,y)=>y>-125,/^Radial/],['Q',99,(x,y)=>y<-222]],{reg:'fo',rec:1,k:5,fam:[/^Radial/,/teres/,/ulnaris/,/superficialis/,/profundus/,/radialis/,/Palmaris/]}],
+ ['flex',/^((Superficial|Deep) head of pronator teres|(Humeral|Ulnar) head of flexor carpi ulnaris|Humero-ulnar head of flexor digitorum superficialis|Flexor digitorum profundus|Flexor carpi radialis|Palmaris longus muscle)$/,255,
+  [['H',4],['U',4,(x,y)=>y>-120,/ulnaris|profundus/],['U',4,(x,y)=>y>-40,/superficialis|teres/],['Q',4,(x,y)=>y<-90,/teres/],['Q',99,(x,y)=>y<-222]],{reg:'fo',rec:1,k:5,fam:[/^Radial/,/teres/,/ulnaris/,/superficialis/,/profundus/,/radialis/,/Palmaris/]}],
+ ['fdr',/^Radial head of flexor digitorum superficialis$/,30,[['Q',99]],{reg:'fo'}],/* nace del radio y gira entera con él */
  ['ext',/^(Extensor carpi radialis (longus|brevis)|Brachioradialis muscle|Extensor digitorum|Extensor digiti minimi|(Humeral|Ulnar) head of extensor carpi ulnaris|Abductor pollicis longus|Extensor pollicis brevis)$/,270,
   [['H',99,(x,y)=>y>0,/^Brachio/],['H',4,0,/^Ext|^(Hum|Uln)/],['U',4,(x,y)=>y>-200&&y<-60,/ulnaris/],['U',3.5,(x,y)=>y>-150,/pollicis/],['Q',3.5,(x,y)=>y>-190,/pollicis/],['Q',99,(x,y)=>y<-250,/ulnaris/],['Q',99,(x,y)=>y<-220,/^(?!.*ulnaris)/]],
-  {reg:'fo',rec:1,k:5,fam:[/radialis/,/^Brachio/,/digitorum$/,/minimi/,/ulnaris/,/Abductor/,/brevis$/]}],
+  {reg:'fo',k:5,fam:[/radialis/,/^Brachio/,/digitorum$/,/minimi/,/ulnaris/,/Abductor/,/brevis$/]}],
  ['fpl',/^Flexor pollicis longus$/,50,[['Q',4,(x,y)=>y>-190],['Q',99,(x,y)=>y<-222]],{reg:'fo'}],
  ['sup',/^Supinator$/,70,[['H',3.5],['U',3],['Q',3,(x,y)=>y<-60]],{reg:'fo'}],
  ['pq',/^Pronator quadratus$/,40,[['U',3.5,x=>x<27],['Q',3.5,x=>x>42]],{reg:'fo'}],
@@ -4845,8 +4857,10 @@ function buildRig2(){if(!RIG||!RIG.f21_R)return;const P=k=>new V3(...RIG[k]);
     for(const j of ['hip','knee','ankle'])JOINTS[j+'_'+S].child=[...new Set([...JOINTS[j+'_'+S].child,...fs])];
     JOINTS['knee_'+S].long=P('knee_'+S).sub(P('ankle_'+S)).normalize();
     JOINTS.trunk.child=[...new Set([...JOINTS.trunk.child,...hs,'clv_'+S,'scap_'+S])];}
+  /* ni un extremo en la mandíbula: huesecillos, faringe, laringe, paladar blando, cuello y músculos de la oreja no la siguen al abrir la boca */
+  const TMJ_FIJO=/^(Malleus|Incus|Stapes|Sinus of|Thyroid cartilage|Major alar cartilage|Auricularis|Temporoparietalis|Depressor septi|Stapedius|Tensor (tympani|veli)|Levator veli|Musculus uvulae|(Palato|Salpingo|Stylo)pharyngeus|(Stylo|Sterno|Thyro|Omo)hyoid muscle|(Middle|Inferior) pharyngeal constrictor|.*arytenoid muscle|Sternocleidomastoid|(Longissimus|Splenius|Longus) capitis|Rectus (anterior|lateralis) capitis)/;
   const tm=P('tmj_R').lerp(P('tmj_L'),.5);SEGS.jaw=[tm,P('chin')];SEGS.maxilla=[new V3(0,1.6,0.035),new V3(0,1.556,0.074)];
-  JOINTS.tmj={pivot:tm,child:['jaw'],blend:.012,force:en=>/^Mandible$|^Lower /.test(en)?1:/^(Maxilla|Upper |Zygomatic|Temporal bone|Sphenoid|Nasal bone|Palatine|Vomer|Frontal bone|Parietal|Occipital bone|Ethmoid|Lacrimal|Inferior nasal concha|Hyoid)/.test(en)?0:null};
+  JOINTS.tmj={pivot:tm,child:['jaw'],blend:.012,force:en=>/^Mandible$|^Lower /.test(en)?1:/^(Maxilla|Upper |Zygomatic|Temporal bone|Sphenoid|Nasal bone|Palatine|Vomer|Frontal bone|Parietal|Occipital bone|Ethmoid|Lacrimal|Inferior nasal concha|Hyoid)/.test(en)||TMJ_FIJO.test(en)?0:null};
   JOINTS.cervical.child=[...new Set([...JOINTS.cervical.child,'jaw','maxilla'])];JOINTS.trunk.child=[...new Set([...JOINTS.trunk.child,'jaw','maxilla'])];
   /* centros de giro de los dedos (mm respecto a la interlínea, lado derecho; el izquierdo en espejo): centro de la cabeza del hueso
      proximal, ajustado a las mallas para que la base de la falange ruede sobre ella con la holgura de reposo. Girando sobre la interlínea
