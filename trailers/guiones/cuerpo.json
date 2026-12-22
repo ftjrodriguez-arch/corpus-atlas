@@ -122,8 +122,8 @@
    "que_se_ve": "encéfalo, data/medula.glb (m1), nervios periféricos",
    "accion": "La luz baja del encéfalo a la médula y los nervios.",
    "texto": {
-    "es": "De la médula salen 31 pares",
-    "en": "31 pairs branch from the cord"
+    "es": "De la médula salen 31 pares de nervios",
+    "en": "31 pairs of nerves leave the cord"
    },
    "rotulos": [
     {
