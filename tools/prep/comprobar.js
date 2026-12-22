@@ -19,6 +19,8 @@ const PAG=`(async()=>{ppOpen();for(let i=0;i<200&&PP.wait;i++)await new Promise(
       F['reparto '+ppKey(m)+' '+T[0]]=[bd.J,bd.W,bd.pin].map(bytes).join('|')+bd.cl.o.map(bytes).join();}}
     for(const m of meshes){const u=m.userData;if(!u.c||!sexOk(u.sys))continue;for(const jn of ord){weightsFor(m,jn);F['pesos '+ppKey(m)+' '+jn]=bytes(u.W&&u.W[jn])+'|'+!!(u.lin&&u.lin[jn])+!!u.ach+!!u.arcm;}
       F['marcas '+ppKey(m)]=[u.home,u.homeSeg,u.shS?bytes(u.shS.s)+u.shS.S+u.shS.pin+bytes(u.shS.bi):''].join('|');}
+    /* unión a la columna: como al empezar, con los huesos y las piezas sin calcular */SPB=null;for(const m of meshes)delete m.userData.sp;
+    for(const m of meshes){const u=m.userData;if(!u.c||!sexOk(u.sys))continue;const b=spBind(m);F['columna '+ppKey(m)]=b?[b.r,b.e,b.mx].join()+[b.l,b.o,b.J,b.c,b.ws].map(x=>x?bytes(x):'').join('|'):'null';}
     return F;};
   const st0={...PP.st};const A=foto(),st={};for(const k in PP.st)st[k]=PP.st[k]-st0[k];PP.ok=false;const B=foto();PP.ok=true;boneReset();
   const mal=[];for(const k in B)if(A[k]!==B[k])mal.push(k);for(const k in A)if(!(k in B))mal.push(k);
@@ -30,7 +32,7 @@ const PAG=`(async()=>{ppOpen();for(let i=0;i<200&&PP.wait;i++)await new Promise(
     if(cu!=='m'){await ev(`setBody('${cu}');0`);await p.waitForFunction(c=>__qa.ev(`BODY==='${c}'&&SYS.muscular.state==='loaded'&&SYS.oseo.state==='loaded'`),cu,{timeout:300000,polling:500});await new Promise(r=>setTimeout(r,8000));}
     const r=JSON.parse(await ev(PAG));
     if(r.error){console.log(`✘ ${cu}: ${r.error}`);fallo=Math.max(fallo,2);continue;}
-    const usado=r.usado.campos>0&&r.usado.pesos>0&&r.usado.grafos>0&&r.usado.reparto>0;
-    console.log(`${r.nmal||!usado?'✘':'✔'} ${cu}: ${r.n} comparaciones, ${r.nmal} distintas · usado: campos ${r.usado.campos}, pesos ${r.usado.pesos}, grafos ${r.usado.grafos}, reparto ${r.usado.reparto}`);
+    const usado=r.usado.campos>0&&r.usado.pesos>0&&r.usado.grafos>0&&r.usado.reparto>0&&r.usado.columna>0;
+    console.log(`${r.nmal||!usado?'✘':'✔'} ${cu}: ${r.n} comparaciones, ${r.nmal} distintas · usado: campos ${r.usado.campos}, pesos ${r.usado.pesos}, grafos ${r.usado.grafos}, reparto ${r.usado.reparto}, columna ${r.usado.columna}`);
     if(r.nmal){console.log('  '+r.mal.join('\n  '));fallo=1;}if(!usado)fallo=1;
   }finally{await b.close();}}process.exit(fallo);})().catch(e=>{console.error(e);process.exit(2);});

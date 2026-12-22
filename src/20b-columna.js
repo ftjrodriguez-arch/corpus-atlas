@@ -132,25 +132,27 @@ function spFina(b,R,NE,B){const n=R.length/3,H=.01;let lo=1e9,hi=-1e9;for(let i=
 function spCand(B,x,y,z){const F=SP_F,cl=(v,n)=>v<0?0:v>n-2?n-2:v|0,i=cl((x-F.o[0])/F.h,F.d[0]),j=cl((y-F.o[1])/F.h,F.d[1]),k=cl((z-F.o[2])/F.h,F.d[2]),q=(i*F.d[1]+j)*F.d[2]+k,C=B.cd||(B.cd=new Map());let o=C.get(q);if(o)return o;
   const s=F.d[2],e=s*F.d[1],lo=[],hi=[];for(const g of B.G){spGrid(g);const D=g.F;let a=1e9,b=0;for(const p of [q,q+1,q+s,q+s+1,q+e,q+e+1,q+e+s,q+e+s+1]){const v=D[p];if(v<a)a=v;if(v>b)b=v;}lo.push(a);hi.push(b);}
   const m=hi.slice().sort((a,b)=>a-b)[Math.min(hi.length-1,ROM_AJ.columna.union.vecinos)]+0.012;o=[];for(let g=0;g<lo.length;g++)if(lo[g]<=m)o.push(g);C.set(q,o);return o;}
-function spNode(B,ix,iy,iz){const M=B.nd||(B.nd=new Map()),key=(((ix+256)&511)<<18|((iy+64)&511)<<9|(iz+256)&511),o=M.get(key);if(o)return o;
+function spNode(B,ix,iy,iz){const M=B.nd||(B.nd=ppNodos()||new Map()),key=(((ix+256)&511)<<18|((iy+64)&511)<<9|(iz+256)&511),o=M.get(key);if(o)return o;
   const Q=ROM_AJ.columna.union,h=Q.nodo_mm/1000,X=ix*h,Y=iy*h,Z=iz*h,mg=Q.margen_mm/1000,ex=Q.exponente,K=Q.vecinos,G=B.G,NE=B.E.length,id=[],w=[];let k=0;
   for(const g of spCand(B,X,Y,Z)){const v=1/Math.pow(spDist(G[g],X,Y,Z)+mg,ex);w[g]=v;let j=k<=K?k++:v>w[id[K]]?K:-1;if(j<0)continue;while(j>0&&w[id[j-1]]<v){id[j]=id[j-1];j--;}id[j]=g;}
   const S=new Map(),w0=w[id[K]],put=(e,v)=>{if(v>0)S.set(e,(S.get(e)||0)+v);};
   for(let a=0;a<K;a++){const g=G[id[a]],v=w[id[a]]-w0;if(g.e<0){put(NE,v);put(NE+1,v*g.lev);}else if(g.cj){const t=spCart(g.cj,[X,Y,Z])[0];put(g.e,v*(1-t));put(g.cj.e2,v*t);}else put(g.e,v);}
-  const r=new Float64Array(S.size*2);let i=0;for(const [e,v] of S){r[i++]=e;r[i++]=v;}M.set(key,r);return r;}
+  const r=new Float32Array(S.size*2);let i=0;for(const [e,v] of S){r[i++]=e;r[i++]=v;}M.set(key,r);return r;}
 function spBind0(m,B){const u=m.userData,c=u.c;if(!c||!RIG)return null;const en=c.en,R=spRest(m),n=R.length/3,S=c.side==='derecho'?'R':'L',ix=k=>B.ix[k]===undefined?-1:B.ix[k];
   if(SP_HYO.test(en)||SP_LARX.test(en)){const l=B.lv[SP_HYO.test(en)?'hyo':'lar'];return l===undefined?null:{r:l,e:-1};}
   if(BS(u.sys)==='oseo'){let r=/^(\w+) rib$/.exec(en),i=r?SP_ORD.indexOf(r[1])+1:0;if(i)return {r:18-i,e:ix('r'+i+S)};if(SP_ST.test(en))return {r:17,e:ix('stern')};
     r=/^Costal cartilage of (\w+) rib$/.exec(en);if(r&&B.cj){i=SP_ORD.findIndex(o=>o.toLowerCase()===r[1])+1;const cj=B.cj.find(x=>x.i===i&&x.S===S);if(cj){const b=spFill(n,18-i),t=spCart(cj,R),a=ix('r'+i+S),e=ix('e'+i+S);for(let k=0;k<n;k++){b.J[k*SP_K]=a+1;b.c[k*SP_K]=1-t[k];b.J[k*SP_K+1]=e+1;b.c[k*SP_K+1]=t[k];}return b;}}
     const l=spLev(m);return l>0?{r:l,e:-1}:null;}
+  {const g=spLig(m);if(g){const b=spFill(n,0),v=k=>k==='temporal'?SP_N:B.lv[k],p=v(g.de),q=v(g.a);if(p!==undefined&&q!==undefined){for(let i=0;i<n;i++)b.l[i]=p+(q-p)*g.t[i];return b;}}}
   if(CC_LIG.some(F=>F[0].test(en))&&BS(u.sys)==='articular')return {r:SP_N,e:-1};
   if(u.sys==='insercion'){const I=insBones(m);if(I){const b=spFill(n,0),V=I.bone.map(x=>x&&spBind(x));let ok=true;for(let k=0;k<n&&ok;k++){const v=V[I.of[k]];if(!v)continue;if(v.l){ok=false;break;}b.l[k]=v.r;if(v.e>=0){b.J[k*SP_K]=v.e+1;b.c[k*SP_K]=1;}}if(ok)return b;}}
+  if(VC_AN.tri.test(en)||VC_AN.re.test(en)){const l=ppColumna(m,'l');if(l&&l.length===n){const b=spFill(n,0);b.l.set(l);return b;}}
   if(VC_AN.tri.test(en)){const T=vcTri(m);if(T){const P=T.L.map(([d,o])=>o>=0?Math.min(o,SP_N):spBind(d)),b=spFill(n,0);for(let i=0;i<n;i++){const p=P[T.pc[i]];b.l[i]=typeof p==='number'?p:!p?0:p.l?p.l[T.vi[i*3]]*T.bc[i*3]+p.l[T.vi[i*3+1]]*T.bc[i*3+1]+p.l[T.vi[i*3+2]]*T.bc[i*3+2]:p.r;}return b;}}
   if(VC_AN.re.test(en)){const A=vcAnchor(m);if(A){const b=spFill(n,0);for(let i=0;i<n;i++){const a=Math.min(A.lo[i],SP_N);b.l[i]=a+(Math.min(A.up[i],SP_N)-a)*A.t[i];}return b;}}
   if(VERT_FIX.test(en))return null;
   const hs=homeOf(m);if(SP_CES.test(en)&&BS(u.sys)==='muscular'||SP_ARM.test(hs)&&!/^arm_/.test(hs))return {r:17,e:-1};
   const Wl=weightsFor(m,'lumb'),Wt=weightsFor(m,'thor');if(!Wl&&!Wt)return null;
-  if(/^(head|jaw|maxilla)$/.test(hs)&&(!/^(muscular|piel|fascia)$/.test(BS(u.sys))||BS(u.sys)==='muscular'&&!spToca(m,g=>g.lev>0&&g.lev<SP_N||g.k==='C1',.008)))return {r:SP_N,e:-1};/* cara, masticadores y demás músculos que solo tocan el cráneo y la mandíbula: enteros con la cabeza */
+  if(/^(head|jaw|maxilla)$/.test(hs)&&(!/^(muscular|piel|fascia)$/.test(BS(u.sys))||BS(u.sys)==='muscular'&&!spToca(m,g=>g.lev>0&&g.lev<SP_N||g.k==='C1',.008,'c')))return {r:SP_N,e:-1};/* cara, masticadores y demás músculos que solo tocan el cráneo y la mandíbula: enteros con la cabeza */
   const b=spFill(n,0),L=b.l,arm=/^arm_/.test(hs),Q=ROM_AJ.columna.union,wb=1/Math.pow((Q.fondo_mm+Q.margen_mm)/1000,Q.exponente),NE=B.E.length,A=new Float64Array(NE+2),h0=Q.nodo_mm/1000,id=new Int32Array(SP_K),CN=[];let cx=1e9,cy=0,cz=0;
   spWLev(Wl,vcChain('lumb'),L);spWLev(Wt,vcChain('thor'),L);{const C=spCervW(R);for(let i=0;i<n;i++)L[i]+=C[i];}
   for(let i=0;i<n;i++){const X=R[i*3],Y=R[i*3+1],Z=R[i*3+2],o=i*SP_K;
@@ -172,12 +174,21 @@ function spBind0(m,B){const u=m.userData,c=u.c;if(!c||!RIG)return null;const en=
    tiene al lado (cráneo 1; atlas 0 y 1; del axis para abajo, 0). El hioides y la laringe van enteros con una parte del giro de la cabeza
    (columna.union.cabeza, por revisar) */
 /* ¿tiene la pieza algún punto a menos de d de los huesos que cumplen f? */
-function spToca(m,f,d){const R=spRest(m),F=spBones().G.filter(f);for(const g of F)spGrid(g);for(let i=0;i<R.length;i+=3)for(const g of F)if(spDist(g,R[i],R[i+1],R[i+2])<d)return true;return false;}
+function spToca(m,f,d,q){const g0=ppColumna(m,q);if(g0!==undefined)return !!g0;const r=spToca0(m,f,d);(m.userData.spT=m.userData.spT||{})[q]=r;return r;}
+function spToca0(m,f,d){const R=spRest(m),F=spBones().G.filter(f);for(const g of F)spGrid(g);for(let i=0;i<R.length;i+=3)for(const g of F)if(spDist(g,R[i],R[i+1],R[i+2])<d)return true;return false;}
+/* ligamentos del hioides y la laringe (columna.union.ligamentos): t = 0 en la inserción del primer hueso y 1 en la del segundo, por la distancia a
+   cada uno; así los extremos llevan justo el giro de su hueso, en la columna y en la cabeza, y no se sueltan */
+function spLig(m){const u=m.userData;if(BS(u.sys)!=='articular')return null;const F=ROM_AJ.columna.union.ligamentos.lista[u.c.en];if(!F)return null;const R=spRest(m),k=spKey();if(u.spLg&&u.spLg.R===R&&u.spLg.k===k)return u.spLg.g;
+  const re={temporal:/^Temporal bone$/,hyo:SP_HYO,lar:SP_LARX},z=ROM_AJ.columna.union.ligamentos.insercion_mm/1000,P=F.map(x=>meshes.filter(o=>BS(o.userData.sys)==='oseo'&&sexOk(o.userData.sys)&&re[x].test(o.userData.c.en)&&(x!=='temporal'||!u.c.side||o.userData.c.side===u.c.side)).map(spRest));let g=null;
+  if(P[0].length&&P[1].length){const n=R.length/3,t=new Float32Array(n),D=(L,i)=>{let b=1e9;const x=R[i],y=R[i+1],w=R[i+2];for(const Q of L)for(let j=0;j<Q.length;j+=3){const e=(Q[j]-x)**2+(Q[j+1]-y)**2+(Q[j+2]-w)**2;if(e<b)b=e;}return Math.max(0,Math.sqrt(b)-z);};
+    if(F[0]!==F[1])for(let i=0;i<n;i++){const a=D(P[0],i*3),b=D(P[1],i*3);t[i]=a+b>1e-9?a/(a+b):.5;}g={de:F[0],a:F[1],t};}
+  u.spLg={R,k,g};return g;}
 function spHeadF(g,jn){if(g.k===SP_N)return 1;if(g.k==='C1')return jn==='aa'?1:0;return g.k==='hyo'||g.k==='lar'?ROM_AJ.columna.union.cabeza[g.k][jn]:0;}
 const spCuello=(en,jn)=>SP_HYO.test(en)?ROM_AJ.columna.union.cabeza.hyo[jn]:SP_LARX.test(en)?ROM_AJ.columna.union.cabeza.lar[jn]:null;
 function spHead(m,jn,W){const u=m.userData,c=u.c;if(!c||!spSegs())return W;const en=c.en,n=spRest(m).length/3;
   {const f=spCuello(en,jn);if(f!==null)return f>0?new Float32Array(n).fill(f):null;}
-  if(BS(u.sys)==='oseo'||u.sys==='insercion'||SP_CES.test(en))return W;const R=spRest(m);let y=-1e9;for(let i=1;i<R.length;i+=3)if(R[i]>y)y=R[i];if(y<1.42)return W;if(!spToca(m,g=>g.k==='hyo'||g.k==='lar',.008))return W;/* solo lo que toca el hioides o la laringe */const hs=homeOf(m);if(SP_ARM.test(hs)||/^(head|jaw|maxilla)$/.test(hs)&&!/^(muscular|piel|fascia)$/.test(BS(u.sys)))return W;
+  {const g=spLig(m);if(g){const v=k=>k==='temporal'?1:ROM_AJ.columna.union.cabeza[k][jn],p=v(g.de),q=v(g.a);return g.t.map(t=>p+(q-p)*t);}}
+  if(BS(u.sys)==='oseo'||u.sys==='insercion'||SP_CES.test(en))return W;const R=spRest(m);let y=-1e9;for(let i=1;i<R.length;i+=3)if(R[i]>y)y=R[i];if(y<1.42)return W;if(!spToca(m,g=>g.k==='hyo'||g.k==='lar',.008,'h'))return W;/* solo lo que toca el hioides o la laringe */const hs=homeOf(m);if(SP_ARM.test(hs)||/^(head|jaw|maxilla)$/.test(hs)&&!/^(muscular|piel|fascia)$/.test(BS(u.sys)))return W;
   const Q=ROM_AJ.columna.union,mg=Q.margen_mm/1000,wb=1/Math.pow(Q.fondo_mm/1000+mg,Q.exponente),G=spBones().G.filter(g=>g.lev>=17&&g.k!==undefined).map(g=>{spGrid(g);return [g,spHeadF(g,jn)];}),o=new Float32Array(n);let any=false;
   for(let i=0;i<n;i++){const X=R[i*3],Y=R[i*3+1],Z=R[i*3+2];let s=wb,l=wb*(W?W[i]:0);for(const [g,f] of G){const w=1/Math.pow(spDist(g,X,Y,Z)+mg,Q.exponente);s+=w;l+=w*f;}const v=l/s;o[i]=v;if(v>0.001)any=true;}
   return any?o:null;}
