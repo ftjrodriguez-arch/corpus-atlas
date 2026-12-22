@@ -24,7 +24,7 @@ self.addEventListener('fetch',e=>{
   const u=new URL(r.url);
   if(/(^|\.)goatcounter\.com$|(^|\.)zgo\.at$/.test(u.hostname))return; /* estadísticas: siempre a la red, nunca a la caché */
   if(/\/sw\.js$/.test(u.pathname))return; /* la comprobación de versión nueva va siempre a la red */
-  if(r.mode==='navigate'){const isApp=/\/(index\.html)?$/.test(u.pathname);e.respondWith(fetch(r).then(res=>{if(isApp&&res.ok){const cp=res.clone();caches.open(SHELL).then(c=>c.put('index.html',cp));}else if(res.ok){const cp=res.clone();caches.open(SHELL).then(c=>c.put(r,cp));}return res;}).catch(()=>isApp?caches.match('index.html',{ignoreSearch:true}):caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match('index.html',{ignoreSearch:true}))));return;}
+  if(r.mode==='navigate'){const isApp=/^(index\.html)?$/.test(u.pathname.slice(new URL(self.registration.scope).pathname.length));/* solo la página de la app: trailers/index.html también acaba en index.html y ocupaba su sitio en la caché */e.respondWith(fetch(r).then(res=>{if(isApp&&res.ok){const cp=res.clone();caches.open(SHELL).then(c=>c.put('index.html',cp));}else if(res.ok){const cp=res.clone();caches.open(SHELL).then(c=>c.put(r,cp));}return res;}).catch(()=>isApp?caches.match('index.html',{ignoreSearch:true}):caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match('index.html',{ignoreSearch:true}))));return;}
   const store=isModel(u.pathname)?MODELS:SHELL;
   e.respondWith(caches.match(r,{ignoreSearch:u.origin===location.origin}).then(hit=>hit||fetch(r).then(res=>{
     if(res&&(res.ok||res.type==='opaque')){const cp=res.clone();caches.open(store).then(c=>c.put(r,cp));}
