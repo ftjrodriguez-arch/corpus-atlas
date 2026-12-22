@@ -1,28 +1,22 @@
 {
  "id": "musculo",
  "titulo": {
-  "es": "Del bíceps a una molécula",
-  "en": "From biceps to a molecule"
+  "es": "Músculo",
+  "en": "Muscle"
  },
- "duracion_s": 38,
+ "duracion_s": 45,
  "planos": [
   {
    "n": 1,
-   "dur_s": 4,
+   "dur_s": 4.6,
    "que_se_ve": [
-    "n626 Biceps brachii muscle",
-    "n430 Long head of biceps brachii",
-    "n433 Short head of biceps brachii",
-    "n92 Humerus",
-    "n150 Radius",
-    "n151 Ulna",
-    "n149 Scapula"
+    "trailers/modelos/brazo.bin: brazo, antebrazo y mano derechos con la flexión real de la app (tools/trailers/exportar_movimiento.js brazo)"
    ],
    "accion": "El codo se flexiona y el vientre del bíceps se acorta y engorda.",
    "camara": "Muy cerca del vientre, rodeándolo mientras sube el antebrazo.",
    "texto": {
-    "es": "El bíceps dobla el codo y supina",
-    "en": "Biceps bends the elbow, supinates forearm"
+    "es": "El bíceps dobla el codo",
+    "en": "Biceps bends the elbow"
    },
    "rotulos": [
     {
@@ -33,7 +27,7 @@
    ],
    "datos": [
     {
-     "afirmacion": "Es un potente flexor del codo y supinador del antebrazo",
+     "afirmacion": "Es un potente flexor del codo",
      "fuente": "Gray, Anatomía para estudiantes, pág. PDF 758"
     }
    ]
@@ -75,7 +69,7 @@
   },
   {
    "n": 3,
-   "dur_s": 4,
+   "dur_s": 4.4,
    "que_se_ve": [
     "micro/contraccion:n2_fibras",
     "micro/contraccion:n2_perimisio",
@@ -135,7 +129,7 @@
   },
   {
    "n": 5,
-   "dur_s": 5,
+   "dur_s": 6.4,
    "que_se_ve": [
     "micro/contraccion:e4_nervio",
     "micro/contraccion:e4_sarcolema",
@@ -159,7 +153,7 @@
     {
      "es": "Retículo sarcoplásmico",
      "en": "Sarcoplasmic reticulum",
-     "pieza": "micro/contraccion:e4_reticulo"
+     "pieza": "micro/contraccion:e4_cisternas (cisterna terminal del retículo)"
     }
    ],
    "datos": [
@@ -173,11 +167,7 @@
    "n": 6,
    "dur_s": 6,
    "que_se_ve": [
-    "micro/contraccion:n4_envoltura",
-    "micro/contraccion:n4_llave",
-    "micro/contraccion:c3_cab_1",
-    "micro/contraccion:c3_cab_2",
-    "micro/contraccion:c3_cab_3"
+    "micro/contraccion: tpl_grueso, tpl_actina, tpl_regulador, tpl_cabeza, c3_cab_1–3, tpl_atp, tpl_adp, tpl_pi, tpl_ion, colocados como en micro/contraccion.html"
    ],
    "accion": "En el sarcómero las cabezas de miosina se agarran, golpean y se sueltan en ciclo (suelta, armada, golpe).",
    "camara": "Lateral a ras de los filamentos, deslizándose con ellos hacia la línea M.",
@@ -190,6 +180,11 @@
      "es": "Cabeza de miosina",
      "en": "Myosin head",
      "pieza": "micro/contraccion:c3_cab_1"
+    },
+    {
+     "es": "Actina",
+     "en": "Actin",
+     "pieza": "micro/contraccion:tpl_actina"
     }
    ],
    "datos": [
@@ -201,22 +196,26 @@
   },
   {
    "n": 7,
-   "dur_s": 4,
+   "dur_s": 5,
    "que_se_ve": [
-    "micro/contraccion:n4_envoltura",
-    "micro/contraccion:n4_llave"
+    "micro/contraccion: plantillas tpl_* en tres sarcómeros seguidos y cinco miofibrillas vecinas"
    ],
    "accion": "Las líneas Z se acercan; las bandas claras se estrechan y la oscura no cambia.",
    "camara": "Se abre a todo el sarcómero mientras se acorta.",
    "texto": {
-    "es": "Los filamentos deslizan sin acortarse",
+    "es": "Los filamentos se deslizan sin acortarse",
     "en": "Filaments slide without shortening"
    },
    "rotulos": [
     {
      "es": "Sarcómero (de Z a Z)",
      "en": "Sarcomere (Z to Z)",
-     "pieza": "micro/contraccion:n4_llave"
+     "pieza": "centro del sarcómero"
+    },
+    {
+     "es": "Línea Z",
+     "en": "Z line",
+     "pieza": "micro/contraccion:tpl_z"
     }
    ],
    "datos": [
@@ -228,15 +227,9 @@
   },
   {
    "n": 8,
-   "dur_s": 5,
+   "dur_s": 4.4,
    "que_se_ve": [
-    "n626 Biceps brachii muscle",
-    "n430 Long head of biceps brachii",
-    "n433 Short head of biceps brachii",
-    "n92 Humerus",
-    "n150 Radius",
-    "n151 Ulna",
-    "n149 Scapula"
+    "trailers/modelos/brazo.bin: brazo, antebrazo y mano derechos con la flexión real de la app (tools/trailers/exportar_movimiento.js brazo)"
    ],
    "accion": "Regreso de golpe a escala humana: el codo termina de flexionarse.",
    "camara": "Retroceso continuo desde el sarcómero hasta el brazo entero.",
@@ -251,11 +244,33 @@
      "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 98-101"
     }
    ]
+  },
+  {
+   "n": 9,
+   "dur_s": 4.4,
+   "que_se_ve": [
+    "trailers/modelos/brazo.bin: brazo, antebrazo y mano derechos con la flexión real de la app (tools/trailers/exportar_movimiento.js brazo)"
+   ],
+   "accion": "El antebrazo desciende. Título.",
+   "camara": "Órbita lenta.",
+   "texto": {
+    "es": "",
+    "en": ""
+   },
+   "rotulos": [],
+   "datos": []
   }
  ],
  "revisar": [
-  "n1–n4 de contraccion.json representan un músculo genérico, no el bíceps: que no se rotule como bíceps.",
-  "Las cabezas sobre los filamentos: confirmar que la vista 3 incluye filamentos visibles (no hay nodo propio en el JSON).",
-  "Longitudes y número de cabezas: esquema."
+  "El músculo cortado (planos 2 a 7) es genérico: no se rotula como bíceps.",
+  "Las cabezas trabajan en sincronía por claridad: decidir si se acepta como esquema.",
+  "El intervalo de acortamiento del sarcómero es del modelo, sin cita propia; no sale en pantalla.",
+  "Citas comprobadas en el texto extraído de los libros el 2026-12-22."
+ ],
+ "esquemas": [
+  "Tamaños relativos, número de fascículos, fibras, miofibrillas y cabezas, y colores",
+  "Las tres cabezas del plano 6 van a la vez; en el músculo cada una sigue su ritmo",
+  "Duración del impulso, del calcio y del ciclo",
+  "Longitud del sarcómero: de 2,75 a 2,4 µm en la escala del modelo"
  ]
 }

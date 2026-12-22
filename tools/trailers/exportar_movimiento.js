@@ -1,5 +1,5 @@
 /* Exporta a trailers/modelos/<id>.bin el movimiento articular REAL de la app (músculos ya resueltos por su deformador) para los tráileres del hombro, la rodilla, la columna y la mano.
-   Uso: NODE_PATH=…/node_modules (playwright) URL=http://localhost:9042/index.html COMUN=X:/corpus-web-mus/tools/pruebas/comun_mov.js node tools/trailers/exportar_movimiento.js hombro|rodilla|columna|mano
+   Uso: NODE_PATH=…/node_modules (playwright) URL=http://localhost:9042/index.html COMUN=X:/corpus-web-mus/tools/pruebas/comun_mov.js node tools/trailers/exportar_movimiento.js hombro|rodilla|columna|mano|brazo
    Por movimiento se coloca la app en unas posturas (applyPose con el cálculo completo), se leen las posiciones y cada pieza se descompone en
    giro + centro (ajuste rígido por mínimos cuadrados) y un residuo por vértice en el sistema de la pieza, en 16 bits. Los huesos y lo que se mueve
    como un sólido (< 0,1 mm) guardan solo el giro. Nada se inventa ni se retoca: lo que se ve en el tráiler es lo que da la app en esas posturas.
@@ -14,6 +14,14 @@ const {abrir,preparar,espera}=require(process.env.COMUN||'X:/corpus-web-mus/tool
 const MANO='Scaphoid|Lunate|Triquetr|Pisiform|Trapezi(um|oid) bone|Capitate|Hamate|metacarpal bone|phalanx of .* finger of hand';
 const PIE='Talus|Calcaneus$|Navicular bone|Cuboid bone|cuneiform bone|metatarsal bone|phalanx of .* finger of foot|hallux|Sesamoid';
 const DEF={
+ /* brazo: flexión del codo con el hombro en reposo (tráiler del músculo) */
+ brazo:{
+  hr:['superior','tronco'],
+  alta:/^(Humerus|Scapula|Clavicle|Ulna|Radius|(Short|Long) head of biceps brachii|Brachialis muscle|Coracobrachialis muscle|Brachioradialis muscle|(Long|Lateral|Medial) head of triceps brachii|(Acromial|Clavicular|Scapular spinal) part of deltoid muscle|(Superficial|Deep) head of pronator teres|Flexor carpi radialis|Extensor carpi radialis (longus|brevis)|Bicipital aponeurosis|Transverse humeral ligament)$/,
+  baja:new RegExp('^(?!Flexor carpi radialis|Extensor carpi radialis)(Anconeus muscle|Supinator|Pronator quadratus|(Flexor|Extensor|Abductor) (carpi|digitorum|pollicis longus|pollicis brevis|indicis|digiti).*|.*head of (flexor|extensor) (carpi ulnaris|digitorum superficialis)|Palmaris longus muscle)$|'+MANO),
+  fuera:/of hand|flexor retinac|Abductor pollicis brevis|Flexor pollicis brevis|digiti minimi brevis|Abductor digiti|foot|hallucis|digitorum (longus|brevis)/,
+  ctx:/rib$|costal cartilage|^Vertebra |^(Atlas|Axis)|sternum|Xiphoid|^(Clavicle|Scapula)$/i,
+  movs:{flex:{j:'codo',n:'Flexión',g:[0,15,30,45,60,75,90,105,120,135]}}},
  hombro:{
   hr:['superior','tronco'],
   /* alta: malla de alta resolución; baja: la ligera (piezas que solo dan contexto o se ven de lejos) */
@@ -44,7 +52,7 @@ DEF.mano={hr:['superior'],sis:/^(oseo|articular|muscular|bolsas|nervioso_perifer
       (la app no mueve la 5.ª carpometacarpiana), así que se opone al anular */
    opo:{j:'pulgar',n:'Oposición',g:[0,20,40,60,80,100],pose:"t=>{const o=t/100,a=Math.min(1,o*1.25);return {cmc:[['x',-32*a],['y',32*o],['z',20*o]],mcp1:['z',55*o],ip1:['z',41.6*o],mcp4:['x',-46.3*o],pip4:['x',-78*o],dip4:['x',-45*o],mcp3:['x',-26*o],pip3:['x',-34*o],dip3:['x',-15*o],mcp5:['x',-50*o],pip5:['x',-62*o],dip5:['x',-30*o],mcp2:['x',-14*o],pip2:['x',-20*o],dip2:['x',-8*o]};}"},
    pin:{j:'pulgar',n:'Oposición',g:[0,20,40,60,80,100],pose:"t=>{const o=t/100;return {cmc:[['x',-32*o],['y',50*o],['z',-7.7*o]],mcp1:['z',49.5*o],ip1:['z',68*o],mcp2:['x',-43.8*o],pip2:['x',-82.4*o],dip2:['x',-37*o],mcp3:['x',-22*o],pip3:['x',-28*o],dip3:['x',-12*o],mcp4:['x',-18*o],pip4:['x',-24*o],dip4:['x',-10*o],mcp5:['x',-14*o],pip5:['x',-20*o],dip5:['x',-8*o]};}"}}};
-const D=DEF[ID];if(!D){console.error('hombro, rodilla, columna o mano');process.exit(1);}
+const D=DEF[ID];if(!D){console.error('hombro, rodilla, columna, mano o brazo');process.exit(1);}
 /* ── ajuste rígido (Horn 1987): cuaternión de mayor valor propio, por iteración de potencias ── */
 function rigido(A,B){const n=A.length/3,a=[0,0,0],b=[0,0,0];for(let i=0;i<n;i++)for(let k=0;k<3;k++){a[k]+=A[i*3+k]/n;b[k]+=B[i*3+k]/n;}const S=[0,0,0,0,0,0,0,0,0];for(let i=0;i<n;i++)for(let r=0;r<3;r++)for(let c=0;c<3;c++)S[r*3+c]+=(A[i*3+r]-a[r])*(B[i*3+c]-b[c]);
  const [xx,xy,xz,yx,yy,yz,zx,zy,zz]=S,N=[[xx+yy+zz,yz-zy,zx-xz,xy-yx],[yz-zy,xx-yy-zz,xy+yx,zx+xz],[zx-xz,xy+yx,-xx+yy-zz,yz+zy],[xy-yx,zx+xz,yz+zy,-xx-yy+zz]];let sh=0;for(const r of N)sh=Math.max(sh,r.reduce((s,v)=>s+Math.abs(v),0));if(!sh)return {q:[0,0,0,1],a,b};let v=[1,.01,.02,.03];for(let k=0;k<4000;k++){const w=N.map((r,i)=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3]*v[3]+sh*v[i]),l=Math.hypot(...w);v=w.map(x=>x/l);}
@@ -62,7 +70,7 @@ function poleas(A){const H=A.filter(p=>/ phalanx of (second|third|fourth|fifth) 
  const base=async()=>pide(`__L.flatMap(m=>{const g=m.geometry,n=g.attributes.position.count,u=m.userData,t=new Float32Array(n*3),f=new Float32Array(n*3),v=g.attributes.vattr;for(let i=0;i<n;i++)if(v){t[i*3]=v.getX(i);t[i*3+1]=v.getY(i);t[i*3+2]=v.getZ(i);}if(g.attributes.fdir)f.set(g.attributes.fdir.array);return [Float32Array.from(u.rest||g.attributes.position.array),Uint32Array.from(g.index.array),t,f];})`);
  const corta=(L,b)=>{let o=0;for(const p of L){const f=(n,T)=>{const a=new T(b.buffer.slice(b.byteOffset+o,b.byteOffset+o+n*4));o+=n*4;return a;};p.R=f(p.nv*3,Float32Array);p.I=f(p.ni,Uint32Array);p.V=f(p.nv*3,Float32Array);p.F=f(p.nv*3,Float32Array);}return L;};
  const der=D.dos?'true':"(m.userData.c.side==='derecho')",ctxF="!("+der+"&&(/^(Clavicle|Scapula|Humerus|Ulna|Radius)$/.test(c.en)||/hand|metacarp|Scaphoid|Lunate|Triquetr|Pisiform|Trapez|Capitate|Hamate/.test(c.en)))&&b==='oseo'";
- const C=corta(await lista(D.ctx,ID==='hombro'?ctxF:'true'),await base());
+ const C=corta(await lista(D.ctx,ID==='hombro'||ID==='brazo'?ctxF:'true'),await base());
  const nb=await lista(D.baja,der);const B=corta(nb,await base());
  const pos=async(M,g,n)=>{await S.ev(`(()=>{KP.on=false;curJ=ROM.find(x=>x.id==='${M.j}');const b=curJ.moves.find(x=>x.n==='${M.n}');/* por nombre: la app añade movimientos al arrancar */if(${!!M.rot}){window.__mr=window.__mr||{...b,helpFn:t=>{const T=[[0,-10],[15,-3],[30,0],[400,0]];let i=0;while(t>T[i+1][0])i++;return {knee:['yA',T[i][1]+(T[i+1][1]-T[i][1])*(t-T[i][0])/(T[i+1][0]-T[i][0])]};}};curM=window.__mr;}else if(${!!M.pose}){curM={n:b.n,ax:'x',sg:0,max:180,pl:b.pl,dir:b.dir,ag:[],mainNode:curJ.node==='trunk'?'lumb':curJ.node,helpFn:${M.pose||'null'}};}else curM=b;angle=${g};MUS_HQ=true;MUS_PREV='#';try{applyPose();}finally{MUS_HQ=false;}clearTimeout(MUS_T);body.updateMatrixWorld(true);})()`);
   return pide(`__L.map(m=>{const a=m.geometry.attributes.position.array,o=new Float32Array(a.length),v=new V3();for(let i=0;i<a.length;i+=3){v.set(a[i],a[i+1],a[i+2]).applyMatrix4(m.matrixWorld);o[i]=v.x;o[i+1]=v.y;o[i+2]=v.z;}return o;})`);};

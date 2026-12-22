@@ -24,5 +24,7 @@ const TRAILERES=[
  {id:'oido',t:['Oído','Hearing'],d:['El sonido se vuelve señal','Sound becomes a signal'],seg:46,mini:29.3},
  {id:'micro_oido',t:['Oído por partes','Hearing in parts'],d:['Entra, se separa en tonos y se vuelve señal','In, sorted by tone, turned into a signal'],seg:29,mini:16.8,partes:[['El sonido entra','Sound comes in'],['La cóclea separa los tonos','The cochlea sorts the tones'],['Se vuelve señal','It becomes a signal']]},
  {id:'ojo',t:['Ojo','The eye'],d:['De la pupila a la corteza visual','From the pupil to the visual cortex'],seg:46,mini:2.4},
- {id:'micro_ojo',t:['Ojo por partes','The eye in parts'],d:['Regula y enfoca, capta la luz y la envía','It adjusts, catches light and sends it on'],seg:29,mini:13.4,partes:[['Regula y enfoca','It adjusts and focuses'],['La retina capta la luz','The retina catches light'],['La señal llega a la corteza','The signal reaches the cortex']]}
+ {id:'micro_ojo',t:['Ojo por partes','The eye in parts'],d:['Regula y enfoca, capta la luz y la envía','It adjusts, catches light and sends it on'],seg:29,mini:13.4,partes:[['Regula y enfoca','It adjusts and focuses'],['La retina capta la luz','The retina catches light'],['La señal llega a la corteza','The signal reaches the cortex']]},
+ {id:'musculo',t:['Músculo','Muscle'],d:['Del bíceps a las cabezas de miosina','From the biceps to the myosin heads'],seg:45,mini:3.8},
+ {id:'micro_musculo',t:['Músculo por partes','Muscle in parts'],d:['De qué está hecho, cómo recibe la orden y cómo se acorta','What it is made of, how the order arrives and how it shortens'],seg:26,mini:18.6,partes:[['De qué está hecho','What it is made of'],['Cómo llega la orden','How the order arrives'],['Cómo se acorta','How it shortens']]}
 ];
