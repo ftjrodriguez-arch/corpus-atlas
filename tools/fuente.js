@@ -82,6 +82,7 @@ const PARTES = [
   ['70q-broncoscopia.js', '/* ◆ broncoscopia (B10.2)'],
   ['70r-galeria-explorar.js', '/* ◆ galería Explorar (B10.4)'],
   ['70s-trailers.js', '/* ◆ pantalla «Tráileres»'],
+  ['70t-arreglos-telefono.js', '/* ◆ arreglos del repaso de módulos'],
   ['71-tras-los-modulos.js', '/* ◆ fin de los módulos de articulaciones */'],
   ['80-app-instalable.html', '</script>\n\n<style>'],
 ];

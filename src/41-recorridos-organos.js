@@ -188,13 +188,13 @@ function phyTourFor(q){q=gKey(q||'');if(typeof phyTourFor2==='function'){const x
   return null;}
 function phyPlace(){const card=$('.phycard');if(!card)return;const dock=!isPhone()&&PHY.on;document.body.classList.toggle('phy-dock',dock);
   if(dock){const pb=$('.pbody');if(card.parentElement!==pb){pb.prepend(card);pb.scrollTop=0;}card.classList.add('docked');}
-  else{const box=$('#phyBox');if(card.parentElement!==box)box.appendChild(card);card.classList.remove('docked');card.style.bottom=isPhone()&&PHY.on?(SHEET.mini+6)+'px':'';if(isPhone()&&PHY.on&&sheetState!=='mini')setSheet('mini');if(isPhone()&&!PHY.on&&sheetState==='mini')setSheet('peek');}}
+  else{const box=$('#phyBox');if(card.parentElement!==box)box.appendChild(card);card.classList.remove('docked');card.style.bottom=isPhone()&&PHY.on?(SHEET.mini+6+(typeof window.MNAV_H==='number'&&document.body.classList.contains('mnav')?window.MNAV_H:0))+'px':'';if(isPhone()&&PHY.on&&sheetState!=='mini')setSheet('mini');if(isPhone()&&!PHY.on&&sheetState==='mini')setSheet('peek');}}
 window.addEventListener('resize',()=>{if(PHY.on)phyPlace();});
 function phyFocus(c,r){fitSoon(c.clone(),0.26*r,0.26*r,isPhone()?r*1.7:r);}
 const pick2=(rx,need)=>meshes.filter(m=>rx.test(m.userData.c.en)&&(!need||need.includes(BS(m.userData.sys)))&&!m.userData.c.ins);
 async function phyStart(a,b){amStop();let tour='heart',step=0;if(typeof a==='string'){tour=a;step=b||0;}else step=a||0;try{if(!step&&window.goatcounter&&window.goatcounter.count&&TOURS[tour])window.goatcounter.count({path:'recorrido-'+tour,title:TOURS[tour].n&&TOURS[tour].n.es||tour,event:true});}catch(e){}
   if(PHY.on&&PHY_TOUR===tour){phyGo(step);return;}if(PHY.on)phyStop();PHY_TOUR=tour;PHY.ready=false;PHY.pend=null;const T=curTour();
-  if(typeof stopAnim==='function')stopAnim();select(null);clearLm();resetActivity('phy');{const wb=T.body==='any'?(BODY==='vh'?'m':null):T.body||(BODY==='vh'?'m':(BODY==='f'&&tour!=='heart')?'m':null);if(wb&&BODY!==wb)setBody(wb);}
+  if(typeof stopAnim==='function')stopAnim();select(null);clearLm();resetActivity('phy');{const wb=T.body==='any'?(BODY==='vh'?'m':null):T.body||(BODY==='vh'?'m':(BODY==='f'&&tour!=='heart')?'m':null);PHY.body0=BODY;PHY.bodyT=wb||null;if(wb&&BODY!==wb)setBody(wb);}
   PHY.orb={th:orb.T.th,ph:orb.T.ph,r:orb.T.r,tgt:orb.T.tgt.clone()};
   PHY.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),studio,planes:Object.fromEntries(Object.keys(PLANES).map(k=>[k,{cut:PLANES[k].cut,show:PLANES[k].show,pos:PLANES[k].pos}])),depth:new Set(DEPTH_OFF)};
   if(!studio&&!lite)setStudio(true);
@@ -317,7 +317,9 @@ function phyResetPose(){{const vb=document.getElementById('vqPos');if(vb)vb.hidd
 function phyStop(){if(!PHY.on)return;voxStop();PHY.auto=false;PHY.serie=null;try{$('#phyAuto').setAttribute('aria-pressed',false);}catch(e){}phyResetPose();for(const m of PHY.quad||[]){m.userData.hint=false;refreshState(m);}PHY.quad=null;PHY.on=false;FLOWON_U.value=0;phyClearImps();
   PHY.grp.clear();removeLabels('phy');PHY.cond=[];$('#phyBox').hidden=true;document.body.classList.remove('phy-on');phyPlace();
   const s=PHY.saved;if(s){for(const k in s.sys)if(SYS[k]){SYS[k].on=s.sys[k].on;SYS[k].op=s.sys[k].op;}for(const k in s.planes){Object.assign(PLANES[k],s.planes[k]);}updatePlanes();renderPlanes();if(studio!==s.studio)setStudio(s.studio);if(s.depth){DEPTH_OFF.clear();s.depth.forEach(d=>DEPTH_OFF.add(d));}}
-  isoOnly=false;isoSet=null;applySystems();renderSysList();if(PHY.orb){orb.T.th=PHY.orb.th;orb.T.ph=PHY.orb.ph;orb.T.r=PHY.orb.r;orb.T.tgt.copy(PHY.orb.tgt);}}
+  isoOnly=false;isoSet=null;applySystems();renderSysList();if(PHY.orb){orb.T.th=PHY.orb.th;orb.T.ph=PHY.orb.ph;orb.T.r=PHY.orb.r;orb.T.tgt.copy(PHY.orb.tgt);}
+  /* el recorrido cambió de cuerpo: al cerrarlo vuelve el que había */
+  {const b0=PHY.body0,bt=PHY.bodyT;PHY.body0=PHY.bodyT=null;if(b0&&bt&&BODY===bt&&b0!==BODY)setBody(b0);}}
 function phyTick(dt){if(!PHY.on||!PHY.saved)return;arcLine.visible=arcFan.visible=arcRays.visible=false;if(typeof gonHide==='function')gonHide();const steps=curSteps();if(!steps[PHY.step])return;const sp=(PHY.slow?0.3:1)*(PHY.paused?0:1);PHY.t+=dt*sp;
   const tot=PHY.t/PHY_T,ph=((tot%1)+1)%1,st=steps[PHY.step].id,T=curTour();
   if(T.heart){if(PHY.sound&&!PHY.paused){if(PHY.lastPh<0.165&&ph>=0.165)phyThump(55,0.16,0.55);if(PHY.lastPh<0.465&&ph>=0.465)phyThump(75,0.11,0.35);}
@@ -358,6 +360,7 @@ function phyTick(dt){if(!PHY.on||!PHY.saved)return;arcLine.visible=arcFan.visibl
   if(PHY.eyes){const a=0.42*Math.sin(PHY.t*1.2);for(const m of PHY.eyes){const s=m.userData.c.side==='izquierdo'?1:-1;phyRot(m,new V3(s*0.0305,1.591,0.0634),new V3(0,1,0),a);}}
   if(PHY.anim)PHY.anim(PHY.t,dt);
   if(PHY.insetFn&&!PHY.inset)PHY.insetFn(PHY.t);
+  insRecorta();
   /* impulsos nerviosos */
   if(PHY.imps.length){const per=PHY_TOUR==='resp'?5:2.4;const f=((PHY.t/per)%1);const q=new V3();let any=false;
     for(const im of PHY.imps){const on=f>=im.t0&&f<=im.t1;im.sp.visible=on;im.tb.material.opacity=on?1:0.5;if(on){any=true;im.tb.userData.curve.getPointAt((f-im.t0)/(im.t1-im.t0),q);im.sp.position.copy(q);}}

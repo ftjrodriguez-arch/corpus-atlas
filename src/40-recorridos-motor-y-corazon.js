@@ -150,7 +150,7 @@ function phyPulmRoutes(){const R=[];const cat=(...a)=>{const o=[];for(const s of
    intercambio de O2/CO2, neumocitos y macrófago. Se muestra encima del escenario en los pasos de los alvéolos. */
 function acinoShow(v){let f=document.getElementById('acinoFrame');const st=document.getElementById('stage');if(!st)return;
   if(!f){f=document.createElement('div');f.id='acinoFrame';f.innerHTML='<iframe title="Acino pulmonar 3D" allow="fullscreen"></iframe><button class="btn acx" type="button"></button>';st.appendChild(f);
-    f.querySelector('.acx').onclick=()=>{f.classList.toggle('min');acinoLbl();};}
+    f.querySelector('.acx').onclick=()=>{if(PHY.on){f.classList.toggle('min');acinoLbl();}else f.hidden=true;};}
   const ifr=f.querySelector('iframe'),src='micro/acino.html?embed=1&lang='+LANG+'&v='+v;
   if(!ifr.dataset.src){ifr.src=src;ifr.dataset.src=src;}else{try{ifr.contentWindow.postMessage({acino:'view',v},'*');ifr.contentWindow.postMessage({acino:'lang',lang:LANG},'*');}catch(e){}}
   f.hidden=false;f.classList.remove('min');acinoLbl();}
@@ -162,7 +162,7 @@ function embrionShow(){let f=document.getElementById('embFrame');const st=docume
   if(!ifr.dataset.src){ifr.src='micro/embrion.html?embed=1&lang='+LANG;ifr.dataset.src='1';}else{try{ifr.contentWindow.postMessage({embrion:'lang',lang:LANG},'*');}catch(e){}}
   f.querySelector('.acx').textContent=TL('Cerrar embriología','Close embryology','Fechar embriologia');f.hidden=false;}
 function embLinkTxt(){const b=document.querySelector('.emblink');if(b)b.innerHTML=`🧬 ${esc(TL('Embriología 3D','3D embryology','Embriologia 3D'))}<span>${esc(TL('semanas 4 a 8','weeks 4 to 8','semanas 4 a 8'))} →</span>`;}
-function acinoLbl(){const f=document.getElementById('acinoFrame');if(!f)return;f.querySelector('.acx').textContent=f.classList.contains('min')?TL('Ver el acino 3D','Show the 3D acinus','Ver o ácino 3D'):TL('Ver el pulmón','Show the lung','Ver o pulmão');}
+function acinoLbl(){const f=document.getElementById('acinoFrame');if(!f)return;f.querySelector('.acx').textContent=!PHY.on?TL('Cerrar acino','Close acinus'):f.classList.contains('min')?TL('Ver el acino 3D','Show the 3D acinus','Ver o ácino 3D'):TL('Ver el pulmón','Show the lung','Ver o pulmão');}
 function acinoHide(){const f=document.getElementById('acinoFrame');if(f)f.hidden=true;}
 /* Tubos de los recorridos y del sistema de conducción */
 function phyTube(arr,col,r,op,depth){const c=phyCurve(arr);const m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(12,arr.length*10),r,8,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthTest:depth!==false,depthWrite:false}));m.renderOrder=35;m.userData.curve=c;return m;}

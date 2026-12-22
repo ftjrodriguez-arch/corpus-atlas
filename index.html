@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Corpus">
 <meta property="og:title" content="Corpus · Atlas de anatomía 3D libre y gratuito">
-<meta property="og:description" content="84 recorridos narrados, 20 vistas al microscopio, 4.719 estructuras y 56 pruebas clínicas animadas. En español, inglés y portugués, en el teléfono y sin instalar nada.">
+<meta property="og:description" content="84 recorridos narrados, 20 vistas al microscopio, 4.719 estructuras y 64 pruebas clínicas animadas. En español, inglés y portugués, en el teléfono y sin instalar nada.">
 <meta property="og:image" content="https://ftjrodriguez-arch.github.io/corpus-atlas/icons/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -1372,9 +1372,9 @@ header .tools #phyBtn span{display:inline!important;font:600 12.5px var(--f-ui);
           <button data-w="move"><b>Movimiento</b><span>Rangos articulares y el ciclo de la marcha, normal y patológica.</span></button>
           <button data-w="study"><b>Estudiar</b><span>Casos clínicos, lecciones, práctica y repaso espaciado.</span></button>
           <button data-w="physio"><b>Fisiología en acción</b><span>78 recorridos narrados: corazón, respiración, sinapsis, marcha, palancas… con modo vídeo y subtítulos.</span></button>
-          <button data-w="bio"><b>Biomecánica y kinesiología</b><span>Más de 300 preguntas clave con respuesta, al estilo de la fisiología articular de Kapandji.</span></button>
-          <button data-w="rc"><b>Razonamiento clínico</b><span>42 casos: lee la historia, elige la prueba, decide el diagnóstico y repasa el plan.</span></button>
-          <button data-w="ct"><b>Pruebas clínicas</b><span>56 maniobras animadas (Lachman, Neer, FABER…) y movimientos funcionales.</span></button>
+          <button data-w="bio"><b>Biomecánica y kinesiología</b><span>Más de 450 preguntas clave con respuesta, al estilo de la fisiología articular de Kapandji.</span></button>
+          <button data-w="rc"><b>Razonamiento clínico</b><span>58 casos: lee la historia, elige la prueba, decide el diagnóstico y repasa el plan.</span></button>
+          <button data-w="ct"><b>Pruebas clínicas</b><span>64 maniobras animadas (Lachman, Neer, FABER…) y movimientos funcionales.</span></button>
         </div>
         <p class="small muted wtip">Arrastra para girar · pellizca o rueda para acercar · dos dedos o clic derecho para desplazar.</p>
         <button class="btn" id="wClose">Empezar a explorar</button>
@@ -2529,15 +2529,34 @@ function crossLinks(c,inf){
 
 /* ───────── Búsqueda ───────── */
 let SEARCH=[];
+/* Siglas y nombres de uso corriente (separados por |) → nombre en inglés del catálogo; con * al final, principio del nombre */
+const SIGLAS=[
+ ['lca|acl',['Anterior cruciate ligament']],['lcp|pcl',['Posterior cruciate ligament']],
+ ['lcl|lle|ligamento lateral externo',['Fibular collateral ligament']],
+ ['lcm|lli|mcl|ligamento lateral interno',['Superficial part of tibial collateral ligament','Deep part of tibial collateral ligament']],
+ ['lpaa|atfl',['Anterior talofibular ligament']],['lpap|ptfl',['Posterior talofibular ligament']],['lpc|cfl',['Calcaneofibular ligament']],
+ ['atm|tmj',['Articular disc of temporomandibular joint','Articular capsule of temporomandibular joint','Lateral temporomandibular ligament']],
+ ['ecm|scm',['Sternocleidomastoid muscle']],['tfl',['Tensor fasciae latae*']],['cintilla iliotibial|it band|itb',['Iliotibial tract']],
+ ['ql',['Quadratus lumborum muscle']],['vmo',['Vastus medialis muscle']],
+ ['aquiles|achilles',['Calcaneal tendon']],['fascia plantar|plantar fascia',['Plantar aponeurosis']],
+ ['labrum',['Glenoid labrum','Acetabular labrum']],
+ ['fct|tfcc|fibrocartilago triangular',['Articular disc of distal radio-ulnar joint']],
+ ['ecrb',['Extensor carpi radialis brevis']],['ecrl',['Extensor carpi radialis longus']],
+ ['vci|ivc',['Inferior vena cava*']],['vcs|svc',['Superior vena cava']],['aci|ica',['Internal carotid artery']],['ace|eca',['External carotid artery']],
+ ['ciatica|sciatica',['Sciatic nerve']],
+ ['manguito rotador|manguito de los rotadores|rotator cuff',['Supraspinatus muscle','Infraspinatus muscle','Teres minor muscle','Subscapularis muscle']]];
+/* nombres del catálogo de una sigla, solo si lo escrito coincide entero con ella; si no, null */
+function siglaDe(q){const k=gKey(q);for(const [a,n] of SIGLAS)if(a.split('|').includes(k))return n;return null;}
+const siglaEs=(n,r)=>n.some(x=>x.endsWith('*')?r.c[1].startsWith(x.slice(0,-1)):r.c[1]===x)&&!r.c[6];
 const PRI={muscular:0,oseo:1,articular:2,nervioso_periferico:3,arterial:4,venoso:5,fascia:6,bolsas:7,insercion:8};
 $('#q').addEventListener('input',e=>{
   const q=norm(e.target.value.trim());const out=$('#results');
   if(q.length<2){out.hidden=true;return;}
-  const seen=new Set(),all=[];
+  const seen=new Set(),all=[],sg=siglaDe(q);
   const sexS=c=>{if(BODY==='f'&&MALE_NEW.has(c[0]))return false;const mm=byId[c[0]];return !(mm&&mm.userData.fonly&&BODY!=='f');};
-  for(const r of SEARCH){if(r.k.includes(q)&&sexS(r.c)){const key=r.c[2]+'|'+r.c[4]+'|'+r.c[6];if(seen.has(key))continue;seen.add(key);all.push(r);}}
+  for(const r of SEARCH){if((r.k.includes(q)||sg&&siglaEs(sg,r))&&sexS(r.c)){const key=r.c[2]+'|'+r.c[4]+'|'+r.c[6];if(seen.has(key))continue;seen.add(key);all.push(r);}}
   const ex=r=>{const e=norm(r.c[2]);return e===q?0:e.startsWith(q)?1:2;};
-  all.sort((a,b)=>ex(a)-ex(b)||(PRI[a.c[4]]??9)-(PRI[b.c[4]]??9)||(a.k.startsWith(q)?0:1)-(b.k.startsWith(q)?0:1)||a.c[2].length-b.c[2].length);
+  all.sort((a,b)=>(sg?siglaEs(sg,b)-siglaEs(sg,a):0)||ex(a)-ex(b)||(PRI[a.c[4]]??9)-(PRI[b.c[4]]??9)||(a.k.startsWith(q)?0:1)-(b.k.startsWith(q)?0:1)||a.c[2].length-b.c[2].length);
   const res=all.slice(0,14).map(r=>r.c);
   out.innerHTML=res.length?'':'<p class="muted" style="padding:10px">Sin resultados. Prueba con otro nombre, en latín o en inglés.</p>';
   {const qo=gKey(e.target.value);const oh=ORG.filter(o=>[o.es,o.en,o.pt].some(n=>gKey(n).startsWith(qo)||gKey(n).includes(' '+qo))).slice(0,2);
@@ -2553,7 +2572,7 @@ $('#q').addEventListener('input',e=>{
   res.forEach(r=>{const b=document.createElement('button');b.innerHTML=`<span>${esc(nameL(r))}${r[6]?` <span class="muted">(${TL(r[6],r[6]==='origen'?'origin':'insertion',r[6]==='origen'?'origem':'inserção')})</span>`:''}</span><small>${esc((n=>trText(n)??n)(SYS[r[4]]?.n||''))}${sexOf(r[4])==='vh'?'<span> · Visible Human</span>':sexOf(r[4])==='f'?'<span> · '+TL('mujer','female','feminino')+'</span>':''}</small>`;
     b.onclick=()=>{out.hidden=true;e.target.value='';goTo(r[0]);};b.dataset.est='1';out.appendChild(b);});
   /* si lo escrito coincide con el nombre de una estructura, las estructuras van primero (antes que recorridos, órganos o glosario) */
-  if(res.length){const e0=norm(nameL(res[0])),e1=norm(res[0][2]);if(e0.startsWith(q)||e1.startsWith(q)||e0.includes(' '+q)||e1.includes(' '+q)){const est=[...out.querySelectorAll('[data-est]')];est.reverse().forEach(x=>out.prepend(x));}}
+  if(res.length){const e0=norm(nameL(res[0])),e1=norm(res[0][2]);if(sg||e0.startsWith(q)||e1.startsWith(q)||e0.includes(' '+q)||e1.includes(' '+q)){const est=[...out.querySelectorAll('[data-est]')];est.reverse().forEach(x=>out.prepend(x));}}
   out.hidden=false;
 });
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search'))$('#results').hidden=true;});
@@ -7554,7 +7573,7 @@ function phyPulmRoutes(){const R=[];const cat=(...a)=>{const o=[];for(const s of
    intercambio de O2/CO2, neumocitos y macrófago. Se muestra encima del escenario en los pasos de los alvéolos. */
 function acinoShow(v){let f=document.getElementById('acinoFrame');const st=document.getElementById('stage');if(!st)return;
   if(!f){f=document.createElement('div');f.id='acinoFrame';f.innerHTML='<iframe title="Acino pulmonar 3D" allow="fullscreen"></iframe><button class="btn acx" type="button"></button>';st.appendChild(f);
-    f.querySelector('.acx').onclick=()=>{f.classList.toggle('min');acinoLbl();};}
+    f.querySelector('.acx').onclick=()=>{if(PHY.on){f.classList.toggle('min');acinoLbl();}else f.hidden=true;};}
   const ifr=f.querySelector('iframe'),src='micro/acino.html?embed=1&lang='+LANG+'&v='+v;
   if(!ifr.dataset.src){ifr.src=src;ifr.dataset.src=src;}else{try{ifr.contentWindow.postMessage({acino:'view',v},'*');ifr.contentWindow.postMessage({acino:'lang',lang:LANG},'*');}catch(e){}}
   f.hidden=false;f.classList.remove('min');acinoLbl();}
@@ -7566,7 +7585,7 @@ function embrionShow(){let f=document.getElementById('embFrame');const st=docume
   if(!ifr.dataset.src){ifr.src='micro/embrion.html?embed=1&lang='+LANG;ifr.dataset.src='1';}else{try{ifr.contentWindow.postMessage({embrion:'lang',lang:LANG},'*');}catch(e){}}
   f.querySelector('.acx').textContent=TL('Cerrar embriología','Close embryology','Fechar embriologia');f.hidden=false;}
 function embLinkTxt(){const b=document.querySelector('.emblink');if(b)b.innerHTML=`🧬 ${esc(TL('Embriología 3D','3D embryology','Embriologia 3D'))}<span>${esc(TL('semanas 4 a 8','weeks 4 to 8','semanas 4 a 8'))} →</span>`;}
-function acinoLbl(){const f=document.getElementById('acinoFrame');if(!f)return;f.querySelector('.acx').textContent=f.classList.contains('min')?TL('Ver el acino 3D','Show the 3D acinus','Ver o ácino 3D'):TL('Ver el pulmón','Show the lung','Ver o pulmão');}
+function acinoLbl(){const f=document.getElementById('acinoFrame');if(!f)return;f.querySelector('.acx').textContent=!PHY.on?TL('Cerrar acino','Close acinus'):f.classList.contains('min')?TL('Ver el acino 3D','Show the 3D acinus','Ver o ácino 3D'):TL('Ver el pulmón','Show the lung','Ver o pulmão');}
 function acinoHide(){const f=document.getElementById('acinoFrame');if(f)f.hidden=true;}
 /* Tubos de los recorridos y del sistema de conducción */
 function phyTube(arr,col,r,op,depth){const c=phyCurve(arr);const m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(12,arr.length*10),r,8,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthTest:depth!==false,depthWrite:false}));m.renderOrder=35;m.userData.curve=c;return m;}
@@ -7839,13 +7858,13 @@ function phyTourFor(q){q=gKey(q||'');if(typeof phyTourFor2==='function'){const x
   return null;}
 function phyPlace(){const card=$('.phycard');if(!card)return;const dock=!isPhone()&&PHY.on;document.body.classList.toggle('phy-dock',dock);
   if(dock){const pb=$('.pbody');if(card.parentElement!==pb){pb.prepend(card);pb.scrollTop=0;}card.classList.add('docked');}
-  else{const box=$('#phyBox');if(card.parentElement!==box)box.appendChild(card);card.classList.remove('docked');card.style.bottom=isPhone()&&PHY.on?(SHEET.mini+6)+'px':'';if(isPhone()&&PHY.on&&sheetState!=='mini')setSheet('mini');if(isPhone()&&!PHY.on&&sheetState==='mini')setSheet('peek');}}
+  else{const box=$('#phyBox');if(card.parentElement!==box)box.appendChild(card);card.classList.remove('docked');card.style.bottom=isPhone()&&PHY.on?(SHEET.mini+6+(typeof window.MNAV_H==='number'&&document.body.classList.contains('mnav')?window.MNAV_H:0))+'px':'';if(isPhone()&&PHY.on&&sheetState!=='mini')setSheet('mini');if(isPhone()&&!PHY.on&&sheetState==='mini')setSheet('peek');}}
 window.addEventListener('resize',()=>{if(PHY.on)phyPlace();});
 function phyFocus(c,r){fitSoon(c.clone(),0.26*r,0.26*r,isPhone()?r*1.7:r);}
 const pick2=(rx,need)=>meshes.filter(m=>rx.test(m.userData.c.en)&&(!need||need.includes(BS(m.userData.sys)))&&!m.userData.c.ins);
 async function phyStart(a,b){amStop();let tour='heart',step=0;if(typeof a==='string'){tour=a;step=b||0;}else step=a||0;try{if(!step&&window.goatcounter&&window.goatcounter.count&&TOURS[tour])window.goatcounter.count({path:'recorrido-'+tour,title:TOURS[tour].n&&TOURS[tour].n.es||tour,event:true});}catch(e){}
   if(PHY.on&&PHY_TOUR===tour){phyGo(step);return;}if(PHY.on)phyStop();PHY_TOUR=tour;PHY.ready=false;PHY.pend=null;const T=curTour();
-  if(typeof stopAnim==='function')stopAnim();select(null);clearLm();resetActivity('phy');{const wb=T.body==='any'?(BODY==='vh'?'m':null):T.body||(BODY==='vh'?'m':(BODY==='f'&&tour!=='heart')?'m':null);if(wb&&BODY!==wb)setBody(wb);}
+  if(typeof stopAnim==='function')stopAnim();select(null);clearLm();resetActivity('phy');{const wb=T.body==='any'?(BODY==='vh'?'m':null):T.body||(BODY==='vh'?'m':(BODY==='f'&&tour!=='heart')?'m':null);PHY.body0=BODY;PHY.bodyT=wb||null;if(wb&&BODY!==wb)setBody(wb);}
   PHY.orb={th:orb.T.th,ph:orb.T.ph,r:orb.T.r,tgt:orb.T.tgt.clone()};
   PHY.saved={sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,{on:SYS[k].on,op:SYS[k].op}])),studio,planes:Object.fromEntries(Object.keys(PLANES).map(k=>[k,{cut:PLANES[k].cut,show:PLANES[k].show,pos:PLANES[k].pos}])),depth:new Set(DEPTH_OFF)};
   if(!studio&&!lite)setStudio(true);
@@ -7968,7 +7987,9 @@ function phyResetPose(){{const vb=document.getElementById('vqPos');if(vb)vb.hidd
 function phyStop(){if(!PHY.on)return;voxStop();PHY.auto=false;PHY.serie=null;try{$('#phyAuto').setAttribute('aria-pressed',false);}catch(e){}phyResetPose();for(const m of PHY.quad||[]){m.userData.hint=false;refreshState(m);}PHY.quad=null;PHY.on=false;FLOWON_U.value=0;phyClearImps();
   PHY.grp.clear();removeLabels('phy');PHY.cond=[];$('#phyBox').hidden=true;document.body.classList.remove('phy-on');phyPlace();
   const s=PHY.saved;if(s){for(const k in s.sys)if(SYS[k]){SYS[k].on=s.sys[k].on;SYS[k].op=s.sys[k].op;}for(const k in s.planes){Object.assign(PLANES[k],s.planes[k]);}updatePlanes();renderPlanes();if(studio!==s.studio)setStudio(s.studio);if(s.depth){DEPTH_OFF.clear();s.depth.forEach(d=>DEPTH_OFF.add(d));}}
-  isoOnly=false;isoSet=null;applySystems();renderSysList();if(PHY.orb){orb.T.th=PHY.orb.th;orb.T.ph=PHY.orb.ph;orb.T.r=PHY.orb.r;orb.T.tgt.copy(PHY.orb.tgt);}}
+  isoOnly=false;isoSet=null;applySystems();renderSysList();if(PHY.orb){orb.T.th=PHY.orb.th;orb.T.ph=PHY.orb.ph;orb.T.r=PHY.orb.r;orb.T.tgt.copy(PHY.orb.tgt);}
+  /* el recorrido cambió de cuerpo: al cerrarlo vuelve el que había */
+  {const b0=PHY.body0,bt=PHY.bodyT;PHY.body0=PHY.bodyT=null;if(b0&&bt&&BODY===bt&&b0!==BODY)setBody(b0);}}
 function phyTick(dt){if(!PHY.on||!PHY.saved)return;arcLine.visible=arcFan.visible=arcRays.visible=false;if(typeof gonHide==='function')gonHide();const steps=curSteps();if(!steps[PHY.step])return;const sp=(PHY.slow?0.3:1)*(PHY.paused?0:1);PHY.t+=dt*sp;
   const tot=PHY.t/PHY_T,ph=((tot%1)+1)%1,st=steps[PHY.step].id,T=curTour();
   if(T.heart){if(PHY.sound&&!PHY.paused){if(PHY.lastPh<0.165&&ph>=0.165)phyThump(55,0.16,0.55);if(PHY.lastPh<0.465&&ph>=0.465)phyThump(75,0.11,0.35);}
@@ -8009,6 +8030,7 @@ function phyTick(dt){if(!PHY.on||!PHY.saved)return;arcLine.visible=arcFan.visibl
   if(PHY.eyes){const a=0.42*Math.sin(PHY.t*1.2);for(const m of PHY.eyes){const s=m.userData.c.side==='izquierdo'?1:-1;phyRot(m,new V3(s*0.0305,1.591,0.0634),new V3(0,1,0),a);}}
   if(PHY.anim)PHY.anim(PHY.t,dt);
   if(PHY.insetFn&&!PHY.inset)PHY.insetFn(PHY.t);
+  insRecorta();
   /* impulsos nerviosos */
   if(PHY.imps.length){const per=PHY_TOUR==='resp'?5:2.4;const f=((PHY.t/per)%1);const q=new V3();let any=false;
     for(const im of PHY.imps){const on=f>=im.t0&&f<=im.t1;im.sp.visible=on;im.tb.material.opacity=on?1:0.5;if(on){any=true;im.tb.userData.curve.getPointAt((f-im.t0)/(im.t1-im.t0),q);im.sp.position.copy(q);}}
@@ -12558,9 +12580,9 @@ mqBtn.onclick=()=>{if(MQ)mqStop();else mqStart();};mqRender();
 /* ───── Bienvenida: portada con cifras, novedades destacadas y accesos con icono ───── */
 const W_IC={explore:'🧭',dissect:'🩻',move:'🏃',study:'📚',physio:'🎬',bio:'⚙️',rc:'🩺',ct:'🦵'};
 function renderWelcomeExtra(){const card=document.querySelector('#welcome .wcard');if(!card)return;
-  const nT=Object.keys(TOURS).length,nM=(TOURS.micro?TOURS.micro.steps.length:0)+2,nCT=(typeof CT_LIST!=='undefined'&&CT_LIST.length)||56;
+  const nT=Object.keys(TOURS).length,nM=(TOURS.micro?TOURS.micro.steps.length:0)+2,nCT=CTESTS.filter(t=>!t.fx).length;
   let hero=card.querySelector('.wstats');if(!hero){hero=document.createElement('div');hero.className='wstats';card.querySelector('p.muted').after(hero);}
-  hero.innerHTML=[[nT,TL('recorridos 3D','3D tours','percursos 3D')],[nM,TL('vistas al microscopio','microscope views','vistas ao microscópio')],['4.719',TL('estructuras','structures','estruturas')],[nCT,TL('pruebas clínicas','clinical tests','testes clínicos')]].map(([n,t])=>`<span><b>${n}</b> ${esc(t)}</span>`).join('');
+  hero.innerHTML=[[nT,TL('recorridos 3D','3D tours','percursos 3D')],[nM,TL('vistas al microscopio','microscope views','vistas ao microscópio')],['4.719',TL('estructuras','structures','estruturas')],[nCT,TL('pruebas clínicas','clinical tests','testes clínicos')]].map(([n,t])=>`<span><b>${n}</b> ${esc(t)}</span>`).join(' ');
   let nw=card.querySelector('.wnew');if(!nw){nw=document.createElement('div');nw.className='wnew';hero.after(nw);}
   nw.innerHTML=`<button class="wfeat" data-wx="micro" style="--c:#f472b6"><i>🔬</i><em>${TL('Nuevo','New','Novo')}</em><b>${TL('Al microscopio','Under the microscope','Ao microscópio')}</b><span>${TL('Alvéolos, nefrona, sarcómero, disco, nervio, sangre… en 3D y en movimiento.','Alveoli, nephron, sarcomere, disc, nerve, blood… in animated 3D.','Alvéolos, néfron, sarcômero, disco, nervo, sangue… em 3D e em movimento.')}</span></button>
     <button class="wfeat" data-wx="solo" style="--c:#38bdf8"><i>🎯</i><em>${TL('Nuevo','New','Novo')}</em><b>${TL('Un órgano a la vez','One organ at a time','Um órgão de cada vez')}</b><span>${TL('Elige corazón, pulmones o cerebro y desliza el dedo para ver el nombre de cada parte.','Pick the heart, lungs or brain and slide a finger to see the name of each part.','Escolha coração, pulmões ou cérebro e deslize o dedo para ver o nome de cada parte.')}</span></button>`;
@@ -17537,6 +17559,38 @@ function trlTxt(){const b=document.getElementById('trlBtn');if(!b)return;const t
  const mm=document.querySelector('#mmore .mm');if(mm)new MutationObserver(()=>{const g=mm.querySelector('.mg');if(g&&!g.querySelector('[data-trl]')){const b=document.createElement('button');b.type='button';b.dataset.trl='1';b.innerHTML=TRL_SVG+'<span>'+esc(TL('Tráileres','Trailers'))+'</span>';b.addEventListener('click',e=>{e.stopPropagation();trlOpen();});g.prepend(b);}}).observe(mm,{childList:true});
  const _rt=window.retitleFolds;window.retitleFolds=function(){if(_rt)_rt.apply(this,arguments);try{trlTxt();}catch(e){}};}
 /* ◆ fin de tráileres */
+/* ◆ arreglos del repaso de módulos (escenas y recorridos en el teléfono, leyendas) */
+/* ───── Escenas al microscopio en el teléfono ─────
+   La hoja inferior tapaba el botón «Cerrar». Mientras hay una escena abierta fuera de un recorrido, la hoja se retira;
+   vuelve al cerrarla. Al tocar otra pestaña o pulsar Escape la escena se cierra sola. */
+const MICRO_FR=['acinoFrame','embFrame','neuFrame','sinFrame','conFrame','nefFrame','audFrame','digFrame','ostFrame','broFrame'];
+function microAbierta(){return MICRO_FR.map(i=>document.getElementById(i)).filter(f=>f&&!f.hidden&&!f.classList.contains('min'));}
+function microCierra(){for(const i of MICRO_FR){const f=document.getElementById(i);if(f)f.hidden=true;}}
+{const st=document.getElementById('stage'),vistos=new WeakSet();
+  const s=document.createElement('style');s.id='v174arr';s.textContent='@media (max-width:879px){body.micro-on:not(.phy-on) #panel,body.micro-on:not(.phy-on) #actbar{display:none!important}}';document.head.appendChild(s);
+  const upd=()=>document.body.classList.toggle('micro-on',microAbierta().length>0);
+  const mo=new MutationObserver(upd);
+  const mira=()=>{for(const i of MICRO_FR){const f=document.getElementById(i);if(f&&!vistos.has(f)){vistos.add(f);mo.observe(f,{attributes:true,attributeFilter:['hidden','class']});upd();}}};
+  if(st)new MutationObserver(mira).observe(st,{childList:true});mira();
+  document.addEventListener('click',e=>{if(!PHY.on&&e.target.closest&&e.target.closest('#mnav'))microCierra();},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!PHY.on)microCierra();});}
+/* ───── Leyenda de los recorridos: solo ocupa lo que dibuja ─────
+   Muchas leyendas son tres líneas en un lienzo de 540×320 que tapaba la cabeza y el tronco. Se mide lo dibujado
+   (en una copia reducida, pocas veces) y se recorta el resto. El recuadro solo crece dentro de un mismo paso. */
+const INS_R={paso:null,x:0,y:0,n:0,t:0,cv:null};
+function insRecorta(){const c=document.getElementById('phyInset');if(!c)return;
+  if(c.hidden||!c.classList.contains('huge')||c.classList.contains('mini')){if(c.style.clipPath)c.style.clipPath='';return;}
+  const k=PHY_TOUR+'|'+PHY.step+'|'+LANG+'|'+c.width+'|'+c.height,now=performance.now();
+  if(k!==INS_R.paso){INS_R.paso=k;INS_R.x=INS_R.y=0;INS_R.n=0;INS_R.t=0;}
+  if(now-INS_R.t<(INS_R.n<12?250:2000)||!c.width||!c.height)return;INS_R.t=now;INS_R.n++;
+  const W=Math.max(1,c.width>>2),H=Math.max(1,c.height>>2),q=INS_R.cv||(INS_R.cv=document.createElement('canvas'));q.width=W;q.height=H;
+  const g=q.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,W,H);const d=g.getImageData(0,0,W,H).data;
+  const i0=(W*(H-2)+W-2)*4,b=[d[i0],d[i0+1],d[i0+2]];let mx=0,my=0;/* fondo: la esquina inferior derecha */
+  for(let y=0;y<H;y++)for(let x=W-1;x>=0;x--){const i=(y*W+x)*4;if(Math.abs(d[i]-b[0])+Math.abs(d[i+1]-b[1])+Math.abs(d[i+2]-b[2])>14){if(x>mx)mx=x;my=y;break;}}
+  if(!my)return;INS_R.x=Math.max(INS_R.x,(mx+4)/W);INS_R.y=Math.max(INS_R.y,(my+4)/H);
+  const r=INS_R.x>.9?0:(1-INS_R.x)*100,ab=INS_R.y>.92?0:(1-INS_R.y)*100;
+  c.style.clipPath=r||ab?`inset(0 ${r.toFixed(1)}% ${ab.toFixed(1)}% 0 round 12px)`:'';}
+
 /* ◆ fin de los módulos de articulaciones */
 /* ───── Precalentado en tiempo libre: el mapa costillas-escápula y el estilo de las pestañas se calculan cuando nadie toca la pantalla,
    así abrir Movimiento o Estudiar la primera vez no se nota ───── */
