@@ -1,10 +1,10 @@
 {
  "id": "sinapsis",
  "titulo": {
-  "es": "Lo que cruza la hendidura",
-  "en": "What crosses the cleft"
+  "es": "Sinapsis",
+  "en": "Synapse"
  },
- "duracion_s": 37,
+ "duracion_s": 46,
  "planos": [
   {
    "n": 1,
@@ -121,9 +121,9 @@
    },
    "rotulos": [
     {
-     "es": "Canales de Ca²⁺",
-     "en": "Ca²⁺ channels",
-     "pieza": "micro/sinapsis:s1_canales_ca"
+     "es": "Canal de Ca²⁺",
+     "en": "Ca²⁺ channel",
+     "pieza": "canal"
     }
    ],
    "datos": [
@@ -154,7 +154,13 @@
     "es": "El transmisor sale hacia la hendidura",
     "en": "Transmitter spills into the cleft"
    },
-   "rotulos": [],
+   "rotulos": [
+    {
+     "es": "Hendidura sináptica",
+     "en": "Synaptic cleft",
+     "pieza": "espacio entre membranas"
+    }
+   ],
    "datos": [
     {
      "afirmacion": "Las membranas se fusionan y el transmisor sale por exocitosis a la hendidura",
@@ -200,13 +206,19 @@
     "micro/sinapsis:s1_espina",
     "micro/sinapsis:s1_cuello"
    ],
-   "accion": "La espina se ilumina y el brillo baja por el cuello hacia la dendrita, sumándose a otros.",
+   "accion": "Neurona entera: ondas de luz bajan por las dendritas, se suman en el soma y salen por el cono axónico.",
    "camara": "Sube desde la espina y sigue el brillo por la dendrita.",
    "texto": {
     "es": "La suma decide si la neurona dispara",
     "en": "Summation decides whether the neuron fires"
    },
-   "rotulos": [],
+   "rotulos": [
+    {
+     "es": "Cono axónico",
+     "en": "Axon hillock",
+     "pieza": "cono"
+    }
+   ],
    "datos": [
     {
      "afirmacion": "La suma espacial y temporal decide si se dispara un potencial de acción desde el cono axónico",
@@ -227,8 +239,8 @@
    "accion": "Los transportadores retiran el transmisor; la hendidura queda limpia y los receptores se cierran.",
    "camara": "Sigue las últimas moléculas hasta el astrocito y se aleja hasta ver la sinapsis completa.",
    "texto": {
-    "es": "Astrocitos y transportadores limpian lo sobrante",
-    "en": "Astrocytes and transporters clear the leftovers"
+    "es": "El astrocito recoge el transmisor sobrante",
+    "en": "Astrocytes take up the leftover transmitter"
    },
    "rotulos": [
     {
@@ -243,6 +255,15 @@
      "fuente": "Prometheus, pág. impresa 294 A (cita de la escena)"
     }
    ]
+  },
+  {
+   "n": 9,
+   "dur_s": 6,
+   "accion": "Sinapsis entera; otro impulso llega y la espina responde. Cierre con el título.",
+   "camara": "Se aleja.",
+   "texto": null,
+   "rotulos": [],
+   "datos": []
   }
  ],
  "revisar": [
@@ -250,6 +271,8 @@
   "Los transportadores del botón en una sinapsis central son esquema (solo consta la recaptación de colina, Chicharro pág. PDF 61).",
   "Número de vesículas, receptores y tamaños: esquema no a escala.",
   "La cifra de botones se refiere a la motoneurona (plano 2), no a toda neurona.",
-  "micro/neurona: comprobar que los botones de n1_botones se pueden encender sobre soma/dendritas; si no, mostrar los terminales del axón."
- ]
+  "micro/neurona: comprobar que los botones de n1_botones se pueden encender sobre soma/dendritas; si no, mostrar los terminales del axón.",
+  "Forma de la neurona, vainas de mielina y reparto de botones: modelado propio, esquemático."
+ ],
+ "nota": "Montaje final: mallas propias (trailers/micro3d.js, trailers/modelos/sinapsis.glb), no las de micro/. Esquema no a escala."
 }
