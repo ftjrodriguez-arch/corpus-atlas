@@ -104,6 +104,7 @@ main{flex:1;min-height:0;display:grid;gap:10px;grid-template-rows:minmax(0,1.15f
 .actbtns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .conchip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .legend{position:absolute;right:10px;top:52px;display:flex;flex-direction:column;gap:4px;font-size:12px;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:6px 8px;pointer-events:none}
+.c-les{color:#35cfe0}.c-afe{color:#f0a040}html:is([data-theme=light],[data-tema=claro]) .c-les{color:#0a6b78}html:is([data-theme=light],[data-tema=claro]) .c-afe{color:#94510a}
 .legend span{display:flex;align-items:center;gap:6px}.legend span[hidden]{display:none}
 .jgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.jbtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px}.jbtn small{font-weight:500;opacity:.7;font-size:11px}
 .jleg{top:auto;right:auto;left:10px;bottom:96px;flex-direction:row;flex-wrap:wrap;gap:4px 10px;max-width:calc(100% - 100px);font-size:11.5px}
@@ -7668,19 +7669,20 @@ async function loadContentTr(l){try{let d={les:LESSONS_ES,cas:CASES_ES};
 function caseIds(names,side){const out=[];for(const en of names||[]){let r=Object.values(CAT).filter(x=>x[1]===en&&!x[6]&&sexOk(x[4]));
   if(!r.length)r=Object.values(CAT).filter(x=>x[1]===en&&sexOk(x[4]));
   const pick=r.filter(x=>!x[5]||x[5]===side);(pick.length?pick:r.slice(0,1)).forEach(x=>out.push(x[0]));}return out;}
-function clearCase(){if(!caseOn)return;if(caseOn.cut){for(const k in PLANES)PLANES[k].cut=false;updatePlanes();renderPlanes();}isoOnly=false;for(const id of caseOn.all){const m=findMesh(id);if(m){m.userData.hint=false;m.userData.ag=false;refreshState(m);}}caseOn=null;isoSet=null;applySystems();}
+function clearCase(){if(!caseOn)return;if(caseOn.cut){for(const k in PLANES)PLANES[k].cut=false;updatePlanes();renderPlanes();}isoOnly=false;tapaPon([],caseOn.tap);casoHalo(0);for(const id of caseOn.all){const m=findMesh(id);if(m){m.userData.ag=false;if(m.userData.ex===CASO_C)m.userData.ex='';if(m.renderOrder===40){m.renderOrder=0;m.material.userData.area=false;}refreshState(m);}}caseOn=null;isoSet=null;applySystems();}
 async function openCase(i){const cs=CASES[i];if(!cs)return;if(cs.body&&BODY!==cs.body)setBody(cs.body);else if(!cs.body&&BODY==='vh')setBody('m');clearCase();select(null);resetActivity();
   const side=cs.side||'derecho',L=caseIds(cs.lesion,side),A=caseIds(cs.afectados,side),R=caseIds(cs.relacionados,side),all=[...new Set([...L,...A,...R])];
   const need=[...new Set(all.map(id=>CAT[id][4]))];for(const k of need){SYS[k].on=true;if(SYS[k].op<.3)SYS[k].op=1;}SYS.oseo.on=true;renderSysList();
   await Promise.all([...need,'oseo'].map(k=>loadSys(k)));
-  caseOn={cs,all};isoOnly=!!cs.solo;isoSet=new Set(all);hiddenIds.clear();
+  caseOn={cs,all,les:L,afe:new Set(A),tap:new Set(),k:''};isoOnly=!!cs.solo;isoSet=new Set(all);hiddenIds.clear();
   if(cs.cut){for(const k in PLANES){PLANES[k].cut=k===cs.cut.p;PLANES[k].show=false;if(k===cs.cut.p)PLANES[k].pos=cs.cut.pos;}caseOn.cut=true;updatePlanes();renderPlanes();}
   applySystems();
-  for(const id of L){const m=findMesh(id);if(m){m.userData.hint=true;refreshState(m);}}
+  for(const id of L){const m=findMesh(id);if(m){m.userData.ex=CASO_C;refreshState(m);if(!cs.cut){m.renderOrder=40;m.material.userData.area=true;}}}syncAllMats();
   for(const id of A){if(L.includes(id))continue;const m=findMesh(id);if(m){m.userData.ag=true;refreshState(m);}}
   const box=new THREE.Box3();for(const id of (cs.foco?caseIds(cs.foco,side):[...L,...A])){const m=findMesh(id);if(m){m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox);}}
-  if(!box.isEmpty()){const c=box.getCenter(new V3()),sz=box.getSize(new V3()).length();focusOn(c,Math.max(0.5,sz*1.6));}
+  if(!box.isEmpty()){const s=box.getSize(new V3());fitSoon(box.getCenter(new V3()),Math.max(.05,Math.max(s.x,s.z)/2*1.05),Math.max(.05,s.y/2*1.05));}/* dentro de la zona libre, sin la tarjeta ni las barras */
   setView({anterior:'ant',posterior:'post',superior:'sup',inferior:'inf',lateral:side==='izquierdo'?'lati':'latd',medial:side==='izquierdo'?'latd':'lati'}[cs.camara]||'ant');
+  if(!cs.cut&&!cs.solo){const P=casoMs();if(P.length)tapaGiro(P,orb.T.th,cs.camara==='medial'?.08:.5);}/* desde el lado indicado o el más cercano en el que se vea la lesión */
   renderCases(i);}
 
 const CASE_TOUR={'radial-canal-torsion':['hand',2],'radiculopatia-c6':['cerv',2],'axilar-cuello-quirurgico':['cerv',1],'toracico-largo-escapula-alada':['cerv',1],'tunel-carpiano':['hand',0],'cubital-codo':['elbow',2],'manguito-supraespinoso':['shoulder',3],'capsulitis':['shoulder',1],'epicondilalgia-lateral':['hand',1],'de-quervain':['hand',3],'lca-triada':['knee',3],'menisco-medial':['knee',2],'femoropatelar':['knee',1],'esguince-tobillo-lateral':['ankle',1],'tendon-calcaneo':['ankle',2],'fascitis-plantar':['ankle',3],'radiculopatia-l5':['disc',2],'ciatica':['hip',3],'piramidal':['hip',3],'gluteo-medio-trendelenburg':['hip',1],'nervio-femoral':['neuro',1],'mama-axila':['lymph',1],'ictus-acm':['brain',2],'bell':['face',0],'tercer-par':['face',2],'endometriosis':['repro',2],'cintura-pelvica':['preg',0],'desgarro-perineal':['preg',2],'prolapso':['repro',2]};
@@ -7695,7 +7697,7 @@ function renderCases(open){const el=$('#caseBox');if(!el)return;
   const c=CASES[open];const nm=en=>{const r=Object.values(CAT).find(x=>x[1]===en);return r?(entry(r[0])||{}).es||r[2]:en;};
   el.innerHTML=`<div class="card"><button class="link" id="caseBack">← Todos los casos</button><h3 style="margin-top:6px">${esc(c.titulo)}</h3>
    <p><b>${TL('Presentación.','Presentation.','Apresentação.')}</b> ${esc(c.presentacion)}</p><p><b>${TL('Anatomía.','Anatomy.','Anatomia.')}</b> ${esc(c.anatomia)}</p>
-   <dl class="kv"><dt>Lesión</dt><dd>${c.lesion.map(e=>`<span style="color:var(--accent)">${esc(nm(e))}</span>`).join(', ')}</dd><dt>Afectados</dt><dd>${c.afectados.map(e=>`<span style="color:#f0a040">${esc(nm(e))}</span>`).join(', ')}</dd></dl>
+   <dl class="kv"><dt>Lesión</dt><dd>${c.lesion.map(e=>`<span class="c-les">${esc(nm(e))}</span>`).join(', ')}</dd><dt>Afectados</dt><dd>${c.afectados.map(e=>`<span class="c-afe">${esc(nm(e))}</span>`).join(', ')}</dd></dl>
    <h4 class="small" style="margin:8px 0 2px">Signos</h4><ul class="small">${c.signos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    <h4 class="small" style="margin:8px 0 2px">Pruebas clínicas</h4><ul class="small">${c.pruebas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    <p class="small"><b>${TL('Fisioterapia.','Physiotherapy.','Fisioterapia.')}</b> ${esc(c.fisioterapia)}</p>
@@ -14484,21 +14486,30 @@ function tapaMira(t,th,ph,R,pocos){const G=t.geometry;if(!G.boundingSphere)G.com
 function tapaLado(t,ph=1.45){const c=new THREE.Box3().setFromObject(t).getCenter(new V3()),fu=Math.atan2(c.x*1.15,c.z+.02+(Math.abs(c.z)<.03?.06:0)),R=Math.max(.5,t.geometry.boundingSphere?t.geometry.boundingSphere.radius*5:1);let me=null;
   for(let i=0;i<8;i++){const th=fu+i*Math.PI/4,k=Math.min(i,8-i),p=tapaMira(t,th,ph,R,true).f+k*.06;if(!me||p<me[0])me=[p,th];}return me[1];}
 /* los huesos y las cuatro más cercanas, en gris translúcido (ayudan a situarla); las demás, sin dibujar: muchas capas translúcidas juntas formaban una niebla */
-const TAPA_G='pt9aa5ad',TAPA_NO=new Set(),TAPA_H='pt9aa5ae';/* TAPA_H: menos transparente, para no perder el hueso donde se inserta un músculo */
-function tapaPon(L,S,G=TAPA_G){for(const m of S){S.delete(m);if(TAPA_NO.delete(m))m.visible=seVe(m);if(m.userData.ex===TAPA_G||m.userData.ex===TAPA_H){m.userData.ex='';refreshState(m);}}
-  L.forEach((m,i)=>{if(m.userData.ex)return;S.add(m);if(i>3&&BS(m.userData.sys)!=='oseo'){TAPA_NO.add(m);m.visible=false;return;}m.userData.ex=G;refreshState(m);const M=m.material;if(!M.userData.exf){M.userData.exf=true;if(G===TAPA_H){M.userData.exo=.36;M.userData.semi2=false;}M.emissiveIntensity=.05;syncMat(M,m.userData.sys+'|'+(m.userData.c.ins||'')+'|'+G);}});DRAW.force=true;}
+const TAPA_G='pt9aa5ad',TAPA_NO=new Set(),TAPA_H='pt9aa5ae',TAPA_N='ptf0a040',TAPA_T=[TAPA_G,TAPA_H,TAPA_N];/* TAPA_H: menos transparente, para no perder el hueso donde se inserta un músculo */
+function tapaPon(L,S,G=TAPA_G){for(const m of S){S.delete(m);if(TAPA_NO.delete(m))m.visible=seVe(m);if(TAPA_T.includes(m.userData.ex)){m.userData.ex='';refreshState(m);}}
+  L.forEach((m,i)=>{if(m.userData.ex)return;S.add(m);const g=typeof G==='function'?G(m):G;if(g===TAPA_G&&i>3&&BS(m.userData.sys)!=='oseo'){TAPA_NO.add(m);m.visible=false;return;}m.userData.ex=g;refreshState(m);const M=m.material;if(!M.userData.exf){M.userData.exf=true;if(g!==TAPA_G){M.userData.exo=.36;M.userData.semi2=false;}M.emissiveIntensity=.05;syncMat(M,m.userData.sys+'|'+(m.userData.c.ins||'')+'|'+g);}});DRAW.force=true;}
 {const a0=applySystems;applySystems=function(){a0.apply(this,arguments);for(const m of TAPA_NO)m.visible=false;};}
 /* zonas de origen e inserción: la cámara va al lado desde el que menos se tapan entre todas, y lo que quede delante se vuelve translúcido (se repasa al girar) */
 function areasMs(){return AREAS?AREAS.ids.map(findMesh).filter(x=>x&&x.visible):[];}
-function areasMira(){const P=areasMs(),m=AREAS&&AREAS.m;if(!m)return;let me=null;
-  for(let i=0;i<8;i++){const th=orb.th+i*Math.PI/4;let s=Math.min(i,8-i)*.05;for(const t of P)s+=tapaMira(t,th,1.45,Math.max(.5,t.geometry.boundingSphere?t.geometry.boundingSphere.radius*5:1),true).f**2;if(!me||s<me[0]-1e-6)me=[s,th];}
-  if(me){orb.T.th=orb.th+Math.atan2(Math.sin(me[1]-orb.th),Math.cos(me[1]-orb.th));orb.T.ph=1.45;}fitMeshes([m,...P]);}
-function areasTick(){if(!AREAS)return;if(!patchFocus||selected&&selected.m!==AREAS.m){patchFocus=null;isoSet=null;applySystems();return;}
-  if(Math.abs(orb.th-orb.T.th)+Math.abs(orb.ph-orb.T.ph)>.03&&AREAS.k)return;const k=[orb.T.th.toFixed(1),orb.T.ph.toFixed(1),orb.T.r.toFixed(1),meshes.length].join();if(k===AREAS.k)return;AREAS.k=k;tapaPon([],AREAS.tap);
-  const P=areasMs(),L=new Set();for(const t of P)for(const o of tapaMira(t,orb.T.th,orb.T.ph,Math.max(.3,orb.T.r)).L)if(o!==AREAS.m&&!P.includes(o))L.add(o);tapaPon([...L],AREAS.tap,TAPA_H);}
+function tapaGiro(P,th0,pen){let me=null;
+  for(let i=0;i<8;i++){const th=th0+i*Math.PI/4;let s=Math.min(i,8-i)*pen;for(const t of P)s+=tapaMira(t,th,1.45,Math.max(.5,t.geometry.boundingSphere?t.geometry.boundingSphere.radius*5:1),true).f**2/P.length;if(!me||s<me[0]-1e-6)me=[s,th];}
+  orb.T.th=orb.th+Math.atan2(Math.sin(me[1]-orb.th),Math.cos(me[1]-orb.th));orb.T.ph=1.45;}
+function areasMira(){const P=areasMs(),m=AREAS&&AREAS.m;if(!m)return;if(P.length)tapaGiro(P,orb.th,.05);fitMeshes([m,...P]);}
+function tapaRepasa(o,P,no,G){if(Math.abs(orb.th-orb.T.th)+Math.abs(orb.ph-orb.T.ph)>.03&&o.k)return;const k=[orb.T.th.toFixed(1),orb.T.ph.toFixed(1),orb.T.r.toFixed(1),meshes.length].join();if(k===o.k)return;o.k=k;tapaPon([],o.tap);
+  const L=new Set();for(const t of P)for(const x of tapaMira(t,orb.T.th,orb.T.ph,Math.max(.3,orb.T.r)).L)if(x!==no&&!P.includes(x))L.add(x);tapaPon([...L],o.tap,G);}
+/* caso clínico abierto: la estructura lesionada (turquesa) se ve a través de lo que tiene delante; lo afectado sigue en naranja, translúcido */
+const casoMs=()=>caseOn&&caseOn.les?caseOn.les.map(findMesh).filter(x=>x&&visibleDeep(x)):[],casoTapa=m=>caseOn.afe.has(m.userData.c.id)?TAPA_N:TAPA_H,CASO_C='pc12b4cb';
+/* un nervio o una arteria son tan finos que a esta distancia no se distinguen: se les da un contorno del mismo color, de grosor constante en pantalla */
+const CASO_U={value:0},casoG=new THREE.Group();casoG.renderOrder=39;scene.add(casoG);let casoM=null;
+function casoHalo(on){if(!on){casoG.clear();return;}if(!casoM){casoM=new THREE.MeshBasicMaterial({color:lin('#12b4cb'),transparent:true,side:THREE.DoubleSide,toneMapped:false});casoM.onBeforeCompile=s=>{s.uniforms.uG=CASO_U;s.vertexShader='uniform float uG;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normalize(normal)*uG;');};}
+  CASO_U.value=Math.min(.004,orb.r*.0016);const P=casoMs().filter(m=>/nervioso|arterial|venoso/.test(m.userData.sys));if(casoG.children.length===P.length&&casoG.children.every((h,i)=>h.geometry===P[i].geometry))return;
+  casoG.clear();for(const m of P){if(!m.geometry.attributes.normal)continue;const h=new THREE.Mesh(m.geometry,casoM);h.matrixAutoUpdate=false;h.matrix.copy(m.matrixWorld);h.renderOrder=39;h.raycast=()=>{};casoG.add(h);}DRAW.force=true;}
+function areasTick(){if(!AREAS){if(caseOn&&!isoSet){clearCase();return;}/* se ha elegido otra estructura */if(caseOn&&!caseOn.cut){tapaRepasa(caseOn,casoMs(),null,casoTapa);casoHalo(1);}return;}if(!patchFocus||selected&&selected.m!==AREAS.m){patchFocus=null;isoSet=null;applySystems();return;}
+  tapaRepasa(AREAS,areasMs(),AREAS.m,TAPA_H);}
 setInterval(areasTick,250);
 /* al cambiar de herramienta se apagan */
-{const fin=()=>{if(vecGroup.children.length)stopTools();if(AREAS){patchFocus=null;isoSet=null;applySystems();}},r0=resetActivity,s0=showTab;resetActivity=function(){fin();return r0.apply(this,arguments);};showTab=function(t){if(t!=='estr')fin();return s0.apply(this,arguments);};
+{const fin=()=>{if(vecGroup.children.length)stopTools();if(AREAS){patchFocus=null;isoSet=null;applySystems();}caso();},caso=()=>{if(caseOn){clearCase();renderCases();}},r0=resetActivity,s0=showTab;resetActivity=function(){fin();return r0.apply(this,arguments);};showTab=function(t){if(t==='lec'){const c=caseOn;caseOn=null;fin();caseOn=c;}else if(t!=='estr')fin();else caso();return s0.apply(this,arguments);};
   const g0=setGait,q0=setSq,c0=ctStart;setGait=function(on){if(on)fin();return g0.apply(this,arguments);};setSq=function(on){if(on)fin();return q0.apply(this,arguments);};ctStart=function(t){if(t)fin();return c0.apply(this,arguments);};}
 const ECOE={tap:new Set(),on:false,st:[],i:0,t:0,dur:90,n:6,timer:0,ans:null};
 (()=>{const st=$('#stage');const box=document.createElement('div');box.id='ecoeBox';box.className='ecoebox';box.hidden=true;st.appendChild(box);ECOE.box=box;})();
@@ -18591,7 +18602,7 @@ function marca(){const k=DA.st==='fic'?(DA.prev&&DA.prev.st!=='ini'?DA.prev.st:'
 function pintaIndice(){const s=SEC[DA.st];if(!s||!s.g.length)return;indice.innerHTML=s.g.map(([g,L])=>`${g?`<h3>${esc(TL(...g))}</h3>`:''}<ul>${L.map(t=>`<li><button type="button" data-he="${t[0]}"><b>${esc(TL(...t[2]))}</b><small>${esc(TL(...t[3]))}</small></button></li>`).join('')}</ul>`).join('');}
 /* vasos y nervios, apagados mientras se trabaja el movimiento (sus ramas finas no siguen bien al músculo) y como estaban al salir */
 function vasos(off){if(off&&!DA.vn){DA.vn=VN.filter(k=>SYS[k].on&&sexOk(k));if(DA.vn.length){DA.vn.forEach(k=>SYS[k].on=false);applySystems();renderSysList();}}else if(!off&&DA.vn){const L=DA.vn;DA.vn=null;if(L.length){L.forEach(k=>{SYS[k].on=true;if(SYS[k].state!=='loaded')loadSys(k);});applySystems();renderSysList();}}}
-function ir(st,h,o){o=o||{};h=h||'';const mismo=DA.st===st&&DA.h===h;if(AREAS&&st!=='fic'){if(vecGroup.children.length)stopTools();patchFocus=null;isoSet=null;applySystems();}cierraBus();abreVis(false);
+function ir(st,h,o){o=o||{};h=h||'';const mismo=DA.st===st&&DA.h===h;if(AREAS&&st!=='fic'){if(vecGroup.children.length)stopTools();patchFocus=null;isoSet=null;applySystems();}if(caseOn&&!(h==='cas'&&st==='est')){clearCase();renderCases();}cierraBus();abreVis(false);
  /* lo que estaba en marcha en una herramienta se apaga al irse a otra (no al abrir una ficha ni los ajustes) */
  if(!mismo&&!o.deja&&st!=='fic'&&st!=='aju'){if(lesson&&h!=='lec')exitLesson();if(ANIM.mode&&h!=='lat')stopAnim();if(gait.on&&h!=='mar')setGait(false);if(SQ.on&&h!=='sen')setSq(false);if(CT.on&&h!=='pru'&&h!=='ter')ctStop();if(h!=='asi'&&h!=='eco'&&(ASIA.g.children.length||(ASIA.marks||[]).length||(ASIA.pins||[]).length))asiaClear();}
  if(!o.deja){if(PHY.on)phyStop();if(fuera()||microAbierta().length)xplCloseAll();else if(AM.on&&h!=='art')amStop();}

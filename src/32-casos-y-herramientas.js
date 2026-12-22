@@ -12,19 +12,20 @@ async function loadContentTr(l){try{let d={les:LESSONS_ES,cas:CASES_ES};
 function caseIds(names,side){const out=[];for(const en of names||[]){let r=Object.values(CAT).filter(x=>x[1]===en&&!x[6]&&sexOk(x[4]));
   if(!r.length)r=Object.values(CAT).filter(x=>x[1]===en&&sexOk(x[4]));
   const pick=r.filter(x=>!x[5]||x[5]===side);(pick.length?pick:r.slice(0,1)).forEach(x=>out.push(x[0]));}return out;}
-function clearCase(){if(!caseOn)return;if(caseOn.cut){for(const k in PLANES)PLANES[k].cut=false;updatePlanes();renderPlanes();}isoOnly=false;for(const id of caseOn.all){const m=findMesh(id);if(m){m.userData.hint=false;m.userData.ag=false;refreshState(m);}}caseOn=null;isoSet=null;applySystems();}
+function clearCase(){if(!caseOn)return;if(caseOn.cut){for(const k in PLANES)PLANES[k].cut=false;updatePlanes();renderPlanes();}isoOnly=false;tapaPon([],caseOn.tap);casoHalo(0);for(const id of caseOn.all){const m=findMesh(id);if(m){m.userData.ag=false;if(m.userData.ex===CASO_C)m.userData.ex='';if(m.renderOrder===40){m.renderOrder=0;m.material.userData.area=false;}refreshState(m);}}caseOn=null;isoSet=null;applySystems();}
 async function openCase(i){const cs=CASES[i];if(!cs)return;if(cs.body&&BODY!==cs.body)setBody(cs.body);else if(!cs.body&&BODY==='vh')setBody('m');clearCase();select(null);resetActivity();
   const side=cs.side||'derecho',L=caseIds(cs.lesion,side),A=caseIds(cs.afectados,side),R=caseIds(cs.relacionados,side),all=[...new Set([...L,...A,...R])];
   const need=[...new Set(all.map(id=>CAT[id][4]))];for(const k of need){SYS[k].on=true;if(SYS[k].op<.3)SYS[k].op=1;}SYS.oseo.on=true;renderSysList();
   await Promise.all([...need,'oseo'].map(k=>loadSys(k)));
-  caseOn={cs,all};isoOnly=!!cs.solo;isoSet=new Set(all);hiddenIds.clear();
+  caseOn={cs,all,les:L,afe:new Set(A),tap:new Set(),k:''};isoOnly=!!cs.solo;isoSet=new Set(all);hiddenIds.clear();
   if(cs.cut){for(const k in PLANES){PLANES[k].cut=k===cs.cut.p;PLANES[k].show=false;if(k===cs.cut.p)PLANES[k].pos=cs.cut.pos;}caseOn.cut=true;updatePlanes();renderPlanes();}
   applySystems();
-  for(const id of L){const m=findMesh(id);if(m){m.userData.hint=true;refreshState(m);}}
+  for(const id of L){const m=findMesh(id);if(m){m.userData.ex=CASO_C;refreshState(m);if(!cs.cut){m.renderOrder=40;m.material.userData.area=true;}}}syncAllMats();
   for(const id of A){if(L.includes(id))continue;const m=findMesh(id);if(m){m.userData.ag=true;refreshState(m);}}
   const box=new THREE.Box3();for(const id of (cs.foco?caseIds(cs.foco,side):[...L,...A])){const m=findMesh(id);if(m){m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox);}}
-  if(!box.isEmpty()){const c=box.getCenter(new V3()),sz=box.getSize(new V3()).length();focusOn(c,Math.max(0.5,sz*1.6));}
+  if(!box.isEmpty()){const s=box.getSize(new V3());fitSoon(box.getCenter(new V3()),Math.max(.05,Math.max(s.x,s.z)/2*1.05),Math.max(.05,s.y/2*1.05));}/* dentro de la zona libre, sin la tarjeta ni las barras */
   setView({anterior:'ant',posterior:'post',superior:'sup',inferior:'inf',lateral:side==='izquierdo'?'lati':'latd',medial:side==='izquierdo'?'latd':'lati'}[cs.camara]||'ant');
+  if(!cs.cut&&!cs.solo){const P=casoMs();if(P.length)tapaGiro(P,orb.T.th,cs.camara==='medial'?.08:.5);}/* desde el lado indicado o el más cercano en el que se vea la lesión */
   renderCases(i);}
 
 const CASE_TOUR={'radial-canal-torsion':['hand',2],'radiculopatia-c6':['cerv',2],'axilar-cuello-quirurgico':['cerv',1],'toracico-largo-escapula-alada':['cerv',1],'tunel-carpiano':['hand',0],'cubital-codo':['elbow',2],'manguito-supraespinoso':['shoulder',3],'capsulitis':['shoulder',1],'epicondilalgia-lateral':['hand',1],'de-quervain':['hand',3],'lca-triada':['knee',3],'menisco-medial':['knee',2],'femoropatelar':['knee',1],'esguince-tobillo-lateral':['ankle',1],'tendon-calcaneo':['ankle',2],'fascitis-plantar':['ankle',3],'radiculopatia-l5':['disc',2],'ciatica':['hip',3],'piramidal':['hip',3],'gluteo-medio-trendelenburg':['hip',1],'nervio-femoral':['neuro',1],'mama-axila':['lymph',1],'ictus-acm':['brain',2],'bell':['face',0],'tercer-par':['face',2],'endometriosis':['repro',2],'cintura-pelvica':['preg',0],'desgarro-perineal':['preg',2],'prolapso':['repro',2]};
@@ -39,7 +40,7 @@ function renderCases(open){const el=$('#caseBox');if(!el)return;
   const c=CASES[open];const nm=en=>{const r=Object.values(CAT).find(x=>x[1]===en);return r?(entry(r[0])||{}).es||r[2]:en;};
   el.innerHTML=`<div class="card"><button class="link" id="caseBack">← Todos los casos</button><h3 style="margin-top:6px">${esc(c.titulo)}</h3>
    <p><b>${TL('Presentación.','Presentation.','Apresentação.')}</b> ${esc(c.presentacion)}</p><p><b>${TL('Anatomía.','Anatomy.','Anatomia.')}</b> ${esc(c.anatomia)}</p>
-   <dl class="kv"><dt>Lesión</dt><dd>${c.lesion.map(e=>`<span style="color:var(--accent)">${esc(nm(e))}</span>`).join(', ')}</dd><dt>Afectados</dt><dd>${c.afectados.map(e=>`<span style="color:#f0a040">${esc(nm(e))}</span>`).join(', ')}</dd></dl>
+   <dl class="kv"><dt>Lesión</dt><dd>${c.lesion.map(e=>`<span class="c-les">${esc(nm(e))}</span>`).join(', ')}</dd><dt>Afectados</dt><dd>${c.afectados.map(e=>`<span class="c-afe">${esc(nm(e))}</span>`).join(', ')}</dd></dl>
    <h4 class="small" style="margin:8px 0 2px">Signos</h4><ul class="small">${c.signos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    <h4 class="small" style="margin:8px 0 2px">Pruebas clínicas</h4><ul class="small">${c.pruebas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    <p class="small"><b>${TL('Fisioterapia.','Physiotherapy.','Fisioterapia.')}</b> ${esc(c.fisioterapia)}</p>
