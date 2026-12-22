@@ -47,7 +47,7 @@ function trqAdj(g){const a=g.attributes.position,n=a.count,N=12;let y0=9,y1=-9;f
    (BODY 'f') el riñón es el suyo (geoF): solo se guarda la malla nueva como la de hombre (geoM) para cuando se vuelva a él.
    B2.3b: data/oido_nih.glb (NIH 3D 3DPX-002432, CC BY; tools/oido_nih) sustituye la cóclea n3285/n3286 y el vestíbulo n3283/n3284 y añade los tres
    canales semicirculares (h46–h51); sirven los dos cuerpos. */
-const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico','urinario','digestivo'],files:['data/hra14.glb','data/rinon_hra.glb','data/rinon_hra_f.glb','data/oido_nih.glb','data/ileon.glb'],fonly:new Set(['h36','h37','h38','h39','h40','h41','h44','h45'])};
+const HRA14={p:null,geo:null,sys:['nervioso_central','respiratorio','linfatico','urinario','digestivo','arterial'],files:['data/hra14.glb','data/rinon_hra.glb','data/rinon_hra_f.glb','data/oido_nih.glb','data/ileon.glb','data/willis.glb','data/neuro_k.glb'],fonly:new Set(['h36','h37','h38','h39','h40','h41','h44','h45'])};/* B11.9: willis.glb rehace n2314–n2316 (tools/willis) para cerrar el círculo arterial */
 function hra14Apply(){if(!HRA14.geo||BODY==='vh')return;let ch=false;
   for(const id in HRA14.geo){const r=CAT[id];if(!r)continue;const k=r[4],s=SYS[k];if(!s||s.state!=='loaded'||!s.group)continue;const geo=HRA14.geo[id];let m=byId[id];
     if(m&&m.userData.geoF){if(BODY!=='f'&&m.geometry!==geo){HRGEO[id]=geo;HRA.ids.add(id);m.userData.geoM=geo;for(const q in HR){const i=HR[q].ids.indexOf(id);if(i>=0)HR[q].ids.splice(i,1);}swapGeo(m,geo);ch=true;}else if(BODY==='f')m.userData.geoM=geo;continue;}

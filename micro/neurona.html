@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Neurona y glía · Corpus Atlas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<!-- Corpus Atlas · B11.6 · neurona y glía en 3D (esquema ampliado, NO a escala).
+     Mallas: neurona.glb (Draco) y neurona.json, generados con Blender por tools/neuro/neurona.py (sin primitivas: tubos de radio variable, cuerpos de radio variable por dirección y cintas en espiral).
+     Parámetros: lang (es|en; el resto se ve en inglés), v (1–5), embed=1, qa. postMessage {neurona:'lang',lang} · {neurona:'view',v}.
+     Citas: PRO = Prometheus, Anatomía general y aparato locomotor… Neuroanatomía (página IMPRESA = página del archivo − 17). Todo el contenido clínico: pendiente de revisión profesional. -->
+<style>
+html,body{margin:0;height:100%;background:#0b1120;color:#e2e8f0;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+#app{position:absolute;inset:0;display:flex}
+#stage{position:relative;flex:1 1 auto;min-width:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+#c:active{cursor:grabbing}
+#side{flex:0 0 372px;box-sizing:border-box;overflow:auto;padding:10px 12px 14px;background:rgba(15,23,42,.94);border-left:1px solid #334155;line-height:1.45}
+#top{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;pointer-events:none}
+#top>*{pointer-events:auto}
+#ttl{margin:0 6px 0 2px;font:700 15px system-ui,sans-serif;color:#f8fafc;text-shadow:0 1px 3px #000,0 0 8px #0b1120}
+button{font:inherit;color:#e2e8f0;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:5px 9px;cursor:pointer;min-height:32px}
+button:hover{border-color:#64748b}
+button.on{background:#4c1d95;border-color:#a78bfa}
+button:focus-visible{outline:2px solid #a78bfa;outline-offset:1px}
+#esc{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 9px;background:rgba(120,53,15,.92);border:1px solid #f59e0b;border-radius:8px;font-size:12px;font-weight:700;color:#fef3c7;pointer-events:none}
+#lbs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lbs svg{position:absolute;inset:0;width:100%;height:100%}
+#lbs line{stroke:#e2e8f0;stroke-width:1;opacity:.85}
+#lbs .pt{fill:#fff;stroke:#0b1120;stroke-width:1}
+.lb{position:absolute;transform:translate(0,-50%);z-index:2;padding:1px 6px;font-size:12px;font-weight:700;white-space:nowrap;color:#f8fafc;background:rgba(11,17,32,.78);border:1px solid #475569;border-radius:6px;pointer-events:auto;cursor:pointer}
+.lb.sel{border-color:#fde047;color:#fde047}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;pointer-events:none}
+h2{margin:0 0 2px;font-size:17px}
+.sub{color:#c4b5fd;font-weight:700;font-size:13px}
+ul{margin:7px 0 6px;padding-left:18px}li{margin:3px 0}
+.cita{color:#94a3b8;font-size:12px}
+.ficha{margin:8px 0;padding:7px 9px;border:1px solid #475569;border-radius:8px;background:#111c33}
+.ficha b{color:#fde047}
+.clin{margin:8px 0;padding:7px 9px;border:1px solid #f59e0b;border-radius:8px;background:rgba(120,53,15,.35)}
+.clin b{color:#fcd34d}
+.pend{font-size:11.5px;color:#fcd34d;font-weight:700;margin-top:8px}
+.src{opacity:.7;font-size:11px;margin-top:8px}
+#ctl{margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#ctl label{font-size:12px;display:flex;align-items:center;gap:6px}
+#race{margin:6px 0}
+#race .r{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:12px}
+#race .r span{width:112px}
+#race .bar{flex:1;height:8px;background:#1e293b;border-radius:4px;overflow:hidden}
+#race .bar i{display:block;height:100%;width:0;background:#fde047}
+@media (max-width:1000px){
+ #app{flex-direction:column}
+ #stage{flex:0 0 56%;height:56%}
+ #side{flex:1 1 auto;border-left:0;border-top:1px solid #334155}
+}
+@media (max-width:700px){
+ #ttl{display:none}#vw{flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;padding-bottom:2px}#vw button{white-space:nowrap;flex:0 0 auto}.lb{font-size:11px;padding:0 4px}
+ #stage{flex:0 0 50%;height:50%}
+ #side{font-size:13px}
+ button{padding:4px 7px;min-height:30px;font-size:12px}
+ #esc{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+</style></head><body>
+<div id="app"><div id="stage"><canvas id="c" tabindex="0"></canvas><div id="lbs"><svg></svg></div>
+<div id="top"><h1 id="ttl"></h1><div id="vw" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
+<div id="esc"></div><div id="load"></div></div><div id="side"></div></div>
+<script src="../lib/three.min.js"></script><script src="../lib/GLTFLoader.js"></script><script src="../lib/DRACOLoader.js"></script>
+<script>
+'use strict';
+const Q=new URLSearchParams(location.search);
+let LANG=Q.get('lang')==='es'||!Q.get('lang')?'es':'en';   // solo español e inglés: pt, fr y de se ven en inglés
+let VIEW=Math.min(5,Math.max(1,+Q.get('v')||1));
+if(Q.get('embed'))document.body.classList.add('embed');
+const $=id=>document.getElementById(id);
+/* ───── textos (es / en) ───── */
+const T={
+es:{ttl:'Neurona y glía',esc:'Esquema ampliado y NO a escala: tamaños, formas y proporciones son ilustrativos.',esc2:'Esquema NO a escala',carga:'Cargando células…',
+ pend:'Contenido clínico pendiente de revisión profesional (anatomista o fisioterapeuta). Educativo; no sustituye el diagnóstico.',
+ src:'Mallas modeladas con Blender (tools/neuro/neurona.py): tubos de radio variable, cuerpos celulares y cintas de mielina; sin primitivas. PRO = Prometheus, Neuroanatomía (página impresa).',
+ cl:'Clínica',nolab:'Toca un rótulo o una célula para ver su ficha.',ver:'Conducción',tap:'Ficha',play:'Pausa',reanuda:'Seguir',
+ vel:'Velocidad de la animación',salt:'Saltatoria (axón con mielina)',cont:'Continua (axón sin mielina)',
+ carrera:'Carrera del impulso: los dos parten a la vez',norm:'Normal',ems:'Esclerosis múltiple (central)',gbs:'Guillain-Barré (periférica)',
+ lesion:'Simular lesión de la mielina central',lesion0:'Quitar la lesión',
+ views:['Neurona','Conducción','Mielina SNC y SNP','Astrocitos y capilar','Microglía y epéndimo'],
+ h:[['Neurona entera','Segmentos: receptor (cuerpo celular y dendritas), conductor (axón) y transmisor (botones terminales) (PRO p. 292 A).',
+     'Las espinas son los salientes dendríticos donde contacta un botón: sinapsis axodendrítica en una espina (PRO p. 293 D).',
+     'El cono axonal es el segmento inicial del axón (PRO p. 293 C). Los axones del SNC suelen estar envueltos por mielina; entre las vainas quedan los nodos de Ranvier (PRO p. 294 B).',
+     'El axón está muy acortado y curvado para que quepa; los tamaños no son reales.'],
+    ['Conducción saltatoria y continua','En un axón con mielina el potencial de acción no avanza de forma continua: salta de un nodo de Ranvier al siguiente, y eso permite una conducción más rápida; la vaina influye en la velocidad de conducción y los axones mielinizados conducen rápido (PRO p. 294 B, p. 295 C y p. 269).',
+     'En los nodos se concentran mitocondrias que abastecen de energía a la Na/K-ATPasa (PRO p. 294 B).',
+     'Cualitativo: la animación hace llegar antes al impulso saltatorio, pero la proporción entre velocidades NO es una medida (los libros del usuario no dan cifras de conducción nerviosa).',
+     'En el SNP los axones se mielinizan donde hacen falta reacciones rápidas (p. ej. contracción del músculo esquelético) y no donde no (p. ej. dolor visceral) (PRO p. 295 C).'],
+    ['Mielina central y periférica','SNC: el oligodendrocito forma la mielina y envuelve siempre varios axones. SNP: la célula de Schwann forma la mielina y envuelve un solo axón; solo en los nervios sin mielina una célula de Schwann envuelve varios axones (PRO p. 295 C-D).',
+     'La mielina se forma enrollando alrededor del axón las membranas, muy ricas en lípidos, de la célula mielinizante (PRO p. 295 C); aquí se dibuja como cinta en espiral (esquema).',
+     'Entre dos vainas queda un nodo de Ranvier.'],
+    ['Astrocitos, capilar y barrera hematoencefálica','Los astrocitos (solo en el SNC, macroglía) mantienen constante el medio interno, participan en la barrera hematoencefálica, fagocitan sinapsis muertas y cicatrizan el SNC (PRO p. 295 D); captan el neurotransmisor sobrante (PRO p. 294 A).',
+     'PRO p. 294 A nombra el astrocito protoplasmático y el fibrilar; su reparto (sustancia gris, sustancia blanca) lo dibuja este esquema y está sin confirmar en los libros del usuario.',
+     'Neuronas y células gliales están en una proporción de 1:1 (hasta aprox. 1,6) en el SNC (PRO p. 294 A).'],
+    ['Microglía y células ependimarias','La microglía son macrófagos del encéfalo: fagocitosis y presentación de antígenos, parte del sistema fagocitario mononuclear; no deriva de las células originarias de la neurona sino de precursores de la sangre (PRO p. 294 A y p. 295 D).',
+     'Las células ependimarias revisten las cavidades del SNC (PRO p. 295 D).',
+     'Cilios y reparto de las filas: esquema, sin confirmar en los libros del usuario.']],
+ fi:{
+  soma:['Cuerpo celular (soma)','Con las dendritas forma el segmento receptor (PRO p. 292 A). Rico en retículo endoplasmático rugoso: sustancia cromófila o cuerpos de Nissl (PRO p. 292 B).'],
+  den:['Dendritas','Segmento receptor, junto con el cuerpo celular (PRO p. 292 A). Las del esquema se ramifican en árbol; el patrón es ilustrativo.'],
+  esp:['Espinas dendríticas','Salientes de la dendrita (cuello y cabeza) donde termina un botón de otra neurona: sinapsis axodendrítica en una espina (PRO p. 293 D).'],
+  cono:['Cono axónico','Segmento inicial del axón (PRO p. 293 C). El esquema de PRO p. 292 A sitúa en él el potencial resultante de los PPSE y PPSI, previo al potencial de acción.'],
+  axon:['Axón','Segmento conductor: transmite la información hacia la célula de destino (PRO p. 292 A). El tramo inicial se dibuja sin mielina.'],
+  mie:['Vaina de mielina','Aísla eléctricamente el axón; los axones del SNC suelen estar envueltos por ella (PRO p. 294 B y p. 295 C). En el SNC la forma el oligodendrocito (no dibujado en esta vista).'],
+  nodo:['Nodo de Ranvier','Hueco entre dos vainas: el potencial de acción salta de un nodo al siguiente (conducción saltatoria); concentra mitocondrias para la Na/K-ATPasa (PRO p. 294 B).'],
+  boton:['Botón terminal','Bulbo terminal del axón: segmento transmisor, donde está la sinapsis (PRO p. 292 A y p. 293 D). La sinapsis se detalla en otra escena.'],
+  axs:['Axón con mielina','Conduce de forma saltatoria: el impulso salta de nodo en nodo (PRO p. 294 B). Brilla donde está el impulso.'],
+  mieS:['Internodo de mielina','Tramo cubierto por la vaina entre dos nodos; no conduce de forma continua (PRO p. 294 B). El dibujo es translúcido para ver el axón.'],
+  nodoS:['Nodo de Ranvier','Aquí el axón queda expuesto: el potencial «salta» de un nodo al siguiente (PRO p. 294 B).'],
+  axa:['Axón sin mielina','Conduce de forma continua, sin saltos (PRO p. 294 B); más lento que el mielínico (PRO p. 294 B: «conducción más rápida» en el saltatorio).'],
+  oli:['Oligodendrocito','Célula del SNC (solo allí) que forma la vaina de mielina; envuelve siempre varios axones con sus prolongaciones (PRO p. 295 C-D).'],
+  axc:['Axones del SNC','Casi todos los axones del SNC están mielinizados (PRO p. 295 C).'],
+  mic:['Mielina central','Membranas del oligodendrocito enrolladas en torno al axón (PRO p. 295 C). Las lamelas en espiral son un esquema.'],
+  nodoc:['Nodo de Ranvier (SNC)','Nodo de Ranvier (PRO p. 294 B): el hueco entre vainas. Que las dos vainas sean de células vecinas es esquema, sin confirmar.'],
+  sch:['Célula de Schwann','Célula del SNP (solo allí) que forma la mielina; envuelve siempre un solo axón mielinizado (PRO p. 295 C-D).'],
+  axp:['Axón mielínico del SNP','Mielinizado donde se requieren reacciones rápidas, p. ej. contracción del músculo esquelético (PRO p. 295 C).'],
+  mip:['Mielina periférica','La forma la célula de Schwann enrollando su membrana (PRO p. 295 C-D).'],
+  nodop:['Nodo de Ranvier (SNP)','Nodo de Ranvier (PRO p. 294 B): el hueco entre vainas. Que el dibujo lo ponga entre dos células de Schwann consecutivas es esquema, sin confirmar.'],
+  sca:['Célula de Schwann sin mielina','En los nervios no mielinizados una célula de Schwann envuelve varios axones (PRO p. 295 D).'],
+  aam:['Axones sin mielina','Propios del SNP donde no hace falta transmisión rápida, p. ej. dolor visceral (PRO p. 295 C).'],
+  cap:['Capilar','Sección de capilar (dibujo esquemático). La barrera hematoencefálica la forman esencialmente las uniones estrechas del endotelio capilar (PRO p. 317); es importante para la terapia farmacológica (PRO p. 316). El capilar y su endotelio son un esquema.'],
+  ast:['Astrocito protoplasmático','Astrocito (solo SNC): medio interno constante, barrera hematoencefálica, fagocitosis de sinapsis muertas y cicatrización (PRO p. 295 D). Nombrado en PRO p. 294 A.'],
+  pie:['Pies perivasculares','Terminaciones aplanadas de los astrocitos sobre el capilar: sin confirmar en los libros del usuario (nombre y forma). PRO p. 295 D dice que los astrocitos participan en la barrera, y p. 317 que esta la forman esencialmente las uniones estrechas del endotelio.'],
+  neu:['Neurona','Célula nerviosa (soma y dendrita con espinas). Neuronas y células gliales están en proporción 1:1, hasta aprox. 1,6, según investigaciones recientes (PRO p. 294 A).'],
+  esp4:['Espinas dendríticas','Contactos sinápticos en la dendrita (PRO p. 293 D). Los astrocitos captan el neurotransmisor sobrante y retiran sinapsis ya no necesarias (PRO p. 294 A).'],
+  afi:['Astrocito fibroso (fibrilar)','Nombrado en PRO p. 294 A («astrocito fibrilar»). Procesos largos y poco ramificados entre axones: forma y lugar, esquema sin confirmar en estos libros.'],
+  axo:['Axones mielínicos','Axones con mielina; casi todos los del SNC están mielinizados (PRO p. 295 C). Que sea sustancia blanca es el esquema: sin confirmar.'],
+  mie4:['Mielina','Vaina que aísla el axón (PRO p. 295 C).'],
+  mg:['Microglía','Células especializadas en la fagocitosis y la elaboración de antígenos (macrófagos del encéfalo), parte del sistema fagocitario mononuclear; secretan citocinas y factores de crecimiento (PRO p. 295 D). Provienen de precursores de la sangre (PRO p. 294 A).'],
+  epe:['Célula ependimaria','Reviste las cavidades del SNC (PRO p. 295 D). En el plexo coroideo, las uniones estrechas del epitelio del plexo (y del epéndimo que lo cubre) forman la barrera entre el LCR y el tejido encefálico (PRO p. 317). Las ependimarias del dibujo, una a una distintas, son un esquema.'],
+  cil:['Cilios','Dibujados en la cara que mira a la cavidad (ventrículo) como esquema; su existencia y disposición no constan en los libros del usuario: sin confirmar.'],
+  cav:['Cavidad (luz)','Luz de la cavidad del SNC que revisten las ependimarias (PRO p. 295 D). El dibujo es un techo translúcido; el líquido de su interior (LCR) no se dibuja y su origen en las células del plexo coroideo consta en PRO p. 295 D.'],
+  neuG:['Neurona vecina','Parte del soma de una neurona, para dar contexto (esquema, sin confirmar su disposición).']},
+ clin:[
+  ['Sinapsis y fármacos','«Un gran número de medicamentos y toxinas actúan sobre la transmisión sináptica (antidepresivos, relajantes musculares, toxina botulínica)» (PRO p. 293 D). La escena de la sinapsis llega aparte.'],
+  ['Esclerosis múltiple: bloqueo de conducción','En la esclerosis múltiple se destruyen fibras y «cesan las funciones correspondientes a la vía afectada» (PRO p. 334); se afectan los oligodendrocitos (PRO p. 295 D). Que la causa inmediata sea un bloqueo de la conducción saltatoria por pérdida de mielina es la interpretación habitual y no está dicha así en los libros del usuario: sin confirmar.'],
+  ['Esclerosis múltiple frente a Guillain-Barré','En la esclerosis múltiple se ven afectados los oligodendrocitos pero no las células de Schwann: la mielina de los nervios periféricos queda intacta y la de los axones del SNC se afecta (PRO p. 295 D). Guillain-Barré: el libro de evaluación (pág. PDF 115) dice que compromete la motoneurona inferior, con falta de conducción nerviosa hacia los segmentos afectados; que sea una desmielinización periférica no consta en los libros del usuario: sin confirmar.'],
+  ['Gliomas y barrera hematoencefálica','La mayoría de los tumores propios del encéfalo derivan de células gliales y se nombran por su parecido con ellas: astrocitoma, oligodendroglioma, glioblastoma (PRO p. 294 A). La barrera preserva al encéfalo de sustancias perjudiciales y es importante para la terapia farmacológica (PRO p. 316).'],
+  ['Microglía y epéndimo','Los macrófagos del encéfalo y el revestimiento de las cavidades no tienen cuadro clínico asociado en la ficha de PRO; los cuadros (neuroinflamación, ependimoma) no constan en los libros del usuario: sin confirmar.']],
+ b:{ms:'Esclerosis múltiple (central)',gb:'Guillain-Barré (periférica)',nor:'Normal'},
+ msTxt:'Se muestra afectado (mielina fragmentada y en oscuro, con el axón desnudo): los oligodendrocitos y la mielina central (PRO p. 295 D). La mielina periférica y las células de Schwann quedan intactas.',
+ gbTxt:'Se muestra afectado (mielina fragmentada y en oscuro) lo periférico: mielina y células de Schwann. El mecanismo no consta en los libros del usuario: PDF 115 solo dice que compromete la motoneurona inferior, con falta de conducción.'},
+en:{ttl:'Neuron and glia',esc:'Magnified schematic, NOT to scale: sizes, shapes and proportions are illustrative.',esc2:'Schematic, NOT to scale',carga:'Loading cells…',
+ pend:'Clinical content pending professional review (anatomist or physical therapist). Educational; not a diagnosis.',
+ src:'Meshes modelled in Blender (tools/neuro/neurona.py): variable-radius tubes, cell bodies and myelin ribbons; no primitives. PRO = Prometheus, Neuroanatomy (printed page).',
+ cl:'Clinical',nolab:'Tap a label or a cell to see its card.',ver:'Conduction',tap:'Card',play:'Pause',reanuda:'Resume',
+ vel:'Animation speed',salt:'Saltatory (myelinated axon)',cont:'Continuous (unmyelinated axon)',
+ carrera:'Impulse race: both start together',norm:'Normal',ems:'Multiple sclerosis (central)',gbs:'Guillain-Barré (peripheral)',
+ lesion:'Simulate central myelin lesion',lesion0:'Remove the lesion',
+ views:['Neuron','Conduction','CNS and PNS myelin','Astrocytes and capillary','Microglia and ependyma'],
+ h:[['Whole neuron','Segments: receptor (cell body and dendrites), conducting (axon) and transmitting (terminal boutons) (PRO p. 292 A).',
+     'Spines are the dendritic protrusions contacted by a bouton: axodendritic synapse on a spine (PRO p. 293 D).',
+     'The axon hillock is the initial segment of the axon (PRO p. 293 C). CNS axons are usually wrapped in myelin; between sheaths lie the nodes of Ranvier (PRO p. 294 B).',
+     'The axon is greatly shortened and curved to fit; sizes are not real.'],
+    ['Saltatory and continuous conduction','In a myelinated axon the action potential does not travel continuously: it jumps from one node of Ranvier to the next, allowing faster conduction; the sheath influences conduction velocity, myelinated axons conduct fast (PRO p. 294 B, p. 295 C and p. 269).',
+     'Mitochondria concentrate at the nodes to supply energy to the Na/K-ATPase (PRO p. 294 B).',
+     'Qualitative: the animation makes the saltatory impulse arrive first, but the ratio between speeds is NOT a measurement (the user\'s books give no conduction velocities).',
+     'In the PNS axons are myelinated where fast reactions are needed (e.g. skeletal muscle contraction) and not where they are not (e.g. visceral pain) (PRO p. 295 C).'],
+    ['Central and peripheral myelin','CNS: the oligodendrocyte forms myelin and always wraps several axons. PNS: the Schwann cell forms myelin and wraps a single axon; only in unmyelinated nerves does one Schwann cell wrap several axons (PRO p. 295 C-D).',
+     'Myelin forms as the lipid-rich membranes of the myelinating cell wind around the axon (PRO p. 295 C); drawn here as a spiral ribbon (schematic).',
+     'A node of Ranvier lies between two sheaths.'],
+    ['Astrocytes, capillary and blood-brain barrier','Astrocytes (CNS only, macroglia) keep the internal milieu constant, take part in the blood-brain barrier, phagocytose dead synapses and scar the CNS (PRO p. 295 D); they take up excess neurotransmitter (PRO p. 294 A).',
+     'PRO p. 294 A names the protoplasmic and the fibrillary astrocyte; their distribution (grey and white matter) is drawn by this schematic and is unconfirmed in the user\'s books.',
+     'Neurons and glial cells are present in a 1:1 ratio (up to about 1.6) in the CNS (PRO p. 294 A).'],
+    ['Microglia and ependymal cells','Microglia are the brain\'s macrophages: phagocytosis and antigen processing, part of the mononuclear phagocyte system; they do not share the neuron\'s progenitors but come from blood precursors (PRO p. 294 A and p. 295 D).',
+     'Ependymal cells line the cavities of the CNS (PRO p. 295 D).',
+     'Cilia and the arrangement of the rows: schematic, unconfirmed in the user\'s books.']],
+ fi:{
+  soma:['Cell body (soma)','With the dendrites it forms the receptor segment (PRO p. 292 A). Rich in rough endoplasmic reticulum: chromophilic substance or Nissl bodies (PRO p. 292 B).'],
+  den:['Dendrites','Receptor segment, together with the cell body (PRO p. 292 A). Branching in the schematic is illustrative.'],
+  esp:['Dendritic spines','Dendritic protrusions (neck and head) where another neuron\'s bouton ends: axodendritic synapse on a spine (PRO p. 293 D).'],
+  cono:['Axon hillock','Initial segment of the axon (PRO p. 293 C). The scheme on PRO p. 292 A places here the potential resulting from EPSPs and IPSPs, before the action potential.'],
+  axon:['Axon','Conducting segment: carries information toward the target cell (PRO p. 292 A). The initial stretch is drawn unmyelinated.'],
+  mie:['Myelin sheath','Electrically insulates the axon; CNS axons are usually wrapped in it (PRO p. 294 B and p. 295 C). In the CNS the oligodendrocyte forms it (not drawn in this view).'],
+  nodo:['Node of Ranvier','Gap between two sheaths: the action potential jumps from node to node (saltatory conduction); mitochondria concentrate for the Na/K-ATPase (PRO p. 294 B).'],
+  boton:['Terminal bouton','Terminal bulb of the axon: transmitting segment, where the synapse is (PRO p. 292 A and p. 293 D). The synapse is detailed in another scene.'],
+  axs:['Myelinated axon','Conducts saltatorily: the impulse jumps from node to node (PRO p. 294 B). It glows where the impulse is.'],
+  mieS:['Myelin internode','Stretch covered by the sheath between two nodes; it does not conduct continuously (PRO p. 294 B). Drawn translucent to show the axon.'],
+  nodoS:['Node of Ranvier','Here the axon is exposed: the potential "jumps" from node to node (PRO p. 294 B).'],
+  axa:['Unmyelinated axon','Conducts continuously, without jumps (PRO p. 294 B); slower than the myelinated one (PRO p. 294 B: saltatory gives "faster conduction").'],
+  oli:['Oligodendrocyte','CNS cell (only there) that forms the myelin sheath; its processes always wrap several axons (PRO p. 295 C-D).'],
+  axc:['CNS axons','Nearly all CNS axons are myelinated (PRO p. 295 C).'],
+  mic:['Central myelin','Oligodendrocyte membranes wound around the axon (PRO p. 295 C). The spiral lamellae are schematic.'],
+  nodoc:['Node of Ranvier (CNS)','Node of Ranvier (PRO p. 294 B): the gap between sheaths. That the two sheaths belong to neighbouring cells is a schematic, unconfirmed.'],
+  sch:['Schwann cell','PNS cell (only there) that forms myelin; it always wraps a single myelinated axon (PRO p. 295 C-D).'],
+  axp:['PNS myelinated axon','Myelinated where fast reactions are required, e.g. skeletal muscle contraction (PRO p. 295 C).'],
+  mip:['Peripheral myelin','Formed by the Schwann cell winding its membrane around the axon (PRO p. 295 C-D).'],
+  nodop:['Node of Ranvier (PNS)','Node of Ranvier (PRO p. 294 B): the gap between sheaths. That the drawing puts it between two consecutive Schwann cells is a schematic, unconfirmed.'],
+  sca:['Unmyelinating Schwann cell','In unmyelinated nerves one Schwann cell wraps several axons (PRO p. 295 D).'],
+  aam:['Unmyelinated axons','Found in the PNS where fast transmission is not needed, e.g. visceral pain (PRO p. 295 C).'],
+  cap:['Capillary','Capillary section (schematic). The blood-brain barrier is essentially formed by the tight junctions of the capillary endothelium (PRO p. 317); it matters for drug therapy (PRO p. 316). The capillary and its endothelium are schematic.'],
+  ast:['Protoplasmic astrocyte','Astrocyte (CNS only): constant internal milieu, blood-brain barrier, phagocytosis of dead synapses and scarring (PRO p. 295 D). Named on PRO p. 294 A.'],
+  pie:['Perivascular end-feet','Flattened astrocyte endings on the capillary: unconfirmed in the user\'s books (name and shape). PRO p. 295 D says astrocytes take part in the barrier, and p. 317 that it is essentially formed by endothelial tight junctions.'],
+  neu:['Neuron','Nerve cell (soma and spiny dendrite). Neurons and glial cells are in a 1:1 ratio, up to about 1.6, according to recent research (PRO p. 294 A).'],
+  esp4:['Dendritic spines','Synaptic contacts on the dendrite (PRO p. 293 D). Astrocytes take up excess neurotransmitter and remove synapses no longer needed (PRO p. 294 A).'],
+  afi:['Fibrous (fibrillary) astrocyte','Named on PRO p. 294 A ("fibrillary astrocyte"). Long, sparsely branched processes between axons: shape and place, schematic and unconfirmed in these books.'],
+  axo:['Myelinated axons','Myelinated axons; nearly all CNS axons are myelinated (PRO p. 295 C). That this is white matter is the schematic: unconfirmed.'],
+  mie4:['Myelin','Sheath that insulates the axon (PRO p. 295 C).'],
+  mg:['Microglia','Cells specialised in phagocytosis and antigen processing (brain macrophages), part of the mononuclear phagocyte system; they secrete cytokines and growth factors (PRO p. 295 D). They come from blood precursors (PRO p. 294 A).'],
+  epe:['Ependymal cell','Lines the cavities of the CNS (PRO p. 295 D). In the choroid plexus, the tight junctions of the plexus epithelium (and of the ependyma covering it) form the barrier between CSF and brain tissue (PRO p. 317). The ependymal cells drawn, each one different, are a schematic.'],
+  cil:['Cilia','Drawn on the face that looks to the cavity (ventricle) as a schematic; their presence and arrangement are not stated in the user\'s books: unconfirmed.'],
+  cav:['Cavity (lumen)','Lumen of the CNS cavity lined by the ependymal cells (PRO p. 295 D). The drawing is a translucent roof; the fluid inside (CSF) is not drawn and its origin in the choroid plexus cells is in PRO p. 295 D.'],
+  neuG:['Neighbouring neuron','Part of a neuron soma, for context (schematic, arrangement unconfirmed).']},
+ clin:[
+  ['Synapse and drugs','"A large number of drugs and toxins act on synaptic transmission (antidepressants, muscle relaxants, botulinum toxin)" (PRO p. 293 D). The synapse scene comes separately.'],
+  ['Multiple sclerosis: conduction block','In multiple sclerosis fibres are destroyed and "the functions of the affected pathway cease" (PRO p. 334); oligodendrocytes are affected (PRO p. 295 D). That the immediate cause is a block of saltatory conduction through myelin loss is the usual interpretation and is not worded so in the user\'s books: unconfirmed.'],
+  ['Multiple sclerosis versus Guillain-Barré','In multiple sclerosis oligodendrocytes are affected but Schwann cells are not: peripheral nerve myelin stays intact and that of CNS axons is affected (PRO p. 295 D). Guillain-Barré: the evaluation book (PDF p. 115) says it involves the lower motor neuron, with lack of nerve conduction to the affected segments; that it is a peripheral demyelination is not stated in the user\'s books: unconfirmed.'],
+  ['Gliomas and the blood-brain barrier','Most tumours of the brain itself derive from glial cells and are named after their resemblance to them: astrocytoma, oligodendroglioma, glioblastoma (PRO p. 294 A). The barrier preserves the brain from harmful substances and is important for drug therapy (PRO p. 316).'],
+  ['Microglia and ependyma','Brain macrophages and the lining of the cavities have no clinical picture in the PRO card; the pictures (neuroinflammation, ependymoma) are not in the user\'s books: unconfirmed.']],
+ b:{ms:'Multiple sclerosis (central)',gb:'Guillain-Barré (peripheral)',nor:'Normal'},
+ msTxt:'Shown as affected (fragmented, dark myelin, bare axon): oligodendrocytes and central myelin (PRO p. 295 D). Peripheral myelin and Schwann cells stay intact.',
+ gbTxt:'Shown as affected (fragmented, dark myelin): the peripheral myelin and Schwann cells. The mechanism is not in the user\'s books: PDF p. 115 only says it involves the lower motor neuron, with lack of conduction.'}
+};
+const L=()=>T[LANG];
+/* rótulos: clave de la ficha, por vista; el nombre sale de la ficha */
+const LABK={1:{soma:'soma',den:'den',esp:'esp',cono:'cono',axon:'axon',mie:'mie',nodo:'nodo',boton:'boton'},
+ 2:{axs:'axs',mie:'mieS',nodo:'nodoS',axa:'axa'},
+ 3:{oli:'oli',axc:'axc',mic:'mic',nodoc:'nodoc',sch:'sch',axp:'axp',mip:'mip',nodop:'nodop',sca:'sca',aam:'aam'},
+ 4:{cap:'cap',ast:'ast',pie:'pie',neu:'neu',esp:'esp4',afi:'afi',axo:'axo',mie:'mie4'},
+ 5:{mic:'mg',epe:'epe',cil:'cil',cav:'cav',neu:'neuG'}};
+const CLINV={1:0,2:1,3:2,4:3,5:4};
+/* ───── escena ───── */
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:/[?&]qa\b/.test(location.search)});
+R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.95;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.5,4000);
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x1a1426,0.42));
+const key=new THREE.DirectionalLight(0xfff2e6,0.85);scene.add(key);const rim=new THREE.DirectionalLight(0x93c5fd,0.55);scene.add(rim);
+const U={uNX:{value:new Float32Array(6)},uNA:{value:new Float32Array(6)},uB:{value:-1e4},uBW:{value:9},uGlow:{value:new THREE.Color(0xfff3a0)},uCutOn:{value:0},uCut:{value:new THREE.Vector2(0,0)}};
+function patch(mat,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+  sh.vertexShader='varying float vXw;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vXw=position.x;');
+  let f='varying float vXw;uniform float uNX[6];uniform float uNA[6];uniform float uB;uniform float uBW;uniform vec3 uGlow;uniform float uCutOn;uniform vec2 uCut;\n'+sh.fragmentShader;
+  let g='';
+  if(kind==='salt')g='float a=0.;for(int i=0;i<6;i++){float d=(vXw-uNX[i]);a+=uNA[i]*(exp(-d*d/100.)+0.32*exp(-d*d/700.));}totalEmissiveRadiance+=uGlow*min(a,1.2)*1.5;';
+  if(kind==='nodo')g='float a=0.;for(int i=0;i<6;i++){float d=(vXw-uNX[i]);a+=uNA[i]*exp(-d*d/60.);}totalEmissiveRadiance+=uGlow*min(a,1.2)*1.6;';
+  if(kind==='cont')g='float d=(vXw-uB);float a=exp(-d*d/(uBW*uBW));totalEmissiveRadiance+=uGlow*a*1.5;';
+  if(kind==='cut')f=f.replace('void main() {','void main() {\n if(uCutOn>0.5&&vXw>uCut.x&&vXw<uCut.y)discard;');
+  if(kind==='frag'){f=f.replace('uniform float uCutOn;','uniform float uCutOn;uniform float uFr;').replace('void main() {','void main() {\n if(uFr>0.5&&(sin(vXw*0.46+1.0)+0.7*sin(vXw*1.07+0.3))>-0.2)discard;');sh.uniforms.uFr=mat.userData.fr;}
+  sh.fragmentShader=f.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+g);};
+  mat.customProgramCacheKey=()=>'neu'+kind;}
+const M={},PM={};   // M[nombre] = Mesh; PM = datos del json
+let DATA=null,dirty=true,selK=null,ANI={t:0,pause:false,spd:1,les:false,mode:'nor'};
+const GRIS=new THREE.Color(0x3b4a66);   // «afectado»: azul pizarra oscuro, distinto del blanco de la mielina normal
+function mkMat(nombre,p){const col=new THREE.Color(p.c).convertSRGBToLinear();const m=new THREE.MeshStandardMaterial({color:col,roughness:.55,metalness:0,side:THREE.DoubleSide});
+  if(p.op<1){m.transparent=true;m.opacity=p.op;m.depthWrite=false;}
+  if(p.rol==='axon_salt')patch(m,'salt');else if(p.rol==='nodos')patch(m,'nodo');else if(p.rol==='axon_cont')patch(m,'cont');else if(nombre==='c2_mielina')patch(m,'cut');else if(/^m3_mielina_sn[cp]$/.test(nombre)){m.userData.fr={value:0};patch(m,'frag');}
+  m.userData.col=col.clone();return m;}
+/* ───── órbita ───── */
+const orb={th:.18,ph:1.42,r:300,tx:0,ty:0,tz:0};
+function bboxOf(v){const b=new THREE.Box3();for(const n in M){if(M[n].visible&&PM[n].v===v)b.union(new THREE.Box3().setFromBufferAttribute(M[n].geometry.attributes.position));}return b;}
+function fit(){const b=bboxOf(VIEW);if(b.isEmpty())return;const c=b.getCenter(new THREE.Vector3());orb.tx=c.x;orb.ty=c.y;orb.tz=c.z;
+  if(VIEW===2){orb.th=.08;orb.ph=1.46;}else if(VIEW===3){orb.th=.16;orb.ph=1.36;}else if(VIEW===4){orb.th=.14;orb.ph=1.4;}else{orb.th=.12;orb.ph=1.42;}
+  const tg=Math.tan(cam.fov*Math.PI/360),H=cv.clientHeight||1,top=1-2*($('top').offsetHeight+8)/H,bot=-1+2*($('esc').offsetHeight+18)/H;
+  const asp=(cv.clientWidth||1)/H,fr={1:.34,2:.5,3:.46,4:.46,5:.55}[VIEW],sz=b.getSize(new THREE.Vector3());let bx0=b.min.x,bx1=b.max.x;
+  if(cv.clientWidth<=520){const w2=sz.x*.66;const cx=b.min.x+sz.x*fr;bx0=Math.max(b.min.x,cx-w2/2);bx1=bx0+w2;orb.tx=(bx0+bx1)/2;}
+  const cs=[];for(const x of [bx0,bx1])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])cs.push(new THREE.Vector3(x,y,z));
+  orb.r=Math.max(b.getSize(new THREE.Vector3()).length(),10);
+  for(let it=0;it<8;it++){cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+    let mx=0,y0=9,y1=-9;for(const v of cs){const p=v.clone().project(cam);mx=Math.max(mx,Math.abs(p.x));y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
+    const f=Math.max(mx/.94,(y1-y0)/(top-bot)/.97);orb.r*=f;const mid=(y0+y1)/2,fm=(top+bot)/2;orb.ty-=(fm-mid)*orb.r*tg*.9/f;}
+  dirty=true;lbDirty=true;}
+const P=new Map();let pd=0,moved=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY,e.button]);moved=0;});
+cv.addEventListener('pointerup',e=>{if(P.has(e.pointerId)&&P.size===1&&moved<5)pick(e);P.delete(e.pointerId);pd=0;});cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);pd=0;});
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);p[0]=e.clientX;p[1]=e.clientY;
+  if(P.size>=2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)orb.r*=pd/d;pd=d;}
+  else if(p[2]===2||e.shiftKey){const k=orb.r*.0016;const c=Math.cos(orb.th),s=Math.sin(orb.th);orb.tx-=dx*k*c;orb.tz+=dx*k*s;orb.ty+=dy*k;}
+  else{orb.th-=dx*.008;orb.ph=Math.min(2.9,Math.max(.25,orb.ph-dy*.008));}
+  orb.r=Math.min(2400,Math.max(8,orb.r));dirty=true;lbDirty=true;});
+cv.addEventListener('wheel',e=>{e.preventDefault();orb.r=Math.min(2400,Math.max(8,orb.r*Math.exp(e.deltaY*.0012)));dirty=true;lbDirty=true;},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const RC=new THREE.Raycaster(),V=new THREE.Vector3();
+function pick(e){const r=cv.getBoundingClientRect();RC.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);
+  const ms=Object.values(M).filter(m=>m.visible&&PM[m.name].v===VIEW);const h=RC.intersectObjects(ms,false);if(!h.length)return;
+  const nom=h[0].object.name,kk=Object.keys(LABK[VIEW]).filter(k=>DATA.rot.some(q=>q.v===VIEW&&q.k===k&&q.p===nom));if(kk.length)select(kk[0]);}
+/* ───── rótulos: un vértice visible de su propia pieza, sin pisarse ───── */
+let lbDirty=true,LB=[];const svg=document.querySelector('#lbs svg');
+function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.innerHTML='';
+  const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16,items=[];
+  cam.updateMatrixWorld();const cp=cam.position;
+  for(const q of DATA.rot){if(q.v!==VIEW)continue;const m=M[q.p];if(!m||!m.visible)continue;
+    const pos=m.geometry.attributes.position,nor=m.geometry.attributes.normal,n=pos.count,t=new THREE.Vector3(...q.q);
+    const sc=[];for(let i=0;i<n;i+=1){const dx=pos.getX(i)-t.x,dy=pos.getY(i)-t.y,dz=pos.getZ(i)-t.z;sc.push([dx*dx+dy*dy+dz*dz,i]);}
+    sc.sort((a,b)=>a[0]-b[0]);let best=null;const blk=Object.values(M).filter(o=>o.visible&&PM[o.name].v===VIEW&&!(PM[o.name].op<1));
+    for(let c=0;c<Math.min(400,sc.length)&&!best;c++){const i=sc[c][1];V.set(pos.getX(i),pos.getY(i),pos.getZ(i));const d=V.distanceTo(cp);
+      const pr=V.clone().project(cam);if(pr.z>1||Math.abs(pr.x)>.97)continue;const sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;if(sy<topM||sy>H-botM)continue;
+      if(nor){const nx=nor.getX(i),ny=nor.getY(i),nz=nor.getZ(i);const vx=cp.x-V.x,vy=cp.y-V.y,vz=cp.z-V.z;if(PM[q.p].op>=1&&(nx*vx+ny*vy+nz*vz)<0&&!/(pata|pies|cap|cuerpo)/.test(q.p)&&false)continue;}
+      RC.set(cp,V.clone().sub(cp).normalize());RC.far=d+.01;const h=RC.intersectObjects(blk,false);
+      if(h.length&&h[0].distance<d-.35&&h[0].object!==m)continue;if(h.length&&h[0].object===m&&h[0].distance<d-.35)continue;
+      best={sx,sy,key:q.k,piece:q.p};}
+    if(best)items.push(best);}
+  /* colocación: dos columnas pegadas a los bordes del escenario (izquierda y derecha según el lado del vértice), separadas ≥ 22 px, con línea guía al vértice */
+  const mid=W/2,Lf=items.filter(a=>a.sx<mid).sort((a,b)=>a.sy-b.sy),Rt=items.filter(a=>a.sx>=mid).sort((a,b)=>a.sy-b.sy);
+  const lo=topM,hi=H-botM-4,paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,Math.max(Lf.length,Rt.length))));
+  const place=(arr,left)=>{let last=lo-paso;for(const a of arr){a.ly=Math.max(a.sy,last+paso);last=a.ly;}
+    for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-paso;if(arr[i].ly>lim)arr[i].ly=lim;}
+    for(const a of arr)a.left=left;};
+  place(Lf,true);place(Rt,false);
+  /* líneas guía que se cruzan: se intercambian las alturas de los dos rótulos hasta que no quede ninguna */
+  const cruza=(a,b)=>{const ax=a.sx,bx=b.sx;const s=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const xe=a.left?6+80:W-6-80;const A1=[ax,a.sy],A2=[xe,a.ly],B1=[bx,b.sy],B2=[xe,b.ly];
+    return s(A1,A2,B1)*s(A1,A2,B2)<0&&s(B1,B2,A1)*s(B1,B2,A2)<0;};
+  for(const arr of [Lf,Rt])for(let it=0;it<30;it++){let sw=false;for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)if(cruza(arr[i],arr[j])){const t=arr[i].ly;arr[i].ly=arr[j].ly;arr[j].ly=t;sw=true;}if(!sw)break;}
+  const nm=k=>L().fi[LABK[VIEW][k]][0];
+  for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.top=a.ly+'px';
+    $('lbs').appendChild(el);const w=el.offsetWidth,x=a.left?6:W-6-w;el.style.left=x+'px';a.w=w;
+    el.onclick=()=>select(a.key);LB.push({el,a});
+    const ex=a.left?x+w:x,ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',a.sx);ln.setAttribute('y1',a.sy);ln.setAttribute('x2',ex);ln.setAttribute('y2',a.ly);svg.appendChild(ln);
+    const ci=document.createElementNS('http://www.w3.org/2000/svg','circle');ci.setAttribute('cx',a.sx);ci.setAttribute('cy',a.sy);ci.setAttribute('r',3);ci.setAttribute('class','pt');svg.appendChild(ci);}
+  window.__lb=LB.map(l=>({k:l.a.key,pieza:l.a.piece,sx:l.a.sx,sy:l.a.sy,x:l.el.offsetLeft,y:l.el.offsetTop,w:l.el.offsetWidth,h:l.el.offsetHeight}));}
+/* ───── interfaz ───── */
+function select(k){selK=k;ui();lbDirty=true;}
+function ui(){document.documentElement.lang=LANG;const t=L();$('ttl').textContent=t.ttl;$('esc').textContent=innerWidth<=700?t.esc2:t.esc;$('load').textContent=DATA?'':t.carga;
+  const vw=$('vw');vw.innerHTML='';t.views.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',i+1===VIEW);if(i+1===VIEW)b.className='on';b.onclick=()=>setView(i+1);vw.append(b);});
+  const h=t.h[VIEW-1];let s='<h2>'+h[0]+'</h2><div class="sub">'+t.views[VIEW-1]+'</div><ul>'+h.slice(1).map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  if(VIEW===2){s+='<div id="ctl"><button id="pl" type="button">'+(ANI.pause?t.reanuda:t.play)+'</button><label>'+t.vel+' <input id="sp" type="range" min="0.25" max="2" step="0.05" value="'+ANI.spd+'"></label><button id="ls" type="button" class="'+(ANI.les?'on':'')+'">'+(ANI.les?t.lesion0:t.lesion)+'</button></div>'
+    +'<div id="race"><div class="cita">'+t.carrera+'</div><div class="r"><span>'+t.salt+'</span><div class="bar"><i id="bs"></i></div></div><div class="r"><span>'+t.cont+'</span><div class="bar"><i id="bc"></i></div></div></div>';}
+  if(VIEW===3){s+='<div id="ctl">'+['nor','ms','gb'].map(m=>'<button type="button" data-m="'+m+'" class="'+(ANI.mode===m?'on':'')+'">'+({nor:t.norm,ms:t.ems,gb:t.gbs})[m]+'</button>').join('')+'</div>'+(ANI.mode==='ms'?'<div class="cita">'+t.msTxt+'</div>':'')+(ANI.mode==='gb'?'<div class="cita">'+t.gbTxt+'</div>':'');}
+  if(selK&&LABK[VIEW][selK]){const f=t.fi[LABK[VIEW][selK]];s+='<div class="ficha"><b>'+f[0]+'</b><br>'+f[1]+'</div>';}else s+='<div class="cita">'+t.nolab+'</div>';
+  const c=t.clin[CLINV[VIEW]];s+='<div class="clin"><b>'+t.cl+' · '+c[0]+'</b><br>'+c[1]+'</div><div class="pend">'+t.pend+'</div><div class="src">'+t.esc+' '+t.src+'</div>';
+  $('side').innerHTML=s;
+  const pl=$('pl');if(pl)pl.onclick=()=>{ANI.pause=!ANI.pause;pl.textContent=ANI.pause?t.reanuda:t.play;};
+  const sp=$('sp');if(sp)sp.oninput=()=>{ANI.spd=+sp.value;};
+  const ls=$('ls');if(ls)ls.onclick=()=>{ANI.les=!ANI.les;ANI.t=0;ui();};
+  document.querySelectorAll('#ctl [data-m]').forEach(b=>b.onclick=()=>{ANI.mode=b.dataset.m;ui();recolor();});
+  dirty=true;}
+function setView(v){VIEW=v;selK=null;for(const n in M)M[n].visible=PM[n].v===v;recolor();fit();ui();}
+function recolor(){for(const n in M){const m=M[n].material;if(!m.userData.col)continue;let g=false;
+  if(VIEW===3){if(ANI.mode==='ms'&&/^m3_(oligodendrocito|mielina_snc)$/.test(n))g=true;if(ANI.mode==='gb'&&/^m3_(schwann|mielina_snp|schwann_amielinica)$/.test(n))g=true;}
+  m.color.copy(g?GRIS:m.userData.col);if(m.userData.fr)m.userData.fr.value=g?1:0;if(PM[n].op<1)m.opacity=g?.9:PM[n].op;}dirty=true;}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(DATA)fit();lbDirty=true;dirty=true;}
+addEventListener('resize',size);
+/* ───── animación de la conducción (cualitativa) ───── */
+const CYC=7.5,T_SALT=1.3;   // ciclo (s); tiempo que tarda el impulso saltatorio en recorrer el axón. El continuo tarda lo que dura el ciclo menos una pausa: proporción cualitativa
+function anima(dt){if(VIEW!==2||!DATA)return;if(!ANI.pause)ANI.t=(ANI.t+dt*ANI.spd)%CYC;
+  const am=PM['c2_axon_mielinico'],x0=am.x[0],x1=am.x[1],nx=am.nx,L=x1-x0;
+  const pos=[x0,...nx,x1],tt=ANI.t,ts=tt/T_SALT;   // ts: 0..1 del recorrido saltatorio
+  const A=U.uNA.value,X=U.uNX.value;
+  const np_=pos.length,lim=ANI.les?3:99;   // la lesión (internodo entre el nodo 2 y el 3) detiene el impulso en el nodo 2
+  for(let i=0;i<6;i++){if(i>=np_){X[i]=1e5;A[i]=0;continue;}X[i]=pos[i];const u=(pos[i]-x0)/L;let a=Math.exp(-Math.pow((ts-u)/.05,2));if(ts>1.15)a=0;if(i>=lim)a=0;A[i]=a;}
+  const tc=Math.min(1,tt/(CYC*.8));U.uB.value=tt<CYC*.8+.3?x0+L*tc:-1e4;
+  U.uCutOn.value=ANI.les?1:0;const cuts=[pos[2]+.6,pos[3]-.6];U.uCut.value.set(cuts[0],cuts[1]);
+  const bs=$('bs'),bc=$('bc');if(bs)bs.style.width=(Math.min(1,ts)*100)+'%';if(bc)bc.style.width=(tc*100)+'%';dirty=true;}
+/* ───── bucle ───── */
+let last=performance.now(),lt=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;anima(dt);
+  if(lbDirty&&DATA&&now-lt>120&&!P.size){lt=now;layoutLabels();dirty=true;}
+  if(!dirty)return;dirty=VIEW===2&&!ANI.pause;
+  cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);
+  key.position.copy(cam.position).add(V.set(orb.r*.4,orb.r*.7,orb.r*.2));rim.position.set(-cam.position.x*.6,cam.position.y*.3,-cam.position.z);
+  R.render(scene,cam);}
+addEventListener('message',e=>{const d=e.data||{};if(d.neurona==='lang'){LANG=d.lang==='es'?'es':'en';ui();lbDirty=true;}if(d.neurona==='view'&&d.v>=1&&d.v<=5)setView(+d.v);});
+size();ui();requestAnimationFrame(frame);
+const dl=new THREE.DRACOLoader();dl.setDecoderPath('../draco/');const gl=new THREE.GLTFLoader();gl.setDRACOLoader(dl);
+fetch('neurona.json').then(r=>r.json()).then(j=>{DATA=j;Object.assign(PM,j.piezas);
+ gl.load('neurona.glb',g=>{g.scene.traverse(o=>{if(!o.isMesh)return;const p=PM[o.name];if(!p)return;o.geometry.computeVertexNormals();const m=new THREE.Mesh(o.geometry,mkMat(o.name,p));m.name=o.name;m.visible=p.v===VIEW;if(p.op<1)m.renderOrder=2;M[o.name]=m;scene.add(m);});
+  recolor();fit();ui();lbDirty=true;window.__listo=true;window.__neu={M,PM,orb,setView,select,ANI,U,fit,camera:cam,get VIEW(){return VIEW;}};},undefined,()=>{$('load').textContent='⚠';});}).catch(()=>{$('load').textContent='⚠';});
+</script></body></html>

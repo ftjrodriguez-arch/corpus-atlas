@@ -42,3 +42,5 @@ Al publicar hay que:
 4. Hacer las pruebas de `docs/PRUEBA_MOVIL.md`.
 
 Publicar también pone en línea las guías de `docs/` y `PENDIENTES_WEB.md`. El contenido seguirá marcado como pendiente de revisión profesional.
+
+**Oído interno resuelto (B2.3b, 2026-12-19):** sustituido por NIH 3D 3DPX-002432 (CC BY) y cóclea propia; ver `ATTRIBUTION.md`.

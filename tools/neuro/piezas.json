@@ -1,0 +1,324 @@
+[
+ {
+  "id": "k1",
+  "f": "f95",
+  "en": "Anterior nuclei of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k2",
+  "f": "f230",
+  "en": "Anterior nuclei of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k3",
+  "f": "f96",
+  "en": "Lateral dorsal nucleus of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k4",
+  "f": "f231",
+  "en": "Lateral dorsal nucleus of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k5",
+  "f": "f97",
+  "en": "Mediodorsal nucleus of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k6",
+  "f": "f232",
+  "en": "Mediodorsal nucleus of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k7",
+  "f": "f98",
+  "en": "Nucleus reuniens of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k8",
+  "f": "f233",
+  "en": "Nucleus reuniens of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k9",
+  "f": "f99",
+  "en": "Lateral posterior nucleus of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k10",
+  "f": "f234",
+  "en": "Lateral posterior nucleus of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k11",
+  "f": "f100",
+  "en": "Pulvinar of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k12",
+  "f": "f235",
+  "en": "Pulvinar of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k13",
+  "f": "f101",
+  "en": "Ventral anterior nucleus of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k14",
+  "f": "f236",
+  "en": "Ventral anterior nucleus of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k15",
+  "f": "f102",
+  "en": "Ventral lateral nucleus of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k16",
+  "f": "f237",
+  "en": "Ventral lateral nucleus of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k17",
+  "f": "f103",
+  "en": "Ventral posterolateral nucleus of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k18",
+  "f": "f238",
+  "en": "Ventral posterolateral nucleus of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k19",
+  "f": "f104",
+  "en": "Ventral posteromedial nucleus of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k20",
+  "f": "f239",
+  "en": "Ventral posteromedial nucleus of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k21",
+  "f": "f107",
+  "en": "Centromedian nucleus of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k22",
+  "f": "f242",
+  "en": "Centromedian nucleus of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k23",
+  "f": "f108",
+  "en": "Parafascicular nucleus of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k24",
+  "f": "f243",
+  "en": "Parafascicular nucleus of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k25",
+  "f": "f191",
+  "en": "Midline nuclei of thalamus",
+  "lado": "derecho",
+  "grupo": "tal"
+ },
+ {
+  "id": "k26",
+  "f": "f327",
+  "en": "Midline nuclei of thalamus",
+  "lado": "izquierdo",
+  "grupo": "tal"
+ },
+ {
+  "id": "k27",
+  "f": "f176",
+  "en": "Substantia nigra",
+  "lado": "derecho",
+  "grupo": "bas"
+ },
+ {
+  "id": "k28",
+  "f": "f310",
+  "en": "Substantia nigra",
+  "lado": "izquierdo",
+  "grupo": "bas"
+ },
+ {
+  "id": "k29",
+  "f": "f80",
+  "en": "Claustrum",
+  "lado": "derecho",
+  "grupo": "bas"
+ },
+ {
+  "id": "k30",
+  "f": "f215",
+  "en": "Claustrum",
+  "lado": "izquierdo",
+  "grupo": "bas"
+ },
+ {
+  "id": "k31",
+  "f": "f77",
+  "en": "Nucleus accumbens",
+  "lado": "derecho",
+  "grupo": "bas"
+ },
+ {
+  "id": "k32",
+  "f": "f212",
+  "en": "Nucleus accumbens",
+  "lado": "izquierdo",
+  "grupo": "bas"
+ },
+ {
+  "id": "k33",
+  "f": "f349",
+  "en": "Subthalamic nucleus",
+  "lado": "derecho",
+  "grupo": "bas"
+ },
+ {
+  "id": "k34",
+  "f": "f340",
+  "en": "Subthalamic nucleus",
+  "lado": "izquierdo",
+  "grupo": "bas"
+ },
+ {
+  "id": "k35",
+  "f": "f78",
+  "en": "Lateral (external) globus pallidus",
+  "lado": "derecho",
+  "grupo": "bas"
+ },
+ {
+  "id": "k36",
+  "f": "f213",
+  "en": "Lateral (external) globus pallidus",
+  "lado": "izquierdo",
+  "grupo": "bas"
+ },
+ {
+  "id": "k37",
+  "f": "f79",
+  "en": "Medial (internal) globus pallidus",
+  "lado": "derecho",
+  "grupo": "bas"
+ },
+ {
+  "id": "k38",
+  "f": "f214",
+  "en": "Medial (internal) globus pallidus",
+  "lado": "izquierdo",
+  "grupo": "bas"
+ },
+ {
+  "id": "k39",
+  "f": "f169",
+  "en": "Head of hippocampus",
+  "lado": "derecho",
+  "grupo": "bas"
+ },
+ {
+  "id": "k40",
+  "f": "f302",
+  "en": "Head of hippocampus",
+  "lado": "izquierdo",
+  "grupo": "bas"
+ },
+ {
+  "id": "k41",
+  "f": "f170",
+  "en": "Body of hippocampus",
+  "lado": "derecho",
+  "grupo": "bas"
+ },
+ {
+  "id": "k42",
+  "f": "f303",
+  "en": "Body of hippocampus",
+  "lado": "izquierdo",
+  "grupo": "bas"
+ },
+ {
+  "id": "k43",
+  "f": "f171",
+  "en": "Tail of hippocampus",
+  "lado": "derecho",
+  "grupo": "bas"
+ },
+ {
+  "id": "k44",
+  "f": "f304",
+  "en": "Tail of hippocampus",
+  "lado": "izquierdo",
+  "grupo": "bas"
+ },
+ {
+  "id": "k45",
+  "f": "f127",
+  "en": "Deep cerebellar nuclei",
+  "lado": "derecho",
+  "grupo": "bas"
+ },
+ {
+  "id": "k46",
+  "f": "f260",
+  "en": "Deep cerebellar nuclei",
+  "lado": "izquierdo",
+  "grupo": "bas"
+ }
+]

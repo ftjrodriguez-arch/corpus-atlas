@@ -18,3 +18,5 @@ Esto garantiza que el atlas y cualquier mejora sigan siendo libres para todos lo
 
 La licencia CC BY-SA 4.0 la exige el material de origen de Z-Anatomy (CC BY-SA 4.0). El modelo femenino
 del Human Reference Atlas (CC BY 4.0) se redistribuye aquí adaptado bajo CC BY-SA 4.0, con su atribución.
+
+**Oído interno (B2.3b):** la cóclea, el vestíbulo y los tres canales semicirculares de Corpus ya no proceden del modelo de Dundee: son del NIH 3D 3DPX-002432 (CC BY 4.0, nevitdilmen) y de un modelo propio. Ver `ATTRIBUTION.md`.

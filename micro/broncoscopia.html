@@ -1,0 +1,374 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Broncoscopia · Corpus Atlas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<!-- Corpus Atlas · B10.2 · broncoscopia en 3D: vista de conjunto de las vías aéreas del atlas y cámara dentro de la luz de la tráquea, la carina y los bronquios (relieve y color de la mucosa: esquema).
+     Generado por tools/neuro/broncoscopia_montar.js a partir de broncoscopia_cabeza.html, broncoscopia_textos.js, broncoscopia_motor.js y broncoscopia_ui.js. No editar a mano: editar esas partes y montar.
+     Mallas: broncoscopia.glb (Draco, color por vértice) y broncoscopia.json, generados con Blender por tools/neuro/broncoscopia*.py (sin primitivas); las vías del atlas se vuelcan con tools/neuro/volcar_ids.js.
+     Parámetros: lang (es|en; el resto se ve en inglés), v (1|2 o conjunto|broncoscopia), s (paso), i (nor|cuerpo|tumor), embed=1, qa. postMessage {broncoscopia:'lang',lang} · {broncoscopia:'view',v} · {broncoscopia:'step',s} · {broncoscopia:'int',i}.
+     Citas: SNE = Snell, Anatomía clínica (página del PDF = impresa); GRA = Gray, Anatomía para estudiantes (página del PDF); 
+     Lo que no consta en los libros: «sin confirmar». Todo el contenido clínico: pendiente de revisión profesional. -->
+<style>
+html,body{margin:0;height:100%;background:#0b1120;color:#e2e8f0;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+#app{position:absolute;inset:0;display:flex}
+#stage{position:relative;flex:1 1 auto;min-width:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+#c:active{cursor:grabbing}
+#side{flex:0 0 392px;box-sizing:border-box;overflow:auto;padding:10px 12px 14px;background:rgba(15,23,42,.94);border-left:1px solid #334155;line-height:1.45}
+#top{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;pointer-events:none}
+#top>*{pointer-events:auto}
+#ttl{margin:0 6px 0 2px;font:700 15px system-ui,sans-serif;color:#f8fafc;text-shadow:0 1px 3px #000,0 0 8px #0b1120}
+button{font:inherit;color:#e2e8f0;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:5px 9px;cursor:pointer;min-height:32px}
+button:hover{border-color:#64748b}
+button.on{background:#4c1d95;border-color:#a78bfa}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid #a78bfa;outline-offset:1px}
+#avisos{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}#avisos>div{max-width:100%;box-sizing:border-box}#esc{padding:3px 9px;background:rgba(120,53,15,.92);border:1px solid #f59e0b;border-radius:8px;font-size:12px;font-weight:700;color:#fef3c7;pointer-events:none}
+#nota{padding:3px 9px;background:rgba(7,89,133,.92);border:1px solid #38bdf8;border-radius:8px;font-size:12px;font-weight:700;color:#e0f2fe;pointer-events:none}
+#nota[hidden]{display:none}
+#lbs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lbs svg{position:absolute;inset:0;width:100%;height:100%}
+#lbs line{stroke:#e2e8f0;stroke-width:1;opacity:.85}
+#lbs .pt{fill:#fff;stroke:#0b1120;stroke-width:1}
+.lb{position:absolute;transform:translate(0,-50%);z-index:2;padding:1px 6px;font-size:12px;font-weight:700;white-space:nowrap;color:#f8fafc;background:rgba(11,17,32,.78);border:1px solid #475569;border-radius:6px;pointer-events:auto;cursor:pointer}
+.lb.sel{border-color:#fde047;color:#fde047}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;pointer-events:none}
+h2{margin:0 0 2px;font-size:17px}
+.sub{color:#c4b5fd;font-weight:700;font-size:13px}
+.cita{color:#94a3b8;font-size:12px}
+.ficha{margin:8px 0;padding:7px 9px;border:1px solid #475569;border-radius:8px;background:#111c33}
+.ficha b{color:#fde047}
+.clin{margin:8px 0;padding:7px 9px;border:1px solid #f59e0b;border-radius:8px;background:rgba(120,53,15,.35)}
+.clin b{color:#fcd34d}
+.pend{font-size:11.5px;color:#fcd34d;font-weight:700;margin-top:8px}
+.src{opacity:.7;font-size:11px;margin-top:8px}
+#tl{margin:8px 0 4px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#tl2{display:flex;gap:5px;flex-wrap:wrap}
+#tl2 .chip{min-width:32px;padding:3px 8px;font-weight:700}
+#paso{margin:6px 0;padding:7px 9px;border:1px solid #6d28d9;border-radius:8px;background:#1a1533}
+#paso b{color:#ddd6fe;font-size:15px}
+#paso .ci{display:block;margin-top:4px;color:#94a3b8;font-size:12px}
+#ints{margin:6px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#ints .lab{font-size:12px;color:#fcd34d;font-weight:700}
+#lista{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}#lista .lab{font-size:12px;color:#c4b5fd;font-weight:700}#lista .chip{padding:2px 7px;font-size:12px;min-height:26px}
+#chart{display:block;width:100%;height:96px;margin:6px 0 2px;border:1px solid #334155;border-radius:8px;background:#0f172a}
+#chartT{font-size:11.5px;color:#94a3b8}
+#med{margin:6px 0;padding:5px 9px;border:1px solid #334155;border-radius:8px;background:#0f172a;font-size:12.5px}
+#med b{color:#fde047}
+@media (max-width:1000px){
+ #app{flex-direction:column}
+ #stage{flex:0 0 56%;height:56%}
+ #side{flex:1 1 auto;border-left:0;border-top:1px solid #334155}
+}
+@media (max-width:700px){
+ #ttl{display:none}#vw{flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;padding-bottom:2px}#vw button{white-space:nowrap;flex:0 0 auto}.lb{font-size:11px;padding:0 4px}
+ #stage{flex:0 0 50%;height:50%}
+ #side{font-size:13px}
+ button{padding:4px 7px;min-height:30px;font-size:12px}
+ #esc{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nota{font-size:11px}
+}
+#pos{margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pos label{font-size:12px;color:#fcd34d;font-weight:700;flex:1 1 150px}#pos input{width:100%;accent-color:#a78bfa}
+#viaje{margin:6px 0;padding:5px 7px;border:1px dashed #64748b;border-radius:8px;font-size:11.5px;color:#94a3b8;display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center}#viaje i{font-style:normal;opacity:.6}#viaje .vj{cursor:pointer;padding:0 4px;border-radius:5px}#viaje .vj.ya{color:#c4b5fd}#viaje .vj.on{background:#4c1d95;color:#fff;font-weight:700}
+#leg{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#cbd5e1}#leg .lg{display:inline-flex;align-items:center;gap:4px}#leg i{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid #0b1120}
+</style></head><body>
+<div id="app"><div id="stage"><canvas id="c" tabindex="0"></canvas><div id="lbs"><svg></svg></div>
+<div id="top"><h1 id="ttl"></h1><div id="vw" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
+<div id="avisos"><div id="nota" hidden></div><div id="esc"></div></div><div id="load"></div></div><div id="side"></div></div>
+<script src="../lib/three.min.js"></script><script src="../lib/GLTFLoader.js"></script><script src="../lib/DRACOLoader.js"></script>
+<script>
+'use strict';
+const Q=new URLSearchParams(location.search);
+let LANG=Q.get('lang')==='es'||!Q.get('lang')?'es':'en';   // solo español e inglés: pt, fr y de se ven en inglés
+const VMAP={conjunto:1,broncoscopia:2};
+let VIEW=VMAP[Q.get('v')]||Math.min(2,Math.max(1,+Q.get('v')||1));
+if(Q.get('embed'))document.body.classList.add('embed');
+const $=id=>document.getElementById(id);
+const NP={1:4,2:4};
+const SS='SNE pág. PDF ',GS='GRA pág. PDF ',CS='CHI pág. PDF ';
+/* ───── textos (es / en) ───── */
+const T={
+es:{ttl:'Broncoscopia',esc:'Esquema: las mallas son las del atlas por fuera; por dentro el relieve y el color de la mucosa son un dibujo orientativo. Solo se dan las cifras que constan en los libros.',esc2:'Esquema (relieve y color orientativos)',carga:'Cargando las vías aéreas…',
+ pend:'Contenido clínico pendiente de revisión profesional (anatomista, neumólogo o fisioterapeuta). Educativo; no sustituye el diagnóstico.',
+ src:'Mallas: tráquea, bronquios, pulmones y cartílagos del atlas (los anillos traqueales son del modelo HRA v1.4, h27); la luz por dentro está modelada con Blender (tools/neuro/broncoscopia*.py), sin primitivas. SNE = Snell, Anatomía clínica (página del PDF = impresa); GRA = Gray, Anatomía para estudiantes (página del PDF). Lo que no consta en esos libros: «sin confirmar».',
+ lista:'Todas las estructuras',cl:'Clínica',nolab:'Toca un rótulo o una estructura para ver su ficha.',atras:'◀ Atrás',paso:'Paso ▶',play:'↻ Girar',pausa:'⏸ Pausa',avanza:'▶ Avanzar',lento:'Lento',auto:'Recorrido automático',pos:'Posición del broncoscopio',mirar:'Mirar atrás',
+ views:['Vista de conjunto','Broncoscopia'],intl:'Qué le pasa',
+ ints:{nor:'Normal',cuerpo:'Cuerpo extraño inhalado',tumor:'Tumor en la carina'},
+ notas:{1:'Atlas por fuera: el foco está en el tramo del paso. Arrastra para girar; rueda o pellizco para acercar.',2:'Primer plano: dentro de la luz. Mapa: las vías del atlas y el recorrido (línea amarilla). Arrastra para mirar; rueda o control para avanzar.'},
+ leg:{1:[['#e8b4ae','tráquea'],['#a8cfe4','anillos de cartílago'],['#e08f86','bronquios principales'],['#d9a09a','bronquios lobares'],['#e7b5b0','pulmones']]},
+ pasos:{
+ 1:[['Tráquea y anillos','La tráquea es un tubo flexible que va desde el nivel de CVI hasta TIV/V, donde se bifurca (GRA 198); en el adulto mide unos 11,25 cm de largo y 2,5 cm de diámetro (SNE 412). La mantienen abierta anillos de cartílago hialino con forma de U o de C, abiertos por detrás, y el músculo traqueal (músculo liso) une sus extremos posteriores (SNE 413; GRA 198); la discontinuidad posterior permite que el esófago se expanda hacia la tráquea al deglutir (SNE 413). Los anillos del dibujo son el modelo HRA v1.4 (cartílagos traqueales). El número de anillos: sin confirmar.',SS+'412, 413; '+GS+'198'],
+    ['Carina y bronquios principales','La tráquea se bifurca por detrás del arco de la aorta en los bronquios principales derecho e izquierdo; la carina es un surco pequeño en el extremo inferior de esa unión que separa sus aberturas (SNE 420). La bifurcación queda a la altura del ángulo del esternón (T4–T5), sube una vértebra en la espiración y puede bajar hasta T6 en la inspiración (SNE 412). El bronquio principal derecho es más ancho, más corto (cerca de 2,5 cm) y más vertical; el izquierdo, más estrecho, más largo (cerca de 5 cm) y más horizontal, pasa bajo el arco de la aorta y por delante del esófago (SNE 421).',SS+'412, 420, 421'],
+    ['Pulmón derecho: bronquios lobares','Antes de entrar en el hilio del pulmón derecho, el bronquio principal da el bronquio lobar superior; al entrar en el hilio se divide en los lobares medio e inferior (SNE 421). Los lobares se dividen en bronquios segmentarios, que llevan el aire a los segmentos broncopulmonares (GRA 198–199, figura 3.43B). El nombre «bronquio intermedio» es del atlas: sin confirmar en estos libros.',SS+'421; '+GS+'198–199'],
+    ['Pulmón izquierdo: bronquios lobares','Al entrar en el hilio del pulmón izquierdo, el bronquio principal se divide en los bronquios lobares superior e inferior (SNE 421). Cada bronquio principal lleva aire a un pulmón entero (SNE 421), y los lobares se dividen en segmentarios (GRA 198–199, figura 3.43B).',SS+'421; '+GS+'198–199']],
+ 2:[['Tráquea por dentro','La broncoscopia permite explorar el interior de la tráquea, la bifurcación, la carina y los bronquios principales, y con experiencia los bronquios lobares y el comienzo de los primeros segmentarios; sirve también para biopsias y para extraer cuerpos extraños (SNE 421). El broncoscopio entra por la nariz, pasa a la orofaringe y, con un control direccional, entre las cuerdas vocales hasta la tráquea (GRA 204). Los anillos de cartílago hialino en U mantienen abierta la tráquea y el músculo liso une sus extremos posteriores (SNE 413; GRA 198); el aspecto de los anillos y la superficie de la pared posterior vistos por dentro: sin confirmar. El color, los vasos de la mucosa y el relieve exacto: esquema, sin confirmar en estos libros.',SS+'413, 421; '+GS+'198, 204'],
+    ['La carina','Al llegar a la bifurcación se ve el surco de la carina en el centro y la abertura del bronquio principal derecho, que es una continuación más directa de la tráquea (SNE 420, figura 5-15A); abajo y a los lados se abren los dos bronquios principales. Un tumor en la carina es un hallazgo de la broncoscopia (GRA 204, figura 3.48B); pulsa «Tumor en la carina».',SS+'420; '+GS+'204'],
+    ['Bronquio principal derecho','El bronquio principal derecho es más ancho y vertical que el izquierdo (SNE 421). Antes del hilio da el bronquio lobar superior (a un lado de la luz) y sigue hacia el lobar medio y el inferior (SNE 421). El tramo que se recorre llega hasta el bronquio intermedio del atlas, donde nacen los lobares medio e inferior. Pulsa «Cuerpo extraño inhalado» para ver dónde suele quedar.',SS+'421'],
+    ['Bronquio principal izquierdo','El bronquio principal izquierdo es más estrecho, largo y horizontal (SNE 421). La figura 5-15B de SNE 420 muestra por dentro las aberturas del bronquio lobar superior izquierdo y su división y la del bronquio lobar inferior izquierdo; en el dibujo se ven las dos aberturas al final del recorrido.',SS+'420, 421']]},
+ fi:{
+  tra:['Tráquea','Tubo flexible de CVI a TIV/V (GRA pág. PDF 198); unos 11,25 cm de largo y 2,5 cm de diámetro en el adulto (SNE pág. PDF 412). Es la malla del atlas.'],
+  cart:['Anillos de cartílago traqueal','Anillos de cartílago hialino en forma de U que mantienen abierta la tráquea (SNE pág. PDF 413), en forma de C con la parte abierta detrás (GRA pág. PDF 198). Modelo HRA v1.4. Cuántos son: sin confirmar.'],
+  cri:['Cartílago cricoides','Cartílago de la laringe del atlas, como referencia: la tráquea empieza debajo, a nivel de C6 (SNE pág. PDF 411–412).'],
+  tir:['Cartílago tiroides','Cartílago de la laringe del atlas, solo como referencia; su papel en este esquema: sin confirmar.'],
+  car:['Carina','Surco pequeño en el extremo inferior de la unión de la tráquea y los bronquios principales, que separa las aberturas de los bronquios (SNE pág. PDF 420). En el dibujo se ve como una cresta entre las dos aberturas; su forma exacta: esquema, sin confirmar.'],
+  bpd:['Bronquio principal derecho','Más ancho, más corto (cerca de 2,5 cm) y más vertical que el izquierdo (SNE pág. PDF 421); los cuerpos extraños inhalados tienden a alojarse en él (GRA pág. PDF 198).'],
+  bpi:['Bronquio principal izquierdo','Más estrecho, más largo (cerca de 5 cm) y más horizontal; pasa bajo el arco de la aorta y por delante del esófago (SNE pág. PDF 421).'],
+  lsd:['Bronquio lobar superior derecho','Nace del bronquio principal derecho antes de entrar en el hilio (SNE pág. PDF 421).'],
+  int:['Bronquio intermedio','Nombre de la malla del atlas: el tramo del principal derecho tras el lobar superior, del que nacen el medio y el inferior (SNE pág. PDF 421 lo describe sin nombrarlo: sin confirmar el nombre).'],
+  lmd:['Bronquio lobar medio','Nace al entrar en el hilio derecho, junto con el inferior (SNE pág. PDF 421).'],
+  lid:['Bronquio lobar inferior derecho','Los objetos pequeños inhalados suelen detenerse en él (SNE pág. PDF 421).'],
+  seg:['Bronquios segmentarios','Los bronquios lobares se dividen en segmentarios, que abastecen los segmentos broncopulmonares (GRA pág. PDF 198–199, figura 3.43B); la broncoscopia llega al comienzo de los primeros (SNE pág. PDF 421). Mallas del atlas.'],
+  pul:['Pulmón (lóbulos)','Mallas de los lóbulos del atlas, translúcidas, para situar los bronquios; cada bronquio principal lleva el aire a un pulmón entero (SNE pág. PDF 421).'],
+  lsi:['Bronquio lobar superior izquierdo','Uno de los dos bronquios lobares en que se divide el principal izquierdo al entrar en el hilio (SNE pág. PDF 421).'],
+  lii:['Bronquio lobar inferior izquierdo','El otro bronquio lobar del pulmón izquierdo (SNE pág. PDF 421).'],
+  anillos:['Anillos de cartílago','Anillos de cartílago hialino en U que mantienen abierta la tráquea; el músculo liso une sus extremos posteriores (SNE pág. PDF 413). Su aspecto visto por dentro, la superficie de la pared posterior y el número de anillos: sin confirmar.'],
+  membrana:['Pared posterior (músculo traqueal)','La pared posterior es mayormente de músculo liso (GRA pág. PDF 198) y el músculo traqueal une los extremos libres de los cartílagos (SNE pág. PDF 413). Los pliegues longitudinales y los vasos del dibujo: esquema, sin confirmar.'],
+  luz:['Luz de la tráquea','Se sigue la luz hacia abajo hasta la carina. Los nervios simpáticos inervan el músculo traqueal; el vago y el laríngeo recurrente llevan la sensibilidad (SNE pág. PDF 420).'],
+  obd:['Abertura del bronquio principal derecho','Es una continuación más directa de la tráquea (SNE pág. PDF 420, figura 5-15A).'],
+  obi:['Abertura del bronquio principal izquierdo','Más estrecho y más horizontal que el derecho (SNE pág. PDF 421).'],
+  tumor:['Tumor en la carina','En la broncoscopia se pueden ver lesiones endobronquiales, como un tumor en la carina (GRA pág. PDF 204, figura 3.48B). La forma del tumor del dibujo: esquema, sin confirmar.'],
+  obd3:['Luz del bronquio principal derecho','Más ancho y vertical que el izquierdo (SNE pág. PDF 421).'],
+  lobsup:['Abertura lobar superior derecho','Sale antes del hilio (SNE pág. PDF 421).'],
+  cuerpo:['Cuerpo extraño','Un cuerpo extraño inhalado; en el dibujo, un cacahuete (ejemplo ilustrativo) dentro de la luz del bronquio principal DERECHO. Los grandes suelen alojarse en el bronquio principal derecho y los pequeños, en el lobar inferior derecho (SNE pág. PDF 421). La forma del objeto: esquema.'],
+  obi4:['Luz del bronquio principal izquierdo','Más estrecho, largo y horizontal (SNE pág. PDF 421).'],
+  lobsupi:['Abertura lobar superior izquierdo','SNE pág. PDF 420, figura 5-15B: se ve la abertura del lobar superior izquierdo y su división.'],
+  lobinfi:['Abertura lobar inferior izquierdo','SNE pág. PDF 420, figura 5-15B: bronquio del lóbulo inferior izquierdo.']},
+ int:{
+  cuerpo:['Cuerpo extraño inhalado','La inhalación de cuerpos extraños hacia las vías respiratorias inferiores es frecuente, sobre todo en niños. Como el bronquio principal derecho es más ancho y vertical y continúa más directamente la tráquea, los cuerpos extraños suelen entrar en él y no en el izquierdo; desde allí pasan a los bronquios lobares medio o inferior: los objetos grandes suelen alojarse en el principal derecho y los pequeños en el lobar inferior derecho (SNE pág. PDF 421; GRA pág. PDF 198). La broncoscopia permite extraerlos (SNE pág. PDF 421). En el dibujo, el cuerpo extraño es un cacahuete (ejemplo ilustrativo) dentro de la luz del bronquio principal derecho; su tamaño y su forma: esquema.'],
+  tumor:['Tumor en la carina','En pacientes con lesiones endobronquiales se puede hacer un estudio broncoscópico de la tráquea y de los bronquios principales, con pequeñas biopsias; la figura 3.48B de GRA muestra la bifurcación con un tumor en la carina (GRA pág. PDF 204). La broncoscopia permite también tomar biopsias de las mucosas (SNE pág. PDF 421). El aspecto del tumor del dibujo: esquema, sin confirmar.']},
+ clin:{1:['Vía aérea y broncoscopia','En la vista de conjunto se ve por qué el bronquio principal derecho es la vía más directa. En «Broncoscopia» hay dos variantes: cuerpo extraño y tumor en la carina.'],2:['Exploración con broncoscopio','Elige una variante de «Qué le pasa»: cuerpo extraño inhalado (paso 3) o tumor en la carina (paso 2).']}},
+en:{ttl:'Bronchoscopy',esc:'Diagram: the meshes are the atlas ones from outside; from inside the relief and colour of the mucosa are an illustrative drawing. Only figures found in the books are given.',esc2:'Diagram (relief and colour illustrative)',carga:'Loading the airways…',
+ pend:'Clinical content pending professional review (anatomist, pulmonologist or physiotherapist). Educational; it does not replace diagnosis.',
+ src:'Meshes: trachea, bronchi, lungs and cartilages from the atlas (the tracheal rings are from the HRA v1.4 model, h27); the lumen seen from inside is modelled with Blender (tools/neuro/broncoscopia*.py), no primitives. SNE = Snell, Clinical Anatomy (PDF page = printed); GRA = Gray, Anatomy for Students (PDF page). What is not in those books: “unconfirmed”.',
+ lista:'All structures',cl:'Clinical',nolab:'Tap a label or a structure to see its card.',atras:'◀ Back',paso:'Step ▶',play:'↻ Rotate',pausa:'⏸ Pause',avanza:'▶ Advance',lento:'Slow',auto:'Automatic tour',pos:'Bronchoscope position',mirar:'Look back',
+ views:['Overview','Bronchoscopy'],intl:'What happens',
+ ints:{nor:'Normal',cuerpo:'Inhaled foreign body',tumor:'Tumour at the carina'},
+ notas:{1:'Atlas from outside: the focus is on the segment of the step. Drag to rotate; wheel or pinch to zoom.',2:'Main view: inside the lumen. Map: the atlas airways and the route (yellow line). Drag to look around; wheel or slider to advance.'},
+ leg:{1:[['#e8b4ae','trachea'],['#a8cfe4','cartilage rings'],['#e08f86','main bronchi'],['#d9a09a','lobar bronchi'],['#e7b5b0','lungs']]},
+ pasos:{
+ 1:[['Trachea and rings','The trachea is a flexible tube running from the level of CVI to TIV/V, where it divides (GRA PDF p. 198); in adults it is about 11.25 cm long and 2.5 cm in diameter (SNE PDF p. 412). It is held open by U- or C-shaped hyaline cartilage rings, open behind, and the tracheal muscle (smooth muscle) joins their free posterior ends (SNE PDF p. 413; GRA PDF p. 198); the posterior gap lets the oesophagus expand into the trachea when swallowing (SNE PDF p. 413). The rings in the drawing are the HRA v1.4 model (tracheal cartilages). The number of rings: unconfirmed.','SNE PDF p. 412, 413; GRA PDF p. 198'],
+    ['Carina and main bronchi','The trachea divides behind the aortic arch into the right and left main bronchi; the carina is a small ridge at the lower end of that junction that separates their openings (SNE PDF p. 420). The bifurcation lies at the sternal angle (T4–T5), rises one vertebral level on expiration and may descend to T6 on inspiration (SNE PDF p. 412). The right main bronchus is wider, shorter (about 2.5 cm) and more vertical; the left is narrower, longer (about 5 cm) and more horizontal, and passes below the aortic arch and in front of the oesophagus (SNE PDF p. 421).','SNE PDF p. 412, 420, 421'],
+    ['Right lung: lobar bronchi','Before entering the hilum of the right lung the main bronchus gives off the superior lobar bronchus; on entering the hilum it divides into the middle and inferior lobar bronchi (SNE PDF p. 421). The lobar bronchi divide into segmental bronchi, which carry air to the bronchopulmonary segments (GRA PDF p. 198–199, figure 3.43B). The name “intermediate bronchus” comes from the atlas: unconfirmed in these books.','SNE PDF p. 421; GRA PDF p. 198–199'],
+    ['Left lung: lobar bronchi','On entering the hilum of the left lung the main bronchus divides into the superior and inferior lobar bronchi (SNE PDF p. 421). Each main bronchus supplies air to a whole lung (SNE PDF p. 421), and the lobar bronchi divide into segmental ones (GRA PDF p. 198–199, figure 3.43B).','SNE PDF p. 421; GRA PDF p. 198–199']],
+ 2:[['Trachea from inside','Bronchoscopy lets you examine the inside of the trachea, the bifurcation, the carina and the main bronchi, and with experience the lobar bronchi and the start of the first segmental ones; it also allows biopsies and removal of foreign bodies (SNE PDF p. 421). The bronchoscope enters through the nose, passes into the oropharynx and, with a directional control, between the vocal cords into the trachea (GRA PDF p. 204). The hyaline cartilage rings (U-shaped) keep the trachea open and smooth muscle joins their posterior ends (SNE PDF p. 413; GRA PDF p. 198); how the rings look and the surface of the posterior wall seen from inside: unconfirmed. The exact colour, the mucosal vessels and the relief: diagram, unconfirmed in these books.','SNE PDF p. 413, 421; GRA PDF p. 198, 204'],
+    ['The carina','At the bifurcation you see the groove of the carina in the centre and the opening of the right main bronchus, which is a more direct continuation of the trachea (SNE PDF p. 420, figure 5-15A); below and to the sides the two main bronchi open. A tumour at the carina is a bronchoscopy finding (GRA PDF p. 204, figure 3.48B); press “Tumour at the carina”.','SNE PDF p. 420; GRA PDF p. 204'],
+    ['Right main bronchus','The right main bronchus is wider and more vertical than the left (SNE PDF p. 421). Before the hilum it gives off the superior lobar bronchus (to one side of the lumen) and continues towards the middle and inferior lobar bronchi (SNE PDF p. 421). The stretch you travel ends at the atlas’ intermediate bronchus, where the middle and inferior lobar bronchi arise. Press “Inhaled foreign body” to see where it usually lodges.','SNE PDF p. 421'],
+    ['Left main bronchus','The left main bronchus is narrower, longer and more horizontal (SNE PDF p. 421). Figure 5-15B of SNE PDF p. 420 shows from inside the openings of the left superior lobar bronchus and its division and of the left inferior lobar bronchus; in the drawing both openings are seen at the end of the route.','SNE PDF p. 420, 421']]},
+ fi:{
+  tra:['Trachea','Flexible tube from CVI to TIV/V (GRA PDF p. 198); about 11.25 cm long and 2.5 cm in diameter in adults (SNE PDF p. 412). It is the atlas mesh.'],
+  cart:['Tracheal cartilage rings','Hyaline cartilage rings in a U shape that keep the trachea open (SNE PDF p. 413), C-shaped with the opening behind (GRA PDF p. 198). HRA v1.4 model. How many there are: unconfirmed.'],
+  cri:['Cricoid cartilage','Cartilage of the atlas larynx, as a reference: the trachea begins below it, at the level of C6 (SNE PDF p. 411–412).'],
+  tir:['Thyroid cartilage','Cartilage of the atlas larynx, only as a reference; its role in this diagram: unconfirmed.'],
+  car:['Carina','Small ridge at the lower end of the junction of the trachea and the main bronchi, separating the openings of the bronchi (SNE PDF p. 420). In the drawing it is a crest between the two openings; its exact shape: diagram, unconfirmed.'],
+  bpd:['Right main bronchus','Wider, shorter (about 2.5 cm) and more vertical than the left (SNE PDF p. 421); inhaled foreign bodies tend to lodge in it (GRA PDF p. 198).'],
+  bpi:['Left main bronchus','Narrower, longer (about 5 cm) and more horizontal; it passes below the aortic arch and in front of the oesophagus (SNE PDF p. 421).'],
+  lsd:['Right superior lobar bronchus','Arises from the right main bronchus before it enters the hilum (SNE PDF p. 421).'],
+  int:['Intermediate bronchus','Name from the atlas mesh: the part of the right main bronchus after the superior lobar bronchus, from which the middle and inferior ones arise (SNE PDF p. 421 describes it without naming it: the name is unconfirmed).'],
+  lmd:['Middle lobar bronchus','Arises on entering the right hilum, together with the inferior one (SNE PDF p. 421).'],
+  lid:['Right inferior lobar bronchus','Small inhaled objects tend to stop in it (SNE PDF p. 421).'],
+  seg:['Segmental bronchi','The lobar bronchi divide into segmental bronchi, which supply the bronchopulmonary segments (GRA PDF p. 198–199, figure 3.43B); bronchoscopy reaches the start of the first ones (SNE PDF p. 421). Atlas meshes.'],
+  pul:['Lung (lobes)','Meshes of the atlas lobes, translucent, to place the bronchi; each main bronchus supplies air to a whole lung (SNE PDF p. 421).'],
+  lsi:['Left superior lobar bronchus','One of the two lobar bronchi into which the left main bronchus divides on entering the hilum (SNE PDF p. 421).'],
+  lii:['Left inferior lobar bronchus','The other lobar bronchus of the left lung (SNE PDF p. 421).'],
+  anillos:['Cartilage rings','U-shaped hyaline cartilage rings that keep the trachea open; smooth muscle joins their posterior ends (SNE PDF p. 413). How they look from inside, the surface of the posterior wall and the number of rings: unconfirmed.'],
+  membrana:['Posterior wall (tracheal muscle)','The posterior wall is mostly smooth muscle (GRA PDF p. 198) and the tracheal muscle joins the free ends of the cartilages (SNE PDF p. 413). The longitudinal folds and vessels in the drawing: diagram, unconfirmed.'],
+  luz:['Lumen of the trachea','The lumen is followed down to the carina. Sympathetic nerves supply the tracheal muscle; the vagus and the recurrent laryngeal nerve carry sensation (SNE PDF p. 420).'],
+  obd:['Opening of the right main bronchus','It is a more direct continuation of the trachea (SNE PDF p. 420, figure 5-15A).'],
+  obi:['Opening of the left main bronchus','Narrower and more horizontal than the right (SNE PDF p. 421).'],
+  tumor:['Tumour at the carina','Bronchoscopy can show endobronchial lesions, such as a tumour at the carina (GRA PDF p. 204, figure 3.48B). The shape of the tumour in the drawing: diagram, unconfirmed.'],
+  obd3:['Lumen of the right main bronchus','Wider and more vertical than the left (SNE PDF p. 421).'],
+  lobsup:['Right superior lobar opening','It leaves before the hilum (SNE PDF p. 421).'],
+  cuerpo:['Foreign body','An inhaled foreign body; in the drawing, a peanut (an illustrative example) inside the lumen of the RIGHT main bronchus. Large ones tend to lodge in the right main bronchus and small ones in the right inferior lobar bronchus (SNE PDF p. 421). The shape of the object: diagram.'],
+  obi4:['Lumen of the left main bronchus','Narrower, longer and more horizontal (SNE PDF p. 421).'],
+  lobsupi:['Left superior lobar opening','SNE PDF p. 420, figure 5-15B: the opening of the left superior lobar bronchus and its division.'],
+  lobinfi:['Left inferior lobar opening','SNE PDF p. 420, figure 5-15B: bronchus of the left inferior lobe.']},
+ int:{
+  cuerpo:['Inhaled foreign body','Inhalation of foreign bodies into the lower airways is common, especially in children. Because the right main bronchus is wider and more vertical and continues the trachea more directly, foreign bodies tend to enter it and not the left; from there they pass to the middle or inferior lobar bronchi: large objects tend to lodge in the right main bronchus and small ones in the right inferior lobar bronchus (SNE PDF p. 421; GRA PDF p. 198). Bronchoscopy allows their removal (SNE PDF p. 421). In the drawing the foreign body is a peanut (an illustrative example) inside the lumen of the right main bronchus; its size and shape: diagram.'],
+  tumor:['Tumour at the carina','In patients with endobronchial lesions a bronchoscopic study of the trachea and main bronchi can be done, with small biopsies; figure 3.48B of GRA shows the bifurcation with a tumour at the carina (GRA PDF p. 204). Bronchoscopy also allows biopsies of the mucosa (SNE PDF p. 421). The look of the tumour in the drawing: diagram, unconfirmed.']},
+ clin:{1:['Airway and bronchoscopy','The overview shows why the right main bronchus is the more direct route. In “Bronchoscopy” there are two variants: foreign body and tumour at the carina.'],2:['Examination with a bronchoscope','Choose a variant of “What happens”: inhaled foreign body (step 3) or tumour at the carina (step 2).']}}
+};
+
+/* Motor de micro/broncoscopia.html (B10.2). Se inserta en la página por tools/neuro/broncoscopia_montar.js entre los textos y el cierre. */
+const L=()=>T[LANG];
+const INTS={1:['nor'],2:['nor','cuerpo','tumor']};
+/* ───── escena ───── */
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:/[?&]qa\b/.test(location.search)});
+R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.autoClear=false;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.5,6000),cam2=new THREE.PerspectiveCamera(30,1,0.5,6000);
+const hemi=new THREE.HemisphereLight(0xdfe8ff,0x1a1426,0.8);scene.add(hemi);
+const key=new THREE.DirectionalLight(0xfff2e6,0.9);scene.add(key);const rim=new THREE.DirectionalLight(0x93c5fd,0.5);scene.add(rim);
+const head=new THREE.PointLight(0xfff0e0,0,160,1.3);scene.add(head);
+const M={},PM={};let DATA=null,dirty=true,selK=null;
+const ST={mov:false,auto:false,slow:false,w:0,t:0};let STEP=1,INT='nor';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const VCM=()=>new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.5,metalness:0,side:THREE.DoubleSide});
+/* ───── órbita (vista 1) y mirada (vista 2) ───── */
+const orb={th:.1,ph:1.45,r:300,tx:0,ty:0,tz:0},eye={yaw:0,pit:0};
+const P=new Map();let pd=0,moved=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY,e.button]);moved=0;ST.mov=false;});
+cv.addEventListener('pointerup',e=>{if(P.has(e.pointerId)&&P.size===1&&moved<5)pick(e);P.delete(e.pointerId);pd=0;});cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);pd=0;});
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);p[0]=e.clientX;p[1]=e.clientY;
+  if(VIEW===2){eye.yaw=cl(eye.yaw-dx*.006,-2.6,2.6);eye.pit=cl(eye.pit-dy*.006,-1.2,1.2);dirty=true;lbDirty=true;return;}
+  if(P.size>=2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)orb.r*=pd/d;pd=d;}
+  else if(p[2]===2||e.shiftKey){const k=orb.r*.0016;const c=Math.cos(orb.th),s=Math.sin(orb.th);orb.tx-=dx*k*c;orb.tz+=dx*k*s;orb.ty+=dy*k;}
+  else{orb.th-=dx*.008;orb.ph=Math.min(2.9,Math.max(.25,orb.ph-dy*.008));}
+  orb.r=Math.min(4000,Math.max(8,orb.r));tw=null;dirty=true;lbDirty=true;});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(VIEW===2){ST.w=cl(ST.w+(e.deltaY>0?.008:-.008));ST.mov=false;ui(false);dirty=true;lbDirty=true;return;}orb.r=Math.min(4000,Math.max(8,orb.r*Math.exp(e.deltaY*.0012)));tw=null;dirty=true;lbDirty=true;},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const RC=new THREE.Raycaster(),V=new THREE.Vector3(),V2=new THREE.Vector3(),V4=new THREE.Vector3();
+const PKEY_='';let PKEY='';const PSY=[];
+/* ───── rutas del endoscopio (mm del atlas menos E0) ───── */
+const RT={};
+function rutas(){const m=a=>a.map(p=>new THREE.Vector3(p[0],p[1],p[2])),e=DATA.extra.rutas;for(const k of ['e1','e2','e3','e4'])RT[k]=m(e[k]);}
+function samp(rt,f,o){f=cl(f,0,1);const x=f*(rt.length-1),i=Math.min(rt.length-2,Math.floor(x)),t=x-i;return (o||new THREE.Vector3()).copy(rt[i]).lerp(rt[i+1],t);}
+function tang(rt,f,o){const a=samp(rt,Math.max(0,f-.03),V4.clone()),b=samp(rt,Math.min(1,f+.03),V2.clone());return (o||new THREE.Vector3()).copy(b).sub(a).normalize();}
+/* ───── piezas: visibilidad, mapa (capa 2) y foco ───── */
+function pieceVisible(n){const p=PM[n];if(!p||!p.v||!p.v.includes(VIEW))return false;const s=p.s&&p.s[VIEW];if(s&&!s.includes(STEP))return false;if(p.i&&!p.i.includes(INT))return false;return true;}
+const FOC={1:['traquea','cart','ctx'],2:['traquea','cart','bp'],3:['bp','lob','seg'],4:['bp','lob','seg']};
+function aplica(){if(!DATA)return;
+  for(const n in M){const m=M[n],p=PM[n];if(!p)continue;const on=pieceVisible(n);m.visible=on;if(!on)continue;
+    const atlas=/^(a_)/.test(n);m.layers.set(VIEW===2?(atlas?2:1):0);
+    let op=p.op<1?p.op:1;
+    if(VIEW===1&&atlas){const g=p.rol,f=(FOC[STEP]||[]);if(g==='pul')op=STEP>=3?(((STEP===3&&/(sd|md|id)$/.test(n))||(STEP===4&&/(si|ii)$/.test(n)))?.22:.07):.08;else if(!f.includes(g)&&g!=='ctx')op=Math.min(op,.3);}
+    if(VIEW===2&&atlas)op=p.rol==='pul'?0:(p.rol==='cart'?.9:.55);
+    const mt=m.material,tr=op<1;if(mt.transparent!==tr||mt.opacity!==op){mt.transparent=tr;mt.opacity=op;mt.depthWrite=!tr;mt.needsUpdate=true;}
+    m.renderOrder=tr?2:0;}
+  dirty=true;}
+function pose(){}
+function buildParts(){}
+/* ───── encuadre ───── */
+const FIT={1:{1:[-32,32,-50,104,-42,40],2:[-52,62,-76,6,-50,26],3:[-134,12,-150,40,-80,60],4:[-4,134,-150,40,-80,60]}};
+const ANG={1:{1:[.2,1.5],2:[.1,1.45],3:[.25,1.4],4:[-.25,1.4]}};
+let tw=null;
+const isPh=()=>cv.clientWidth<=520;
+function FITB(){return VIEW===1?FIT[1][STEP]:null;}
+function fit(inst){const bx=FITB();if(!bx)return;const cx=(bx[0]+bx[1])/2,cy=(bx[2]+bx[3])/2,cz=(bx[4]+bx[5])/2,aspect=cam.aspect||1.4,lane=isPh()?1.05:1.62;
+  const H=Math.max(bx[3]-bx[2],(bx[1]-bx[0])*lane/aspect)*(isPh()?1.20:1.12),r=H/(2*Math.tan(THREE.MathUtils.degToRad(15)))+(bx[5]-bx[4])*.3;
+  const a=ANG[1][STEP];const goal={tx:cx,ty:cy-(isPh()?(bx[3]-bx[2])*.04:0),tz:cz,r,th:a[0],ph:a[1]};
+  if(inst){Object.assign(orb,goal);tw=null;}else tw={from:Object.assign({},orb),to:goal,t0:performance.now(),d:900};dirty=true;lbDirty=true;}
+function stepTw(now){if(!tw)return;const k=cl((now-tw.t0)/tw.d),e=k*k*(3-2*k);for(const q of ['tx','ty','tz','r','th','ph'])orb[q]=tw.from[q]+(tw.to[q]-tw.from[q])*e;if(k>=1)tw=null;dirty=true;lbDirty=true;}
+/* ───── cámara ───── */
+function camUp(){if(VIEW===2){const rt=RT['e'+STEP];if(!rt)return;const f=ST.w,p=samp(rt,f,new THREE.Vector3()),t=tang(rt,f,new THREE.Vector3());
+    const up=Math.abs(t.y)>.8?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0);const side=new THREE.Vector3().crossVectors(t,up).normalize(),upv=new THREE.Vector3().crossVectors(side,t).normalize();
+    const d=t.clone().multiplyScalar(Math.cos(eye.yaw)*Math.cos(eye.pit)).addScaledVector(side,-Math.sin(eye.yaw)*Math.cos(eye.pit)).addScaledVector(upv,Math.sin(eye.pit)).normalize();
+    cam.up.copy(upv);cam.position.copy(p);cam.lookAt(p.clone().add(d));cam.fov=78;cam.near=.08;cam.far=700;cam.updateProjectionMatrix();head.position.copy(p).addScaledVector(t,.5);return;}
+  cam.fov=30;cam.near=.5;cam.far=6000;cam.up.set(0,1,0);cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);cam.updateProjectionMatrix();}
+
+/* Rótulos, interfaz y bucle de micro/broncoscopia.html (B10.2). */
+/* ───── rótulos: un vértice visible de su propia pieza, sin pisarse ───── */
+let lbDirty=true,LB=[];const svg=document.querySelector('#lbs svg');
+let ROT=[];
+const visM=m=>{for(let o=m;o;o=o.parent){if(!o.visible)return false;}return true;};
+function inRot(q){if(!q.v.includes(VIEW))return false;if(q.s&&!q.s.includes(STEP))return false;if(q.i&&!q.i.includes(INT))return false;if(q.w&&VIEW===2&&(ST.w<q.w[0]||ST.w>q.w[1]))return false;return true;}
+const ESS={'1.1':['tra','cart','cri'],'1.2':['car','bpd','bpi'],'1.3':['bpd','lsd','int','lid'],'1.4':['bpi','lsi','lii'],'2.1':['anillos','membrana','luz'],'2.2':['car','obd','obi','tumor'],'2.3':['obd3','lobsup','cuerpo'],'2.4':['obi4','lobsupi','lobinfi']};
+function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.innerHTML='';
+  const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16+($('nota').hidden?0:$('nota').offsetHeight+4),items=[];
+  cam.updateMatrixWorld();scene.updateMatrixWorld(true);const cp=cam.position;RC.layers.enableAll();
+  const blk=Object.values(M).filter(o=>visM(o)&&!(o.material&&o.material.transparent)&&(VIEW!==2||o.layers.test(cam.layers)));
+  const ess=isPh()?(ESS[VIEW+'.'+STEP]||null):null;const lim0=VIEW===2?W-Math.min(W*.36,300)-12:W;
+  for(const q of ROT){if(!inRot(q)||q.ocu)continue;if(ess&&!ess.includes(q.k))continue;const m=M[q.p];if(!m||!visM(m))continue;
+    if(q.tg){const pt=new THREE.Vector3(...q.tg),dv=pt.clone().sub(cp),dl=dv.length(),fw=new THREE.Vector3();cam.getWorldDirection(fw);if(dl<6||dv.normalize().dot(fw)<.6)continue;
+      const pr=pt.clone().project(cam),sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;if(pr.z>1||sy<topM||sy>H-botM||sx>lim0||sx<10)continue;if(!items.some(x=>x.key===q.k))items.push({sx,sy,key:q.k,piece:q.p,wx:pt.x,wy:pt.y,wz:pt.z});continue;}
+    if(q.scr){RC.layers.enableAll();RC.setFromCamera(new THREE.Vector2(q.scr[0]*2-1,-(q.scr[1]*2-1)),cam);RC.far=1e4;const h=RC.intersectObject(m,false);if(!h.length)continue;const pt=h[0].point,pr=pt.clone().project(cam),sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;
+      if(sy<topM||sy>H-botM||sx>lim0)continue;if(!items.some(x=>x.key===q.k))items.push({sx,sy,key:q.k,piece:q.p,wx:pt.x,wy:pt.y,wz:pt.z});continue;}
+    const pos=m.geometry.attributes.position,n=pos.count,t=new THREE.Vector3(...q.q);m.updateWorldMatrix(true,false);
+    const sc=[],mw=m.matrixWorld;for(let i=0;i<n;i++){V.fromBufferAttribute(pos,i).applyMatrix4(mw);sc.push([V.distanceToSquared(t),i]);}
+    sc.sort((a,b)=>a[0]-b[0]);let best=null;
+    for(let c=0;c<Math.min(500,sc.length)&&!best;c++){const i=sc[c][1];V.fromBufferAttribute(pos,i).applyMatrix4(mw);const d=V.distanceTo(cp);
+      const pr=V.clone().project(cam);if(pr.z>1||Math.abs(pr.x)>.97)continue;const sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;if(sy<topM||sy>H-botM)continue;
+      RC.set(cp,V.clone().sub(cp).normalize());RC.far=d+.01;const h=RC.intersectObjects(blk.filter(o=>o!==m),false);if(h.length&&h[0].distance<d-.35)continue;
+      best={sx,sy,key:q.k,piece:q.p,wx:V.x,wy:V.y,wz:V.z};}
+    if(best&&!items.some(x=>x.key===best.key))items.push(best);}
+  const nm=k=>L().fi[k][0],mid=W/2,lo=topM+10,hi=H-botM-4,$l=$('lbs');
+  const lim=VIEW===2?Math.min(W*.62,W-Math.min(W*.4,300)-18):W;
+  for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.visibility='hidden';$l.appendChild(el);a.el=el;a.w=el.offsetWidth;a.left=a.sx<mid;}
+  const paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,items.length/2+1)));
+  const placeSide=left=>{const arr=items.filter(a=>a.left===left).sort((a,b)=>a.sy-b.sy);const sM=Math.min(W*(isPh()?.27:.34),300),hh=(!left&&VIEW===2)?(isPh()?hi-sM-10:Math.min(hi,H-sM-18)):hi;let last=lo-paso;for(const a of arr){a.ly=Math.max(a.sy,last+paso);last=a.ly;}
+    for(let i=arr.length-1;i>=0;i--){const lm=i===arr.length-1?hh:arr[i+1].ly-paso;if(arr[i].ly>lm)arr[i].ly=lm;}};
+  const ex_=a=>a.left?6+a.w:W-6-a.w;
+  const sg=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const cruza=(a,b)=>{if(a.left!==b.left)return 0;const A1=[a.sx,a.sy],A2=[ex_(a),a.ly],B1=[b.sx,b.sy],B2=[ex_(b),b.ly];return sg(A1,A2,B1)*sg(A1,A2,B2)<0&&sg(B1,B2,A1)*sg(B1,B2,A2)<0?1:0;};
+  const total=()=>{let n=0;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)n+=cruza(items[i],items[j]);return n;};
+  const swapOpt=()=>{let tot=total();for(let it=0;it<20&&tot>0;it++){let imp=false;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){if(items[i].left!==items[j].left)continue;const a=items[i],b=items[j],t=a.ly;a.ly=b.ly;b.ly=t;const n=total();if(n<tot){tot=n;imp=true;}else{b.ly=a.ly;a.ly=t;}}if(!imp)break;}return tot;};
+  const evalCfg=()=>{placeSide(true);placeSide(false);return swapOpt();};
+  let best0=evalCfg();
+  for(let it=0;it<4&&best0>0;it++){let imp=false;for(const a of items){const lefts=items.map(x=>x.left);a.left=!a.left;const n=evalCfg();if(n<best0){best0=n;imp=true;}else{items.forEach((x,i)=>x.left=lefts[i]);evalCfg();}}if(!imp)break;}
+  window.__cruces=best0;
+  for(const a of items){const el=a.el,x=a.left?6:W-6-a.w;el.style.visibility='';el.style.top=a.ly+'px';el.style.left=x+'px';
+    el.onclick=()=>select(a.key);LB.push({el,a});
+    const e2=a.left?x+a.w:x,ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',a.sx);ln.setAttribute('y1',a.sy);ln.setAttribute('x2',e2);ln.setAttribute('y2',a.ly);svg.appendChild(ln);
+    const ci=document.createElementNS('http://www.w3.org/2000/svg','circle');ci.setAttribute('cx',a.sx);ci.setAttribute('cy',a.sy);ci.setAttribute('r',3);ci.setAttribute('class','pt');svg.appendChild(ci);}
+  window.__lb=LB.map(l=>({k:l.a.key,pieza:l.a.piece,sx:l.a.sx,sy:l.a.sy,wx:l.a.wx,wy:l.a.wy,wz:l.a.wz,x:l.el.offsetLeft,y:l.el.offsetTop,w:l.el.offsetWidth,h:l.el.offsetHeight}));}
+function pick(e){const r=cv.getBoundingClientRect();RC.layers.enableAll();RC.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);
+  const ms=Object.values(M).filter(o=>visM(o)&&(VIEW!==2||o.layers.test(cam.layers)));RC.far=1e4;const h=RC.intersectObjects(ms,false);if(!h.length)return;
+  const nomb=h[0].object.name;const q=ROT.find(q=>q.p===nomb&&inRot(q));if(q)select(q.k);}
+/* ───── interfaz ───── */
+function select(k){selK=k;ui(false);lbDirty=true;}
+const NPV=()=>T.es.pasos[VIEW].length;
+function ui(full=true){document.documentElement.lang=LANG;const t=L();$('ttl').textContent=t.ttl;$('esc').textContent=innerWidth<=700?t.esc2:t.esc;$('load').textContent=DATA?'':t.carga;
+  const nt=$('nota');nt.hidden=false;nt.textContent=t.notas[VIEW];
+  const vw=$('vw');vw.innerHTML='';t.views.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',i+1===VIEW);if(i+1===VIEW)b.className='on';b.onclick=()=>setView(i+1);vw.append(b);});
+  const np=NPV(),k=STEP,ps=t.pasos[VIEW][k-1];
+  let s='<h2>'+t.views[VIEW-1]+'</h2><div class="sub">'+ps[0]+'</div>';
+  s+='<div id="tl"><button id="bAt" type="button">'+t.atras+'</button><button id="bPa" type="button">'+t.paso+'</button><button id="bPl" type="button" class="'+(ST.mov?'on':'')+'">'+(ST.mov?t.pausa:(VIEW===2?t.avanza:t.play))+'</button><button id="bLe" type="button" class="'+(ST.slow?'on':'')+'" aria-pressed="'+ST.slow+'">'+t.lento+'</button><button id="bAu" type="button" class="'+(ST.auto?'on':'')+'" aria-pressed="'+ST.auto+'">'+t.auto+'</button></div>';
+  if(VIEW===2)s+='<div id="pos"><label>'+t.pos+' <input id="rng" type="range" min="0" max="1000" value="'+Math.round(ST.w*1000)+'"></label><button id="bMi" type="button">'+t.mirar+'</button></div>';
+  s+='<div id="tl2">'+Array.from({length:np},(_,i)=>'<button type="button" class="chip'+(i+1===k?' on':'')+'" data-k="'+(i+1)+'" aria-label="'+t.pasos[VIEW][i][0]+'">'+(i+1)+'</button>').join('')+'</div>';
+  
+  let sp='<div id="paso"><b>'+k+'/'+np+' · '+ps[0]+'</b><br>'+ps[1]+'<span class="ci">'+ps[2]+'</span></div>';
+  if(INTS[VIEW].length>1)sp+='<div id="ints"><span class="lab">'+t.intl+':</span>'+INTS[VIEW].map(i=>'<button type="button" data-i="'+i+'" class="'+(INT===i?'on':'')+'">'+t.ints[i]+'</button>').join('')+'</div>';
+  const leg=t.leg[VIEW];
+  const sc=leg?'<div id="leg">'+leg.map(x=>'<span class="lg"><i style="background:'+x[0]+'"></i>'+x[1]+'</span>').join('')+'</div>':'';
+  s+=isPh()?sc+sp:sp+sc;
+  if(DATA&&isPh()){const ls=ROT.filter(q=>inRot(q)&&M[q.p]&&visM(M[q.p]));const seen=new Set();s+='<div id="lista"><span class="lab">'+t.lista+':</span> '+ls.filter(q=>!seen.has(q.k)&&seen.add(q.k)).map(q=>'<button type="button" data-k="'+q.k+'" class="chip'+(selK===q.k?' on':'')+'">'+t.fi[q.k][0]+'</button>').join(' ')+'</div>';}
+  if(selK&&t.fi[selK]){const f=t.fi[selK];s+='<div class="ficha"><b>'+f[0]+'</b><br>'+f[1]+'</div>';}else s+='<div class="cita">'+t.nolab+'</div>';
+  const c=INT!=='nor'&&t.int[INT]?t.int[INT]:t.clin[VIEW];s+='<div class="clin" id="clin"><b>'+t.cl+' · '+c[0]+'</b><br>'+c[1]+'</div><div class="pend">'+t.pend+'</div><div class="src">'+t.esc+' '+t.src+'</div>';
+  $('side').innerHTML=s;
+  $('bAt').onclick=()=>goStep(k-1);$('bPa').onclick=()=>goStep(k+1);$('bPl').onclick=()=>{ST.mov=!ST.mov;ui(false);};
+  $('bLe').onclick=()=>{ST.slow=!ST.slow;ui(false);};$('bAu').onclick=()=>{ST.auto=!ST.auto;ST.next=performance.now()+7000;ui(false);};
+  if($('rng'))$('rng').oninput=e=>{ST.w=+e.target.value/1000;ST.mov=false;dirty=true;lbDirty=true;};if($('bMi'))$('bMi').onclick=()=>{eye.yaw=Math.abs(eye.yaw)>1.5?0:Math.PI;eye.pit=0;dirty=true;lbDirty=true;};
+  document.querySelectorAll('#tl2 .chip').forEach(b=>b.onclick=()=>goStep(+b.dataset.k));document.querySelectorAll('#lista .chip').forEach(b=>b.onclick=()=>select(b.dataset.k));
+  document.querySelectorAll('#ints [data-i]').forEach(b=>b.onclick=()=>setInt(b.dataset.i));document.querySelectorAll('#viaje .vj').forEach(b=>b.onclick=()=>goStep(+b.dataset.k));
+  $('bAt').disabled=k<=1;$('bPa').disabled=k>=np;dirty=true;}
+function goStep(k){k=cl(k,1,NPV());STEP=k;ST.w=VIEW===2?(k===1?.02:k===2?.35:.02):0;eye.yaw=0;eye.pit=0;PKEY='';aplica();fit();ui(false);lbDirty=true;}
+function setInt(i){INT=i;if(i==='cuerpo'){VIEW=2;STEP=3;ST.w=.02;}if(i==='tumor'){VIEW=2;STEP=2;ST.w=.35;}if(i==='nor'&&false){}PKEY='';aplica();fit(true);ui();lbDirty=true;}
+function setView(v){VIEW=v;STEP=1;selK=null;INT='nor';ST.w=v===2?.02:0;ST.mov=v===2;ST.auto=false;eye.yaw=0;eye.pit=0;PKEY='';hemi.intensity=v===2?.32:.8;head.intensity=v===2?.95:0;scene.fog=v===2?new THREE.FogExp2(0x1f0808,.018):null;aplica();fit(true);ui();lbDirty=true;}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(DATA)fit(true);lbDirty=true;dirty=true;}
+addEventListener('resize',size);
+/* ───── mapa (vista 2): el órgano del atlas con la posición del endoscopio ───── */
+const MAPB={1:[-80,95,-150,72,-70,40],2:[-80,95,-150,72,-70,40],3:[-80,95,-150,72,-70,40],4:[-80,95,-150,72,-70,40]};
+let mapLine=null,mapDot=null;
+function mapObj(){if(mapLine)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(300),3));mapLine=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xfde047}));mapLine.frustumCulled=false;mapLine.layers.set(2);scene.add(mapLine);
+  const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3),3));mapDot=new THREE.Points(g2,new THREE.PointsMaterial({color:0xef4444,size:9,sizeAttenuation:false}));mapDot.frustumCulled=false;mapDot.layers.set(2);scene.add(mapDot);}
+function mapUpdate(){mapObj();const rt=RT['e'+STEP];const on=VIEW===2&&rt;mapLine.visible=!!on;mapDot.visible=!!on;if(!on)return;const a=mapLine.geometry.attributes.position;let n=0;for(let i=0;i<rt.length&&n<100;i+=Math.max(1,Math.floor(rt.length/90))){a.setXYZ(n++,rt[i].x,rt[i].y,rt[i].z);}
+  while(n<100)a.setXYZ(n++,rt[rt.length-1].x,rt[rt.length-1].y,rt[rt.length-1].z);a.needsUpdate=true;mapLine.geometry.setDrawRange(0,n);const p=samp(rt,ST.w,V4);mapDot.geometry.attributes.position.setXYZ(0,p.x,p.y,p.z);mapDot.geometry.attributes.position.needsUpdate=true;}
+function drawMap(){const W=cv.clientWidth,H=cv.clientHeight,s=Math.round(Math.min(W*(isPh()?.27:.34),300));const x=W-s-8,y=isPh()?$('esc').offsetHeight+($('nota').hidden?0:$('nota').offsetHeight+4)+16:8;
+  window.__mapa={x,y:H-y-s,w:s,h:s};const b=MAPB[STEP],cx=(b[0]+b[1])/2,cy=(b[2]+b[3])/2,cz=(b[4]+b[5])/2,r=Math.max(b[3]-b[2],b[1]-b[0])/(2*Math.tan(THREE.MathUtils.degToRad(15)))*1.15+(b[5]-b[4])*.3;
+  cam2.aspect=1;cam2.position.set(cx,cy,cz+r);cam2.up.set(0,1,0);cam2.lookAt(cx,cy,cz);cam2.updateProjectionMatrix();cam2.layers.set(2);
+  R.setScissorTest(true);R.setViewport(x,y,s,s);R.setScissor(x,y,s,s);R.clearDepth();const old=scene.fog;scene.fog=null;R.setClearColor(0x0b1120,.88);R.clear(true,true,false);R.setClearColor(0x000000,0);R.render(scene,cam2);scene.fog=old;R.setScissorTest(false);R.setViewport(0,0,W,H);}
+/* ───── bucle ───── */
+let last=performance.now(),lt=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(window.__broFix!==undefined){ST.w=window.__broFix;ST.mov=false;}
+  if(DATA&&ST.mov){if(VIEW===2){ST.w+=dt/(ST.slow?36:14);if(ST.w>1){ST.w=0;if(ST.auto&&STEP<NPV())goStep(STEP+1);}lbDirty=true;}else orb.th+=dt*(ST.slow?.1:.25);dirty=true;lbDirty=true;}
+  if(ST.auto&&!ST.mov&&DATA&&now>ST.next){if(STEP>=NPV())ST.auto=false;else goStep(STEP+1);ST.next=now+7000;ui(false);}
+  stepTw(now);camUp();
+  if(lbDirty&&DATA&&now-lt>(VIEW===2?260:120)&&!P.size){lt=now;layoutLabels();dirty=true;}
+  
+  if(DATA&&VIEW===2)dirty=true;
+  if(!dirty)return;dirty=false;
+  key.position.copy(cam.position).add(V.set(orb.r*.4,orb.r*.7,orb.r*.2));rim.position.set(-cam.position.x*.6,cam.position.y*.3,-cam.position.z);
+  R.toneMappingExposure=VIEW===2?.78:1.0;cam.layers.set(0);cam.layers.enable(1);R.setViewport(0,0,cv.clientWidth,cv.clientHeight);R.clear();
+  if(VIEW===2)mapUpdate();R.render(scene,cam);if(VIEW===2){drawMap();}}
+addEventListener('message',e=>{const d=e.data||{};if(d.broncoscopia==='lang'){LANG=d.lang==='es'?'es':'en';ui();lbDirty=true;}if(d.broncoscopia==='view'&&d.v>=1&&d.v<=2)setView(+d.v);if(d.broncoscopia==='step'&&d.s>=1)goStep(+d.s);if(d.broncoscopia==='int')setInt(d.i);});
+hemi.layers.enable(2);key.layers.enable(2);rim.layers.enable(2);
+size();ui();requestAnimationFrame(frame);
+const dl=new THREE.DRACOLoader();dl.setDecoderPath('../draco/');const gl=new THREE.GLTFLoader();gl.setDRACOLoader(dl);
+fetch('broncoscopia.json').then(r=>r.json()).then(j=>{DATA=j;Object.assign(PM,j.piezas);ROT=j.rot;rutas();
+ gl.load('broncoscopia.glb',g=>{
+  g.scene.traverse(o=>{if(!o.isMesh)return;const p=PM[o.name];if(!p)return;
+   o.geometry.computeVertexNormals();const mt=VCM();mt.roughness=/^l_/.test(o.name)?.34:.55;
+   const m=new THREE.Mesh(o.geometry,mt);m.name=o.name;m.userData.p=p;
+   if(p.op<1){mt.transparent=true;mt.opacity=p.op;mt.depthWrite=false;}M[o.name]=m;scene.add(m);});
+  const vs=Q.get('s'),vi=Q.get('i');if(vi&&(vi==='cuerpo'||vi==='tumor')){INT=vi;VIEW=2;}if(vs)STEP=cl(+vs,1,NPV());if(VIEW===2)ST.w=.02;hemi.intensity=VIEW===2?.32:.8;head.intensity=VIEW===2?.95:0;if(VIEW===2)scene.fog=new THREE.FogExp2(0x1f0808,.018);
+  aplica();fit(true);ui();lbDirty=true;window.__bro={M,PM,orb,eye,ST,cam,scene,R,RT,get STEP(){return STEP;},get VIEW(){return VIEW;},get INT(){return INT;},setView,goStep,setInt,select,fit(){fit(true);},redraw(){dirty=true;lbDirty=true;},get DATA(){return DATA;}};
+ },undefined,e=>{console.error(e);$('load').textContent='Error';});});
+</script></body></html>

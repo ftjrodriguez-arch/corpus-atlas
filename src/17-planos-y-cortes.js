@@ -386,16 +386,18 @@ function capUpdate(cam){if(!CAP.on||!clipArr.length||!meshes.length){if(CAP_U.va
 function capRow(D,o,it){const m=it.m,u=m.userData,mt=m.material,g=m.geometry,c=u.c.en,I=it.I,at=ATLAS_U.value>.5;let kind=CAP_KIND[it.b];if(kind===undefined)kind=7;const fc=it.b==='muscular'&&FIBROC.test(c);if(fc)kind=2;else if(it.ct)kind=9;else
   if(it.b==='oseo'){if(/^Sinus of/i.test(c))kind=10;else if(/cartilage/i.test(c))kind=9;else if(/tooth|incisor|canine|premolar|molar/i.test(c))kind=7;}
   else if(it.b==='nervioso_central'&&LCR.test(c))kind=11;
+  else if(u.medp)kind=2;/* B11.7: piezas de la médula por niveles: color propio de cada tracto en el corte */
   else if(it.b==='arterial'&&/atrium|ventric|auricle|leaflet|valve|papillary|septum|chordae|heart|myocard|pericard/i.test(c))kind=7;
   const T=/^(ag|sq|lv)/.test(u.state||''),vt=g.attributes.vtint;_cC.copy(mt.color);
-  if(vt&&vt.array&&!T){const a=vt.array,n=vt.count,st=Math.max(1,n/12|0);let r=0,gg=0,b=0,w=0,k=0;for(let i=0;i<n;i+=st){r+=a[i*4];gg+=a[i*4+1];b+=a[i*4+2];w+=a[i*4+3];k++;}w/=k*255;
+  if(vt&&vt.array&&!T&&!u.medp){const a=vt.array,n=vt.count,st=Math.max(1,n/12|0);let r=0,gg=0,b=0,w=0,k=0;for(let i=0;i<n;i+=st){r+=a[i*4];gg+=a[i*4+1];b+=a[i*4+2];w+=a[i*4+3];k++;}w/=k*255;
     if(kind===1&&at){const tv=(r+gg+b)/(k*765);_cC.setRGB(.30,.040,.026).multiplyScalar(.8+.38*tv+.12);}
     else if(w>0){const f=x=>Math.pow(x/(k*255),2.2);_cC.r+=(f(r)-_cC.r)*w;_cC.g+=(f(gg)-_cC.g)*w;_cC.b+=(f(b)-_cC.b)*w;}}
+  if(u.medG)_cC.copy(MED_GC);/* B11.7: tramo lesionado de una vía de la médula: gris también en la tapa */
   if(at){if(kind===3){_cC.r*=.82;_cC.g*=.62;_cC.b*=.62;}else if(kind===4){_cC.r+=(.03-_cC.r)*.75;_cC.g+=(.13-_cC.g)*.75;_cC.b+=(.30-_cC.b)*.75;}else if(kind===5){_cC.r+=(.82-_cC.r)*.78;_cC.g+=(.58-_cC.g)*.78;_cC.b+=(.12-_cC.b)*.78;}}
   if(it.ct)_cC.setRGB(.56,.68,.77);
   let lum=0,thk=kind===0?Math.min(I.sh?.0011:.002,Math.max(.0005,.028*Math.cbrt(I.V))):kind===1?.0005:kind===3?.0007:kind===4?.0004:kind===5?.0003:0;
   if(kind===6){for(const q of CAP_LUMEN)if(q[0].test(c)){thk=q[1];lum=q[2];break;}}
-  const em=mt.emissive,ei=em&&!T?(mt.emissiveIntensity||0)*.5:0,gk=it.ct?[.52,.46]:fc?GRAYK.articular:GRAYK[it.b]||GRAYK.soft;
+  const em=u.medG?null:mt.emissive,ei=em&&!T?(mt.emissiveIntensity||0)*.5:0,gk=it.ct?[.52,.46]:fc?GRAYK.articular:GRAYK[it.b]||GRAYK.soft;
   D[o]=_cC.r;D[o+1]=_cC.g;D[o+2]=_cC.b;D[o+3]=kind;D[o+4]=em?em.r*ei:0;D[o+5]=em?em.g*ei:0;D[o+6]=em?em.b*ei:0;D[o+7]=thk;
   const p=g.attributes.position.array,f=I.f,E=m.matrixWorld.elements,w=j=>{const x=p[j],y=p[j+1],z=p[j+2];return [E[0]*x+E[4]*y+E[8]*z+E[12],E[1]*x+E[5]*y+E[9]*z+E[13],E[2]*x+E[6]*y+E[10]*z+E[14]];};
   const a=w(f[0]),b=w(f[1]),d=w(f[2]);let x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];const L=Math.hypot(x,y,z)||1e-6;x/=L;y/=L;z/=L;

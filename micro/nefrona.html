@@ -1,0 +1,448 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Nefrona y filtración · Corpus Atlas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<!-- Corpus Atlas · B12.2 · nefrona y filtración en 3D (esquema ampliado, NO a escala).
+     Mallas: nefrona.glb (Draco, color por vértice y un objetivo de forma en la arteriola eferente) y nefrona.json, generados con Blender por tools/neuro/nefrona.py (sin primitivas); el riñón es data/rinon_hra.glb (HuBMAP HRA, CC BY 4.0), ya incluido en la app.
+     Parámetros: lang (es|en; el resto se ve en inglés), v (1…5 o rinon|corpusculo|barrera|tramos|yuxtaglomerular), s (paso), embed=1, qa. postMessage {nefrona:'lang',lang} · {nefrona:'view',v} · {nefrona:'step',s}.
+     Citas: CHI = Chicharro, Fisiología del ejercicio (página del PDF); SNE = Snell, Anatomía clínica (página del PDF = impresa); GRA = Gray, Anatomía para estudiantes (página del PDF). Lo que no consta: «sin confirmar».
+     Todo el contenido clínico: pendiente de revisión profesional. -->
+<style>
+html,body{margin:0;height:100%;background:#0b1120;color:#e2e8f0;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+#app{position:absolute;inset:0;display:flex}
+#stage{position:relative;flex:1 1 auto;min-width:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+#c:active{cursor:grabbing}
+#side{flex:0 0 392px;box-sizing:border-box;overflow:auto;padding:10px 12px 14px;background:rgba(15,23,42,.94);border-left:1px solid #334155;line-height:1.45}
+#top{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;pointer-events:none}
+#top>*{pointer-events:auto}
+#ttl{margin:0 6px 0 2px;font:700 15px system-ui,sans-serif;color:#f8fafc;text-shadow:0 1px 3px #000,0 0 8px #0b1120}
+button{font:inherit;color:#e2e8f0;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:5px 9px;cursor:pointer;min-height:32px}
+button:hover{border-color:#64748b}
+button.on{background:#4c1d95;border-color:#a78bfa}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid #a78bfa;outline-offset:1px}
+#esc{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 9px;background:rgba(120,53,15,.92);border:1px solid #f59e0b;border-radius:8px;font-size:12px;font-weight:700;color:#fef3c7;pointer-events:none}
+#nota{position:absolute;left:8px;bottom:36px;max-width:calc(100% - 16px);padding:3px 9px;background:rgba(7,89,133,.92);border:1px solid #38bdf8;border-radius:8px;font-size:12px;font-weight:700;color:#e0f2fe;pointer-events:none}
+#nota[hidden]{display:none}
+#lbs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lbs svg{position:absolute;inset:0;width:100%;height:100%}
+#lbs line{stroke:#e2e8f0;stroke-width:1;opacity:.85}
+#lbs .pt{fill:#fff;stroke:#0b1120;stroke-width:1}
+.lb{position:absolute;transform:translate(0,-50%);z-index:2;padding:1px 6px;font-size:12px;font-weight:700;white-space:nowrap;color:#f8fafc;background:rgba(11,17,32,.78);border:1px solid #475569;border-radius:6px;pointer-events:auto;cursor:pointer}
+.lb.sel{border-color:#fde047;color:#fde047}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;pointer-events:none}
+h2{margin:0 0 2px;font-size:17px}
+.sub{color:#c4b5fd;font-weight:700;font-size:13px}
+.cita{color:#94a3b8;font-size:12px}
+.ficha{margin:8px 0;padding:7px 9px;border:1px solid #475569;border-radius:8px;background:#111c33}
+.ficha b{color:#fde047}
+.clin{margin:8px 0;padding:7px 9px;border:1px solid #f59e0b;border-radius:8px;background:rgba(120,53,15,.35)}
+.clin b{color:#fcd34d}
+.pend{font-size:11.5px;color:#fcd34d;font-weight:700;margin-top:8px}
+.src{opacity:.7;font-size:11px;margin-top:8px}
+#tl{margin:8px 0 4px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#tl2{display:flex;gap:5px;flex-wrap:wrap}
+#tl2 .chip{min-width:32px;padding:3px 8px;font-weight:700}
+#paso{margin:6px 0;padding:7px 9px;border:1px solid #6d28d9;border-radius:8px;background:#1a1533}
+#paso b{color:#ddd6fe;font-size:15px}
+#paso .ci{display:block;margin-top:4px;color:#94a3b8;font-size:12px}
+#ints{margin:6px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#ints .lab{font-size:12px;color:#fcd34d;font-weight:700}
+#lista{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}#lista .lab{font-size:12px;color:#c4b5fd;font-weight:700}#lista .chip{padding:2px 7px;font-size:12px;min-height:26px}
+#chart{display:block;width:100%;height:96px;margin:6px 0 2px;border:1px solid #334155;border-radius:8px;background:#0f172a}
+#chartT{font-size:11.5px;color:#94a3b8}
+#med{margin:6px 0;padding:5px 9px;border:1px solid #334155;border-radius:8px;background:#0f172a;font-size:12.5px}
+#med b{color:#fde047}
+@media (max-width:1000px){
+ #app{flex-direction:column}
+ #stage{flex:0 0 56%;height:56%}
+ #side{flex:1 1 auto;border-left:0;border-top:1px solid #334155}
+}
+@media (max-width:700px){
+ #ttl{display:none}#vw{flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;padding-bottom:2px}#vw button{white-space:nowrap;flex:0 0 auto}.lb{font-size:11px;padding:0 4px}
+ #stage{flex:0 0 50%;height:50%}
+ #side{font-size:13px}
+ button{padding:4px 7px;min-height:30px;font-size:12px}
+ #esc{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nota{font-size:11px;bottom:32px}
+}
+#leg{margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#cbd5e1}#leg .lg{display:inline-flex;align-items:center;gap:4px}#leg i{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid #0b1120}#leg i.agua{background:#7dd3fc}#leg i.na{background:#fde047}#leg i.glu{background:#fb923c}#leg i.alb{background:#a78bfa}#leg i.k{background:#4ade80}#leg i.h{background:#f87171}
+</style></head><body>
+<div id="app"><div id="stage"><canvas id="c" tabindex="0"></canvas><div id="lbs"><svg></svg></div>
+<div id="top"><h1 id="ttl"></h1><div id="vw" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
+<div id="nota" hidden></div><div id="esc"></div><div id="load"></div></div><div id="side"></div></div>
+<script src="../lib/three.min.js"></script><script src="../lib/GLTFLoader.js"></script><script src="../lib/DRACOLoader.js"></script>
+<script>
+'use strict';
+const Q=new URLSearchParams(location.search);
+let LANG=Q.get('lang')==='es'||!Q.get('lang')?'es':'en';   // solo español e inglés: pt, fr y de se ven en inglés
+const VMAP={rinon:1,corpusculo:2,barrera:3,tramos:4,yuxtaglomerular:5};
+let VIEW=VMAP[Q.get('v')]||Math.min(5,Math.max(1,+Q.get('v')||1));
+if(Q.get('embed'))document.body.classList.add('embed');
+const $=id=>document.getElementById(id);
+const NP={1:3,2:3,3:3,4:6,5:3};               // pasos por vista
+const CS='CHI pág. PDF ',SS='SNE pág. PDF ',GS='GRA pág. PDF ';
+const KC=[-0.0585,1.0885,-0.0137],KS=3200;    // riñón del HRA: centro (m) y escala (m → unidades de esquema)
+/* ───── textos (es / en) ───── */
+const T={
+es:{ttl:'Nefrona y filtración',esc:'Esquema ampliado y NO a escala: tamaños, formas y proporciones son ilustrativos. Solo se dan las cifras que constan en los libros.',esc2:'Esquema NO a escala',carga:'Cargando la nefrona…',
+ pend:'Contenido clínico pendiente de revisión profesional (anatomista, nefrólogo o fisioterapeuta). Educativo; no sustituye el diagnóstico.',
+ src:'Mallas modeladas con Blender (tools/neuro/nefrona.py): sin primitivas; el riñón es el del HuBMAP Human Reference Atlas (CC BY 4.0) del atlas. CHI = Chicharro, Fisiología del ejercicio (página del PDF); SNE = Snell, Anatomía clínica (página del PDF = impresa); GRA = Gray, Anatomía para estudiantes (página del PDF). «Sin confirmar»: no consta en los libros del usuario.',
+ lista:'Todas las estructuras',cl:'Clínica',nolab:'Toca un rótulo o una estructura para ver su ficha.',atras:'◀ Atrás',paso:'Paso ▶',play:'▶ Reproducir',pausa:'⏸ Pausa',lento:'Lento',todo:'Toda la nefrona',
+ views:['Riñón','Corpúsculo renal','Barrera de filtración','Nefrona por tramos','Aparato yuxtaglomerular'],intl:'Qué le pasa',
+ ints:{nor:'Normal',prot:'Proteinuria tras el ejercicio (transitoria)',asa:'Diurético de asa (sin confirmar)',tia:'Diurético tiazídico (sin confirmar)',ang:'Angiotensina II: eferente contraída (sube la presión)'},
+ notas:{1:'El riñón es el del atlas con la corteza translúcida; la nefrona del paso 3 está muy ampliada.',2:'Partículas del filtrado: esquema sin escala de tiempo.',3:'Partículas: agua, sodio y glucosa pasan; la albúmina y las células no (esquema).',4:'Partículas: movimiento ilustrativo; las cantidades no son cifras.',5:'Esquema del polo vascular; estructura sin confirmar en los libros.'},
+ leg:{agua:'agua',na:'sodio y cloro',glu:'glucosa',alb:'albúmina',k:'potasio',h:'hidrogeniones'},
+ pasos:{
+ 1:[['El riñón del atlas','El riñón derecho del atlas (modelo del HuBMAP HRA) se muestra con la corteza translúcida para ver las pirámides de la médula. Tiene una corteza externa de color más oscuro y una médula interna más clara (SNE pág. PDF 676). El modelo es el del atlas.',SS+'676'],
+    ['Corteza, médula y papilas','La médula se compone de cerca de una docena de pirámides renales con la base hacia la corteza; su vértice, la papila renal, se proyecta hacia el seno renal. La corteza se extiende entre pirámides adyacentes como columnas renales. La papila indenta cada cáliz menor (SNE pág. PDF 676).',SS+'676'],
+    ['Dónde está la nefrona','La figura 7-64C del libro muestra la posición de las nefronas y de los vasos en la sección del riñón (SNE pág. PDF 677). La nefrona amarilla está muy ampliada y su trazado es un esquema (la disposición exacta: sin confirmar en el texto): el corpúsculo queda en la corteza, el asa baja a la médula y el colector llega a la papila. Las arteriolas aferentes nacen de ramas de las arterias interlobulares (SNE pág. PDF 678); el 75 % del flujo sanguíneo renal es cortical y el 25 % medular (CHI pág. PDF 578).',SS+'677, 678; '+CS+'578']],
+ 2:[['Glomérulo y arteriolas','El glomérulo es un ovillo de capilares: la sangre entra por la arteriola aferente y sale por la eferente. Las arteriolas glomerulares aferentes son ramas de las arterias interlobulares (SNE pág. PDF 678). Solo se filtra el plasma que atraviesa los capilares glomerulares: unos 125 ml/min (tasa de filtración glomerular), el 20 % del plasma (CHI pág. PDF 578). Que la aferente sea más ancha que la eferente en el dibujo: esquema, sin confirmar.',SS+'678; '+CS+'578'],
+    ['Cápsula de Bowman y podocitos','El ovillo está dentro de la cápsula de Bowman: el filtrado cae al espacio entre su hoja parietal y los capilares, que están cubiertos por los podocitos (procesos primarios y pedicelos). Los libros del usuario no describen esta estructura; solo dicen que la cápsula glomerular se forma en el desarrollo a partir del capuchón metanéfrico (SNE pág. PDF 683). La forma de los podocitos y la cápsula: sin confirmar.',SS+'683; sin confirmar'],
+    ['Polo urinario','[Sin confirmar en los libros] El espacio de Bowman se continúa con el túbulo contorneado proximal por el polo urinario. Las cápsulas glomerulares, los túbulos contorneados proximal y distal y las asas de Henle se forman a partir del capuchón metanéfrico (SNE pág. PDF 683, desarrollo). Qué se reabsorbe en cada tramo: vista «Nefrona por tramos».',SS+'683']],
+ 3:[['Tres capas','Esquema, sin confirmar: entre la sangre y el espacio de Bowman el filtrado cruza el endotelio fenestrado del capilar, la membrana basal glomerular y las hendiduras entre los pedicelos de los podocitos, cerradas por un diafragma. El libro nombra la «membrana glomerular» y la «membrana basal del glomérulo» (CHI pág. PDF 582, 587); sus capas, los poros y el diafragma de la hendidura: sin confirmar en los libros.',CS+'582, 587; sin confirmar'],
+    ['Qué pasa y qué no','El paso de proteínas por los capilares glomerulares depende de la carga molecular, del tamaño del poro y de la hemodinámica renal (CHI pág. PDF 587). En el dibujo atraviesan la barrera el agua, los iones y la glucosa; la albúmina (peso molecular 69.000 en la figura 32.7, lectura OCR, CHI pág. PDF 585) se frena: su paso depende de la carga molecular, del tamaño del poro y de la hemodinámica renal (CHI pág. PDF 587), no solo de las cargas. Los eritrocitos no pasan con la membrana sana; con la membrana dañada pueden pasar (CHI pág. PDF 586). Que la glucosa y los iones pasen libremente: sin confirmar.',CS+'585, 587'],
+    ['Proteinuria tras el ejercicio','Es transitoria y desaparece en 24-48 h (CHI pág. PDF 585-587). En la proteinuria de origen glomerular más del 50 % es albúmina y se llama selectiva si supera el 80 % (CHI pág. PDF 585). Los cambios tempranos de la membrana glomerular permiten primero la pérdida de proteínas y, con más estrés, el paso de hematíes (CHI pág. PDF 586). Hipótesis tras el ejercicio: la pérdida relativa de cargas negativas de la membrana basal, formada por proteoglicanos, podría explicar la proteinuria (CHI pág. PDF 587): en la imagen hay menos cargas azules y la albúmina pasa más. Los pedicelos fusionados (borramiento): sin confirmar.',CS+'585-587']],
+ 4:[['Corpúsculo: se filtra','En el corpúsculo se filtra el plasma: unos 125 ml/min, el 20 % del flujo plasmático (CHI pág. PDF 578); la ultrafiltración depende del equilibrio entre la presión hidráulica y la coloidosmótica de los capilares (CHI pág. PDF 580). El filtrado lleva agua, iones y glucosa y 30-50 mg % de proteínas plasmáticas, que el túbulo reabsorbe casi todas (CHI pág. PDF 584). Que las células no pasan y la composición exacta del filtrado: sin confirmar.',CS+'578, 580, 584'],
+    ['Túbulo contorneado proximal','El túbulo contorneado proximal se forma a partir del capuchón metanéfrico (SNE pág. PDF 683). Los libros dicen que las proteínas filtradas se reabsorben casi todas en el túbulo (CHI pág. PDF 584), que hay reabsorción tubular de sodio y bicarbonato (CHI pág. PDF 588; sin localizar por tramo) y que parte del contraste se secreta en los túbulos (GRA pág. PDF 411; no dice cuál). El tramo recto, que sigue al contorneado, se dibuja con su borde en cepillo. En el dibujo sale la mayor parte del agua, el sodio y la glucosa, y se secretan hidrogeniones: qué tramo hace qué, y las cantidades: sin confirmar. El borde en cepillo: sin confirmar.',SS+'683; '+CS+'584, 588; '+GS+'411'],
+    ['Asa de Henle: rama descendente','La rama descendente fina baja hacia la médula; en el dibujo sale agua hacia el intersticio y el filtrado se concentra. Los libros del usuario solo dicen que las asas de Henle se forman a partir del capuchón metanéfrico (SNE pág. PDF 683): su permeabilidad al agua y la concentración del filtrado, sin confirmar.',SS+'683; sin confirmar'],
+    ['Asa de Henle: rama ascendente','La rama ascendente (fina y luego gruesa) vuelve a la corteza hasta tocar el polo vascular de su corpúsculo, donde está la mácula densa (vista «Aparato yuxtaglomerular»). En el dibujo sale sodio y cloro y el agua no sigue; esto no consta en los libros: sin confirmar.',SS+'683; sin confirmar'],
+    ['Túbulo contorneado distal','Según el libro, la hormona antidiurética aumenta la permeabilidad al agua del túbulo distal (CHI pág. PDF 561; otros textos sitúan la ADH sobre todo en el colector); la aldosterona actúa en los túbulos distales: aumenta la reabsorción de sodio y su intercambio por potasio o hidrogeniones (CHI pág. PDF 560, 581) y el potasio y los hidrogeniones compiten en las células del túbulo (CHI pág. PDF 588). En el dibujo se reabsorbe algo de sodio y se secretan potasio e hidrogeniones; el reparto entre distal y colector y las cantidades: sin confirmar.',CS+'560, 561, 581, 588'],
+    ['Túbulo colector','Cada túbulo contorneado distal se une a un túbulo colector (SNE pág. PDF 683). Que los colectores bajan por la médula hasta la papila no consta en los libros: sin confirmar (la papila indenta el cáliz: SNE pág. PDF 676). Los cilindros urinarios se forman en los tubos distales y colectores por la concentración y la acidez (CHI pág. PDF 584). En el dibujo se ajusta el agua y se secreta potasio; las cantidades: sin confirmar.',SS+'683; '+CS+'584']],
+ 5:[['El polo vascular','Por el polo vascular entra la arteriola aferente y sale la eferente; entre las dos toca la rama gruesa ascendente. El aparato yuxtaglomerular reúne, en el dibujo, la mácula densa, las células yuxtaglomerulares y el mesangio extraglomerular; su estructura no consta en los libros: sin confirmar. El libro solo nombra el aparato yuxtaglomerular al hablar de la altitud: detecta la menor concentración de oxígeno arterial y se libera eritropoyetina (CHI pág. PDF 709).',CS+'709; sin confirmar'],
+    ['Mácula densa','La mácula densa es la zona de la rama gruesa ascendente que toca las dos arteriolas; sus células son altas y están muy juntas (esquema). Qué detecta y cómo avisa a la arteriola: sin confirmar en los libros.','sin confirmar'],
+    ['Células yuxtaglomerulares y renina','Las células de la pared de la aferente guardan gránulos de renina (esquema, sin confirmar). Con la actividad simpática renal aumenta la renina; la angiotensina II provoca vasoconstricción de las arteriolas aferente y eferente, baja el filtrado glomerular y el flujo sanguíneo renal y sube la fracción de filtración (CHI pág. PDF 579-580, figura 32.3).',CS+'580']]},
+ fi:{
+  cor:['Corteza renal','Corteza externa de color más oscuro; se extiende entre las pirámides como columnas renales (SNE pág. PDF 676). El 75 % del flujo sanguíneo renal es cortical (CHI pág. PDF 578).'],
+  pir:['Pirámides (médula)','La médula se compone de cerca de una docena de pirámides renales, con la base hacia la corteza (SNE pág. PDF 676). El 25 % del flujo sanguíneo renal es medular (CHI pág. PDF 578).'],
+  col:['Columnas renales','Extensiones de la corteza entre pirámides adyacentes (SNE pág. PDF 676).'],
+  pap:['Papilas renales','El vértice de la pirámide es la papila renal; indenta cada cáliz (SNE pág. PDF 676).'],
+  hil:['Hilio y pelvis renal','El seno renal contiene la pelvis renal, que se divide en cálices mayores y menores (SNE pág. PDF 676). Modelo del atlas.'],
+  nef:['Nefrona (muy ampliada)','Unidad funcional del riñón; en el dibujo la nefrona está muy ampliada y su trazado es un esquema. Posición de las nefronas: SNE pág. PDF 677, figura 7-64C; recorrido exacto: sin confirmar.'],
+  cps:['Corpúsculo renal','Glomérulo dentro de la cápsula de Bowman; en la corteza (esquema). La cápsula glomerular se forma en el desarrollo a partir del capuchón metanéfrico (SNE pág. PDF 683).'],
+  glo:['Glomérulo','Ovillo de capilares; la sangre entra por la aferente y sale por la eferente (esquema). Solo el plasma que atraviesa los capilares glomerulares se filtra (CHI pág. PDF 578).'],
+  aff:['Arteriola aferente','Rama de las arterias interlobulares (SNE pág. PDF 678). Su calibre y las células de su pared: sin confirmar.'],
+  eff:['Arteriola eferente','Sale del glomérulo. La vasoconstricción de la eferente se cree implicada en la caída del flujo sanguíneo renal con el ejercicio y el calor (CHI pág. PDF 580-581).'],
+  cap:['Cápsula de Bowman','Rodea al glomérulo; se dibuja abierta con una ventana para ver el interior (esquema). Su estructura: sin confirmar; la cápsula glomerular se forma a partir del capuchón metanéfrico (SNE pág. PDF 683).'],
+  pod:['Podocitos','Células que cubren los capilares con procesos primarios y pedicelos (esquema). Los libros del usuario no los describen: sin confirmar.'],
+  ped:['Pedicelos','Prolongaciones finas de los podocitos que se interdigitan sobre la membrana basal (esquema). Sin confirmar en los libros.'],
+  cue:['Polo urinario','[Sin confirmar en los libros] El espacio de Bowman se continúa con el túbulo contorneado proximal (esquema; SNE pág. PDF 683 solo para el origen embrionario).'],
+  end:['Endotelio fenestrado','Pared del capilar con poros (esquema). La «membrana glomerular» interviene en el paso de proteínas (CHI pág. PDF 587); los poros del endotelio: sin confirmar.'],
+  gbm:['Membrana basal glomerular','Capa intermedia de la barrera; está formada por proteoglicanos con carga negativa (CHI pág. PDF 587). Sus tres capas: sin confirmar.'],
+  car:['Cargas negativas','La pérdida relativa de cargas negativas de la membrana basal glomerular, formada por proteoglicanos, podría explicar la proteinuria tras el ejercicio (CHI pág. PDF 587).'],
+  fib:['Red de colágeno IV','Fibras de la membrana basal dibujadas como esquema; no constan en los libros: sin confirmar.'],
+  diaf:['Diafragma de la hendidura','Puente entre pedicelos vecinos con poros (esquema). Sin confirmar en los libros.'],
+  rbc:['Eritrocito','Los hematíes no atraviesan la barrera sana; los cambios tempranos de la membrana glomerular dejan pasar primero proteínas y luego hematíes (CHI pág. PDF 586).'],
+  cel:['Podocito (cuerpo y procesos)','Dos podocitos con sus procesos primarios y los pedicelos que se interdigitan (esquema). Sin confirmar en los libros.'],
+  pct:['Túbulo contorneado proximal','Se forma a partir del capuchón metanéfrico (SNE pág. PDF 683). Los libros citan reabsorción tubular de sodio y bicarbonato en la nefrona (CHI pág. PDF 588), sin localizarla por tramo, y reabsorción de las proteínas filtradas (CHI pág. PDF 584). Sus células y su borde en cepillo: sin confirmar.'],
+  pcr:['Túbulo proximal recto','Sigue al contorneado proximal y baja hacia la médula (esquema); se dibuja con borde en cepillo. Su posición y su función exactas: sin confirmar en los libros; la reabsorción de proteínas filtradas en el túbulo consta en CHI pág. PDF 584.'],
+  dsc:['Asa de Henle: rama descendente','Parte del asa de Henle, que se forma a partir del capuchón metanéfrico (SNE pág. PDF 683). Su función: sin confirmar.'],
+  hpin:['Asa de Henle: curva','Giro del asa en la médula (esquema). Sin confirmar.'],
+  asf:['Asa de Henle: rama ascendente fina','Parte del asa de Henle (SNE pág. PDF 683). Su función: sin confirmar.'],
+  tal:['Rama ascendente gruesa','Sube hasta el polo vascular de su corpúsculo (esquema). Su función: sin confirmar en los libros.'],
+  md:['Mácula densa','Zona de la rama gruesa que toca las arteriolas, con células altas (esquema). Sin confirmar en los libros.'],
+  dct:['Túbulo contorneado distal','Se forma a partir del capuchón metanéfrico y se une a un túbulo colector (SNE pág. PDF 683). Según el libro, la hormona antidiurética aumenta su permeabilidad al agua (CHI pág. PDF 561; que otros textos la sitúen sobre todo en el colector: sin confirmar). La aldosterona actúa en los túbulos distales (CHI pág. PDF 560).'],
+  cd:['Túbulo colector','Recibe a los túbulos contorneados distales (SNE pág. PDF 683); que baja por la médula hasta la papila: sin confirmar. Los cilindros urinarios se forman en tubos distales y colectores (CHI pág. PDF 584).'],
+  cort:['Corteza (fondo)','Zona del riñón con los corpúsculos y los túbulos contorneados (esquema; SNE pág. PDF 676 para la corteza; la posición de cada tramo: sin confirmar).'],
+  med:['Médula (fondo)','Pirámide renal con las asas y los colectores (esquema; SNE pág. PDF 676 para las pirámides; la posición de cada tramo: sin confirmar).'],
+  jg:['Células yuxtaglomerulares','Células de la pared de la aferente con gránulos de renina (esquema). Sin confirmar; la renina y la angiotensina II: CHI pág. PDF 580.'],
+  gran:['Gránulos de renina','Dibujados sobre las células yuxtaglomerulares (esquema, sin confirmar). La renina inicia la cadena renina-angiotensina (CHI pág. PDF 580, figura 32.3).'],
+  mes:['Mesangio extraglomerular','Células entre las arteriolas y la mácula densa (esquema, sin confirmar). El libro nombra la contracción mesangial por la hormona antidiurética (CHI pág. PDF 581).']},
+ int:{
+  prot:['Proteinuria tras el ejercicio (transitoria)','Más del 50 % de la proteinuria glomerular es albúmina; es selectiva si pasa del 80 % (CHI pág. PDF 585). Los cambios de la membrana glomerular dejan pasar primero proteínas y luego hematíes (CHI pág. PDF 586). Hipótesis: la pérdida de cargas negativas de la membrana basal podría explicar la proteinuria del ejercicio (CHI pág. PDF 587). Es transitoria y desaparece en 24-48 h (CHI pág. PDF 585-587). En la imagen: menos cargas, la albúmina atraviesa y llega al espacio de Bowman; los pedicelos se dibujan fusionados (sin confirmar en los libros).'],
+  asa:['Diurético de asa','Sin confirmar en los libros del usuario: bloquea el cotransportador de sodio, potasio y dos cloros de la rama ascendente gruesa; sale menos sodio, llega más filtrado a los tramos siguientes y aumenta la diuresis. Los libros solo citan los diuréticos como forma de deshidratar (CHI pág. PDF 672). En la imagen: marcas rojas en la rama gruesa y más filtrado al colector.'],
+  tia:['Diurético tiazídico','Sin confirmar en los libros del usuario: bloquea el cotransportador de sodio y cloro del túbulo contorneado distal; sale menos sodio y llega más filtrado al colector. En la imagen: marcas rojas en el distal.'],
+  ang:['Angiotensina II y arteriola eferente','Con el ejercicio la actividad simpática renal eleva la renina y la angiotensina II (CHI pág. PDF 580, figura 32.3); la constricción de la eferente se cree implicada en la caída del flujo sanguíneo renal (CHI pág. PDF 581) y sube la presión de filtración, con filtración de hematíes (CHI pág. PDF 583, figura 32.6). En la imagen: la eferente se estrecha y el filtrado baja, pero menos que el flujo renal. Al estrecharse la eferente sube la presión dentro del glomérulo y la fracción de filtración; el filtrado baja, pero menos que el flujo renal (CHI pág. PDF 579, 580 fig. 32.3, 583 fig. 32.6).']},
+ clin:{
+  1:['Sin cuadro clínico propio','Esta vista sitúa la nefrona. Los cuadros clínicos se ven en «Barrera de filtración» (proteinuria), «Nefrona por tramos» (diuréticos) y «Aparato yuxtaglomerular» (angiotensina II). La clínica de esta vista: sin confirmar en los libros.'],
+  2:['Sin cuadro clínico propio','Los libros del usuario no describen enfermedades de esta estructura; la hematuria puede deberse a mayor permeabilidad de la membrana basal del glomérulo o a rotura de vasos (CHI pág. PDF 582). Pulsa «Barrera de filtración» para ver la proteinuria.'],
+  3:['Proteinuria tras el ejercicio','Pulsa «Proteinuria tras el ejercicio (transitoria)»: mayor paso de albúmina por la barrera glomerular, que desaparece en 24-48 h (CHI pág. PDF 585-587).'],
+  4:['Diuréticos','Los libros del usuario solo mencionan los diuréticos como forma de deshidratar (CHI pág. PDF 672) y el factor natriurético auricular, de acción «diurética y natriurética» (CHI pág. PDF 562). Qué tramo bloquea cada tipo: sin confirmar. Pulsa un diurético para verlo en el modelo.'],
+  5:['Angiotensina II','Pulsa «Angiotensina II»: se estrecha la arteriola eferente, sube la presión del glomérulo y la fracción de filtración, y el filtrado baja, pero menos que el flujo renal (CHI pág. PDF 579-583).']}},
+en:{ttl:'Nephron and filtration',esc:'Magnified, NOT-to-scale schematic: sizes, shapes and proportions are illustrative. Only the figures given in the books are quoted.',esc2:'Schematic, NOT to scale',carga:'Loading the nephron…',
+ pend:'Clinical content pending professional review (anatomist, nephrologist or physiotherapist). Educational; does not replace diagnosis.',
+ src:'Meshes modelled in Blender (tools/neuro/nefrona.py): no primitives; the kidney is the HuBMAP Human Reference Atlas one (CC BY 4.0) of the atlas. CHI = Chicharro, Fisiología del ejercicio (PDF page); SNE = Snell, Anatomía clínica (PDF page = printed page); GRA = Gray, Anatomía para estudiantes (PDF page). “Unconfirmed”: not in the user’s books.',
+ lista:'All structures',cl:'Clinical',nolab:'Tap a label or a structure to see its card.',atras:'◀ Back',paso:'Step ▶',play:'▶ Play',pausa:'⏸ Pause',lento:'Slow',todo:'Whole nephron',
+ views:['Kidney','Renal corpuscle','Filtration barrier','Nephron by segments','Juxtaglomerular apparatus'],intl:'What happens',
+ ints:{nor:'Normal',prot:'Proteinuria after exercise (transient)',asa:'Loop diuretic (unconfirmed)',tia:'Thiazide diuretic (unconfirmed)',ang:'Angiotensin II: efferent constricted (pressure rises)'},
+ notas:{1:'The kidney is the atlas one with a translucent cortex; the nephron of step 3 is greatly enlarged.',2:'Filtrate particles: schematic, no time scale.',3:'Particles: water, sodium and glucose pass; albumin and cells do not (schematic).',4:'Particles: illustrative movement; amounts are not figures.',5:'Schematic of the vascular pole; structure unconfirmed in the books.'},
+ leg:{agua:'water',na:'sodium and chloride',glu:'glucose',alb:'albumin',k:'potassium',h:'hydrogen ions'},
+ pasos:{
+ 1:[['The atlas kidney','The atlas right kidney (HuBMAP HRA model) is shown with a translucent cortex so that the pyramids of the medulla can be seen. It has a darker outer cortex and a paler inner medulla (SNE PDF p. 676). The model is the atlas one.',SS+'676'],
+    ['Cortex, medulla and papillae','The medulla is made of about a dozen renal pyramids with the base towards the cortex; the apex, the renal papilla, projects towards the renal sinus. The cortex extends between adjacent pyramids as renal columns. The papilla indents each minor calyx (SNE PDF p. 676).',SS+'676'],
+    ['Where the nephron is','Figure 7-64C of the book shows the position of the nephrons and vessels in the kidney section (SNE PDF p. 677). The yellow nephron is greatly enlarged and its course is schematic (the exact arrangement: unconfirmed in the text): the corpuscle lies in the cortex, the loop descends into the medulla and the collecting duct reaches the papilla. Afferent arterioles arise from branches of the interlobular arteries (SNE PDF p. 678); 75 % of renal blood flow is cortical and 25 % medullary (CHI PDF p. 578).',SS+'677, 678; '+CS+'578']],
+ 2:[['Glomerulus and arterioles','The glomerulus is a tuft of capillaries: blood enters by the afferent arteriole and leaves by the efferent one. Glomerular afferent arterioles are branches of the interlobular arteries (SNE PDF p. 678). Only the plasma crossing the glomerular capillaries is filtered: about 125 ml/min (glomerular filtration rate), 20 % of the plasma (CHI PDF p. 578). That the afferent is wider than the efferent in the drawing: schematic, unconfirmed.',SS+'678; '+CS+'578'],
+    ['Bowman capsule and podocytes','The tuft lies inside the Bowman capsule: the filtrate falls into the space between its parietal layer and the capillaries, which are covered by podocytes (primary processes and foot processes). The user’s books do not describe this structure; they only say the glomerular capsule forms in development from the metanephric cap (SNE PDF p. 683). The shape of podocytes and capsule: unconfirmed.',SS+'683; unconfirmed'],
+    ['Urinary pole','[Unconfirmed in the books] Bowman space continues into the proximal convoluted tubule at the urinary pole. The glomerular capsules, the proximal and distal convoluted tubules and the loops of Henle form from the metanephric cap (SNE PDF p. 683, development). What is reabsorbed in each segment: see “Nephron by segments”.',SS+'683']],
+ 3:[['Three layers','Schematic, unconfirmed: between the blood and Bowman space the filtrate crosses the fenestrated endothelium of the capillary, the glomerular basement membrane and the slits between the foot processes of the podocytes, closed by a diaphragm. The book names the “glomerular membrane” and the “basement membrane of the glomerulus” (CHI PDF p. 582, 587); their layers, the pores and the slit diaphragm: unconfirmed in the books.',CS+'582, 587; unconfirmed'],
+    ['What passes and what does not','The passage of proteins through the glomerular capillaries depends on molecular charge, pore size and renal haemodynamics (CHI PDF p. 587). In the drawing water, ions and glucose cross the barrier; albumin (molecular weight 69,000 in figure 32.7, OCR reading, CHI PDF p. 585) is held back: its passage depends on molecular charge, pore size and renal haemodynamics (CHI PDF p. 587), not on charges alone. Red cells do not pass with a healthy membrane; with a damaged membrane they can (CHI PDF p. 586). That glucose and ions pass freely: unconfirmed.',CS+'585, 587'],
+    ['Proteinuria after exercise','It is transient and disappears in 24-48 h (CHI PDF p. 585-587). In proteinuria of glomerular origin more than 50 % is albumin, and it is called selective if above 80 % (CHI PDF p. 585). Early changes of the glomerular membrane first allow protein loss and, with more stress, the passage of red cells (CHI PDF p. 586). Hypothesis after exercise: the relative loss of negative charges of the basement membrane, made of proteoglycans, could explain the proteinuria (CHI PDF p. 587): in the image there are fewer blue charges and albumin passes more. Fused foot processes (effacement): unconfirmed.',CS+'585-587']],
+ 4:[['Corpuscle: filtration','Plasma is filtered in the corpuscle: about 125 ml/min, 20 % of the plasma flow (CHI PDF p. 578); ultrafiltration depends on the balance between the hydraulic and colloid-osmotic pressures of the capillaries (CHI PDF p. 580). The filtrate carries water, ions and glucose and 30-50 mg % of plasma proteins, which the tubule reabsorbs almost completely (CHI PDF p. 584). That cells do not pass and the exact composition of the filtrate: unconfirmed.',CS+'578, 580, 584'],
+    ['Proximal convoluted tubule','The proximal convoluted tubule forms from the metanephric cap (SNE PDF p. 683). The books say that filtered proteins are almost all reabsorbed in the tubule (CHI PDF p. 584), that there is tubular reabsorption of sodium and bicarbonate (CHI PDF p. 588; not located by segment) and that part of the contrast medium is secreted in the tubules (GRA PDF p. 411; it does not say which). The straight segment, which follows the convoluted one, is drawn with its brush border. In the drawing most of the water, sodium and glucose leave and hydrogen ions are secreted: which segment does what, and the amounts: unconfirmed. The brush border: unconfirmed.',SS+'683; '+CS+'584, 588; '+GS+'411'],
+    ['Loop of Henle: descending limb','The thin descending limb goes down into the medulla; in the drawing water leaves into the interstitium and the filtrate becomes concentrated. The user’s books only say that the loops of Henle form from the metanephric cap (SNE PDF p. 683): their water permeability and the concentration of the filtrate, unconfirmed.',SS+'683; unconfirmed'],
+    ['Loop of Henle: ascending limb','The ascending limb (thin, then thick) returns to the cortex until it touches the vascular pole of its own corpuscle, where the macula densa lies (see “Juxtaglomerular apparatus”). In the drawing sodium and chloride leave and water does not follow; this is not in the books: unconfirmed.',SS+'683; unconfirmed'],
+    ['Distal convoluted tubule','According to the book, antidiuretic hormone increases the water permeability of the distal tubule (CHI PDF p. 561; other texts place ADH mainly in the collecting duct); aldosterone acts on the distal tubules: it increases sodium reabsorption and its exchange for potassium or hydrogen ions (CHI PDF p. 560, 581) and potassium and hydrogen ions compete in the tubule cells (CHI PDF p. 588). In the drawing some sodium is reabsorbed and potassium and hydrogen ions are secreted; the split between distal tubule and collecting duct and the amounts: unconfirmed.',CS+'560, 561, 581, 588'],
+    ['Collecting duct','Each distal convoluted tubule joins a collecting duct (SNE PDF p. 683). That the collecting ducts run down the medulla to the papilla is not in the books: unconfirmed (the papilla indents the calyx: SNE PDF p. 676). Urinary casts form in the distal tubes and collecting ducts through concentration and acidity (CHI PDF p. 584). In the drawing water is adjusted and potassium secreted; the amounts: unconfirmed.',SS+'683; '+CS+'584']],
+ 5:[['The vascular pole','The afferent arteriole enters and the efferent leaves through the vascular pole; the thick ascending limb touches between the two. In the drawing the juxtaglomerular apparatus gathers the macula densa, the juxtaglomerular cells and the extraglomerular mesangium; its structure is not in the books: unconfirmed. The book only names the juxtaglomerular apparatus when speaking of altitude: it detects the lower arterial oxygen content and erythropoietin is released (CHI PDF p. 709).',CS+'709; unconfirmed'],
+    ['Macula densa','The macula densa is the part of the thick ascending limb that touches the two arterioles; its cells are tall and packed together (schematic). What it detects and how it signals the arteriole: unconfirmed in the books.','unconfirmed'],
+    ['Juxtaglomerular cells and renin','The cells in the wall of the afferent arteriole hold renin granules (schematic, unconfirmed). With renal sympathetic activity renin rises; angiotensin II causes vasoconstriction of the afferent and efferent arterioles, lowers glomerular filtration and renal blood flow and raises the filtration fraction (CHI PDF p. 579-580, figure 32.3).',CS+'580']]},
+ fi:{
+  cor:['Renal cortex','Darker outer cortex; it extends between the pyramids as renal columns (SNE PDF p. 676). 75 % of renal blood flow is cortical (CHI PDF p. 578).'],
+  pir:['Pyramids (medulla)','The medulla is made of about a dozen renal pyramids with the base towards the cortex (SNE PDF p. 676). 25 % of renal blood flow is medullary (CHI PDF p. 578).'],
+  col:['Renal columns','Extensions of the cortex between adjacent pyramids (SNE PDF p. 676).'],
+  pap:['Renal papillae','The apex of the pyramid is the renal papilla; it indents each calyx (SNE PDF p. 676).'],
+  hil:['Hilum and renal pelvis','The renal sinus holds the renal pelvis, which divides into major and minor calyces (SNE PDF p. 676). Atlas model.'],
+  nef:['Nephron (greatly enlarged)','Functional unit of the kidney; in the drawing the nephron is greatly enlarged and its course is schematic. Position of the nephrons: SNE PDF p. 677, figure 7-64C; exact course: unconfirmed.'],
+  cps:['Renal corpuscle','Glomerulus inside the Bowman capsule; in the cortex (schematic). The glomerular capsule forms in development from the metanephric cap (SNE PDF p. 683).'],
+  glo:['Glomerulus','Tuft of capillaries; blood enters by the afferent and leaves by the efferent arteriole (schematic). Only the plasma crossing the glomerular capillaries is filtered (CHI PDF p. 578).'],
+  aff:['Afferent arteriole','Branch of the interlobular arteries (SNE PDF p. 678). Its calibre and the cells of its wall: unconfirmed.'],
+  eff:['Efferent arteriole','Leaves the glomerulus. Constriction of the efferent is thought to be involved in the fall of renal blood flow with exercise and heat (CHI PDF p. 580-581).'],
+  cap:['Bowman capsule','Surrounds the glomerulus; drawn open with a window to see inside (schematic). Its structure: unconfirmed; the glomerular capsule forms from the metanephric cap (SNE PDF p. 683).'],
+  pod:['Podocytes','Cells covering the capillaries with primary processes and foot processes (schematic). The user’s books do not describe them: unconfirmed.'],
+  ped:['Foot processes','Fine extensions of the podocytes that interdigitate on the basement membrane (schematic). Unconfirmed in the books.'],
+  cue:['Urinary pole','[Unconfirmed in the books] Bowman space continues into the proximal convoluted tubule (schematic; SNE PDF p. 683 only for the embryonic origin).'],
+  end:['Fenestrated endothelium','Capillary wall with pores (schematic). The “glomerular membrane” takes part in protein passage (CHI PDF p. 587); the endothelial pores: unconfirmed.'],
+  gbm:['Glomerular basement membrane','Middle layer of the barrier; it is made of proteoglycans with negative charge (CHI PDF p. 587). Its three layers: unconfirmed.'],
+  car:['Negative charges','Relative loss of the negative charges of the glomerular basement membrane, made of proteoglycans, could explain proteinuria after exercise (CHI PDF p. 587).'],
+  fib:['Collagen IV network','Basement-membrane fibres drawn as a schematic; not in the books: unconfirmed.'],
+  diaf:['Slit diaphragm','Bridge between neighbouring foot processes with pores (schematic). Unconfirmed in the books.'],
+  rbc:['Red blood cell','Red cells do not cross the healthy barrier; early changes of the glomerular membrane let proteins through first and then red cells (CHI PDF p. 586).'],
+  cel:['Podocyte (body and processes)','Two podocytes with their primary processes and the foot processes that interdigitate (schematic). Unconfirmed in the books.'],
+  pct:['Proximal convoluted tubule','Forms from the metanephric cap (SNE PDF p. 683). The books cite tubular reabsorption of sodium and bicarbonate in the nephron (CHI PDF p. 588), not located by segment, and reabsorption of filtered proteins (CHI PDF p. 584). Its cells and brush border: unconfirmed.'],
+  pcr:['Proximal straight tubule','It follows the proximal convoluted tubule and runs down towards the medulla (schematic); it is drawn with a brush border. Its exact position and function: unconfirmed in the books; reabsorption of filtered proteins in the tubule is in CHI PDF p. 584.'],
+  dsc:['Loop of Henle: descending limb','Part of the loop of Henle, which forms from the metanephric cap (SNE PDF p. 683). Its function: unconfirmed.'],
+  hpin:['Loop of Henle: hairpin','Turn of the loop in the medulla (schematic). Unconfirmed.'],
+  asf:['Loop of Henle: thin ascending limb','Part of the loop of Henle (SNE PDF p. 683). Its function: unconfirmed.'],
+  tal:['Thick ascending limb','Rises to the vascular pole of its corpuscle (schematic). Its function: unconfirmed in the books.'],
+  md:['Macula densa','Part of the thick limb that touches the arterioles, with tall cells (schematic). Unconfirmed in the books.'],
+  dct:['Distal convoluted tubule','Forms from the metanephric cap and joins a collecting duct (SNE PDF p. 683). According to the book, antidiuretic hormone increases its water permeability (CHI PDF p. 561; that other texts place it mainly in the collecting duct: not confirmed). Aldosterone acts on the distal tubules (CHI PDF p. 560).'],
+  cd:['Collecting duct','Receives the distal convoluted tubules (SNE PDF p. 683); that it runs down the medulla to the papilla: unconfirmed. Urinary casts form in the distal tubes and collecting ducts (CHI PDF p. 584).'],
+  cort:['Cortex (background)','Region of the kidney with the corpuscles and convoluted tubules (schematic; SNE PDF p. 676 for the cortex; the position of each segment: unconfirmed).'],
+  med:['Medulla (background)','Renal pyramid with the loops and collecting ducts (schematic; SNE PDF p. 676 for the pyramids; the position of each segment: unconfirmed).'],
+  jg:['Juxtaglomerular cells','Cells of the afferent wall with renin granules (schematic). Unconfirmed; renin and angiotensin II: CHI PDF p. 580.'],
+  gran:['Renin granules','Drawn on the juxtaglomerular cells (schematic, unconfirmed). Renin starts the renin–angiotensin chain (CHI PDF p. 580, figure 32.3).'],
+  mes:['Extraglomerular mesangium','Cells between the arterioles and the macula densa (schematic, unconfirmed). The book names mesangial contraction by antidiuretic hormone (CHI PDF p. 581).']},
+ int:{
+  prot:['Proteinuria after exercise (transient)','More than 50 % of glomerular proteinuria is albumin; it is selective above 80 % (CHI PDF p. 585). Changes of the glomerular membrane let proteins through first and then red cells (CHI PDF p. 586). Hypothesis: the loss of negative charges of the basement membrane could explain exercise proteinuria (CHI PDF p. 587). It is transient and disappears in 24-48 h (CHI PDF p. 585-587). In the image: fewer charges, albumin crosses and reaches Bowman space; the foot processes are drawn fused (unconfirmed in the books).'],
+  asa:['Loop diuretic','Unconfirmed in the user’s books: it blocks the sodium–potassium–2 chloride cotransporter of the thick ascending limb; less sodium leaves, more filtrate reaches the next segments and diuresis rises. The books only cite diuretics as a way of dehydrating (CHI PDF p. 672). In the image: red marks on the thick limb and more filtrate reaching the collecting duct.'],
+  tia:['Thiazide diuretic','Unconfirmed in the user’s books: it blocks the sodium–chloride cotransporter of the distal convoluted tubule; less sodium leaves and more filtrate reaches the collecting duct. In the image: red marks on the distal tubule.'],
+  ang:['Angiotensin II and the efferent arteriole','With exercise renal sympathetic activity raises renin and angiotensin II (CHI PDF p. 580, figure 32.3); constriction of the efferent is thought to be involved in the fall of renal blood flow (CHI PDF p. 581) and filtration pressure rises, with filtration of red cells (CHI PDF p. 583, figure 32.6). In the image: the efferent narrows and the filtrate falls, but less than renal flow. When the efferent narrows, the pressure inside the glomerulus and the filtration fraction rise; the filtration falls, but less than renal blood flow (CHI PDF p. 579, 580 fig. 32.3, 583 fig. 32.6).']},
+ clin:{
+  1:['No clinical picture of its own','This view locates the nephron. The clinical pictures are in “Filtration barrier” (proteinuria), “Nephron by segments” (diuretics) and “Juxtaglomerular apparatus” (angiotensin II). The clinical picture of this view: unconfirmed in the books.'],
+  2:['No clinical picture of its own','The user’s books do not describe diseases of this structure; haematuria may be due to increased permeability of the glomerular basement membrane or rupture of vessels (CHI PDF p. 582). Press “Filtration barrier” to see proteinuria.'],
+  3:['Proteinuria after exercise','Press “Proteinuria after exercise (transient)”: greater passage of albumin through the glomerular barrier, which disappears in 24-48 h (CHI PDF p. 585-587).'],
+  4:['Diuretics','The user’s books only mention diuretics as a way of dehydrating (CHI PDF p. 672) and atrial natriuretic factor, with a “diuretic and natriuretic” action (CHI PDF p. 562). Which segment each type blocks: unconfirmed. Press a diuretic to see it on the model.'],
+  5:['Angiotensin II','Press “Angiotensin II”: the efferent arteriole narrows, the glomerular pressure and the filtration fraction rise, and the filtrate falls, but less than renal flow (CHI PDF p. 579-583).']}}};
+const L=()=>T[LANG];
+const INTS={1:['nor'],2:['nor'],3:['nor','prot'],4:['nor','asa','tia'],5:['nor','ang']};
+/* ───── escena ───── */
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:/[?&]qa\b/.test(location.search)});
+R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.5,6000);
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x1a1426,0.7));
+const key=new THREE.DirectionalLight(0xfff2e6,0.9);scene.add(key);const rim=new THREE.DirectionalLight(0x93c5fd,0.5);scene.add(rim);
+const M={},PM={},TPL={};let DATA=null,dirty=true,selK=null;
+const ST={run:false,slow:false,pt:0,whole:false};let STEP=1,INT='nor';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const VCM=()=>new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.55,metalness:0,side:THREE.DoubleSide});
+/* ───── órbita ───── */
+const orb={th:.1,ph:1.45,r:300,tx:0,ty:0,tz:0};
+const P=new Map();let pd=0,moved=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY,e.button]);moved=0;});
+cv.addEventListener('pointerup',e=>{if(P.has(e.pointerId)&&P.size===1&&moved<5)pick(e);P.delete(e.pointerId);pd=0;});cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);pd=0;});
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);p[0]=e.clientX;p[1]=e.clientY;
+  if(P.size>=2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)orb.r*=pd/d;pd=d;}
+  else if(p[2]===2||e.shiftKey){const k=orb.r*.0016;const c=Math.cos(orb.th),s=Math.sin(orb.th);orb.tx-=dx*k*c;orb.tz+=dx*k*s;orb.ty+=dy*k;}
+  else{orb.th-=dx*.008;orb.ph=Math.min(2.9,Math.max(.25,orb.ph-dy*.008));}
+  orb.r=Math.min(4000,Math.max(8,orb.r));dirty=true;lbDirty=true;});
+cv.addEventListener('wheel',e=>{e.preventDefault();orb.r=Math.min(4000,Math.max(8,orb.r*Math.exp(e.deltaY*.0012)));dirty=true;lbDirty=true;},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const RC=new THREE.Raycaster(),V=new THREE.Vector3(),V2=new THREE.Vector3();
+const dum=new THREE.Object3D();
+/* ───── piezas: visibilidad, enfoque y materiales ───── */
+const isK=n=>false;
+function pieceVisible(n){const p=PM[n];if(!p||!p.v||p.v.indexOf(0)>=0||!p.v.includes(VIEW))return false;if(p.s&&VIEW!==2&&!p.s.includes(STEP)&&VIEW!==5)return false;if(p.i&&!p.i.includes(INT))return false;
+  if(VIEW===5&&/^(podocito|proceso|pedicelo)$/.test(p.rol))return false;if(VIEW===1&&/^(glomerulo|capsula)$/.test(p.rol)&&!/^k1_/.test(n))return false;return true;}
+const FOC={2:{1:['glomerulo','aferente','eferente'],2:['capsula','podocito','proceso','pedicelo','glomerulo'],3:['cuello','capsula']},
+  4:{1:['capsula','glomerulo','aferente','eferente'],2:['pct','pcr'],3:['dsc','hpin'],4:['asf','tal','md'],5:['dct','md'],6:['cd','cd']},
+  5:{1:null,2:['md','tal','aferente','eferente','dct'],3:['jg','gran','aferente','mesangio','md']}};
+function focoOn(p){if(ST.whole&&VIEW===4)return true;if(VIEW===5&&INT==='ang'&&p.rol==='eferente')return true;const f=(FOC[VIEW]||{})[STEP];return !f||f.includes(p.rol);}
+const KOP={1:{k1_cortex:.30,k1_columnas:1,k1_piramides:1,k1_papilas:1,k1_hilio:.5},2:{k1_cortex:.18,k1_columnas:.8,k1_piramides:1,k1_papilas:1,k1_hilio:.5},3:{k1_cortex:.16,k1_columnas:.28,k1_piramides:.42,k1_papilas:.6,k1_hilio:.3}};
+function aplica(){if(!DATA)return;
+  for(const n in M){const m=M[n],p=PM[n];if(!p)continue;const cap=/_cap$/.test(n);let on=pieceVisible(cap?n.replace(/_cap$/,''):n);m.visible=on;if(!on)continue;
+    const f=VIEW===1?true:focoOn(p);let op=p.op<1?p.op:1;if(VIEW===1&&KOP[STEP]&&KOP[STEP][n]!==undefined)op=KOP[STEP][n];const dim=f?1:.2;
+    const mt=m.material;if(mt.opacity!==undefined&&!cap){const o=op*dim;const tr=o<1;if(mt.transparent!==tr||mt.opacity!==o){mt.transparent=tr;mt.opacity=o;mt.depthWrite=!tr;mt.needsUpdate=true;}}
+    if(m.morphTargetInfluences&&p.mo&&p.mo.length){const k=p.mo.indexOf('contraida');if(k>=0)m.morphTargetInfluences[k]=INT==='ang'?1:0;}
+    m.renderOrder=(mt.transparent&&!cap)?2:0;}
+  buildParts();dirty=true;}
+/* ───── partículas ───── */
+const PSY=[];let PKEY='';
+const TP=n=>TPL['tpl_'+n];
+function mkInst(tp,n){const mt=VCM();mt.roughness=.4;const im=new THREE.InstancedMesh(TP(tp).geometry,mt,n);im.frustumCulled=false;scene.add(im);return im;}
+function clearParts(){for(const s of PSY){scene.remove(s.im);s.im.material.dispose();}PSY.length=0;}
+const hash=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x);};
+function ex(){return DATA.extra;}
+function trSample(f){const TR=ex().trayecto.P,n=TR.length;f=cl(f,0,n-1.001);const i=Math.floor(f),t=f-i,a=TR[i],b=TR[i+1],o=new THREE.Vector3(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t);
+  const tg=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();return {p:o,t:tg,r:a[3]+(b[3]-a[3])*t};}
+function addSet(tp,n,fn,sc){if(!TP(tp)||n<=0)return;PSY.push({im:mkInst(tp,n),n,fn,sc:sc||1});}
+function c2info(){const e=ex().c2;return {u:new THREE.Vector3(e.vpd[0],e.vpd[1],0),w:new THREE.Vector3(e.w[0],e.w[1],0)};}
+function filtrado(tp,n,tuft,sc){   // del ovillo al polo urinario y por el cuello
+  const e=ex().c2,up=c2info().u.clone().multiplyScalar(-1);
+  addSet(tp,n,(i,t,o)=>{const ph=(t*.1+i/n)%1,d=new THREE.Vector3(hash(i,1)-.5,hash(i,2)-.5,hash(i,3)-.5).normalize(),a=d.multiplyScalar(e.Rt*.95);if(a.z<-5)a.z=-a.z;
+    const b=up.clone().multiplyScalar(33);let x;if(ph<.45){x=a.lerp(b,ph/.45);o.s=1;}else{const s=(ph-.45)/.55;x=b.clone().add(up.clone().multiplyScalar(s*55)).add(new THREE.Vector3(-14*s*s,-6*s,8*s*s));o.s=1-.3*s*s;}o.p=x;},sc);}
+function buildParts(){if(!DATA)return;const key=[VIEW,STEP,INT,ST.whole].join();if(key===PKEY)return;PKEY=key;clearParts();
+  if(VIEW===2||VIEW===5){const m=(VIEW===5&&INT==='ang')?.7:1;filtrado('agua',Math.round(14*m),1,1);filtrado('na',Math.round(8*m),1,1);filtrado('glu',Math.round(4*m),1,1);}   /* angiotensina II: el filtrado NO aumenta (baja, menos que el flujo): menos partículas */
+  if(VIEW===3){const rs=ex().rutas,nr=rs.length;const slit=(i)=>rs[i%nr];
+    /* recorrido por las tres capas en el plano de corte (z = 14,6): sangre → poro del endotelio → membrana basal (más lento) → hendidura entre pedicelos → espacio de Bowman */
+    const yOf=ph=>{const K=[[0,-30],[.22,-14],[.58,-1],[.70,3],[1,30]];for(let k=1;k<K.length;k++)if(ph<=K[k][0]){const a=K[k-1],b=K[k],u=(ph-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*u;}return 30;};
+    const rep=(tp,n,k0,sc)=>addSet(tp,n,(i,t,o)=>{const ph=(t*.10+i/n)%1,r=slit((i*3+k0)%nr),y=yOf(ph),x=r[0]+(y>-12?(hash(i,5)-.5)*.5:(hash(i,6)-.5)*1.4),z=r[1]+(hash(i,7)-.5)*.5;o.p=new THREE.Vector3(x,y,z);o.s=y>24?1-(y-24)/6:(ph<.04?ph/.04:1);},sc);
+    rep('agua',10,0,2.0);rep('na',6,1,2.0);rep('glu',4,2,2.0);
+    /* albúmina: según el libro su paso depende de la carga, del poro y de la hemodinámica; en el dibujo se frena en el poro del endotelio y en la membrana basal y vuelve a la sangre (sana) o la cruza despacio (tras el ejercicio) */
+    const prot=INT==='prot',ra=prot?[1,4,7]:[0,2,3,5,6],n=prot?8:6;
+    addSet('alb',n,(i,t,o)=>{const r=slit(ra[i%ra.length]);let y,ph=(t*(prot?.055:.08)+i/n)%1;
+      if(prot)y=yOf(Math.min(1,ph*1.0));else{const b=ph<.5?ph*2:2-ph*2;y=-30+b*b*(2-b)*18.2;}
+      o.p=new THREE.Vector3(r[0]+Math.sin(i+t)*.25,y,r[1]+Math.cos(i*2+t)*.25);o.s=(prot&&y>26)?1-(y-26)/6:1;},1.6);}
+  if(VIEW===4){const TRy=ex().trayecto,S=TRy.seg,rng=k=>S[k];const mult=(k,w)=>{let m=1;if(INT==='asa'&&(k==='tal'))m=.2;if(INT==='tia'&&k==='dct')m=.2;return m*w;};
+    const flow=(tp,n,a,b,sp)=>addSet(tp,n,(i,t,o)=>{const ph=(t*(sp||.06)+i/n)%1,s=trSample(a+(b-a)*ph);o.p=s.p.clone().add(new THREE.Vector3(hash(i,2)-.5,hash(i,3)-.5,hash(i,4)-.5).multiplyScalar(s.r*.9));o.s=1;},1.7);
+    const out=(tp,n,a,b,dist,into)=>{if(n<=0)return;addSet(tp,n,(i,t,o)=>{const ph=(t*.16+hash(i,9))%1,s=trSample(a+(b-a)*hash(i,8)),nrm=new THREE.Vector3(-s.t.y,s.t.x,0).normalize().multiplyScalar(hash(i,6)<.5?1:-1);
+      const q=into?1-ph:ph;o.p=s.p.clone().add(nrm.multiplyScalar(s.r*(.2+q*dist)));o.s=Math.min(1,ph*5,(1-ph)*5);},1.7);};
+    const a=(k)=>rng(k)[0],b=(k)=>rng(k)[1],q=Math.round,mf=(k)=>INT==='asa'&&(k==='asc')?1:1;
+    const dn=(INT==='asa'||INT==='tia')?1.7:1;
+    if(ST.whole||STEP===1){flow('agua',10,a('pct'),a('pct')+22);flow('na',8,a('pct'),a('pct')+22);flow('glu',5,a('pct'),a('pct')+22);}
+    if(ST.whole||STEP===2){flow('agua',9,a('pct'),b('pcr'));flow('na',7,a('pct'),b('pcr'));flow('glu',4,a('pct'),b('pcr')-12);out('agua',16,a('pct'),b('pcr'),2.6);out('na',12,a('pct'),b('pcr'),2.6);out('glu',10,a('pct'),b('pcr')-30,2.6);out('h',4,a('pct'),b('pcr'),2.6,true);}
+    if(ST.whole||STEP===3){flow('agua',7,a('dsc'),b('hpin'));flow('na',6,a('dsc'),b('hpin'));out('agua',14,a('dsc'),b('hpin'),2.8);out('na',2,a('dsc'),b('hpin'),2.8,true);}
+    if(ST.whole||STEP===4){flow('na',q(8*dn),a('asf'),b('tal'));out('na',q(mult('tal',14)),a('tal'),b('tal'),2.6);out('na',3,a('asf'),b('asf'),2.4);}
+    if(ST.whole||STEP===5){flow('agua',q(5*dn),a('dct'),b('dct'));flow('na',q(5*dn),a('dct'),b('dct'));out('na',q(mult('dct',8)),a('dct'),b('dct'),2.6);out('agua',3,a('dct'),b('dct'),2.6);out('k',6,a('dct'),b('dct'),2.6,true);out('h',4,a('dct'),b('dct'),2.6,true);}
+    if(ST.whole||STEP===6){flow('agua',q(6*dn),a('cd'),b('cd'));flow('na',q(3*dn),a('cd'),b('cd'));out('agua',9,a('cd'),b('cd'),3.0);out('na',2,a('cd'),b('cd'),3.0);out('k',6,a('cd'),b('cd'),3.0,true);out('h',4,a('cd'),b('cd'),3.0,true);}
+    if(INT==='asa'||INT==='tia'){const k=INT==='asa'?'tal':'dct',A=a(k),B=b(k);addSet('bloq',5,(i,t,o)=>{const s=trSample(A+(B-A)*(.1+.8*i/4));o.p=s.p.clone().add(new THREE.Vector3(0,0,s.r+3.5));o.s=1+.15*Math.sin(t*4+i);},1.4);}}
+  PSY.forEach(s=>{s.im.count=s.n;});}
+function stepParts(dt){ST.pt+=dt*(ST.slow?.35:1);for(const s of PSY){const o={p:null,s:1};for(let i=0;i<s.n;i++){o.s=1;s.fn(i,ST.pt,o);dum.position.copy(o.p);dum.scale.setScalar(Math.max(.01,o.s)*s.sc);dum.rotation.set(i,i*2,0);dum.updateMatrix();s.im.setMatrixAt(i,dum.matrix);}s.im.instanceMatrix.needsUpdate=true;s.im.visible=true;}}
+/* ───── encuadre ───── */
+const FITB=()=>{const b={1:{1:[-96,96,-160,160,-62,62],2:[-96,96,-160,160,-62,62],3:[-104,16,28,116,-30,30]},2:{1:[-42,104,-42,104,-30,30],2:[-44,44,-44,44,-40,40],3:[-76,44,-76,44,-30,30]},3:[-52,52,-42,28,-38,34],
+  5:{1:[-30,100,-30,92,-34,30],2:[-6,92,-8,84,-34,30],3:[-6,92,-8,84,-30,30]}};
+  const w4={1:[-182,-70,70,190,-30,30],2:[-172,-26,-168,132,-30,30],3:[-60,32,-282,-118,-30,30],4:[-44,52,-262,164,-30,30],5:[-112,70,96,200,-30,30],6:[22,112,-304,150,-30,30]};
+  if(VIEW===4)return ST.whole?[-196,128,-296,206,-56,40]:w4[STEP];const x=b[VIEW];return Array.isArray(x)?x:x[STEP];};
+const isPh=()=>cv.clientWidth<=520;
+function fit(){const bx=FITB();if(!bx)return;const cx=(bx[0]+bx[1])/2,cy=(bx[2]+bx[3])/2,cz=(bx[4]+bx[5])/2,aspect=cam.aspect||1.4,lane=isPh()?1.05:1.62;
+  const H=Math.max(bx[3]-bx[2],(bx[1]-bx[0])*lane/aspect)*(isPh()?1.20:1.12),r=H/(2*Math.tan(THREE.MathUtils.degToRad(15)))+(bx[5]-bx[4])*.3;
+  orb.tx=cx;orb.ty=cy-(isPh()?(bx[3]-bx[2])*.04:0);orb.tz=cz;orb.r=r;dirty=true;lbDirty=true;}
+const ANG={1:[0.02,1.5],2:[0.05,1.45],3:[-.30,1.30],4:[0,1.5708],5:[0.05,1.45]};
+/* ───── rótulos: un vértice visible de su propia pieza, sin pisarse ───── */
+let lbDirty=true,LB=[];const svg=document.querySelector('#lbs svg');
+let ROT=[];
+function rotList(){const e=ex(),c2=e.c2,u=new THREE.Vector3(...c2.vpd),w=new THREE.Vector3(...c2.w);const Pt=(a,b,z)=>[u.x*a+w.x*b,u.y*a+w.y*b,z||0];const l=[];
+  const A=(vs,k,p,q,o)=>l.push(Object.assign({v:vs,k,p,q},o||{}));
+  /* 1 · riñón (vértices de la mitad que se conserva, cerca del plano de corte) */
+  const zb=null;
+  A([1],'cor','k1_cortex',[-90,50,-14]);A([1],'pir','k1_piramides',[-40,64,12],{s:[1,2,3]});A([1],'col','k1_columnas',[-30,-20,20],{s:[1,2]});A([1],'pap','k1_papilas',[-18,66,16]);A([1],'hil','k1_hilio',[30,0,20],{s:[1,2]});
+  A([1],'nef','k1_nefrona',[-50,57,6],{s:[3]});A([1],'cps','k1_glomerulo',[-72,74,-13],{s:[3]});
+  /* 2 y 5 · corpúsculo */
+  A([2],'glo','c2_glomerulo',[-6,-6,20]);A([2],'aff','c2_aferente',Pt(100,38,10));A([2],'eff','c2_eferente',Pt(96,-34,-10));A([2],'cap','c2_capsula',[-30,-12,18]);A([2],'pod','c2_podocitos',[0,-24,22]);A([2],'ped','c2_pedicelos',[-14,18,24]);A([2],'cue','c2_cuello',[-50,-40,6],{s:[3]});
+  A([2],'tal','c2_tal',Pt(112,0,3),{s:[1,3]});
+  A([5],'aff','c2_aferente',Pt(70,22,2));A([5],'eff','c2_eferente',Pt(68,-20,-2));A([5],'md','c2_md',Pt(58,0,2));A([5],'tal','c2_tal',Pt(88,0,2));A([5],'jg','c2_jg',Pt(56,16,4),{s:[1,3]});A([5],'gran','c2_gran',Pt(60,18,5),{s:[3]});A([5],'mes','c2_mesangio',Pt(43,0,5),{s:[1,3]});A([5],'dct','c2_dct',Pt(112,0,-28),{s:[1,2],zb:[-60,-14]});A([5],'cap','c2_capsula',[-10,28,18],{s:[1]});A([5],'glo','c2_glomerulo',[8,6,20],{s:[1]});
+  /* 3 · barrera */
+  A([3],'end','b3_endotelio',[-30,-12,36]);A([3],'gbm','b3_gbm',[-20,-6,14]);A([3],'car','b3_cargas',[-40,-2.1,14.5],{i:['nor']});A([3],'car','b3_cargas_d',[-40,-2.1,14.5],{i:['prot']});A([3],'fib','b3_fibras',[-30,-6,14.3]);
+  A([3],'ped','b3_pedicelos',[10,2,-14],{i:['nor']});A([3],'ped','b3_pedicelos_d',[20,3,-14],{i:['prot']});A([3],'diaf','b3_diafragma',[gap(8),1.5,-20],{i:['nor']});A([3],'cel','b3_celulas',[-26,21,-48]);A([3],'rbc','b3_rbc_1',[22,-36,-4]);
+  /* 4 · tramos */
+  A([4],'cort','n4_corteza',[-190,170,-46]);A([4],'med','n4_medula',[100,-100,-46]);A([4],'glo','n4_glomerulo',[-138,118,10]);A([4],'cap','n4_capsula',[-130,142,16]);A([4],'pct','n4_pct',[-120,64,10]);A([4],'pcr','n4_pcr',[-41,-40,4]);A([4],'pcr','n4_pcr_epi',[-41,-40,4],{s:[2]});
+  A([4],'dsc','n4_dsc',[-37,-200,2]);A([4],'hpin','n4_hpin',[6,-254,0],{s:[3]});A([4],'asf','n4_asf',[14,-180,2]);A([4],'tal','n4_tal',[11,40,2]);A([4],'md','n4_md',[-100,132,5],{s:[4,5]});A([4],'dct','n4_dct',[-26,164,12]);A([4],'cd','n4_cd',[62,0,2]);
+  return l;}
+const gap=i=>ex().hendidura[i];
+const visM=m=>{for(let o=m;o;o=o.parent){if(!o.visible)return false;}return true;};
+function inRot(q){if(!q.v.includes(VIEW))return false;if(q.s&&!(q.s.includes(STEP)||(VIEW===4&&ST.whole)))return false;if(q.i&&!q.i.includes(INT))return false;return true;}
+const ESS4={t:['glo','pct','pcr','dsc','asf','tal','dct','cd'],1:['glo','cap','md','pct'],2:['pct','pcr','glo','cap'],3:['dsc','hpin','asf','cd'],4:['asf','tal','md','pct'],5:['dct','md','tal','cd'],6:['cd','med','cort','dct']};
+const ESS={1:['cor','pir','pap','nef'],2:['glo','aff','eff','cap','pod'],3:['end','gbm','ped','rbc'],4:['pct','pcr','dsc','tal','dct','cd','glo'],5:['aff','eff','md','jg']};
+function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.innerHTML='';
+  const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16+($('nota').hidden?0:$('nota').offsetHeight+4),items=[];
+  cam.updateMatrixWorld();scene.updateMatrixWorld(true);const cp=cam.position;
+  const blk=Object.values(M).filter(o=>visM(o)&&!isK(o.name.replace(/_cap$/,''))&&!(o.material&&o.material.transparent));
+  const ess=isPh()?(VIEW===4?(ST.whole?ESS4.t:ESS4[STEP]):ESS[VIEW]):null;
+  for(const q of ROT){if(!inRot(q))continue;if(ess&&!ess.includes(q.k))continue;const m=M[q.p];if(!m||!visM(m))continue;
+    const pos=m.geometry.attributes.position,n=pos.count,t=new THREE.Vector3(...q.q);m.updateWorldMatrix(true,false);
+    if(q.zb&&!isK(q.p)){}
+    const sc=[],mw=m.matrixWorld;for(let i=0;i<n;i++){V.fromBufferAttribute(pos,i).applyMatrix4(mw);if(q.zb&&(V.z<q.zb[0]||V.z>q.zb[1]))continue;sc.push([V.distanceToSquared(t),i]);}
+    sc.sort((a,b)=>a[0]-b[0]);let best=null;
+    for(let c=0;c<Math.min(700,sc.length)&&!best;c++){const i=sc[c][1];V.fromBufferAttribute(pos,i).applyMatrix4(mw);const d=V.distanceTo(cp);
+      const pr=V.clone().project(cam);if(pr.z>1||Math.abs(pr.x)>.97)continue;const sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;if(sy<topM||sy>H-botM)continue;
+      if(!isK(q.p)){RC.set(cp,V.clone().sub(cp).normalize());RC.far=d+.01;const h=RC.intersectObjects(blk.filter(o=>o!==m),false);if(h.length&&h[0].distance<d-.35)continue;}
+      best={sx,sy,key:q.k,piece:q.p,wx:V.x,wy:V.y,wz:V.z};}
+    if(best&&!items.some(x=>x.key===best.key))items.push(best);}
+  const nm=k=>L().fi[k][0],mid=W/2,lo=topM+10,hi=H-botM-4,$l=$('lbs');
+  for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.visibility='hidden';$l.appendChild(el);a.el=el;a.w=el.offsetWidth;a.left=a.sx<mid;}
+  const paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,items.length/2+1)));
+  const placeSide=left=>{const arr=items.filter(a=>a.left===left).sort((a,b)=>a.sy-b.sy);let last=lo-paso;for(const a of arr){a.ly=Math.max(a.sy,last+paso);last=a.ly;}
+    for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-paso;if(arr[i].ly>lim)arr[i].ly=lim;}};
+  const ex_=a=>a.left?6+a.w:W-6-a.w;
+  const sg=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const cruza=(a,b)=>{if(a.left!==b.left)return 0;const A1=[a.sx,a.sy],A2=[ex_(a),a.ly],B1=[b.sx,b.sy],B2=[ex_(b),b.ly];return sg(A1,A2,B1)*sg(A1,A2,B2)<0&&sg(B1,B2,A1)*sg(B1,B2,A2)<0?1:0;};
+  const total=()=>{let n=0;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)n+=cruza(items[i],items[j]);return n;};
+  const swapOpt=()=>{let tot=total();for(let it=0;it<20&&tot>0;it++){let imp=false;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){if(items[i].left!==items[j].left)continue;const a=items[i],b=items[j],t=a.ly;a.ly=b.ly;b.ly=t;const n=total();if(n<tot){tot=n;imp=true;}else{b.ly=a.ly;a.ly=t;}}if(!imp)break;}return tot;};
+  const evalCfg=()=>{placeSide(true);placeSide(false);return swapOpt();};
+  let best0=evalCfg();
+  for(let it=0;it<4&&best0>0;it++){let imp=false;for(const a of items){const lefts=items.map(x=>x.left);a.left=!a.left;const n=evalCfg();if(n<best0){best0=n;imp=true;}else{items.forEach((x,i)=>x.left=lefts[i]);evalCfg();}}if(!imp)break;}
+  window.__cruces=best0;
+  for(const a of items){const el=a.el,x=a.left?6:W-6-a.w;el.style.visibility='';el.style.top=a.ly+'px';el.style.left=x+'px';
+    el.onclick=()=>select(a.key);LB.push({el,a});
+    const e2=a.left?x+a.w:x,ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',a.sx);ln.setAttribute('y1',a.sy);ln.setAttribute('x2',e2);ln.setAttribute('y2',a.ly);svg.appendChild(ln);
+    const ci=document.createElementNS('http://www.w3.org/2000/svg','circle');ci.setAttribute('cx',a.sx);ci.setAttribute('cy',a.sy);ci.setAttribute('r',3);ci.setAttribute('class','pt');svg.appendChild(ci);}
+  window.__lb=LB.map(l=>({k:l.a.key,pieza:l.a.piece,sx:l.a.sx,sy:l.a.sy,wx:l.a.wx,wy:l.a.wy,wz:l.a.wz,x:l.el.offsetLeft,y:l.el.offsetTop,w:l.el.offsetWidth,h:l.el.offsetHeight}));}
+function pick(e){const r=cv.getBoundingClientRect();RC.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);
+  const ms=Object.values(M).filter(o=>visM(o)&&!isK(o.name.replace(/_cap$/,''))||(/^k1_/.test(o.name)&&visM(o)));const h=RC.intersectObjects(ms,false);if(!h.length)return;
+  const nom=h[0].object.name.replace(/_cap$/,'');const q=ROT.find(q=>q.p===nom&&inRot(q));if(q)select(q.k);}
+/* ───── interfaz ───── */
+function select(k){selK=k;ui(false);lbDirty=true;}
+function ui(full=true){document.documentElement.lang=LANG;const t=L();$('ttl').textContent=t.ttl;$('esc').textContent=innerWidth<=700?t.esc2:t.esc;$('load').textContent=DATA?'':t.carga;
+  const nt=$('nota');nt.hidden=false;nt.textContent=t.notas[VIEW];
+  const vw=$('vw');vw.innerHTML='';t.views.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',i+1===VIEW);if(i+1===VIEW)b.className='on';b.onclick=()=>setView(i+1);vw.append(b);});
+  const np=NP[VIEW],k=STEP,ps=t.pasos[VIEW][k-1];
+  let s='<h2>'+t.views[VIEW-1]+'</h2><div class="sub">'+ps[0]+'</div>';
+  s+='<div id="tl"><button id="bAt" type="button">'+t.atras+'</button><button id="bPa" type="button">'+t.paso+'</button><button id="bPl" type="button" class="'+(ST.run?'on':'')+'">'+(ST.run?t.pausa:t.play)+'</button><button id="bLe" type="button" class="'+(ST.slow?'on':'')+'" aria-pressed="'+ST.slow+'">'+t.lento+'</button>'+(VIEW===4?'<button id="bTo" type="button" class="'+(ST.whole?'on':'')+'">'+t.todo+'</button>':'')+'</div>';
+  s+='<div id="tl2">'+Array.from({length:np},(_,i)=>'<button type="button" class="chip'+(i+1===k?' on':'')+'" data-k="'+(i+1)+'" aria-label="'+t.pasos[VIEW][i][0]+'">'+(i+1)+'</button>').join('')+'</div>';
+  let sp='<div id="paso"><b>'+k+'/'+np+' · '+ps[0]+'</b><br>'+ps[1]+'<span class="ci">'+ps[2]+'</span></div>';
+  if(INTS[VIEW].length>1)sp+='<div id="ints"><span class="lab">'+t.intl+':</span>'+INTS[VIEW].map(i=>'<button type="button" data-i="'+i+'" class="'+(INT===i?'on':'')+'">'+t.ints[i]+'</button>').join('')+'</div>';
+  const leg={2:['agua','na','glu'],3:['agua','na','glu','alb'],4:['agua','na','glu','k','h'],5:['agua','na','glu']}[VIEW];
+  const sc=leg?'<div id="leg">'+leg.map(x=>'<span class="lg"><i class="'+x+'"></i>'+t.leg[x]+'</span>').join('')+'</div>':'';
+  s+=isPh()?sc+sp:sp+sc;
+  if(DATA&&isPh()){const ls=ROT.filter(q=>inRot(q)&&M[q.p]&&visM(M[q.p]));const seen=new Set();s+='<div id="lista"><span class="lab">'+t.lista+':</span> '+ls.filter(q=>!seen.has(q.k)&&seen.add(q.k)).map(q=>'<button type="button" data-k="'+q.k+'" class="chip'+(selK===q.k?' on':'')+'">'+t.fi[q.k][0]+'</button>').join(' ')+'</div>';}
+  if(selK&&t.fi[selK]){const f=t.fi[selK];s+='<div class="ficha"><b>'+f[0]+'</b><br>'+f[1]+'</div>';}else s+='<div class="cita">'+t.nolab+'</div>';
+  const c=INT!=='nor'&&t.int[INT]?t.int[INT]:t.clin[VIEW];s+='<div class="clin" id="clin"><b>'+t.cl+' · '+c[0]+'</b><br>'+c[1]+'</div><div class="pend">'+t.pend+'</div><div class="src">'+t.esc+' '+t.src+'</div>';
+  $('side').innerHTML=s;
+  $('bAt').onclick=()=>goStep(k-1);$('bPa').onclick=()=>goStep(k+1);$('bPl').onclick=()=>{ST.run=!ST.run;ST.next=performance.now()+6500;ui(false);};
+  $('bLe').onclick=()=>{ST.slow=!ST.slow;ui(false);};if($('bTo'))$('bTo').onclick=()=>{ST.whole=!ST.whole;aplica();fit();ui(false);lbDirty=true;};
+  document.querySelectorAll('#tl2 .chip').forEach(b=>b.onclick=()=>goStep(+b.dataset.k));document.querySelectorAll('#lista .chip').forEach(b=>b.onclick=()=>select(b.dataset.k));
+  document.querySelectorAll('#ints [data-i]').forEach(b=>b.onclick=()=>setInt(b.dataset.i));
+  $('bAt').disabled=k<=1;$('bPa').disabled=k>=np;dirty=true;}
+function goStep(k){k=cl(k,1,NP[VIEW]);STEP=k;ST.whole=false;aplica();fit();ui(false);lbDirty=true;}
+function setInt(i){INT=i;if(i==='asa'){STEP=4;ST.whole=false;}if(i==='tia'){STEP=5;ST.whole=false;}if(i==='prot')STEP=3;if(i==='ang')STEP=3;PKEY='';aplica();fit();ui(false);lbDirty=true;}
+function setView(v){VIEW=v;STEP=1;selK=null;INT='nor';ST.whole=(v===4);ST.run=false;orb.th=ANG[v][0];orb.ph=ANG[v][1];PKEY='';aplica();fit();ui();lbDirty=true;}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(DATA)fit();lbDirty=true;dirty=true;}
+addEventListener('resize',size);
+/* ───── bucle ───── */
+let last=performance.now(),lt=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(ST.run&&DATA&&now>ST.next){if(STEP>=NP[VIEW])ST.run=false;else goStep(STEP+1);ST.next=now+6500;ui(false);}
+  const camUp=()=>{cam.up.set(0,1,0);cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);};
+  if(lbDirty&&DATA&&now-lt>120&&!P.size){lt=now;camUp();layoutLabels();dirty=true;}
+  if(DATA&&PSY.length){stepParts(dt);dirty=true;}
+  if(!dirty)return;dirty=false;camUp();
+  key.position.copy(cam.position).add(V.set(orb.r*.4,orb.r*.7,orb.r*.2));rim.position.set(-cam.position.x*.6,cam.position.y*.3,-cam.position.z);
+  R.render(scene,cam);}
+addEventListener('message',e=>{const d=e.data||{};if(d.nefrona==='lang'){LANG=d.lang==='es'?'es':'en';ui();lbDirty=true;}if(d.nefrona==='view'&&d.v>=1&&d.v<=5)setView(+d.v);if(d.nefrona==='step'&&d.s>=1)goStep(+d.s);});
+size();ui();requestAnimationFrame(frame);
+const dl=new THREE.DRACOLoader();dl.setDecoderPath('../draco/');const gl=new THREE.GLTFLoader();gl.setDRACOLoader(dl);
+const KCOL={h29:['k1_cortex','cor','#e0a070',.30],h31:['k1_columnas','col','#d98a5f',1],h33:['k1_piramides','pir','#9b2c2c',1],h35:['k1_papilas','pap','#f3d27a',1],n3556:['k1_hilio','hil','#f3e3b0',.5]};
+function cargaRinon(){return new Promise(res=>{gl.load('../data/rinon_hra.glb',g=>{g.scene.traverse(o=>{if(!o.isMesh)return;const k=KCOL[o.name];if(!k)return;o.geometry.computeVertexNormals();
+  const col=new THREE.Color(k[2]).convertSRGBToLinear(),tr=k[3]<1;
+  const m=new THREE.Mesh(o.geometry,new THREE.MeshStandardMaterial({color:col,roughness:.6,side:THREE.DoubleSide,transparent:tr,opacity:k[3],depthWrite:!tr}));
+  m.scale.setScalar(KS);m.position.set(-KC[0]*KS,-KC[1]*KS,-KC[2]*KS);m.name=k[0];m.renderOrder=tr?2:0;PM[k[0]]={v:[1],rol:'k',op:k[3],mo:[]};M[k[0]]=m;scene.add(m);});res();},undefined,e=>{console.error(e);res();});});}
+fetch('nefrona.json').then(r=>r.json()).then(j=>{DATA=j;Object.assign(PM,j.piezas);
+ gl.load('nefrona.glb',async g=>{
+  g.scene.traverse(o=>{if(!o.isMesh)return;const p=PM[o.name];if(!p)return;o.geometry.computeVertexNormals();
+   if(/^tpl_/.test(o.name)){TPL[o.name]={geometry:o.geometry,meta:p};return;}
+   const mt=VCM();const m=new THREE.Mesh(o.geometry,mt);m.name=o.name;m.userData.p=p;if(o.morphTargetInfluences&&o.morphTargetInfluences.length){m.updateMorphTargets();mt.morphTargets=true;}
+   if(p.op<1){mt.transparent=true;mt.opacity=p.op;mt.depthWrite=false;}M[o.name]=m;scene.add(m);});
+  await cargaRinon();ROT=rotList();
+  const vs=Q.get('s');if(vs)STEP=cl(+vs,1,NP[VIEW]);ST.whole=(VIEW===4&&!vs);orb.th=ANG[VIEW][0];orb.ph=ANG[VIEW][1];
+  aplica();fit();ui();lbDirty=true;window.__listo=true;
+  window.__nef={relabel:()=>{lbDirty=true;dirty=true;},ui,M,PM,orb,ST,fit,camera:cam,setView,select,goStep,setInt,aplica,NP,TPL,PSY,ROT:()=>ROT,get VIEW(){return VIEW;},get STEP(){return STEP;},get INT(){return INT;},get DATA(){return DATA;},R,scene};},undefined,e=>{console.error(e);$('load').textContent='⚠';});}).catch(e=>{console.error(e);$('load').textContent='⚠';});
+</script></body></html>

@@ -1,0 +1,24 @@
+/* ◆ digestión (B12.3) */
+/* ───── Digestión en 3D (micro/digestion.html): recorrido del bolo, vista endoscópica y pared intestinal con viaje de escala; esquema NO a escala ─────
+   Mallas: micro/digestion.glb + micro/digestion.json, generadas con Blender por tools/neuro/digestion*.py (esófago denso rehecho a partir de la malla del atlas, revestimientos para la endoscopia del esófago,
+   el estómago y el colon, y toda la pared: capas, pliegues circulares, vellosidades, enterocito y borde en cepillo; sin primitivas). El tubo digestivo es el del atlas, volcado con tools/neuro/volcar_digestion.js
+   (al estómago se le cierra una ventana circular que tenía la malla). Va en un iframe, como la neurona, la sinapsis, la contracción, la nefrona y la audición.
+   Vistas: 1 recorrido del bolo (6 pasos; acalasia, reflujo e íleo), 2 vista endoscópica (esófago, estómago y colon), 3 pared y viaje de escala (5 pasos; celiaquía).
+   Citas: SNE = Snell, GRA = Gray (página del PDF), PRO = Prometheus (página impresa), CHI = Chicharro (página del PDF). Lo que no consta: «sin confirmar». Clínica: pendiente de revisión profesional. */
+function digestionShow(v,s,i){let f=document.getElementById('digFrame');const st=document.getElementById('stage');if(!st)return;
+  try{neuronaHide();}catch(e){}try{sinapsisHide();}catch(e){}try{contraccionHide();}catch(e){}try{nefronaHide();}catch(e){}try{audicionHide();}catch(e){}try{corClose();}catch(e){}
+  if(!document.getElementById('digCss')){const c=document.createElement('style');c.id='digCss';c.textContent='#digFrame{position:absolute;inset:8px;z-index:30;pointer-events:none}#digFrame iframe{position:absolute;left:0;right:0;top:0;bottom:48px;width:100%;height:calc(100% - 48px);border:0;display:block;border-radius:14px;background:#0b1120;border:1px solid rgba(127,127,127,.28);box-shadow:0 10px 40px rgba(0,0,0,.45);pointer-events:auto}#digFrame .acx{position:absolute;right:0;bottom:4px;pointer-events:auto}@media (max-width:879px){html body.mnav #stage #digFrame{top:58px;bottom:calc(var(--mnav-h,64px) + 40px)}}';document.head.appendChild(c);}
+  if(!f){f=document.createElement('div');f.id='digFrame';f.innerHTML='<iframe title="Digestión 3D" allow="fullscreen"></iframe><button class="btn acx" type="button"></button>';st.appendChild(f);f.querySelector('.acx').onclick=()=>{f.hidden=true;};}
+  const ifr=f.querySelector('iframe');v=v||1;
+  if(!ifr.dataset.src){ifr.src='micro/digestion.html?embed=1&lang='+LANG+'&v='+v+(s?'&s='+s:'')+(i?'&i='+i:'');ifr.dataset.src='1';}else{try{ifr.contentWindow.postMessage({digestion:'lang',lang:LANG},'*');ifr.contentWindow.postMessage({digestion:'view',v},'*');if(s)ifr.contentWindow.postMessage({digestion:'step',s},'*');if(i)ifr.contentWindow.postMessage({digestion:'int',i},'*');}catch(e){}}
+  f.querySelector('.acx').textContent=TL('Cerrar digestión','Close digestion');f.hidden=false;
+  /* teléfono: la escena termina por encima de la tarjeta del recorrido (y de «Cerrar»), como las demás escenas */
+  const fit=()=>{const c=document.querySelector('.phycard'),sr=st.getBoundingClientRect();if(window.innerWidth<=879&&c&&c.offsetParent&&!f.hidden){const t=c.getBoundingClientRect().top;f.style.bottom=Math.max(120,Math.round(sr.bottom-t+6))+'px';}else f.style.bottom='';};
+  fit();setTimeout(fit,400);setTimeout(fit,1500);}
+function digestionHide(){const f=document.getElementById('digFrame');if(f)f.hidden=true;}
+function digLinkTxt(){let b=document.querySelector('.diglink');if(!b){const a=document.querySelector('.audlink')||document.querySelector('.corlink')||document.querySelector('.neflink')||document.querySelector('.conlink')||document.querySelector('.sinlink')||document.querySelector('.neulink')||document.querySelector('.callink')||document.querySelector('.emblink');if(!a)return;b=document.createElement('button');b.className='phylink diglink';b.onclick=()=>digestionShow(1);a.after(b);}
+  b.innerHTML=`🍽️ ${esc(TL('Digestión 3D','3D digestion'))}<span>${esc(TL('recorrido del bolo con peristaltismo, vista endoscópica, pared intestinal y viaje de escala hasta el borde en cepillo, y clínica; esquema, no a escala →','journey of the bolus with peristalsis, endoscopic view, intestinal wall and scale journey down to the brush border, and clinical cases; schematic, not to scale →'))}</span>`;}
+{const _elt6=embLinkTxt;embLinkTxt=function(){_elt6();try{digLinkTxt();}catch(e){}};}
+for(const f of ['viaOpen','neuronaShow','sinapsisShow','contraccionShow','nefronaShow','audicionShow','calOpen','wilOpen','medOpen','encOpen','visOpen','pcrOpen','corOpen','embrionShow']){try{const o=eval(f);if(typeof o==='function'){eval(f+'=function(){try{digestionHide();}catch(e){}return o.apply(this,arguments);}');}}catch(e){}}
+{const _prs6=phyResetPose;phyResetPose=function(){try{digestionHide();}catch(e){}return _prs6.apply(this,arguments);};}
+/* ◆ fin de digestión */
