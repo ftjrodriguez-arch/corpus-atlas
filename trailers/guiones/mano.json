@@ -1,22 +1,48 @@
 {
  "id": "mano",
  "titulo": {
-  "es": "Un tendón atraviesa a otro",
-  "en": "One tendon passes through another"
+  "es": "Mano",
+  "en": "Hand"
  },
- "duracion_s": 38,
+ "duracion_s": 44.2,
  "planos": [
   {
    "n": 1,
-   "dur_s": 4,
+   "dur_s": 4.8,
    "que_se_ve": [
-    "n471 Flexor digitorum superficialis",
-    "n466 Flexor digitorum profundus",
-    "n131 Proximal phalanx of second finger of hand",
-    "n126 Middle phalanx of second finger of hand"
+    "Huesos de la mano y del antebrazo",
+    "n1711 y n1717 Flexor digitorum superficialis",
+    "n1718 Flexor digitorum profundus",
+    "n1719 Flexor pollicis longus"
    ],
-   "accion": "El tendón superficial se abre en dos y el profundo se desliza por el hueco al flexionar el dedo.",
-   "camara": "Macro palmar en la base del índice, avanzando a través de la abertura.",
+   "accion": "El puño se cierra (MCF 0–88°, IFP 98°, IFD 68°) y los flexores se encienden.",
+   "camara": "Palmar a lateral, antebrazo entero.",
+   "texto": {
+    "es": "Músculos del antebrazo cierran los dedos",
+    "en": "Forearm muscles close the fingers"
+   },
+   "rotulos": [
+    {
+     "es": "Flexor superficial",
+     "en": "Superficial flexor",
+     "pieza": "n1711"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El flexor superficial flexiona MCF e IFP; el profundo, MCF, IFP e IFD",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 805 y 807"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 4.8,
+   "que_se_ve": [
+    "Falanges, flexor superficial (ocre) y profundo (gris azulado)"
+   ],
+   "accion": "El superficial se abre en dos y el profundo pasa por el hueco; el dedo flexiona 16°.",
+   "camara": "Macro palmar del índice.",
    "texto": {
     "es": "Un tendón se abre; otro pasa",
     "en": "One tendon splits; another passes through"
@@ -25,179 +51,71 @@
     {
      "es": "Flexor superficial",
      "en": "Superficial flexor",
-     "pieza": "n471 Flexor digitorum superficialis"
+     "pieza": "n1711"
     },
     {
      "es": "Flexor profundo",
      "en": "Deep flexor",
-     "pieza": "n466 Flexor digitorum profundus"
+     "pieza": "n1718"
     }
    ],
    "datos": [
     {
-     "afirmacion": "Cerca de la base de la falange proximal, el tendón del flexor superficial se separa en dos partes que rodean al profundo y se insertan en la falange media",
+     "afirmacion": "El tendón superficial se divide, rodea al profundo y se inserta en la falange media",
      "fuente": "Gray, Anatomía para estudiantes, pág. PDF 805"
     }
    ]
   },
   {
-   "n": 2,
-   "dur_s": 5,
+   "n": 3,
+   "dur_s": 4.8,
    "que_se_ve": [
-    "n471 Flexor digitorum superficialis",
-    "n466 Flexor digitorum profundus",
-    "x68 Annular pulleys A1 of fingers",
-    "x70 Annular pulleys A2 of fingers",
-    "x72 Annular pulleys A3 of fingers",
-    "x74 Annular pulleys A4 of fingers",
-    "x76 Annular pulleys A5 of fingers",
-    "n144 Scaphoid bone",
-    "n142 Lunate bone",
-    "n147 Triquetrum bone",
-    "n143 Pisiform bone",
-    "n145 Trapezium bone",
-    "n146 Trapezoid bone",
-    "n140 Capitate bone",
-    "n141 Hamate bone",
-    "n135 First metacarpal bone",
-    "n136 Second metacarpal bone",
-    "n137 Third metacarpal bone",
-    "n138 Fourth metacarpal bone",
-    "n139 Fifth metacarpal bone",
-    "n131 Proximal phalanx of second finger of hand",
-    "n126 Middle phalanx of second finger of hand",
-    "n122 Distal phalanx of second finger of hand",
-    "n132 Proximal phalanx of third finger of hand",
-    "n127 Middle phalanx of third finger of hand",
-    "n123 Distal phalanx of third finger of hand",
-    "n133 Proximal phalanx of fourth finger of hand",
-    "n128 Middle phalanx of fourth finger of hand",
-    "n124 Distal phalanx of fourth finger of hand",
-    "n134 Proximal phalanx of fifth finger of hand",
-    "n129 Middle phalanx of fifth finger of hand",
-    "n125 Distal phalanx of fifth finger of hand",
-    "n130 Proximal phalanx of first finger of hand",
-    "n121 Distal phalanx of first finger of hand"
+    "Poleas A1, A2 y A4 (x68, x70, x74)",
+    "Flexores y falanges"
    ],
-   "accion": "El dedo se flexiona y extiende; las poleas se encienden y el tendón no se despega.",
-   "camara": "Perfil del índice, retrocediendo hasta ver toda la mano.",
+   "accion": "Los dedos flexionan hasta 72° de MCF y el tendón sigue bajo las poleas.",
+   "camara": "Perfil radial.",
    "texto": {
     "es": "Las poleas pegan el tendón al hueso",
     "en": "Pulleys hold the tendon against bone"
    },
    "rotulos": [
     {
-     "es": "Poleas anulares",
-     "en": "Annular pulleys",
-     "pieza": "x68 Annular pulleys A1 of fingers"
+     "es": "Polea",
+     "en": "Pulley",
+     "pieza": "x70"
     }
    ],
    "datos": [
     {
-     "afirmacion": "Las poleas mantienen casi constante el brazo de momento de los flexores; si se rompen, el tendón se separa",
+     "afirmacion": "Las poleas mantienen casi constante el brazo de momento; si se rompen A2 y A3, el tendón se arquea",
      "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 232"
     }
    ]
   },
   {
-   "n": 3,
-   "dur_s": 5,
+   "n": 4,
+   "dur_s": 4.6,
    "que_se_ve": [
-    "n144 Scaphoid bone",
-    "n142 Lunate bone",
-    "n147 Triquetrum bone",
-    "n143 Pisiform bone",
-    "n145 Trapezium bone",
-    "n146 Trapezoid bone",
-    "n140 Capitate bone",
-    "n141 Hamate bone",
-    "n135 First metacarpal bone",
-    "n136 Second metacarpal bone",
-    "n137 Third metacarpal bone",
-    "n138 Fourth metacarpal bone",
-    "n139 Fifth metacarpal bone",
-    "n131 Proximal phalanx of second finger of hand",
-    "n126 Middle phalanx of second finger of hand",
-    "n122 Distal phalanx of second finger of hand",
-    "n132 Proximal phalanx of third finger of hand",
-    "n127 Middle phalanx of third finger of hand",
-    "n123 Distal phalanx of third finger of hand",
-    "n133 Proximal phalanx of fourth finger of hand",
-    "n128 Middle phalanx of fourth finger of hand",
-    "n124 Distal phalanx of fourth finger of hand",
-    "n134 Proximal phalanx of fifth finger of hand",
-    "n129 Middle phalanx of fifth finger of hand",
-    "n125 Distal phalanx of fifth finger of hand",
-    "n130 Proximal phalanx of first finger of hand",
-    "n121 Distal phalanx of first finger of hand"
+    "Huesos de la mano y del antebrazo"
    ],
-   "accion": "Caen las partes blandas y los huesos se separan en tres grupos de color.",
-   "camara": "Vista dorsal que sube desde la muñeca hasta las puntas.",
+   "accion": "Se encienden los ocho huesos del carpo.",
+   "camara": "Dorsal, se acerca.",
    "texto": {
     "es": "Ocho huesos forman el carpo",
-    "en": "Eight bones make the wrist"
+    "en": "Eight bones form the carpus"
    },
    "rotulos": [
     {
      "es": "Carpo",
      "en": "Carpal bones",
-     "pieza": "n144 Scaphoid bone"
-    },
-    {
-     "es": "Metacarpianos",
-     "en": "Metacarpals",
-     "pieza": "n137 Third metacarpal bone"
+     "pieza": "n140"
     }
    ],
    "datos": [
     {
-     "afirmacion": "Ocho huesos del carpo, cinco metacarpianos y falanges; el pulgar solo tiene dos",
+     "afirmacion": "Ocho huesos del carpo en dos filas",
      "fuente": "Gray, Anatomía para estudiantes, pág. PDF 819"
-    }
-   ]
-  },
-  {
-   "n": 4,
-   "dur_s": 6,
-   "que_se_ve": [
-    "n1781 Flexor retinaculum of wrist",
-    "n471 Flexor digitorum superficialis",
-    "n466 Flexor digitorum profundus",
-    "n470 Flexor pollicis longus",
-    "n3185 Median nerve",
-    "n3183 Common palmar digital branches of median nerve",
-    "n3181 Proper palmar digital branches of median nerve",
-    "n144 Scaphoid bone",
-    "n142 Lunate bone",
-    "n147 Triquetrum bone",
-    "n143 Pisiform bone",
-    "n145 Trapezium bone",
-    "n146 Trapezoid bone",
-    "n140 Capitate bone",
-    "n141 Hamate bone"
-   ],
-   "accion": "El retináculo se cierra sobre el arco del carpo; nueve tendones y el nervio mediano se iluminan uno a uno.",
-   "camara": "Entra por el antebrazo y atraviesa el túnel del carpo hasta salir en la palma.",
-   "texto": {
-    "es": "Por este túnel: nueve tendones, un nervio",
-    "en": "Through this tunnel: nine tendons, one nerve"
-   },
-   "rotulos": [
-    {
-     "es": "Nervio mediano",
-     "en": "Median nerve",
-     "pieza": "n3185 Median nerve"
-    },
-    {
-     "es": "Retináculo flexor",
-     "en": "Flexor retinaculum",
-     "pieza": "n1781 Flexor retinaculum of wrist"
-    }
-   ],
-   "datos": [
-    {
-     "afirmacion": "Por el túnel del carpo pasan 4 tendones del flexor profundo, 4 del superficial, el del flexor largo del pulgar y el nervio mediano",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 824"
     }
    ]
   },
@@ -205,189 +123,114 @@
    "n": 5,
    "dur_s": 5,
    "que_se_ve": [
-    "n1764 Lumbrical muscles of hand",
-    "n466 Flexor digitorum profundus",
-    "n144 Scaphoid bone",
-    "n142 Lunate bone",
-    "n147 Triquetrum bone",
-    "n143 Pisiform bone",
-    "n145 Trapezium bone",
-    "n146 Trapezoid bone",
-    "n140 Capitate bone",
-    "n141 Hamate bone",
-    "n135 First metacarpal bone",
-    "n136 Second metacarpal bone",
-    "n137 Third metacarpal bone",
-    "n138 Fourth metacarpal bone",
-    "n139 Fifth metacarpal bone",
-    "n131 Proximal phalanx of second finger of hand",
-    "n126 Middle phalanx of second finger of hand",
-    "n122 Distal phalanx of second finger of hand",
-    "n132 Proximal phalanx of third finger of hand",
-    "n127 Middle phalanx of third finger of hand",
-    "n123 Distal phalanx of third finger of hand",
-    "n133 Proximal phalanx of fourth finger of hand",
-    "n128 Middle phalanx of fourth finger of hand",
-    "n124 Distal phalanx of fourth finger of hand",
-    "n134 Proximal phalanx of fifth finger of hand",
-    "n129 Middle phalanx of fifth finger of hand",
-    "n125 Distal phalanx of fifth finger of hand",
-    "n130 Proximal phalanx of first finger of hand",
-    "n121 Distal phalanx of first finger of hand"
+    "n1781 Flexor retinaculum of wrist",
+    "Tendones flexores",
+    "Carpo"
    ],
-   "accion": "Los lumbricales tiran: el nudillo se flexiona mientras las falanges quedan estiradas.",
-   "camara": "De lateral a oblicuo palmar, siguiendo un lumbrical desde el tendón profundo.",
+   "accion": "El retináculo se vuelve translúcido y deja ver los tendones mientras los dedos flexionan.",
+   "camara": "Palmar, sube.",
    "texto": {
-    "es": "Doblan el nudillo y estiran el dedo",
-    "en": "They bend the knuckle, straighten the finger"
+    "es": "Los tendones cruzan el túnel del carpo",
+    "en": "The tendons cross the carpal tunnel"
    },
    "rotulos": [
     {
-     "es": "Lumbricales",
-     "en": "Lumbricals",
-     "pieza": "n1764 Lumbrical muscles of hand"
+     "es": "Retináculo flexor",
+     "en": "Flexor retinaculum",
+     "pieza": "n1781"
     }
    ],
    "datos": [
     {
-     "afirmacion": "La contracción de los lumbricales produce flexión metacarpofalángica y extensión de las interfalángicas",
-     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 242"
+     "afirmacion": "Por el túnel pasan los tendones de los flexores superficial, profundo y largo del pulgar (y el nervio mediano)",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 824"
     }
    ]
   },
   {
    "n": 6,
-   "dur_s": 5,
+   "dur_s": 4.8,
    "que_se_ve": [
-    "n1760 Opponens pollicis muscle",
-    "n1759 Abductor pollicis brevis",
-    "n1751 Superficial head of flexor pollicis brevis",
-    "n449 Deep head of flexor pollicis brevis",
-    "n135 First metacarpal bone",
-    "n136 Second metacarpal bone",
-    "n137 Third metacarpal bone",
-    "n138 Fourth metacarpal bone",
-    "n139 Fifth metacarpal bone",
-    "n145 Trapezium bone"
+    "n1764 Lumbrical muscles of hand",
+    "n1718 Flexor digitorum profundus",
+    "Huesos"
    ],
-   "accion": "El pulgar gira en oposición hacia el meñique; los músculos tenares se contraen.",
-   "camara": "Orbita alrededor de la base del pulgar mientras cruza la palma.",
+   "accion": "Flexión de las MCF de 0 a 72° con las interfalángicas extendidas.",
+   "camara": "Perfil radial.",
    "texto": {
-    "es": "Tres músculos ayudan a oponer el pulgar",
-    "en": "Three muscles help oppose the thumb"
+    "es": "Los lumbricales doblan los nudillos",
+    "en": "The lumbricals bend the knuckles"
    },
    "rotulos": [
     {
-     "es": "Eminencia tenar",
-     "en": "Thenar eminence",
-     "pieza": "n1760 Opponens pollicis muscle"
-    },
-    {
-     "es": "Trapecio",
-     "en": "Trapezium",
-     "pieza": "n145 Trapezium bone"
+     "es": "Lumbrical",
+     "en": "Lumbrical",
+     "pieza": "n1764"
     }
    ],
    "datos": [
     {
-     "afirmacion": "Los tres músculos de la eminencia tenar (oponente, flexor corto y abductor corto) participan en la oposición",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 835"
+     "afirmacion": "Flexionan la MCF y extienden las interfalángicas (los interóseos también, con más fuerza)",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 241 y 244"
     }
    ]
   },
   {
    "n": 7,
-   "dur_s": 4,
+   "dur_s": 5,
    "que_se_ve": [
-    "n144 Scaphoid bone",
-    "n142 Lunate bone",
-    "n147 Triquetrum bone",
-    "n143 Pisiform bone",
-    "n145 Trapezium bone",
-    "n146 Trapezoid bone",
-    "n140 Capitate bone",
-    "n141 Hamate bone",
-    "n135 First metacarpal bone",
-    "n136 Second metacarpal bone",
-    "n137 Third metacarpal bone",
-    "n138 Fourth metacarpal bone",
-    "n139 Fifth metacarpal bone",
-    "n131 Proximal phalanx of second finger of hand",
-    "n126 Middle phalanx of second finger of hand",
-    "n122 Distal phalanx of second finger of hand",
-    "n132 Proximal phalanx of third finger of hand",
-    "n127 Middle phalanx of third finger of hand",
-    "n123 Distal phalanx of third finger of hand",
-    "n133 Proximal phalanx of fourth finger of hand",
-    "n128 Middle phalanx of fourth finger of hand",
-    "n124 Distal phalanx of fourth finger of hand",
-    "n134 Proximal phalanx of fifth finger of hand",
-    "n129 Middle phalanx of fifth finger of hand",
-    "n125 Distal phalanx of fifth finger of hand",
-    "n130 Proximal phalanx of first finger of hand",
-    "n121 Distal phalanx of first finger of hand",
-    "n1764 Lumbrical muscles of hand",
-    "n1760 Opponens pollicis muscle",
-    "n1759 Abductor pollicis brevis",
-    "n1751 Superficial head of flexor pollicis brevis",
-    "n449 Deep head of flexor pollicis brevis",
-    "n471 Flexor digitorum superficialis",
-    "n466 Flexor digitorum profundus"
+    "Oponente, abductor corto y flexor corto del pulgar",
+    "Aductor del pulgar",
+    "Huesos"
    ],
-   "accion": "La mano cierra en pinza fina entre pulgar e índice.",
-   "camara": "Se cierra el encuadre sobre las yemas al tocarse.",
+   "accion": "El pulgar cruza la palma hasta la yema del anular.",
+   "camara": "Palmar.",
    "texto": {
-    "es": "Los músculos cortos afinan el agarre",
-    "en": "Short muscles refine the grip"
+    "es": "Los músculos tenares oponen el pulgar",
+    "en": "The thenar muscles oppose the thumb"
    },
-   "rotulos": [],
+   "rotulos": [
+    {
+     "es": "Músculos tenares",
+     "en": "Thenar muscles",
+     "pieza": "n1759"
+    }
+   ],
    "datos": [
     {
-     "afirmacion": "Los músculos intrínsecos realizan sobre todo movimientos de precisión (agarre preciso)",
-     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 830"
+     "afirmacion": "Los tres músculos tenares se relacionan con la oposición del pulgar a los otros dedos",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 835 y 843"
     }
    ]
   },
   {
    "n": 8,
-   "dur_s": 4,
+   "dur_s": 4.6,
    "que_se_ve": [
-    "n144 Scaphoid bone",
-    "n142 Lunate bone",
-    "n147 Triquetrum bone",
-    "n143 Pisiform bone",
-    "n145 Trapezium bone",
-    "n146 Trapezoid bone",
-    "n140 Capitate bone",
-    "n141 Hamate bone",
-    "n135 First metacarpal bone",
-    "n136 Second metacarpal bone",
-    "n137 Third metacarpal bone",
-    "n138 Fourth metacarpal bone",
-    "n139 Fifth metacarpal bone",
-    "n131 Proximal phalanx of second finger of hand",
-    "n126 Middle phalanx of second finger of hand",
-    "n122 Distal phalanx of second finger of hand",
-    "n132 Proximal phalanx of third finger of hand",
-    "n127 Middle phalanx of third finger of hand",
-    "n123 Distal phalanx of third finger of hand",
-    "n133 Proximal phalanx of fourth finger of hand",
-    "n128 Middle phalanx of fourth finger of hand",
-    "n124 Distal phalanx of fourth finger of hand",
-    "n134 Proximal phalanx of fifth finger of hand",
-    "n129 Middle phalanx of fifth finger of hand",
-    "n125 Distal phalanx of fifth finger of hand",
-    "n130 Proximal phalanx of first finger of hand",
-    "n121 Distal phalanx of first finger of hand",
-    "n471 Flexor digitorum superficialis",
-    "n466 Flexor digitorum profundus",
-    "n3185 Median nerve",
-    "n3183 Common palmar digital branches of median nerve",
-    "n3181 Proper palmar digital branches of median nerve",
-    "n1781 Flexor retinaculum of wrist"
+    "Huesos, músculos tenares y aductor"
    ],
-   "accion": "Se abre la mano, vuelven las capas y queda la palma quieta.",
-   "camara": "Alejamiento lento con rotación a palmar completa.",
+   "accion": "Las yemas del pulgar y del índice se encuentran.",
+   "camara": "De perfil a palmar, se acerca.",
+   "texto": {
+    "es": "Pulgar e índice forman la pinza",
+    "en": "Thumb and index finger form the pinch"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "Prensión de precisión en oposición terminal pulgar-índice",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 249"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "dur_s": 5.8,
+   "que_se_ve": [
+    "Mano y antebrazo con todos los músculos"
+   ],
+   "accion": "El puño se abre.",
+   "camara": "Media vuelta palmar.",
    "texto": {
     "es": "",
     "en": ""
@@ -397,8 +240,36 @@
   }
  ],
  "revisar": [
-  "La abertura del flexor superficial (quiasma tendinoso) debe existir en la malla n471; si no se ve, ese plano no puede hacerse: comprobar de cerca.",
-  "Falta confirmar que la app tiene animación de flexión fina de dedos, oposición y lumbricales (módulo mano_flexores de data/explica.json ya cubre parte).",
-  "Cifra «nueve tendones» es la suma 4+4+1 del texto de Gray."
+  "Oposición y pinza: ángulos hallados por búsqueda dentro de los límites de la app (carpometacarpiana −32° x, 32° y, 20° z; MCF 55°; IF 42° en la oposición). No llega al meñique: faltan 17 mm, porque la app no mueve la 5.ª carpometacarpiana.",
+  "Las poleas no se mueven en la app; aquí van rígidas con su falange.",
+  "El nervio mediano del atlas queda por detrás del flexor superficial en el túnel, cuando debería ir superficial: no se enseña.",
+  "El retináculo flexor del atlas queda algo proximal y con los bordes sueltos.",
+  "Los colores de los tendones son didácticos."
+ ],
+ "partes": [
+  {
+   "n": 1,
+   "tema": "Los tendones",
+   "planos": [
+    2,
+    3
+   ]
+  },
+  {
+   "n": 2,
+   "tema": "El pulgar",
+   "planos": [
+    7,
+    8
+   ]
+  },
+  {
+   "n": 3,
+   "tema": "El carpo y su túnel",
+   "planos": [
+    4,
+    5
+   ]
+  }
  ]
 }
