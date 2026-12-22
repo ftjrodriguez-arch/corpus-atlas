@@ -1,0 +1,297 @@
+{
+ "id": "pulmones",
+ "titulo": {
+  "es": "Una respiración por dentro",
+  "en": "One breath from the inside"
+ },
+ "duracion_s": 42,
+ "planos": [
+  {
+   "n": 1,
+   "dur_s": 4,
+   "que_se_ve": [
+    "n282 Diaphragm",
+    "n67 First rib",
+    "n187 First rib",
+    "n72 Third rib",
+    "n192 Third rib",
+    "n66 Fifth rib",
+    "n186 Fifth rib",
+    "n70 Seventh rib",
+    "n190 Seventh rib",
+    "n76 Ninth rib",
+    "n195 Ninth rib",
+    "n80 Body of sternum",
+    "n78 Manubrium of sternum",
+    "n1630 External intercostal muscles",
+    "n1637 External intercostal muscles"
+   ],
+   "accion": "El diafragma se contrae y desciende; la caja se abre (thxPose, fase de inspiración).",
+   "camara": "A ras de la cúpula del diafragma, baja con él y gira.",
+   "texto": {
+    "es": "El diafragma manda en la inspiración",
+    "en": "The diaphragm leads inspiration"
+   },
+   "rotulos": [
+    {
+     "es": "Diafragma",
+     "en": "Diaphragm",
+     "pieza": "n282 Diaphragm"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El diafragma es el músculo más importante durante la inspiración",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 369"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n67 First rib",
+    "n187 First rib",
+    "n72 Third rib",
+    "n192 Third rib",
+    "n66 Fifth rib",
+    "n186 Fifth rib",
+    "n70 Seventh rib",
+    "n190 Seventh rib",
+    "n76 Ninth rib",
+    "n195 Ninth rib",
+    "n80 Body of sternum",
+    "n78 Manubrium of sternum",
+    "n1630 External intercostal muscles",
+    "n1637 External intercostal muscles",
+    "n3546 Superior lobe of right lung",
+    "n3547 Middle lobe of right lung",
+    "n3548 Inferior lobe of right lung",
+    "n3549 Superior lobe of left lung",
+    "n3550 Inferior lobe of left lung",
+    "n282 Diaphragm"
+   ],
+   "accion": "Costillas y esternón se elevan y los pulmones crecen; el ciclo se repite.",
+   "camara": "Se aleja hasta ver el tórax completo y gira de frente a perfil para mostrar el avance del esternón.",
+   "texto": {
+    "es": "El tórax crece y los pulmones llenan",
+    "en": "The chest expands and the lungs fill"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "El diafragma desciende y las costillas y el esternón se desplazan, aumentando la capacidad torácica en la inspiración",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 163"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3546 Superior lobe of right lung",
+    "n3547 Middle lobe of right lung",
+    "n3548 Inferior lobe of right lung",
+    "n3549 Superior lobe of left lung",
+    "n3550 Inferior lobe of left lung"
+   ],
+   "accion": "Los cinco lóbulos se separan y cada uno toma un color.",
+   "camara": "Órbita frontal de derecha a izquierda del cuerpo mientras se separan.",
+   "texto": {
+    "es": "Derecho: tres lóbulos. Izquierdo: dos",
+    "en": "Right: three lobes. Left: two"
+   },
+   "rotulos": [
+    {
+     "es": "Lóbulo medio",
+     "en": "Middle lobe",
+     "pieza": "n3547 Middle lobe of right lung"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El pulmón derecho tiene tres lóbulos y dos fisuras",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 195"
+    },
+    {
+     "afirmacion": "El pulmón izquierdo consta de dos lóbulos separados por una fisura oblicua",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 195"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3522 Trachea",
+    "n3525 Right inferior lobar bronchus",
+    "n3540 Left main bronchus",
+    "n3530 Left superior lobar bronchus",
+    "n3538 Left inferior lobar bronchus",
+    "n3523 Superior segmental bronchus of right lung (BVI)",
+    "n3526 Posterior basal segmental bronchus of right lung (BX)",
+    "h27 Tracheal cartilages",
+    "n3546 Superior lobe of right lung",
+    "n3547 Middle lobe of right lung",
+    "n3548 Inferior lobe of right lung",
+    "n3549 Superior lobe of left lung",
+    "n3550 Inferior lobe of left lung"
+   ],
+   "accion": "Los pulmones se vuelven translúcidos y queda el árbol; una partícula baja por la tráquea y toma la derecha.",
+   "camara": "Entra desde arriba por la tráquea y sigue la partícula hasta la bifurcación.",
+   "texto": {
+    "es": "El bronquio derecho es más vertical",
+    "en": "The right bronchus runs more vertically"
+   },
+   "rotulos": [
+    {
+     "es": "Tráquea",
+     "en": "Trachea",
+     "pieza": "n3522 Trachea"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El bronquio principal derecho es más ancho y más vertical que el izquierdo",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 198"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3522 Trachea",
+    "n3525 Right inferior lobar bronchus",
+    "n3540 Left main bronchus",
+    "n3530 Left superior lobar bronchus",
+    "n3538 Left inferior lobar bronchus",
+    "n3523 Superior segmental bronchus of right lung (BVI)",
+    "n3526 Posterior basal segmental bronchus of right lung (BX)",
+    "h27 Tracheal cartilages",
+    "n2083 Apical segmental artery of right lung",
+    "n2084 Anterior segmental artery of right lung",
+    "n2087 Posterior basal segmental artery of right lung",
+    "n2100 Superior segmental artery of left lung"
+   ],
+   "accion": "Cada rama se ilumina junto a su arteria segmentaria, segmento por segmento.",
+   "camara": "Vuela entre las ramas hacia la periferia, sin detenerse.",
+   "texto": {
+    "es": "Cada rama ventila su propio segmento",
+    "en": "Each branch serves its own segment"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "El árbol bronquial se divide en bronquios lobares y segmentarios, asociados a segmentos broncopulmonares",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 198"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 4,
+   "que_se_ve": [
+    "micro/acino.html?v=all"
+   ],
+   "accion": "Salto de escala: el acino entero, bronquiolo, conducto y sacos, inflándose levemente.",
+   "camara": "Desde la punta de una rama entra al acino y lo rodea.",
+   "texto": {
+    "es": "Al final del árbol, los sacos alveolares",
+    "en": "At the end of the tree, alveolar sacs"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "Las vías terminan en conductos y sacos alveolares, de cuyas paredes salen los alvéolos",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 412 y 421"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/acino.html?v=gas"
+   ],
+   "accion": "Puntos celestes (O₂) pasan del aire a la sangre y ámbar (CO₂) al revés.",
+   "camara": "Cruza la pared alveolar de canto, del aire al capilar.",
+   "texto": {
+    "es": "El oxígeno entra, el CO₂ sale",
+    "en": "Oxygen goes in, CO₂ goes out"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "El O₂ difunde a la sangre y el CO₂ al alvéolo a través de la membrana respiratoria, siguiendo gradientes de presión",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 382 y 384"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "dur_s": 4,
+   "que_se_ve": [
+    "micro/acino.html?v=blood",
+    "micro/acino.html?v=gas"
+   ],
+   "accion": "Los eritrocitos recorren la red capilar y cambian de azul a rojo.",
+   "camara": "Acompaña a un glóbulo rojo de la arteriola a la vénula.",
+   "texto": {
+    "es": "En reposo, unos 230 ml de O₂/min",
+    "en": "At rest, about 230 ml O₂ per minute"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "Difunden normalmente unos 230 ml de oxígeno por minuto en reposo",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 382"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3546 Superior lobe of right lung",
+    "n3547 Middle lobe of right lung",
+    "n3548 Inferior lobe of right lung",
+    "n3549 Superior lobe of left lung",
+    "n3550 Inferior lobe of left lung",
+    "n282 Diaphragm",
+    "n67 First rib",
+    "n187 First rib",
+    "n72 Third rib",
+    "n192 Third rib",
+    "n66 Fifth rib",
+    "n186 Fifth rib",
+    "n70 Seventh rib",
+    "n190 Seventh rib",
+    "n76 Ninth rib",
+    "n195 Ninth rib",
+    "n80 Body of sternum",
+    "n78 Manubrium of sternum",
+    "n1630 External intercostal muscles",
+    "n1637 External intercostal muscles"
+   ],
+   "accion": "El diafragma sube y el tórax se recoge: espiración completa y quietud.",
+   "camara": "Del acino salta al tórax y se aleja lentamente mientras sale el aire.",
+   "texto": {
+    "es": "En reposo, soltar el aire casi no cuesta",
+    "en": "At rest, breathing out is mostly passive"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "La espiración en reposo es en gran medida pasiva: retroceso elástico y relajación de diafragma e intercostales",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 435"
+    }
+   ]
+  }
+ ],
+ "revisar": [
+  "300 millones de alvéolos, 23 generaciones, superficie de 70 m² y grosor de 0,2–0,6 µm figuran en la app, sin cita de libro: no se usan.",
+  "La cifra de 230 ml/min sale de texto OCR de Chicharro (cuadra con 11 × 21 de la misma página).",
+  "El movimiento de los lóbulos al respirar depende de thxPose con lungs=true."
+ ]
+}

@@ -1,0 +1,261 @@
+{
+ "id": "digestion",
+ "titulo": {
+  "es": "El camino de un bocado",
+  "en": "The path of a mouthful"
+ },
+ "duracion_s": 38,
+ "planos": [
+  {
+   "n": 1,
+   "dur_s": 4,
+   "que_se_ve": [
+    "micro/digestion:g_esofago"
+   ],
+   "accion": "Una onda de contracción cierra el tubo detrás del bolo y lo empuja.",
+   "camara": "Pegada a la onda, bajando con ella.",
+   "texto": {
+    "es": "La pared empuja el bocado en ondas",
+    "en": "The wall pushes food in waves"
+   },
+   "rotulos": [
+    {
+     "es": "Esófago",
+     "en": "Oesophagus",
+     "pieza": "micro/digestion:g_esofago"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El esófago es un tubo muscular de unos 25 cm; el peristaltismo impulsa el alimento",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 603"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/digestion:a_lengua",
+    "micro/digestion:a_paladar",
+    "micro/digestion:a_orofaringe",
+    "micro/digestion:a_epiglotis",
+    "micro/digestion:c_hioides",
+    "micro/digestion:c_tiroides"
+   ],
+   "accion": "La lengua empuja, el paladar blando sube, la laringe asciende y la epiglotis se inclina.",
+   "camara": "Perfil cortado de la boca, siguiendo el bolo hacia abajo.",
+   "texto": {
+    "es": "Al tragar, la nasofaringe se cierra",
+    "en": "Swallowing seals off the nasopharynx"
+   },
+   "rotulos": [
+    {
+     "es": "Paladar blando",
+     "en": "Soft palate",
+     "pieza": "micro/digestion:a_paladar"
+    },
+    {
+     "es": "Epiglotis",
+     "en": "Epiglottis",
+     "pieza": "micro/digestion:a_epiglotis"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El paladar blando se eleva y cierra la nasofaringe; la laringe sube",
+     "fuente": "micro/digestion.html (vista 1, paso 1; SNE pág. PDF 1270 y 1292)"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/digestion:a_estomago",
+    "micro/digestion:l_estomago"
+   ],
+   "accion": "El estómago se amasa; los pliegues internos se aplanan al llenarse.",
+   "camara": "Rodea el estómago y entra por el cardias para mirar la mucosa.",
+   "texto": {
+    "es": "Mezcla la comida hasta hacer quimo",
+    "en": "It churns food into chyme"
+   },
+   "rotulos": [
+    {
+     "es": "Estómago",
+     "en": "Stomach",
+     "pieza": "micro/digestion:a_estomago"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El estómago mezcla el alimento con las secreciones hasta formar el quimo",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 605"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/digestion:a_duodeno",
+    "micro/digestion:a_vesicula",
+    "micro/digestion:a_colédoco",
+    "micro/digestion:a_pancreas",
+    "micro/digestion:a_wirsung",
+    "micro/digestion:a_higado"
+   ],
+   "accion": "La vesícula se contrae; gotas de bilis y jugo pancreático llegan al duodeno.",
+   "camara": "Sale por el píloro y sigue el duodeno en C hasta la desembocadura.",
+   "texto": {
+    "es": "La grasa hace contraer la vesícula",
+    "en": "Fat makes the gallbladder contract"
+   },
+   "rotulos": [
+    {
+     "es": "Vesícula biliar",
+     "en": "Gallbladder",
+     "pieza": "micro/digestion:a_vesicula"
+    },
+    {
+     "es": "Páncreas",
+     "en": "Pancreas",
+     "pieza": "micro/digestion:a_pancreas"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La grasa en el duodeno libera colecistoquinina; la vesícula se contrae y entra bilis",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 661"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/digestion:p_pared",
+    "micro/digestion:p_mucosa",
+    "micro/digestion:p_villi"
+   ],
+   "accion": "El segmento de intestino se abre a lo largo: pliegues circulares y vellosidades.",
+   "camara": "Se mete en la luz y vuela sobre los pliegues.",
+   "texto": {
+    "es": "Pliegues y vellosidades cubren el interior",
+    "en": "Folds and villi line the inside"
+   },
+   "rotulos": [
+    {
+     "es": "Vellosidades",
+     "en": "Villi",
+     "pieza": "micro/digestion:p_villi"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La mucosa del intestino delgado tiene pliegues circulares y vellosidades",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 633"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/digestion:v_epitelio",
+    "micro/digestion:v_lamina",
+    "micro/digestion:v_quilifero",
+    "micro/digestion:v_capilares",
+    "micro/digestion:v_arteriola",
+    "micro/digestion:v_venula"
+   ],
+   "accion": "Una vellosidad con ventana: gotas amarillas entran al vaso central.",
+   "camara": "Asciende desde la base hasta la punta mirando por la ventana.",
+   "texto": {
+    "es": "La grasa toma el vaso linfático",
+    "en": "Fat takes the lymphatic route"
+   },
+   "rotulos": [
+    {
+     "es": "Quilífero",
+     "en": "Lacteal",
+     "pieza": "micro/digestion:v_quilifero"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Los quilíferos de las vellosidades absorben el quilo (grasa emulsionada)",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 77"
+    },
+    {
+     "afirmacion": "Las grasas absorbidas pasan a la linfa",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 55"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/digestion:a_colon_asc",
+    "micro/digestion:a_colon_trans",
+    "micro/digestion:a_colon_desc",
+    "micro/digestion:a_sigmoide",
+    "micro/digestion:a_recto",
+    "micro/digestion:l_colon"
+   ],
+   "accion": "El contenido avanza por el colon y se va haciendo más compacto.",
+   "camara": "Recorre el marco del colón de derecha a izquierda del cuerpo.",
+   "texto": {
+    "es": "El colon recupera agua y sales",
+    "en": "The colon reclaims water and salts"
+   },
+   "rotulos": [
+    {
+     "es": "Colon transverso",
+     "en": "Transverse colon",
+     "pieza": "micro/digestion:a_colon_trans"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El colon absorbe agua y electrólitos y almacena el material no digerido",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 624-625"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "dur_s": 4,
+   "que_se_ve": [
+    "micro/digestion:a_lengua",
+    "micro/digestion:a_estomago",
+    "micro/digestion:a_duodeno",
+    "micro/digestion:a_yeyuno",
+    "micro/digestion:a_colon_asc",
+    "micro/digestion:a_colon_trans",
+    "micro/digestion:a_colon_desc",
+    "micro/digestion:a_sigmoide",
+    "micro/digestion:a_recto",
+    "micro/digestion:a_higado",
+    "micro/digestion:a_pancreas",
+    "micro/digestion:g_esofago"
+   ],
+   "accion": "Todo el tubo se ilumina de boca a recto.",
+   "camara": "Alejamiento hasta el tronco entero con giro suave.",
+   "texto": {
+    "es": "",
+    "en": ""
+   },
+   "rotulos": [],
+   "datos": []
+  }
+ ],
+ "revisar": [
+  "Las páginas de Snell 605 a 661 se toman de las citas ya presentes en la escena; no se releyeron todas.",
+  "Ruta exacta del bolo, velocidad de la onda y grosor de capas: esquema sin confirmar.",
+  "Ciego e íleon terminal no están modelados por separado en la escena.",
+  "La transformación del contenido en el colon es esquemática."
+ ]
+}

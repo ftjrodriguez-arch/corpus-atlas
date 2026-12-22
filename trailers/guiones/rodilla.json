@@ -1,0 +1,303 @@
+{
+ "id": "rodilla",
+ "titulo": {
+  "es": "El giro que cierra la rodilla",
+  "en": "The twist that locks the knee"
+ },
+ "duracion_s": 41,
+ "planos": [
+  {
+   "n": 1,
+   "dur_s": 4,
+   "que_se_ve": [
+    "n152 Femur",
+    "n154 Tibia",
+    "n93 Patella"
+   ],
+   "accion": "La pierna termina de extenderse y la tibia gira hacia fuera; una línea guía sobre la tuberosidad marca el giro.",
+   "camara": "Desde arriba y delante, casi en el eje de la tibia, acercándose durante los últimos grados.",
+   "texto": {
+    "es": "Al estirarse del todo, la tibia gira",
+    "en": "At full extension, the tibia twists"
+   },
+   "rotulos": [
+    {
+     "es": "Tibia",
+     "en": "Tibia",
+     "pieza": "n154 Tibia"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El bloqueo en extensión completa requiere unos 10 grados de rotación externa, en los últimos 30 grados",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 462"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n516 Rectus femoris muscle",
+    "n504 Vastus lateralis muscle",
+    "n505 Vastus medialis muscle",
+    "n503 Vastus intermedius muscle",
+    "n537 Patellar ligament",
+    "n514 Semitendinosus muscle",
+    "n526 Semimembranosus muscle",
+    "n519 Long head of biceps femoris",
+    "n600 Lateral head of gastrocnemius",
+    "n603 Medial head of gastrocnemius",
+    "n152 Femur",
+    "n154 Tibia",
+    "n155 Fibula",
+    "n93 Patella"
+   ],
+   "accion": "La rodilla flexiona y extiende; el cuádriceps se ilumina al extender y los isquiotibiales al flexionar.",
+   "camara": "Plano lateral que se acerca y sube desde la pierna hasta el muslo.",
+   "texto": {
+    "es": "El cuádriceps estira; detrás, se dobla",
+    "en": "Quadriceps extends; the back muscles bend"
+   },
+   "rotulos": [
+    {
+     "es": "Cuádriceps",
+     "en": "Quadriceps",
+     "pieza": "n516 Rectus femoris muscle"
+    },
+    {
+     "es": "Isquiotibiales",
+     "en": "Hamstrings",
+     "pieza": "n514 Semitendinosus muscle"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El cuádriceps es el mecanismo extensor de la rodilla",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 473"
+    },
+    {
+     "afirmacion": "La contracción de los isquiotibiales flexiona la rodilla",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 469"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n516 Rectus femoris muscle",
+    "n504 Vastus lateralis muscle",
+    "n505 Vastus medialis muscle",
+    "n503 Vastus intermedius muscle",
+    "n537 Patellar ligament",
+    "n152 Femur",
+    "n154 Tibia",
+    "n155 Fibula",
+    "n93 Patella"
+   ],
+   "accion": "El cuádriceps se atenúa salvo su tendón; la rótula sube y baja por el surco del fémur.",
+   "camara": "De lateral estricto, girando hacia delante, para ver la distancia de la rótula al eje.",
+   "texto": {
+    "es": "La rótula da palanca al cuádriceps",
+    "en": "The patella gives the quadriceps leverage"
+   },
+   "rotulos": [
+    {
+     "es": "Rótula",
+     "en": "Patella",
+     "pieza": "n93 Patella"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La rótula desplaza hacia delante el tendón del cuádriceps y aumenta su brazo de palanca",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 473"
+    },
+    {
+     "afirmacion": "Es el hueso sesamoideo más grande del cuerpo",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 565"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n152 Femur",
+    "n154 Tibia",
+    "n1280 Anterior cruciate ligament",
+    "n1279 Posterior cruciate ligament",
+    "n1265 Medial meniscus",
+    "n1275 Lateral meniscus"
+   ],
+   "accion": "Sin rótula ni músculos: el fémur rueda hacia atrás y resbala hacia delante sobre la tibia al doblar.",
+   "camara": "Travelling dentro de la articulación desde delante, rodeando hacia medial.",
+   "texto": {
+    "es": "El fémur rueda y resbala a la vez",
+    "en": "The femur rolls and glides at once"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "En la flexoextensión los cóndilos femorales ruedan y se deslizan a la vez sobre la tibia",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 462"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n1265 Medial meniscus",
+    "n1275 Lateral meniscus",
+    "n154 Tibia"
+   ],
+   "accion": "El fémur se levanta y deja ver los dos meniscos sobre la tibia.",
+   "camara": "Sube hasta una vista cenital, girando, con los meniscos en el centro.",
+   "texto": {
+    "es": "Medial en C, lateral casi circular",
+    "en": "Medial: C-shaped. Lateral: nearly circular"
+   },
+   "rotulos": [
+    {
+     "es": "Menisco medial",
+     "en": "Medial meniscus",
+     "pieza": "n1265 Medial meniscus"
+    },
+    {
+     "es": "Menisco lateral",
+     "en": "Lateral meniscus",
+     "pieza": "n1275 Lateral meniscus"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El menisco medial tiene forma de C y el lateral casi circular",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 459"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 4,
+   "que_se_ve": [
+    "n1265 Medial meniscus",
+    "n1275 Lateral meniscus",
+    "n152 Femur",
+    "n154 Tibia"
+   ],
+   "accion": "El fémur vuelve a apoyarse; una mancha de contacto se ensancha al interponer los meniscos.",
+   "camara": "Baja a la altura de la interlínea y la recorre.",
+   "texto": {
+    "es": "Los meniscos casi triplican el apoyo",
+    "en": "Menisci nearly triple the contact area"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "Los meniscos casi triplican el área de contacto articular",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 459"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n1280 Anterior cruciate ligament",
+    "n152 Femur",
+    "n154 Tibia"
+   ],
+   "accion": "La tibia intenta deslizarse hacia delante y el cruzado anterior se tensa y brilla.",
+   "camara": "Lateral con el cóndilo translúcido; se acerca a las fibras.",
+   "texto": {
+    "es": "El cruzado anterior frena la tibia",
+    "en": "The anterior cruciate restrains the tibia"
+   },
+   "rotulos": [
+    {
+     "es": "Cruzado anterior",
+     "en": "Anterior cruciate",
+     "pieza": "n1280 Anterior cruciate ligament"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El LCA aporta casi el 85 % de la resistencia pasiva a la traslación anterior de la tibia (rodilla a unos 90°)",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 468"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "dur_s": 4,
+   "que_se_ve": [
+    "n1271 Superficial part of tibial collateral ligament",
+    "n1281 Fibular collateral ligament",
+    "n508 Popliteus muscle",
+    "n1265 Medial meniscus",
+    "n1275 Lateral meniscus",
+    "n152 Femur",
+    "n154 Tibia",
+    "n155 Fibula",
+    "n93 Patella"
+   ],
+   "accion": "Aparecen los colaterales y el poplíteo, que pasa entre el colateral lateral y el menisco.",
+   "camara": "Órbita de medial a posterolateral.",
+   "texto": {
+    "es": "El poplíteo pasa entre ligamento y menisco",
+    "en": "Popliteus slips between ligament and meniscus"
+   },
+   "rotulos": [
+    {
+     "es": "Poplíteo",
+     "en": "Popliteus",
+     "pieza": "n508 Popliteus muscle"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El tendón del poplíteo discurre entre el ligamento colateral lateral y el borde externo del menisco lateral",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 459"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "dur_s": 4,
+   "que_se_ve": [
+    "n152 Femur",
+    "n154 Tibia",
+    "n155 Fibula",
+    "n93 Patella",
+    "n516 Rectus femoris muscle",
+    "n504 Vastus lateralis muscle",
+    "n505 Vastus medialis muscle",
+    "n503 Vastus intermedius muscle",
+    "n537 Patellar ligament",
+    "n1265 Medial meniscus",
+    "n1275 Lateral meniscus",
+    "n1280 Anterior cruciate ligament",
+    "n1279 Posterior cruciate ligament",
+    "n1271 Superficial part of tibial collateral ligament",
+    "n1281 Fibular collateral ligament",
+    "n508 Popliteus muscle"
+   ],
+   "accion": "Todo encaja y la rodilla se estira hasta el giro final del primer plano.",
+   "camara": "Se aleja hasta el miembro inferior entero, terminando de frente.",
+   "texto": {
+    "es": "",
+    "en": ""
+   },
+   "rotulos": [],
+   "datos": []
+  }
+ ],
+ "revisar": [
+  "La animación de rango articular de la app debe incluir la rotación externa terminal; si no existe, el plano 1 no puede hacerse (no fingirla).",
+  "Rodar y deslizar, y el desplazamiento de la rótula, dependen de la deformación de la app: comprobar que no atraviesan hueso.",
+  "Las cifras del plano 1 y 7 son de Neumann y pueden variar entre autores.",
+  "El 85 % vale con la rodilla flexionada unos 90°: no se puso en el texto."
+ ]
+}

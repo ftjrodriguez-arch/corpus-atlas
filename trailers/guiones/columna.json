@@ -1,0 +1,402 @@
+{
+ "id": "columna",
+ "titulo": {
+  "es": "Un eje que amortigua y conduce",
+  "en": "An axis that cushions and conducts"
+ },
+ "duracion_s": 38,
+ "planos": [
+  {
+   "n": 1,
+   "dur_s": 4,
+   "que_se_ve": [
+    "n1023 Intervertebral disc L4-L5",
+    "n1038 Nucleus pulposus L4-L5",
+    "n62 Vertebra L4",
+    "n63 Vertebra L5"
+   ],
+   "accion": "Las dos vértebras se acercan: el disco se abomba y el núcleo cambia de forma.",
+   "camara": "Macro lateral que rota hasta ver el disco cortado.",
+   "texto": {
+    "es": "El centro del disco es sobre todo agua",
+    "en": "The disc’s centre is mostly water"
+   },
+   "rotulos": [
+    {
+     "es": "Núcleo pulposo",
+     "en": "Nucleus pulposus",
+     "pieza": "n1038 Nucleus pulposus L4-L5"
+    },
+    {
+     "es": "Disco",
+     "en": "Disc",
+     "pieza": "n1023 Intervertebral disc L4-L5"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El núcleo pulposo es un gel con 70-90 % de agua que amortigua y transfiere cargas",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 287"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n42 Atlas (C1)",
+    "n148 Axis (C2)",
+    "n44 Vertebra C3",
+    "n47 Vertebra C4",
+    "n45 Vertebra C5",
+    "n43 Vertebra C6",
+    "n46 Vertebra C7",
+    "n59 Vertebra T1",
+    "n48 Vertebra T2",
+    "n49 Vertebra T3",
+    "n50 Vertebra T4",
+    "n51 Vertebra T5",
+    "n52 Vertebra T6",
+    "n53 Vertebra T7",
+    "n58 Vertebra T8",
+    "n54 Vertebra T9",
+    "n55 Vertebra T10",
+    "n56 Vertebra T11",
+    "n57 Vertebra T12",
+    "n60 Vertebra L1",
+    "n61 Vertebra L2",
+    "n64 Vertebra L3",
+    "n62 Vertebra L4",
+    "n63 Vertebra L5",
+    "n156 Sacrum",
+    "n65 Coccyx",
+    "n1014 Intervertebral disc C2-C3",
+    "n1017 Intervertebral disc C5-C6",
+    "n1033 Intervertebral disc T6-T7",
+    "n1028 Intervertebral disc T12-L1",
+    "n1020 Intervertebral disc L1-L2",
+    "n1022 Intervertebral disc L3-L4",
+    "n1024 Intervertebral disc L5-S1"
+   ],
+   "accion": "La cámara revela la columna entera; las curvas se marcan con una línea.",
+   "camara": "Sube desde L4 hasta el atlas, apartándose a vista lateral.",
+   "texto": {
+    "es": "Unas 33 vértebras, en cinco grupos",
+    "en": "About 33 vertebrae in five groups"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "Hay aproximadamente 33 vértebras en cinco grupos",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 90"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n42 Atlas (C1)",
+    "n148 Axis (C2)",
+    "n44 Vertebra C3",
+    "n47 Vertebra C4",
+    "n45 Vertebra C5",
+    "n43 Vertebra C6",
+    "n46 Vertebra C7",
+    "n59 Vertebra T1",
+    "n48 Vertebra T2",
+    "n49 Vertebra T3",
+    "n50 Vertebra T4",
+    "n51 Vertebra T5",
+    "n52 Vertebra T6",
+    "n53 Vertebra T7",
+    "n58 Vertebra T8",
+    "n54 Vertebra T9",
+    "n55 Vertebra T10",
+    "n56 Vertebra T11",
+    "n57 Vertebra T12",
+    "n60 Vertebra L1",
+    "n61 Vertebra L2",
+    "n64 Vertebra L3",
+    "n62 Vertebra L4",
+    "n63 Vertebra L5",
+    "n156 Sacrum",
+    "n65 Coccyx"
+   ],
+   "accion": "Las regiones se separan verticalmente y toman color: cervical, torácica, lumbar, sacro y cóccix.",
+   "camara": "Órbita de 70° mientras se separan.",
+   "texto": {
+    "es": "Siete cervicales, doce torácicas, cinco lumbares",
+    "en": "Seven cervical, twelve thoracic, five lumbar"
+   },
+   "rotulos": [
+    {
+     "es": "Atlas (C1)",
+     "en": "Atlas (C1)",
+     "pieza": "n42 Atlas (C1)"
+    },
+    {
+     "es": "Sacro",
+     "en": "Sacrum",
+     "pieza": "n156 Sacrum"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Siete cervicales, doce torácicas y cinco lumbares",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 82 y 90"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "dur_s": 4,
+   "que_se_ve": [
+    "n42 Atlas (C1)",
+    "n148 Axis (C2)",
+    "n44 Vertebra C3",
+    "n47 Vertebra C4",
+    "n45 Vertebra C5",
+    "n43 Vertebra C6",
+    "n46 Vertebra C7",
+    "n59 Vertebra T1",
+    "n48 Vertebra T2",
+    "n49 Vertebra T3",
+    "n50 Vertebra T4",
+    "n51 Vertebra T5",
+    "n52 Vertebra T6",
+    "n53 Vertebra T7",
+    "n58 Vertebra T8",
+    "n54 Vertebra T9",
+    "n55 Vertebra T10",
+    "n56 Vertebra T11",
+    "n57 Vertebra T12",
+    "n60 Vertebra L1",
+    "n61 Vertebra L2",
+    "n64 Vertebra L3",
+    "n62 Vertebra L4",
+    "n63 Vertebra L5",
+    "n156 Sacrum",
+    "n65 Coccyx",
+    "n1008 Anterior longitudinal ligament",
+    "n1009 Posterior longitudinal ligament",
+    "n1014 Intervertebral disc C2-C3",
+    "n1017 Intervertebral disc C5-C6",
+    "n1033 Intervertebral disc T6-T7",
+    "n1028 Intervertebral disc T12-L1",
+    "n1020 Intervertebral disc L1-L2",
+    "n1022 Intervertebral disc L3-L4",
+    "n1024 Intervertebral disc L5-S1"
+   ],
+   "accion": "Las bandas longitudinales se tienden por delante y por detrás de los cuerpos.",
+   "camara": "Baja rozando el ligamento anterior y pasa por un costado al posterior.",
+   "texto": {
+    "es": "Dos largas cintas unen los cuerpos",
+    "en": "Two long bands bind the bodies"
+   },
+   "rotulos": [
+    {
+     "es": "Longitudinal anterior",
+     "en": "Anterior longitudinal",
+     "pieza": "n1008 Anterior longitudinal ligament"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Los ligamentos longitudinales anterior y posterior recorren las caras anterior y posterior de los cuerpos vertebrales",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 106"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "dur_s": 5,
+   "que_se_ve": [
+    "m1 Spinal cord (by level)",
+    "m2 Grey matter of spinal cord (by level)",
+    "n42 Atlas (C1)",
+    "n148 Axis (C2)",
+    "n44 Vertebra C3",
+    "n47 Vertebra C4",
+    "n45 Vertebra C5",
+    "n43 Vertebra C6",
+    "n46 Vertebra C7",
+    "n59 Vertebra T1",
+    "n48 Vertebra T2",
+    "n49 Vertebra T3",
+    "n50 Vertebra T4",
+    "n51 Vertebra T5",
+    "n52 Vertebra T6",
+    "n53 Vertebra T7",
+    "n58 Vertebra T8",
+    "n54 Vertebra T9",
+    "n55 Vertebra T10",
+    "n56 Vertebra T11",
+    "n57 Vertebra T12"
+   ],
+   "accion": "Corte sagital: aparece la médula dentro del conducto, con un pulso que baja.",
+   "camara": "Entra por el agujero magno y desciende por dentro del conducto.",
+   "texto": {
+    "es": "La médula viaja dentro de las vértebras",
+    "en": "The spinal cord runs inside the vertebrae"
+   },
+   "rotulos": [
+    {
+     "es": "Médula espinal",
+     "en": "Spinal cord",
+     "pieza": "m1 Spinal cord (by level)"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La médula espinal ocupa el conducto vertebral, sin llegar a toda su longitud",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 88"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 4,
+   "que_se_ve": [
+    "m1 Spinal cord (by level)",
+    "m2 Grey matter of spinal cord (by level)",
+    "n60 Vertebra L1",
+    "n61 Vertebra L2"
+   ],
+   "accion": "La médula termina en punta a la altura de L1-L2.",
+   "camara": "Llega al extremo y se detiene derivando hacia lateral.",
+   "texto": {
+    "es": "La médula acaba entre L1 y L2",
+    "en": "The cord ends between L1 and L2"
+   },
+   "rotulos": [
+    {
+     "es": "L1",
+     "en": "L1",
+     "pieza": "n60 Vertebra L1"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "En el adulto la médula finaliza normalmente entre L I y L II, con variaciones",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 88"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 5,
+   "que_se_ve": [
+    "m1 Spinal cord (by level)",
+    "m2 Grey matter of spinal cord (by level)",
+    "n3448 Spinal ganglion",
+    "n3449 Spinal ganglion",
+    "n42 Atlas (C1)",
+    "n148 Axis (C2)",
+    "n44 Vertebra C3",
+    "n47 Vertebra C4",
+    "n45 Vertebra C5",
+    "n43 Vertebra C6",
+    "n46 Vertebra C7",
+    "n59 Vertebra T1",
+    "n48 Vertebra T2",
+    "n49 Vertebra T3",
+    "n50 Vertebra T4",
+    "n51 Vertebra T5",
+    "n52 Vertebra T6",
+    "n53 Vertebra T7",
+    "n58 Vertebra T8",
+    "n54 Vertebra T9",
+    "n55 Vertebra T10",
+    "n56 Vertebra T11",
+    "n57 Vertebra T12",
+    "n60 Vertebra L1",
+    "n61 Vertebra L2",
+    "n64 Vertebra L3",
+    "n62 Vertebra L4",
+    "n63 Vertebra L5",
+    "n156 Sacrum",
+    "n65 Coccyx"
+   ],
+   "accion": "A cada nivel se encienden los ganglios y salen pares a ambos lados.",
+   "camara": "Sube de vuelta por la médula mientras se encienden en cascada.",
+   "texto": {
+    "es": "31 pares de nervios salen de ella",
+    "en": "31 pairs of nerves leave it"
+   },
+   "rotulos": [
+    {
+     "es": "Ganglio espinal",
+     "en": "Spinal ganglion",
+     "pieza": "n3448 Spinal ganglion"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Hay unos 31 pares de nervios espinales: 8 cervicales, 12 torácicos, 5 lumbares y el resto sacros y coccígeo",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 86 y 135"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "dur_s": 6,
+   "que_se_ve": [
+    "m1 Spinal cord (by level)",
+    "m2 Grey matter of spinal cord (by level)",
+    "v1 Vía corticoespinal (piramidal) (origen derecho)",
+    "v3 Columna dorsal – lemnisco medial (origen derecho)",
+    "n42 Atlas (C1)",
+    "n148 Axis (C2)",
+    "n44 Vertebra C3",
+    "n47 Vertebra C4",
+    "n45 Vertebra C5",
+    "n43 Vertebra C6",
+    "n46 Vertebra C7",
+    "n59 Vertebra T1",
+    "n48 Vertebra T2",
+    "n49 Vertebra T3",
+    "n50 Vertebra T4",
+    "n51 Vertebra T5",
+    "n52 Vertebra T6",
+    "n53 Vertebra T7",
+    "n58 Vertebra T8",
+    "n54 Vertebra T9",
+    "n55 Vertebra T10",
+    "n56 Vertebra T11",
+    "n57 Vertebra T12",
+    "n60 Vertebra L1",
+    "n61 Vertebra L2",
+    "n64 Vertebra L3",
+    "n62 Vertebra L4",
+    "n63 Vertebra L5",
+    "n156 Sacrum",
+    "n65 Coccyx"
+   ],
+   "accion": "Una partícula baja por la vía motora y otra sube por la columna dorsal.",
+   "camara": "Cruza la médula en corte transversal y se abre hasta el eje completo con el encéfalo.",
+   "texto": {
+    "es": "Las órdenes bajan, las sensaciones suben",
+    "en": "Commands go down, sensations go up"
+   },
+   "rotulos": [
+    {
+     "es": "Vía corticoespinal",
+     "en": "Corticospinal tract",
+     "pieza": "v1 Vía corticoespinal (piramidal) (origen derecho)"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "v1 es la vía motora corticoespinal (desciende) y v3 la columna dorsal-lemnisco medial (asciende)",
+     "fuente": "data/vias.json"
+    }
+   ]
+  }
+ ],
+ "revisar": [
+  "La terminación de la médula en el modelo m1 debe coincidir con L1-L2: comprobarlo en pantalla.",
+  "Ganglios espinales en el catálogo: verificar que hay uno por nivel; si no, no mostrar «31 pares» sobre la geometría (el texto habla de la anatomía).",
+  "El abombamiento del disco es animación nueva o de la app: no exagerar."
+ ]
+}

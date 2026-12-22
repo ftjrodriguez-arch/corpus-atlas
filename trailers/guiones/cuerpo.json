@@ -1,0 +1,235 @@
+{
+ "id": "cuerpo",
+ "titulo": {
+  "es": "De la piel al hueso",
+  "en": "From skin to bone"
+ },
+ "duracion_s": 38,
+ "planos": [
+  {
+   "n": 1,
+   "dur_s": 4,
+   "que_se_ve": [
+    "data/catalog.json: sistema «piel» (256 piezas)",
+    "n1784 Palmar aponeurosis",
+    "n471 Flexor digitorum superficialis"
+   ],
+   "accion": "En la palma, la piel se abre y deja ver los tendones que mueven un dedo.",
+   "camara": "Macro de una mano que se flexiona, retrocediendo por el brazo.",
+   "texto": {
+    "es": "Bajo esta piel trabajan tendones largos",
+    "en": "Long tendons work beneath this skin"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "Los tendones de los flexores de los dedos cruzan la palma hacia los dedos",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 827"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5,
+   "que_se_ve": [
+    "data/catalog.json: sistema «piel» (256 piezas)"
+   ],
+   "accion": "Cuerpo entero con piel, girando; una onda de luz lo recorre.",
+   "camara": "Del brazo a figura completa, en órbita ascendente.",
+   "texto": {
+    "es": "La piel es el órgano más extenso",
+    "en": "Skin is the largest organ"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "La piel es el órgano más extenso del cuerpo: epidermis y dermis",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 50"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "dur_s": 5,
+   "que_se_ve": [
+    "data/catalog.json: sistema «muscular» (584 piezas)",
+    "data/catalog.json: sistema «fascia» (56 piezas)",
+    "n1915 Fascia lata"
+   ],
+   "accion": "La piel se disuelve de cabeza a pies y quedan fascias y músculos.",
+   "camara": "Baja de la cara a los pies acompañando el borde de disolución.",
+   "texto": {
+    "es": "Debajo, músculos envueltos en fascia",
+    "en": "Underneath: muscles wrapped in fascia"
+   },
+   "rotulos": [
+    {
+     "es": "Fascia lata",
+     "en": "Fascia lata",
+     "pieza": "n1915 Fascia lata"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La fascia profunda envuelve la mayoría de los músculos esqueléticos",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 30"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "dur_s": 5,
+   "que_se_ve": [
+    "data/catalog.json: sistema «arterial» (448 piezas)",
+    "data/catalog.json: sistema «venoso» (231 piezas)",
+    "n2079 Left ventricle",
+    "n2076 Right ventricle",
+    "n2137 Aortic arch",
+    "n2145 Thoracic aorta",
+    "n2179 Abdominal aorta",
+    "n2503 Superior vena cava"
+   ],
+   "accion": "Los músculos se vuelven translúcidos; el corazón late y el rojo y el azul se extienden.",
+   "camara": "Empuje hacia el corazón y salida siguiendo la aorta hasta las piernas.",
+   "texto": {
+    "es": "",
+    "en": ""
+   },
+   "rotulos": [
+    {
+     "es": "Aorta",
+     "en": "Aorta",
+     "pieza": "n2145 Thoracic aorta"
+    },
+    {
+     "es": "Vena cava superior",
+     "en": "Superior vena cava",
+     "pieza": "n2503 Superior vena cava"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La sangre sale del ventrículo izquierdo por la aorta hacia todo el cuerpo y vuelve por las cavas",
+     "fuente": "index.html, recorrido del corazón, paso «flow»; confirmar en Gray, Conceptos generales"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "dur_s": 5,
+   "que_se_ve": [
+    "data/catalog.json: sistema «nervioso_central» (468 piezas)",
+    "data/catalog.json: sistema «nervioso_periferico» (282 piezas)",
+    "n3185 Median nerve"
+   ],
+   "accion": "Los vasos se apagan y la red nerviosa se enciende desde el encéfalo hacia las manos y pies.",
+   "camara": "Desde la cabeza baja por la médula y abre hacia un brazo.",
+   "texto": {
+    "es": "De la médula salen 31 pares",
+    "en": "31 pairs branch from the cord"
+   },
+   "rotulos": [
+    {
+     "es": "Nervio mediano",
+     "en": "Median nerve",
+     "pieza": "n3185 Median nerve"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Unos 31 pares de nervios espinales",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 135"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3496 Stomach",
+    "n3515 Liver",
+    "n3498 Jejunum",
+    "n3553 Urinary bladder",
+    "n3551 Kidney",
+    "n3552 Kidney",
+    "n3546 Superior lobe of right lung",
+    "n3550 Inferior lobe of left lung"
+   ],
+   "accion": "Aparecen los órganos; pulmones respirando y corazón latiendo.",
+   "camara": "Órbita frontal del tronco con acercamiento.",
+   "texto": {
+    "es": "",
+    "en": ""
+   },
+   "rotulos": [
+    {
+     "es": "Hígado",
+     "en": "Liver",
+     "pieza": "n3515 Liver"
+    },
+    {
+     "es": "Pulmón",
+     "en": "Lung",
+     "pieza": "n3546 Superior lobe of right lung"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Disposición de las vísceras torácicas y abdominales en el tronco",
+     "fuente": "data/catalog.json (piezas y posición del atlas)"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 5,
+   "que_se_ve": [
+    "data/catalog.json: sistema «articular» (424 piezas)",
+    "data/catalog.json: sistema «oseo» (277 piezas)",
+    "n152 Femur"
+   ],
+   "accion": "Se apaga lo blando: queda el esqueleto con sus ligamentos.",
+   "camara": "De la pelvis sube al cráneo rozando las costillas.",
+   "texto": {
+    "es": "La columna suma unas 33 vértebras",
+    "en": "The spine has about 33 vertebrae"
+   },
+   "rotulos": [
+    {
+     "es": "Fémur",
+     "en": "Femur",
+     "pieza": "n152 Femur"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Hay aproximadamente 33 vértebras",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 90"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "dur_s": 4,
+   "que_se_ve": [
+    "data/catalog.json: sistema «oseo» (277 piezas)",
+    "data/catalog.json: sistema «muscular» (584 piezas)",
+    "data/catalog.json: sistema «piel» (256 piezas)"
+   ],
+   "accion": "Las capas vuelven de dentro afuera y la figura queda en pie, quieta.",
+   "camara": "Alejamiento continuo hasta plano entero centrado.",
+   "texto": {
+    "es": "",
+    "en": ""
+   },
+   "rotulos": [],
+   "datos": []
+  }
+ ],
+ "revisar": [
+  "Número de huesos (206) no se localizó en los libros: no se usa.",
+  "Planos 4 y 6 van sin texto: no hay cita de libro localizada para una frase general.",
+  "Cargar todos los sistemas a la vez pesa mucho: grabar por capas si la GPU no llega.",
+  "Las piezas de sexo: en el cuerpo de mujer hay piezas solo masculinas ocultas; decidir qué modelo se graba."
+ ]
+}

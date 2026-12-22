@@ -1,0 +1,255 @@
+{
+ "id": "sinapsis",
+ "titulo": {
+  "es": "Lo que cruza la hendidura",
+  "en": "What crosses the cleft"
+ },
+ "duracion_s": 37,
+ "planos": [
+  {
+   "n": 1,
+   "dur_s": 4,
+   "que_se_ve": [
+    "micro/sinapsis:s1_ves_b",
+    "micro/sinapsis:s1_poro_b",
+    "micro/sinapsis:s1_boton",
+    "micro/sinapsis:s1_zona_activa"
+   ],
+   "accion": "Una vesícula se funde con la membrana (omega) y suelta su contenido de golpe.",
+   "camara": "Macro dentro del botón, rodeando la vesícula mientras se abre.",
+   "texto": {
+    "es": "Cada vesícula descarga un paquete entero",
+    "en": "Each vesicle releases one whole packet"
+   },
+   "rotulos": [
+    {
+     "es": "Vesícula",
+     "en": "Vesicle",
+     "pieza": "micro/sinapsis:s1_ves_b"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Cada escalón de liberación corresponde a una vesícula, un cuanto",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 60"
+    },
+    {
+     "afirmacion": "El transmisor sale por exocitosis a la hendidura",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 59 · Prometheus, pág. impresa 293 D (cita de la escena)"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/neurona:n1_soma",
+    "micro/neurona:n1_dendritas",
+    "micro/neurona:n1_axon",
+    "micro/neurona:n1_botones",
+    "micro/neurona:n1_cono"
+   ],
+   "accion": "La neurona entera; miles de puntos de contacto se encienden sobre el soma y las dendritas.",
+   "camara": "Salto de escala hacia fuera: de un botón a la neurona completa, en órbita.",
+   "texto": {
+    "es": "Una motoneurona recibe miles de botones",
+    "en": "A motor neuron receives thousands of boutons"
+   },
+   "rotulos": [
+    {
+     "es": "Soma",
+     "en": "Cell body",
+     "pieza": "micro/neurona:n1_soma"
+    },
+    {
+     "es": "Axón",
+     "en": "Axon",
+     "pieza": "micro/neurona:n1_axon"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Una motoneurona recibe unos 5 000-10 000 botones",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 67"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "dur_s": 4,
+   "que_se_ve": [
+    "micro/sinapsis:s1_axon",
+    "micro/sinapsis:s1_boton"
+   ],
+   "accion": "Un frente de luz recorre el axón hasta el botón.",
+   "camara": "Viaja por fuera del axón junto al impulso y entra con él en el botón.",
+   "texto": {
+    "es": "El impulso corre por el axón",
+    "en": "The impulse races along the axon"
+   },
+   "rotulos": [
+    {
+     "es": "Botón terminal",
+     "en": "Terminal bouton",
+     "pieza": "micro/sinapsis:s1_boton"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El potencial de acción recorre el axón hasta el botón terminal",
+     "fuente": "Prometheus, pág. impresa 292 A (cita de la escena)"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/sinapsis:s1_canales_ca",
+    "micro/sinapsis:s1_boton",
+    "micro/sinapsis:s1_zona_activa",
+    "micro/sinapsis:s1_ves_a",
+    "micro/sinapsis:s1_ves_b",
+    "micro/sinapsis:s1_ves_c",
+    "micro/sinapsis:s1_reserva"
+   ],
+   "accion": "Se abren los canales y entran iones de calcio en lluvia junto a las vesículas.",
+   "camara": "Desde la membrana, mirando hacia arriba, con los iones cayendo hacia la cámara.",
+   "texto": {
+    "es": "Entra calcio y arranca la liberación",
+    "en": "Calcium enters and release begins"
+   },
+   "rotulos": [
+    {
+     "es": "Canales de Ca²⁺",
+     "en": "Ca²⁺ channels",
+     "pieza": "micro/sinapsis:s1_canales_ca"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El impulso aumenta la permeabilidad al calcio, que desencadena la exocitosis",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 59"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/sinapsis:s1_ves_a",
+    "micro/sinapsis:s1_ves_b",
+    "micro/sinapsis:s1_ves_c",
+    "micro/sinapsis:s1_snare_a",
+    "micro/sinapsis:s1_snare_b",
+    "micro/sinapsis:s1_snare_c",
+    "micro/sinapsis:s1_poro_a",
+    "micro/sinapsis:s1_poro_b",
+    "micro/sinapsis:s1_poro_c",
+    "micro/sinapsis:s1_espina"
+   ],
+   "accion": "Las cintas tiran de las tres vesículas, se abren los poros y las moléculas salen.",
+   "camara": "Travelling lateral a ras de membrana, de la primera a la tercera vesícula, bajando hacia la hendidura.",
+   "texto": {
+    "es": "El transmisor sale hacia la hendidura",
+    "en": "Transmitter spills into the cleft"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "Las membranas se fusionan y el transmisor sale por exocitosis a la hendidura",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 59 · Prometheus, pág. impresa 293 D (cita de la escena)"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/sinapsis:s1_ri_1",
+    "micro/sinapsis:s1_ri_2",
+    "micro/sinapsis:s1_ri_3",
+    "micro/sinapsis:s1_ri_4",
+    "micro/sinapsis:s1_dens_post",
+    "micro/sinapsis:s1_espina"
+   ],
+   "accion": "Las partículas cruzan, se posan en los receptores, los canales se abren y entran iones.",
+   "camara": "Cae con una molécula desde la vesícula hasta un receptor y atraviesa su canal.",
+   "texto": {
+    "es": "El receptor se abre y pasan iones",
+    "en": "The receptor opens and ions flow"
+   },
+   "rotulos": [
+    {
+     "es": "Receptor ionotrópico",
+     "en": "Ionotropic receptor",
+     "pieza": "micro/sinapsis:s1_ri_1"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El transmisor difunde hasta sus receptores; el ionotrópico es un canal que se abre al unirse",
+     "fuente": "Prometheus, pág. impresa 293 D (cita de la escena) · Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 61"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 4,
+   "que_se_ve": [
+    "micro/sinapsis:s1_espina",
+    "micro/sinapsis:s1_cuello"
+   ],
+   "accion": "La espina se ilumina y el brillo baja por el cuello hacia la dendrita, sumándose a otros.",
+   "camara": "Sube desde la espina y sigue el brillo por la dendrita.",
+   "texto": {
+    "es": "La suma decide si la neurona dispara",
+    "en": "Summation decides whether the neuron fires"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "La suma espacial y temporal decide si se dispara un potencial de acción desde el cono axónico",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 67"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/sinapsis:s1_astrocito",
+    "micro/sinapsis:s1_transp_astro",
+    "micro/sinapsis:s1_transportadores",
+    "micro/sinapsis:s1_espina",
+    "micro/sinapsis:s1_boton"
+   ],
+   "accion": "Los transportadores retiran el transmisor; la hendidura queda limpia y los receptores se cierran.",
+   "camara": "Sigue las últimas moléculas hasta el astrocito y se aleja hasta ver la sinapsis completa.",
+   "texto": {
+    "es": "Astrocitos y transportadores limpian lo sobrante",
+    "en": "Astrocytes and transporters clear the leftovers"
+   },
+   "rotulos": [
+    {
+     "es": "Astrocito",
+     "en": "Astrocyte",
+     "pieza": "micro/sinapsis:s1_astrocito"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El transmisor se recapta para acabar la señal; los astrocitos captan el sobrante",
+     "fuente": "Prometheus, pág. impresa 294 A (cita de la escena)"
+    }
+   ]
+  }
+ ],
+ "revisar": [
+  "Canales de Ca²⁺ dependientes del voltaje, SNARE y zona activa: no constan en los libros del usuario; se ven en pantalla pero no se nombran.",
+  "Los transportadores del botón en una sinapsis central son esquema (solo consta la recaptación de colina, Chicharro pág. PDF 61).",
+  "Número de vesículas, receptores y tamaños: esquema no a escala.",
+  "La cifra de botones se refiere a la motoneurona (plano 2), no a toda neurona.",
+  "micro/neurona: comprobar que los botones de n1_botones se pueden encender sobre soma/dendritas; si no, mostrar los terminales del axón."
+ ]
+}

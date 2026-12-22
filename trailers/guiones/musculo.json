@@ -1,0 +1,261 @@
+{
+ "id": "musculo",
+ "titulo": {
+  "es": "Del bíceps a una molécula",
+  "en": "From biceps to a molecule"
+ },
+ "duracion_s": 38,
+ "planos": [
+  {
+   "n": 1,
+   "dur_s": 4,
+   "que_se_ve": [
+    "n626 Biceps brachii muscle",
+    "n430 Long head of biceps brachii",
+    "n433 Short head of biceps brachii",
+    "n92 Humerus",
+    "n150 Radius",
+    "n151 Ulna",
+    "n149 Scapula"
+   ],
+   "accion": "El codo se flexiona y el vientre del bíceps se acorta y engorda.",
+   "camara": "Muy cerca del vientre, rodeándolo mientras sube el antebrazo.",
+   "texto": {
+    "es": "El bíceps dobla el codo y supina",
+    "en": "Biceps bends the elbow, supinates forearm"
+   },
+   "rotulos": [
+    {
+     "es": "Bíceps braquial",
+     "en": "Biceps brachii",
+     "pieza": "n626 Biceps brachii muscle"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Es un potente flexor del codo y supinador del antebrazo",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 758"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/contraccion:n1_epimisio",
+    "micro/contraccion:n1_fasciculos",
+    "micro/contraccion:n1_perimisio",
+    "micro/contraccion:n1_corte",
+    "micro/contraccion:n1_tendon_i"
+   ],
+   "accion": "La vaina se abre y el músculo se corta: aparecen los fascículos.",
+   "camara": "Empuje hacia el corte transversal.",
+   "texto": {
+    "es": "Por dentro son paquetes de fibras",
+    "en": "Inside: bundles of fibres"
+   },
+   "rotulos": [
+    {
+     "es": "Epimisio",
+     "en": "Epimysium",
+     "pieza": "micro/contraccion:n1_epimisio"
+    },
+    {
+     "es": "Fascículo",
+     "en": "Fascicle",
+     "pieza": "micro/contraccion:n1_fasciculos"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El epimisio rodea el músculo; las fibras se agrupan en fascículos",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 94"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "dur_s": 4,
+   "que_se_ve": [
+    "micro/contraccion:n2_fibras",
+    "micro/contraccion:n2_perimisio",
+    "micro/contraccion:n2_endomisio",
+    "micro/contraccion:n2_nucleos",
+    "micro/contraccion:n2_cortes"
+   ],
+   "accion": "Un fascículo se separa en fibras.",
+   "camara": "Entra en el fascículo y avanza entre las fibras.",
+   "texto": {
+    "es": "Cada fibra es una célula multinucleada",
+    "en": "Each fibre is one multinucleated cell"
+   },
+   "rotulos": [
+    {
+     "es": "Fibra muscular",
+     "en": "Muscle fibre",
+     "pieza": "micro/contraccion:n2_fibras"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La fibra es una célula cilíndrica, alargada y multinucleada",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 94-95"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/contraccion:n3_sarcolema",
+    "micro/contraccion:n3_miofibrillas",
+    "micro/contraccion:n3_reticulo",
+    "micro/contraccion:n3_tubulos_t",
+    "micro/contraccion:n3_mitocondrias"
+   ],
+   "accion": "La membrana se retira y las miofibrillas se despliegan.",
+   "camara": "Recorre la fibra a lo largo hasta una sola miofibrilla.",
+   "texto": {
+    "es": "Dentro hay más de mil miofibrillas",
+    "en": "Inside: over a thousand myofibrils"
+   },
+   "rotulos": [
+    {
+     "es": "Miofibrilla",
+     "en": "Myofibril",
+     "pieza": "micro/contraccion:n3_miofibrillas"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Cada fibra contiene más de 1.000 miofibrillas",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 95"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/contraccion:e4_nervio",
+    "micro/contraccion:e4_sarcolema",
+    "micro/contraccion:e4_tubulo_i",
+    "micro/contraccion:e4_cisternas",
+    "micro/contraccion:e4_ryr",
+    "micro/contraccion:e4_reticulo"
+   ],
+   "accion": "El impulso entra por los túbulos T y el retículo suelta una nube de calcio.",
+   "camara": "Cae con el impulso desde la membrana por el túbulo T.",
+   "texto": {
+    "es": "El impulso libera calcio dentro",
+    "en": "The impulse releases calcium inside"
+   },
+   "rotulos": [
+    {
+     "es": "Túbulo T",
+     "en": "T tubule",
+     "pieza": "micro/contraccion:e4_tubulo_i"
+    },
+    {
+     "es": "Retículo sarcoplásmico",
+     "en": "Sarcoplasmic reticulum",
+     "pieza": "micro/contraccion:e4_reticulo"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El potencial llega al retículo y libera grandes cantidades de Ca²⁺ al citosol",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 102"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 6,
+   "que_se_ve": [
+    "micro/contraccion:n4_envoltura",
+    "micro/contraccion:n4_llave",
+    "micro/contraccion:c3_cab_1",
+    "micro/contraccion:c3_cab_2",
+    "micro/contraccion:c3_cab_3"
+   ],
+   "accion": "En el sarcómero las cabezas de miosina se agarran, golpean y se sueltan en ciclo (suelta, armada, golpe).",
+   "camara": "Lateral a ras de los filamentos, deslizándose con ellos hacia la línea M.",
+   "texto": {
+    "es": "Las cabezas de miosina tiran y sueltan",
+    "en": "Myosin heads pull and let go"
+   },
+   "rotulos": [
+    {
+     "es": "Cabeza de miosina",
+     "en": "Myosin head",
+     "pieza": "micro/contraccion:c3_cab_1"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Ciclo: unión, golpe de fuerza que mueve el filamento fino hacia la línea M, y suelta al unirse ATP",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 101"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 4,
+   "que_se_ve": [
+    "micro/contraccion:n4_envoltura",
+    "micro/contraccion:n4_llave"
+   ],
+   "accion": "Las líneas Z se acercan; las bandas claras se estrechan y la oscura no cambia.",
+   "camara": "Se abre a todo el sarcómero mientras se acorta.",
+   "texto": {
+    "es": "Los filamentos deslizan sin acortarse",
+    "en": "Filaments slide without shortening"
+   },
+   "rotulos": [
+    {
+     "es": "Sarcómero (de Z a Z)",
+     "en": "Sarcomere (Z to Z)",
+     "pieza": "micro/contraccion:n4_llave"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La banda I y la zona H se acortan y la banda A permanece constante",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 100"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n626 Biceps brachii muscle",
+    "n430 Long head of biceps brachii",
+    "n433 Short head of biceps brachii",
+    "n92 Humerus",
+    "n150 Radius",
+    "n151 Ulna",
+    "n149 Scapula"
+   ],
+   "accion": "Regreso de golpe a escala humana: el codo termina de flexionarse.",
+   "camara": "Retroceso continuo desde el sarcómero hasta el brazo entero.",
+   "texto": {
+    "es": "Muchos tirones diminutos doblan el codo",
+    "en": "Many tiny pulls bend the elbow"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "La contracción resulta del deslizamiento de los filamentos en los sarcómeros",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 98-101"
+    }
+   ]
+  }
+ ],
+ "revisar": [
+  "n1–n4 de contraccion.json representan un músculo genérico, no el bíceps: que no se rotule como bíceps.",
+  "Las cabezas sobre los filamentos: confirmar que la vista 3 incluye filamentos visibles (no hay nodo propio en el JSON).",
+  "Longitudes y número de cabezas: esquema."
+ ]
+}

@@ -1,0 +1,14 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Corpus Atlas · Tráiler</title>
+<link rel="stylesheet" href="../fonts/fonts.css"><style>
+html,body{margin:0;height:100%;background:#07090b;overflow:hidden;font-family:'Public Sans',system-ui,sans-serif;color:#f4f1ea}
+#c,#o{position:fixed;inset:0;width:100%;height:100%;display:block}#o{pointer-events:none}
+#u{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));opacity:0;transition:opacity .3s;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+#u.v,#u:focus-within{opacity:1}#u button{font:600 15px 'Public Sans',sans-serif;color:#fff;background:rgba(255,255,255,.14);border:0;height:44px;min-width:44px;padding:0 16px;border-radius:4px;cursor:pointer}#u button:focus-visible,#u input:focus-visible{outline:2px solid #ffb48a;outline-offset:2px}
+#u input{flex:1;min-width:0;accent-color:#ff8d5c;height:44px}body.cap #u{display:none}
+#l{position:fixed;inset:0;display:grid;place-items:center;font-size:15px;opacity:.75;transition:opacity .4s}#l.f{opacity:0;pointer-events:none}#sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body><canvas id="c"></canvas><canvas id="o"></canvas><div id="l">Preparando el tráiler…</div><p id="sr" aria-live="polite"></p>
+<div id="u" class="v"><button id="bp" aria-label="Pausa">❚❚</button><input id="br" type="range" min="0" max="1000" value="0" aria-label="Momento del tráiler"><button id="bs" aria-pressed="false">Sonido</button></div>
+<script src="../lib/three.min.js"></script><script src="../lib/GLTFLoader.js"></script><script src="../lib/DRACOLoader.js"></script><script src="../lib/RoomEnvironment.js"></script>
+<script src="motor.js"></script>
+<script>{const t=(/[?&]t=([a-z0-9_]+)/.exec(location.search)||[])[1]||'corazon';document.write('<script src="'+t+'.js"><\/script>');}</script>
+<script>TR.arranca()</script></body></html>

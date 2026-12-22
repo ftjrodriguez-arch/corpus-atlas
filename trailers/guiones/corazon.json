@@ -1,0 +1,331 @@
+{
+ "id": "corazon",
+ "titulo": {
+  "es": "El latido, desde sus cuerdas",
+  "en": "The heartbeat, from its cords"
+ },
+ "duracion_s": 41,
+ "planos": [
+  {
+   "n": 1,
+   "dur_s": 4,
+   "que_se_ve": [
+    "data/corazon.glb:ch_mit_ant",
+    "data/corazon.glb:ch_mit_post",
+    "xMVa Anterior leaflet of left atrioventricular valve",
+    "n2065 Posterior leaflet of left atrioventricular valve",
+    "xLVpa Anterior papillary muscle of left ventricle",
+    "n2078 Inferior papillary muscle of left ventricle"
+   ],
+   "accion": "Las cuerdas se tensan y aflojan al ritmo del latido; las valvas mitrales se juntan y el resto del corazón está atenuado.",
+   "camara": "Primerísimo plano desde el interior del ventrículo izquierdo; sube en arco a lo largo de una cuerda desde el músculo papilar hasta la valva.",
+   "texto": {
+    "es": "Cuerdas finas atan las válvulas al músculo",
+    "en": "Fine cords tie the valves to muscle"
+   },
+   "rotulos": [
+    {
+     "es": "Cuerdas tendinosas",
+     "en": "Chordae tendineae",
+     "pieza": "data/corazon.glb:ch_mit_ant"
+    },
+    {
+     "es": "Músculo papilar",
+     "en": "Papillary muscle",
+     "pieza": "xLVpa Anterior papillary muscle of left ventricle"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Los músculos papilares se unen por cuerdas tendinosas a las cúspides; en la mitral la unión es similar",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 449 y 451"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n2079 Left ventricle",
+    "n2076 Right ventricle",
+    "n2077 Left atrium",
+    "n2072 Right atrium",
+    "n2202 Ascending aorta",
+    "n2137 Aortic arch",
+    "n2081 Pulmonary trunk",
+    "n2503 Superior vena cava",
+    "n2614 Inferior vena cava (thoracic part)",
+    "n2106 Right superior pulmonary vein",
+    "n2720 Left superior pulmonary vein",
+    "n2718 Right inferior pulmonary vein",
+    "n2719 Left inferior pulmonary vein"
+   ],
+   "accion": "El corazón entero late (contracción de base a punta de la app).",
+   "camara": "Retrocede en espiral desde la válvula hasta ver el corazón completo con los grandes vasos; termina girando hacia la cara anterior.",
+   "texto": {
+    "es": "En reposo mueve unos cinco litros/min",
+    "en": "At rest: about five litres a minute"
+   },
+   "rotulos": [],
+   "datos": [
+    {
+     "afirmacion": "El gasto cardíaco en reposo es de unos cinco litros por minuto",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 332 y 414"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n2122 Right coronary artery",
+    "n2125 Left coronary artery",
+    "n2124 Anterior interventricular artery",
+    "n2123 Circumflex artery of heart",
+    "n2128 Great cardiac vein",
+    "n2132 Coronary sinus",
+    "n2079 Left ventricle",
+    "n2076 Right ventricle",
+    "n2077 Left atrium",
+    "n2072 Right atrium"
+   ],
+   "accion": "Las paredes se atenúan y las arterias coronarias se encienden desde su origen hacia la punta, con partículas rojas.",
+   "camara": "Acercamiento a la raíz de la aorta y descenso siguiendo la arteria interventricular anterior.",
+   "texto": {
+    "es": "Sus arterias nacen sobre la válvula aórtica",
+    "en": "Its arteries arise above the aortic valve"
+   },
+   "rotulos": [
+    {
+     "es": "Arterias coronarias",
+     "en": "Coronary arteries",
+     "pieza": "n2122 Right coronary artery"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Las arterias coronarias son las primeras ramas de la aorta y salen justo por encima de la válvula aórtica",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 456"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n2079 Left ventricle",
+    "n2076 Right ventricle",
+    "n2077 Left atrium",
+    "n2072 Right atrium",
+    "xMVa Anterior leaflet of left atrioventricular valve",
+    "n2065 Posterior leaflet of left atrioventricular valve",
+    "xTVa Anterior leaflet of right atrioventricular valve",
+    "n2064 Septal leaflet of right atrioventricular valve",
+    "n2063 Inferior leaflet of right atrioventricular valve",
+    "xLVpa Anterior papillary muscle of left ventricle",
+    "n2078 Inferior papillary muscle of left ventricle"
+   ],
+   "accion": "Un plano de corte barre de delante atrás y abre los cuatro compartimentos; el latido continúa en la sección.",
+   "camara": "Órbita lenta de 40° frente al corte, con leve acercamiento al tabique.",
+   "texto": {
+    "es": "La pared izquierda triplica a la derecha",
+    "en": "Left wall: three times the right"
+   },
+   "rotulos": [
+    {
+     "es": "Ventrículo izquierdo",
+     "en": "Left ventricle",
+     "pieza": "n2079 Left ventricle"
+    },
+    {
+     "es": "Ventrículo derecho",
+     "en": "Right ventricle",
+     "pieza": "n2076 Right ventricle"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Las paredes del ventrículo izquierdo son tres veces más gruesas que las del derecho",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 451"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n2069 Anterior semilunar leaflet of pulmonary valve",
+    "n2070 Left semilunar leaflet of pulmonary valve",
+    "n2071 Right semilunar leaflet of pulmonary valve",
+    "n2068 Right coronary leaflet",
+    "n2066 Left coronary leaflet",
+    "n2067 Non-coronary leaflet",
+    "data/corazon.glb:vs_pu",
+    "data/corazon.glb:vs_ao",
+    "xMVa Anterior leaflet of left atrioventricular valve",
+    "n2065 Posterior leaflet of left atrioventricular valve",
+    "xTVa Anterior leaflet of right atrioventricular valve",
+    "n2064 Septal leaflet of right atrioventricular valve",
+    "n2063 Inferior leaflet of right atrioventricular valve"
+   ],
+   "accion": "Sin aurículas ni grandes vasos: las auriculoventriculares se cierran, las semilunares se abren y después al revés.",
+   "camara": "Vista cenital que gira y baja hasta mirar de canto la válvula pulmonar abriéndose.",
+   "texto": {
+    "es": "La válvula pulmonar no tiene cuerdas",
+    "en": "The pulmonary valve has no cords"
+   },
+   "rotulos": [
+    {
+     "es": "Válvula pulmonar",
+     "en": "Pulmonary valve",
+     "pieza": "data/corazon.glb:vs_pu"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Las valvas pulmonares no tienen cuerdas tendinosas ni músculos papilares",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 450"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 4,
+   "que_se_ve": [
+    "data/corazon.glb:cd_nodo_sinusal",
+    "data/corazon.glb:cd_nodo_av",
+    "n2072 Right atrium",
+    "n2503 Superior vena cava"
+   ],
+   "accion": "Destello en el nodo sinusal y una onda de luz que recorre las aurículas.",
+   "camara": "Desde la desembocadura de la cava superior baja acercándose al nodo y sigue la onda.",
+   "texto": {
+    "es": "Aquí nace el ritmo: nodo sinusal",
+    "en": "The rhythm starts here: sinoatrial node"
+   },
+   "rotulos": [
+    {
+     "es": "Nodo sinusal",
+     "en": "Sinoatrial node",
+     "pieza": "data/corazon.glb:cd_nodo_sinusal"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El nodo sinoatrial, en la unión de la cresta terminal y la vena cava superior, es el marcapasos",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 454"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 4,
+   "que_se_ve": [
+    "data/corazon.glb:cd_nodo_av",
+    "data/corazon.glb:cd_haz_his"
+   ],
+   "accion": "La onda llega al nodo auriculoventricular, se detiene un instante y sigue al haz de His.",
+   "camara": "Seguimiento de la partícula, que se frena en el nodo; la cámara frena con ella sin dejar de derivar.",
+   "texto": {
+    "es": "El nodo AV la frena una décima",
+    "en": "The AV node holds it briefly"
+   },
+   "rotulos": [
+    {
+     "es": "Nodo AV",
+     "en": "AV node",
+     "pieza": "data/corazon.glb:cd_nodo_av"
+    },
+    {
+     "es": "Haz de His",
+     "en": "Bundle of His",
+     "pieza": "data/corazon.glb:cd_haz_his"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El nodo AV retrasa la conducción cerca de 0,1 s, mientras las aurículas se vacían",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 454"
+    },
+    {
+     "afirmacion": "El fascículo AV es la única conexión miocárdica entre aurículas y ventrículos",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 455"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "dur_s": 5,
+   "que_se_ve": [
+    "data/corazon.glb:cd_rama_izq_sep",
+    "data/corazon.glb:cd_rama_izq_ant",
+    "data/corazon.glb:cd_rama_izq_post",
+    "data/corazon.glb:cd_rama_der",
+    "data/corazon.glb:cd_purkinje_izq",
+    "data/corazon.glb:cd_purkinje_der",
+    "data/corazon.glb:tm_trabecula",
+    "n2079 Left ventricle",
+    "n2076 Right ventricle",
+    "n2077 Left atrium",
+    "n2072 Right atrium"
+   ],
+   "accion": "La luz baja por las dos ramas y estalla en la red de Purkinje; justo después los ventrículos se contraen.",
+   "camara": "Cae a lo largo del tabique hasta la punta y abre el encuadre cuando se enciende la red.",
+   "texto": {
+    "es": "Las fibras de Purkinje: las más veloces",
+    "en": "Purkinje fibres: the fastest"
+   },
+   "rotulos": [
+    {
+     "es": "Fibras de Purkinje",
+     "en": "Purkinje fibres",
+     "pieza": "data/corazon.glb:cd_purkinje_izq"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Las ramas subendocárdicas tienen la mayor velocidad de conducción del corazón, 4-5 m/s",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 455"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "dur_s": 4,
+   "que_se_ve": [
+    "n2079 Left ventricle",
+    "n2076 Right ventricle",
+    "n2077 Left atrium",
+    "n2072 Right atrium",
+    "n2202 Ascending aorta",
+    "n2137 Aortic arch",
+    "n2081 Pulmonary trunk",
+    "n2503 Superior vena cava",
+    "n2614 Inferior vena cava (thoracic part)",
+    "n2106 Right superior pulmonary vein",
+    "n2720 Left superior pulmonary vein",
+    "n2718 Right inferior pulmonary vein",
+    "n2719 Left inferior pulmonary vein",
+    "n2122 Right coronary artery",
+    "n2125 Left coronary artery",
+    "n2124 Anterior interventricular artery",
+    "n2123 Circumflex artery of heart",
+    "n2128 Great cardiac vein",
+    "n2132 Coronary sinus"
+   ],
+   "accion": "Vuelven las paredes opacas; un latido completo y queda en reposo.",
+   "camara": "Alejamiento lento y ascendente hasta el corazón entero, con deriva lateral.",
+   "texto": {
+    "es": "",
+    "en": ""
+   },
+   "rotulos": [],
+   "datos": []
+  }
+ ],
+ "revisar": [
+  "Las cuerdas, nodos y red de Purkinje son piezas modeladas (data/corazon.glb): su recorrido fino es esquemático.",
+  "Las cifras del gasto cardíaco varían con la persona; es un valor aproximado.",
+  "La secuencia mecánica del latido es la animación de la app (hfPose), no una medida."
+ ]
+}

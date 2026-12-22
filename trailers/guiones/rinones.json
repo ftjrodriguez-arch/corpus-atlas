@@ -1,0 +1,319 @@
+{
+ "id": "rinones",
+ "titulo": {
+  "es": "Gota a gota",
+  "en": "Drop by drop"
+ },
+ "duracion_s": 43,
+ "planos": [
+  {
+   "n": 1,
+   "dur_s": 4,
+   "que_se_ve": [
+    "micro/nefrona:c2_glomerulo",
+    "micro/nefrona:c2_capsula",
+    "micro/nefrona:c2_podocitos"
+   ],
+   "accion": "Gotas claras brotan de los capilares del glomérulo y llenan el espacio de la cápsula.",
+   "camara": "Macro sobre el ovillo capilar; gira 30° y se aparta lo justo para ver la cápsula.",
+   "texto": {
+    "es": "Cada minuto se filtran unos 125 ml",
+    "en": "About 125 ml are filtered each minute"
+   },
+   "rotulos": [
+    {
+     "es": "Glomérulo",
+     "en": "Glomerulus",
+     "pieza": "micro/nefrona:c2_glomerulo"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Tasa de filtración glomerular: unos 125 ml/min",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 578"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3551 Kidney",
+    "n3552 Kidney",
+    "n3515 Liver",
+    "n74 Twelfth rib",
+    "n194 Twelfth rib",
+    "n60 Vertebra L1"
+   ],
+   "accion": "Aparecen en el cuerpo, tras el hígado translúcido y junto a las últimas costillas; suben y bajan levemente como al respirar.",
+   "camara": "Desde una vista posterior cercana al cuerpo, rodea hacia delante atravesando el hígado.",
+   "texto": {
+    "es": "El derecho queda algo más bajo",
+    "en": "The right one sits slightly lower"
+   },
+   "rotulos": [
+    {
+     "es": "Riñón derecho",
+     "en": "Right kidney",
+     "pieza": "n3552 Kidney"
+    },
+    {
+     "es": "Hígado",
+     "en": "Liver",
+     "pieza": "n3515 Liver"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Los riñones son retroperitoneales; el derecho está un poco más bajo por el hígado",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 399"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3551 Kidney",
+    "n3552 Kidney",
+    "n2171 Right renal artery",
+    "n2172 Left renal artery",
+    "n2591 Right renal vein",
+    "n2593 Left renal vein",
+    "n2179 Abdominal aorta",
+    "n2615 Inferior vena cava (abdominal part)"
+   ],
+   "accion": "Partículas rojas entran por las arterias renales y azules salen por las venas.",
+   "camara": "Viaja desde la aorta por la arteria renal derecha hasta el hilio.",
+   "texto": {
+    "es": "En el hilio, la vena va delante",
+    "en": "At the hilum, the vein lies in front"
+   },
+   "rotulos": [
+    {
+     "es": "Vena renal",
+     "en": "Renal vein",
+     "pieza": "n2591 Right renal vein"
+    },
+    {
+     "es": "Arteria renal",
+     "en": "Renal artery",
+     "pieza": "n2171 Right renal artery"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La vena renal sale del hilio por delante de la arteria renal",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 678"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3552 Kidney",
+    "h29 Renal cortex",
+    "h31 Renal columns",
+    "h33 Renal pyramids",
+    "h35 Renal papillae",
+    "h43 Minor renal calyces",
+    "n3556 Renal pelvis"
+   ],
+   "accion": "El riñón se corta en coronal; se separan corteza, columnas y pirámides.",
+   "camara": "Empuje frontal hacia el corte con giro de 25°.",
+   "texto": {
+    "es": "Cerca de doce pirámides forman la médula",
+    "en": "About a dozen pyramids form the medulla"
+   },
+   "rotulos": [
+    {
+     "es": "Corteza",
+     "en": "Cortex",
+     "pieza": "h29 Renal cortex"
+    },
+    {
+     "es": "Pirámide renal",
+     "en": "Renal pyramid",
+     "pieza": "h33 Renal pyramids"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La médula se compone de cerca de una docena de pirámides con la base hacia la corteza",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 676"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "dur_s": 4,
+   "que_se_ve": [
+    "h35 Renal papillae",
+    "h43 Minor renal calyces",
+    "n3556 Renal pelvis"
+   ],
+   "accion": "Una gota cae de la papila al cáliz y corre hacia la pelvis renal.",
+   "camara": "Cámara siguiendo la gota, desde la papila hasta la salida de la pelvis.",
+   "texto": {
+    "es": "Cada papila asoma en un cáliz",
+    "en": "Each papilla juts into a calyx"
+   },
+   "rotulos": [
+    {
+     "es": "Cáliz menor",
+     "en": "Minor calyx",
+     "pieza": "h43 Minor renal calyces"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El vértice de la pirámide, la papila, se proyecta hacia el seno renal e indenta un cáliz menor",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 676"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/nefrona:c2_aferente",
+    "micro/nefrona:c2_eferente",
+    "micro/nefrona:c2_glomerulo",
+    "micro/nefrona:c2_capsula",
+    "micro/nefrona:c2_jg"
+   ],
+   "accion": "La sangre entra por una arteriola, recorre el ovillo y sale por la otra.",
+   "camara": "Salto de escala: desde la corteza se sumerge hasta el corpúsculo y lo rodea por el polo vascular.",
+   "texto": {
+    "es": "Una arteriola entra y otra sale",
+    "en": "One arteriole in, another one out"
+   },
+   "rotulos": [
+    {
+     "es": "Aferente",
+     "en": "Afferent arteriole",
+     "pieza": "micro/nefrona:c2_aferente"
+    },
+    {
+     "es": "Eferente",
+     "en": "Efferent arteriole",
+     "pieza": "micro/nefrona:c2_eferente"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La sangre entra en el glomérulo por la arteriola aferente y sale por la eferente",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 678"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/nefrona:b3_endotelio",
+    "micro/nefrona:b3_gbm",
+    "micro/nefrona:b3_diafragma",
+    "micro/nefrona:b3_pedicelos",
+    "micro/nefrona:b3_cargas",
+    "micro/nefrona:b3_rbc_0"
+   ],
+   "accion": "Agua e iones cruzan las capas; las proteínas rebotan y el eritrocito pasa de largo.",
+   "camara": "Cámara de canto que atraviesa la barrera desde la sangre hasta el espacio de Bowman.",
+   "texto": {
+    "es": "Tamaño y carga deciden qué pasa",
+    "en": "Size and charge decide what passes"
+   },
+   "rotulos": [
+    {
+     "es": "Membrana basal",
+     "en": "Basement membrane",
+     "pieza": "micro/nefrona:b3_gbm"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El paso de proteínas depende de la carga, el tamaño del poro y la hemodinámica renal",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 587"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "dur_s": 5,
+   "que_se_ve": [
+    "micro/nefrona:n4_pct",
+    "micro/nefrona:n4_pct_epi",
+    "micro/nefrona:n4_dsc",
+    "micro/nefrona:n4_hpin",
+    "micro/nefrona:n4_tal",
+    "micro/nefrona:n4_dct",
+    "micro/nefrona:n4_cd",
+    "micro/nefrona:n4_glomerulo",
+    "micro/nefrona:n4_capsula"
+   ],
+   "accion": "El filtrado recorre el túbulo; en el proximal las proteínas vuelven a la pared.",
+   "camara": "Seguimiento del filtrado por el túbulo proximal y bajada por el asa; se abre a la nefrona entera.",
+   "texto": {
+    "es": "Casi toda la proteína filtrada vuelve",
+    "en": "Nearly all filtered protein is recovered"
+   },
+   "rotulos": [
+    {
+     "es": "Túbulo proximal",
+     "en": "Proximal tubule",
+     "pieza": "micro/nefrona:n4_pct"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Las proteínas filtradas se reabsorben casi todas en el túbulo",
+     "fuente": "Chicharro, Fisiología del ejercicio 3.ª ed., pág. PDF 584"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3551 Kidney",
+    "n3552 Kidney",
+    "n3557 Ureter",
+    "n3558 Ureter",
+    "n3553 Urinary bladder"
+   ],
+   "accion": "Ondas peristálticas empujan la orina por los uréteres hasta la vejiga, que se ilumina.",
+   "camara": "Desciende desde los riñones acompañando la onda y termina en plano abierto del aparato urinario.",
+   "texto": {
+    "es": "El uréter empuja en ondas, 25 cm",
+    "en": "The ureter pushes in waves: 25 cm"
+   },
+   "rotulos": [
+    {
+     "es": "Uréter",
+     "en": "Ureter",
+     "pieza": "n3558 Ureter"
+    },
+    {
+     "es": "Vejiga",
+     "en": "Bladder",
+     "pieza": "n3553 Urinary bladder"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La orina avanza por contracciones peristálticas y presión de filtración; cada uréter mide cerca de 25 cm",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 680"
+    }
+   ]
+  }
+ ],
+ "revisar": [
+  "Nivel vertebral (T12 a L3): Gray pág. PDF 399, lectura «LUI» dudosa; no va en el texto.",
+  "La barrera de filtración (endotelio, membrana basal, pedicelos) no se describe con detalle en los libros: la escena la marca como esquema sin confirmar.",
+  "Permeabilidad del asa de Henle y lugar de acción de la ADH: sin confirmar o discrepantes; se omiten.",
+  "El 125 ml/min es un valor de referencia en condiciones normales.",
+  "El flujo renal y la orina por día no se localizaron: no se afirman."
+ ]
+}

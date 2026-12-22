@@ -1,0 +1,250 @@
+{
+ "id": "ojo",
+ "titulo": {
+  "es": "De la luz a la corteza",
+  "en": "From light to cortex"
+ },
+ "duracion_s": 35,
+ "planos": [
+  {
+   "n": 1,
+   "dur_s": 4,
+   "que_se_ve": [
+    "n3398 Iris",
+    "n3396 Lens"
+   ],
+   "accion": "La pupila se contrae al encenderse una luz.",
+   "camara": "Primerísimo plano frontal del iris, con un leve empuje.",
+   "texto": {
+    "es": "El iris cambia el tamaño de la pupila",
+    "en": "The iris changes the pupil’s size"
+   },
+   "rotulos": [
+    {
+     "es": "Iris",
+     "en": "Iris",
+     "pieza": "n3398 Iris"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Constricción pupilar por el músculo esfínter de la pupila",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 920 y 925"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3400 Cornea",
+    "n3392 Sclera",
+    "n1404 Superior rectus muscle",
+    "n1400 Inferior rectus muscle",
+    "n1395 Lateral rectus muscle",
+    "n1403 Medial rectus muscle",
+    "n1397 Superior oblique muscle",
+    "n1399 Inferior oblique muscle"
+   ],
+   "accion": "Los músculos mueven el ojo a un lado y a otro.",
+   "camara": "Se aparta hasta ver el globo con sus músculos y rodea hacia lateral.",
+   "texto": {
+    "es": "La córnea transparente deja entrar luz",
+    "en": "The clear cornea lets light in"
+   },
+   "rotulos": [
+    {
+     "es": "Córnea",
+     "en": "Cornea",
+     "pieza": "n3400 Cornea"
+    },
+    {
+     "es": "Recto lateral",
+     "en": "Lateral rectus",
+     "pieza": "n1395 Lateral rectus muscle"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La córnea es transparente y permite la entrada de la luz; representa un sexto de la superficie anterior del globo",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 975"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "dur_s": 6,
+   "que_se_ve": [
+    "n3396 Lens",
+    "h12 Ciliary body",
+    "h16 Ciliary muscle",
+    "h18 Zonular fibres (suspensory ligament of lens)",
+    "h14 Ciliary processes"
+   ],
+   "accion": "Corte del segmento anterior: el músculo ciliar se contrae, las fibras se aflojan y el cristalino se redondea.",
+   "camara": "Perfil del corte, acercándose al anillo ciliar.",
+   "texto": {
+    "es": "Para ver cerca, el cristalino engorda",
+    "en": "For near vision, the lens rounds up"
+   },
+   "rotulos": [
+    {
+     "es": "Cristalino",
+     "en": "Lens",
+     "pieza": "n3396 Lens"
+    },
+    {
+     "es": "Músculo ciliar",
+     "en": "Ciliary muscle",
+     "pieza": "h16 Ciliary muscle"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Al contraerse el músculo ciliar baja la tensión del ligamento suspensorio y el cristalino se redondea (acomodación)",
+     "fuente": "Gray, Anatomía para estudiantes, pág. PDF 976"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3388 Vitreous body",
+    "n3390 Retina",
+    "h2 Fovea centralis",
+    "h4 Macula lutea",
+    "h6 Optic disc"
+   ],
+   "accion": "Un rayo atraviesa el vítreo y enfoca en la fóvea.",
+   "camara": "Viaja con el rayo desde detrás del cristalino hasta la retina.",
+   "texto": {
+    "es": "La fóvea ve con más detalle",
+    "en": "The fovea sees the sharpest"
+   },
+   "rotulos": [
+    {
+     "es": "Fóvea",
+     "en": "Fovea",
+     "pieza": "h2 Fovea centralis"
+    },
+    {
+     "es": "Papila óptica",
+     "en": "Optic disc",
+     "pieza": "h6 Optic disc"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "La fóvea central es el punto de visión más aguda",
+     "fuente": "Prometheus, Neuroanatomía (PDF del usuario), pág. PDF 185"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "dur_s": 5,
+   "que_se_ve": [
+    "y4 Photoreceptor processes (outer segments)",
+    "y3 Pigment epithelium",
+    "y13 Cone (1st neuron)",
+    "y14 Rod (1st neuron)",
+    "y15 Bipolar cell (2nd neuron)",
+    "y16 Ganglion cell (3rd neuron) and its axon towards the disc"
+   ],
+   "accion": "La señal nace en conos y bastones y pasa a bipolares y ganglionares.",
+   "camara": "Salto de escala: entra en la pared y sube neurona a neurona.",
+   "texto": {
+    "es": "Muchos más bastones que conos",
+    "en": "Far more rods than cones"
+   },
+   "rotulos": [
+    {
+     "es": "Cono",
+     "en": "Cone",
+     "pieza": "y13 Cone (1st neuron)"
+    },
+    {
+     "es": "Bastón",
+     "en": "Rod",
+     "pieza": "y14 Rod (1st neuron)"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "Hay 100-125 millones de bastones y 6-7 millones de conos",
+     "fuente": "Prometheus, Neuroanatomía (PDF del usuario), pág. PDF 186"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3048 Optic nerve (II)",
+    "n3049 Optic nerve (II)",
+    "n3005 Optic chiasm",
+    "n3008 Optic chiasm",
+    "n2992 Optic tract",
+    "n2993 Optic tract",
+    "v7 Vía visual (origen derecho)",
+    "v8 Vía visual (origen izquierdo)"
+   ],
+   "accion": "Dos haces de color salen de cada ojo; las fibras nasales cruzan en el quiasma.",
+   "camara": "Sale por detrás del globo, siguiendo el nervio, y pasa a vista superior.",
+   "texto": {
+    "es": "En el quiasma cruzan las nasales",
+    "en": "At the chiasm, nasal fibres cross"
+   },
+   "rotulos": [
+    {
+     "es": "Quiasma",
+     "en": "Optic chiasm",
+     "pieza": "n3005 Optic chiasm"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "En el quiasma cruzan las fibras de la retina nasal; las temporales siguen del mismo lado",
+     "fuente": "Prometheus, Neuroanatomía (PDF del usuario), pág. PDF 493"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "dur_s": 5,
+   "que_se_ve": [
+    "n3001 Lateral geniculate body",
+    "n3006 Lateral geniculate body",
+    "n2943 Calcarine sulcus",
+    "n3349 Calcarine sulcus",
+    "v7 Vía visual (origen derecho)",
+    "v8 Vía visual (origen izquierdo)"
+   ],
+   "accion": "Las señales hacen relevo en los geniculados y se abren hacia el polo occipital, que se enciende.",
+   "camara": "Sigue un haz hasta la parte posterior del cráneo y gira para mirar la cisura.",
+   "texto": {
+    "es": "La imagen se procesa en la parte posterior",
+    "en": "Images are processed at the back"
+   },
+   "rotulos": [
+    {
+     "es": "Surco calcarino",
+     "en": "Calcarine sulcus",
+     "pieza": "n3349 Calcarine sulcus"
+    }
+   ],
+   "datos": [
+    {
+     "afirmacion": "El área visual está en el polo posterior y la cara medial, en torno al surco calcarino",
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 1128"
+    }
+   ]
+  }
+ ],
+ "revisar": [
+  "Las piezas y1–y19 están en data/retina.glb: comprobar los nombres por nodo antes de montar.",
+  "Contracción pupilar y acomodación deben animarse; si no existen en la app, usar cambio de forma simple y marcarlo como esquema.",
+  "Cifras de fotorreceptores de Prometheus; otros libros difieren."
+ ]
+}
