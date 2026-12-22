@@ -155,7 +155,7 @@ function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;las
   for(const L of labels){let p=null,show=false;
     if(L.group==='vec'){const gp=L.getPos();show=!!gp;p=gp?gp.clone():null;}
     else if(L.group==='lm'||L.group==='mvlig'||L.group==='mvaxis'){show=L.on&&(L.group==='lm'||currentTab==='mov')&&(L.group==='mvaxis'||LBL_ON)&&!L.off;p=show?L.pos:null;}
-    else if(L.group==='phy'){show=PHY.on&&L.on&&((LBL_ON&&(!MQ||MQ.done))||L.force)&&!L.off;p=show?(L.track?L.getPos():L.pos):null;}
+    else if(L.group==='phy'){show=PHY.on&&L.on&&((LBL_ON&&(!MQ||MQ.done))||L.force)&&!L.off;p=show?(L.track?L.getPos():L.pos):null;if(!p)show=false;}
     else if(L.group==='med'){const gp=MED.on?L.getPos():null;show=!!gp;p=gp;}
     else if(L.group==='wil'){const gp=WIL.on?L.getPos():null;show=!!gp;p=gp;}
     else if(L.group==='enc'){show=ENC.on;p=show?(L.P||ENC.c):null;}

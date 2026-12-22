@@ -10583,8 +10583,8 @@
    "en": "Deep head of flexor pollicis brevis",
    "es": "Músculo flexor corto del pulgar, cabeza profunda",
    "ids": [
-    "n1752",
-    "n1754"
+    "n1760",
+    "n1768"
    ],
    "grupo": "mano",
    "dep": "p",
@@ -10811,8 +10811,8 @@
    "en": "Opponens pollicis muscle",
    "es": "Músculo oponente del pulgar",
    "ids": [
-    "n1760",
-    "n1768"
+    "n1752",
+    "n1754"
    ],
    "grupo": "mano",
    "dep": "i",
