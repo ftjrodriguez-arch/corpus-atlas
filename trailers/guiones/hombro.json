@@ -4,11 +4,11 @@
   "es": "El brazo sube, la escápula gira",
   "en": "The arm rises, the scapula turns"
  },
- "duracion_s": 38,
+ "duracion_s": 44.4,
  "planos": [
   {
    "n": 1,
-   "dur_s": 4,
+   "dur_s": 4.4,
    "que_se_ve": [
     "n92 Humerus",
     "n149 Scapula",
@@ -48,7 +48,7 @@
     "n91 Clavicle"
    ],
    "accion": "El deltoides se contrae durante la abducción.",
-   "camara": "Gira de posterior a lateral y sube con el brazo.",
+   "camara": "De lateral a posterior mientras el brazo sube.",
    "texto": {
     "es": "El deltoides, gran abductor del brazo",
     "en": "The deltoid, a main arm abductor"
@@ -69,7 +69,7 @@
   },
   {
    "n": 3,
-   "dur_s": 5,
+   "dur_s": 5.4,
    "que_se_ve": [
     "n436 Supraspinatus muscle",
     "n435 Infraspinatus muscle",
@@ -80,7 +80,7 @@
     "n91 Clavicle"
    ],
    "accion": "El deltoides se abre como una tapa y quedan los cuatro músculos del manguito.",
-   "camara": "Rodea la cabeza del húmero de delante atrás.",
+   "camara": "Rodea la cabeza del húmero de delante atrás; el deltoides se desvanece.",
    "texto": {
     "es": "Cuatro músculos abrazan la cabeza humeral",
     "en": "Four muscles wrap the humeral head"
@@ -92,9 +92,9 @@
      "pieza": "n436 Supraspinatus muscle"
     },
     {
-     "es": "Subescapular",
-     "en": "Subscapularis",
-     "pieza": "n429 Subscapularis muscle"
+     "es": "Infraespinoso",
+     "en": "Infraspinatus",
+     "pieza": "n1682 Infraspinatus muscle"
     }
    ],
    "datos": [
@@ -106,7 +106,7 @@
   },
   {
    "n": 4,
-   "dur_s": 5,
+   "dur_s": 4.8,
    "que_se_ve": [
     "n436 Supraspinatus muscle",
     "n1071 Coraco-acromial ligament",
@@ -115,17 +115,22 @@
     "n149 Scapula",
     "n91 Clavicle"
    ],
-   "accion": "El tendón del supraespinoso desliza bajo el arco al elevar el brazo, con la bolsa entre ambos.",
-   "camara": "Plano anterior que se cuela bajo el acromion.",
+   "accion": "El tendón del supraespinoso desliza bajo el acromion entre 0° y 58° de abducción. La bolsa no se enseña.",
+   "camara": "Desde arriba y por fuera.",
    "texto": {
-    "es": "Bajo el acromion desliza el supraespinoso",
+    "es": "El supraespinoso desliza bajo el acromion",
     "en": "The supraspinatus glides under the acromion"
    },
    "rotulos": [
     {
-     "es": "Bolsa subacromial",
-     "en": "Subacromial bursa",
-     "pieza": "n1962 Subacromial bursa"
+     "es": "Acromion",
+     "en": "Acromion",
+     "pieza": "n149 Scapula"
+    },
+    {
+     "es": "Supraespinoso",
+     "en": "Supraspinatus",
+     "pieza": "n1680 Supraspinatus muscle"
     }
    ],
    "datos": [
@@ -137,7 +142,7 @@
   },
   {
    "n": 5,
-   "dur_s": 4,
+   "dur_s": 4.4,
    "que_se_ve": [
     "n430 Long head of biceps brachii",
     "n92 Humerus",
@@ -166,14 +171,14 @@
   },
   {
    "n": 6,
-   "dur_s": 5,
+   "dur_s": 4.8,
    "que_se_ve": [
     "n92 Humerus",
     "n149 Scapula",
     "n91 Clavicle",
     "n1108 Glenoid labrum"
    ],
-   "accion": "El húmero se separa de la glenoides y ambos giran para enfrentar sus superficies.",
+   "accion": "ESQUEMA (desmontaje): el húmero se separa y gira para enseñar su cabeza junto a la glenoides.",
    "camara": "Entra en el hueco que se abre y gira hasta mirar la glenoides de frente.",
    "texto": {
     "es": "Cabeza grande, cavidad poco profunda",
@@ -186,9 +191,9 @@
      "pieza": "n149 Scapula"
     },
     {
-     "es": "Rodete glenoideo",
-     "en": "Glenoid labrum",
-     "pieza": "n1108 Glenoid labrum"
+     "es": "Cabeza del húmero",
+     "en": "Humeral head",
+     "pieza": "n92 Humerus"
     }
    ],
    "datos": [
@@ -204,71 +209,74 @@
   },
   {
    "n": 7,
-   "dur_s": 5,
+   "dur_s": 4.8,
    "que_se_ve": [
-    "n1108 Glenoid labrum",
-    "n1107 Articular capsule of glenohumeral joint",
-    "n1101 Superior glenohumeral ligament",
-    "n1102 Middle glenohumeral ligament",
-    "n1103 Inferior glenohumeral ligament",
-    "n1109 Coracohumeral ligament",
-    "n1071 Coraco-acromial ligament",
-    "n436 Supraspinatus muscle",
-    "n435 Infraspinatus muscle",
-    "n439 Teres minor muscle",
-    "n429 Subscapularis muscle",
-    "n92 Humerus",
-    "n149 Scapula",
-    "n91 Clavicle"
+    "n1610 Latissimus dorsi muscle",
+    "n1687 Teres major muscle",
+    "manguito, cabeza larga del tríceps, huesos"
    ],
-   "accion": "La cabeza vuelve; cápsula, ligamentos y manguito la envuelven capa a capa.",
-   "camara": "Se aleja en espiral mientras se montan las capas.",
+   "accion": "Flexión de 5° a 112°: el dorsal ancho se estira sobre las costillas.",
+   "camara": "Posterolateral, sube con el brazo.",
    "texto": {
-    "es": "La estabilidad la dan los blandos",
-    "en": "Soft tissues provide the stability"
+    "es": "Al elevar el brazo, el dorsal se estira",
+    "en": "As the arm rises, latissimus dorsi stretches"
    },
-   "rotulos": [],
+   "rotulos": [
+    {
+     "es": "Dorsal ancho",
+     "en": "Latissimus dorsi",
+     "pieza": "n1610 Latissimus dorsi muscle"
+    }
+   ],
    "datos": [
     {
-     "afirmacion": "Manguito y ligamentos capsulares aportan la mayor parte de la estabilidad glenohumeral",
-     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 118"
+     "afirmacion": "La flexión en la escapulotorácica está limitada por la resistencia del dorsal ancho",
+     "fuente": "Kapandji, Fisiología articular I, pág. PDF 78"
     }
    ]
   },
   {
    "n": 8,
-   "dur_s": 5,
+   "dur_s": 4.8,
    "que_se_ve": [
-    "n92 Humerus",
-    "n149 Scapula",
-    "n91 Clavicle",
-    "n434 Acromial part of deltoid muscle",
-    "n438 Clavicular part of deltoid muscle",
-    "n437 Scapular spinal part of deltoid muscle",
-    "n436 Supraspinatus muscle",
-    "n435 Infraspinatus muscle",
-    "n439 Teres minor muscle",
-    "n429 Subscapularis muscle"
+    "huesos",
+    "escápula de cristal en reposo (referencia)"
    ],
-   "accion": "Abducción completa a 180°, con dos arcos de color: uno en la glenohumeral y otro en la escápula.",
+   "accion": "Abducción completa vista por detrás; la escápula de cristal marca la posición de partida.",
    "camara": "Frontal posterior, alejándose a medida que el brazo sube.",
    "texto": {
-    "es": "De 180°: 120 hombro, 60 escápula",
-    "en": "Of 180°: 120 joint, 60 scapula"
+    "es": "Ritmo escapulohumeral: húmero y escápula, juntos",
+    "en": "Scapulohumeral rhythm: humerus and scapula together"
    },
    "rotulos": [],
    "datos": [
     {
-     "afirmacion": "180° de abducción = 120° glenohumerales + 60° de rotación ascendente escapulotorácica",
-     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 128"
+     "afirmacion": "La abducción glenohumeral y la rotación ascendente de la escápula ocurren a la vez: ritmo escapulohumeral",
+     "fuente": "Neumann, Fundamentos de rehabilitación física, pág. PDF 127"
     }
    ]
+  },
+  {
+   "n": 9,
+   "dur_s": 6,
+   "que_se_ve": [
+    "todo"
+   ],
+   "accion": "Cierre: el brazo baja de 150° a 30°.",
+   "camara": "Anterolateral, se aleja.",
+   "texto": {
+    "es": "",
+    "en": ""
+   },
+   "rotulos": [],
+   "datos": []
   }
  ],
  "revisar": [
-  "El reparto 2:1 es un promedio (estudio de Inman); varía entre personas: revisar si se muestra sin matiz.",
-  "La abducción de la app debe mover la escápula con ese ritmo; si no, ajustar el texto del plano 8.",
-  "La trayectoria del supraespinoso bajo el acromion es sensible a cruces de malla: revisar en fotos.",
-  "Rótulo «Cavidad glenoidea» apunta a la pieza Scapula (no hay pieza propia)."
- ]
+  "Ritmo: en la app la escápula rota 44° para 172° de abducción (26 %, tabla de Ludewig 2009); Neumann (Inman) da 60 de 180. Por eso el texto no lleva cifras.",
+  "El dorsal ancho (n1610) hace un quiebro en su mitad por encima de unos 120° de flexión: el plano 7 para en 112°.",
+  "Clavícula (n91) y acromion (n149) se solapan hasta 4 mm desde 75° de abducción.",
+  "Rótulos «Acromion» y «Cavidad glenoidea» apuntan a la pieza Scapula."
+ ],
+ "nota_ids": "Los id de «que_se_ve» de los planos 1 a 6 son del guion original; los que usa el tráiler están en hombro.js por nombre."
 }
