@@ -80,7 +80,7 @@
    "que_se_ve": [
     "Columna entera, sacro y coxales"
    ],
-   "accion": "Rotación de 34° a un lado a 34° al otro (5° lumbares y 31° torácicos a tope).",
+   "accion": "Rotación de 34° a un lado a 34° al otro (el plano se queda cerca del tope de la app: 36°, 5° lumbares y 31° torácicos).",
    "camara": "Posterior y alta.",
    "texto": {
     "es": "Al girar, la torácica rota; la lumbar, apenas",
@@ -114,7 +114,7 @@
    "accion": "De 55° de flexión a la postura erguida; los erectores se encienden.",
    "camara": "De lateral a posterior.",
    "texto": {
-    "es": "Los erectores enderezan la columna",
+    "es": "Los erectores extienden la columna",
     "en": "The erector spinae straighten the spine"
    },
    "rotulos": [
@@ -191,12 +191,12 @@
    "que_se_ve": [
     "m1 Spinal cord (by level)",
     "cola de caballo (esquema)",
-    "T11-L4 sin arcos posteriores"
+    "L1-L3 sin arcos posteriores"
    ],
    "accion": "El cono medular se afila y siguen las raíces.",
    "camara": "Posterior, baja.",
    "texto": {
-    "es": "La médula acaba entre L1 y L2",
+    "es": "La médula suele acabar entre L1 y L2",
     "en": "The cord ends between L1 and L2"
    },
    "rotulos": [

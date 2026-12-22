@@ -41,7 +41,7 @@
    "que_se_ve": [
     "Falanges, flexor superficial (ocre) y profundo (gris azulado)"
    ],
-   "accion": "El superficial se abre en dos y el profundo pasa por el hueco; el dedo flexiona 16°.",
+   "accion": "El superficial se abre en dos y el profundo pasa por el hueco; el dedo se flexiona 16° en el nudillo mientras tanto (por revisar).",
    "camara": "Macro palmar del índice.",
    "texto": {
     "es": "Un tendón se abre; otro pasa",
@@ -158,7 +158,7 @@
    "accion": "Flexión de las MCF de 0 a 72° con las interfalángicas extendidas.",
    "camara": "Perfil radial.",
    "texto": {
-    "es": "Los lumbricales doblan los nudillos",
+    "es": "Los lumbricales flexionan los nudillos",
     "en": "The lumbricals bend the knuckles"
    },
    "rotulos": [
