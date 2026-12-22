@@ -1174,6 +1174,9 @@ const GX_T=[
  ['exc',/^(Extensor carpi radialis brevis|Extensor digitorum|Extensor digiti minimi|Humeral head of extensor carpi ulnaris|Supinator)$/,130,[['H',4],['U',99,(x,y)=>y<-65],['U',3.5,(x,y)=>y<-16,/^Sup/],['A',3.5,(x,y)=>y<-25,/^Sup/]],{reg:'el',y:-110,yb:2,cap:0.014,fam:[/brevis/,/digitorum/,/minimi/,/ulnaris/,/^Sup/]}],
  /* músculos cortos de la cadera (aductores cortos, pectíneo y rotadores profundos) */
  ['cad',/^(Pectineus|Adductor (brevis|minimus)|Quadratus femoris|(Superior|Inferior) gemellus|Obturator (externus|internus)|Piriformis)( muscle)?$/,320,[['T',2.5,x=>x<20],['M',4,x=>x>36,/gemellus|^Pir/],['M',4,x=>x>30,/^Quad|externus/],['M',4,x=>x>27,/internus/],['M',4,(x,y)=>y<-45,/^(Pect|Add)/]],{reg:'hi',k:5,fl:5,fam:[/^Pect/,/brevis/,/minimus/,/^Quad/,/^Sup/,/^Inf/,/externus/,/internus/,/^Pir/]}],
+ ['ilp',/^(Iliacus muscle|Psoas major)$/,200,[['T',3,(x,y)=>y>25],['M',4,(x,y)=>y<-35]],{reg:'hi',k:5}],
+ /* el tensor y el tracto iliotibial, unidos: si no, el tensor se encogía a un tercio con la cadera flexionada */
+ ['tfl',/^(Tensor fasciae latae|Iliotibial tract)$/,140,[['T',4,(x,y)=>y>70],['M',99,(x,y)=>y<-110]],{reg:'hi',k:5,y:-140,yb:2}],
  ['gem',/^((Medial|Lateral) head of gastrocnemius|Plantaris muscle)$/,150,[['M',4],['N',99,(x,y)=>y<-125]],{reg:'kn',rec:1,y:-150,yb:2,fam:[/^Medial/,/^Lateral/,/^Plantaris/]}],
  ['pop',/^Popliteus muscle$/,50,[['M',4,x=>x>25],['N',4]],{reg:'kn'}],
  ['capk',/^Articular capsule of knee joint$/,130,[['K',5],['M',3,(x,y)=>y>2],['N',3.5,(x,y)=>y<-25]],{reg:'kn'}],
