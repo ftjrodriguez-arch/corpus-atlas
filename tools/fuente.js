@@ -32,6 +32,7 @@ const PARTES = [
   ['16-busqueda.js', '/* ───────── Búsqueda ───────── */'],
   ['17-planos-y-cortes.js', '/* ───────── Planos, ejes, etiquetas ───────── */'],
   ['20-deformacion.js', '/* ───────── Rig y deformación de mallas reales ───────── */'],
+  ['20b-columna.js', '/* ───────── Columna por vértebras y caja torácica (sp) ─────────'],
   ['21-rango-articular.js', '/* ───────── Rango articular ───────── */'],
   ['22-pruebas-clinicas.js', '/* ───────── Pruebas clínicas animadas ───────── */'],
   ['23-reglas-del-movimiento.js', '/* ───────── Reglas cinemáticas y ajustes del modelo'],

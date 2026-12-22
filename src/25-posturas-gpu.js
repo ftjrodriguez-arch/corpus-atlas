@@ -64,7 +64,7 @@ function kpCar(E,set,cache){const k=set.k;let M=cache.get(k);if(M)return M;M=new
 function kpSet(pairs){pairs.sort((a,b)=>a[0]<b[0]?-1:1);const s=new Map(pairs);s.k=pairs.map(p=>p[0]+(p[1]===1?'':':'+p[1])).join(',');return s;}
 /* portadoras posibles: las cadenas de articulaciones con peso constante de las piezas que ya tienen pesos (los huesos, sobre todo) */
 function kpCands(){const o=new Map(),add=n=>{const s=kpSet(n);if(!o.has(s.k))o.set(s.k,s);};add([]);
-  for(const m of meshes){const W=m.userData.W;if(!W)continue;const n=[];for(const j in W){const w=W[j];if(!w||!w.length)continue;const a=w[0];if(a>0.001&&Math.abs(w[w.length-1]-a)<1e-4&&Math.abs(w[w.length>>1]-a)<1e-4)n.push([j,a>0.9999?1:+a.toFixed(4)]);}if(!n.length)continue;add(n.slice());const f=n.filter(p=>!/^(subt|mdt)_/.test(p[0]));if(f.length!==n.length&&f.length)add(f);}
+  for(const m of meshes){const W=m.userData.W||{},n=m.userData.sp?spCarN(m.userData.sp.b):[];for(const j in W){if(SP_AX.test(j)||SP_RE.test(j))continue;const w=W[j];if(!w||!w.length)continue;const a=w[0];if(a>0.001&&Math.abs(w[w.length-1]-a)<1e-4&&Math.abs(w[w.length>>1]-a)<1e-4)n.push([j,a>0.9999?1:+a.toFixed(4)]);}if(!n.length)continue;add(n.slice());const f=n.filter(p=>!/^(subt|mdt)_/.test(p[0]));if(f.length!==n.length&&f.length)add(f);}
   return [...o.values()];}
 function kpSamp(P,ns){const n=P.length/3,o=new Float32Array(ns*3);for(let k=0;k<ns;k++){const i=Math.floor(k*n/ns)*3;o[k*3]=P[i];o[k*3+1]=P[i+1];o[k*3+2]=P[i+2];}return o;}
 /* elige la portadora que deja más quieta la pieza entre las posturas observadas (la primera es el reposo) */
@@ -75,7 +75,7 @@ function kpAssign(T,m){const ns=Math.min(12,m.geometry.attributes.position.count
         if(q===0){L[k]=lx;L[k+1]=ly;L[k+2]=lz;}else{const e=Math.abs(lx-L[k])+Math.abs(ly-L[k+1])+Math.abs(lz-L[k+2]);if(e>d)d=e;}}}
     D.push(d);if(d<bd-1e-7||(d<bd+1e-7&&best&&c.size<best.size)){bd=d;best=c;}}
   /* con una postura en la que alguna articulación apenas gira, varias cadenas empatan: se prefiere la que dicen los pesos de la pieza */
-  const W=m.userData.W;if(W){const own=[];for(const j in W){const w=W[j];if(!w||!w.length)continue;let s=0;const st=Math.max(1,w.length>>5);let k=0;for(let i=0;i<w.length;i+=st){s+=w[i];k++;}if(s/k>0.5)own.push(j);}
+  const W=m.userData.W||{};{const own=m.userData.sp?spCarN(m.userData.sp.b).map(p=>p[0]):[];for(const j in W){if(SP_AX.test(j)||SP_RE.test(j))continue;const w=W[j];if(!w||!w.length)continue;let s=0;const st=Math.max(1,w.length>>5);let k=0;for(let i=0;i<w.length;i+=st){s+=w[i];k++;}if(s/k>0.5)own.push(j);}
     if(own.length){const key=own.sort().join(',');let alt=null,ad=Infinity;T.cands.forEach((c,i)=>{if([...c.keys()].sort().join(',')===key&&D[i]<ad){ad=D[i];alt=c;}});if(alt&&ad<=bd+0.004)best=alt;}}
   return best||T.cands[0];}
 function kpEntry(T,m){let e=T.em.get(m);if(e)return e;const u=m.userData,s=restSph(m),c=s.center,h=s.radius+0.15,q=h/32767,n=m.geometry.attributes.position.count,hard=BS(u.sys)==='oseo'||u.sys==='insercion';

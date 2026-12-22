@@ -95,7 +95,7 @@ function buildRig2(){if(!RIG||!RIG.f21_R)return;const P=k=>new V3(...RIG[k]);
     Object.assign(DEPTH,{lumb:0,thor:0.3});Object.assign(PROX,{lumb:[],thor:[]});}
   if(RIG.c0c1&&RIG.c1c2){const oa=P('c0c1'),aa=P('c1c2');SEGS.neck=[P('c7'),oa.clone()];SEGS.head=[oa.clone(),P('headtop')];
     JOINTS.cervical.child=[...new Set([...JOINTS.cervical.child,'neck'])];JOINTS.trunk.child=[...new Set([...JOINTS.trunk.child,'neck'])];for(const k of ['lumb','thor'])if(JOINTS[k])JOINTS[k].child=[...new Set([...JOINTS[k].child,'neck'])];
-    const SK=/^(Frontal bone|Parietal bone|Occipital bone|Temporal bone|Sphenoid|Ethmoid|Zygomatic|Maxilla|Mandible|Nasal bone|Lacrimal|Palatine|Vomer|Inferior nasal concha|Upper |Lower )/;
+    const SK=/^(Frontal bone|Parietal bone|Occipital bone|Temporal bone|Sphenoid|Ethmoid|Zygomatic|Maxilla|Mandible|Nasal bone|Lacrimal|Palatine|Vomer|Inferior nasal concha|Upper |Lower |Malleus|Incus|Stapes)/;/* y los huesecillos del oído, dentro del temporal */
     JOINTS.ao={pivot:oa,child:['head','jaw','maxilla'],blend:.012,force:en=>SK.test(en)?1:/^(Atlas|Axis|Vertebra C)/.test(en)?0:null};
     JOINTS.aa={pivot:aa,child:['head','jaw','maxilla'],blend:.012,force:en=>SK.test(en)||/^Atlas/.test(en)?1:/^(Axis|Vertebra C)/.test(en)?0:null};
     Object.assign(DEPTH,{aa:1.5,ao:1.8});Object.assign(PROX,{aa:['cervical','trunk'],ao:['aa','cervical','trunk']});}
