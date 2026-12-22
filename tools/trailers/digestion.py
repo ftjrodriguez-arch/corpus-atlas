@@ -62,9 +62,14 @@ def carga(k,meta,tapa=False):
         print('  sin Loop',k);Q,J=P,I
         while len(J)*4<=meta*1.6: Q,J=trimesh.remesh.subdivide(Q,J);Q=suave(np.asarray(Q),np.asarray(J),2)
     return np.asarray(Q),np.asarray(J)
-def rehace(P,I,h,meta,it=6):
-    """superficie nueva y lisa a partir del volumen (para piezas remendadas)"""
-    o=P.min(0)-.006;n=tuple(np.ceil((P.max(0)+.006-o)/h).astype(int));V,T=red(ni.gaussian_filter(solido(P,I,o,h,n),1.6),o,h);V=suave(V,T,it);return decima(V,T,meta)
+def rehace(P,I,h,meta,it=6,tubo=None):
+    """superficie nueva y lisa a partir del volumen (para piezas remendadas); tubo=(puntos,radios) se suma al volumen"""
+    o=P.min(0)-.006;z=P.max(0)+.006
+    if tubo is not None: o=np.minimum(o,tubo[0].min(0)-.016);z=np.maximum(z,tubo[0].max(0)+.016)
+    n=tuple(np.ceil((z-o)/h).astype(int));F=solido(P,I,o,h,n)
+    if tubo is not None:
+        G=np.stack(np.meshgrid(*[o[i]+(np.arange(n[i])+.5)*h for i in range(3)],indexing='ij'),-1).reshape(-1,3);d,j=cKDTree(tubo[0]).query(G,distance_upper_bound=.016);q=np.isfinite(d);t=np.zeros(len(G),np.float32);t[q]=np.clip(.5+(tubo[1][j[q]]-d[q])/h,0,1);F=np.maximum(F,t.reshape(n))
+    V,T=red(ni.gaussian_filter(F,1.6),o,h);V=suave(V,T,it);return decima(V,T,meta)
 def base(ax):  # dos direcciones perpendiculares para medir el ángulo alrededor del eje
     d=-ax/(np.linalg.norm(ax,axis=1)[:,None]+1e-9);return d
 rng=np.random.default_rng(4);OF=rng.random(8)*9
@@ -74,15 +79,17 @@ def interior(k,P,I,ax,u,g,f):
     for _ in range(1): Q=suave(Q,I,2)
     r=f(Q,ax,u,N);pon(k+'_i',Q-N*r[:,None],I[:,::-1],ax,u,r)
 # estómago: pliegues longitudinales, sinuosos, sobre todo en el cuerpo
-C=eje('est');P,I=carga('n3496',30000,True);P,I=rehace(P,I,.0009,110000);ax,u=al_eje(P,C);pon('n3496',P,I,ax,u)
+# la malla del atlas acaba en un cono cerrado junto al esófago: se une con él por el cardias (Gray p0336) siguiendo los dos ejes del atlas
+C=eje('est');EB=eje('eso')[:46][::-1];NK=len(EB);C=np.concatenate([EB,C[2:]]);C=np.stack([np.r_[gaussian_filter1d(C[:NK+40,i],7,mode='nearest'),C[NK+40:,i]] for i in range(3)],1)
+P,I=carga('n3496',30000,True);q=NK+26;P,I=rehace(P,I,.0009,110000,tubo=(C[:q],np.interp(np.arange(q),[0,NK-12,NK+4,q],[.0086,.0088,.0105,.0150])));ax,u=al_eje(P,C);u=(u*(len(C)-1)-NK)/(len(C)-1-NK);pon('n3496',P,I,ax,u)  # u<0 = tramo del esófago
 T=np.gradient(C,axis=0);T=gaussian_filter1d(T,6,axis=0);T/=np.linalg.norm(T,axis=1)[:,None]
 b1=np.zeros_like(T);v=np.array([0,0,1.])
 for i in range(len(T)): v=v-T[i]*v.dot(T[i]);v/=np.linalg.norm(v);b1[i]=v
 b2=np.cross(T,b1)
 def ang(ax,u):
-    j=np.clip((u*(len(b1)-1)).round().astype(int),0,len(b1)-1);return np.arctan2(-(ax*b2[j]).sum(1),-(ax*b1[j]).sum(1))
+    j=np.clip((NK+u*(len(b1)-1-NK)).round().astype(int),0,len(b1)-1);return np.arctan2(-(ax*b2[j]).sum(1),-(ax*b1[j]).sum(1))
 def ruga(Q,ax,u,N):
-    a=ang(ax,u)+.22*np.sin(u*23+1)+.13*np.sin(u*47+2.3+3*np.cos(ang(ax,u)));w=.5+.5*np.cos(a*15+1.3*np.sin(u*17));w2=.5+.5*np.cos(a*9+1.7*np.sin(u*13+2));m=np.clip((w**1.4)*.7+(w2**2)*.5,0,1.2);return .0035*m*(.45+.55*np.clip(1.3-1.1*u,0,1))
+    a=ang(ax,u)+.22*np.sin(u*23+1)+.13*np.sin(u*47+2.3+3*np.cos(ang(ax,u)));w=.5+.5*np.cos(a*15+1.3*np.sin(u*17));w2=.5+.5*np.cos(a*9+1.7*np.sin(u*13+2));m=np.clip((w**1.4)*.7+(w2**2)*.5,0,1.2);return .0035*m*(.45+.55*np.clip(1.3-1.1*u,0,1))*np.clip(.45+(u+.02)/.10*.55,.30,1)
 interior('n3496',P,I,ax,u,.0035,ruga)
 # duodeno, yeyuno e íleon
 C=eje('duo');P,I=carga('n3497',60000,True);ax,u=al_eje(P,C);pon('n3497',P,I,ax,u);L=len(C)*.001
