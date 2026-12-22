@@ -1,14 +1,14 @@
 {
  "id": "digestion",
  "titulo": {
-  "es": "El camino de un bocado",
-  "en": "The path of a mouthful"
+  "es": "Digestión",
+  "en": "Digestion"
  },
- "duracion_s": 38,
+ "duracion_s": 42,
  "planos": [
   {
    "n": 1,
-   "dur_s": 4,
+   "dur_s": 4.4,
    "que_se_ve": [
     "micro/digestion:g_esofago"
    ],
@@ -34,7 +34,7 @@
   },
   {
    "n": 2,
-   "dur_s": 5,
+   "dur_s": 5.4,
    "que_se_ve": [
     "micro/digestion:a_lengua",
     "micro/digestion:a_paladar",
@@ -64,13 +64,13 @@
    "datos": [
     {
      "afirmacion": "El paladar blando se eleva y cierra la nasofaringe; la laringe sube",
-     "fuente": "micro/digestion.html (vista 1, paso 1; SNE pág. PDF 1270 y 1292)"
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 1270 (paladar y laringe) y 1292 (epiglotis)"
     }
    ]
   },
   {
    "n": 3,
-   "dur_s": 5,
+   "dur_s": 5.6,
    "que_se_ve": [
     "micro/digestion:a_estomago",
     "micro/digestion:l_estomago"
@@ -92,12 +92,16 @@
     {
      "afirmacion": "El estómago mezcla el alimento con las secreciones hasta formar el quimo",
      "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 605"
+    },
+    {
+     "afirmacion": "Los pliegues de la mucosa gástrica, sobre todo longitudinales, se aplanan cuando el estómago se distiende",
+     "fuente": "Snell, pág. PDF 608"
     }
    ]
   },
   {
    "n": 4,
-   "dur_s": 5,
+   "dur_s": 5.6,
    "que_se_ve": [
     "micro/digestion:a_duodeno",
     "micro/digestion:a_vesicula",
@@ -128,12 +132,16 @@
     {
      "afirmacion": "La grasa en el duodeno libera colecistoquinina; la vesícula se contrae y entra bilis",
      "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 661"
+    },
+    {
+     "afirmacion": "El duodeno, en forma de C, recibe los conductos pancreático y biliar",
+     "fuente": "Snell, pág. PDF 614"
     }
    ]
   },
   {
    "n": 5,
-   "dur_s": 5,
+   "dur_s": 5.2,
    "que_se_ve": [
     "micro/digestion:p_pared",
     "micro/digestion:p_mucosa",
@@ -161,7 +169,7 @@
   },
   {
    "n": 6,
-   "dur_s": 5,
+   "dur_s": 5.4,
    "que_se_ve": [
     "micro/digestion:v_epitelio",
     "micro/digestion:v_lamina",
@@ -196,7 +204,7 @@
   },
   {
    "n": 7,
-   "dur_s": 5,
+   "dur_s": 5.2,
    "que_se_ve": [
     "micro/digestion:a_colon_asc",
     "micro/digestion:a_colon_trans",
@@ -221,13 +229,13 @@
    "datos": [
     {
      "afirmacion": "El colon absorbe agua y electrólitos y almacena el material no digerido",
-     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 624-625"
+     "fuente": "Snell, Anatomía clínica por regiones 10.ª ed., pág. PDF 625 (funciones del intestino grueso)"
     }
    ]
   },
   {
    "n": 8,
-   "dur_s": 4,
+   "dur_s": 5.6,
    "que_se_ve": [
     "micro/digestion:a_lengua",
     "micro/digestion:a_estomago",
@@ -253,9 +261,11 @@
   }
  ],
  "revisar": [
-  "Las páginas de Snell 605 a 661 se toman de las citas ya presentes en la escena; no se releyeron todas.",
-  "Ruta exacta del bolo, velocidad de la onda y grosor de capas: esquema sin confirmar.",
-  "Ciego e íleon terminal no están modelados por separado en la escena.",
-  "La transformación del contenido en el colon es esquemática."
+  "Citas releídas en el texto extraído de los libros (Snell 53, 77, 603, 605, 608, 614, 625, 633, 661, 1270, 1292; Gray 55): correctas.",
+  "Esquema: ritmo y amplitud de las ondas, ruta exacta del bocado, ascenso de la laringe (11 mm en el dibujo) y giro de la epiglotis.",
+  "Esquema: grosor de las capas, número de pliegues y vellosidades, red capilar y tamaño de las gotas.",
+  "El aspecto del contenido en el estómago, el duodeno y el colon es orientativo.",
+  "La lengua del atlas es una cáscara: se rellenó con los músculos del atlas para el corte sagital.",
+  "La pared del esófago se reconstruyó sobre el eje del esófago del atlas; las vértebras se retrasan 8 mm en ese plano para que no lo atraviesen."
  ]
 }

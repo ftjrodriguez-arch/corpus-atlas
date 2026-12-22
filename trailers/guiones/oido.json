@@ -1,25 +1,25 @@
 {
  "id": "oido",
  "titulo": {
-  "es": "El sonido se vuelve señal",
-  "en": "Sound becomes a signal"
+  "es": "Oído",
+  "en": "Hearing"
  },
- "duracion_s": 38,
+ "duracion_s": 46,
  "planos": [
   {
    "n": 1,
-   "dur_s": 4,
+   "dur_s": 4.6,
    "que_se_ve": [
     "micro/audicion:a_tm",
     "micro/audicion:a_malleus",
     "micro/audicion:a_incus",
     "micro/audicion:a_stapes"
    ],
-   "accion": "El tímpano vibra y la cadena de huesecillos pivota; el estribo se balancea.",
+   "accion": "La cadena pivota y el estribo se inclina en la ventana oval.",
    "camara": "Macro pegado al estribo, rodeando hacia el tímpano.",
    "texto": {
-    "es": "El estribo se balancea como un péndulo",
-    "en": "The stapes rocks like a pendulum"
+    "es": "El estribo se inclina y empuja la ventana oval",
+    "en": "The stapes tilts against the oval window"
    },
    "rotulos": [
     {
@@ -30,14 +30,14 @@
    ],
    "datos": [
     {
-     "afirmacion": "El estribo se inclina en un movimiento pendular",
-     "fuente": "micro/audicion.html (vista 1, paso 2; PRO p. 147-149)"
+     "afirmacion": "La presión sobre el tímpano desplaza la cadena y el estribo se inclina; la vibración llega a la ventana oval",
+     "fuente": "Prometheus, t. 3, págs. PDF 159, 165"
     }
    ]
   },
   {
    "n": 2,
-   "dur_s": 5,
+   "dur_s": 5.4,
    "que_se_ve": [
     "micro/audicion:r_pabellon",
     "micro/audicion:r_cond_cart",
@@ -59,8 +59,8 @@
    ],
    "datos": [
     {
-     "afirmacion": "El pabellón forma un embudo que recoge las ondas; el conducto curvado en S las lleva al tímpano",
-     "fuente": "micro/audicion.html (vista 1, paso 1; PRO p. 142-145, SNE pág. PDF 1230)"
+     "afirmacion": "La oreja forma un embudo para las ondas sonoras, que el conducto auditivo externo lleva al tímpano",
+     "fuente": "Prometheus, t. 3, págs. PDF 159, 160"
     }
    ]
   },
@@ -87,18 +87,23 @@
      "es": "Martillo",
      "en": "Malleus",
      "pieza": "micro/audicion:a_malleus"
+    },
+    {
+     "es": "Yunque",
+     "en": "Incus",
+     "pieza": "incus"
     }
    ],
    "datos": [
     {
      "afirmacion": "×17 por la diferencia de áreas y ×1,3 por la palanca: unas 22 veces",
-     "fuente": "micro/audicion.html (vista 1, paso 3; PRO p. 145 y 148)"
+     "fuente": "Prometheus, t. 3, págs. PDF 165"
     }
    ]
   },
   {
    "n": 4,
-   "dur_s": 5,
+   "dur_s": 5.4,
    "que_se_ve": [
     "micro/audicion:a_coclea",
     "micro/audicion:a_vest",
@@ -108,7 +113,7 @@
     "micro/audicion:a_stapes",
     "micro/audicion:a_nVIII"
    ],
-   "accion": "El estribo empuja la ventana oval; la cóclea se enciende.",
+   "accion": "La cóclea gira y se abre por la mitad: conductos, membrana basilar, ganglio y nervio.",
    "camara": "Salto al oído interno, orbitando la espiral desde la base hacia el vértice.",
    "texto": {
     "es": "La cóclea da unas dos vueltas y media",
@@ -124,13 +129,13 @@
    "datos": [
     {
      "afirmacion": "Conducto óseo espiral de 30–35 mm con unas 2½ vueltas",
-     "fuente": "micro/audicion.html (vista 2, paso 1; PRO p. 150-152, SNE pág. PDF 1240)"
+     "fuente": "Prometheus, t. 3, págs. PDF 169; Snell, pág. PDF 1240"
     }
    ]
   },
   {
    "n": 5,
-   "dur_s": 5,
+   "dur_s": 5.6,
    "que_se_ve": [
     "micro/audicion:u_basilar",
     "micro/audicion:u_marcas",
@@ -140,7 +145,7 @@
     "micro/audicion:u_estribo",
     "micro/audicion:u_ventana_redonda"
    ],
-   "accion": "La cóclea se desenrolla; una onda viaja por la membrana y su pico cambia de lugar al cambiar el tono.",
+   "accion": "Vista desde el vértice con la cóclea abierta: el máximo de la onda pasa de la base al vértice.",
    "camara": "Travelling paralelo a la membrana, de la base al vértice, con la onda.",
    "texto": {
     "es": "Agudos en la base, graves al final",
@@ -155,14 +160,18 @@
    ],
    "datos": [
     {
+     "afirmacion": "La onda viajera alcanza su máximo en un lugar que depende de la frecuencia",
+     "fuente": "Prometheus, t. 3, págs. PDF 170"
+    },
+    {
      "afirmacion": "Las frecuencias altas se perciben junto a la base y las bajas hacia el vértice",
-     "fuente": "micro/audicion.html (vista 2, paso 3; PRO p. 152-153)"
+     "fuente": "Prometheus, t. 3, pág. PDF 169 (tonotopía)"
     }
    ]
   },
   {
    "n": 6,
-   "dur_s": 5,
+   "dur_s": 5.4,
    "que_se_ve": [
     "micro/audicion:k_ihc",
     "micro/audicion:k_ohc1",
@@ -195,13 +204,13 @@
    "datos": [
     {
      "afirmacion": "Al pasar la onda, las membranas basilar y tectoria hacen un movimiento de tijera y los estereocilios se doblan",
-     "fuente": "micro/audicion.html (vista 2, paso 5; PRO p. 152-153 y 485)"
+     "fuente": "Prometheus, t. 3, págs. PDF 170"
     }
    ]
   },
   {
    "n": 7,
-   "dur_s": 4,
+   "dur_s": 4.8,
    "que_se_ve": [
     "micro/audicion:c_ganglio",
     "micro/audicion:c_nervio",
@@ -224,13 +233,13 @@
    "datos": [
     {
      "afirmacion": "Las ciliadas internas conectan con las neuronas del ganglio espiral; sus axones forman el nervio coclear",
-     "fuente": "micro/audicion.html (vista 2, paso 6; PRO p. 129 y 484)"
+     "fuente": "Prometheus, t. 3, págs. PDF 501"
     }
    ]
   },
   {
    "n": 8,
-   "dur_s": 5,
+   "dur_s": 5.2,
    "que_se_ve": [
     "micro/audicion:a_ncoc",
     "micro/audicion:a_nuc_ant",
@@ -257,15 +266,29 @@
    "datos": [
     {
      "afirmacion": "Vía: núcleos cocleares, colículo inferior, cuerpo geniculado medial y giros temporales transversos",
-     "fuente": "micro/audicion.html (vista 2, paso 6; PRO p. 129 y 484)"
+     "fuente": "Prometheus, t. 3, págs. PDF 501"
     }
    ]
+  },
+  {
+   "n": 9,
+   "que_se_ve": [
+    "oído externo, medio e interno en corte"
+   ],
+   "accion": "Cierre: el oído completo con el sonido entrando.",
+   "camara": "Se aleja.",
+   "texto": null,
+   "rotulos": [],
+   "datos": [],
+   "dur_s": 4.4
   }
  ],
  "revisar": [
-  "Las citas de Prometheus son las que ya trae la escena (página impresa).",
-  "El movimiento de la cadena está muy exagerado en la escena; mantener el aviso de esquema.",
-  "«20 a 20 000 Hz» y la velocidad de la onda: esquema; no van en texto.",
-  "La cóclea del atlas es modelo propio."
+  "Esquema: amplitud de tímpano, cadena, membrana basilar y cilios (muy exagerada) y ritmo de las ondas.",
+  "Esquema: partes blandas y cartílago alrededor del conducto, reconstruidos entre el pabellón y el temporal.",
+  "Esquema: anchura de la membrana basilar (exagerada) y órgano de Corti (número, tamaño y color de las células).",
+  "La espiral es la cóclea propia del atlas (2,5 vueltas), abierta para enseñar el interior.",
+  "En el atlas, el vestíbulo envuelve el estribo y el canal semicircular lateral lo cruza: en los planos 1 y 3 el vestíbulo se abre en la platina y ese canal no se muestra.",
+  "Se quitó «como un péndulo»: el texto extraído del libro dice «movimiento de inclinación»."
  ]
 }
