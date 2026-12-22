@@ -3,7 +3,7 @@
 #    lóbulo temporal; gri_d/i: corteza de la ínsula y cara interna de los opérculos, separadas por el surco lateral. ESQUEMA: grosor de corteza fijo (3 mm).
 #  · r2270…: ramas corticales posadas en la corteza (mismo recorrido que n2270…).
 #  · wil: tramos que faltaban en el círculo arterial: de la carótida interna a la cerebral anterior, a los dos lados, y comunicante anterior continua (Snell, PDF p1187).
-# Uso: node vuelca.js trailers/modelos/encefalo.glb <base>; python encefalo_red.py <base> <salida sin extensión>; node empaqueta.js trailers/modelos/encefalo_red.glb <salida>
+# Uso: node vuelca.js trailers/modelos/encefalo.glb <base>; python encefalo_red.py <base> <salida sin extensión> [volcado de cerebro.glb]; node empaqueta.js trailers/modelos/encefalo_red.glb <salida>
 import sys,os,numpy as np;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fusion import *;from corazon_red import lee,Pz,curva,guarda,nr
 D=lee(sys.argv[1]);H=.0006;SAL=[]
@@ -48,4 +48,8 @@ for sg in(1,-1):
     for _ in range(3): d=np.array([d[i].mean(0) for i in K.query_ball_point(P,.0022)])
     Q=P+d;a=0;print('ramas',sg,'hueco antes/después mm (p50,p95)',np.round(np.percentile(np.abs(s0),[50,95])*1000,2),np.round(np.percentile(np.abs(en(sd,C+d)),[50,95])*1000,2))
     for k,q,t in L: v=Q[a:a+len(q)]*[sg,1,1];a+=len(q);pon('r'+k,v,nsol(v,q,t),t)
+# núcleo ventral lateral del tálamo derecho y núcleos dentados, copiados de modelos/cerebro.glb (microtráiler del cerebelo)
+if len(sys.argv)>3 and sys.argv[3][:2]!='--':
+    C=lee(sys.argv[3])
+    for k in('k15','k45','k46'): P,I=C[k];pon(k,P,normales(P,I),I)
 guarda(sys.argv[2],SAL)
