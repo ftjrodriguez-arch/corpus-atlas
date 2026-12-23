@@ -33,6 +33,7 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
   & #daBar nav [aria-current]:after{content:'';position:absolute;left:0;right:0;bottom:7px;height:2px;background:var(--accent)}
   & #daBar .da-acc{margin-left:auto;display:flex;gap:24px}
   & #daBar .da-acc button:hover{color:var(--rot)}
+  @media (min-width:880px) and (max-width:1120px){& #daBar{padding:0 18px}& #daBar nav{gap:20px}& #daBar .da-acc{gap:6px}& #daBar .da-acc button{width:44px;justify-content:center}& #daBar .da-acc span{display:none}}
   /* ── inicio ── */
   & #daIni{position:fixed;z-index:20;left:clamp(32px,6vw,96px);bottom:11vh;width:min(560px,40vw);opacity:0;visibility:hidden;pointer-events:none}
   & [data-da=ini] #daIni{opacity:1;visibility:visible;transition:opacity .5s}

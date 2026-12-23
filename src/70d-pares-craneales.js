@@ -153,6 +153,8 @@ function pcrNearSet(A,ids){let b=1e18,bi=0,bj=null,bq=0;for(const id of ids){con
 function pcrOrigen(k,lado){const key='o'+k+lado;if(PCR.anc[key])return PCR.anc[key];const N=PCR_N[k],id=N.main[lado==='der'?0:1],A=pcrPts(id);if(!A)return null;let r;
   if(k===1){let bi=0,bz=1e9;for(let i=0;i<A.length;i+=3)if(A[i+2]<bz){bz=A[i+2];bi=i;}r={i:bi,d:0,j:null};}
   else if(k===2)r=pcrNearSet(A,['n3005','n3008']);else r=pcrNearSet(A,PCR_BSV);
+  /* IX y X tocan el surco retroolivar a lo largo de varios milímetros: del IX se toma la raicilla más alta y del X la más baja, porque el IX sale por encima del vago (LAT pág. archivo 356 y 361); con el punto de más roce quedaban al revés */
+  if(k===9||k===10){const sg=k===9?1:-1;const B=PCR_BSV.map(pcrPts).filter(Boolean);let m=null;for(let i=0;i<A.length;i+=3){if(Math.abs(A[i])<7||m&&sg*A[i+1]<=sg*A[m.i+1])continue;let b=1e9;for(const Q of B)for(let q=0;q<Q.length;q+=3){const d=(Q[q]-A[i])**2+(Q[q+1]-A[i+1])**2+(Q[q+2]-A[i+2])**2;if(d<b)b=d;}if(b<2.25)m={i,d:Math.sqrt(b),j:r.j};}if(m)r=m;}
   return PCR.anc[key]={id,p:[A[r.i],A[r.i+1],A[r.i+2]],d:r.d,j:r.j};}
 /* orificio: vértice de la propia pieza más cercano al punto medido (los puntos son del lado derecho; el izquierdo se refleja en x) */
 function pcrOrificio(k,lado,n){const key='f'+k+lado+n;if(PCR.anc[key])return PCR.anc[key];const f=PCR_N[k].fo[n],id=f.pieza[lado==='der'?0:1],A=pcrPts(id);if(!A)return null;const t=[lado==='der'?f.pt[0]:-f.pt[0],f.pt[1],f.pt[2]],r=pcrNearPt(A,t);
@@ -280,13 +282,16 @@ function pcrDraw(){const cv=PCR.cv;if(!cv||!PCR.on)return;const g=cv.getContext(
   const y0=1535,y1=1622,sc=Math.min(W/84,H/(y1-y0+8)),X=x=>W/2+x*sc,Y=y=>H-6-(y-y0)*sc;
   g.fillStyle='rgba(150,165,190,.45)';for(const id of PCR_BSV){const A=pcrPts(id);if(!A)continue;for(let i=0;i<A.length;i+=3){g.beginPath();g.arc(X(A[i]),Y(A[i+1]),.9,0,7);g.fill();}}
   g.fillStyle='rgba(110,125,150,.7)';for(const id of ['n3040','n3041']){const A=pcrPts(id);if(!A)continue;for(let i=0;i<A.length;i+=3){g.beginPath();g.arc(X(A[i]),Y(A[i+1]),.9,0,7);g.fill();}}
-  g.font='600 10px system-ui';g.fillStyle='#8fa0ba';g.textAlign='center';g.fillText(PT('Mesencéfalo','Midbrain'),W/2,Y(1612));g.fillText(PT('Puente','Pons'),W/2,Y(1590));g.fillText(PT('Bulbo','Medulla'),W/2,Y(1552));g.fillText(PT('oliva','olive'),X(-9.5),Y(1570)+3);g.fillText(PT('oliva','olive'),X(9.5),Y(1570)+3);
+  g.font='600 10px system-ui';g.fillStyle='#8fa0ba';g.textAlign='center';g.fillText(PT('Mesencéfalo','Midbrain'),W/2,Y(1612));g.fillText(PT('Puente','Pons'),W/2,Y(1590));g.fillText(PT('Bulbo','Medulla'),W/2,Y(1552));
   g.textAlign='left';g.fillText(PT('D','R'),4,12);g.textAlign='right';g.fillText(PT('I','L'),W-4,12);
-  const k=PCR.k;PCR.D=[];
+  const k=PCR.k;PCR.D=[];const RT={der:[],izq:[]};for(const [l,s] of [['der',-1],['izq',1]])RT[l].push({t:PT('oliva','olive'),x:X(9.5*s),y:Y(1568),ol:1});
   for(let q=3;q<=12;q++){for(const lado of ['der','izq']){const o=pcrOrigen(q,lado);if(!o)continue;const sel=q===k&&lado===PCR.lado,hy=q===4,x=X(o.p[0]),y=Y(o.p[1]),c=PCR_C[PCR_N[q].nv[0].c][0];
     PCR.D.push({k:q,lado,x,y});g.beginPath();g.arc(x,y,sel?6:3.6,0,7);if(hy){g.strokeStyle=c;g.lineWidth=sel?2.5:1.5;g.stroke();}else{g.fillStyle=sel?c:pcrOsc(c);g.fill();}
     if(sel){g.strokeStyle='#fde047';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.stroke();}
-    g.fillStyle=sel?'#fff':'#9fb0c8';g.font=(sel?'700 12px':'600 9.5px')+' system-ui';g.textAlign=lado==='der'?'right':'left';g.fillText(PCR_N[q].r+(hy?'*':''),x+(lado==='der'?-9:9),y+3.5);}}
+    RT[lado].push({q,t:PCR_N[q].r+(hy?'*':''),x,y,sel});}}
+  /* números en una columna a cada lado del tronco, separados y con su línea: antes se pisaban VI–VIII y IX–XII */
+  for(const [l,s] of [['der',-1],['izq',1]]){const L=RT[l].sort((a,b)=>Math.round(a.y/5)-Math.round(b.y/5)||(a.q||99)-(b.q||99)),cx=W/2+s*22*sc,dy=12;for(const e of L)e.v=e.y;for(let it=0;it<60;it++)for(let i=1;i<L.length;i++){const f=dy-(L[i].v-L[i-1].v);if(f>0){L[i-1].v-=f/2;L[i].v+=f/2;}}
+    for(const e of L){g.strokeStyle=e.sel?'#fff':'rgba(159,176,200,.5)';g.lineWidth=e.sel?1.2:.7;const r=e.ol?0:e.sel?9:4;g.beginPath();g.moveTo(e.x+s*r,e.y);g.lineTo(cx-s*8,e.v);g.lineTo(cx-s*3,e.v);g.stroke();g.fillStyle=e.sel?'#fff':e.ol?'#8fa0ba':'#c3d0e2';g.font=(e.sel?'700 12px':e.ol?'italic 9.5px':'600 10px')+' system-ui';g.textAlign=s<0?'right':'left';g.fillText(e.t,cx,e.v+3.5);}}
   if(k&&PCR.nuc&&k>=3){const N=PCR_N[k];for(const [gi,gp] of N.nu.entries())for(const id of pcrIds(gp.ids,PCR.lado)){if(k===11&&gi===0&&byId.m2&&MED.d)continue;const c=pcrCentroV(id);if(!c)continue;g.save();g.translate(X(c[0]),Y(c[1]));g.rotate(.785);g.fillStyle=PCR_NU;g.fillRect(-3,-3,6,6);g.restore();}}
   g.fillStyle='#8fa0ba';g.font='9.5px system-ui';g.textAlign='left';g.fillText(PT('Vista ventral · * IV sale por detrás · ◆ núcleo (en profundidad)','Ventral view · * IV leaves dorsally · ◆ nucleus (deep)'),4,H-3);}
 /* ───── panel ───── */

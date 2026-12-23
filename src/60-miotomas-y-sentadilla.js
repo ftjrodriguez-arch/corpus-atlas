@@ -101,14 +101,14 @@ function sqSolve(K){const P=sqProf(),g=sqGeo(),out={K,L:0,warn:[]};
   if(sqCOM(K,hi,K,0)<g.foot){/* ni con todo el tobillo se equilibra: el tronco se inclina más (cadera > rodilla) */
     out.A=hi;if(K>8)out.warn.push('df');let a=K,b=K+150;for(let i=0;i<40;i++){const m=(a+b)/2;if(sqCOM(K,out.A,m,0)<g.foot)a=m;else b=m;}out.H=(a+b)/2;}
   else{for(let i=0;i<40;i++){const m=(lo+hi)/2;if(sqCOM(K,m,K,0)<g.foot)lo=m;else hi=m;}out.A=(lo+hi)/2;out.H=K;}
-  if(out.H>P.hip-4){/* la cadera llega a su tope: el resto lo aporta la columna lumbar (retroversión pélvica) */
-    const Hc=P.hip-4;let l0=0,l1=60;for(let i=0;i<30;i++){const m=(l0+l1)/2;if(sqCOM(K,out.A,Hc,m)<g.foot)l0=m;else l1=m;}
+  if(out.H>P.hip){/* la cadera llega a su tope: el resto lo aporta la columna lumbar (retroversión pélvica) */
+    const Hc=P.hip;let l0=0,l1=60;for(let i=0;i<30;i++){const m=(l0+l1)/2;if(sqCOM(K,out.A,Hc,m)<g.foot)l0=m;else l1=m;}
     out.L=(l0+l1)/2;out.H=Hc;if(out.L>3)out.warn.push('hip');}
   const th=K-out.A;out.th=th;out.T=out.H-th;out.tau=out.T+out.L;out.F=90+0.5*out.tau;return out;}
 /* fondo de la sentadilla: se baja hasta el muslo objetivo o hasta que un tope de la persona lo impide */
 function sqBottom(){const P=sqProf(),tgt=SQ_DEPTH[SQ.depth].th;let best=sqSolve(0),why='';
   for(let K=1;K<=170;K++){const s=sqSolve(K);
-    if(K>P.knee-6){why='knee';break;}
+    if(K>P.knee){why='knee';break;}
     if(s.L>22){why='hip';break;}
     best=s;if(s.th>=tgt){why='';break;}}
   best.limit=why;return best;}

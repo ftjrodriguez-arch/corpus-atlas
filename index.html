@@ -1287,6 +1287,7 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
   & #daBar nav [aria-current]:after{content:'';position:absolute;left:0;right:0;bottom:7px;height:2px;background:var(--accent)}
   & #daBar .da-acc{margin-left:auto;display:flex;gap:24px}
   & #daBar .da-acc button:hover{color:var(--rot)}
+  @media (min-width:880px) and (max-width:1120px){& #daBar{padding:0 18px}& #daBar nav{gap:20px}& #daBar .da-acc{gap:6px}& #daBar .da-acc button{width:44px;justify-content:center}& #daBar .da-acc span{display:none}}
   /* ── inicio ── */
   & #daIni{position:fixed;z-index:20;left:clamp(32px,6vw,96px);bottom:11vh;width:min(560px,40vw);opacity:0;visibility:hidden;pointer-events:none}
   & [data-da=ini] #daIni{opacity:1;visibility:visible;transition:opacity .5s}
@@ -6404,7 +6405,7 @@ function gaitActive(){const R=patAngles('R',gait.p),L=patAngles('L',gait.p+50),o
     add('hip',S,{x:-A.hip,y:(A.hipY||0)*sg,z:-(A.hipZ||0)*sg});add('knee',S,{x:A.knee,y:0,z:0});add('ankle',S,{x:-A.ankle,y:0,z:0});
     {const q=(((A.p??(S==='R'?gait.p:gait.p+50))%100)+100)%100,te=q<36?0:q<60?32*Math.sin((q-36)/24*Math.PI/2):q<74?32*Math.cos((q-60)/14*Math.PI/2):0;if(te>0.3)for(const f of TOES)add('mtp'+f,S,{x:-te*(f===1?1:0.85),y:0,z:0});}
     const O=A===R?L:R,sh=O.hip,sc=A.armScale??1;
-    if(A.armFix&&S==='R'){add('shoulder',S,{x:-5,y:50,z:0});add('elbow',S,{x:-75,y:0,z:0});add('wrist',S,{x:-40,y:0,z:0});}
+    if(A.armFix&&S==='R'){add('shoulder',S,{x:-5,y:50,z:0});add('elbow',S,{x:-75,y:0,z:0});add('wrist',S,{x:-40,y:0,z:0});/* dedos en flexión, como dice el texto (patrón flexor) */for(const f of [2,3,4,5]){add('mcp'+f,S,{x:-45,y:0,z:0});add('pip'+f,S,{x:-60,y:0,z:0});add('dip'+f,S,{x:-30,y:0,z:0});}add('mcp1',S,{x:0,y:0,z:25});add('ip1',S,{x:0,y:0,z:30});}
     else{const ad=gN(GN.arm,A.p??(S==='R'?gait.p:gait.p+50));add('shoulder',S,{x:-ad*1.05*sc,y:0,z:0});add('elbow',S,{x:-(A.elbow??(16+Math.max(0,ad)*0.7)),y:0,z:0});}
     /* antebrazo en posición media (ni supino ni prono; 0° clínicos = 90° desde el reposo anatómico): al andar la palma mira al muslo y el pulgar hacia delante. Corrección del usuario, fisioterapeuta (2026-12-22) */
     add('fore',S,{x:0,y:90*sg,z:0});}
@@ -13944,14 +13945,14 @@ function sqSolve(K){const P=sqProf(),g=sqGeo(),out={K,L:0,warn:[]};
   if(sqCOM(K,hi,K,0)<g.foot){/* ni con todo el tobillo se equilibra: el tronco se inclina más (cadera > rodilla) */
     out.A=hi;if(K>8)out.warn.push('df');let a=K,b=K+150;for(let i=0;i<40;i++){const m=(a+b)/2;if(sqCOM(K,out.A,m,0)<g.foot)a=m;else b=m;}out.H=(a+b)/2;}
   else{for(let i=0;i<40;i++){const m=(lo+hi)/2;if(sqCOM(K,m,K,0)<g.foot)lo=m;else hi=m;}out.A=(lo+hi)/2;out.H=K;}
-  if(out.H>P.hip-4){/* la cadera llega a su tope: el resto lo aporta la columna lumbar (retroversión pélvica) */
-    const Hc=P.hip-4;let l0=0,l1=60;for(let i=0;i<30;i++){const m=(l0+l1)/2;if(sqCOM(K,out.A,Hc,m)<g.foot)l0=m;else l1=m;}
+  if(out.H>P.hip){/* la cadera llega a su tope: el resto lo aporta la columna lumbar (retroversión pélvica) */
+    const Hc=P.hip;let l0=0,l1=60;for(let i=0;i<30;i++){const m=(l0+l1)/2;if(sqCOM(K,out.A,Hc,m)<g.foot)l0=m;else l1=m;}
     out.L=(l0+l1)/2;out.H=Hc;if(out.L>3)out.warn.push('hip');}
   const th=K-out.A;out.th=th;out.T=out.H-th;out.tau=out.T+out.L;out.F=90+0.5*out.tau;return out;}
 /* fondo de la sentadilla: se baja hasta el muslo objetivo o hasta que un tope de la persona lo impide */
 function sqBottom(){const P=sqProf(),tgt=SQ_DEPTH[SQ.depth].th;let best=sqSolve(0),why='';
   for(let K=1;K<=170;K++){const s=sqSolve(K);
-    if(K>P.knee-6){why='knee';break;}
+    if(K>P.knee){why='knee';break;}
     if(s.L>22){why='hip';break;}
     best=s;if(s.th>=tgt){why='';break;}}
   best.limit=why;return best;}
@@ -16013,6 +16014,8 @@ function pcrNearSet(A,ids){let b=1e18,bi=0,bj=null,bq=0;for(const id of ids){con
 function pcrOrigen(k,lado){const key='o'+k+lado;if(PCR.anc[key])return PCR.anc[key];const N=PCR_N[k],id=N.main[lado==='der'?0:1],A=pcrPts(id);if(!A)return null;let r;
   if(k===1){let bi=0,bz=1e9;for(let i=0;i<A.length;i+=3)if(A[i+2]<bz){bz=A[i+2];bi=i;}r={i:bi,d:0,j:null};}
   else if(k===2)r=pcrNearSet(A,['n3005','n3008']);else r=pcrNearSet(A,PCR_BSV);
+  /* IX y X tocan el surco retroolivar a lo largo de varios milímetros: del IX se toma la raicilla más alta y del X la más baja, porque el IX sale por encima del vago (LAT pág. archivo 356 y 361); con el punto de más roce quedaban al revés */
+  if(k===9||k===10){const sg=k===9?1:-1;const B=PCR_BSV.map(pcrPts).filter(Boolean);let m=null;for(let i=0;i<A.length;i+=3){if(Math.abs(A[i])<7||m&&sg*A[i+1]<=sg*A[m.i+1])continue;let b=1e9;for(const Q of B)for(let q=0;q<Q.length;q+=3){const d=(Q[q]-A[i])**2+(Q[q+1]-A[i+1])**2+(Q[q+2]-A[i+2])**2;if(d<b)b=d;}if(b<2.25)m={i,d:Math.sqrt(b),j:r.j};}if(m)r=m;}
   return PCR.anc[key]={id,p:[A[r.i],A[r.i+1],A[r.i+2]],d:r.d,j:r.j};}
 /* orificio: vértice de la propia pieza más cercano al punto medido (los puntos son del lado derecho; el izquierdo se refleja en x) */
 function pcrOrificio(k,lado,n){const key='f'+k+lado+n;if(PCR.anc[key])return PCR.anc[key];const f=PCR_N[k].fo[n],id=f.pieza[lado==='der'?0:1],A=pcrPts(id);if(!A)return null;const t=[lado==='der'?f.pt[0]:-f.pt[0],f.pt[1],f.pt[2]],r=pcrNearPt(A,t);
@@ -16140,13 +16143,16 @@ function pcrDraw(){const cv=PCR.cv;if(!cv||!PCR.on)return;const g=cv.getContext(
   const y0=1535,y1=1622,sc=Math.min(W/84,H/(y1-y0+8)),X=x=>W/2+x*sc,Y=y=>H-6-(y-y0)*sc;
   g.fillStyle='rgba(150,165,190,.45)';for(const id of PCR_BSV){const A=pcrPts(id);if(!A)continue;for(let i=0;i<A.length;i+=3){g.beginPath();g.arc(X(A[i]),Y(A[i+1]),.9,0,7);g.fill();}}
   g.fillStyle='rgba(110,125,150,.7)';for(const id of ['n3040','n3041']){const A=pcrPts(id);if(!A)continue;for(let i=0;i<A.length;i+=3){g.beginPath();g.arc(X(A[i]),Y(A[i+1]),.9,0,7);g.fill();}}
-  g.font='600 10px system-ui';g.fillStyle='#8fa0ba';g.textAlign='center';g.fillText(PT('Mesencéfalo','Midbrain'),W/2,Y(1612));g.fillText(PT('Puente','Pons'),W/2,Y(1590));g.fillText(PT('Bulbo','Medulla'),W/2,Y(1552));g.fillText(PT('oliva','olive'),X(-9.5),Y(1570)+3);g.fillText(PT('oliva','olive'),X(9.5),Y(1570)+3);
+  g.font='600 10px system-ui';g.fillStyle='#8fa0ba';g.textAlign='center';g.fillText(PT('Mesencéfalo','Midbrain'),W/2,Y(1612));g.fillText(PT('Puente','Pons'),W/2,Y(1590));g.fillText(PT('Bulbo','Medulla'),W/2,Y(1552));
   g.textAlign='left';g.fillText(PT('D','R'),4,12);g.textAlign='right';g.fillText(PT('I','L'),W-4,12);
-  const k=PCR.k;PCR.D=[];
+  const k=PCR.k;PCR.D=[];const RT={der:[],izq:[]};for(const [l,s] of [['der',-1],['izq',1]])RT[l].push({t:PT('oliva','olive'),x:X(9.5*s),y:Y(1568),ol:1});
   for(let q=3;q<=12;q++){for(const lado of ['der','izq']){const o=pcrOrigen(q,lado);if(!o)continue;const sel=q===k&&lado===PCR.lado,hy=q===4,x=X(o.p[0]),y=Y(o.p[1]),c=PCR_C[PCR_N[q].nv[0].c][0];
     PCR.D.push({k:q,lado,x,y});g.beginPath();g.arc(x,y,sel?6:3.6,0,7);if(hy){g.strokeStyle=c;g.lineWidth=sel?2.5:1.5;g.stroke();}else{g.fillStyle=sel?c:pcrOsc(c);g.fill();}
     if(sel){g.strokeStyle='#fde047';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.stroke();}
-    g.fillStyle=sel?'#fff':'#9fb0c8';g.font=(sel?'700 12px':'600 9.5px')+' system-ui';g.textAlign=lado==='der'?'right':'left';g.fillText(PCR_N[q].r+(hy?'*':''),x+(lado==='der'?-9:9),y+3.5);}}
+    RT[lado].push({q,t:PCR_N[q].r+(hy?'*':''),x,y,sel});}}
+  /* números en una columna a cada lado del tronco, separados y con su línea: antes se pisaban VI–VIII y IX–XII */
+  for(const [l,s] of [['der',-1],['izq',1]]){const L=RT[l].sort((a,b)=>Math.round(a.y/5)-Math.round(b.y/5)||(a.q||99)-(b.q||99)),cx=W/2+s*22*sc,dy=12;for(const e of L)e.v=e.y;for(let it=0;it<60;it++)for(let i=1;i<L.length;i++){const f=dy-(L[i].v-L[i-1].v);if(f>0){L[i-1].v-=f/2;L[i].v+=f/2;}}
+    for(const e of L){g.strokeStyle=e.sel?'#fff':'rgba(159,176,200,.5)';g.lineWidth=e.sel?1.2:.7;const r=e.ol?0:e.sel?9:4;g.beginPath();g.moveTo(e.x+s*r,e.y);g.lineTo(cx-s*8,e.v);g.lineTo(cx-s*3,e.v);g.stroke();g.fillStyle=e.sel?'#fff':e.ol?'#8fa0ba':'#c3d0e2';g.font=(e.sel?'700 12px':e.ol?'italic 9.5px':'600 10px')+' system-ui';g.textAlign=s<0?'right':'left';g.fillText(e.t,cx,e.v+3.5);}}
   if(k&&PCR.nuc&&k>=3){const N=PCR_N[k];for(const [gi,gp] of N.nu.entries())for(const id of pcrIds(gp.ids,PCR.lado)){if(k===11&&gi===0&&byId.m2&&MED.d)continue;const c=pcrCentroV(id);if(!c)continue;g.save();g.translate(X(c[0]),Y(c[1]));g.rotate(.785);g.fillStyle=PCR_NU;g.fillRect(-3,-3,6,6);g.restore();}}
   g.fillStyle='#8fa0ba';g.font='9.5px system-ui';g.textAlign='left';g.fillText(PT('Vista ventral · * IV sale por detrás · ◆ núcleo (en profundidad)','Ventral view · * IV leaves dorsally · ◆ nucleus (deep)'),4,H-3);}
 /* ───── panel ───── */
@@ -18844,7 +18850,7 @@ window.__da={DA,ir,libre};
 (()=>{if(!('serviceWorker' in navigator)||location.protocol==='file:')return;
  const FILES=["draco/draco_decoder.js", "draco/draco_decoder.wasm", "draco/draco_wasm_wrapper.js", "hr/cabeza_loc.txt", "hr/cabeza_nv.txt", "hr/inferior_loc.txt", "hr/inferior_nv.txt", "hr/superior_loc.txt", "hr/superior_nv.txt", "hr/tronco_loc.txt", "hr/tronco_nv.txt", "m2/arterial.txt", "m2/arterial__f.txt", "m2/articular.txt", "m2/articular__f.txt", "m2/bolsas.txt", "m2/bolsas__f.txt", "m2/digestivo.txt", "m2/digestivo__f.txt", "m2/endocrino.txt", "m2/f_articular.txt", "m2/f_mama.txt", "m2/f_muscular.txt", "m2/f_nervioso.txt", "m2/f_ojos.txt", "m2/f_oseo.txt", "m2/f_piel.txt", "m2/f_reproductor.txt", "m2/f_vasos.txt", "m2/f_visceras.txt", "m2/fascia.txt", "m2/fascia__f.txt", "m2/insercion.txt", "m2/insercion__f.txt", "m2/linfatico.txt", "m2/linfatico__f.txt", "m2/mama.txt", "m2/muscular.txt", "m2/muscular__f.txt", "m2/nervioso_central.txt", "m2/nervioso_central__f.txt", "m2/nervioso_periferico.txt", "m2/nervioso_periferico__f.txt", "m2/oseo.txt", "m2/oseo__f.txt", "m2/piel.txt", "m2/piel_f.txt", "m2/reproductor.txt", "m2/reproductor_f.txt", "m2/respiratorio.txt", "m2/urinario.txt", "m2/urinario__f.txt", "m2/venoso.txt", "m2/venoso__f.txt"],MODELS='corpus-models-3',MB=54;
  const L=(es,en,pt)=>{const l=document.documentElement.lang;return l==='en'?en:l==='pt'?pt:(l==='fr'||l==='de')&&window.__tlx?(window.__tlx(es)??en):es;};
- const APP_V='corpus-v176';/* igual que V en sw.js: se cambian juntos en cada publicación */
+ const APP_V='corpus-v177';/* igual que V en sw.js: se cambian juntos en cada publicación */
  const hadCtl=!!navigator.serviceWorker.controller;let upShown=false;
  /* aviso de versión nueva: si alguien tiene abierta (o instalada) una versión antigua, se le ofrece actualizar */
  const upBar=v=>{if(upShown)return;upShown=true;const d=document.createElement('div');d.id='updBar';d.setAttribute('role','alert');
