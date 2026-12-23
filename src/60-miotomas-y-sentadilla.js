@@ -228,7 +228,7 @@ function sqActive(){const A=sqAngles(SQ.p);SQ.cur=A;const R=sqRoot(A),out=[];SQ.
   for(const S of ['R','L']){const sg=S==='R'?1:-1;for(const k of ['hip','knee','ankle'])out.push({k,jn:k+'_'+S,q:R.qs[S][k],cl:k==='ankle'});
     out.push({k:'shoulder',rep:1,jn:'shoulder_'+S,q:qOf('shoulder_'+S,{x:-A.F*Math.min(1,0.25+A.f*1.6),y:0,z:0,w:10*sg})});
     out.push({k:'fore',jn:'fore_'+S,q:qOf('fore_'+S,{x:0,y:90*sg,z:0})});}
-  if(A.L>2)out.push({k:'trunk',jn:'trunk',q:qOf('trunk',{x:A.L,y:0,z:0})});
+  if(A.L>.05)out.push({k:'trunk',jn:'trunk',q:qOf('trunk',{x:A.L,y:0,z:0})});
   /* cabeza en línea con el tronco (columna cervical neutra, como se enseña la técnica) */
   return out;}
 function sqApplyRoot(on){if(on&&SQ.root){body.quaternion.copy(SQ.root.q);body.position.copy(SQ.root.pos);}else{body.quaternion.identity();body.position.set(0,0,0);}body.updateMatrixWorld(true);}

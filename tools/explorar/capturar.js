@@ -4,7 +4,7 @@
    Sin ids, hace todas las tarjetas de XPL_ESC. */
 const {abrir,espera}=require('../pruebas/comun_mov.js');const fs=require('fs'),path=require('path');
 /* encuadre propio [x, y, ancho] en píxeles de la miniatura de 640×400 sin recortar; sin:1 quita los rótulos (a este tamaño no se leen) */
-const ENC={neurona:[-75,10,560],sinapsis:[-25,90,460],acino:[27,5,592],vision:[80,45,464,1],encefalo:[41,90,288,1],art_hombro:[240,120,440],embrion:[110,45,416]};
+const ENC={neurona:[-62,10,548],sinapsis:[-25,90,460],acino:[27,5,592],vision:[80,45,464,1],encefalo:[41,90,288,1],art_hombro:[240,120,440],embrion:[110,45,416]};
 const URL=process.argv[2],SOLO=process.argv.slice(3);const OUT=path.join(__dirname,'..','..','img','explorar');fs.mkdirSync(OUT,{recursive:true});
 (async()=>{const P0=await abrir(URL,{vista:{width:1920,height:900}});const ids=await P0.ev("XPL_ESC.map(e=>e[0])");await P0.b.close();let mal=0;
  for(const id of ids){if(SOLO.length&&!SOLO.includes(id))continue;
