@@ -95,7 +95,7 @@ const cards=P=>P.p.evaluate(()=>[...document.querySelectorAll('#xplP .xplc')].ma
    await p.fill('#xplQ','');await p.keyboard.press('Escape');
    P.errs.length=0;await p.click('#xplBtn');await p.click('#xplP .xplc[data-id="embrion"]');await espera(5000);
    t('(f) inglés: la escena se abre en inglés (iframe con lang=en) sin errores',await p.evaluate(()=>/lang=en/.test(document.querySelector('#embFrame iframe').src))&&P.errs.length===0&&P.errores.length===0,P.errs.join('|'));
-   await ev("setLang('pt');0");await espera(1200);t('(f) portugués: el texto de la galería cae al inglés',await p.evaluate(()=>document.getElementById('xplBtn').title==='Explore 3D scenes'));
+   await ev("setLang('pt');0");await espera(1200);t('(f) un idioma retirado (pt) pasa a español',await p.evaluate(()=>document.getElementById('xplBtn').title==='Explorar escenas 3D'));
    await p.screenshot({path:'X:/tmp/corpus-v173/FINAL/B10/explorar/_pt.png'});
   }finally{await P.b.close();}}
  console.log(mal?'ALGO FALLA':'TODO BIEN');process.exit(mal);})().catch(e=>{console.error(e);process.exit(2);});

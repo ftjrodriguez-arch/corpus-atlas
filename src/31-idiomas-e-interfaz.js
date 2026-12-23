@@ -1,5 +1,7 @@
 /* ───────── Idiomas: español, inglés, portugués ───────── */
-let LANG=store.get('lang',null)||(/^pt/i.test(navigator.language||'')?'pt':/^en/i.test(navigator.language||'')?'en':/^fr/i.test(navigator.language||'')?'fr':/^de/i.test(navigator.language||'')?'de':'es');
+/* v180: la app se ofrece solo en español e inglés (decisión del usuario, 2026-12-23). Los archivos y el código de pt, fr y de se conservan sin usar; quien los tuviera elegidos pasa a español (pt) o inglés (fr, de) */
+const LANG_OK=l=>l==='es'||l==='en'?l:l==='fr'||l==='de'?'en':'es';
+let LANG=LANG_OK(store.get('lang',null)||String(navigator.language||'').slice(0,2).toLowerCase());
 /* francés y alemán: interfaz y nombres propios; el contenido largo (fichas, lecciones, casos) usa el inglés */
 const LEN=()=>LANG==='en'||LANG==='fr'||LANG==='de',LBL=l=>l==='fr'||l==='de'?'en':l;
 /* v173: nombre de un relieve óseo, guardado como [es, en, [x,y,z], pt, fr, de]; si falta un idioma, se usa el inglés o el español */
@@ -27,7 +29,7 @@ function trNode(root){if(!root)return;const walk=document.createTreeWalker(root,
       const tr=LANG==='es'?null:trText(o[a]);const want=tr??o[a];if(v!==want){o['_'+a]=want;el.setAttribute(a,want);}}}}
 let trPending=false;const TR_TG=new Set();const TR_OPT={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']};const trObs=new MutationObserver(recs=>{if(LANG==='es')return;for(const r of recs){const t=r.target;TR_TG.add(t&&t.nodeType===1?t:t&&t.parentElement);}if(trPending)return;trPending=true;requestAnimationFrame(()=>{trPending=false;trObs.disconnect();try{for(const t of TR_TG)if(t&&t.isConnected)trNode(t);}catch(e){console.warn('tr',e);}finally{TR_TG.clear();if(LANG!=='es')trObs.observe(document.body,TR_OPT);}});});/* v154: traduce solo lo que cambió */
 window.__tlx=t=>TLX(t);
-async function setLang(l){if(!['es','en','pt','fr','de'].includes(l))l='es';
+async function setLang(l){l=LANG_OK(l);
   if(l!=='es'&&!I18N){try{I18N=await (await fetch('data/i18n.json')).json();}catch(e){l='es';}}
   if((l==='fr'||l==='de')&&I18N&&!I18N['names_'+l]){try{const x=await (await fetch('data/i18n_'+l+'.json')).json();I18N.ui[l]=x.ui;I18N['names_'+l]=x.names;}catch(e){l='en';}
     try{const c=await (await fetch('data/content_'+l+'.json')).json();if(I18N.ui[l])for(const k in c)if(!(k in I18N.ui[l]))I18N.ui[l][k]=c[k];}catch(e){}/* v160: textos de contenido FR/DE (clave = texto en español) */}
