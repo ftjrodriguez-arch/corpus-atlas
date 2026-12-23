@@ -88,6 +88,7 @@ const PARTES = [
   ['70t-arreglos-telefono.js', '/* ◆ arreglos del repaso de módulos'],
   ['70u-constantes.js', '/* ◆ constantes y valores normales'],
   ['70v-diseno-sala.js', '/* ◆ diseño «Sala» (propuesta A'],
+  ['70w-disecar.js', '/* ◆ pantalla «Disecar»'],
   ['71-tras-los-modulos.js', '/* ◆ fin de los módulos de articulaciones */'],
   ['80-app-instalable.html', '</script>\n\n<style>'],
 ];
