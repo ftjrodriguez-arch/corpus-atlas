@@ -89,7 +89,9 @@ function gaitActive(){const R=patAngles('R',gait.p),L=patAngles('L',gait.p+50),o
     {const q=(((A.p??(S==='R'?gait.p:gait.p+50))%100)+100)%100,te=q<36?0:q<60?32*Math.sin((q-36)/24*Math.PI/2):q<74?32*Math.cos((q-60)/14*Math.PI/2):0;if(te>0.3)for(const f of TOES)add('mtp'+f,S,{x:-te*(f===1?1:0.85),y:0,z:0});}
     const O=A===R?L:R,sh=O.hip,sc=A.armScale??1;
     if(A.armFix&&S==='R'){add('shoulder',S,{x:-5,y:50,z:0});add('elbow',S,{x:-75,y:0,z:0});add('wrist',S,{x:-40,y:0,z:0});}
-    else{const ad=gN(GN.arm,A.p??(S==='R'?gait.p:gait.p+50));add('shoulder',S,{x:-ad*1.05*sc,y:0,z:0});add('elbow',S,{x:-(A.elbow??(16+Math.max(0,ad)*0.7)),y:0,z:0});}}
+    else{const ad=gN(GN.arm,A.p??(S==='R'?gait.p:gait.p+50));add('shoulder',S,{x:-ad*1.05*sc,y:0,z:0});add('elbow',S,{x:-(A.elbow??(16+Math.max(0,ad)*0.7)),y:0,z:0});}
+    /* antebrazo en posición media (ni supino ni prono; 0° clínicos = 90° desde el reposo anatómico): al andar la palma mira al muslo y el pulgar hacia delante. Corrección del usuario, fisioterapeuta (2026-12-22) */
+    add('fore',S,{x:0,y:90*sg,z:0});}
   const tz=(R.trunkZ||0)+(L.trunkZ||0),tx=Math.max(R.trunkX||0,L.trunkX||0),ty=gN(GN.trp,gait.p)*GAIT_TRY;
   out.push({k:'trunk',jn:'trunk',q:qOf('trunk',{x:tx-GAIT_TILT,y:ty,z:tz})});if(tx)out.push({k:'cervical',jn:'cervical',q:qOf('cervical',{x:-tx*0.4,y:0,z:0})});
   try{gaitRoot(gait.p);}catch(e){}
