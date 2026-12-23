@@ -1,6 +1,6 @@
-import json,numpy as np
+import json,os,numpy as np
 from PIL import Image,ImageDraw
-D='X:/tmp/corpus-v173/ZONAS/'
+D=os.environ.get('ZONAS_DIR','X:/tmp/corpus-v173/ZONAS').rstrip('/')+'/'   # mallas volcadas por volcar.js y dibujos de control
 _c={}
 def carga(t):
     if t not in _c:_c[t]={m['id']:m for m in json.load(open(D+'malla_%s.json'%t,encoding='utf8'))}

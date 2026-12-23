@@ -1,8 +1,74 @@
 {
- "nota":"Páginas del archivo PDF; entre paréntesis, la impresa. Las extensiones exactas (en mm) no aparecen en los libros.",
- "x246-x247":{"zona":"Glúteo mayor, origen en el sacro","citas":["Gray p. 601 (575), tabla 6.2: superficie dorsal de la porción inferior del sacro","Gray p. 604 (578)","Latarjet I p. 772 (789): tubérculos sacros posterolaterales y borde lateral del sacro (capa profunda)","Neumann p. 594: cara posterior del sacro","Netter p. 528, lámina 478: dibujo de la franja"],"por_revisar":["límite superior: Gray dice «porción inferior»; Netter lo dibuja hasta la altura de la espina ilíaca posterosuperior","anchura"]},
- "x248-x249":{"zona":"Glúteo mayor, origen en el cóccix","citas":["Gray p. 601 (575), tabla 6.2: borde lateral del cóccix","Gray p. 604 (578)","Latarjet I p. 772 (789): borde lateral del cóccix","Neumann p. 594: cara posterior del cóccix"],"por_revisar":["anchura; hasta qué vértebra coccígea baja"]},
- "x250-x251":{"zona":"Glúteo mayor, origen en el ligamento sacrotuberoso","citas":["Gray p. 601 (575), tabla 6.2: superficie externa del ligamento","Gray p. 604 (578)","Latarjet I p. 772 (789): cara posterior del ligamento","Neumann p. 594","Netter p. 528, lámina 478: ocupa la parte proximal"],"por_revisar":["cuánto baja por el ligamento (se ha puesto el 55 % proximal, estimado del dibujo de Netter)"]},
- "oi.zonas ilíaco y psoas mayor":{"zona":"Trocánter menor: zona común «Iliopsoas» (n560, n879), que ya existe","citas":["Gray p. 616 (590), tabla 6.3","Gray p. 617 (591): tendón común en el trocánter menor","Neumann p. 594: trocánter menor, por el borde lateral del tendón del psoas mayor","Netter p. 528, lámina 478: músculo iliopsoas"],"por_revisar":[]},
- "oi.zonas sóleo y gastrocnemios":{"zona":"Cara posterior del calcáneo: zona común «Tríceps sural» (n549, n868), que ya existe","citas":["Gray p. 647 (621), tabla 6.6: superficie posterior del calcáneo, por el tendón calcáneo","Snell p. 978: gastrocnemio y sóleo, por el tendón calcáneo","Neumann p. 596: tuberosidad del calcáneo"],"por_revisar":["la zona no separa la parte del sóleo de la de los gastrocnemios"]}
+ "nota": "Páginas del archivo PDF; entre paréntesis, la impresa. Las extensiones exactas (en mm) no aparecen en los libros.",
+ "x246-x247": {
+  "zona": "Glúteo mayor, origen en el sacro",
+  "citas": [
+   "Gray p. 601 (575), tabla 6.2: superficie dorsal de la porción inferior del sacro",
+   "Gray p. 604 (578)",
+   "Latarjet I p. 772 (789): tubérculos sacros posterolaterales y borde lateral del sacro (capa profunda)",
+   "Neumann p. 594: cara posterior del sacro",
+   "Netter p. 528, lámina 478: dibujo de la franja"
+  ],
+  "por_revisar": [
+   "límite superior: Gray dice «porción inferior»; Netter lo dibuja hasta la altura de la espina ilíaca posterosuperior",
+   "anchura"
+  ]
+ },
+ "x248-x249": {
+  "zona": "Glúteo mayor, origen en el cóccix",
+  "citas": [
+   "Gray p. 601 (575), tabla 6.2: borde lateral del cóccix",
+   "Gray p. 604 (578)",
+   "Latarjet I p. 772 (789): borde lateral del cóccix",
+   "Neumann p. 594: cara posterior del cóccix"
+  ],
+  "por_revisar": [
+   "anchura; hasta qué vértebra coccígea baja"
+  ]
+ },
+ "x250-x251": {
+  "zona": "Glúteo mayor, origen en el ligamento sacrotuberoso",
+  "citas": [
+   "Gray p. 601 (575), tabla 6.2: superficie externa del ligamento",
+   "Gray p. 604 (578)",
+   "Latarjet I p. 772 (789): cara posterior del ligamento",
+   "Neumann p. 594",
+   "Netter p. 528, lámina 478: ocupa la parte proximal"
+  ],
+  "por_revisar": [
+   "cuánto baja por el ligamento (se ha puesto el 55 % proximal, estimado del dibujo de Netter)"
+  ]
+ },
+ "oi.zonas ilíaco y psoas mayor": {
+  "zona": "Trocánter menor: zona común «Iliopsoas» (n560, n879), que ya existe",
+  "citas": [
+   "Gray p. 616 (590), tabla 6.3",
+   "Gray p. 617 (591): tendón común en el trocánter menor",
+   "Neumann p. 594: trocánter menor, por el borde lateral del tendón del psoas mayor",
+   "Netter p. 528, lámina 478: músculo iliopsoas"
+  ],
+  "por_revisar": []
+ },
+ "oi.zonas sóleo y gastrocnemios": {
+  "zona": "Cara posterior del calcáneo: zona común «Tríceps sural» (n549, n868), que ya existe",
+  "citas": [
+   "Gray p. 647 (621), tabla 6.6: superficie posterior del calcáneo, por el tendón calcáneo",
+   "Snell p. 978: gastrocnemio y sóleo, por el tendón calcáneo",
+   "Neumann p. 596: tuberosidad del calcáneo"
+  ],
+  "por_revisar": [
+   "la zona no separa la parte del sóleo de la de los gastrocnemios"
+  ]
+ },
+ "cam n549-n868": {
+  "zona": "Tendón calcáneo: recorte a la parte media de la cara posterior del calcáneo",
+  "citas": [
+   "Gray p. 662 (636): se inserta en la parte media; una bolsa lo separa de la superior",
+   "Latarjet I p. 747 (764), fig. 809",
+   "Snell p. 1033: bolsa"
+  ],
+  "por_revisar": [
+   "altura del corte (y = 39 mm): son tercios iguales medidos en el modelo; los libros no dan medidas"
+  ]
+ }
 }

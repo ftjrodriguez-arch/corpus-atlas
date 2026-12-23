@@ -113,7 +113,7 @@ function baseMat(kk,variant,noTint){
   const INS=k==='insercion';if(INS) col=variant==='o'?cssVar('--orig'):cssVar('--ins');
   const RICH=!lite&&(k==='muscular'||k==='piel'||(SYS[k]&&SYS[k].base==='piel'));/* motor r147: brillo aterciopelado (sheen) de las fibras musculares y de la piel */
   const M=(WET.includes(k)||RICH)?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial;
-  const m=new M({color:lin(col),roughness:k==='oseo'?.62:k==='muscular'?.42:.34,metalness:0,envMapIntensity:(k==='oseo'?.55:.5)*(STUDIO_U.value?0.22:1),
+  const m=new M({color:lin(col),roughness:k==='oseo'?.62:k==='muscular'?.42:INS?.6/* v178: el brillo tapaba el color de la zona */:.34,metalness:0,envMapIntensity:(k==='oseo'?.55:.5)*(STUDIO_U.value?0.22:1),
     transparent:true,opacity:1,clippingPlanes:clipArr,side:s.dbl?THREE.DoubleSide:THREE.FrontSide});
   if(WET.includes(k)){m.clearcoat=k.startsWith('nervioso')?0.25:0.65;m.clearcoatRoughness=0.28;}
   if(RICH&&k==='muscular'){m.sheen=0.42;m.sheenRoughness=0.45;m.sheenColor=lin('#ffb4a6');m.clearcoat=0.12;m.clearcoatRoughness=0.55;}

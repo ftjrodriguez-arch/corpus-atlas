@@ -74,7 +74,10 @@ function nuevosGeo(q){let pos,idx;
   setVattr(geo,null);geo.computeVertexNormals();nrmNull(geo);geo.computeBoundingSphere();return geo;}
 /* v173: partes que faltan en una pieza del atlas (clave «sum» de nuevos.json, con el id de la pieza): se unen a su malla, en baja y en
    alta resolución, para que siga siendo una sola pieza al seleccionarla, buscarla o moverla. Hoy, los interóseos palmares 1.º y 2.º */
-function sumGeo(id,g){const q=NUEVOS&&NUEVOS.sum&&NUEVOS.sum.find(x=>x.id===id);if(!q)return;const e=nuevosGeo(q),a=g.attributes.position,b=e.attributes.position,n=a.count,N=n+b.count,P=new Float32Array(N*3),V=new Uint8Array(N*3),ia=g.index.array,ib=e.index.array,I=new Uint32Array(ia.length+ib.length);
+/* v178: forma corregida de una pieza del atlas (clave «cam» de nuevos.json): sustituye a su malla en baja y en alta resolución. Hoy, la zona del
+   tendón calcáneo, que subía por la parte del hueso donde está la bolsa (tools/zonas/gen_calcaneo.py) */
+function camGeo(id,g){const q=NUEVOS&&NUEVOS.cam&&NUEVOS.cam.find(x=>x.id===id);if(!q)return;const e=nuevosGeo(q);for(const k in g.attributes)g.deleteAttribute(k);for(const k in e.attributes)g.setAttribute(k,e.attributes[k]);g.setIndex(e.index);}
+function sumGeo(id,g){camGeo(id,g);const q=NUEVOS&&NUEVOS.sum&&NUEVOS.sum.find(x=>x.id===id);if(!q)return;const e=nuevosGeo(q),a=g.attributes.position,b=e.attributes.position,n=a.count,N=n+b.count,P=new Float32Array(N*3),V=new Uint8Array(N*3),ia=g.index.array,ib=e.index.array,I=new Uint32Array(ia.length+ib.length);
   for(let i=0;i<n;i++){P[i*3]=a.getX(i);P[i*3+1]=a.getY(i);P[i*3+2]=a.getZ(i);}P.set(b.array,n*3);V.set(g.attributes.vattr.array);for(let i=n;i<N;i++)V[i*3]=110;I.set(ia);for(let k=0;k<ib.length;k++)I[ia.length+k]=ib[k]+n;
   for(const k in g.attributes)g.deleteAttribute(k);g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setIndex(new THREE.BufferAttribute(N<65536?new Uint16Array(I):I,1));g.setAttribute('vattr',new THREE.BufferAttribute(V,3,true));g.setAttribute('vtint',new THREE.BufferAttribute(new Uint8Array(N*4),4,true));e.dispose();}
 function seamFix(file,name,arr){const f=SEAM&&SEAM[file],p=f&&f[name];if(!p||arr.length!==p.n*3)return;const D=p.d,DI=p.di,I=p.i;let v=0;
