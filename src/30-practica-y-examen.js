@@ -385,7 +385,7 @@ function animTick(dt){if(!ANIM.mode)return;ANIM.t+=dt*($('#animSlow').checked?0.
 $('#animHeart').onclick=()=>startAnim('heart');$('#animBreath').onclick=()=>startAnim('breath');
 
 /* ───────── Revisión experta ───────── */
-const RECON=['gLMd','gLmd','gPrep','gGlans','gBody','gCrusd','gBulbd','gBartd','gVest','gUreth','gIscd','gBspd','gSTPd','gPB','xMVa','xTVa','xLVpa','xRect','xAnal','x21','x22','n1766','n1774','x65','x66','x67','x68','x69','x70','x71','x72','x73','x74','x75','x76','x77','x78','x79','x80','x81','x82','x83','x84','x85','x86','x87','x88','x224','x225','x226','x227','x228','x229','x230','x231','x232'];
+const RECON=['gLMd','gLmd','gPrep','gGlans','gBody','gCrusd','gBulbd','gBartd','gVest','gUreth','gIscd','gBspd','gSTPd','gPB','xMVa','xTVa','xLVpa','xRect','xAnal','x21','x22','n1766','n1774','x65','x66','x67','x68','x69','x70','x71','x72','x73','x74','x75','x76','x77','x78','x79','x80','x81','x82','x83','x84','x85','x86','x87','x88','x224','x225','x226','x227','x228','x229','x230','x231','x232','x246','x247','x248','x249','x250','x251'];
 const REV_PROF=['Anatomista','Médico/a','Fisioterapeuta','Enfermero/a','Docente','Estudiante','Otro'];
 let REVDB=null,REVUSER=null;
 (async()=>{try{if(window.claude&&claude.use){REVDB=await claude.use('db');REVUSER=await claude.use('user');renderReviewCard();}}catch(e){}})();
