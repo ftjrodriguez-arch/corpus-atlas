@@ -587,7 +587,7 @@ function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setS
 addEventListener('resize',size);
 /* ───── gráficos de la columna lateral ───── */
 function curve(Lm){const p=[[1.2,.25],[1.6,.55],[2.0,.82],[2.25,1],[2.65,1],[2.8,.97],[3.3,.5],[3.6,.2],[3.9,.03]];if(Lm<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(Lm<=p[i][0]){const a=p[i-1],b=p[i];return a[1]+(b[1]-a[1])*(Lm-a[0])/(b[0]-a[0]);}return 0;}
-function chart(){const c=$('chart');if(!c||!DATA)return;const ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.font='10px system-ui';
+function chart(){const c=$('chart');if(!c||!DATA)return;if(!c.dataset.h){c.dataset.w=c.width;c.dataset.h=c.height;const k=Math.min(3,Math.max(1,devicePixelRatio||1));c.width*=k;c.height*=k;c.getContext('2d').scale(k,k);}/* con los píxeles reales de la pantalla */const ctx=c.getContext('2d'),W=+c.dataset.w,H=+c.dataset.h;ctx.clearRect(0,0,W,H);ctx.font='10px system-ui';
   if(VIEW===4){const y0=H*.62,x1=W-6,per=44,ph=((ST.t*1.35)%1)*per;ctx.strokeStyle='#475569';ctx.beginPath();ctx.moveTo(6,y0);ctx.lineTo(x1,y0);ctx.stroke();
     ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(6,y0);for(let xc=6-per+ph+per*.5;xc<x1+per;xc+=per){const q=[[xc-9,y0],[xc-3,y0-3],[xc,8],[xc+4,H-14],[xc+10,y0+3],[xc+16,y0]];for(const [x,y] of q)ctx.lineTo(Math.min(x1,Math.max(6,x)),y);}ctx.lineTo(x1,y0);ctx.stroke();ctx.lineWidth=1;
     ctx.fillStyle='#94a3b8';ctx.fillText(LANG==='es'?'nervio motor':'motor nerve',8,H-3);}

@@ -444,7 +444,7 @@ function viaUI(){let el=document.getElementById('viaPanel');if(el)el.remove();el
   <div class="mrow" id="viaR3"><label>${MT('Lesión','Lesion')}: <select id="viaLes"></select></label><label id="viaLadoL">${MT('Lado de la lesión','Lesion side')}: <select id="viaLado"><option value="D">${MT('derecho','right')}</option><option value="I">${MT('izquierdo','left')}</option></select></label>
    <label>${MT('Radio','Radius')}: <select id="viaR"><option>2</option><option selected>4</option><option>8</option></select> mm</label></div>
   <small class="mnote">${MT('Toque el corte para colocar una lesión libre. Contenido educativo, pendiente de revisión profesional. Modelo didáctico.','Tap the section to place a free lesion. Educational content, pending professional review. Teaching model.')}</small>`;
-  stage.appendChild(el);el.scrollTop=0;VIA.cv=el.querySelector('#viaCv');
+  stage.appendChild(el);el.scrollTop=0;VIA.cv=nitido(el.querySelector('#viaCv'));
   el.querySelector('.mx').onclick=viaClose;viaFillSel();
   const sel=el.querySelector('#viaSel');sel.value=VIA.g;sel.onchange=()=>viaGroup(sel.value);
   el.querySelectorAll('#viaLv [data-k]').forEach(b=>b.onclick=()=>{viaStop();VIA.preset='';viaLevel(b.dataset.k,true);viaMarcar();});

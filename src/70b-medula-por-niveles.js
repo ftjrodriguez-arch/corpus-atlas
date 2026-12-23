@@ -186,7 +186,7 @@ function medUI(){let el=document.getElementById('medPanel');if(el)el.remove();el
   <div id="medInfo"></div>
   <div class="mrow"><label>${MT('Lesión','Lesion')}: <select id="medLes"><option value="">${MT('ninguna','none')}</option>${Object.entries(MED_LES).map(([k,v])=>`<option value="${k}">${v[LANG==='es'?0:1]}</option>`).join('')}</select></label><label id="medLadoL" hidden>${MT('Lado','Side')}: <select id="medLado"><option value="der">${MT('derecho','right')}</option><option value="izq">${MT('izquierdo','left')}</option></select></label></div>
   <div id="medLesTxt"></div><small class="mnote">${MT('Contenido educativo, pendiente de revisión profesional. Modelo didáctico: las dimensiones por nivel no son mediciones de un cuerpo real.','Educational content, pending professional review. Teaching model: the dimensions per level are not measurements of a real body.')}</small>`;
-  stage.appendChild(el);el.scrollTop=0;MED.cv=el.querySelector('#medCv');
+  stage.appendChild(el);el.scrollTop=0;MED.cv=nitido(el.querySelector('#medCv'));
   el.querySelector('.mx').onclick=medClose;
   const rg=el.querySelector('#medRg'),sel=el.querySelector('#medSel');rg.oninput=()=>{sw_stop();medLevel(+rg.value);};sel.onchange=()=>{sw_stop();medLevel(+sel.value);};
   el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{sw_stop();medLevel(S.find(s=>s.n===b.dataset.q).i,true);});

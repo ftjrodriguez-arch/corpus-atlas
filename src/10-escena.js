@@ -81,6 +81,11 @@ const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
    ?shaderlog lo vuelve a activar para buscar errores */
 try{renderer.debug.checkShaderErrors=/[?&]shaderlog/.test(location.search);}catch(e){}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+/* Nitidez de los esquemas en 2D: el lienzo se pinta con los píxeles reales de la pantalla (×2 o ×3 en teléfonos), pero su código sigue
+   viendo el tamaño de siempre en width y height, así que dibujos y toques no cambian. Antes se pintaban a ×1 y se veían borrosos */
+function nitido(c){if(!c||c.nitK)return c;const P=HTMLCanvasElement.prototype,A=Object.getOwnPropertyDescriptor(P,'width'),B=Object.getOwnPropertyDescriptor(P,'height');let w=c.width,h=c.height;
+  const k=c.nitK=Math.min(3,Math.max(1,window.devicePixelRatio||1)),f=()=>{A.set.call(c,Math.round(w*k));B.set.call(c,Math.round(h*k));c.getContext('2d').setTransform(k,0,0,k,0,0);};
+  Object.defineProperty(c,'width',{configurable:true,get:()=>w,set:v=>{w=v|0;f();}});Object.defineProperty(c,'height',{configurable:true,get:()=>h,set:v=>{h=v|0;f();}});f();return c;}
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.localClippingEnabled=true;renderer.setClearColor(0x000000,0);
@@ -151,7 +156,7 @@ function syncMat(m,key){const [k,,st]=key.split('|');const s=SYS[k];let op=m.use
 function syncAllMats(){for(const key in MAT) syncMat(MAT[key],key);}
 const autoLite=(navigator.deviceMemory&&navigator.deviceMemory<=3)||((navigator.hardwareConcurrency||8)<=4&&matchMedia('(pointer:coarse)').matches);
 let lite=store.get('lite',null);if(lite===null)lite=!!autoLite;
-function setLite(on){lite=on;if(typeof SHD!=='undefined'&&SHD.base)setTimeout(()=>{try{shadowsSetup();aoSetup();}catch(_){}},0);if(typeof DPR_CUR!=='undefined')DPR_CUR=0;store.set('lite',on);LITE_U.value=on?1:0;renderer.setPixelRatio(on?1:Math.min(window.devicePixelRatio||1,2));if(on){autoHR=false;store.set('autoHR',false);const a=$('#autoHR');if(a)a.checked=false;}const c=$('#liteChk');if(c)c.checked=on;if(typeof resize==='function')resize();}
+function setLite(on){lite=on;if(typeof SHD!=='undefined'&&SHD.base)setTimeout(()=>{try{shadowsSetup();aoSetup();}catch(_){}},0);if(typeof DPR_CUR!=='undefined')DPR_CUR=0;store.set('lite',on);LITE_U.value=on?1:0;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,on?1.5:2));if(typeof NIT!=='undefined'&&NIT)NIT.q=false;if(on){autoHR=false;store.set('autoHR',false);const a=$('#autoHR');if(a)a.checked=false;}const c=$('#liteChk');if(c)c.checked=on;if(typeof resize==='function')resize();}
 let studio=false;const hemi=scene.children.find(o=>o.isHemisphereLight);const LBASE=null;
 function setStudio(on){studio=on;key.position.set(on?-1.2:1.4,on?2.8:2.6,on?2.4:2.6);STUDIO_U.value=on?1:0;ATLAS_U.value=on?1:0;stage.classList.toggle('studio',on);$('#studioBtn').setAttribute('aria-pressed',on);store.set('studio',on);
   if(hemi)hemi.intensity=on?0.06:(scene.environment?0.35:0.8);key.intensity=on?1.75:(scene.environment?0.85:1.15);rim.intensity=on?0.8:0.6;fill.intensity=on?0.14:0.35;camLight.intensity=on?0.17:0.25;

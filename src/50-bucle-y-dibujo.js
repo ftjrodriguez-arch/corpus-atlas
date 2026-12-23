@@ -11,9 +11,27 @@ function resize(){const r=stage.getBoundingClientRect();renderer.setSize(r.width
 new ResizeObserver(resize).observe(stage);
 const mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',()=>setTimeout(()=>{planeColors();for(const k in MAT)delete MAT[k];meshes.forEach(m=>setState(m,m.userData.state));applySystems();},30));
 let last=performance.now();
-/* Resolución adaptable: si el teléfono no llega a ~28 cuadros por segundo durante unos segundos, se baja la resolución de dibujo */
-var DPR_EMA=1/60,DPR_T=0,DPR_CUR=0;function dprTick(raw){if(document.hidden||raw>0.5)return;if(KP.trk&&!KP.trk.done&&performance.now()-KP.trk.live<1000)return;/* mientras se calculan las claves los fotogramas van más lentos a propósito: no es motivo para bajar la calidad */DPR_EMA+=(raw-DPR_EMA)*0.05;DPR_T+=raw;if(DPR_T<5)return;DPR_T=0;
-  if(!DPR_CUR)DPR_CUR=renderer.getPixelRatio();if(DPR_EMA>1/28&&DPR_CUR>1.01){DPR_CUR=Math.max(1,DPR_CUR-0.5);renderer.setPixelRatio(DPR_CUR);if(typeof resize==='function')resize();}else if(DPR_EMA>1/26&&typeof AO!=='undefined'&&AO.on){AO.on=false;}else if(DPR_EMA>1/22&&!lite&&!store.get('liteUser',false)&&typeof setLite==='function'){setLite(true);try{toast(TL('Activé el modo ligero porque el equipo iba lento. Puedes quitarlo en Ajustes.','Lite mode is on because this device was struggling. You can turn it off in Settings.','Ativei o modo leve porque o aparelho estava lento. Você pode desativá-lo em Ajustes.'));}catch(e){}}else if(DPR_EMA>1/26&&typeof SHD!=='undefined'&&SHD.on){SHD.on=false;renderer.shadowMap.enabled=false;key.castShadow=false;for(const k in MAT)MAT[k].needsUpdate=true;}}
+/* Resolución adaptable. En movimiento: si el equipo no llega a ~28 cuadros por segundo durante unos segundos se quita primero la oclusión
+   ambiental y después se baja la resolución; si vuelve a ir sobrado, se recupera (antes se quedaba baja para siempre y el cuerpo se veía
+   pixelado). Quieto: `nitTick` dibuja a la resolución completa de la pantalla (hasta ×3; en pantallas ×1, a ×2 y reducida, sin dientes de
+   sierra), porque con dibujo bajo demanda ese fotograma cuesta una sola vez. `?dpr=N` la fija. */
+var DPR_EMA=1/60,DPR_T=0,DPR_CUR=0;var NIT={q:false,mv:-1e9,up:0,upT:-1e9,no:0,fix:0,down:false};
+try{NIT.fix=+(new URLSearchParams(location.search).get('dpr')||0);if(NIT.fix)renderer.setPixelRatio(NIT.fix);if(/[?&]qa\b/.test(location.search))window.__nit=NIT;}catch(e){}
+addEventListener('pointerdown',()=>{NIT.down=true;},{capture:true,passive:true});for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,()=>{NIT.down=false;},{capture:true,passive:true});
+function nitMax(){const r=cvRect(performance.now()),d=window.devicePixelRatio||1,dm=navigator.deviceMemory||4,t=isPhone()?(dm<4?1.6e6:3.4e6):9e6;return Math.max(1,Math.min(Math.max(2,Math.min(3,d)),Math.sqrt(t/Math.max(1,r.width*r.height))));}
+function nitMov(){return DPR_CUR||(DPR_CUR=Math.min(window.devicePixelRatio||1,lite?1.5:2));}
+function nitPon(v){if(NIT.fix||Math.abs(renderer.getPixelRatio()-v)<0.02)return false;renderer.setPixelRatio(v);DRAW.force=true;return true;}
+/* ¿se mueve algo de lo que se ve? */
+function nitMueve(){try{return !!(AM.rec||spin||contraction||SHP||GXH||KPW||playing||gait.on&&gait.play||SQ.on&&SQ.play||(typeof CT!=='undefined'&&CT.on)||PHY.on||AM.on&&AM.play||fading.length||Object.keys(loadQueue.parts).length||camera.position.distanceToSquared(DRAW.p)>1e-10||orb.tgt.distanceToSquared(DRAW.g)>1e-10);}catch(_){return true;}}
+function nitTick(now){if(NIT.fix)return;if(nitMueve()||NIT.down&&now-DRAW.inp<200){NIT.mv=now;if(NIT.q){NIT.q=false;nitPon(nitMov());}return;}
+  if(!NIT.q&&now-NIT.mv>280){NIT.q=true;nitPon(Math.max(nitMov(),nitMax()));}}
+function dprTick(raw){if(document.hidden||raw>0.5||NIT.q||NIT.fix)return;if(KP.trk&&!KP.trk.done&&performance.now()-KP.trk.live<1000)return;/* mientras se calculan las claves los fotogramas van más lentos a propósito: no es motivo para bajar la calidad */DPR_EMA+=(raw-DPR_EMA)*0.05;DPR_T+=raw;if(DPR_T<5)return;DPR_T=0;
+  const now=performance.now(),cur=nitMov(),pon=v=>{DPR_CUR=v;nitPon(v);},base=Math.min(window.devicePixelRatio||1,lite?1.5:2);
+  if(DPR_EMA<1/50){if(cur<base-0.01&&now>NIT.no&&++NIT.up>=2){NIT.up=0;NIT.upT=now;pon(Math.min(base,cur+0.5));}return;}NIT.up=0;
+  if(DPR_EMA>1/28&&typeof AO!=='undefined'&&AO.on){AO.on=false;}
+  else if(DPR_EMA>1/28&&cur>1.01){if(now-NIT.upT<20000)NIT.no=now+120000;/* se subió y no pudo: no se vuelve a probar en dos minutos */pon(Math.max(1,cur-0.5));}
+  else if(DPR_EMA>1/22&&!lite&&!store.get('liteUser',false)&&typeof setLite==='function'){setLite(true);DPR_CUR=1;nitPon(1);NIT.no=now+120000;try{toast(TL('Activé el modo ligero porque el equipo iba lento. Puedes quitarlo en Ajustes.','Lite mode is on because this device was struggling. You can turn it off in Settings.','Ativei o modo leve porque o aparelho estava lento. Você pode desativá-lo em Ajustes.'));}catch(e){}}
+  else if(DPR_EMA>1/26&&typeof SHD!=='undefined'&&SHD.on){SHD.on=false;renderer.shadowMap.enabled=false;key.castShadow=false;for(const k in MAT)MAT[k].needsUpdate=true;}}
 /* el siguiente fotograma se programa antes de dibujar: si un fotograma falla (por ejemplo, un material a medio cargar),
    la vista no se congela en negro y el error se registra una sola vez */
 /* Dibujo bajo demanda: con la escena quieta no se redibuja 60 veces por segundo (ahorra batería y calor en el teléfono).
@@ -149,7 +167,7 @@ function frame0(now){const R0=cvRect(now);if(!R0.width||!R0.height){CVR=null;las
   kpTick(now);tickContraction(dt);autoHRTick(dt);fadeTick(dt);gaitTick(dt);sqTick(dt);shpTick(now);if(typeof ctTick==='function')ctTick(dt);amTick(dt);
   if(playing&&!GXH&&currentTab==='mov'){playT+=dt;angle=curM.max*(0.5-0.5*Math.cos(playT*1.4));if(!KP.show||now-(frame0.rd||0)>100||now<frame0.rd){frame0.rd=now;$('#angle').value=Math.round(angle);updateReadout();}/* el número, diez veces por segundo: cada cambio obliga a recalcular la página (al parar lo deja al día kpIdle) */applyPose();}
   axisGroup.visible=showAxes;
-  const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function'&&!(KP.show&&KP.noAO))try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
+  nitTick(now);const DRW=needDraw(now)||!!AM.rec;if(DRW){try{try{shcBegin();}catch(e){SHC.on=false;}try{batchBegin(now);}catch(e){batchEnd();BATCH.on=false;batchReset();console.warn('batch',e);}renderer.render(scene,camera);if(typeof aoRender==='function'&&!(KP.show&&KP.noAO))try{aoRender();}catch(e){AO.on=false;console.warn('AO',e);}}finally{batchEnd();try{shcEnd();}catch(e){}}if(AM.rec)try{amRecFrame();}catch(e){amRecStop(false);console.warn('vídeo',e);}}
   if(DRW||now-(frame0.lt||0)>120){frame0.lt=now;/* v155: en reposo las etiquetas se recolocan cada 120 ms (antes, en cada fotograma) */
   const r=cvRect(now);
   for(const L of labels){let p=null,show=false;

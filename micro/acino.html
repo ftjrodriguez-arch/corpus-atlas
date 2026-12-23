@@ -365,16 +365,19 @@ for(const o of [rbc,o2,co2])o.layers.set(1);S.traverse(o=>{if(o.isLight)o.layers
    van en un segundo lienzo transparente encima, que conserva la profundidad de lo estático (preserveDrawingBuffer):
    cada fotograma solo borra el color y dibuja lo que se mueve. Sin respiración. Mientras se gira o se acerca,
    la capa móvil se oculta y se rehace al soltar. */
-let R2=null,sig='',moveT=-1e9,depthOK=false,lastDyn=-1e9,depthDrawn=false;
+let NQ=false,R2=null,sig='',moveT=-1e9,depthOK=false,lastDyn=-1e9,depthDrawn=false;
 const c2=document.createElement('canvas');c2.id='c2';
 const depthMat=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide,clippingPlanes:clips});
 if(LITE){cv0.after(c2);try{R2=new THREE.WebGLRenderer({canvas:c2,alpha:true,antialias:false,preserveDrawingBuffer:true,premultipliedAlpha:true});
-  R2.setPixelRatio(R.getPixelRatio());R2.localClippingEnabled=true;R2.outputEncoding=R.outputEncoding;R2.toneMapping=R.toneMapping;R2.toneMappingExposure=R.toneMappingExposure;
+  R2.setPixelRatio(Math.min(2,devicePixelRatio||1));R2.localClippingEnabled=true;R2.outputEncoding=R.outputEncoding;R2.toneMapping=R.toneMapping;R2.toneMappingExposure=R.toneMappingExposure;
   R2.setClearColor(0,0);R2.autoClear=false;}catch(e){R2=null;c2.remove();}}
 function draw(ts){
   if(!LITE||!R2){cam.layers.enableAll();R.render(S,cam);return;}
   const g=[th,ph,zoomK,fitK,ctr.x,ctr.y,ctr.z,innerWidth,innerHeight,mode,occ.t,occ.b].join();const dirty=g!==sig;sig=g;
   if(dirty){cam.layers.set(0);R.render(S,cam);stats.full++;moveT=ts;depthOK=false;}
+  /* girando, a ×1,5; al parar, una sola vez a la resolución completa: sin ella y sin antialias se veía dentado */
+  if(dirty&&NQ){NQ=false;R.setPixelRatio(Math.min(1.5,devicePixelRatio||1));cam.layers.set(0);R.render(S,cam);}
+  else if(!dirty&&!NQ&&ts-moveT>140&&!ptrs.size){NQ=true;R.setPixelRatio(Math.min(3,Math.max(2,devicePixelRatio||1)));cam.layers.set(0);R.render(S,cam);}
   const dyn=rbc.visible||o2.visible;const settled=ts-moveT>140&&!ptrs.size;
   if(!dyn||!settled){if(c2.style.visibility!=='hidden'){c2.style.visibility='hidden';}return;}
   const bg=S.background;S.background=null;

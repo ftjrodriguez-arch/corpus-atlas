@@ -494,7 +494,7 @@ function aplica(){if(!DATA||!IM||!TM)return;const v=VIEW,pre=v===1?'s1_':v===2?'
 /* ───── gráfico del potencial postsináptico: se calcula con el mismo modelo, de 4D a 7D ───── */
 function psp(tt){const sv=ST.t;ST.t=tt;aplica();const r=PSP;ST.t=sv;return r;}
 let chCache=null;
-function chart(){const c=$('chart');if(!c||!DATA||!TM)return;const ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);
+function chart(){const c=$('chart');if(!c||!DATA||!TM)return;if(!c.dataset.h){c.dataset.w=c.width;c.dataset.h=c.height;const k=Math.min(3,Math.max(1,devicePixelRatio||1));c.width*=k;c.height*=k;c.getContext('2d').scale(k,k);}/* con los píxeles reales de la pantalla */const ctx=c.getContext('2d'),W=+c.dataset.w,H=+c.dataset.h;ctx.clearRect(0,0,W,H);
   const np=NP[VIEW],a=VIEW===3?0:4*D,b=np*D;ctx.strokeStyle='#334155';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
   ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';ctx.fillText('0',3,H/2-3);ctx.fillText('+',3,12);ctx.fillText('−',3,H-4);
   const key=VIEW+INT+MODO,N=90;if(!chCache||chCache.key!==key){const sv=ST.t;const arr=[];for(let i=0;i<=N;i++){ST.t=a+(b-a)*i/N;aplica();arr.push(PSP);}ST.t=sv;aplica();chCache={key,arr};}

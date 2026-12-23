@@ -329,21 +329,21 @@ function wilDraw(){const cv=WIL.cv;if(!cv||!WIL.cut||!WIL.on)return;WIL_DT=perfo
   const sc=Math.min((W-20)/(a1-a0),(H-34)/(b1-b0)),ca=(a0+a1)/2,cb=(b0+b1)/2,sg=ax==='x'?-1:1,X=a=>W/2+sg*(a-ca)*sc,Y=b=>(H-8)/2+7-(b-cb)*sc;
   const inv=(px,py)=>[ca+sg*(px-W/2)/sc,cb-(py-((H-8)/2+7))/sc];
   /* paso 1: máscara de piezas (cada una en un color que codifica su número) */
-  const mk=document.createElement('canvas');mk.width=W;mk.height=H;const m2=mk.getContext('2d',{willReadFrequently:true});m2.fillStyle='#000';m2.fillRect(0,0,W,H);
+  const mk=document.createElement('canvas');const Q=Math.min(2,Math.ceil(cv.nitK||1)),Wq=W*Q,Hq=H*Q;mk.width=Wq;mk.height=Hq;const m2=mk.getContext('2d',{willReadFrequently:true});m2.fillStyle='#000';m2.fillRect(0,0,Wq,Hq);m2.scale(Q,Q);
   const lista=ids.filter(id=>S[id]),idx={};const draw=(id,col)=>{m2.fillStyle=col;for(const l of S[id]){m2.beginPath();l.forEach((p,i)=>i?m2.lineTo(X(p[0]),Y(p[1])):m2.moveTo(X(p[0]),Y(p[1])));m2.closePath();m2.fill();}};
   lista.forEach((id,i)=>{idx[i+1]=id;});
   for(const id of lista)if(WIL_WM.includes(id))draw(id,'rgb(255,0,0)');
   lista.forEach((id,i)=>{if(!WIL_WM.includes(id)&&WIL.sup.has(id))draw(id,`rgb(0,${i+1},0)`);});
   lista.forEach((id,i)=>{if(WIL.deep.has(id)&&!WIL_WM.includes(id))draw(id,`rgb(0,${i+1},0)`);});
-  const D=m2.getImageData(0,0,W,H).data;
-  const occ=WIL.occ?wilOccDef(WIL.occ):null;const img=g.getImageData(0,0,W,H),O=img.data;const gris=(c,xmm)=>occ&&occ.cods.has(c)&&(occ.lado==='bi'||(occ.lado==='der'?xmm<0:xmm>0));
+  const D=m2.getImageData(0,0,Wq,Hq).data;
+  const occ=WIL.occ?wilOccDef(WIL.occ):null;const img=m2.createImageData(Wq,Hq),O=img.data;/* transparente: el fondo ya está pintado */const gris=(c,xmm)=>occ&&occ.cods.has(c)&&(occ.lado==='bi'||(occ.lado==='der'?xmm<0:xmm>0));
   const rgbC=c=>(WIL.rgbC||(WIL.rgbC={}))[c]||(WIL.rgbC[c]=wilRGB(wilHex(c)));
-  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const o=(py*W+px)*4,R=D[o],G=D[o+1];
-    if(G>0&&idx[G]){const id=idx[G],rule=WIL.R[id];if(!rule)continue;const q=inv(px,py),P3=wilPunto(ax,val*1000,q[0],q[1]);const t=wilTerrAt(rule,P3[0],P3[1],P3[2]),code=t[2]<.5?t[0]:t[1];
+  for(let py=0;py<Hq;py++)for(let px=0;px<Wq;px++){const o=(py*Wq+px)*4,R=D[o],G=D[o+1];
+    if(G>0&&idx[G]){const id=idx[G],rule=WIL.R[id];if(!rule)continue;const q=inv(px/Q,py/Q),P3=wilPunto(ax,val*1000,q[0],q[1]);const t=wilTerrAt(rule,P3[0],P3[1],P3[2]),code=t[2]<.5?t[0]:t[1];
       if(gris(code,P3[0])){O[o]=107;O[o+1]=114;O[o+2]=128;O[o+3]=255;}else{const A=rgbC(t[0]),B=rgbC(t[1]),k=t[2];O[o]=A[0]+(B[0]-A[0])*k;O[o+1]=A[1]+(B[1]-A[1])*k;O[o+2]=A[2]+(B[2]-A[2])*k;O[o+3]=255;}continue;}}
   /* sustancia blanca: el mismo crema que el corte 3D (no se reparte por territorio: la tapa 3D es de un solo color por pieza) */
-  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const o=(py*W+px)*4;if(D[o]<200||D[o+1]>0)continue;O[o]=217;O[o+1]=210;O[o+2]=189;O[o+3]=255;}
-  g.putImageData(img,0,0);
+  for(let py=0;py<Hq;py++)for(let px=0;px<Wq;px++){const o=(py*Wq+px)*4;if(D[o]<200||D[o+1]>0)continue;O[o]=217;O[o+1]=210;O[o+2]=189;O[o+3]=255;}
+  m2.putImageData(img,0,0);g.drawImage(mk,0,0,W,H);
   /* contornos */
   g.lineWidth=.7;for(const id of lista){g.strokeStyle=WIL_WM.includes(id)?'rgba(255,255,255,.55)':'rgba(10,14,24,.85)';for(const l of S[id]){g.beginPath();l.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.closePath();g.stroke();}}
   /* arterias del polígono que cortan el plano */
@@ -373,7 +373,7 @@ function wilUI(){let el=document.getElementById('wilPanel');if(el)el.remove();el
   <div id="wilInfo"><p class="mm">${WT('Toca una arteria del polígono para ver su territorio y su clínica; elígela en «Oclusión» (o tócala con «Territorios» activado) para apagar lo que riega.','Tap an artery of the circle to see its territory and clinical picture; choose it under “Occlusion” to switch off what it supplies.')}</p></div>
   <p class="mm wdis">${WT('Contenido educativo, pendiente de revisión profesional.','Educational content, pending professional review.')}</p>
   <details class="wvar"><summary>${WT('Variantes, aneurismas y avisos','Variants, aneurysms and notes')}</summary><p class="mm">${WT('Aneurismas del círculo: comunicante anterior 30–35 %; carótida interna, comunicante posterior y cerebral media, unos 20 % cada una (PRO p. 391). Variantes (PRO p. 375 D, según Lippert y Pabst): círculo completo, 40 %; apartado b de la lámina (variante de las cerebrales anteriores): sin confirmar, la copia no se lee bien; comunicante posterior débil o ausente en un lado, 10 %, y en los dos, 10 %; cerebral posterior desde la carótida interna en un lado, 10 %, y en los dos, 5 %; falta la comunicante anterior, 1 %. Las hipoplasias suelen tener poca importancia para la función normal. A1 hipoplásica: [sin confirmar en los libros consultados].','Aneurysms of the circle: anterior communicating 30–35 %; internal carotid, posterior communicating and middle cerebral about 20 % each (PRO p. 391). Variants (PRO p. 375 D, after Lippert and Pabst): complete circle, 40 %; item b of the plate (anterior cerebral variant): not confirmed, the copy is illegible; posterior communicating weak or absent on one side, 10 %, and on both, 10 %; posterior cerebral from the internal carotid on one side, 10 %, and on both, 5 %; anterior communicating absent, 1 %. Hypoplasias are usually of little importance for normal function. Hypoplastic A1: [unconfirmed in the reference books consulted].')}</p><small class="mnote">${WT('Los límites entre territorios son un reparto didáctico sobre el modelo (varían entre personas). La sustancia blanca del corte va en crema, igual en el 3D y en el dibujo, y no se reparte por territorio; en la cápsula interna, el brazo anterior y la rodilla son de la cerebral media y el brazo posterior de la coroidea anterior (PRO p. 379). Hipocampo (cerebral posterior): [sin confirmar]. En la amígdala solo se cita la coroidea anterior en la sustancia gris central (PRO p. 378).','The borders between territories are a didactic division on the model (they vary between people). The white matter of the section is cream, the same in 3D and in the drawing, and is not divided by territory; in the internal capsule the anterior limb and genu belong to the middle cerebral artery and the posterior limb to the anterior choroidal artery (PRO p. 379). Hippocampus (posterior cerebral): [unconfirmed]. For the amygdala the books only cite the anterior choroidal artery in the central grey matter (PRO p. 378).')}</small></details>`;
-  stage.appendChild(el);el.scrollTop=0;WIL.cv=el.querySelector('#wilCv');
+  stage.appendChild(el);el.scrollTop=0;WIL.cv=nitido(el.querySelector('#wilCv'));
   el.querySelector('.mx').onclick=wilClose;
   el.querySelector('.wmn').onclick=()=>{WIL.min=!WIL.min;el.classList.toggle('wmin',WIL.min);if(WIL.vis==='det'&&!WIL.min){/* el detalle se ve mejor con el panel plegado */}wilPanelAct();if(!WIL.cut)wilVista(WIL.vis||'bas');};
   el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(WIL.cut)wilCorte('');wilVista(b.dataset.v);});

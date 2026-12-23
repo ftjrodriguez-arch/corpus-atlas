@@ -318,7 +318,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)retu
 function setPinMode(on){pinMode=on;$('#pinModeBtn').setAttribute('aria-pressed',on);$('#hintTxt').hidden=!on;if(on)$('#hintTxt').textContent='Toca estructuras para etiquetarlas · toca una etiqueta para quitarla';}
 $('#pinModeBtn').onclick=()=>setPinMode(!pinMode);$('#pinClearBtn').onclick=()=>{clearPins();setPinMode(false);};
 $('#aPin').onclick=()=>{if(selected)addPin(selected.m,selected.local.clone());};
-async function savePNG(){const r=cv.getBoundingClientRect();renderer.render(scene,camera);const dpr=cv.width/r.width;
+async function savePNG(){const r=cv.getBoundingClientRect();nitPon(Math.max(renderer.getPixelRatio(),nitMax()));/* la foto, a la resolución completa */renderer.render(scene,camera);const dpr=cv.width/r.width;
   const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');
   const bg=getComputedStyle(stage).backgroundColor;x.fillStyle=(!bg||bg==='rgba(0, 0, 0, 0)')?'#0d1117':bg;x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0);
   x.scale(dpr,dpr);const teach=document.body.classList.contains('teach'),fs=teach?20:13;x.font=`500 ${fs}px Spectral, Georgia, serif`;x.textBaseline='middle';
