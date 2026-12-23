@@ -83,8 +83,8 @@ function findMesh(id){return byId[id];}
 function patchesFor(c){
   const own=[mnorm(c.en),mnorm(parentName(c.en))],com=EX.oi&&EX.oi.zonas[c.en]||[],/* zonas de un tendón común (EX.oi) */
    Z=Object.values(CAT).filter(r=>r[4]==='insercion'&&(!c.side||!r[5]||r[5]===c.side)&&(com.includes(r[1])||com.includes(r[0])||own.includes(mnorm(r[1]))||own.includes(mnorm(parentName(r[1])))));
-  /* v178: si hay zona con el nombre exacto, fuera las de las cabezas hermanas; se quedan las suyas, las del músculo entero y las comunes */
-  return (Z.some(r=>mnorm(r[1])===own[0])?Z.filter(r=>com.includes(r[1])||com.includes(r[0])||own.includes(mnorm(r[1]))||mnorm(parentName(r[1]))===own[0]):Z).map(r=>r[0]);
+  /* v178: fuera las de las cabezas hermanas (se quedan las suyas, las del músculo entero y las comunes) y las que están mal situadas (EX.oi.fuera: flexor corto del dedo gordo, por rehacer) */
+  return Z.filter(r=>!(EX.oi&&EX.oi.fuera.includes(r[0]))&&(com.includes(r[1])||com.includes(r[0])||own.includes(mnorm(r[1]))||mnorm(parentName(r[1]))===own[0])).map(r=>r[0]);
 }
 function row(k,v){return v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';}
 function renderInfo(){
