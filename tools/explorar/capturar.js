@@ -1,6 +1,6 @@
 /* B10.4 · Genera las miniaturas de la galería «Explorar» (img/explorar/<id>.webp): abre cada escena en la app con la GPU real
    y guarda una captura recortada a 16:10 (640×400: nítida en teléfonos ×3). Uso (desde la raíz):
-     CORPUS_GPU=1 NODE_PATH=<node_modules con playwright> node tools/explorar/capturar.js http://localhost:9017/index.html [id1 id2 …]
+     CORPUS_GPU=1 NODE_PATH=<node_modules con playwright> node tools/explorar/capturar.js http://localhost:9017/index.html?diseno=actual [id1 id2 …]
    Sin ids, hace todas las tarjetas de XPL_ESC. */
 const {abrir,espera}=require('../pruebas/comun_mov.js');const fs=require('fs'),path=require('path');
 /* encuadre propio [x, y, ancho] en píxeles de la miniatura de 640×400 sin recortar; sin:1 quita los rótulos (a este tamaño no se leen) */

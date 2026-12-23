@@ -21,7 +21,7 @@ const L={k:new THREE.DirectionalLight(0xfff0e2,3.1),r1:new THREE.DirectionalLigh
 for(const k in L){S.add(L[k],L[k].target);}L.k.castShadow=true;L.k.shadow.mapSize.set(CAP?4096:2048,CAP?4096:2048);L.k.shadow.bias=-.0004;L.k.shadow.radius=5;
 const T={p:{},D:null,S,C,R,L,V,cl,ss,mix,tx,ES,CAP,dur:0,luz:{k:1,r1:1,r2:1,f:1,env:.42},u:{uT:{value:0}},partes:[]};
 /* ── materiales por tejido: color, humedad y relieve procedural en el espacio de la pieza ── */
-const TEJ={musculo:['#9c2f27',.42,.5,90,.5],corazon:['#a5382e',.4,.7,140,.55],hueso:['#e2d6bc',.55,.12,260,.35],cartilago:['#cfdbe4',.35,.5,120,.12],arteria:['#b3261f',.36,.6,160,.2],vena:['#34508f',.4,.55,160,.2],nervio:['#e4c25a',.42,.45,240,.25],
+const TEJ={musculo:['#9c2f27',.42,.5,90,.5],corazon:['#a5382e',.4,.7,140,.55],hueso:['#e2d6bc',.55,.12,260,.05]/* v179: hueso y cartílago lisos */,cartilago:['#cfdbe4',.35,.5,120,.03],arteria:['#b3261f',.36,.6,160,.2],vena:['#34508f',.4,.55,160,.2],nervio:['#e4c25a',.42,.45,240,.25],
  valva:['#e9d5bd',.38,.6,300,.25],cuerda:['#f3e7cf',.34,.6,300,.15],cerebro:['#d6a79a',.36,.75,170,.3],cerebro_g:['#c08d84',.4,.6,200,.3],sustancia_blanca:['#efe3d3',.42,.5,220,.25],rinon:['#8c3b30',.36,.75,170,.35],corteza:['#a24a3b',.45,.5,260,.45],medula:['#7a2a2c',.42,.55,300,.5],pelvis:['#e3c08c',.38,.6,160,.2],organo:['#a5584a',.38,.65,120,.35],pulmon:['#c98f8c',.45,.5,220,.45],piel:['#c99478',.55,.15,500,.25],grasa:['#e6bd63',.4,.6,130,.5],membrana:['#c98f7a',.4,.6,1,.3]};
 const SH=`uniform float uHum,uEsc,uRel,uCal,uOp;uniform vec3 uCor,uGl;uniform float uGlK;varying vec3 vPo;
 float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -36,7 +36,7 @@ T.mat=(tej,o={})=>{const t=TEJ[tej]||TEJ.organo,m=new THREE.MeshPhysicalMaterial
      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {vec3 q=vPo*uEsc;float e=.35,a=fb(q);vec3 g=vec3(fb(q+vec3(e,0,0))-a,fb(q+vec3(0,e,0))-a,fb(q+vec3(0,0,e))-a)/e;float lej=smoothstep(.9,.05,length(fwidth(q)));normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*uRel*lej);}`)
      .replace('#include <color_fragment>',`#include <color_fragment>
-      {float a=fb(vPo*uEsc*.33),b=fb(vPo*uEsc*.09+5.);diffuseColor.rgb*=mix(.74,1.2,a)*mix(.85,1.13,b);${o.frag||''}}`)
+      {float a=fb(vPo*uEsc*.33),b=fb(vPo*uEsc*.09+5.);diffuseColor.rgb*=${tej==='hueso'||tej==='cartilago'?'mix(.93,1.05,a)':'mix(.74,1.2,a)'}*mix(.85,1.13,b);${o.frag||''}}`)
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness*mix(.92,1.25,fb(vPo*uEsc*.6+2.)),.12,1.);').replace('#include <output_fragment>',`{vec3 nv=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(nv,normal)),0.,1.),3.);outgoingLight+=diffuseColor.rgb*vec3(1.,.34,.22)*fr*uCal;/* luz que atraviesa el borde del tejido */
       outgoingLight+=uGl*uGlK;${o.luz||''}}
       if(!gl_FrontFacing&&${o.tapa?'true':'false'}){outgoingLight=uCor*(.5+.55*fb(vPo*uEsc*.8))*(.75+.35*fb(vPo*uEsc*3.));}
