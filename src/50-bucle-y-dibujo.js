@@ -15,7 +15,7 @@ let last=performance.now();
    ambiental y después se baja la resolución; si vuelve a ir sobrado, se recupera (antes se quedaba baja para siempre y el cuerpo se veía
    pixelado). Quieto: `nitTick` dibuja a la resolución completa de la pantalla (hasta ×3; en pantallas ×1, a ×2 y reducida, sin dientes de
    sierra), porque con dibujo bajo demanda ese fotograma cuesta una sola vez. `?dpr=N` la fija. */
-var DPR_EMA=1/60,DPR_T=0,DPR_CUR=0;var NIT={q:false,mv:-1e9,up:0,upT:-1e9,no:0,fix:0,down:false};
+var DPR_EMA=1/60,DPR_T=0,DPR_CUR=0;var NIT={q:false,mv:-1e9,ant:0,ref:0,r:[],n:0,upT:-1e9,no:0,fijo:0,fix:0,down:false};
 try{NIT.fix=+(new URLSearchParams(location.search).get('dpr')||0);if(NIT.fix)renderer.setPixelRatio(NIT.fix);if(/[?&]qa\b/.test(location.search))window.__nit=NIT;}catch(e){}
 addEventListener('pointerdown',()=>{NIT.down=true;},{capture:true,passive:true});for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,()=>{NIT.down=false;},{capture:true,passive:true});
 function nitMax(){const r=cvRect(performance.now()),d=window.devicePixelRatio||1,dm=navigator.deviceMemory||4,t=isPhone()?(dm<4?1.6e6:3.4e6):9e6;return Math.max(1,Math.min(Math.max(2,Math.min(3,d)),Math.sqrt(t/Math.max(1,r.width*r.height))));}
@@ -25,12 +25,17 @@ function nitPon(v){if(NIT.fix||Math.abs(renderer.getPixelRatio()-v)<0.02)return 
 function nitMueve(){try{return !!(AM.rec||spin||contraction||SHP||GXH||KPW||playing||gait.on&&gait.play||SQ.on&&SQ.play||(typeof CT!=='undefined'&&CT.on)||PHY.on||AM.on&&AM.play||fading.length||Object.keys(loadQueue.parts).length||camera.position.distanceToSquared(DRAW.p)>1e-10||orb.tgt.distanceToSquared(DRAW.g)>1e-10);}catch(_){return true;}}
 function nitTick(now){if(NIT.fix)return;if(nitMueve()||NIT.down&&now-DRAW.inp<200){NIT.mv=now;if(NIT.q){NIT.q=false;nitPon(nitMov());}return;}
   if(!NIT.q&&now-NIT.mv>280){NIT.q=true;nitPon(Math.max(nitMov(),nitMax()));}}
-function dprTick(raw){if(document.hidden||raw>0.5||NIT.q||NIT.fix)return;if(KP.trk&&!KP.trk.done&&performance.now()-KP.trk.live<1000)return;/* mientras se calculan las claves los fotogramas van más lentos a propósito: no es motivo para bajar la calidad */DPR_EMA+=(raw-DPR_EMA)*0.05;DPR_T+=raw;if(DPR_T<5)return;DPR_T=0;
-  const now=performance.now(),cur=nitMov(),pon=v=>{DPR_CUR=v;nitPon(v);},base=Math.min(window.devicePixelRatio||1,lite?1.5:2);
-  if(DPR_EMA<1/50){if(cur<base-0.01&&now>NIT.no&&++NIT.up>=2){NIT.up=0;NIT.upT=now;pon(Math.min(base,cur+0.5));}return;}NIT.up=0;
+function dprTick(raw){if(document.hidden||raw>0.5||NIT.q||NIT.fix)return;if(KP.trk&&!KP.trk.done&&performance.now()-KP.trk.live<1000)return;/* mientras se calculan las claves los fotogramas van más lentos a propósito: no es motivo para bajar la calidad */DPR_EMA+=(raw-DPR_EMA)*0.05;DPR_T+=raw;
+  const now=performance.now(),cur=nitMov(),pon=v=>{DPR_CUR=v;nitPon(v);};
+  /* la resolución solo se queda baja si de verdad ayuda: en cada cambio se compara el fotograma típico (mediana, no la alteran los tirones sueltos) de antes y de después. Al caminar suele mandar el cálculo de los músculos, no el dibujo: ahí bajarla no gana nada y solo se ve pixelado */
+  NIT.r[NIT.n++%60]=raw;const med=()=>{const a=NIT.r.slice().sort((x,y)=>x-y);return a[a.length>>1]||raw;};
+  if(NIT.ant){if(now-NIT.upT<3000)return;const a=NIT.ant,m=med();NIT.ant=0;DPR_T=0;if(a<cur){/* se subió */if(m>NIT.ref*1.1){NIT.no=now+120000;pon(a);}}else if(m>NIT.ref*.92){/* se bajó y no sirvió */NIT.fijo=now+120000;pon(a);}return;}
+  const prueba=v=>{NIT.ref=med();NIT.r=[];NIT.n=0;NIT.ant=cur;NIT.upT=now;DPR_T=0;pon(v);};
+  if(DPR_T>=2.5&&now>NIT.no&&NIT.n>=40&&med()<1/20){const top=lite?Math.min(window.devicePixelRatio||1,1.5):Math.min(nitMax(),isPhone()?2.5:3);if(cur<top-0.05){prueba(Math.min(top,cur+0.5));return;}}
+  if(DPR_T<5)return;DPR_T=0;if(DPR_EMA<1/50)return;
   if(DPR_EMA>1/28&&typeof AO!=='undefined'&&AO.on){AO.on=false;}
-  else if(DPR_EMA>1/28&&cur>1.01){if(now-NIT.upT<20000)NIT.no=now+120000;/* se subió y no pudo: no se vuelve a probar en dos minutos */pon(Math.max(1,cur-0.5));}
-  else if(DPR_EMA>1/22&&!lite&&!store.get('liteUser',false)&&typeof setLite==='function'){setLite(true);DPR_CUR=1;nitPon(1);NIT.no=now+120000;try{toast(TL('Activé el modo ligero porque el equipo iba lento. Puedes quitarlo en Ajustes.','Lite mode is on because this device was struggling. You can turn it off in Settings.','Ativei o modo leve porque o aparelho estava lento. Você pode desativá-lo em Ajustes.'));}catch(e){}}
+  else if(DPR_EMA>1/28&&cur>1.01&&now>NIT.fijo){NIT.no=now+30000;prueba(Math.max(1,cur-0.5));}
+  else if(DPR_EMA>1/22&&!lite&&!store.get('liteUser',false)&&typeof setLite==='function'){const v=now<NIT.fijo?Math.min(cur,1.5):1;setLite(true);DPR_CUR=v;nitPon(v);NIT.no=now+120000;try{toast(TL('Activé el modo ligero porque el equipo iba lento. Puedes quitarlo en Ajustes.','Lite mode is on because this device was struggling. You can turn it off in Settings.','Ativei o modo leve porque o aparelho estava lento. Você pode desativá-lo em Ajustes.'));}catch(e){}}
   else if(DPR_EMA>1/26&&typeof SHD!=='undefined'&&SHD.on){SHD.on=false;renderer.shadowMap.enabled=false;key.castShadow=false;for(const k in MAT)MAT[k].needsUpdate=true;}}
 /* el siguiente fotograma se programa antes de dibujar: si un fotograma falla (por ejemplo, un material a medio cargar),
    la vista no se congela en negro y el error se registra una sola vez */

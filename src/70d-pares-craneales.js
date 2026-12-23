@@ -278,8 +278,8 @@ function pcrLabels(){removeLabels('par');PCR.lab=[];PCR.lk=null;const k=PCR.k;
 /* ───── ventana 2D: vista ventral del tronco con los orígenes aparentes de III–XII (se calcula de las mismas mallas) ───── */
 function pcrDraw(){const cv=PCR.cv;if(!cv||!PCR.on)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.fillStyle='#0b1120';g.fillRect(0,0,W,H);
   const y0=1535,y1=1622,sc=Math.min(W/84,H/(y1-y0+8)),X=x=>W/2+x*sc,Y=y=>H-6-(y-y0)*sc;
-  g.fillStyle='rgba(150,165,190,.45)';for(const id of PCR_BSV){const A=pcrPts(id);if(!A)continue;for(let i=0;i<A.length;i+=3)g.fillRect(X(A[i])-.8,Y(A[i+1])-.8,1.6,1.6);}
-  g.fillStyle='rgba(110,125,150,.7)';for(const id of ['n3040','n3041']){const A=pcrPts(id);if(!A)continue;for(let i=0;i<A.length;i+=3)g.fillRect(X(A[i])-.8,Y(A[i+1])-.8,1.6,1.6);}
+  g.fillStyle='rgba(150,165,190,.45)';for(const id of PCR_BSV){const A=pcrPts(id);if(!A)continue;for(let i=0;i<A.length;i+=3){g.beginPath();g.arc(X(A[i]),Y(A[i+1]),.9,0,7);g.fill();}}
+  g.fillStyle='rgba(110,125,150,.7)';for(const id of ['n3040','n3041']){const A=pcrPts(id);if(!A)continue;for(let i=0;i<A.length;i+=3){g.beginPath();g.arc(X(A[i]),Y(A[i+1]),.9,0,7);g.fill();}}
   g.font='600 10px system-ui';g.fillStyle='#8fa0ba';g.textAlign='center';g.fillText(PT('Mesencéfalo','Midbrain'),W/2,Y(1612));g.fillText(PT('Puente','Pons'),W/2,Y(1590));g.fillText(PT('Bulbo','Medulla'),W/2,Y(1552));g.fillText(PT('oliva','olive'),X(-9.5),Y(1570)+3);g.fillText(PT('oliva','olive'),X(9.5),Y(1570)+3);
   g.textAlign='left';g.fillText(PT('D','R'),4,12);g.textAlign='right';g.fillText(PT('I','L'),W-4,12);
   const k=PCR.k;PCR.D=[];
