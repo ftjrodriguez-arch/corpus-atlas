@@ -92,10 +92,28 @@ def reduce_(V, T, t):
     i, q = np.unique(T, return_inverse=True); me = bpy.data.meshes.new('t'); me.from_pydata(V[i].tolist(), [], q.reshape(-1, 3).tolist()); me.update(); ob = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(ob); m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = min(1., t / len(T))
     ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); mm = ev.to_mesh(); mm.calc_loop_triangles(); P = np.zeros(len(mm.vertices) * 3); mm.vertices.foreach_get('co', P); q = np.zeros(len(mm.loop_triangles) * 3, np.int32); mm.loop_triangles.foreach_get('vertices', q); ev.to_mesh_clear()
     bpy.data.objects.remove(ob); bpy.data.meshes.remove(me); return P.reshape(-1, 3), q.reshape(-1, 3)
-def lamina(F, G, t, esp, hoyo=None, suave=2, trozo=False):
+def parte(V, T, L):
+    """parte en dos las aristas de más de L mm, sin abrir grietas: los triángulos largos cortan la curva y se meten en la hoja de al lado"""
+    for _ in range(6):
+        E = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1); u, k = np.unique(E, axis=0, return_inverse=True); k = k.reshape(3, -1).T; g = np.linalg.norm(V[u[:, 0]] - V[u[:, 1]], axis=1) > L
+        if not g.any(): break
+        m = np.where(g, len(V) + np.cumsum(g) - 1, -1); V = np.concatenate([V, (V[u[g, 0]] + V[u[g, 1]]) / 2]); M = m[k]; n = (M >= 0).sum(1); o = [T[n == 0]]
+        t, q = T[n == 3], M[n == 3]; o += [np.stack([t[:, 0], q[:, 0], q[:, 2]], 1), np.stack([t[:, 1], q[:, 1], q[:, 0]], 1), np.stack([t[:, 2], q[:, 2], q[:, 1]], 1), q]
+        for c, a in ((1, 0), (2, 1)):   # se gira el triángulo para que la arista partida (o la entera) sea la primera
+            t, q = T[n == c], M[n == c]; j = np.argmax((q >= 0) if c == 1 else (q < 0), 1); f = np.arange(len(t)); A, B_, C = t[f, j], t[f, (j + 1) % 3], t[f, (j + 2) % 3]; x, y, z = q[f, j], q[f, (j + 1) % 3], q[f, (j + 2) % 3]
+            o += [np.stack([A, x, C], 1), np.stack([x, B_, C], 1)] if c == 1 else [np.stack([C, z, y], 1), np.stack([A, B_, y], 1), np.stack([A, y, z], 1)]
+        T = np.concatenate(o)
+    return V, T
+def lamina(F, G, t, esp, hoyo=None, suave=2, trozo=False, base=None):
     """hoja de grosor constante sobre F = 0: se malla solo la cara de fuera, se le abren los agujeros (hoyo > 0) y la de dentro es la misma a «esp» mm (número o función de los puntos), cosidas por el borde"""
+    if base is not None:   # la misma malla de otra hoja, corrida hacia fuera: triángulo a triángulo, así no pueden cruzarse
+        V, T = base; n = np.zeros_like(V); q = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
+        for a in range(3): np.add.at(n, T[:, a], q)
+        n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; n = n if (n * grad(F, G, V, G.h)).sum() > 0 else -n
+        return grosor(V + n * esp[1](V)[:, None], T, F, G, 0, V + n * esp[0](V)[:, None])   # «esp»: a cuántos mm de la otra hoja empieza y acaba
     F = F.astype(f32); V, T = malla(F, G, 0 if trozo else t, suave)
     if trozo: T = T[(muestra(hoyo, G, V)[T] <= 0).all(1)]; V, T = sinmigas(V, T, max(60, trozo_mayor(V, T))); V, T = reduce_(V, T, t)   # la hoja ocupa una parte pequeña del campo: primero se recorta y luego se reduce
+    if not trozo: V, T = parte(V, T, 5.)
     V, T = asienta(V, T, F, G, 8)
     if hoyo is not None: T = T[(muestra(hoyo, G, V)[T] <= 0).all(1)]
     V, T = sinmigas(V, T, max(60, trozo_mayor(V, T)))
@@ -109,11 +127,16 @@ def lamina(F, G, t, esp, hoyo=None, suave=2, trozo=False):
     if len(i) and hoyo is not None:   # el borde, liso
         for _ in range(12):
             m = np.zeros_like(V); np.add.at(m, b[:, 0], V[b[:, 1]]); np.add.at(m, b[:, 1], V[b[:, 0]]); V[i] = V[i] * .5 + m[i] / np.bincount(b.ravel(), minlength=len(V))[i][:, None] * .5; g = grad(F, G, V[i]); V[i] -= g * np.clip(muestra(F, G, V[i]), -.5, .5)[:, None]; V[i] -= grad(hoyo, G, V[i]) * np.clip(muestra(hoyo, G, V[i]) + .1, 0, .6)[:, None]
+    return grosor(V, T, F, G, esp)
+def grosor(V, T, F, G, esp, V2=None):
+    """cose a una cara suelta otra igual a «esp» mm hacia dentro"""
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); _, i, n = np.unique(np.sort(E, 1), axis=0, return_index=True, return_counts=True); b = E[i[n == 1]]; i = np.unique(T); q = np.zeros(len(V), int); q[i] = np.arange(len(i)); V2 = None if V2 is None else V2[i]; V, T, b = V[i], q[T], q[b]; grosor.cara = V, T
     n = grad(F, G, V, G.h * 1.2); fn = np.zeros_like(V); q = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
     for a in range(3): np.add.at(fn, T[:, a], q)
     if (fn * n).sum() < 0: T = T[:, ::-1]; b = b[:, ::-1]; fn = -fn
+    V2, esp = (V, esp) if V2 is None else (V2, 0.)
     n = fn / (np.linalg.norm(fn, axis=1, keepdims=True) + 1e-9); e = esp(V) if callable(esp) else np.full(len(V), float(esp)); N = len(V)
-    return np.concatenate([V, V - n * e[:, None]]), np.concatenate([T, T[:, ::-1] + N, np.stack([b[:, 1], b[:, 0], b[:, 0] + N], 1), np.stack([b[:, 1], b[:, 0] + N, b[:, 1] + N], 1)])
+    return np.concatenate([V, V2 - n * e[:, None]]), np.concatenate([T, T[:, ::-1] + N, np.stack([b[:, 1], b[:, 0], b[:, 0] + N], 1), np.stack([b[:, 1], b[:, 0] + N, b[:, 1] + N], 1)])
 def M_(F, G, tris, suave=2): F = lisa(F, G.h); return asienta(*sinmigas(*malla(F, G, tris, suave)), F, G)
 def pasa(F, G, H):
     """lleva un campo de la rejilla G a la H (interpolación trilineal por ejes)"""
