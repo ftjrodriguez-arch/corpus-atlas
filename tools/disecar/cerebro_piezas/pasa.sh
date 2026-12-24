@@ -1,3 +1,4 @@
-# lleva las piezas al modelo de la app: exporta → GLB de piezas → volcado → disecar/modelos/cerebro.glb
-cd /x/tmp/corpus-v173/DISECAR/mallas_cerebro; export PYTHONIOENCODING=utf8; M=X:/tmp/corpus-v173/DISECAR
-/x/tmp/venv_b23/Scripts/python.exe exporta.py </dev/null && node /x/corpus-web-tr-a/tools/trailers/empaqueta.js $M/mallas_cerebro/cerebro_piezas.glb $M/mallas_cerebro/trab/piezas && node /x/corpus-web-tr-a/tools/trailers/vuelca.js $M/mallas_cerebro/cerebro_piezas.glb $M/trab/cer/pz && bash ../guiones/hazc.sh
+# piezas → GLB de piezas → volcado → disecar/modelos/cerebro.glb (todo con copias en corr2)
+cd /x/tmp/corpus-v173/DISECAR/corr2/mc; export PYTHONIOENCODING=utf8; M=X:/tmp/corpus-v173/DISECAR/corr2; PY=/x/tmp/venv_b23/Scripts/python.exe
+$PY exporta.py </dev/null && node /x/corpus-web-tr-a/tools/trailers/empaqueta.js $M/mc/cerebro_piezas.glb $M/mc/trab/piezas && node /x/corpus-web-tr-a/tools/trailers/vuelca.js $M/mc/cerebro_piezas.glb $M/cer/pz
+cd /x/corpus-web-tr-a && $PY tools/disecar/cerebro.py resto 2>&1 | grep -a "mallas\|rror\|line"; node tools/trailers/empaqueta.js X:/corpus-web-tr-a/disecar/modelos/cerebro.glb $M/cer/cer

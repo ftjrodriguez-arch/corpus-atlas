@@ -5,15 +5,21 @@ paso=sys.argv[1];z1=np.load(T+'trab/cb1.npz');z2=np.load(T+'trab/cb2.npz');ga=ni
 def rej(o,h,n):
     G=object.__new__(Rej);G.o=np.array(o,float);G.h=h;G.n=tuple(n);return G
 def coords(G): g=np.meshgrid(*[G.o[k]+(np.arange(G.n[k])+.5)*G.h for k in range(3)],indexing='ij');G.X,G.Y,G.Z=[a.astype(np.float32) for a in g]
+def vermis(z1,z2,o,h):
+    # ancho del vermis: el del atlas en la superficie de cada lobulillo, con paredes parasagitales continuas (el del atlas se ahueca hacia dentro)
+    X=o[0]+(np.arange(z1['cb'].shape[0])+.5)*h;b=(np.abs(z1['ve']-1.2-z1['he'])<.4)&(np.abs(z1['cb'])<.8);A=np.zeros(z1['cb'].shape[1:]);w=[np.clip(np.median(-np.broadcast_to(X[:,None,None],b.shape)[b&(z1['cla']==k)]) if (b&(z1['cla']==k)).sum()>30 else 6,4.,10.) for k in range(9)];print('semianchura del vermis por lobulillo',np.round(w,1))
+    A=ga(np.array(w)[z1['cla'][-4]],4.);np.save(T+'trab/vermis.npy',A);return -X[:,None,None]<A[None]
 if paso=='lob':
-    cor=z2['cor'];bla=z2['bla'];cla=z1['cla'];floc=z1['floc'];ver=(z1['ve']-1.2<z1['he']);solape=.16
+    cor=z2['cor'];bla=z2['bla'];cla=z1['cla'];floc=z1['floc'];ver=vermis(z1,z2,o,h);solape=.16
+    hu=z2['hu'];do=z2['do'];sol=np.minimum.reduce([cor,bla,hu]);ins=np.minimum(z1['cb'],hu)<0;l_,_n=ni.label(~ins);ins|=l_!=l_[0,-1,-1];dd=ni.distance_transform_edt(ins)*h;sol=np.where((dd>1.1)&((z1['lin']>.22)|(dd>5.5)),-.5,sol);sol=np.where(cla<=1,np.maximum(z1['cb']+.02,.12-z1['lin']),sol)  # vermis: piezas macizas (su blanco va dentro); la língula y el central, sin folias labradas
     base=np.maximum.reduce([cor]+[-z2[k]-.05 for k in('pcm','pci','pcs')]+[.12-floc,.05-z1['v4']]);parte=np.where(cla<=2,0,np.where(cla<=7,1,2))
+    bv=np.maximum.reduce([sol]+[-z2[k]-.05 for k in('pcm','pci','pcs')]+[.05-z1['v4']])
     for id,p,v,m in (('ant_vermis',0,1,9000),('post_vermis',1,1,14000),('nodulo',2,1,2200),('ant',0,0,14000),('post',1,0,42000)):
         s=(parte==p)&(ver==bool(v))
         if p==1 and not v: s|=(parte==2)&~ver  # lo que rodea al flóculo
-        g=np.maximum(base,(.5-ga(s.astype(np.float32),1.1))*1.6*1.2-solape)
+        g=np.maximum(bv if v else base,(.5-ga(s.astype(np.float32),1.1))*1.6*1.2-solape)
         if v: g=np.concatenate([g,g[::-1]],0)
-        G=rej(o,h,g.shape);V,I=G.malla(g,m,sm=.45,it=1,uno=None,minv=.02);pon('cbl_'+id,V,I,not v)
+        G=rej(o,h,g.shape);V,I=G.malla(g,m,sm=.45,it=1,uno=None,minv=.02 if not v else .5);pon('cbl_'+id,V,I,not v)
     z=np.load(T+'trab/p_lob_v1.npz');pon('cbl_floculo',z['cbl_floculo_d|V'],z['cbl_floculo_d|I']);guarda('p_lob');sys.exit()
 if paso=='blanca':
     b=z2['bla'];b=np.maximum.reduce([b]+[-z2[k]-.07 for k in('pcm','pci','pcs')]+[.1-z1['v4'],-z1['pon']-.05]);z=np.load(T+'trab/cb3.npz')

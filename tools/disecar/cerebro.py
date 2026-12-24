@@ -8,7 +8,7 @@ import sys,os,json,re,numpy as np
 from scipy import ndimage as ni
 from scipy.spatial import cKDTree as KD
 A=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,A+'/../trailers');from fusion import *
-T='X:/tmp/corpus-v173/DISECAR/trab/cer/';D='X:/tmp/corpus-v173/TRAILERS/modelos/_dump/';H=.00045
+T='X:/tmp/corpus-v173/DISECAR/corr2/cer/';D='X:/tmp/corpus-v173/TRAILERS/modelos/_dump/';H=.00045
 def vol(b):  # v: [posición, número, componentes]
     r=open(T+b+'.bin','rb').read();o={}
     for e in json.load(open(T+b+'.json')): o[e['id']]=({k:np.frombuffer(r,np.float32,v[1]*v[2],v[0]).reshape(-1,v[2]).astype(float) for k,v in e['at'].items()},np.frombuffer(r,np.uint32,e['i'][1],e['i'][0]).reshape(-1,3).astype(np.int64))
@@ -61,12 +61,13 @@ def menos(ids,B,meta):
 def liso(ids,B,h=.0003,meta=900,s=1.6):
     """piezas de pocas caras: se vuelven a mallar con la superficie alisada"""
     V,N,I=junta(ids,B);V,I=suelda(V,I);o=V.min(0)-6*h;n=tuple(np.ceil((V.max(0)+6*h-o)/h).astype(int));F=ni.gaussian_filter(solido(V,I,o,h,n),s);W,J=red(F,o,h);W=suave(W,J,3);W,J=decima(W,J,meta);return W,normales(W,J),J
-z=np.load(T+'giros.npz')
-for k in GI: pon('g_'+k+'_d',z[k+'|V'],z[k+'|N'],z[k+'|I'],{'_h':z[k+'|h']})
+z=np.load('X:/tmp/corpus-v173/DISECAR/corr2/giros2.npz')
+for k in [i[2:-2] for i in z.files if i.startswith('g_') and i.endswith('|V')]: pon('g_'+k+'_d',z['g_'+k+'|V'],z['g_'+k+'|N'],z['g_'+k+'|I'],{'_h':z['g_'+k+'|h']})
 RJ=vol('red')
 for k in list(RJ):
     if k[0]=='r': E['n'+k[1:]]=RJ[k]  # ramas corticales posadas en la corteza (tools/trailers/encefalo_red.py)
-pon('wm_d',*menos(['wm_d'],E,42000));pon('gri_d',*menos(['gri_d'],RJ,9000));pon('cap_d',*menos(['cap_d'],RJ,6000));pon('hem_d',*menos(['hem_d'],E,24000))
+for k in('wm','cap'): pon(k+'_d',z[k+'|V'],z[k+'|N'],z[k+'|I'])
+pon('hem_d',*menos(['hem_d'],E,24000))
 lado=lambda i:cat[i][5][:1]
 def par(nom,ids,B,f,**o):
     g={}
