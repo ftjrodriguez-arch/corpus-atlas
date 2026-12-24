@@ -5,7 +5,7 @@
 # las piezas vecinas comparten límite y no se atraviesan. Disposición según Gray para estudiantes (cap. 4, riñones): corteza, columnas entre las pirámides, papila dentro del cáliz
 # menor, 2-3 cálices mayores, pelvis y uréter; arteria → segmentarias → interlobulares (por las columnas) → arqueadas (por la base de la pirámide) → corticales radiadas.
 # El número de pirámides (9) y el trazado de los vasos son un ejemplo: varían de una persona a otra.
-import sys, os, math, time, numpy as np, bpy
+import sys, os, json, math, time, numpy as np, bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sinapsis_util import *
 A = sys.argv[sys.argv.index('--') + 1:]; TR = A[0]; VIS = A[1:]; RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -64,7 +64,12 @@ def empuja(L, C, G, fijo=(0, 0)):
             if k.any(): L[k, :3] -= (grad(F, G, L[k, :3]) * d[k, None] * .7) * w[k, None]
         L[1:-1, :3] = L[1:-1, :3] * .6 + (L[:-2, :3] + L[2:, :3]) * .2
     return L
-def P(n, F, G, tris, suave=2): PZ[n] = malla(F.astype(f32), G, tris, suave); print('   ', n, len(PZ[n][1]), flush=True)
+def lisa(F, h):
+    """quita el dentado de las aristas: promedio 1-2-1 del campo, recortado cerca de la superficie"""
+    F = np.clip(F, -3 * h, 3 * h).astype(f32)
+    for q in range(3): a = np.moveaxis(F, q, 0); b = a.copy(); b[1:-1] = (a[:-2] + 2 * a[1:-1] + a[2:]) / 4; F = np.moveaxis(b, 0, q)
+    return F
+def P(n, F, G, tris, suave=2): PZ[n] = malla(lisa(F, G.h), G, tris, suave); print('   ', n, len(PZ[n][1]), flush=True)
 def rejilla(lo, hi, h): return Rejilla(np.floor(np.array(lo) / h) * h, np.array(hi), h)
 
 def v_r():
@@ -130,12 +135,12 @@ def v_r():
     for k in list(CV)[1:]: tv = sU(tv, CV[k], .5)
     borde = np.where((SS > 0) & (l_ > l0 + 5), SK + 1.4, l0 - 29 - l_); ta = lib(mx(ta, borde)); ta = unida(ta, G, TA['aren'][10][:3]); tv = unida(lib(mx(mx(tv, borde), .1 - ta)), G, TV['vren'][10][:3])
     def reparte(U, C_, tris):
-        for k in C_: o = np.minimum.reduce([C_[q] for q in C_ if q != k]); P(k, mx(U, (C_[k] - o) * .5 + .02), G, tris[k], 1)
+        for k in C_: o = np.minimum.reduce([C_[q] for q in C_ if q != k]); P(k, mx(U, (C_[k] - o) * .5 - .12), G, tris[k], 1)
     print('campos', SK.min(), SK.max(), SS.min(), SS.max(), frac.min(), frac.max(), cort.min(), cort.max(), G.n);
     caps = mx(mx(SK, -(SK + .85)), .1 - SS); par = mx(mx(SK + .9, .1 - SS), -99); fm = f_ - f0
     P('capA', mx(caps, -fm + .02), G, 12000); P('capP', mx(caps, fm + .02), G, 12000); cx = mx(par, -cort + .03); P('corA', mx(cx, -fm + .02), G, 16000); P('corP', mx(cx, fm + .02), G, 16000)
     P('colum', mx(mx(par, cort + .03), .05 - PY), G, 26000); ap = np.minimum.reduce([np.where(PYI[i] < 1.5, L[i][1], 99) for i in range(9)]); P('piram', mx(PY, 1.2 - ap), G, 26000); P('papil', mx(PY, ap - 1.15), G, 9000)
-    LIN['via'] = [[*W(o + d * (t0 - 5))] for o, d, t0, t1 in AX], [[*W(NM[k])] for k in HM], [[*W(q[:3])] for q in PEL] + [list(map(float, q[:3])) for q in ur[1:]]
+    LIN['f'] = [*map(float, f), float(W([0, 0, f0]) @ f)]; LIN['via'] = [[*W(o + d * (t0 - 5))] for o, d, t0, t1 in AX], [[*W(NM[k])] for k in HM], [[*W(q[:3])] for q in PEL] + [list(map(float, q[:3])) for q in ur[1:]]
     LIN['art'] = [TA['aren'], TA['aseg'], TA['aint'], TA['aarq'], TA['arad']]; LIN['ven'] = [TV['vren'], TV['vint'], TV['varq'], TV['vrad']]
     reparte(VUs, CO, {'calmen': 20000, 'calmay': 7000, 'pelvis': 5000, 'ureter': 4000}); reparte(ta, CA, {'aren': 1800, 'aseg': 6000, 'aint': 9000, 'aarq': 12000, 'arad': 22000}); reparte(tv, CV, {'vren': 6000, 'vint': 9000, 'varq': 13000, 'vrad': 17000})
     P('grasa', mx(mx(mx(mx(mx(SS, SK + 1.2), .3 - ta), .3 - tv), .3 - mn(VU, INT)), .3 - PY), G, 22000)
@@ -167,7 +172,7 @@ def v_s():
         u = linea(B[ur][0], 1, 26)[::-1]; u[:, 3] = 2.3; u = suav(suav(u)); u = np.vstack([[H[0] + lado * 2, H[1], H[2] - 3, 6.5], [H[0] - lado * 5, H[1] - 6, H[2] - 3, 5.], [H[0] - lado * 8.5, H[1] - 15, H[2] - 2, 3.], u[u[:, 1] < H[1] - 24]]); u = empuja(curva(u, 6), [(fIa.astype(f32), .6), (fIv.astype(f32), .6)], G, (1, 1)) if 1 else u; pe.append(u); LIN['s'][rk] = [list(map(float, q[:3])) for q in u]
     fRa = tubos(G, ra, 0); fRv = tubos(G, rv, 0); fA2 = sU(fA_, fRa, 2.); fV2 = mx(sU(fV_, fRv, 3.), .3 - fA2); ends = lambda F, L: mx(mx(F, G.Y - L[-1, 1] + 1), 980 - G.Y); fA2, fV2 = ends(fA2, ao), ends(fV2, ca)
     def parte(U, D_, t):
-        for k in D_: P(k, mx(mx(U, .3 - KF), (D_[k] - np.minimum.reduce([D_[q] for q in D_ if q != k])) * .5 + .02), G, t[k])
+        for k in D_: P(k, mx(mx(U, .3 - KF), (D_[k] - np.minimum.reduce([D_[q] for q in D_ if q != k])) * .5 - .12), G, t[k])
     parte(fA2, {'s_aorta': fA, 's_iliA': fIa, 's_arenal': fRa}, {'s_aorta': 7000, 's_iliA': 4000, 's_arenal': 5000}); parte(fV2, {'s_cava': fV, 's_iliV': fIv, 's_vrenal': fRv}, {'s_cava': 7000, 's_iliV': 4000, 's_vrenal': 6000})
     G2 = rejilla([-80, 822, -50], [84, 1140, 48], h); vj = sdf(*B['n3553'], G2, 12.); KG = np.full(tuple(G2.n), 40., f32)
     for F, g in K.values(): i = np.round((g.lo - G2.lo) / h).astype(int); a = np.maximum(i, 0); b = np.minimum(i + g.n, G2.n); w = tuple(slice(a[q], b[q]) for q in range(3)); KG[w] = mn(KG[w], F[tuple(slice(a[q] - i[q], b[q] - i[q]) for q in range(3))])
@@ -221,7 +226,7 @@ def v_n():
         for k in range(5): a = k * 1.2566 + i * .63; n1 = nrm(np.cross(pv, [0, 0, 1.])); d = n1 * math.cos(a) + np.cross(pv, n1) * math.sin(a); f = sU(f, elip(G.X - q[0] - d[0] * 2.9, G.Y - q[1] - d[1] * 2.9, G.Z - q[2] - d[2] * 2.9, 1.15, 1.15, 1.15), .5)
     fm, _ = campo(md, 10, G, (0, 0)); P('n_jg', mx(mx(mx(f, .05 - f0), .1 - fm), R + .2 - np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + (G.Z - C[2]) ** 2)), G, 5000, 1)
     # vasos vecinos: arteria y vena corticales radiadas, red peritubular y vasos rectos
-    tubo('n_acr', [(36, 18, -16, 4.), (36, 60, -16, 3.8), (37, 112, -15, 3.2)], 1., 12, 6000, .5, (1, 1)); tubo('n_vcr', [(47, 18, -15, 4.8), (47, 60, -15, 4.6), (47, 112, -14, 3.8)], .7, 12, 6000, .5, (1, 1))
+    tubo('n_acr', [(36, 18, -16, 4.), (36, 60, -16, 3.8), (37, 112, -15, 3.2)], 1.3, 12, 7000, .4, (1, 1)); tubo('n_vcr', [(47, 18, -15, 4.8), (47, 60, -15, 4.6), (47, 112, -14, 3.8)], 1.1, 12, 7000, .4, (1, 1))
     obst = ['n_pct', 'n_des', 'n_asc', 'n_tal', 'n_md', 'n_dct', 'n_col', 'n_aff', 'n_eff']; G = rejilla([-98, -134, -24], [70, 114, 24], .7); OB = tubos(G, sum([segs(CL[k]) for k in obst], []) , 0); OB = mn(OB, np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + G.Z ** 2) - R).astype(f32); con = [(OB, .35)]
     def helice(c, paso, sep, rr, f0, n):
         L = []; s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c[:, :3], axis=0), axis=1))]); u = np.linspace(0, s[-1], n)
@@ -252,4 +257,12 @@ if __name__ == '__main__':
             V = D[k + '.V'] * .001; T = D[k + '.T']; vol = np.einsum('ij,ij->i', V[T[:, 0]], np.cross(V[T[:, 1]], V[T[:, 2]])).sum(); T = T if vol > 0 else T[:, ::-1]; n += len(T)
             me = bpy.data.meshes.new(k); me.from_pydata(np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1).tolist(), [], T.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(T)); me.validate(); me.update(); bpy.context.scene.collection.objects.link(bpy.data.objects.new(k, me))
     SAL = os.path.join(RAIZ, 'disecar', 'modelos', 'rinon.glb'); bpy.ops.export_scene.gltf(filepath=SAL, export_format='GLB', export_yup=True, export_apply=False, export_materials='NONE', export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6, export_draco_position_quantization=15, export_draco_normal_quantization=9)
+    # recorridos para «Funciona» (modelos/rinon_lin.json, en mm): los leen las bolitas de disecar/rinon.js
+    lee_ = lambda v: json.load(open(os.path.join(TR, v + '.json'))); LR, LS, LN = lee_('r'), lee_('s'), lee_('n')['n']; red2 = lambda L, m=1: [[round(x, 1) for x in q[:3]] for q in L[::m]]; pts = lambda S: [q[:3] for q in S] + [S[-1][4:7]]; dist = lambda a, b: math.dist(a[:3], b[:3])
+    vi = LR['via']; ori = [[vi[0][i], vi[1][i], *vi[2]] for i in range(len(vi[0]))]
+    def cadenas(X, ns, tr):
+        tr_ = pts(X[0]); sg = X[1] if ns else X[0][16:]; tr_ = tr_ if ns else pts(X[0][:16]); SG = [pts(sg[i:i + 28]) for i in range(0, len(sg), 28)]; it = X[2 if ns else 1]; ar = X[3 if ns else 2]; o = []
+        for i in range(len(it) // 48): a = pts(it[i * 48:i * 48 + 48]); g = min(SG, key=lambda q: dist(q[-1], a[0])); o += [[red2(tr_, 4), red2(g, 3), red2(a, 4), red2(pts(ar[(2 * i + j) * 30:(2 * i + j) * 30 + 30]), 3)] for j in (0, 1)]
+        return o
+    json.dump({'f': [round(q, 4) for q in LR['f']], 'orina': [red2(q) for q in ori], 'art': cadenas(LR['art'], 1, 0), 'ven': cadenas(LR['ven'], 0, 0), 'ure': {k: red2(v, 3) for k, v in LS['s'].items()}, 'n': {k: ([red2(q) for q in v] if k in ('vr', 'asa') else red2(v)) for k, v in LN.items()}}, open(SAL[:-4] + '_lin.json', 'w', newline=''), separators=(',', ':'))
     print('TOTAL', n, os.path.getsize(SAL))
