@@ -29,10 +29,12 @@ ESC={
   saco=dict(y=(.9262,1.0635),ax=7.6,az=5.6,punta=.95)),
  # cervical: C5-C7 enteras. El eje es el centro del conducto medido en el plano medio; las raíces salen de la médula y pasan por detrás de la arteria vertebral
  'cer':dict(h=.0005,caja=([-.040,1.4335,-.083],[.080,.0625,.090]),vert=[('C5','n45'),('C6','n43'),('C7','n46')],disc=[('C5C6','n1017'),('C6C7','n1018')],
-  corta={},parte=None,ycor=(1.4465,1.4835),wlla=7.5,wllp=(3.5,5.5),supra=('C5','C6','C7'),amax=8,caps=2.3,xcap=.0085,inter=.0003,yam=(.017,.013),kn=.72,sube=.006,abre=.0016,nace=.66,borde=1,vaina=11,
+  corta={},parte=None,ycor=(1.4465,1.4835),wlla=7.5,wllp=(3.5,5.5),supra=('C5','C6','C7'),amax=8,caps=5,capk=9,xcap=.0125,inter=.0003,yam=(.017,.013),kn=.72,sube=.006,abre=.0016,nace=.66,borde=1,vaina=11,
   eje=[[1.434,-.0355],[1.444,-.0322],[1.450,-.0302],[1.456,-.0280],[1.462,-.0264],[1.468,-.0254],[1.474,-.0247],[1.480,-.0236],[1.486,-.0225],[1.492,-.0215],[1.5,-.0205]],
   raices={'C6':dict(p=[(7.6,1475.2,-24),(10.8,1474.2,-22),(15.5,1473.2,-20.3),(20,1471.2,-20),(25,1467,-18.5),(30,1462,-14)],g=2),
-          'C7':dict(p=[(7.6,1461.4,-27),(10.8,1460.6,-26.2),(15.5,1459.6,-25),(20,1457.2,-24.4),(25,1453,-22.5),(30,1447.5,-18)],g=2)},
+          'C7':dict(p=[(7.6,1461.4,-27),(10.8,1460.6,-26.2),(15.5,1459.6,-25),(20,1457.2,-24.4),(24.5,1455.4,-21),(28.5,1452,-17.2),(31.5,1447.5,-14)],g=2)},
+  # barra costal de C7: en el atlas acaba suelta y con dientes; se continúa hasta el tubérculo posterior y cierra el agujero transverso (Netter, lám. 20). x, y, z, radio (mm)
+  puente={'C7':[(16.5,1449.6,-18.9,1.9),(21,1449.3,-18.9,1.7),(24.3,1449.6,-19.9,1.7),(27,1450.7,-22.4,1.8),(28.6,1452.6,-25.4,1.9)]},
   corteza=.7,des=1.0,arteria=('n2338',1.4395,1.4885),medula=(6.3,3.7,1.4385,1.491),
   saco=dict(y=(1.4405,1.4892),ax=8.6,az=5.6,punta=1.4406)),
 }
@@ -106,6 +108,7 @@ class Escena:
             # las carillas del atlas se tocan o se cruzan: cada hueso se queda en su lado y entre los dos queda la interlínea articular (0,9 mm)
             A_,B_=s.F[a],s.F[b];g_=c.get('inter',.00045);s.F[a]=np.maximum(A_,(A_-B_)/2+g_);s.F[b]=np.maximum(B_,(B_-A_)/2+g_)
         X=np.stack(np.meshgrid(*[s.o[i]+np.arange(s.n[i])*s.h for i in range(3)],indexing='ij'),-1);s.X=X
+        for v,q in c.get('puente',{}).items(): Y=X.copy();Y[...,0]=np.abs(Y[...,0]);s.F[v]=une(s.F[v],capsulas(Y,np.array(q)*mm),.0012).astype(np.float32)
         for v,q in (c.get('tunel',{}) if tunel else {}).items():
             Y=X.copy();Y[...,0]=np.abs(Y[...,0]);s.F[v]=np.maximum(s.F[v],-capsulas(Y,np.array(q)*mm)).astype(np.float32)
         s.H=np.minimum.reduce([s.F[v] for v in s.V]);s.U=np.minimum(s.H,np.minimum.reduce([s.F[d] for d in s.D]))
@@ -185,6 +188,9 @@ def escena(k,A):
                     for e in (1,2):
                         c_=np.polyfit(ax_[fu],M[i,fu,e],2);re=np.abs(np.polyval(c_,ax_[fu])-M[i,fu,e]);b_=re<=np.quantile(re,.8);c_=np.polyfit(ax_[fu][b_],M[i,fu,e][b_],2 if e==2 else 1);M[i,:,e]=np.where(fu,.5*M[i,:,e]+.5*np.polyval(c_,ax_),np.polyval(c_,ax_))
                 M[...,1:]=nd.gaussian_filter1d(nd.gaussian_filter1d(M[...,1:],1.3,axis=1,mode='nearest'),.8,axis=0,mode='nearest')
+            if c.get('borde'):
+                # va casi recto de lámina a lámina: el rayo de media altura se cuela entre las espinosas y lo llevaba hasta 10 mm hacia atrás
+                t=np.linspace(0,1,NV)[:,None];zA=A_[...,2];k_=np.maximum(0,zA[:1]*(1-t)+zA[-1:]*t-.0008*np.sin(np.pi*t)-zA);k_=nd.gaussian_filter1d(k_,.8,axis=1,mode='nearest');A_[...,2]+=k_;B_[...,2]+=k_
             hs.append(rejilla(A_,B_))
         R['ama_'+n]=(np.concatenate([hs[0][0],hs[1][0]]),np.concatenate([hs[0][1],hs[1][1]+len(hs[0][0])]))
         # interespinoso: lámina entre las dos espinosas
@@ -211,7 +217,13 @@ def escena(k,A):
         def pieza(F,ob,it=8):
             F=np.where(M,F,.001);q=np.argwhere(F<0);l,m_=q.min(0)-3,q.max(0)+4;G=nd.gaussian_filter(F[l[0]:m_[0],l[1]:m_[1],l[2]:m_[2]],.8);b=nd.binary_opening(G<0,np.ones((2,2,2)));G=np.where(b,G,np.maximum(G,.00008));P,I=redes(G,E.o+l*h,h);P=alisa(P,I,it);P,I=mayor(P,I,.35);return simple(P,I,ob)
         cart=np.maximum(J-.0011,-(Hn-.00005))
-        R['cap_'+n]=pieza(np.maximum(np.maximum(J-r,-(Hn-.0003)),-(cart-.0004)),9000)
+        if 'capk' not in c: R['cap_'+n]=pieza(np.maximum(np.maximum(J-r,-(Hn-.0003)),-(cart-.0004)),9000)
+        else:
+            # manguito continuo: unión suave de los dos huesos, que rellena el surco alrededor de la interlínea y se afina hasta perderse sobre cada carilla (Netter, lám. 22). A la mitad de paso, que es fino
+            q=np.argwhere(M&(J<r));l,m_=np.maximum(q.min(0)-3,0),np.minimum(q.max(0)+4,E.n);S_=tuple(slice(a_,b_) for a_,b_ in zip(l,m_));z2=lambda F:nd.zoom(F[S_].astype(np.float32),[(2*(b_-a_)-1)/(b_-a_) for a_,b_ in zip(l,m_)],order=1,grid_mode=False)
+            a_,b_=z2(nd.gaussian_filter(Fa,1)),z2(nd.gaussian_filter(Fb,1));fa,fb=z2(Fa),z2(Fb);X=np.stack(np.meshgrid(*[E.o[i]+(l[i]+np.arange(a_.shape[i])/2)*h for i in range(3)],indexing='ij'),-1)
+            sm=lambda x:(lambda t:t*t*(3-2*t))(np.clip(x,0,1));J2=np.maximum(fa,fb);G=np.maximum(une(a_,b_,c['capk']*mm)-.0001+.0022*sm((J2-r+.0022)/.0022)+.0022*sm((c['xcap']+.0035-np.abs(X[...,0]))/.0035),J2-r);G=np.maximum(G,.00022-np.minimum(fa,fb));G=np.maximum(G,.0012-np.maximum(fa,fb));G=np.maximum(G,c['xcap']-np.abs(X[...,0]));G=np.maximum(G,X[...,2]-np.interp(X[...,1],*np.array(c['eje']).T)+.0015)
+            G=nd.gaussian_filter(G,1.1);P,I=redes(G,E.o+l*h,h/2);P=alisa(P,I,10);P,I=mayor(P,I,.12);R['cap_'+n]=simple(P,I,9000)
     # supraespinoso: cordón por las puntas de las espinosas
     pt=[]
     for v in c['supra']:
@@ -221,6 +233,9 @@ def escena(k,A):
     # ningún ligamento entra en el hueso (se vería un jirón en los cortes)
     for n,U in [(n,E.U if n in('lla','llp') else E.H) for n in R if n.lstrip('e') not in E.V]:
         P,I=R[n];G=[np.gradient(U,E.h,axis=a) for a in range(3)]
+        if n[:4]=='ama_' and c.get('borde'):
+            # el amarillo sale del hueso hacia delante, hacia el conducto; por la normal, lo de la línea media se iba en pico entre las espinosas
+            t=np.arange(0,.006,.0002);v=E.val(U,P[:,None]+t[:,None]*np.array([0,0,1.]))>.00018;P=P.copy();P[:,2]+=np.where(v.any(1),t[v.argmax(1)],0)
         for _ in range(12):
             d=E.val(U,P);g=np.stack([E.val(a,P) for a in G],-1);g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9;P=P+np.clip(.00018-d,0,.0008)[:,None]*g
         R[n]=(P,I)
