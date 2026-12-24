@@ -21,7 +21,7 @@ ESC={
   # raíces del lado izquierdo: puntos de paso (mm: x, y, z) desde que salen del saco hasta el nervio espinal; «g» = centro del ganglio. Se apartan luego del hueso y del disco
   raices={'L3':dict(p=[(5.5,1064,-25),(9,1055,-26),(13,1045,-27.5),(17.5,1040,-28),(24,1033,-24),(30,1023,-18),(34,1012,-12)],g=3),
           'L4':dict(p=[(6,1039,-27),(8.8,1030,-26.5),(12,1019,-29),(17,1011.5,-31),(24,1004,-29),(31,994,-24),(36,982,-18)],g=3),
-          'L5':dict(p=[(6.3,1008,-29.5),(8.8,999,-31),(12.5,990,-34.5),(18.5,983,-35.5),(26,974,-33),(33,962,-28),(37,949,-23)],g=3),
+          'L5':dict(p=[(6.3,1008,-29.5),(8.8,999,-31),(12.5,990,-34.5),(18.5,983,-35.5),(26,974,-33),(33,962,-28),(38,949,-19)],g=3),
           'S1':dict(p=[(6,976,-39.5),(8.2,965,-42.5),(10,954,-47),(13,944,-49),(18,935,-40),(22,928,-29),(25,920,-24)],g=3,libre=948)},
   saco=dict(y=(.9262,1.0635),ax=7.6,az=5.6,punta=.95)),
 }
@@ -107,11 +107,11 @@ def escena(k,A):
             X=q+dr*(Rr*r)[:,None];T.append(E.rayo(-F,X,u,.02));B.append(E.rayo(-F,X,-u,.02))
         T,B=np.array(T),np.array(B);sy=lambda M:(lambda Z:(Z+Z[:,(NT//2-np.arange(NT))%NT])/2)(nd.gaussian_filter1d(M,1.2,axis=1,mode='wrap'));T,B=sy(T),sy(B);T[0]=T[0].mean();B[0]=B[0].mean()
         rd=lambda M:np.round(M*1000,2).tolist();dat['disc'][d]=dict(o=np.round(q,5).tolist(),u=np.round(u,5).tolist(),f=np.round(f,5).tolist(),r=rs,R=rd(Rr),T=rd(T),B=rd(B));print(d,'centro',q.round(4),'ancho',round((Rr[0]+Rr[NT//2])*1000,1),'fondo',round((Rr[NT//4]+Rr[3*NT//4])*1000,1),'alto del/cen/post',[round((T[i,t]+B[i,t])*1000,1) for i,t in((4,NT//4),(0,0),(4,3*NT//4))])
-    yd=[dat['disc'][d]['o'][1] for d in E.D];y0,y1=c['ycor'];ys=np.arange(y0,y1,.0008);s_=np.linspace(-1,1,21)
+    yd=[dat['disc'][d]['o'][1] for d in E.D];y0,y1=c['ycor'];ys=np.arange(y0,y1,.0014);s_=np.linspace(-1,1,15)
     # longitudinal anterior y posterior: cintas apoyadas en cuerpos y discos
     def cinta(anchos,dz,gr,ini):
-        X=np.stack([anchos[:,None]*s_,np.repeat(ys[:,None],21,1),np.repeat(ini[:,None],21,1)],-1);t=E.rayo(E.U,X,[0,0,-dz],.06);z=X[...,2]-dz*t;z=suaviza(z,1.2);zs=suaviza(z,3);z=np.maximum(z,zs) if dz>0 else np.minimum(z,zs);z=nd.gaussian_filter1d(z,1,axis=1,mode='nearest')
-        e=gr*np.sqrt(np.maximum(0,1-s_**4))+.00012;b=X.copy();b[...,2]=z-dz*.0002;a=X.copy();a[...,2]=z+dz*e;return rejilla(a,b)
+        X=np.stack([anchos[:,None]*s_,np.repeat(ys[:,None],15,1),np.repeat(ini[:,None],15,1)],-1);t=E.rayo(E.U,X,[0,0,-dz],.06);z=X[...,2]-dz*t;hz=suaviza(z,.6);z=suaviza(z,.8);zs=suaviza(z,2.2);z=np.maximum(z,zs) if dz>0 else np.minimum(z,zs);z=nd.gaussian_filter1d(z,1,axis=1,mode='nearest')
+        e=gr*np.sqrt(np.maximum(0,1-s_**4))+.00012;b=X.copy();b[...,2]=(np.minimum(hz,z) if dz>0 else np.maximum(hz,z))-dz*.0004;a=X.copy();a[...,2]=z+dz*e;return rejilla(a,b)
     R['lla']=cinta(np.full(len(ys),c['wlla']*mm),1,.0013,np.full(len(ys),.03))
     w=c['wllp'][0]*mm+(c['wllp'][1]-c['wllp'][0])*mm*np.exp(-np.min([((ys-y)/.0045)**2 for y in yd],0));R['llp']=cinta(w,-1,.0010,E.eje(ys)-.004)
     for a,b in zip(E.V[:-1],E.V[1:]):
@@ -143,8 +143,6 @@ def escena(k,A):
         def pieza(F,ob,it=8):
             F=np.where(M,F,.001);q=np.argwhere(F<0);l,m_=q.min(0)-3,q.max(0)+4;P,I=redes(nd.gaussian_filter(F[l[0]:m_[0],l[1]:m_[1],l[2]:m_[2]],.8),E.o+l*h,h);P=alisa(P,I,it);P,I=mayor(P,I,.35);return simple(P,I,ob)
         cart=np.maximum(J-.0011,-(Hn-.00005))
-        try: R['car_'+n]=pieza(cart,3000,3)
-        except Exception as e: print('sin cartílago',n,e)
         R['cap_'+n]=pieza(np.maximum(np.maximum(J-r,-(Hn-.0001)),-(cart-.0004)),7000)
     # supraespinoso: cordón por las puntas de las espinosas
     pt=[]
@@ -152,8 +150,6 @@ def escena(k,A):
         F=E.F[v][int(round(-E.o[0]/h))]<0;zi=np.flatnonzero(F.any(0))[0];yi=np.flatnonzero(F[:,zi:zi+3].any(1));pt+=[(E.o[1]+h*yi[-1],E.o[2]+h*zi),(E.o[1]+h*yi[0],E.o[2]+h*zi)]
     pt=np.array(sorted(pt));y=np.arange(pt[0,0],pt[-1,0],.0012);z=nd.gaussian_filter1d(np.interp(y,pt[:,0],pt[:,1]),3,mode='nearest')-.0006;f=np.arange(17)/16*2*np.pi;kk=np.sqrt(np.clip(np.minimum(np.arange(len(y)),np.arange(len(y))[::-1])/4+.02,0,1))[:,None];Q=np.stack([.0032*kk*np.cos(f),np.repeat(y[:,None],17,1),z[:,None]+.0014*kk*np.sin(f)],-1);g=np.arange(len(y)*16).reshape(-1,16);G=np.c_[g,g[:,:1]];P=Q[:,:16].reshape(-1,3);I=np.concatenate([np.c_[G[:-1,:-1].ravel(),G[1:,:-1].ravel(),G[1:,1:].ravel()],np.c_[G[:-1,:-1].ravel(),G[1:,1:].ravel(),G[:-1,1:].ravel()]]);I=np.concatenate([I]+[np.c_[np.full(14,r_[0]),r_[1:-1],r_[2:]][:,::s] for r_,s in((g[0],1),(g[-1],-1))]);R['supra']=(P,I)
     v=np.einsum('ij,ij->i',P[I[:,0]],np.cross(P[I[:,1]],P[I[:,2]])).sum();R['supra']=(P,I if v>0 else I[:,::-1])
-    # holgura del conducto (para el saco y los nervios) y paredes
-    dat['canal']=[[round(float(y),4)]+[round(float(x)*1000,1) for x in (E.rayo(E.U,[0,y,E.eje(y)],[0,0,1],.02),E.rayo(E.H,[0,y,E.eje(y)],[0,0,-1],.02),E.rayo(E.H,[0,y,E.eje(y)],[1,0,0],.03))] for y in np.arange(y0,y1,.004)]
     return E,R,dat
 def guarda(R,b):
     pl=[];o=0;f=open(b+'.bin','wb')
@@ -189,5 +185,5 @@ if __name__=='__main__':
                     if 'libre' in q: f[X[:,1]<q['libre']*mm]=0
                     Y=X+.5*f;Y[1:-1]+=.3*((Y[:-2]+Y[2:])/2-Y[1:-1]);Y[0]=X[0];Y[-1]=X[-1];X=Y
                 d=E.val(E.U,X)-rad;print(n,'holgura mín mm',(d.min()*1000).round(2),'en',X[d.argmin()].round(4),'ganglio',X[gi].round(4));r[n]=dict(p=np.round(X*1000,2).tolist(),r=np.round(rad*1000,2).tolist(),g=gi)
-            D[k]['raices']=r;D[k]['saco']=c['saco']
-        guarda(T,f'{t}/columna');json.dump(D,open(sal,'w'),separators=(',',':'));print(os.path.getsize(sal),'bytes de datos')
+            D[k]['raices']=r;D[k]['saco']=c['saco'];D[k].pop('canal',None)
+        guarda(T,f'{t}/columna');json.dump(D,open(sal,'w'),separators=(',',':'),allow_nan=False);print(os.path.getsize(sal),'bytes de datos')
