@@ -141,22 +141,22 @@ def v_ei():
     F = tubos(G, [(-2, -1.12, 0, .3, 0, -1.1, 0, .33), (0, -1.1, 0, .33, 2, -1.14, 0, .29)], .2, None, .014, 3); F = tubos(G, [(-.72, -.95, 0, .13, -.74, -.62, 0, .09)], .14, F); F = sU(F, elip(X + .74, Y + .43, Z, .36, .22, .31) + ru(X * 4, Y * 4, Z * 4, 21) * .015, .12); F = sX(F, Y + .29, .04)
     bE = lambda x, y, z: sX(elip(x + .74, y - .05, z, .42, .27, .35) + ru(x * 4, y * 4, z * 4, 22) * .018, -.19 - y, .04)
     # asiento plano del botón inhibidor sobre el tronco
-    zona = (np.sqrt(((X - .72) / .36) ** 2 + (Z / .3) ** 2) - 1) * .3; F = sX(F, np.where(zona < .2, Y + .79 - np.clip(zona, 0, 1) * .6, -9), .05).astype(f32); P('ei_dendrita', cascara(F, .028), G, 30000)
+    F = sU(F, elip(X - .72, Y + 1.02, Z, .52, .33, .4), .15); zona = (np.sqrt(((X - .72) / .36) ** 2 + (Z / .3) ** 2) - 1) * .3; F = sX(F, np.where(zona < .2, Y + .79 - np.clip(zona, 0, 1) * .6, -9), .05).astype(f32); P('ei_dendrita', cascara(F, .028), G, 30000)
     G2 = Rejilla([-1.6, -.75, -.5], [1.62, .95, .48], .0125); X, Y, Z = G2.X, G2.Y, G2.Z
     f = tubos(G2, segs(curva([(-.85, .18, 0, .13), (-1.05, .46, -.03, .1), (-1.2, .72, -.04, .09), (-1.3, 1.1, -.05, .1)], 5)), .12, (elip(X + .74, Y - .05, Z, .42, .27, .35) + ru(X * 4, Y * 4, Z * 4, 22) * .018).astype(f32), .006, 5); fE = sX(f, -.19 - Y, .04); P('ei_botonE', cascara(fE, .028), G2, 20000)
-    f = tubos(G2, segs(curva([(.88, -.3, 0, .13), (1.1, .0, -.03, .1), (1.22, .4, -.04, .09), (1.3, 1.1, -.05, .1)], 5)), .12, (elip(X - .72, Y + .43, Z, .43, .27, .35) + ru(X * 4, Y * 4, Z * 4, 23) * .018).astype(f32), .006, 5); fI = sX(f, -.68 - Y, .04); P('ei_botonI', cascara(fI, .028), G2, 20000)
+    f = tubos(G2, segs(curva([(.88, -.3, 0, .13), (1.1, .0, -.03, .1), (1.22, .4, -.04, .09), (1.3, 1.1, -.05, .1)], 5)), .12, (elip(X - .72, Y + .47, Z, .5, .29, .4) + ru(X * 4, Y * 4, Z * 4, 23) * .018).astype(f32), .006, 5); fI = sX(f, -.68 - Y, .04); P('ei_botonI', cascara(fI, .028), G2, 20000)
     mE = (-.93, .17, -.01, .066, -.68, .21, -.02, .062); mI = (.62, -.3, -.01, .066, .88, -.27, -.02, .062); Gm = Rejilla([-1.02, .07, -.1], [-.58, .3, .1], .0055); m1 = malla(mito(Gm, mE, .011, .042).astype(f32), Gm, 7000, 1); Gm = Rejilla([.52, -.4, -.1], [.98, -.17, .1], .0055); varios('ei_mito', [m1, malla(mito(Gm, mI, .011, .042).astype(f32), Gm, 7000, 1)])
     g = gira(24); cE = lambda p: cap(*p, mE) > .062 and p[0] > -1.12 and p[1] < .3; cI = lambda p: cap(*p, mI) > .062 and p[0] < 1.02 and p[1] < -.16
     L = siembra(G2, mx(fE, -.075 - Y), 34, .118, 25, .085, cE); PV = [pon(M_('ves'), p, g(), 0, .74) for p in L] + [pon(M_('ves'), (x, -.19 + .028 + .06, z), g(), 0, .74) for x, z in ((-.92, 0), (-.74, 0), (-.56, 0), (-.83, -.14), (-.65, -.14), (-.83, .14), (-.65, .14))]; varios('ei_vesE', PV)
-    L = siembra(G2, mx(fI, -.565 - Y), 34, .118, 26, .085, cI); PV = [pon(M_('vesoval'), p, g(), 0, .74) for p in L] + [pon(M_('vesoval'), (x, -.68 + .028 + .052, z), (.15, 1, .1), x * 9, .74) for x, z in ((.53, 0), (.72, 0), (.91, 0), (.62, -.14), (.82, -.14), (.62, .14), (.82, .14))]; varios('ei_vesI', PV)
+    L = siembra(G2, mx(fI, -.565 - Y), 34, .118, 26, .085, cI); PV = [pon(M_('vesoval'), p, g(), 0, .74) for p in L] + [pon(M_('vesoval'), (x, -.68 + .028 + .07, z), (.15, 1, .1), x * 9, .74) for x, z in ((.53, 0), (.72, 0), (.91, 0), (.62, -.14), (.82, -.14), (.62, .14), (.82, .14))]; varios('ei_vesI', PV)
     RX = (-.2, -.07, .06, .19); r = [(-.74 + x, z) for x in RX for z in (0, -.13, .13)]; varios('ei_recE', [pon(M_('rec'), (x, -.292, z), (0, 1, 0), i, .8) for i, (x, z) in enumerate(r)]); r = [(.72 + x, z) for x in RX for z in (0, -.13, .13)]; varios('ei_recI', [pon(M_('recG'), (x, -.79, z), (0, 1, 0), i, .8) for i, (x, z) in enumerate(r)])
     def dens(n, x0, y0, a, b, gr):
-        Gp = Rejilla([x0 - a - .04, y0 - gr * 2 - .03, -b - .04], [x0 + a + .04, y0 + gr * 2 + .02, b + .04], .006); d = elip(Gp.X - x0, Gp.Y - y0, Gp.Z, a, gr, b) + ru(Gp.X * 30, Gp.Y * 30, Gp.Z * 30, 27) * min(.008, gr * .4); return malla(d.astype(f32), Gp, 6000, 1)
-    PZ['ei_densE'] = dens('E', -.74, -.29 - .028 - .034, .3, .22, .032); PZ['ei_densI'] = junta([dens('I', .72, -.79 - .028 - .009, .29, .2, .0125), dens('I', .72, -.68 + .028 + .006, .29, .2, .0105)])
+        Gp = Rejilla([x0 - a - .04, y0 - gr * 2 - .03, -b - .04], [x0 + a + .04, y0 + gr * 2 + .02, b + .04], .006); d = elip(Gp.X - x0, Gp.Y - y0, Gp.Z, a, gr, b) + ru(Gp.X * 30, Gp.Y * 30, Gp.Z * 30, 27) * min(.008, gr * (.4 if gr > .02 else .15)); return malla(d.astype(f32), Gp, 6000, 1)
+    PZ['ei_densE'] = dens('E', -.74, -.29 - .028 - .034, .27, .2, .032); PZ['ei_densI'] = junta([dens('I', .72, -.79 - .028 - .013, .27, .19, .015), dens('I', .72, -.68 + .028 + .018, .27, .19, .015)])
 # ── axosomática: el cuerpo de la neurona abierto ──
 def v_as():
     G = Rejilla([-1.75, -1.5, -1.05], [1.75, 1.0, 1.05], .0175); X, Y, Z = G.X, G.Y, G.Z
-    RS = [(-.7, .1, 0, .3, -1.25, .5, .05, .17), (-1.25, .5, .05, .17, -2.1, .85, .1, .12), (.7, .15, 0, .3, 1.3, .5, -.05, .16), (1.3, .5, -.05, .16, 2.1, .7, -.1, .11), (-.75, -.45, .05, .27, -1.3, -.85, .1, .15), (-1.3, -.85, .1, .15, -2.1, -1.2, .15, .1), (-.2, -.3, -.5, .3, -.45, -.1, -1.2, .16), (.3, -.3, .5, .28, .5, -.15, 1.2, .15)]
+    RS = [(-.7, .1, 0, .3, -1.25, .5, .05, .17), (-1.25, .5, .05, .17, -2.1, .85, .1, .12), (.7, .15, 0, .3, 1.3, .5, -.05, .16), (1.3, .5, -.05, .16, 2.1, .7, -.1, .11), (-.75, -.45, .05, .27, -1.3, -.85, .1, .15), (-1.3, -.85, .1, .15, -2.1, -1.2, .15, .1)]
     CO = [(.45, -.6, 0, .36, .85, -.98, 0, .17), (.85, -.98, 0, .17, 1.15, -1.25, 0, .115), (1.15, -1.25, 0, .115, 1.8, -1.75, 0, .11)]
     def fs(x, y, z):
         d = elip(x, y + .28, z, .92, .72, .76) + ru(x * 2, y * 2, z * 2, 31) * .035
@@ -169,15 +169,18 @@ def v_as():
     # cromatina y nucléolo
     Gc = Rejilla([-.2, -.4, -.2], [.16, .0, .16], .01); P('as_nucleolo', (elip(Gc.X + .02, Gc.Y + .21, Gc.Z, .135, .13, .13) + ru(Gc.X * 15, Gc.Y * 15, Gc.Z * 15, 34) * .018).astype(f32), Gc, 3500)
     # retículo rugoso (sustancia de Nissl): pilas de láminas curvas con ribosomas
+    MI = [(-.78, .02, -.01, .055, -.6, .16, -.02, .052), (.56, .02, -.02, .055, .74, -.2 + .28, -.01, .05), (-.7, -.5, 0, .055, -.52, -.62, -.02, .052), (.02, .27, -.01, .05, .16, .31, -.02, .05), (.62, -.52, .0, .052, .72, -.36, -.02, .05), (-.05, -.82, 0, .052, .1, -.86, -.02, .05)]
     dn = lambda x, y, z: elip(x + .03, y + .29, z, .42, .405, .4); PR = []
     for k, (cx, cy, rr) in enumerate(((-.6, -.2, .25), (.3, .24, .2), (-.28, -.8, .2), (.62, -.12, .2), (-.36, .24, .16))):
         Gr = Rejilla([cx - rr - .05, cy - rr - .05, -.36], [cx + rr + .05, cy + rr + .05, .36], .0105); d = dn(Gr.X, Gr.Y, Gr.Z) + ru(Gr.X * 6, Gr.Y * 6, Gr.Z * 6, 35 + k) * .02; lam = np.abs(np.mod(d, .058) - .029) - .0105 - np.clip(ru(Gr.X * 42, Gr.Y * 42, Gr.Z * 42, 36), 0, 1) * .006
-        reg = elip(Gr.X - cx, Gr.Y - cy, Gr.Z, rr, rr, .3) + ru(Gr.X * 9, Gr.Y * 9, Gr.Z * 9, 37 + k) * .05; f = mx(mx(mx(lam, reg), .03 - d), fs(Gr.X, Gr.Y, Gr.Z) + .07); PR.append(malla(f.astype(f32), Gr, 7000, 1))
+        reg = elip(Gr.X - cx, Gr.Y - cy, Gr.Z, rr, rr, .3) + ru(Gr.X * 9, Gr.Y * 9, Gr.Z * 9, 37 + k) * .05; f = mx(mx(mx(lam, reg), .03 - d), fs(Gr.X, Gr.Y, Gr.Z) + .07)
+        for q in MI: f = mx(f, .014 - cap(Gr.X, Gr.Y, Gr.Z, q))
+        PR.append(malla(f.astype(f32), Gr, 7000, 1))
     varios('as_rer', PR)
     Gg = Rejilla([.08, -.98, -.28], [.62, -.55, .28], .009); x, y, z = Gg.X - .34, Gg.Y + .74, Gg.Z; c, s = math.cos(.75), math.sin(.75); u, v = x * c + y * s, -x * s + y * c; ar = v + u * u * 1.1 + ru(x * 8, y * 8, z * 8, 38) * .012; lam = np.abs(np.mod(ar, .046) - .023) - .0115; anc = np.sqrt((u / .22) ** 2 + (z / .2) ** 2) - 1; f = mx(mx(lam, np.abs(ar) - .092), anc * .2 + np.abs(ar) * .3); r = azar(39); f = f.astype(f32)
     for i in range(16): a = r.uniform(0, 6.28); q = r.uniform(.98, 1.2); uu, zz = .22 * q * math.cos(a), .2 * q * math.sin(a); vv = r.uniform(-.09, .06) - uu * uu * 1.1; f = mn(f, np.sqrt((u - uu) ** 2 + (v - vv) ** 2 + (z - zz) ** 2) - .021)
     P('as_golgi', mx(f, fs(Gg.X, Gg.Y, Gg.Z) + .06), Gg, 12000)
-    MI = [(-.78, .02, -.01, .055, -.6, .16, -.02, .052), (.56, .02, -.02, .055, .74, -.2 + .28, -.01, .05), (-.7, -.5, 0, .055, -.52, -.62, -.02, .052), (.02, .27, -.01, .05, .16, .31, -.02, .05), (.62, -.52, .0, .052, .72, -.36, -.02, .05), (-.05, -.82, 0, .052, .1, -.86, -.02, .05)]; L = []
+    L = []
     for s in MI: a = np.minimum(s[:3], s[4:7]) - .075; b = np.maximum(s[:3], s[4:7]) + .075; Gm = Rejilla(a, b, .0055); L.append(malla(mito(Gm, s, .010, .038).astype(f32), Gm, 3600, 1))
     varios('as_mito', L)
     Gt = Rejilla([.3, -1.5, -.12], [1.75, -.5, .12], .0095); T = []
@@ -204,36 +207,40 @@ def v_aa():
     D = tubos(G, [(-2, -.86, 0, .29, 0, -.84, 0, .32), (0, -.84, 0, .32, 2, -.88, 0, .29)], .2, None, .014, 3); D = tubos(G, [(1.15, -.7, .1, .1, 1.22, -.42, .12, .05), (1.22, -.42, .12, .05, 1.25, -.33, .12, .11)], .1, D); D = sX(D, Y + .56, .06); P('aa_dendrita', cascara(D, .028), G, 24000)
     nB = lambda x, y, z: elip(x + .2, y + .12, z, .52, .36, .42) + ru(x * 4, y * 4, z * 4, 51) * .018
     B = tubos(G, segs(curva([(-.45, .05, 0, .15), (-.78, .4, -.03, .115), (-.98, .8, -.04, .1), (-1.15, 1.5, -.06, .11)], 5)), .13, nB(X, Y, Z).astype(f32), .006, 5); B = sX(B, -.45 - Y, .05); P('aa_botonB', cascara(B, .028), G, 24000)
-    c = np.array([.52, .4, 0]); n = nrm([.72, .69, 0]); t = np.array([n[1], -n[0], 0]); u = (X - c[0]) * t[0] + (Y - c[1]) * t[1]; v = (X - c[0]) * n[0] + (Y - c[1]) * n[1]
-    AA_ = tubos(G, segs(curva([(.68, .58, 0, .13), (.95, .82, -.03, .1), (1.12, 1.05, -.04, .09), (1.25, 1.5, -.05, .1)], 5)), .11, (elip(u, v, Z, .37, .27, .33) + ru(X * 4, Y * 4, Z * 4, 52) * .016).astype(f32), .006, 5); AA_ = sX(AA_, .085 - B, .04); P('aa_botonA', cascara(AA_, .028), G, 18000)
-    mB = (-.5, .06, -.01, .07, -.22, .1, -.02, .066); mA = (.6, .55, -.01, .056, .78, .5, -.02, .052); Gm = Rejilla([-.6, -.05, -.11], [-.12, .2, .1], .0055); a = malla(mito(Gm, mB, .011, .042).astype(f32), Gm, 7000, 1); Gm = Rejilla([.52, .42, -.09], [.86, .63, .08], .0055); varios('aa_mito', [a, malla(mito(Gm, mA, .010, .038).astype(f32), Gm, 5000, 1)])
+    # el botón que controla se apoya de frente: su eje es la normal de la membrana en el punto de contacto
+    fB = lambda x, y, z: sX(nB(x, y, z), -.45 - y, .05); p0 = apoya(fB, (.62, .62, 0), (-.72, -.62, 0)); n = grad(fB, p0); n[2] = 0; n = nrm(n); c = p0 + n * .29; t = np.array([n[1], -n[0], 0]); u = (X - c[0]) * t[0] + (Y - c[1]) * t[1]; v = (X - c[0]) * n[0] + (Y - c[1]) * n[1]
+    cA = lambda a, b: tuple(c + t * a + n * b); fA = (elip(u, v, Z, .37, .27, .33) + ru(X * 4, Y * 4, Z * 4, 52) * .016).astype(f32)
+    AA_ = tubos(G, segs(curva([(*cA(0, .16), .13), (*cA(.12, .42), .1), (*cA(.22, .7), .09), (*cA(.3, 1.3), .1)], 5)), .11, fA, .006, 5); AA_ = sX(AA_, .1 - B, .04); P('aa_botonA', cascara(AA_, .028), G, 18000)
+    mB = (-.5, .06, -.01, .07, -.22, .1, -.02, .066); mA = (*cA(-.12, .1), .056, *cA(.09, .12), .052); Gm = Rejilla([-.6, -.05, -.11], [-.12, .2, .1], .0055); a = malla(mito(Gm, mB, .011, .042).astype(f32), Gm, 7000, 1); Gm = Rejilla(np.minimum(mA[:3], mA[4:7]) - .08, np.maximum(mA[:3], mA[4:7]) + .08, .0055); varios('aa_mito', [a, malla(mito(Gm, mA, .010, .038).astype(f32), Gm, 5000, 1)])
     g = gira(53); L = siembra(G, mx(B, -.33 - Y), 44, .118, 54, .08, lambda p: cap(*p, mB) > .066 and p[0] > -.62); varios('aa_vesB', [pon(M_('ves'), p, g(), 0, .74) for p in L] + [pon(M_('ves'), (x, -.45 + .028 + .06, z), g(), 0, .74) for x, z in ((-.42, 0), (-.22, 0), (-.02, 0), (-.32, -.15), (-.12, -.15), (-.32, .15), (-.12, .15))])
-    L = siembra(G, AA_, 24, .112, 55, .075, lambda p: cap(*p, mA) > .06 and (p - c).dot(n) < .2); varios('aa_vesA', [pon(M_('vesoval'), p, g(), 0, .7) for p in L])
+    DA = [p0 + t * a + [0, 0, b] + n * (.1 + .028 + .045) for a, b in ((-.17, 0), (0, 0), (.17, 0), (-.09, -.14), (.09, -.14))]; L = siembra(G, AA_, 24, .112, 55, .075, lambda p: cap(*p, mA) > .06 and (p - c).dot(n) < .2 and min(np.linalg.norm(p - q) for q in DA) > .11); varios('aa_vesA', [pon(M_('vesoval'), p, g(), 0, .7) for p in L] + [pon(M_('vesoval'), p, n, k * 20, .7) for k, p in enumerate(DA)])
     def capa(F1, d0, gr, w): return mx(np.abs(F1 - d0) - gr, w)
-    w1 = (np.sqrt(((X + .2) / .36) ** 2 + (Z / .28) ** 2) - 1) * .28; w2 = np.sqrt((((X - .22) * t[0] + (Y - .13) * t[1])) ** 2 + Z ** 2) - .22; lado = (X * n[0] + Y * n[1]) - .08; G_ = G
-    PZ['aa_dens'] = junta([malla(mx(capa(D, -.028 - .026, .024, w1), np.abs(Y + .62) - .13).astype(f32), G, 5000, 1), malla(mx(capa(B, -.028 - .010, .0115, w2), -lado).astype(f32), G, 4000, 1), malla(mx(capa(AA_, -.028 - .009, .0105, w2), -lado).astype(f32), G, 4000, 1)])
-    fB = lambda x, y, z: sX(nB(x, y, z), -.45 - y, .05); varios('aa_recD', [pon(M_('rec'), (x, -.562, z), (0, 1, 0), i, .8) for i, (x, z) in enumerate([(x, z) for x in (-.46, -.32, -.18, -.04, .1) for z in (0, -.14, .14)])])
+    w1 = (np.sqrt(((X + .2) / .36) ** 2 + (Z / .28) ** 2) - 1) * .28; P('aa_dens', mx(capa(D, -.028 - .026, .024, w1), np.abs(Y + .62) - .13).astype(f32), G, 5000, 1)
+    # las dos densidades finas del contacto, cada una por dentro de su membrana y solo frente a los receptores
+    Gd = Rejilla(p0 - .34, p0 + .34, .006); x, y, z = Gd.X, Gd.Y, Gd.Z; uu = (x - p0[0]) * t[0] + (y - p0[1]) * t[1]; vv = (x - p0[0]) * n[0] + (y - p0[1]) * n[1]; b_ = fB(x, y, z); disco = mx(np.sqrt(uu ** 2 + z ** 2) - .2 + ru(x * 16, y * 16, z * 16, 56) * .012, np.abs(vv) - .2); a_ = sX(elip(uu, vv - .29, z, .37, .27, .33) + ru(x * 4, y * 4, z * 4, 52) * .016, .1 - b_, .04)
+    varios('aa_densI', [malla(capa(q, -.028 - .0125, .0115, disco).astype(f32), Gd, 4000, 1) for q in (b_, a_)])
+    varios('aa_recD', [pon(M_('rec'), (x, -.562, z), (0, 1, 0), i, .8) for i, (x, z) in enumerate([(x, z) for x in (-.46, -.32, -.18, -.04, .1) for z in (0, -.14, .14)])])
     L = []
-    for a in (-.15, -.03, .09):
-        for b in (0, -.12, .12): p = apoya(fB, np.array([.22, .13, 0]) + n * .3 + t * a + [0, 0, b], -n); L.append(pon(M_('tra'), p, grad(fB, p), a * 9, .85))
+    for a in (-.14, 0, .14):
+        for b in (0, -.12, .12): p = apoya(fB, p0 + n * .1 + t * a + [0, 0, b], -n); L.append(pon(M_('tra'), p, grad(fB, p), a * 9, .85))
     varios('aa_recB', L)
 # ── dendrodendrítica recíproca (bulbo olfatorio) ──
 def v_dd():
     G = Rejilla([-1.62, -1.2, -.6], [1.62, 1.5, .55], .0125); X, Y, Z = G.X, G.Y, G.Z
     Mi = tubos(G, [(-2, -.62, 0, .4, 0, -.6, 0, .43), (0, -.6, 0, .43, 2, -.64, 0, .4)], .2, None, .016, 3); Mi = sX(Mi, Y + .24, .08); P('dd_mitral', cascara(Mi, .03), G, 26000)
-    Gr = (elip(X, Y - .2, Z, .68, .36, .46) + ru(X * 3, Y * 3, Z * 3, 61) * .025).astype(f32); Gr = tubos(G, [(.02, .42, 0, .17, .0, .78, 0, .11), (0, .78, 0, .11, -.05, 1.1, 0, .16)], .16, Gr); Gr = tubos(G, [(-2, 1.05, -.05, .16, -.05, 1.14, 0, .19), (-.05, 1.14, 0, .19, 2, 1.2, -.05, .15)], .14, Gr, .01, 4); Gr = tubos(G, [(1.0, 1.1, 0, .1, 1.06, .82, .02, .055), (1.06, .82, .02, .055, 1.08, .74, .02, .13), (-1.05, 1.0, 0, .09, -1.12, .78, .02, .05), (-1.12, .78, .02, .05, -1.14, .72, .02, .11)], .09, Gr); Gr = sX(Gr, -.14 - Y, .05); P('dd_granulo', cascara(Gr, .028), G, 30000)
+    Gr = (elip(X, Y - .1, Z, .9, .36, .48) + ru(X * 3, Y * 3, Z * 3, 61) * .025).astype(f32); Gr = tubos(G, [(.02, .42, 0, .17, .0, .78, 0, .11), (0, .78, 0, .11, -.05, 1.1, 0, .16)], .16, Gr); Gr = tubos(G, [(-2, 1.05, -.05, .16, -.05, 1.14, 0, .19), (-.05, 1.14, 0, .19, 2, 1.2, -.05, .15)], .14, Gr, .01, 4); Gr = tubos(G, [(1.0, 1.1, 0, .1, 1.06, .82, .02, .055), (1.06, .82, .02, .055, 1.08, .74, .02, .13), (-1.05, 1.0, 0, .09, -1.12, .78, .02, .05), (-1.12, .78, .02, .05, -1.14, .72, .02, .11)], .09, Gr); Gr = sX(Gr, -.14 - Y, .05); P('dd_granulo', cascara(Gr, .028), G, 30000)
     g = gira(62); ce = lambda x0: (lambda p: abs(p[0] - x0) < .27 and abs(p[2]) < .3)
     L = siembra(G, mx(Mi, Y + .37), 17, .112, 63, .075, lambda p: ce(-.32)(p) and p[1] > -.56); varios('dd_vesM', [pon(M_('ves'), p, g(), 0, .7) for p in L] + [pon(M_('ves'), (x, -.24 - .03 - .056, z), g(), 0, .7) for x, z in ((-.46, 0), (-.32, 0), (-.18, 0), (-.39, .14), (-.25, .14), (-.39, -.14), (-.25, -.14))])
-    L = siembra(G, mx(Gr, -.0 - Y), 19, .112, 64, .075, lambda p: ce(.32)(p) and p[1] < .3); varios('dd_vesG', [pon(M_('vesoval'), p, g(), 0, .7) for p in L] + [pon(M_('vesoval'), (x, -.14 + .028 + .042, z), (.1, 1, 0), x * 7, .7) for x, z in ((.18, 0), (.32, 0), (.46, 0), (.25, .14), (.39, .14), (.25, -.14), (.39, -.14))])
-    def el(x0, y0, a, b, gr, sem): Gp = Rejilla([x0 - a - .04, y0 - gr * 2 - .02, -b - .04], [x0 + a + .04, y0 + gr * 2 + .02, b + .04], .006); return malla((elip(Gp.X - x0, Gp.Y - y0, Gp.Z, a, gr, b) + ru(Gp.X * 30, Gp.Y * 30, Gp.Z * 30, sem) * min(.007, gr * .4)).astype(f32), Gp, 5000, 1)
-    PZ['dd_densG'] = el(-.32, -.14 + .028 + .028, .24, .2, .026, 65); PZ['dd_densM'] = junta([el(.32, -.24 - .03 - .008, .23, .2, .0115, 66), el(.32, -.14 + .028 + .006, .23, .2, .0095, 67)])
+    L = siembra(G, mx(Gr, -.0 - Y), 19, .112, 64, .075, lambda p: ce(.32)(p) and p[1] < .3); varios('dd_vesG', [pon(M_('vesoval'), p, g(), 0, .7) for p in L] + [pon(M_('vesoval'), (x, -.14 + .028 + .064, z), (.1, 1, 0), x * 7, .7) for x, z in ((.18, 0), (.32, 0), (.46, 0), (.25, .14), (.39, .14), (.25, -.14), (.39, -.14))])
+    def el(x0, y0, a, b, gr, sem): Gp = Rejilla([x0 - a - .04, y0 - gr * 2 - .02, -b - .04], [x0 + a + .04, y0 + gr * 2 + .02, b + .04], .006); return malla((elip(Gp.X - x0, Gp.Y - y0, Gp.Z, a, gr, b) + ru(Gp.X * 30, Gp.Y * 30, Gp.Z * 30, sem) * min(.007, gr * (.4 if gr > .02 else .15))).astype(f32), Gp, 5000, 1)
+    PZ['dd_densG'] = el(-.32, -.14 + .028 + .019, .24, .2, .026, 65); PZ['dd_densM'] = junta([el(.32, -.24 - .03 - .013, .23, .2, .015, 66), el(.32, -.14 + .028 + .018, .23, .2, .015, 67)])
     XS = (-.15, -.05, .05, .15); varios('dd_recG', [pon(M_('rec'), (-.32 + x, -.138, z), (0, -1, 0), i, .72) for i, (x, z) in enumerate([(x, z) for x in XS for z in (0, .12, -.12)])]); varios('dd_recM', [pon(M_('recG'), (.32 + x, -.242, z), (0, 1, 0), i, .72) for i, (x, z) in enumerate([(x, z) for x in XS for z in (0, .12, -.12)])])
-    m1 = (.62, -.62, -.01, .1, 1.15, -.6, -.02, .095); m2 = (-.32, .28, -.01, .075, .0, .36, -.02, .07); Gm = Rejilla([.48, -.76, -.14], [1.3, -.46, .13], .007); a = malla(mito(Gm, m1, .013, .055).astype(f32), Gm, 9000, 1); Gm = Rejilla([-.43, .17, -.11], [.11, .47, .09], .006); varios('dd_mito', [a, malla(mito(Gm, m2, .011, .044).astype(f32), Gm, 7000, 1)])
+    m1 = (.62, -.62, -.01, .1, 1.15, -.6, -.02, .095); m2 = (-.36, .22, -.01, .075, -.04, .27, -.02, .07); Gm = Rejilla([.48, -.76, -.14], [1.3, -.46, .13], .007); a = malla(mito(Gm, m1, .013, .055).astype(f32), Gm, 9000, 1); Gm = Rejilla([-.48, .1, -.11], [.08, .38, .09], .006); varios('dd_mito', [a, malla(mito(Gm, m2, .011, .044).astype(f32), Gm, 7000, 1)])
 # ── eléctrica: dos células unidas por conexones ──
 def v_el():
-    G = Rejilla([-1.35, -1.2, -.6], [1.35, 1.2, .56], .0135); X, Y, Z = G.X, G.Y, G.Z; H = .026
+    G = Rejilla([-1.35, -1.2, -.74], [1.35, 1.2, .72], .0135); X, Y, Z = G.X, G.Y, G.Z; H = .026
     def cel(s):
-        Q = s * Y; f = (elip(X, Q - .5, Z, .95, .49, .55) + ru(X * 3, Q * 3, Z * 3, 71 + s) * .02).astype(f32); d = 1 if s > 0 else -1
+        Q = s * Y; f = (elip(X, Q - .36, Z, 1.08, .5, .66) + ru(X * 3, Q * 3, Z * 3, 71 + s) * .02).astype(f32); d = 1 if s > 0 else -1
         L = [(-.6 * d, .55, 0, .28, -1.0 * d, .72, 0, .22), (-1.0 * d, .72, 0, .22, -1.9 * d, .95, 0, .21), (.6 * d, .6, 0, .24, 1.0 * d, .86, 0, .14), (1.0 * d, .86, 0, .14, 1.9 * d, 1.3, 0, .11)]; f = tubos(G, [(a, s * b, c, r, e, s * h, i, q) for a, b, c, r, e, h, i, q in L], .22, f); return sX(f, H - Q, .07)
     S = [(x + (.075 if j % 2 else 0), j * .125) for j in range(-3, 4) for x in np.arange(-.6, .61, .15) if ((x + .03) / .66) ** 2 + (j * .125 / .42) ** 2 < 1]; hue = G.lleno()
     for x, z in S: w = G.ventana([x - .1, -.3, z - .1], [x + .1, .3, z + .1]); hue[w] = mn(hue[w], np.sqrt((X[w] - x) ** 2 + (Z[w] - z) ** 2) - .043)
@@ -305,9 +312,9 @@ def v_ax():
     for x in XN:
         for k in range(16): a = k * 2 * math.pi / 8; n = (0, math.sin(a), math.cos(a)); L.append(pon(M_('can'), np.array([x - .022 + .044 * (k // 8), y0 + oy(x), .015 * math.sin(x * 2.6)]) + np.array(n) * .149, n, k, .55))
     varios('ax_canM', L)
-    G = Rejilla([-2.35, -1.25, -.62], [2.35, -.12, .6], .0135); X, Y, Z = G.X, G.Y, G.Z; y1 = -.55; LA = [(y1 + .13, 0, .125), (y1 - .22, -.2, .07), (y1 - .25, .2, .075), (y1 - .07, .33, .06)]; f = [np.sqrt((Y - a - .03 * np.sin(X * 1.6 + b * 9)) ** 2 + (Z - b) ** 2) - r for a, b, r in LA]
+    G = Rejilla([-2.35, -1.32, -.62], [2.35, -.12, .6], .0135); X, Y, Z = G.X, G.Y, G.Z; y1 = -.55; LA = [(y1 + .13, 0, .125), (y1 - .22, -.2, .07), (y1 - .25, .2, .075), (y1 - .07, .33, .06)]; f = [np.sqrt((Y - a - .03 * np.sin(X * 1.6 + b * 9)) ** 2 + (Z - b) ** 2) - r for a, b, r in LA]
     P('ax_axonA', f[0].astype(f32), G, 9000); P('ax_otros', np.minimum(np.minimum(f[1], f[2]), f[3]).astype(f32), G, 16000)
-    Y = Y - .03 * np.sin(X * 1.6); c = np.sqrt(((Y - y1 + .06) / .4) ** 2 + (Z / .46) ** 2) * .43 - .43 + ru(X * 2.5, Y * 2.5, Z * 2.5, 92) * .03; c = sU(c, elip(X - .75, Y - y1 + .42, Z, .3, .13, .2), .1); c = sX(c, np.abs(X - .1) - 2.0, .1)
+    Y = Y - .03 * np.sin(X * 1.6); c = np.sqrt(((Y - y1 + .07) / .46) ** 2 + (Z / .51) ** 2) * .48 - .48 + ru(X * 2.5, Y * 2.5, Z * 2.5, 92) * .02; c = sU(c, elip(X - .75, Y - y1 + .5, Z, .3, .13, .2), .1); c = sX(c, np.abs(X - .1) - 2.0, .1)
     for q in f: c = sX(c, -(q - .022), .02)
     c = sX(c, (Y - y1 - .13), .05); P('ax_remak', c.astype(f32), G, 40000)
     L = []; r = azar(93)
