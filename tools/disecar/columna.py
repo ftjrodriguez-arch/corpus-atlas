@@ -29,7 +29,7 @@ ESC={
   saco=dict(y=(.9262,1.0635),ax=7.6,az=5.6,punta=.95)),
  # cervical: C5-C7 enteras. El eje es el centro del conducto medido en el plano medio; las raíces salen de la médula y pasan por detrás de la arteria vertebral
  'cer':dict(h=.0005,caja=([-.040,1.4335,-.083],[.080,.0625,.090]),vert=[('C5','n45'),('C6','n43'),('C7','n46')],disc=[('C5C6','n1017'),('C6C7','n1018')],
-  corta={},parte=None,ycor=(1.4465,1.4835),wlla=7.5,wllp=(3.5,5.5),supra=('C5','C6','C7'),amax=8,caps=5,capk=9,xcap=.0125,inter=.0003,yam=(.017,.013),kn=.72,sube=.006,abre=.0016,nace=.66,borde=1,vaina=11,
+  corta={},parte=None,ycor=(1.4465,1.4835),wlla=7.5,wllp=(3.5,5.5),supra=('C5','C6','C7'),amax=8,caps=5,capk=9,xcap=.0125,inter=.0003,yam=(.017,.013),kn=.72,sube=.006,abre=.0013,nace=.80,borde=1,vaina=11,
   eje=[[1.434,-.0355],[1.444,-.0322],[1.450,-.0302],[1.456,-.0280],[1.462,-.0264],[1.468,-.0254],[1.474,-.0247],[1.480,-.0236],[1.486,-.0225],[1.492,-.0215],[1.5,-.0205]],
   raices={'C6':dict(p=[(7.6,1475.2,-24),(10.8,1474.2,-22),(15.5,1473.2,-20.3),(20,1471.2,-20),(25,1467,-18.5),(30,1462,-14)],g=2),
           'C7':dict(p=[(7.6,1460.2,-26.4),(10.8,1459,-25),(15.5,1458.2,-24),(20,1456.8,-23.4),(24.5,1455.4,-21),(28.5,1452,-17.2),(31.5,1447.5,-14)],g=2)},
@@ -258,12 +258,18 @@ def nervios(D,E,cordon=None):
     def ez(y): w=3.5-np.abs(np.arange(-3,4));return float((np.interp(y+np.arange(-3,4)*.003,e[:,0],e[:,1])*w).sum()/w.sum())
     R={}
     for n,q in D['raices'].items():
-        p=np.array(q['p'])/1000;NA=9;kn=D.get('kn',1);a,b=p[0],p[2];T=(b-a)/np.linalg.norm(b-a);Y=min(a[1]+D.get('sube',.016),sc['y'][1]-.0004);c0=np.array([a[0]*D.get('nace',.86),Y,ez(Y)]);c1=a-T*(Y-a[1])*.5;t=(np.arange(NA)/NA)[:,None];C=np.concatenate([c0*(1-t)**2+2*c1*(1-t)*t+a*t*t,p]);g=q['g']+NA;cad=[]
+        p=np.array(q['p'])/1000;NA=9;kn=D.get('kn',1);a,b=p[0],p[2];T=(b-a)/np.linalg.norm(b-a);Y=min(a[1]+D.get('sube',.016),sc['y'][1]-.0004);c0=np.array([a[0]*D.get('nace',.86),Y,ez(Y)]);c1=(c0+a)/2+np.array([.0004,0,0]) if cordon is not None else a-T*(Y-a[1])*.5;t=(np.arange(NA)/NA)[:,None];C=np.concatenate([c0*(1-t)**2+2*c1*(1-t)*t+a*t*t,p]);g=q['g']+NA;cad=[]
         for w in (1,-1):
             L=[]
             for k in range(g+4):
                 T=C[min(len(C)-1,k+1)]-C[max(0,k-1)];T/=np.linalg.norm(T);of=np.array([0,0,1.])-T[2]*T;of/=np.linalg.norm(of);ju=1-ss(g,g+3,k) if w>0 else 1-ss(g-5,g,k);d=(.00125+.0012*ss(g-4,g,k) if w>0 else .0011)*ju*kn+D.get('abre',0)*(1-ss(0,NA,k));L.append([*(C[k]+of*d*w),(.0010 if w>0 else .0013)*kn*(.35+.65*ss(0,NA,k))])
-            cad.append(np.array(L))
+            L=np.array(L)
+            if cordon is not None:  # las raicillas nacen en el surco lateral (mitad del grosor fuera) y bajan por fuera de la médula, a 0,25 mm de ella
+                X=L[:,:3];gc=[np.gradient(cordon,E.h,axis=a_) for a_ in range(3)]
+                for _ in range(60):
+                    d_=E.val(cordon,X);g_=np.stack([E.val(a_,X) for a_ in gc],-1);g_/=np.linalg.norm(g_,axis=1,keepdims=True)+1e-9;q_=(L[:,3]+.00025)*ss(0,3,np.arange(len(X)));f_=np.clip(q_-d_,0,.0004);f_[0]=np.clip(-d_[0],-.0004,.0004);X=X+f_[:,None]*g_;X[1:NA]+=.15*((X[:NA-1]+X[2:NA+1])/2-X[1:NA])
+                L[:,:3]=X;print(n,w,'raicilla: hueco con la médula mm',((E.val(cordon,X)-L[:,3])[2:]*1000).min().round(2))
+            cad.append(L)
         cad.append(np.array([[*c,(.0019+(.0002)*min(1,k/4))*kn] for k,c in enumerate(C[g+2:])]));gg=np.array([[C[k][0],C[k][1],C[k][2]-.0002,.0028*kn*np.sqrt(max(.03,1-((k-g)/4)**2*.94))] for k in range(g-4,g+5)])
         F,lo,m=fusiona(cad,h,.0005);G,_,_=fusiona([gg],h,.0005,caja=(lo,m));G=nd.gaussian_filter(G,.8);g_=np.stack(np.meshgrid(*[lo[c]+h*np.arange(m[c]) for c in range(3)],indexing='ij'),-1);hu=.00015-E.val(E.H,g_);F=np.maximum(np.maximum(nd.gaussian_filter(F,.7),-(G+.0003)),hu);G=np.maximum(G,hu)
         if cordon is not None: F=np.maximum(F,.00012-E.val(cordon,g_))  # la raíz nace en la cara de la médula, no dentro
