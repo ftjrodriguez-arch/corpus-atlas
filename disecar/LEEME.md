@@ -16,6 +16,7 @@
 5. Montar con `node tools/fuente.js montar`.
 
 Al elegir una pieza en la lista, `D.ensena` la deja siempre a la vista: quita el corte o la abertura que la esconden, lleva la cámara a su `exCam` y deja casi transparentes las que la tapan (`p.auto`, hasta la siguiente elección).
+Lo que se cierra o se mueve de sitio (valvas, cuerdas) lleva su segunda posición en el atributo `_b` del GLB. Para rehacer el corazón: órdenes en la cabecera de `tools/disecar/corazon.py`.
 
 Con `?qa` el lienzo se puede copiar (para hacer miniaturas). Desde la consola: `DIS.abre('id')`, `DIS.separa(0–1)`, `DIS.vista(giro, altura)`, `DIS.elige(['id'])`, `DIS.fun(n)`.
 

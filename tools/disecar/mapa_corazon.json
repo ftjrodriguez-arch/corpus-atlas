@@ -1,8 +1,94 @@
-{"piezas":{"n2072":"n2072","n2077":"n2077","n2076":"n2076","n2079":"n2079","tabique":"Tabique interventricular",
-"mitral":"xMVa","mit_post":"Valva posterior de la mitral","tricuspide":"xTVa","tri_inf":"Valvas posterior y septal de la tricúspide","tri_sep":"Valvas posterior y septal de la tricúspide",
-"aortica":"vs_ao","va_ao_d":"n2068","va_ao_i":"Valvas aórticas izquierda y posterior (no coronaria)","va_ao_n":"Valvas aórticas izquierda y posterior (no coronaria)","pulmonar":"vs_pu","va_pu_a":"n2069",
-"xLVpa":"xLVpa","n2078":"n2078","n2074":"n2074","n2073":"n2073","n2075":"n2075","ch_mit":"Cuerdas tendinosas del papilar anterior (mitral)","ch_tri":"Cuerdas tendinosas de la tricúspide","tm_trabecula":"tm_trabecula",
-"n2125":"n2125","n2124":"n2124","n2123":"n2123","n2122":"n2122","n2132":"n2132","n2128":"n2128","n2130":"n2130","n2131":"n2131",
-"n2202":"n2202","n2137":"n2137","n2145":"n2145","n2134":"n2134","n2135":"n2135","n2136":"n2136","n2138":"n2138","n2139":"n2139","n2081":"n2081","n2105":"n2105","n2716":"n2716","n2503":"n2503","n2614":"n2614","n2499":"n2499","n2502":"n2502","n2106":"n2106","n2720":"n2720","n2718":"n2718","n2719":"n2719",
-"cd_sa":"cd_nodo_sinusal","cd_av":"cd_nodo_av","cd_his":"cd_his2","cd_ri":"cd_ri2","cd_rd":"cd_rd2","cd_pi":"cd_pi2","cd_pd":"cd_pd2"},
-"dentro":{"n2072":["Orejuelas derecha e izquierda","Cresta terminal y músculos pectíneos","Fosa oval","Tabique interauricular"],"n2077":["Orejuelas derecha e izquierda","Tabique interauricular"],"n2076":["Trabéculas carnosas"],"n2079":["Trabéculas carnosas"],"mitral":["Esqueleto fibroso (anillos fibrosos)"],"tricuspide":["Esqueleto fibroso (anillos fibrosos)"],"n2122":["Arteria interventricular posterior"],"n2132":["Vena cardíaca menor"]}}
+{
+ "piezas": {
+  "n2072": "n2072",
+  "n2077": "n2077",
+  "n2076": "n2076",
+  "n2079": "n2079",
+  "tabique": "Tabique interventricular",
+  "mitral": "xMVa",
+  "mit_post": "Valva posterior de la mitral",
+  "tricuspide": "xTVa",
+  "tri_inf": "Valva posterior de la tricúspide",
+  "tri_sep": "Valva septal de la tricúspide",
+  "aortica": "vs_ao",
+  "va_ao_d": "n2068",
+  "va_ao_i": "Valva coronaria izquierda de la aórtica",
+  "va_ao_n": "Valva posterior (no coronaria) de la aórtica",
+  "pulmonar": "vs_pu",
+  "va_pu_a": "n2069",
+  "xLVpa": "xLVpa",
+  "n2078": "n2078",
+  "n2074": "n2074",
+  "n2073": "n2073",
+  "n2075": "n2075",
+  "ch_mit": "Cuerdas tendinosas de la mitral",
+  "ch_tri": "Cuerdas tendinosas de la tricúspide",
+  "tm_trabecula": "tm_trabecula",
+  "n2125": "n2125",
+  "n2124": "n2124",
+  "n2123": "n2123",
+  "n2122": "n2122",
+  "n2132": "n2132",
+  "n2128": "n2128",
+  "n2130": "n2130",
+  "n2131": "n2131",
+  "n2202": "n2202",
+  "n2137": "n2137",
+  "n2145": "n2145",
+  "n2134": "n2134",
+  "n2135": "n2135",
+  "n2136": "n2136",
+  "n2138": "n2138",
+  "n2139": "n2139",
+  "n2081": "n2081",
+  "n2105": "n2105",
+  "n2716": "n2716",
+  "n2503": "n2503",
+  "n2614": "n2614",
+  "n2499": "n2499",
+  "n2502": "n2502",
+  "n2106": "n2106",
+  "n2720": "n2720",
+  "n2718": "n2718",
+  "n2719": "n2719",
+  "cd_sa": "cd_nodo_sinusal",
+  "cd_av": "cd_nodo_av",
+  "cd_his": "cd_his2",
+  "cd_ri": "cd_ri2",
+  "cd_rd": "cd_rd2",
+  "cd_pi": "cd_pi2",
+  "cd_pd": "cd_pd2",
+  "v_menor": "Vena cardíaca menor",
+  "v_marg_d": "Vena marginal derecha",
+  "v_ant": "Venas anteriores del ventrículo derecho",
+  "v_marg_i": "Vena marginal izquierda",
+  "v_aur_i": "Vena de la aurícula izquierda"
+ },
+ "dentro": {
+  "n2072": [
+   "Orejuelas derecha e izquierda",
+   "Cresta terminal y músculos pectíneos",
+   "Fosa oval",
+   "Tabique interauricular"
+  ],
+  "n2077": [
+   "Orejuelas derecha e izquierda",
+   "Tabique interauricular"
+  ],
+  "n2076": [
+   "Trabéculas carnosas"
+  ],
+  "n2079": [
+   "Trabéculas carnosas"
+  ],
+  "mitral": [
+   "Esqueleto fibroso (anillos fibrosos)"
+  ],
+  "tricuspide": [
+   "Esqueleto fibroso (anillos fibrosos)"
+  ],
+  "n2122": [
+   "Arteria interventricular posterior"
+  ]
+ }
+}
