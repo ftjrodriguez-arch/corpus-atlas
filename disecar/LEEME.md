@@ -15,4 +15,6 @@
 4. **En la app:** una tarjeta en `src/70w-disecar.js` (y en `DSC_IR` las escenas a las que enlace), la miniatura `img/explorar/disecar_<id>.webp` (320×200) en `sw.js`, los archivos nuevos en `BG_FILES` (`src/51…`) y, si tiene tráiler, su línea en la tabla `dsc` de `trailers/motor.js`.
 5. Montar con `node tools/fuente.js montar`.
 
+Lo que se cierra o se mueve de sitio (valvas, cuerdas) lleva su segunda posición en el atributo `_b` del GLB. Para rehacer el corazón: órdenes en la cabecera de `tools/disecar/corazon.py`.
+
 Con `?qa` el lienzo se puede copiar (para hacer miniaturas). Desde la consola: `DIS.abre('id')`, `DIS.separa(0–1)`, `DIS.vista(giro, altura)`, `DIS.elige(['id'])`, `DIS.fun(n)`.

@@ -98,7 +98,7 @@ class Valvula:
         Nn=nr(Nn);n0=(s.O0-s.I0)/(h[...,None]+1e-12);wb=ss(0,.25,X)[...,None];Nn=nr(n0*(1-wb)+Nn*wb)
         s.I1=In;s.O1=In+Nn*h[...,None]
         # la cara ventricular junto a la base no se mueve
-        w0=ss(0,.1,X)[...,None];s.O1=s.O0*(1-w0)+s.O1*w0;s.X=X
+        w0=ss(.03,.15,X)[...,None];s.O1=s.O0*(1-w0)+s.O1*w0;s.X=X
     def pieza(s,q):
         """malla cerrada de una valva: (abierta, cerrada, triángulos)"""
         j0,n=s.val[q];J=(j0+np.arange(n+1))%s.N;NS=s.NS;V0=np.concatenate([s.I0[J].reshape(-1,3),s.O0[J].reshape(-1,3)]);V1=np.concatenate([s.I1[J].reshape(-1,3),s.O1[J].reshape(-1,3)]);o=(n+1)*NS;id=lambda i,k,c:c*o+i*NS+k;T=[]
