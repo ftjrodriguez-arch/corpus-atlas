@@ -8,7 +8,7 @@
      monta(D){…}                       una vez, con las piezas creadas
      grupos:[{id,t:[es,en],oculto:1}],
      piezas:[{id,g,t:[es,en],m:['malla',…],tej:'corazon',o:{color…},sep:[x,y,z],solido:1,fina:1,marco:1,def:1,ap:'id de abertura en la que se corta'}],
-          sep = desplazamiento en metros con «Separar» al máximo · solido = malla cerrada (el corte se ve macizo) · fina = se toca con más holgura · marco = cuenta para encuadrar
+          sep = desplazamiento en metros con «Separar» al máximo · solido = malla cerrada (el corte se ve macizo) · fina = se toca con más holgura · marco = cuenta para encuadrar (2: solo en teléfono)
      conjuntos:[{id,g,t,p:[ids]}]      varias piezas que se eligen juntas desde la lista (una válvula entera)
      cam:[giro°,altura°]               vista inicial
      aberturas:[{id,t,n:[x,y,z],c:[inicio,fin],corta:[ids],quita:[ids],cam:[giro,altura]}]   «Abrir»: un plano (se conserva lo que cumple p·n+c>0) barre las piezas «corta»; «quita» se desvanecen
@@ -97,7 +97,7 @@ function encuadra(ps,y,p,hol=1.1){const e=ejes(y,p),z=zona(),tv=Math.tan(C.fov*M
  const c=mn.map((a,i)=>(a+mx[i])/2);let d=.02;for(const w of P)d=Math.max(d,Math.abs(w[0]-c[0])*hol/fw+w[2]-c[2],Math.abs(w[1]-c[1])*hol/fh+w[2]-c[2]);
  return {o:new V3().addScaledVector(e.x,c[0]).addScaledVector(e.y,c[1]).addScaledVector(e.z,c[2]),d};}
 D.encuadra=encuadra;
-const visibles=()=>{const v=ord.filter(p=>meta(p)>.1),m=v.filter(p=>p.marco);return m.length?m:v;};
+const visibles=()=>{const v=ord.filter(p=>meta(p)>.1),m=v.filter(p=>p.marco===1||p.marco&&TEL());return m.length?m:v;};
 function vuela(o,seg=.8){Object.assign(ir,{de:{o:cam.o.clone(),y:cam.y,p:cam.p,d:cam.d},a:{o:(o.o||cam.o).clone(),y:o.y??cam.y,p:o.p??cam.p,d:o.d??cam.d},t:0,T:QUIETO?.001:seg});let dy=ir.a.y-ir.de.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));ir.a.y=ir.de.y+dy;pide();}
 const RAD=Math.PI/180;function vista(g,a,ps,hol){const y=g*RAD,p=a*RAD;vuela({y,p,...encuadra(ps||visibles(),y,p,hol)});}
 D.vista=vista;D.vuela=vuela;
@@ -228,7 +228,7 @@ function abre(a){const b=$('#bAbr');if(a)pista(0);if(a){E.ab=a;if(E.abK>.999)E.a
 D.abre=id=>abre(id?O.aberturas.find(a=>a.id===id):null);
 /* al abrir, si el órgano tiene varias aberturas clásicas, se elige cuál encima de la barra */
 function aber(a){let e=$('#abe');if(!a||O.aberturas.length<2){if(e)e.remove();return;}if(!e){e=document.createElement('div');e.id='abe';$('#bar').append(e);e.onclick=x=>{const b=x.target.closest('button');if(b)abre(O.aberturas.find(q=>q.id===b.dataset.b));};}e.innerHTML=O.aberturas.map(q=>`<button class="b" data-b="${q.id}" aria-pressed="${q===a}">${esc(tx(q.t))}</button>`).join('');}
-{const s=document.createElement('style');s.textContent=`#abe{position:absolute;left:0;right:0;bottom:calc(100% + 8px);display:flex;gap:6px;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:0 2px}#abe .b{background:var(--pan);flex:none}#abe .b[aria-pressed=true]{background:var(--ac);color:var(--aci)}@media(max-width:760px){#abe{padding:0 10px;right:64px;justify-content:flex-start}}`;document.head.append(s);}
+{const s=document.createElement('style');s.textContent=`#abe{position:absolute;left:0;right:0;bottom:calc(100% + 8px);display:flex;gap:6px;justify-content:center;overflow-x:auto;scrollbar-width:none;padding:0 2px}#abe .b{background:var(--pan);flex:none}#abe .b[aria-pressed=true]{background:var(--ac);color:var(--aci)}@media(max-width:760px){#abe{padding:0 10px;overflow:visible}#abe .b{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;font-size:14px;padding:4px 6px;text-align:center;text-wrap:balance}}`;document.head.append(s);}
 $('#bAbr').onclick=()=>abre(E.ab&&E.abQ?null:O.aberturas[0]);
 $('#bLis').onclick=()=>panel('lis');$('#bNom').onclick=()=>{E.nombres=!E.nombres;$('#bNom').setAttribute('aria-pressed',E.nombres);if(E.nombres)ancla();pista(0);pide();};
 $('#rSep').oninput=e=>{const k=e.target.value/100,v=visibles(),a=encuadra(v,cam.y,cam.p);E.sep=k;coloca();const b=encuadra(v,cam.y,cam.p);ir.a=null;cam.o.add(b.o).sub(a.o);cam.d=cl(cam.d*b.d/a.d,.035,2.4);e.target.setAttribute('aria-valuetext',Math.round(k*100)+' %');pista(0);};
