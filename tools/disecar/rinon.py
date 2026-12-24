@@ -53,16 +53,17 @@ def muestra(F, G, p):
     return o
 def grad(F, G, p, e=.8):
     g = np.stack([muestra(F, G, p + np.eye(3)[q] * e) - muestra(F, G, p - np.eye(3)[q] * e) for q in range(3)], 1); return g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9)
-def empuja(L, C, G, fijo=(0, 0)):
-    """aparta los puntos (x, y, z, r) de los campos C = [(F, holgura)] sin mover los extremos, y suaviza"""
+def empuja(L, C, G, fijo=(0, 0), plano=None, it=90):
+    """aparta los puntos (x, y, z, r) de los campos C = [(F, holgura)] sin mover los extremos, y suaviza; plano = (máscara, normal, valor) deja esos puntos en un plano"""
     L = L.copy(); n = len(L); w = np.ones(n)
     if fijo[0]: w[0] = 0
     if fijo[1]: w[-1] = 0
-    for _ in range(90):
+    for v_ in range(it + 12):
         for F, h in C:
             d = muestra(F, G, L[:, :3]) - L[:, 3] - h; k = d < 0
             if k.any(): L[k, :3] -= (grad(F, G, L[k, :3]) * d[k, None] * .7) * w[k, None]
-        L[1:-1, :3] = L[1:-1, :3] * .6 + (L[:-2, :3] + L[2:, :3]) * .2
+        if v_ < it: L[1:-1, :3] = L[1:-1, :3] * .6 + (L[:-2, :3] + L[2:, :3]) * .2
+        if plano: k = plano[0]; L[k, :3] += (plano[2] - L[k, :3] @ plano[1])[:, None] * plano[1]
     return L
 def lisa(F, h):
     """quita el dentado de las aristas: promedio 1-2-1 del campo, recortado cerca de la superficie"""
@@ -77,8 +78,107 @@ def sinmigas(V, T, minimo=60):
         if (q == p).all(): break
         p = q
     u, i, m = np.unique(p[T[:, 0]], return_inverse=True, return_counts=True); T = T[m[i] >= minimo]; k = np.unique(T); r = np.zeros(len(V), int); r[k] = np.arange(len(k)); return V[k], r[T]
-def P(n, F, G, tris, suave=2): PZ[n] = sinmigas(*malla(lisa(F, G.h), G, tris, suave)); print('   ', n, len(PZ[n][1]), flush=True)
+def P(n, F, G, tris, suave=2): PZ[n] = M_(F, G, tris, suave); print('   ', n, len(PZ[n][1]), flush=True)
 def rejilla(lo, hi, h): return Rejilla(np.floor(np.array(lo) / h) * h, np.array(hi), h)
+def asienta(V, T, F, G, it=14):
+    """tras reducir la malla: reparte los vértices por la superficie y los devuelve a F = 0, para que no queden triángulos doblados (picaduras); las aristas vivas no se mueven"""
+    if not len(T): return V, T
+    E_ = np.unique(np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1), axis=0); a, b = E_.T; n = np.bincount(E_.ravel(), minlength=len(V))[:, None] + 1e-9; V = V.copy(); viva = np.zeros(len(V), bool); g = grad(F, G, V, G.h); k = (g[a] * g[b]).sum(1) < .75; viva[a[k]] = viva[b[k]] = True
+    for i in range(it):
+        m = np.zeros_like(V); np.add.at(m, a, V[b]); np.add.at(m, b, V[a]); d = m / n - V; d -= g * (d * g).sum(1, keepdims=True); L = np.linalg.norm(d, axis=1, keepdims=True); d *= np.minimum(1, G.h * .5 / (L + 1e-9)) * .5; d[viva] = 0; V += d
+        g = grad(F, G, V, G.h * .8); f = muestra(F, G, V); e = G.h * .8; h1, h0 = muestra(F, G, V + g * e), muestra(F, G, V - g * e); s_ = np.maximum((h1 - h0) / (2 * e), .35); q = np.clip(f / s_, -.3 * G.h, .3 * G.h)[:, None]; q[viva] = 0; V -= q * g
+    return V, T
+def M_(F, G, tris, suave=2): F = lisa(F, G.h); return asienta(*sinmigas(*malla(F, G, tris, suave)), F, G)
+def pasa(F, G, H):
+    """lleva un campo de la rejilla G a la H (interpolación trilineal por ejes)"""
+    for q in range(3):
+        u = np.clip((H.e[q] - G.lo[q]) / G.h, 0, G.n[q] - 1.001); i = u.astype(int); t = (u - i).astype(f32)[:, None, None]; A = np.moveaxis(F, q, 0); F = np.moveaxis(A[i] * (1 - t) + A[i + 1] * t, 0, q)
+    return np.ascontiguousarray(F, f32)
+def separa(V, T, cortes, hol=.02):
+    """corta una malla cerrada por planos locales [(punto, normal, radio)] y tapa los dos lados con la misma arista: los trozos casan sin rendija. Devuelve [(V, T)]"""
+    import bmesh; from mathutils import Vector
+    V, T = np.asarray(V, float), np.asarray(T); T = T if np.einsum('ij,ij->i', V[T[:, 0]], np.cross(V[T[:, 1]], V[T[:, 2]])).sum() > 0 else T[:, ::-1]   # caras hacia fuera
+    bm = bmesh.new(); vs = [bm.verts.new(v) for v in np.asarray(V, float).tolist()]; LZ = []
+    for t in np.asarray(T).tolist():
+        try: bm.faces.new([vs[q] for q in t])
+        except ValueError: pass
+    for p, n, r in cortes:
+        p, n = Vector([float(q) for q in p]), Vector([float(q) for q in nrm(n)]); fs = [f for f in bm.faces if (f.calc_center_median() - p).length < r + 1.5]; ge = list({*fs, *(e for f in fs for e in f.edges), *(v for f in fs for v in f.verts)})
+        ce = {e for e in bmesh.ops.bisect_plane(bm, geom=ge, dist=1e-6, plane_co=p, plane_no=n)['geom_cut'] if isinstance(e, bmesh.types.BMEdge)}; L = []
+        while ce:
+            e = ce.pop(); g, pila = [e], [*e.verts]
+            while pila:
+                for x in pila.pop().link_edges:
+                    if x in ce: ce.discard(x); g.append(x); pila += x.verts
+            W = {v for x in g for v in x.verts}
+            gr = {}
+            for x in g:
+                for v in x.verts: gr[v] = gr.get(v, 0) + 1
+            if len(g) > 4 and all(q % 2 == 0 for q in gr.values()) and all((v.co - p).length < r for v in W): L += g
+        if not L: print('    ! corte sin lazo en', [round(q, 1) for q in p]); continue
+        LZ.append((np.array(p), np.array(n), [(tuple(x.verts[0].co), tuple(x.verts[1].co)) for x in L])); bmesh.ops.split_edges(bm, edges=L)
+    bm.verts.index_update(); V = np.array([v.co[:] for v in bm.verts]); bmesh.ops.triangulate(bm, faces=bm.faces[:]); T = np.array([[v.index for v in f.verts] for f in bm.faces]); bm.free(); k = np.unique(T); r_ = np.zeros(len(V), int); r_[k] = np.arange(len(k)); V, T = V[k], r_[T]
+    p = np.arange(len(V))
+    while True:
+        q = p.copy(); np.minimum.at(q, T.ravel(), np.repeat(p[T].min(1), 3)); q = q[q]
+        if (q == p).all(): break
+        p = q
+    S = []
+    for u in np.unique(p[T[:, 0]]): t = T[p[T[:, 0]] == u]; k = np.unique(t); r_ = np.zeros(len(V), int); r_[k] = np.arange(len(k)); S.append([V[k], r_[t]])
+    from mathutils.geometry import delaunay_2d_cdt
+    for p, n, ar in LZ:   # tapa: triangulación que respeta los bordes; dentro = número impar de cruces
+        ar = np.array(ar); cv, q = np.unique(ar.reshape(-1, 3).round(5), axis=0, return_inverse=True); q = q.ravel().reshape(-1, 2); q = q[q[:, 0] != q[:, 1]]; e1 = nrm(np.cross(n, [.3, .9, .2])); e2 = np.cross(n, e1); uv = np.stack([(cv - p) @ e1, (cv - p) @ e2], 1)
+        r2 = delaunay_2d_cdt([Vector(x) for x in uv.tolist()], q.tolist(), [], 0, 1e-7); uv2 = np.array([x[:] for x in r2[0]]); ct = np.array([list(x) for x in r2[2]]); cv = p + uv2[:, :1] * e1 + uv2[:, 1:] * e2; o0 = [x[0] if x else -1 for x in r2[3]]; ok = np.array(o0) >= 0; cv0 = np.unique(ar.reshape(-1, 3).round(5), axis=0); cv[ok] = cv0[np.array(o0)[ok]]
+        g = uv2[ct].mean(1); a_, b_ = uv[q[:, 0]], uv[q[:, 1]]; cr = (a_[None, :, 1] > g[:, None, 1]) != (b_[None, :, 1] > g[:, None, 1]); xx = a_[None, :, 0] + (g[:, None, 1] - a_[None, :, 1]) * (b_ - a_)[None, :, 0] / np.where((b_ - a_)[None, :, 1] == 0, 1e-12, (b_ - a_)[None, :, 1]); ct = ct[((cr & (xx > g[:, None, 0])).sum(1) % 2) == 1]
+        if not len(ct): print('    ! tapa vacía en', p.round(1)); continue
+        m = np.einsum('ij,j->i', np.cross(cv[ct[:, 1]] - cv[ct[:, 0]], cv[ct[:, 2]] - cv[ct[:, 0]]), n) < 0; ct[m] = ct[m][:, ::-1]; cl_ = {tuple(q) for q in cv.round(4).tolist()}
+        for s_ in S:
+            t = np.array([tuple(q) in cl_ for q in s_[0].round(4).tolist()]) if len(s_[0]) else np.zeros(0, bool)
+            if t.sum() < 5: continue
+            f = t[s_[1]].any(1); la = np.einsum('ij,j->i', s_[0][s_[1][f]].mean(1) - p, n)
+            for sg in (1, -1):
+                if (la * sg > 1e-5).sum() > 4: s_[1] = np.concatenate([s_[1], (ct[:, ::-1] if sg > 0 else ct) + len(s_[0])]); s_[0] = np.concatenate([s_[0], cv])
+    for v, t in S:   # cada cara del corte se retira hol hacia su lado: dos tapas en el mismo sitio parpadean
+        for p, n, ar in LZ:
+            k = np.isin(np.arange(len(v)), t); cl_ = {tuple(q) for q in np.array(ar).reshape(-1, 3).round(4).tolist()}; m = np.array([tuple(q) in cl_ for q in v.round(4).tolist()]) | ((np.abs((v - p) @ n) < 2e-5) & (np.linalg.norm(v - p, axis=1) < 500)); m &= k
+            if m.any(): f = m[t].any(1) & ~m[t].all(1); sg = np.sign(np.median((v[t[f]].mean(1) - p) @ n)) if f.any() else 0; v[m] += n * sg * hol
+    o = []
+    for v, t in S: _, i, q = np.unique(v.round(4), axis=0, return_index=True, return_inverse=True); t = q.ravel()[t]; t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]; o.append((v[i], t))
+    return o
+FILO = set()
+def pon_(n, L):
+    """guarda como pieza n los trozos L, con las aristas del corte vivas"""
+    PZ[n] = junta(L); FILO.add(n); print('   ', n, len(PZ[n][1]), 'trozos', len(L), flush=True)
+def reparte_(S, EJ):
+    """da a cada trozo el nombre del eje más próximo: EJ = {pieza: puntos (x, y, z, r)}"""
+    o = {k: [] for k in EJ}; K = list(EJ)
+    for v, t in S: w = v[::max(1, len(v) // 300)]; d = np.stack([(np.linalg.norm(w[:, None] - np.asarray(EJ[k])[None, :, :3], axis=2) - np.asarray(EJ[k])[None, :, 3]).min(1) for k in K]); o[K[int(np.bincount(d.argmin(0), minlength=len(K)).argmax())]].append((v, t))
+    for k in K:
+        if o[k]: pon_(k, o[k])
+        else: print('    ! sin malla:', k)
+def camino(libre, coste, fuente, meta):
+    """el camino más barato (Dijkstra, 26 vecinas) por las casillas libres, desde la casilla de «fuente» que antes se alcance hasta la meta"""
+    import heapq
+    N6 = [(a, b, c, math.sqrt(a * a + b * b + c * c)) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1) if a or b or c]; m = tuple(int(q) for q in meta); D_ = {m: 0.}; de = {m: None}; H = [(0., m)]; S = libre.shape; ya = set()
+    while H:
+        d, x = heapq.heappop(H)
+        if x in ya: continue
+        ya.add(x)
+        if fuente[x]:
+            o = []
+            while x is not None: o.append(x); x = de[x]
+            return np.array(o)
+        for a, b, c, l in N6:
+            y = (x[0] + a, x[1] + b, x[2] + c)
+            if y in ya or min(y) < 0 or y[0] >= S[0] or y[1] >= S[1] or y[2] >= S[2] or not libre[y]: continue
+            e = d + l * float(coste[y])
+            if e < D_.get(y, 1e9): D_[y] = e; de[y] = x; heapq.heappush(H, (e, y))
+    return None
+def remuestra(L, paso):
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L[:, :3], axis=0), axis=1))]; u = np.linspace(0, s[-1], max(4, int(s[-1] / paso) + 1)); return np.stack([np.interp(u, s, L[:, q]) for q in range(L.shape[1])], 1)
+def roce(A, B):
+    """hueco mínimo entre las paredes de dos cadenas de puntos (x, y, z, r)"""
+    return float((np.linalg.norm(A[:, None, :3] - B[None, :, :3], axis=2) - A[:, None, 3] - B[None, :, 3]).min())
 
 def v_r():
     HR = lee('data/rinon_hra.glb', ['n3551']); V, T = HR['n3551']; c = (V.max(0) + V.min(0)) / 2; h = .4; CIE = 11.
@@ -97,7 +197,7 @@ def v_r():
     for o, d, t0, t1 in AX: q = [X[i] - o[i] for i in range(3)]; t = q[0] * d[0] + q[1] * d[1] + q[2] * d[2]; r = np.sqrt(mx(q[0] ** 2 + q[1] ** 2 + q[2] ** 2 - t * t, 0)); L.append((np.where(t < 0, r + 30, r).astype(f32), (t - t0).astype(f32)))
     LL = np.stack([q[0] for q in L]); PY = G.lleno(); PYI = []; cort = (frac - FC) * mx(SS + D, .5)
     for i, (r, x) in enumerate(L):
-        otro = np.delete(LL, i, 0).min(0); xx = np.clip(x + 4.2, 0, 30); F = sX(r - (2.3 + .5 * xx + .03 * xx * xx), (r - otro) * .5 + 1.55, 2.); F = sX(F, cort, 1.2); F = sX(F, -(x + 4.2), 2.4); F = mx(F, 1.6 - D); PYI.append(F.astype(f32)); PY = mn(PY, F)
+        otro = np.delete(LL, i, 0).min(0); xx = np.clip(x + 4.2, 0, 30); F = sX(r - (2.3 + .5 * xx + .03 * xx * xx), (r - otro) * .5 + 2.3, 2.); F = sX(F, cort, 1.2); F = sX(F, -(x + 4.2), 2.4); F = mx(F, 1.6 - D); PYI.append(F.astype(f32)); PY = mn(PY, F)
     del LL; PY = PY.astype(f32)
     # ── vía urinaria: copa alrededor de cada papila → cáliz mayor → pelvis → uréter ──
     seg = lambda L4: segs(np.array([(*W(q[:3]), q[3]) for q in L4])); NM = [(l0 + 4, 14.5, f0 - 1), (l0 + 3, .5, f0 - 1), (l0 + 4, -13.5, f0 - 1)]; HM = [0, 0, 1, 2, 2, 0, 2, 1, 2]; me, MEc = [], G.lleno()
@@ -111,46 +211,94 @@ def v_r():
     # ── vasos ──
     def adentro(o, d, val):  # punto del rayo donde frac = val
         t = np.linspace(0, 55, 551); return o + d * t[int(np.argmax(muestra(frac, G, W(o + d * t[:, None])) > val))]
-    frac = frac.astype(f32); CAL = VU.astype(f32); PAR = []
-    for i in range(9):
-        for j in range(i):
-            di, dj = AX[i], AX[j]; co = float(np.dot(di[1], dj[1]))
-            if co > .28: PAR.append((i, j))
-    r = np.random.default_rng(7); SEGA = [(l0 - 1, 19, f0 + 4.5), (l0 + 1, 8, f0 + 7.2), (l0 + 1, -8, f0 + 7.2), (l0 - 1, -20, f0 + 4.5), (l0 + 0, 0, f0 - 8.3)]; HA = np.array([l0 - 11, 3, f0 + 4.]); HB = np.array([l0 - 31, 7, f0 + 4.]); HV = np.array([l0 - 12, 0, f0 + 10.]); SEGV = [(l0 - 2, 16, f0 + 6.8), (l0 - 1, 0, f0 + 8.6), (l0 - 2, -16, f0 + 6.8)]
-    TA = {'aren': [], 'aseg': [], 'aint': [], 'aarq': [], 'arad': []}; TV = {'vren': [], 'vint': [], 'varq': [], 'vrad': []}; q4 = lambda q, rr: (*W(q), rr)
-    con = [(CAL, .35), (PY, .1)]; TA['aren'] += segs(curva([q4(HB, 2.9), q4((HA + HB) / 2 + [0, .6, .4], 2.8), q4(HA, 2.6)], 8))
-    for k, s in enumerate(SEGA): md = (HA + np.array(s)) / 2 + ([-2, 5.5, -6] if k == 4 else [0, s[1] * .14, 1.2]); TA['aseg'] += segs(empuja(curva([q4(HA, 2.2), q4(md, 1.8), q4(s, 1.45)], 14), con, G, (1, 0)))
-    fa = tubos(G, TA['aren'] + TA['aseg'], .8); conV = con + [(fa, .3)]; TV['vren'] += segs(curva([q4(HV + [-19, 5, -3], 4.2), q4(HV + [-9, 2, -.5], 4.), q4(HV, 3.6)], 8))
-    for s in SEGV: TV['vren'] += segs(empuja(curva([q4(HV, 3.0), q4((HV + np.array(s)) / 2 + [0, s[1] * .1, .6], 2.6), q4(s, 2.)], 14), conV, G, (1, 0)))
-    finA = [np.array(s[4:7]) for s in TA['aseg'] if s[7] < 1.46]; finV = [np.array(s[4:7]) for s in TV['vren'] if s[7] < 2.01]
-    for i, j in PAR:
-        oi, di = AX[i][:2]; oj, dj = AX[j][:2]; o = (oi + oj) / 2; d = nrm(di + dj); tg = nrm(np.cross(d, dj - di)); arr = {}
-        for v, (seg_, FI, r0, des, TT) in enumerate(((None, finA, .85, 1.05, TA), (None, finV, 1.15, -1.15, TV))):
-            p0, p1 = adentro(o, d, .06), adentro(o, d, FC - .03); ini = W(p0 + tg * des); e = FI[int(np.argmin([np.linalg.norm(ini - q) for q in FI]))]; a0 = nrm(ini - e); C_ = con if v == 0 else conV
-            P0 = np.array([(*e, r0 * 1.15), (*(e * .55 + ini * .45 + nrm(W(p0) - W(o)) * -1.), r0 * 1.1), (*ini, r0), (*W((p0 + p1) / 2 + tg * des), r0 * .92), (*W(p1 + tg * des), r0 * .85)]); c1 = empuja(curva(P0, 12), C_, G, (1, 0)); TT['aint' if v == 0 else 'vint'] += segs(c1); fin = c1[-1]
-            for (oo, dd) in ((oi, di), (oj, dj)):
-                ps = [tuple(fin)]
-                for u in np.linspace(.2, .82 if v == 0 else 1., 6): dq = nrm(d * (1 - u) + dd * u); oq = o * (1 - u) + oo * u; q = adentro(oq, dq, FC + (.035 if v == 0 else .055)) + tg * des * (1 - u * .8); ps.append((*W(q), r0 * (.78 - .3 * u)))
-                cu = curva(ps, 5); TT['aarq' if v == 0 else 'varq'] += segs(cu)
-                for k in ((7, 14, 21, 28) if v == 0 else (11, 19, 26)):
-                    q = cu[min(k, len(cu) - 1), :3]; g = -grad(-SK, G, q[None])[0]; g = nrm(g + r.normal(size=3) * .16); dep = float(muestra(D, G, q)[0]); L_ = max(dep - r.uniform(1.8, 3.2), 0)
-                    if L_ < 2: continue
-                    b = nrm(r.normal(size=3)) * .5; TT['arad' if v == 0 else 'vrad'] += segs(curva([(*q, .46), (*(q + g * L_ * .5 + b), .42), (*(q + g * L_), .32)], 4))
-    CA = {k: tubos(G, s, 0).astype(f32) for k, s in TA.items()}; CV = {k: tubos(G, s, 0).astype(f32) for k, s in TV.items()}; lib = lambda F: mx(F, .08 - CAL)
-    ta = CA['aren'];
-    for k in list(CA)[1:]: ta = sU(ta, CA[k], .5)
-    tv = CV['vren']
-    for k in list(CV)[1:]: tv = sU(tv, CV[k], .5)
-    borde = np.where((SS > 0) & (l_ > l0 + 5), SK + 1.4, l0 - 29 - l_); ta = lib(mx(ta, borde)); ta = unida(ta, G, TA['aren'][10][:3]); tv = unida(lib(mx(mx(tv, borde), .1 - ta)), G, TV['vren'][10][:3])
-    def reparte(U, C_, tris):
-        for k in C_: o = np.minimum.reduce([C_[q] for q in C_ if q != k]); P(k, mx(U, (C_[k] - o) * .5 - .12), G, tris[k], 1)
-    print('campos', SK.min(), SK.max(), SS.min(), SS.max(), frac.min(), frac.max(), cort.min(), cort.max(), G.n);
-    caps = mx(mx(SK, -(SK + .85)), .1 - SS); par = mx(mx(SK + .9, .1 - SS), -99); fm = f_ - f0
-    P('capA', mx(caps, -fm + .02), G, 12000); P('capP', mx(caps, fm + .02), G, 12000); cx = mx(par, -cort + .03); P('corA', mx(cx, -fm + .02), G, 16000); P('corP', mx(cx, fm + .02), G, 16000)
-    P('colum', mx(mx(par, cort + .03), .05 - PY), G, 26000); ap = np.minimum.reduce([np.where(PYI[i] < 1.5, L[i][1], 99) for i in range(9)]); P('piram', mx(PY, 1.2 - ap), G, 26000); P('papil', mx(PY, ap - 1.15), G, 9000)
+    L9 = L; frac = frac.astype(f32); CAL = VU.astype(f32); cort = cort.astype(f32); PAR = [(i, j) for i in range(9) for j in range(i) if float(np.dot(AX[i][1], AX[j][1])) > .28 and (i, j) not in ((6, 5), (8, 7))]   # entre las dos de delante y entre las dos de detrás no hay columna: ahí se abre el hilio
+    # Cada arteria interlobular nace de una segmentaria, rodea los cálices por el seno (camino más corto que no los toca), sube por el centro de su columna y acaba en dos arqueadas sobre la
+    # base de las pirámides vecinas; su vena va al lado. Las cuatro columnas del plano frontal llevan los vasos en el plano del corte coronal (FP), y ahí se ven abiertos a lo largo.
+    r = np.random.default_rng(7); FP = f0 - .72; q4 = lambda q, rr: (*W(q), rr); LABIO = mx(SK - .85, -SS).astype(f32); con = [(CAL, .35), (PY, .1), (LABIO, .4)]; HA = np.array([l0 - 11, 3, f0 + 4.]); HB = np.array([l0 - 31, 7, f0 + 4.]); HV = np.array([l0 - 12, 0, f0 + 10.])
+    SEGA = [(l0 + 2, 14, f0 + 4.), (l0 + 1, 8, f0 + 7.2), (l0 + 1, -8, f0 + 7.2), (l0 + 2, -16, f0 + 4.), (l0 + 0, 0, f0 - 8.3)]; SEGV = [(l0 - 2, 16, f0 + 6.8), (l0 - 1, 0, f0 + 8.6), (l0 - 2, -16, f0 + 6.8)]
+    aren = curva([q4(HB, 2.9), q4((HA + HB) / 2 + [0, .6, .4], 2.8), q4(HA, 2.6)], 8); aseg = []
+    for k, s in enumerate(SEGA): md = (HA + np.array(s)) / 2 + ([-2, 5.5, -6] if k == 4 else [0, s[1] * .14, 1.2]); aseg.append(empuja(curva([q4(HA, 2.3), q4(md, 1.8), q4(s, 1.3)], 14), con, G, (1, 0)))
+    print('   segmentarias: hueco al borde del hilio', [round(float((muestra(LABIO, G, q[:, :3]) - q[:, 3]).min()), 2) for q in aseg]); fa = tubos(G, sum([segs(q) for q in [aren] + aseg], []), .8); vren = curva([q4(HV + [-19, 5, -3], 4.2), q4(HV + [-9, 2, -.5], 4.), q4(HV, 3.6)], 8); vseg = []
+    for s in SEGV: vseg.append(empuja(curva([q4(HV, 3.2), q4((HV + np.array(s)) / 2 + [0, s[1] * .1, .6], 2.6), q4(s, 1.7)], 14), con + [(fa, .3)], G, (1, 0)))
+    m_ = tuple((np.array(F_.shape) + 1) // 2 for F_ in (SS,))[0]; Gc = Rejilla(G.lo, G.lo + (m_ - 1) * .8 - .01, .8); c_ = lambda F: F[::2, ::2, ::2]; CALc, PYc, SSc, SKc, cortc = c_(CAL), c_(PY), c_(SS), c_(SK), c_(cort); UL = {}; ARR = {id(q): q[:0] for q in aseg + vseg}   # ARR = lo que hay entre el tronco y cada vaso
+    aint, vint, aarq, varq, arad, vrad, CAD, ARC = [], [], [], [], [], [], [[], []], []
+    def nivel(o, d, lev): t = np.linspace(4, 55, 1021); return o + d * t[int(np.argmax(muestra(cort, G, W(o + d * t[:, None])) > lev))]
+    def sinus(o, d): t = np.linspace(0, 55, 551); return o + d * t[int(np.argmax(muestra(frac, G, W(o + d * t[:, None])) > .06))]
+    INF = []; NIV = (2.6, .95); lleno_ = lambda q: np.array([q[0], q[1], 0.])
+    for i, j in sorted(PAR, key=lambda q: (max(q) > 4, q)):
+        cor = max(i, j) < 5; tras = max(i, j) > 6; oi, di = AX[i][:2]; oj, dj = AX[j][:2]
+        if cor: oi, oj = [np.array([q[0], q[1], FP]) for q in (oi, oj)]; di, dj = nrm(lleno_(di)), nrm(lleno_(dj))
+        o = (oi + oj) / 2; d = nrm(di + dj); av = dj - di; av = nrm(av - d * av.dot(d)); n = np.cross(d, av); n = n if n[2] > 0 else -n; INF.append((i, j, cor, tras, o, d, oi, di, oj, dj, av, n))
+    for v in (0, 1):   # primero todas las arterias y después las venas
+        r0 = (.78, .9)[v]
+        for I_, (i, j, cor, tras, o, d, oi, di, oj, dj, av, n) in enumerate(INF if v == 0 else sorted(INF, key=lambda q: (q[3], q[2]))):
+            des = av * (-.95, 1.0)[v]; q0, q1 = sinus(o, d), nivel(o, d, NIV[v]); u_ = np.linspace(0, .7, 71)[:, None]; z_ = W(q0 * (1 - u_) + q1 * u_ + des); q0 = q0 + (q1 - q0) * u_[int(np.argmax((muestra(CAL, G, z_) > r0 + .75) & (muestra(PY, G, z_) > r0 + .1)))]; col_ = np.array([(*W(q0 * (1 - u) + q1 * u + des), r0 * (.98 - .14 * u)) for u in np.linspace(0, 1, 12)])
+            me_ = np.round((col_[0, :3] - Gc.lo) / .8).astype(int); ca = None
+            for ext, hol in ((0, .45), (0, .25), (1, .45), (0, .1), (1, .25), (1, .1), (1, 0)):   # ext: una vena puede desembocar en otra interlobular ya trazada
+                if ext and not v: continue
+                PAD = (aseg[4:] if tras else aseg[:4]) if v == 0 else vseg + (vint if ext else []); otros = [q for L_ in ([aren], aseg, aint, [vren] if v else [], vseg if v else [], vint) for q in L_ if not any(q is p for p in PAD)]; so_ = sum([segs(q) for q in otros], [])
+                OVc = tubos(Gc, so_, 0); PAc = tubos(Gc, sum([segs(q[len(q) // 2:]) for q in PAD], []), 0)
+                cl_ = np.minimum.reduce([CALc - .3, PYc - .1, OVc - .2]) - r0 - hol; li = ((cl_ > 0) | (PAc < .4)) & ((SSc < -r0 - .2) | (mx(cortc + 1.5, SKc + 1.6 + r0) < 0)); li[tuple(slice(q - 1, q + 2) for q in me_)] = True; ca = camino(li, 1 + 3 * np.exp(-mx(cl_, 0) / .9) + np.clip(SSc, 0, 1.2) * 1.2, PAc < -.3, me_)
+                if ca is not None: break
+            if ca is None: print('   ! sin camino', 'av'[v], i, j); continue
+            c0 = Gc.lo + ca * .8; ej = np.concatenate([q[len(q) // 2:] for q in PAD]); e = ej[np.argmin(np.linalg.norm(ej[:, :3] - c0[0], axis=1))]; pa = next(q for q in PAD if (np.abs(q - e).sum(1) < 1e-9).any()); ie = int(np.argmin(np.linalg.norm(pa[:, :3] - e[:3], axis=1)))
+            c0 = c0[1:-1] if len(c0) > 4 else c0[1:2]; L = remuestra(np.vstack([[*e[:3], min(e[3], r0 * 1.3)], np.c_[c0, np.full(len(c0), r0 * 1.02)], col_]), .9); f_c = (L[:, :3] - c) @ M.T; dc = np.linalg.norm(L[:, None, :3] - col_[None, :, :3], axis=2).min(1) < .6
+            OV = tubos(G, so_, 0); L = empuja(L, [(CAL, .3), (PY, .1), (OV, .15)], G, (1, 1), (np.where(dc)[0], f, float(W([0, 0, FP]) @ f)) if cor else None); (aint, vint)[v].append(L); pre = np.vstack([ARR[id(pa)], pa[:ie + 1]]); ARR[id(L)] = pre; UL[id(pa)] = max(UL.get(id(pa), 0), ie)
+            hc, hp, ho = [float((muestra(F_, G, L[1:, :3]) - L[1:, 3]).min()) for F_ in (CAL, PY, OV)]; print('  ', 'av'[v], (i, j), 'plano' if cor else 'detrás' if tras else 'delante', 'largo', round(float(np.linalg.norm(np.diff(L[:, :3], axis=0), axis=1).sum())), 'hueco a cálices, pirámides y vasos', round(hc, 2), round(hp, 2), round(ho, 2), 'holgura', hol, 'ext', ext)
+            for oo, dd, sg in ((oi, di, -1), (oj, dj, 1)):
+                k_ = i if sg < 0 else j
+                if v and k_ < 5: oo, dd = np.array([AX[k_][0][0], AX[k_][0][1], FP]), nrm(lleno_(AX[k_][1]))   # las venas arqueadas se unen en el centro de la base
+                ps = [(*L[-1, :3], r0 * .84)]; US = np.linspace(.1, .82 if v == 0 else 1., 9)
+                for u in US:
+                    dq = nrm(d * (1 - u) + dd * u); oq = o * (1 - u) + oo * u; q = nivel(oq, dq, NIV[v]); x = float((q - q1).dot(av)); esq = 0. if not v or sg > 0 else 1.85 * float(np.clip((3.4 - abs(x + .95)) / 1.4, 0, 1)); ps.append((*W(q - n * esq), r0 * (.8 - (.42 if v == 0 else .25) * u)))
+                cu = curva(ps, 5); (aarq, varq)[v].append(cu); ARC.append((v, cu, n, cor)); CAD[v].append([q.tolist() for q in ((aren, vren)[v], pre, L, cu)])
+    def poda(R_, r1):
+        """cada rama termina donde sale su última interlobular y se afina hasta ella: sin muñones"""
+        o_ = []
+        for q in R_:
+            if id(q) not in UL: print('   ! rama sin interlobulares'); continue
+            q = q[:UL[id(q)] + 1].copy(); u = np.linspace(0, 1, len(q)); q[:, 3] = np.minimum(q[:, 3], np.interp(u, [.45, 1], [q[0, 3], r1])); o_.append(q)
+        return o_
+    aseg, vseg = poda(aseg, .92), poda(vseg, 1.05)
+    FA, FV = tubos(G, sum([segs(q) for q in aarq + aint], []), 0), tubos(G, sum([segs(q) for q in varq + vint], []), 0)
+    for v, cu, n, cor in ARC:
+        for k in ((.3, .44, .58, .72, .86, .99) if v == 0 else (.24, .4, .56, .72, .88)):
+            q = cu[int(k * (len(cu) - 1)), :3]; g = grad(SK, G, q[None])[0]; n_ = (n @ M)
+            if cor: g = nrm(g - f * g.dot(f))
+            else: g = nrm(g + r.normal(size=3) * .14)
+            L_ = max(float(muestra(D, G, q)[0]) - r.uniform(1.8, 3.2), 0)
+            if L_ < 3: continue
+            rr = (.46, .52)[v]; b = nrm(r.normal(size=3)) * .35; b = b - f * b.dot(f) if cor else b
+            if v == 0: ps = [(*q, rr), (*(q + g * L_ * .5 + b), rr * .9), (*(q + g * L_), rr * .7)]
+            else: ps = [(*q, rr), (*(q + g * .5 - n_ * .95), rr), (*(q + g * 1.7 - n_ * 1.35), rr), (*(q + g * L_ * .6 - n_ * 1.35 + b), rr * .9), (*(q + g * L_ - n_ * 1.35), rr * .7)]   # pasa por detrás de la arteria arqueada
+            L = curva(ps, 4); (arad, vrad)[v].append(L)
+    print('   vasos: interlobulares', len(aint), len(vint), 'arqueadas', len(aarq), len(varq), 'radiadas', len(arad), len(vrad), 'hueco mínimo arteria-vena (interlobulares)', round(min(roce(a_i, b_i) for a_i in aint for b_i in vint), 2))
+    Gv = rejilla(G.lo, G.lo + (G.n - 1) * h, .28); pv_ = lambda F: pasa(F.astype(f32), G, Gv); TA = {'aren': [aren], 'aseg': aseg, 'aint': aint, 'aarq': aarq, 'arad': arad}; TV = {'vren': [vren] + vseg, 'vint': vint, 'varq': varq, 'vrad': vrad}
+    campo_ = lambda T_: {k: tubos(Gv, sum([segs(q) for q in s], []), 0).astype(f32) for k, s in T_.items()}; CA, CV = campo_(TA), campo_(TV); CALv = pv_(CAL); borde = pv_(np.where((SS > 0) & (l_ > l0 + 5), SK + 1.4, l0 - 29 - l_))
+    def une(C_, t0):
+        t = None
+        for q in C_.values(): t = q if t is None else sU(t, q, .5)
+        n0 = (t < 0).sum(); t = mx(t, borde); n1 = (t < 0).sum(); t = mx(t, .06 - CALv); n2 = (t < 0).sum(); print('   recorte de los vasos, %: borde', round(100 * (1 - n1 / n0), 2), 'cálices', round(100 * (1 - n2 / n1), 2)); return unida(t, Gv, t0)
+    ta = une(CA, aren[10, :3]); tv = une(CV, vren[10, :3]); n0 = (tv < 0).sum(); tv = mx(tv, .06 - ta); print('   vena quitada por la arteria, %', round(100 * (1 - (tv < 0).sum() / n0), 2)); tv = unida(tv, Gv, vren[10, :3])
+    def reparte(U, C_, tris, G):
+        """reparte U entre sus campos; en cada unión, la pieza que va después entra .15 mm bajo la anterior, algo más fina: no queda rendija"""
+        K_ = list(C_)
+        for m, k in enumerate(K_):
+            q = mx(U, -99.)
+            if m: a_ = np.minimum.reduce([C_[x] for x in K_[:m]]); q = mx(q + .06 * np.clip((C_[k] - a_) / .3 + 1, 0, 1), (C_[k] - a_) * .5 - .15)
+            if m + 1 < len(K_): q = mx(q, (C_[k] - np.minimum.reduce([C_[x] for x in K_[m + 1:]])) * .5 - .01)
+            P(k, q, G, tris[k], 1)
+    reparte(ta, CA, {'aren': 1800, 'aseg': 6000, 'aint': 12000, 'aarq': 14000, 'arad': 26000}, Gv); reparte(tv, CV, {'vren': 7000, 'vint': 11000, 'varq': 14000, 'vrad': 19000}, Gv); del CA, CV; vac = lambda t: pasa(t, Gv, G)
+    # el tejido lleva el hueco de cada vaso: así el corte lo enseña dentro del tejido y no a través de él
+    hue = .1 - mn(ta, tv); ta, tv = vac(ta), vac(tv); fm = f_ - f0; caps = mx(mx(SK, -(SK + .85)), .1 - SS - 12 * np.clip((l_ - l0 - 10.5) / 2.5, 0, 1)); par = mx(pv_(mx(SK + .9, .1 - SS)), hue); cv_, pyv = pv_(cort), pv_(PY)
+    def mitades(a, b, F, G, tris):
+        """una sola malla cortada por delante de los vasos del plano medio: las dos mitades casan sin grieta"""
+        V_, T_ = M_(F, G, tris, 2); S = separa(V_, T_, [(W([0, 0, f0 + 1.2]), f, 400.)]); lado = [float(((v[t].mean(1) - W([0, 0, f0 + 1.2])) @ f).mean()) for v, t in S]; pon_(a, [q for q, s in zip(S, lado) if s > 0]); pon_(b, [q for q, s in zip(S, lado) if s <= 0])
+    mitades('capA', 'capP', caps, G, 24000); mitades('corA', 'corP', mx(par, .03 - cv_), Gv, 96000)
+    P('colum', mx(mx(par, cv_ + .03), .05 - pyv), Gv, 44000); ap = np.minimum.reduce([np.where(PYI[i] < 1.5, L_q[1], 99) for i, L_q in enumerate(L9)]); P('piram', mx(PY, 1.2 - ap), G, 26000); P('papil', mx(PY, ap - 1.15), G, 9000)
     LIN['f'] = [*map(float, f), float(W([0, 0, f0]) @ f)]; LIN['via'] = [[*W(o + d * (t0 - 5))] for o, d, t0, t1 in AX], [[*W(NM[k])] for k in HM], [[*W(q[:3])] for q in PEL] + [list(map(float, q[:3])) for q in ur[1:]]
-    LIN['art'] = [TA['aren'], TA['aseg'], TA['aint'], TA['aarq'], TA['arad']]; LIN['ven'] = [TV['vren'], TV['vint'], TV['varq'], TV['vrad']]
-    reparte(VUs, CO, {'calmen': 20000, 'calmay': 7000, 'pelvis': 5000, 'ureter': 4000}); reparte(ta, CA, {'aren': 1800, 'aseg': 6000, 'aint': 9000, 'aarq': 12000, 'arad': 22000}); reparte(tv, CV, {'vren': 6000, 'vint': 9000, 'varq': 13000, 'vrad': 17000})
+    LIN['art'], LIN['ven'] = CAD
+    reparte(VUs, CO, {'calmen': 20000, 'calmay': 7000, 'pelvis': 5000, 'ureter': 4000}, G)
     P('grasa', mx(mx(mx(mx(mx(SS, SK + 1.2), .3 - ta), .3 - tv), .3 - mn(VU, INT)), .3 - PY), G, 22000)
 
 def linea(V, eje, n):
@@ -266,11 +414,8 @@ if __name__ == '__main__':
             me = bpy.data.meshes.new(k); me.from_pydata(np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1).tolist(), [], T.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(T)); me.validate(); me.update(); bpy.context.scene.collection.objects.link(bpy.data.objects.new(k, me))
     SAL = os.path.join(RAIZ, 'disecar', 'modelos', 'rinon.glb'); bpy.ops.export_scene.gltf(filepath=SAL, export_format='GLB', export_yup=True, export_apply=False, export_materials='NONE', export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6, export_draco_position_quantization=15, export_draco_normal_quantization=9)
     # recorridos para «Funciona» (modelos/rinon_lin.json, en mm): los leen las bolitas de disecar/rinon.js
-    lee_ = lambda v: json.load(open(os.path.join(TR, v + '.json'))); LR, LS, LN = lee_('r'), lee_('s'), lee_('n')['n']; red2 = lambda L, m=1: [[round(x, 1) for x in q[:3]] for q in L[::m]]; pts = lambda S: [q[:3] for q in S] + [S[-1][4:7]]; dist = lambda a, b: math.dist(a[:3], b[:3])
+    lee_ = lambda v: json.load(open(os.path.join(TR, v + '.json'))); LR, LS, LN = lee_('r'), lee_('s'), lee_('n')['n']; red2 = lambda L, m=1: [[round(x, 1) for x in q[:3]] for q in [*L[:-1:m], L[-1]]]
     vi = LR['via']; ori = [[vi[0][i], vi[1][i], *vi[2]] for i in range(len(vi[0]))]
-    def cadenas(X, ns, tr):
-        tr_ = pts(X[0]); sg = X[1] if ns else X[0][16:]; tr_ = tr_ if ns else pts(X[0][:16]); SG = [pts(sg[i:i + 28]) for i in range(0, len(sg), 28)]; it = X[2 if ns else 1]; ar = X[3 if ns else 2]; o = []
-        for i in range(len(it) // 48): a = pts(it[i * 48:i * 48 + 48]); g = min(SG, key=lambda q: dist(q[-1], a[0])); o += [[red2(tr_, 4), red2(g, 3), red2(a, 4), red2(pts(ar[(2 * i + j) * 30:(2 * i + j) * 30 + 30]), 3)] for j in (0, 1)]
-        return o
-    json.dump({'f': [round(q, 4) for q in LR['f']], 'orina': [red2(q) for q in ori], 'art': cadenas(LR['art'], 1, 0), 'ven': cadenas(LR['ven'], 0, 0), 'ure': {k: red2(v, 3) for k, v in LS['s'].items()}, 'n': {k: ([red2(q) for q in v] if k in ('vr', 'asa') else red2(v)) for k, v in LN.items()}}, open(SAL[:-4] + '_lin.json', 'w', newline=''), separators=(',', ':'))
+    cadenas = lambda X: [[red2(q, m) for q, m in zip(c, (4, 3, 2, 3))] for c in X]
+    json.dump({'f': [round(q, 4) for q in LR['f']], 'orina': [red2(q) for q in ori], 'art': cadenas(LR['art']), 'ven': cadenas(LR['ven']), 'ure': {k: red2(v, 3) for k, v in LS['s'].items()}, 'n': {k: ([red2(q) for q in v] if k in ('vr', 'asa') else red2(v)) for k, v in LN.items()}}, open(SAL[:-4] + '_lin.json', 'w', newline=''), separators=(',', ':'))
     print('TOTAL', n, os.path.getsize(SAL))
