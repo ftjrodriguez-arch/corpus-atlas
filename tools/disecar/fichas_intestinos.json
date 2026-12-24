@@ -1159,6 +1159,1447 @@
     "es": "OpenStax, Anatomy and Physiology 2e, 23.7",
     "en": "OpenStax, Anatomy and Physiology 2e, 23.7"
    }
+  },
+  {
+   "id": "j_ser",
+   "g": "yy",
+   "es": "Serosa del yeyuno",
+   "en": "Serosa of the jejunum",
+   "que": {
+    "es": "Capa más externa: peritoneo visceral sobre tejido conectivo laxo.",
+    "en": "Outermost layer: visceral peritoneum over loose connective tissue."
+   },
+   "la": "Tunica serosa",
+   "funcion": {
+    "es": "Deja que las asas resbalen unas sobre otras.",
+    "en": "Lets the loops slide over one another."
+   },
+   "rel": {
+    "es": "Falta en las caras del intestino pegadas a la pared posterior.",
+    "en": "It is missing where the bowel is attached to the posterior wall."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1; Netter, lámina 272 (PDF 307)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1; Netter, plate 272 (PDF 307)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "i_ser",
+   "g": "ii",
+   "es": "Serosa del íleon",
+   "en": "Serosa of the ileum",
+   "que": {
+    "es": "Capa más externa: peritoneo visceral sobre tejido conectivo laxo.",
+    "en": "Outermost layer: visceral peritoneum over loose connective tissue."
+   },
+   "la": "Tunica serosa",
+   "funcion": {
+    "es": "Deja que las asas resbalen unas sobre otras.",
+    "en": "Lets the loops slide over one another."
+   },
+   "rel": {
+    "es": "Falta en las caras del intestino pegadas a la pared posterior.",
+    "en": "It is missing where the bowel is attached to the posterior wall."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1; Netter, lámina 272 (PDF 307)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1; Netter, plate 272 (PDF 307)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "c_ser",
+   "g": "cc",
+   "es": "Serosa del colon",
+   "en": "Serosa of the colon",
+   "que": {
+    "es": "Capa más externa: peritoneo visceral sobre tejido conectivo laxo.",
+    "en": "Outermost layer: visceral peritoneum over loose connective tissue."
+   },
+   "la": "Tunica serosa",
+   "funcion": {
+    "es": "Deja que las asas resbalen unas sobre otras.",
+    "en": "Lets the loops slide over one another."
+   },
+   "rel": {
+    "es": "Falta en las caras del intestino pegadas a la pared posterior.",
+    "en": "It is missing where the bowel is attached to the posterior wall."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1; Netter, lámina 272 (PDF 307)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1; Netter, plate 272 (PDF 307)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "j_lon",
+   "g": "yy",
+   "es": "Músculo longitudinal del yeyuno",
+   "en": "Longitudinal muscle of the jejunum",
+   "que": {
+    "es": "Capa externa de músculo liso, con fibras a lo largo del tubo.",
+    "en": "Outer layer of smooth muscle, with fibres along the tube."
+   },
+   "la": "Stratum longitudinale",
+   "funcion": {
+    "es": "Con la capa circular, mezcla el contenido y lo hace avanzar.",
+    "en": "With the circular layer, it mixes the contents and moves them on."
+   },
+   "rel": {
+    "es": "Cubre el tubo por completo, al revés que en el colon.",
+    "en": "It covers the whole tube, unlike in the colon."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1; Netter, lámina 272 (PDF 307)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1; Netter, plate 272 (PDF 307)"
+   }
+  },
+  {
+   "id": "i_lon",
+   "g": "ii",
+   "es": "Músculo longitudinal del íleon",
+   "en": "Longitudinal muscle of the ileum",
+   "que": {
+    "es": "Capa externa de músculo liso, con fibras a lo largo del tubo.",
+    "en": "Outer layer of smooth muscle, with fibres along the tube."
+   },
+   "la": "Stratum longitudinale",
+   "funcion": {
+    "es": "Con la capa circular, mezcla el contenido y lo hace avanzar.",
+    "en": "With the circular layer, it mixes the contents and moves them on."
+   },
+   "rel": {
+    "es": "Cubre el tubo por completo, al revés que en el colon.",
+    "en": "It covers the whole tube, unlike in the colon."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1; Netter, lámina 272 (PDF 307)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1; Netter, plate 272 (PDF 307)"
+   }
+  },
+  {
+   "id": "c_lon",
+   "g": "cc",
+   "es": "Músculo longitudinal del colon",
+   "en": "Longitudinal muscle of the colon",
+   "que": {
+    "es": "Se concentra en tres cintas gruesas: las tenias.",
+    "en": "It is concentrated in three thick bands: the taeniae."
+   },
+   "la": "Stratum longitudinale; taeniae coli",
+   "funcion": {
+    "es": "Su tono frunce el colon y forma las haustras.",
+    "en": "Its tone puckers the colon and forms the haustra."
+   },
+   "rel": {
+    "es": "Entre tenia y tenia queda una capa muy fina, aquí algo engrosada.",
+    "en": "Between taeniae only a very thin layer remains, somewhat thickened here."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1; OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1; OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "j_mie",
+   "g": "yy",
+   "es": "Plexo mientérico (de Auerbach) del yeyuno",
+   "en": "Myenteric (Auerbach’s) plexus of the jejunum",
+   "que": {
+    "es": "Red de nervios y ganglios entre las dos capas de músculo.",
+    "en": "Network of nerves and ganglia between the two muscle layers."
+   },
+   "la": "Plexus myentericus",
+   "funcion": {
+    "es": "Controla el movimiento: el ritmo y la fuerza de las contracciones.",
+    "en": "Controls movement: the rhythm and force of the contractions."
+   },
+   "rel": {
+    "es": "Está entre el músculo circular y el longitudinal. La malla dibujada es de ejemplo.",
+    "en": "It lies between the circular and the longitudinal muscle. The mesh drawn is an example."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   },
+   "rev": 1
+  },
+  {
+   "id": "i_mie",
+   "g": "ii",
+   "es": "Plexo mientérico (de Auerbach) del íleon",
+   "en": "Myenteric (Auerbach’s) plexus of the ileum",
+   "que": {
+    "es": "Red de nervios y ganglios entre las dos capas de músculo.",
+    "en": "Network of nerves and ganglia between the two muscle layers."
+   },
+   "la": "Plexus myentericus",
+   "funcion": {
+    "es": "Controla el movimiento: el ritmo y la fuerza de las contracciones.",
+    "en": "Controls movement: the rhythm and force of the contractions."
+   },
+   "rel": {
+    "es": "Está entre el músculo circular y el longitudinal. La malla dibujada es de ejemplo.",
+    "en": "It lies between the circular and the longitudinal muscle. The mesh drawn is an example."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   },
+   "rev": 1
+  },
+  {
+   "id": "c_mie",
+   "g": "cc",
+   "es": "Plexo mientérico (de Auerbach) del colon",
+   "en": "Myenteric (Auerbach’s) plexus of the colon",
+   "que": {
+    "es": "Red de nervios y ganglios entre las dos capas de músculo.",
+    "en": "Network of nerves and ganglia between the two muscle layers."
+   },
+   "la": "Plexus myentericus",
+   "funcion": {
+    "es": "Controla el movimiento: el ritmo y la fuerza de las contracciones.",
+    "en": "Controls movement: the rhythm and force of the contractions."
+   },
+   "rel": {
+    "es": "Está entre el músculo circular y el longitudinal. La malla dibujada es de ejemplo.",
+    "en": "It lies between the circular and the longitudinal muscle. The mesh drawn is an example."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   },
+   "rev": 1
+  },
+  {
+   "id": "j_cir",
+   "g": "yy",
+   "es": "Músculo circular del yeyuno",
+   "en": "Circular muscle of the jejunum",
+   "que": {
+    "es": "Capa interna de músculo liso, con fibras que rodean el tubo.",
+    "en": "Inner layer of smooth muscle, with fibres around the tube."
+   },
+   "la": "Stratum circulare",
+   "funcion": {
+    "es": "Sus anillos estrechan la luz: segmentación y peristaltismo.",
+    "en": "Its rings narrow the lumen: segmentation and peristalsis."
+   },
+   "rel": {
+    "es": "Está por dentro del longitudinal.",
+    "en": "It lies inside the longitudinal layer."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "i_cir",
+   "g": "ii",
+   "es": "Músculo circular del íleon",
+   "en": "Circular muscle of the ileum",
+   "que": {
+    "es": "Capa interna de músculo liso, con fibras que rodean el tubo.",
+    "en": "Inner layer of smooth muscle, with fibres around the tube."
+   },
+   "la": "Stratum circulare",
+   "funcion": {
+    "es": "Sus anillos estrechan la luz: segmentación y peristaltismo.",
+    "en": "Its rings narrow the lumen: segmentation and peristalsis."
+   },
+   "rel": {
+    "es": "Está por dentro del longitudinal.",
+    "en": "It lies inside the longitudinal layer."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "c_cir",
+   "g": "cc",
+   "es": "Músculo circular del colon",
+   "en": "Circular muscle of the colon",
+   "que": {
+    "es": "Capa interna de músculo liso, con fibras que rodean el tubo.",
+    "en": "Inner layer of smooth muscle, with fibres around the tube."
+   },
+   "la": "Stratum circulare",
+   "funcion": {
+    "es": "Sus anillos estrechan la luz: segmentación y peristaltismo.",
+    "en": "Its rings narrow the lumen: segmentation and peristalsis."
+   },
+   "rel": {
+    "es": "Los vasos rectos lo atraviesan para llegar a la mucosa.",
+    "en": "The straight vessels pierce it to reach the mucosa."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "j_sup",
+   "g": "yy",
+   "es": "Plexo submucoso (de Meissner) del yeyuno",
+   "en": "Submucosal (Meissner’s) plexus of the jejunum",
+   "que": {
+    "es": "Red de nervios de la submucosa.",
+    "en": "Nerve network of the submucosa."
+   },
+   "la": "Plexus submucosus",
+   "funcion": {
+    "es": "Regula las secreciones y responde a la presencia de alimento.",
+    "en": "Regulates secretions and responds to the presence of food."
+   },
+   "rel": {
+    "es": "Aquí se dibuja en el borde externo de la submucosa.",
+    "en": "Drawn here at the outer edge of the submucosa."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   },
+   "rev": 1
+  },
+  {
+   "id": "i_sup",
+   "g": "ii",
+   "es": "Plexo submucoso (de Meissner) del íleon",
+   "en": "Submucosal (Meissner’s) plexus of the ileum",
+   "que": {
+    "es": "Red de nervios de la submucosa.",
+    "en": "Nerve network of the submucosa."
+   },
+   "la": "Plexus submucosus",
+   "funcion": {
+    "es": "Regula las secreciones y responde a la presencia de alimento.",
+    "en": "Regulates secretions and responds to the presence of food."
+   },
+   "rel": {
+    "es": "Aquí se dibuja en el borde externo de la submucosa.",
+    "en": "Drawn here at the outer edge of the submucosa."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   },
+   "rev": 1
+  },
+  {
+   "id": "c_sup",
+   "g": "cc",
+   "es": "Plexo submucoso (de Meissner) del colon",
+   "en": "Submucosal (Meissner’s) plexus of the colon",
+   "que": {
+    "es": "Red de nervios de la submucosa.",
+    "en": "Nerve network of the submucosa."
+   },
+   "la": "Plexus submucosus",
+   "funcion": {
+    "es": "Regula las secreciones y responde a la presencia de alimento.",
+    "en": "Regulates secretions and responds to the presence of food."
+   },
+   "rel": {
+    "es": "Aquí se dibuja en el borde externo de la submucosa.",
+    "en": "Drawn here at the outer edge of the submucosa."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   },
+   "rev": 1
+  },
+  {
+   "id": "j_sub",
+   "g": "yy",
+   "es": "Submucosa del yeyuno",
+   "en": "Submucosa of the jejunum",
+   "que": {
+    "es": "Tejido conectivo laxo que forma también el eje de cada pliegue circular.",
+    "en": "Loose connective tissue that also forms the core of each circular fold."
+   },
+   "la": "Tela submucosa",
+   "funcion": {
+    "es": "Lleva los vasos y une la mucosa al músculo.",
+    "en": "Carries the vessels and joins the mucosa to the muscle."
+   },
+   "rel": {
+    "es": "Queda entre la muscular de la mucosa y el músculo circular.",
+    "en": "It lies between the muscularis mucosae and the circular muscle."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "i_sub",
+   "g": "ii",
+   "es": "Submucosa del íleon",
+   "en": "Submucosa of the ileum",
+   "que": {
+    "es": "Tejido conectivo laxo con vasos, linfáticos y nervios.",
+    "en": "Loose connective tissue with vessels, lymphatics and nerves."
+   },
+   "la": "Tela submucosa",
+   "funcion": {
+    "es": "Lleva los vasos y une la mucosa al músculo.",
+    "en": "Carries the vessels and joins the mucosa to the muscle."
+   },
+   "rel": {
+    "es": "Queda entre la muscular de la mucosa y el músculo circular.",
+    "en": "It lies between the muscularis mucosae and the circular muscle."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "c_sub",
+   "g": "cc",
+   "es": "Submucosa del colon",
+   "en": "Submucosa of the colon",
+   "que": {
+    "es": "Tejido conectivo laxo con vasos, linfáticos y nervios.",
+    "en": "Loose connective tissue with vessels, lymphatics and nerves."
+   },
+   "la": "Tela submucosa",
+   "funcion": {
+    "es": "Lleva los vasos y une la mucosa al músculo.",
+    "en": "Carries the vessels and joins the mucosa to the muscle."
+   },
+   "rel": {
+    "es": "Queda entre la muscular de la mucosa y el músculo circular.",
+    "en": "It lies between the muscularis mucosae and the circular muscle."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "j_mmu",
+   "g": "yy",
+   "es": "Muscular de la mucosa del yeyuno",
+   "en": "Muscularis mucosae of the jejunum",
+   "que": {
+    "es": "Lámina fina de músculo liso, propia de la mucosa.",
+    "en": "Thin sheet of smooth muscle belonging to the mucosa."
+   },
+   "la": "Lamina muscularis mucosae",
+   "funcion": {
+    "es": "Su tensión mantiene la mucosa plegada.",
+    "en": "Its tension keeps the mucosa folded."
+   },
+   "rel": {
+    "es": "No es el músculo que empuja el contenido: ese es más externo.",
+    "en": "It is not the muscle that propels the contents; that one lies further out."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "i_mmu",
+   "g": "ii",
+   "es": "Muscular de la mucosa del íleon",
+   "en": "Muscularis mucosae of the ileum",
+   "que": {
+    "es": "Lámina fina de músculo liso, propia de la mucosa.",
+    "en": "Thin sheet of smooth muscle belonging to the mucosa."
+   },
+   "la": "Lamina muscularis mucosae",
+   "funcion": {
+    "es": "Su tensión mantiene la mucosa plegada.",
+    "en": "Its tension keeps the mucosa folded."
+   },
+   "rel": {
+    "es": "No es el músculo que empuja el contenido: ese es más externo.",
+    "en": "It is not the muscle that propels the contents; that one lies further out."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "c_mmu",
+   "g": "cc",
+   "es": "Muscular de la mucosa del colon",
+   "en": "Muscularis mucosae of the colon",
+   "que": {
+    "es": "Lámina fina de músculo liso, propia de la mucosa.",
+    "en": "Thin sheet of smooth muscle belonging to the mucosa."
+   },
+   "la": "Lamina muscularis mucosae",
+   "funcion": {
+    "es": "Su tensión mantiene la mucosa plegada.",
+    "en": "Its tension keeps the mucosa folded."
+   },
+   "rel": {
+    "es": "No es el músculo que empuja el contenido: ese es más externo.",
+    "en": "It is not the muscle that propels the contents; that one lies further out."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "j_muc",
+   "g": "yy",
+   "es": "Mucosa del yeyuno",
+   "en": "Mucosa of the jejunum",
+   "que": {
+    "es": "Capa interna, con pliegues circulares altos y vellosidades largas.",
+    "en": "Inner layer, with tall circular folds and long villi."
+   },
+   "la": "Tunica mucosa; plicae circulares",
+   "funcion": {
+    "es": "Pliegues, vellosidades y microvellosidades multiplican la superficie para absorber.",
+    "en": "Folds, villi and microvilli multiply the absorbing surface."
+   },
+   "rel": {
+    "es": "Los pliegues son permanentes: no se borran al llenarse el intestino.",
+    "en": "The folds are permanent: they do not flatten when the bowel fills."
+   },
+   "clinica": {
+    "es": "En la enfermedad celíaca las vellosidades se atrofian y las criptas crecen.",
+    "en": "In coeliac disease the villi atrophy and the crypts grow."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 633; OpenStax, Anatomy and Physiology 2e, 23.5; Raiteri et al., World J Gastroenterol 2022 (PMC8793016)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 633; OpenStax, Anatomy and Physiology 2e, 23.5; Raiteri et al., World J Gastroenterol 2022 (PMC8793016)"
+   }
+  },
+  {
+   "id": "i_muc",
+   "g": "ii",
+   "es": "Mucosa del íleon",
+   "en": "Mucosa of the ileum",
+   "que": {
+    "es": "Pliegues más bajos y escasos que en el yeyuno, con vellosidades.",
+    "en": "Lower and fewer folds than in the jejunum, with villi."
+   },
+   "la": "Tunica mucosa",
+   "funcion": {
+    "es": "Absorbe la vitamina B12 y las sales biliares en su último tramo.",
+    "en": "Absorbs vitamin B12 and bile salts in its last stretch."
+   },
+   "rel": {
+    "es": "Sobre las placas de Peyer casi no hay vellosidades.",
+    "en": "There are hardly any villi over the Peyer’s patches."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 314 (PDF 340); OpenStax, Anatomy and Physiology 2e, 23.7; Netter, lámina 272 (PDF 307)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 314 (PDF 340); OpenStax, Anatomy and Physiology 2e, 23.7; Netter, plate 272 (PDF 307)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "i_pey",
+   "g": "ii",
+   "es": "Placa de Peyer",
+   "en": "Peyer’s patch",
+   "que": {
+    "es": "Grupo de folículos linfoides de la pared del íleon.",
+    "en": "Group of lymphoid follicles in the wall of the ileum."
+   },
+   "la": "Noduli lymphoidei aggregati",
+   "funcion": {
+    "es": "Vigila las bacterias de la luz e impide que pasen a la sangre.",
+    "en": "Watches luminal bacteria and keeps them out of the blood."
+   },
+   "rel": {
+    "es": "Son propias del íleon; no aparecen en el intestino grueso.",
+    "en": "They are typical of the ileum and absent from the large bowel."
+   },
+   "clinica": {
+    "es": "Se notan más en los jóvenes y se borran con la edad.",
+    "en": "Most prominent in the young, they fade with age."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 633; OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 633; OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "c_muc",
+   "g": "cc",
+   "es": "Mucosa del colon",
+   "en": "Mucosa of the colon",
+   "que": {
+    "es": "Sin vellosidades ni pliegues circulares: solo los orificios de las criptas.",
+    "en": "No villi or circular folds: only the openings of the crypts."
+   },
+   "la": "Tunica mucosa",
+   "funcion": {
+    "es": "Absorbe agua y sales, y fabrica moco con sus muchas células caliciformes.",
+    "en": "Absorbs water and salts and makes mucus with its many goblet cells."
+   },
+   "rel": {
+    "es": "Entre haustra y haustra la pared forma pliegues semilunares.",
+    "en": "Between haustra the wall forms semilunar folds."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 633; OpenStax, Anatomy and Physiology 2e, 23.5; Netter, lámina 276 (PDF 311)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 633; OpenStax, Anatomy and Physiology 2e, 23.5; Netter, plate 276 (PDF 311)"
+   }
+  },
+  {
+   "id": "v_ent",
+   "g": "ep",
+   "es": "Enterocitos",
+   "en": "Enterocytes",
+   "que": {
+    "es": "Células cilíndricas que forman casi todo el epitelio.",
+    "en": "Columnar cells that make up most of the epithelium."
+   },
+   "la": "Enterocyti",
+   "funcion": {
+    "es": "Terminan la digestión y absorben los nutrientes.",
+    "en": "They finish digestion and absorb nutrients."
+   },
+   "rel": {
+    "es": "Se unen entre sí con uniones estrechas: casi todo pasa a través de ellas, no entre ellas.",
+    "en": "Tight junctions join them, so almost everything goes through them, not between them."
+   },
+   "clinica": {
+    "es": "En la enfermedad celíaca el gluten desencadena una reacción inmunitaria que daña este epitelio.",
+    "en": "In coeliac disease gluten triggers an immune reaction that damages this epithelium."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5; OpenStax, Anatomy and Physiology 2e, 23.7; Raiteri et al., World J Gastroenterol 2022 (PMC8793016)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5; OpenStax, Anatomy and Physiology 2e, 23.7; Raiteri et al., World J Gastroenterol 2022 (PMC8793016)"
+   }
+  },
+  {
+   "id": "v_cep",
+   "g": "ep",
+   "es": "Borde en cepillo",
+   "en": "Brush border",
+   "que": {
+    "es": "Tapiz de microvellosidades, de 1 µm de alto, sobre cada enterocito.",
+    "en": "Carpet of microvilli, 1 µm tall, on each enterocyte."
+   },
+   "la": "Limbus penicillatus",
+   "funcion": {
+    "es": "Lleva fijas las enzimas que acaban de digerir azúcares y proteínas.",
+    "en": "Carries the enzymes that finish digesting sugars and proteins."
+   },
+   "rel": {
+    "es": "Aquí se ve como una lámina; a la derecha, una célula ampliada muestra las microvellosidades.",
+    "en": "Shown here as a sheet; the enlarged cell on the right shows the microvilli."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "v_cal",
+   "g": "ep",
+   "es": "Células caliciformes",
+   "en": "Goblet cells",
+   "que": {
+    "es": "Células que acumulan y sueltan moco.",
+    "en": "Cells that store and release mucus."
+   },
+   "la": "Exocrinocyti caliciformes",
+   "funcion": {
+    "es": "El moco lubrica y protege la superficie.",
+    "en": "Mucus lubricates and protects the surface."
+   },
+   "rel": {
+    "es": "Están entre los enterocitos y en las criptas; son más abundantes en el colon.",
+    "en": "They sit among enterocytes and in the crypts, and are more abundant in the colon."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "v_end",
+   "g": "ep",
+   "es": "Células enteroendocrinas",
+   "en": "Enteroendocrine cells",
+   "que": {
+    "es": "Células sueltas que fabrican hormonas.",
+    "en": "Scattered cells that make hormones."
+   },
+   "la": "Endocrinocyti gastroenteropancreatici",
+   "funcion": {
+    "es": "Entre otras: secretina, colecistocinina y GIP.",
+    "en": "Among others: secretin, cholecystokinin and GIP."
+   },
+   "rel": {
+    "es": "La mayoría está en las criptas.",
+    "en": "Most lie in the crypts."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "v_cel",
+   "g": "cri",
+   "es": "Células de la cripta",
+   "en": "Crypt cells",
+   "que": {
+    "es": "Células que tapizan la cripta de Lieberkühn y suben hacia la vellosidad.",
+    "en": "Cells lining the crypt of Lieberkühn, on their way up to the villus."
+   },
+   "la": "Glandulae intestinales",
+   "funcion": {
+    "es": "Secretan jugo intestinal: agua y moco.",
+    "en": "They secrete intestinal juice: water and mucus."
+   },
+   "rel": {
+    "es": "La cripta se hunde entre las vellosidades hasta la muscular de la mucosa.",
+    "en": "The crypt sinks between the villi down to the muscularis mucosae."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "v_mad",
+   "g": "cri",
+   "es": "Células madre",
+   "en": "Stem cells",
+   "que": {
+    "es": "Células delgadas del fondo de la cripta, entre las de Paneth.",
+    "en": "Slender cells at the base of the crypt, between the Paneth cells."
+   },
+   "la": "Cellulae praecursoriae",
+   "funcion": {
+    "es": "Al dividirse renuevan todo el epitelio.",
+    "en": "Their division renews the whole epithelium."
+   },
+   "rel": {
+    "es": "Las de Paneth les dan señales para mantenerse.",
+    "en": "Paneth cells give them the signals they need."
+   },
+   "clinica": {
+    "es": "Las células del epitelio duran alrededor de una semana.",
+    "en": "Epithelial cells last about a week."
+   },
+   "cita": {
+    "es": "Cray et al., Cell Mol Gastroenterol Hepatol 2021;12:1239-50 (PMC8446800); OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "Cray et al., Cell Mol Gastroenterol Hepatol 2021;12:1239-50 (PMC8446800); OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "v_pan",
+   "g": "cri",
+   "es": "Células de Paneth",
+   "en": "Paneth cells",
+   "que": {
+    "es": "Células del fondo de la cripta, llenas de gránulos.",
+    "en": "Cells at the base of the crypt, full of granules."
+   },
+   "la": "Exocrinocyti cum granulis acidophilis",
+   "funcion": {
+    "es": "Sueltan lisozima, que mata bacterias, y sostienen a las células madre.",
+    "en": "They release lysozyme, which kills bacteria, and support the stem cells."
+   },
+   "rel": {
+    "es": "Viven mucho y no suben por la cripta.",
+    "en": "They are long-lived and do not migrate up the crypt."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5; Cray et al., Cell Mol Gastroenterol Hepatol 2021;12:1239-50 (PMC8446800)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5; Cray et al., Cell Mol Gastroenterol Hepatol 2021;12:1239-50 (PMC8446800)"
+   }
+  },
+  {
+   "id": "v_nuc",
+   "g": "ep",
+   "es": "Núcleos",
+   "en": "Nuclei",
+   "que": {
+    "es": "Núcleos de las células del epitelio, cerca de la base.",
+    "en": "Nuclei of the epithelial cells, near the base."
+   },
+   "la": "Nuclei",
+   "funcion": {
+    "es": "Guardan el ADN de cada célula.",
+    "en": "They hold each cell’s DNA."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   },
+   "rev": 1
+  },
+  {
+   "id": "v_lam",
+   "g": "con",
+   "es": "Lámina propia",
+   "en": "Lamina propria",
+   "que": {
+    "es": "Tejido conectivo que forma el eje de la vellosidad y rodea las criptas.",
+    "en": "Connective tissue forming the core of the villus and surrounding the crypts."
+   },
+   "la": "Lamina propria mucosae",
+   "funcion": {
+    "es": "Sostiene el epitelio y contiene los vasos y las células de defensa.",
+    "en": "Supports the epithelium and holds the vessels and defence cells."
+   },
+   "rel": {
+    "es": "Queda entre el epitelio y la muscular de la mucosa.",
+    "en": "It lies between the epithelium and the muscularis mucosae."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "v_mmu",
+   "g": "con",
+   "es": "Muscular de la mucosa",
+   "en": "Muscularis mucosae",
+   "que": {
+    "es": "Lámina fina de músculo liso bajo las criptas.",
+    "en": "Thin sheet of smooth muscle below the crypts."
+   },
+   "la": "Lamina muscularis mucosae",
+   "funcion": {
+    "es": "Su tensión pliega la mucosa.",
+    "en": "Its tension folds the mucosa."
+   },
+   "rel": {
+    "es": "Separa la mucosa de la submucosa.",
+    "en": "It separates the mucosa from the submucosa."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "v_sub",
+   "g": "con",
+   "es": "Submucosa",
+   "en": "Submucosa",
+   "que": {
+    "es": "Tejido conectivo laxo con vasos más grandes.",
+    "en": "Loose connective tissue with larger vessels."
+   },
+   "la": "Tela submucosa",
+   "funcion": {
+    "es": "De ella suben los vasos de cada vellosidad.",
+    "en": "The vessels of each villus rise from it."
+   },
+   "rel": {
+    "es": "Debajo está el músculo circular.",
+    "en": "The circular muscle lies below."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "v_art",
+   "g": "vas3",
+   "es": "Arteriola",
+   "en": "Arteriole",
+   "que": {
+    "es": "Vaso que sube con sangre oxigenada.",
+    "en": "Vessel bringing up oxygenated blood."
+   },
+   "la": "Arteriola",
+   "funcion": {
+    "es": "Alimenta la red capilar de la vellosidad.",
+    "en": "Feeds the capillary network of the villus."
+   },
+   "rel": {
+    "es": "Cada vellosidad tiene una arteriola y una vénula.",
+    "en": "Each villus has one arteriole and one venule."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "v_cap",
+   "g": "vas3",
+   "es": "Red capilar",
+   "en": "Capillary network",
+   "que": {
+    "es": "Capilares justo debajo del epitelio.",
+    "en": "Capillaries just beneath the epithelium."
+   },
+   "la": "Rete capillare",
+   "funcion": {
+    "es": "Recogen azúcares, aminoácidos y ácidos grasos de cadena corta.",
+    "en": "They pick up sugars, amino acids and short-chain fatty acids."
+   },
+   "rel": {
+    "es": "Desembocan en la vénula, camino de la vena porta.",
+    "en": "They drain into the venule, on the way to the portal vein."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5; OpenStax, Anatomy and Physiology 2e, 23.7",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5; OpenStax, Anatomy and Physiology 2e, 23.7"
+   }
+  },
+  {
+   "id": "v_ven",
+   "g": "vas3",
+   "es": "Vénula",
+   "en": "Venule",
+   "que": {
+    "es": "Vaso que baja con la sangre cargada de nutrientes.",
+    "en": "Vessel carrying down the nutrient-laden blood."
+   },
+   "la": "Venula",
+   "funcion": {
+    "es": "Lleva lo absorbido hacia la vena porta y el hígado.",
+    "en": "Takes what was absorbed towards the portal vein and the liver."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.7",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.7"
+   }
+  },
+  {
+   "id": "v_qui",
+   "g": "vas3",
+   "es": "Quilífero central",
+   "en": "Central lacteal",
+   "que": {
+    "es": "Capilar linfático de extremo ciego en el centro de la vellosidad.",
+    "en": "Blind-ended lymph capillary at the centre of the villus."
+   },
+   "la": "Vas lymphaticum centrale",
+   "funcion": {
+    "es": "Recoge las grasas en forma de quilomicrones, demasiado grandes para los capilares.",
+    "en": "Collects fats as chylomicrons, too large for the blood capillaries."
+   },
+   "rel": {
+    "es": "Su linfa llega a la sangre por el conducto torácico, sin pasar antes por el hígado.",
+    "en": "Its lymph reaches the blood through the thoracic duct, bypassing the liver."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.7",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.7"
+   }
+  },
+  {
+   "id": "e_cel",
+   "g": "amp",
+   "es": "Enterocito ampliado: citoplasma",
+   "en": "Enlarged enterocyte: cytoplasm",
+   "que": {
+    "es": "Una sola célula, ampliada para ver su interior.",
+    "en": "A single cell, enlarged to show its inside."
+   },
+   "la": "Enterocytus",
+   "funcion": {
+    "es": "Capta nutrientes por arriba y los suelta por abajo.",
+    "en": "Takes up nutrients at the top and releases them at the bottom."
+   },
+   "rel": {
+    "es": "La base mira a los capilares.",
+    "en": "Its base faces the capillaries."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.7",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.7"
+   },
+   "rev": 1
+  },
+  {
+   "id": "e_mv",
+   "g": "amp",
+   "es": "Microvellosidades",
+   "en": "Microvilli",
+   "que": {
+    "es": "Dedos de membrana de 1 µm de alto. Aquí hay 80; una célula real tiene muchos más.",
+    "en": "Membrane fingers 1 µm tall. Here there are 80; a real cell has far more."
+   },
+   "la": "Microvilli",
+   "funcion": {
+    "es": "Multiplican la superficie de absorción.",
+    "en": "They multiply the absorbing surface."
+   },
+   "rel": {
+    "es": "Hay unos 200 millones por milímetro cuadrado.",
+    "en": "There are about 200 million per square millimetre."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   },
+   "rev": 1
+  },
+  {
+   "id": "e_nuc",
+   "g": "amp",
+   "es": "Núcleo del enterocito",
+   "en": "Nucleus of the enterocyte",
+   "que": {
+    "es": "Ovalado y situado cerca de la base.",
+    "en": "Oval, near the base."
+   },
+   "la": "Nucleus",
+   "funcion": {
+    "es": "Contiene el ADN.",
+    "en": "Contains the DNA."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   },
+   "rev": 1
+  },
+  {
+   "id": "e_mit",
+   "g": "amp",
+   "es": "Mitocondrias",
+   "en": "Mitochondria",
+   "que": {
+    "es": "Orgánulos que producen ATP.",
+    "en": "Organelles that make ATP."
+   },
+   "la": "Mitochondria",
+   "funcion": {
+    "es": "Dan la energía para el transporte activo de nutrientes.",
+    "en": "They power the active transport of nutrients."
+   },
+   "rel": {
+    "es": "Su número y su sitio son esquemáticos.",
+    "en": "Their number and position are schematic."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.7",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.7"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_col",
+   "g": "epc",
+   "es": "Colonocitos",
+   "en": "Colonocytes",
+   "que": {
+    "es": "Células absorbentes del epitelio del colon.",
+    "en": "Absorptive cells of the colonic epithelium."
+   },
+   "la": "Colonocyti",
+   "funcion": {
+    "es": "Absorben agua, sales y los ácidos grasos que fabrican las bacterias.",
+    "en": "They absorb water, salts and the fatty acids made by bacteria."
+   },
+   "rel": {
+    "es": "No forman vellosidades.",
+    "en": "They do not form villi."
+   },
+   "clinica": {
+    "es": "El butirato cubre al menos el 70 % de su energía.",
+    "en": "Butyrate covers at least 70 % of their energy."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5; McNabney y Henagan, Nutrients 2017;9(12) (PMC5748798)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5; McNabney & Henagan, Nutrients 2017;9(12) (PMC5748798)"
+   }
+  },
+  {
+   "id": "b_cal",
+   "g": "epc",
+   "es": "Células caliciformes del colon",
+   "en": "Goblet cells of the colon",
+   "que": {
+    "es": "Células que fabrican el moco, muy abundantes en las criptas.",
+    "en": "Mucus-making cells, very abundant in the crypts."
+   },
+   "la": "Exocrinocyti caliciformes",
+   "funcion": {
+    "es": "Mantienen las dos capas de moco.",
+    "en": "They maintain both mucus layers."
+   },
+   "rel": {
+    "es": "Sus moléculas de mucina (MUC2) forman un gel.",
+    "en": "Their mucin molecules (MUC2) form a gel."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5; Johansson et al., PNAS 2008;105:15064-69 (resumen)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5; Johansson et al., PNAS 2008;105:15064-69 (abstract)"
+   }
+  },
+  {
+   "id": "b_mad",
+   "g": "epc",
+   "es": "Células madre del colon",
+   "en": "Stem cells of the colon",
+   "que": {
+    "es": "Están en el fondo de la cripta.",
+    "en": "They sit at the base of the crypt."
+   },
+   "la": "Cellulae praecursoriae",
+   "funcion": {
+    "es": "Renuevan el epitelio.",
+    "en": "They renew the epithelium."
+   },
+   "rel": {
+    "es": "En el colon normal no se dibujan células de Paneth.",
+    "en": "No Paneth cells are drawn in the normal colon."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1; OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1; OpenStax, Anatomy and Physiology 2e, 23.5"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_nuc",
+   "g": "epc",
+   "es": "Núcleos de los colonocitos",
+   "en": "Nuclei of the colonocytes",
+   "que": {
+    "es": "Núcleos cerca de la base de cada célula.",
+    "en": "Nuclei near the base of each cell."
+   },
+   "la": "Nuclei",
+   "funcion": {
+    "es": "Guardan el ADN.",
+    "en": "They hold the DNA."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_lam",
+   "g": "epc",
+   "es": "Lámina propia del colon",
+   "en": "Lamina propria of the colon",
+   "que": {
+    "es": "Tejido conectivo que rodea las criptas.",
+    "en": "Connective tissue around the crypts."
+   },
+   "la": "Lamina propria mucosae",
+   "funcion": {
+    "es": "Aloja vasos y células de defensa.",
+    "en": "Holds vessels and defence cells."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
+   }
+  },
+  {
+   "id": "b_cap",
+   "g": "epc",
+   "es": "Capilares del colon",
+   "en": "Capillaries of the colon",
+   "que": {
+    "es": "Vasos bajo el epitelio.",
+    "en": "Vessels beneath the epithelium."
+   },
+   "la": "Vasa capillaria",
+   "funcion": {
+    "es": "Recogen el agua, las sales y los ácidos grasos absorbidos.",
+    "en": "They collect the absorbed water, salts and fatty acids."
+   },
+   "rel": {
+    "es": "Su recorrido es de ejemplo.",
+    "en": "Their course is an example."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.7",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.7"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_moi",
+   "g": "moco",
+   "es": "Moco: capa interna",
+   "en": "Mucus: inner layer",
+   "que": {
+    "es": "Gel compacto, pegado al epitelio.",
+    "en": "Compact gel attached to the epithelium."
+   },
+   "la": "Mucus",
+   "funcion": {
+    "es": "Mantiene a las bacterias lejos de las células: casi no las hay aquí.",
+    "en": "Keeps bacteria away from the cells: there are hardly any here."
+   },
+   "rel": {
+    "es": "El dato procede sobre todo de estudios en ratón.",
+    "en": "The evidence comes mostly from mouse studies."
+   },
+   "clinica": {
+    "es": "Si esta barrera falla, las bacterias llegan al epitelio y lo inflaman.",
+    "en": "If this barrier fails, bacteria reach the epithelium and inflame it."
+   },
+   "cita": {
+    "es": "Johansson et al., PNAS 2008;105:15064-69 (resumen)",
+    "en": "Johansson et al., PNAS 2008;105:15064-69 (abstract)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_moe",
+   "g": "moco",
+   "es": "Moco: capa externa",
+   "en": "Mucus: outer layer",
+   "que": {
+    "es": "Moco más suelto y móvil, sin límite nítido con la luz.",
+    "en": "Looser, mobile mucus with no sharp border with the lumen."
+   },
+   "la": "Mucus",
+   "funcion": {
+    "es": "Es el hábitat de muchas bacterias.",
+    "en": "It is home to many bacteria."
+   },
+   "rel": {
+    "es": "Procede de la capa interna, que se suelta y se expande.",
+    "en": "It derives from the inner layer as it loosens and expands."
+   },
+   "cita": {
+    "es": "Johansson et al., PNAS 2008;105:15064-69 (resumen)",
+    "en": "Johansson et al., PNAS 2008;105:15064-69 (abstract)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_fib",
+   "g": "luz",
+   "es": "Fibra vegetal",
+   "en": "Dietary fibre",
+   "que": {
+    "es": "Resto de alimento que el delgado no puede digerir.",
+    "en": "Food residue the small bowel cannot digest."
+   },
+   "funcion": {
+    "es": "Las bacterias la fermentan y producen ácidos grasos de cadena corta y gases.",
+    "en": "Bacteria ferment it into short-chain fatty acids and gases."
+   },
+   "rel": {
+    "es": "Forma de ejemplo.",
+    "en": "Example shape."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5; McNabney y Henagan, Nutrients 2017;9(12) (PMC5748798)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5; McNabney & Henagan, Nutrients 2017;9(12) (PMC5748798)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_bact",
+   "g": "bac",
+   "es": "Bacteroides y Prevotella",
+   "en": "Bacteroides and Prevotella",
+   "que": {
+    "es": "Bacilos del filo Bacteroidetes.",
+    "en": "Rods of the phylum Bacteroidetes."
+   },
+   "la": "Bacteroidetes (Bacteroidota)",
+   "funcion": {
+    "es": "Con los Firmicutes suman alrededor del 90 % de la microbiota.",
+    "en": "With the Firmicutes they make up about 90 % of the microbiota."
+   },
+   "rel": {
+    "es": "Prevotella abunda más con dietas ricas en fibra vegetal.",
+    "en": "Prevotella is more abundant with diets rich in plant fibre."
+   },
+   "cita": {
+    "es": "Rinninella et al., Microorganisms 2019;7:14 (PMC6351938)",
+    "en": "Rinninella et al., Microorganisms 2019;7:14 (PMC6351938)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_fae",
+   "g": "bac",
+   "es": "Faecalibacterium y Roseburia",
+   "en": "Faecalibacterium and Roseburia",
+   "que": {
+    "es": "Bacilos del filo Firmicutes.",
+    "en": "Rods of the phylum Firmicutes."
+   },
+   "la": "Firmicutes (Bacillota)",
+   "funcion": {
+    "es": "Fermentan la fibra y producen butirato.",
+    "en": "They ferment fibre and make butyrate."
+   },
+   "rel": {
+    "es": "F. prausnitzii y E. rectale/Roseburia son el 5-10 % de las bacterias de las heces en adultos sanos.",
+    "en": "F. prausnitzii and E. rectale/Roseburia are 5-10 % of faecal bacteria in healthy adults."
+   },
+   "clinica": {
+    "es": "Están reducidas en la colitis ulcerosa.",
+    "en": "They are reduced in ulcerative colitis."
+   },
+   "cita": {
+    "es": "McNabney y Henagan, Nutrients 2017;9(12) (PMC5748798); Rinninella et al., Microorganisms 2019;7:14 (PMC6351938)",
+    "en": "McNabney & Henagan, Nutrients 2017;9(12) (PMC5748798); Rinninella et al., Microorganisms 2019;7:14 (PMC6351938)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_bif",
+   "g": "bac",
+   "es": "Bifidobacterias",
+   "en": "Bifidobacteria",
+   "que": {
+    "es": "Bacterias alargadas, a menudo ramificadas en Y.",
+    "en": "Elongated bacteria, often branched like a Y."
+   },
+   "la": "Actinobacteria (Actinomycetota)",
+   "funcion": {
+    "es": "Fermentan azúcares; son muy abundantes en los lactantes amamantados.",
+    "en": "They ferment sugars and are very abundant in breastfed infants."
+   },
+   "rel": {
+    "es": "Su filo es minoritario en el adulto.",
+    "en": "Their phylum is a minority in adults."
+   },
+   "cita": {
+    "es": "Rinninella et al., Microorganisms 2019;7:14 (PMC6351938); OpenStax, Microbiology, 4.4",
+    "en": "Rinninella et al., Microorganisms 2019;7:14 (PMC6351938); OpenStax, Microbiology, 4.4"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_coc",
+   "g": "bac",
+   "es": "Enterococos",
+   "en": "Enterococci",
+   "que": {
+    "es": "Cocos que forman pares y cadenas.",
+    "en": "Cocci forming pairs and chains."
+   },
+   "la": "Firmicutes (Bacillota)",
+   "funcion": {
+    "es": "Comensales; pueden causar infecciones si salen del intestino.",
+    "en": "Commensals; they can cause infection outside the bowel."
+   },
+   "rel": {
+    "es": "También son Firmicutes.",
+    "en": "They are Firmicutes too."
+   },
+   "cita": {
+    "es": "OpenStax, Microbiology, 4.4; Rinninella et al., Microorganisms 2019;7:14 (PMC6351938)",
+    "en": "OpenStax, Microbiology, 4.4; Rinninella et al., Microorganisms 2019;7:14 (PMC6351938)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_ent",
+   "g": "bac",
+   "es": "Escherichia coli",
+   "en": "Escherichia coli",
+   "que": {
+    "es": "Bacilo gramnegativo con flagelos.",
+    "en": "Gram-negative rod with flagella."
+   },
+   "la": "Proteobacteria (Pseudomonadota)",
+   "funcion": {
+    "es": "Minoritaria en el colon sano.",
+    "en": "A minority in the healthy colon."
+   },
+   "rel": {
+    "es": "Pertenece a las enterobacterias.",
+    "en": "It belongs to the Enterobacteriaceae."
+   },
+   "clinica": {
+    "es": "Las enterobacterias aumentan en varias enfermedades intestinales.",
+    "en": "Enterobacteriaceae rise in several bowel conditions."
+   },
+   "cita": {
+    "es": "OpenStax, Microbiology, 24.3; Rinninella et al., Microorganisms 2019;7:14 (PMC6351938)",
+    "en": "OpenStax, Microbiology, 24.3; Rinninella et al., Microorganisms 2019;7:14 (PMC6351938)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_akk",
+   "g": "bac",
+   "es": "Akkermansia",
+   "en": "Akkermansia",
+   "que": {
+    "es": "Bacteria ovalada que vive en el moco.",
+    "en": "Oval bacterium living in the mucus."
+   },
+   "la": "Verrucomicrobia (Verrucomicrobiota)",
+   "funcion": {
+    "es": "Se alimenta de mucina.",
+    "en": "It feeds on mucin."
+   },
+   "rel": {
+    "es": "Se coloca aquí en la capa externa.",
+    "en": "Placed here in the outer layer."
+   },
+   "cita": {
+    "es": "Rinninella et al., Microorganisms 2019;7:14 (PMC6351938)",
+    "en": "Rinninella et al., Microorganisms 2019;7:14 (PMC6351938)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_fil",
+   "g": "bac",
+   "es": "Bacterias filamentosas",
+   "en": "Filamentous bacteria",
+   "que": {
+    "es": "Cadenas largas de células: una de las formas que adoptan las bacterias.",
+    "en": "Long chains of cells: one of the shapes bacteria take."
+   },
+   "funcion": {
+    "es": "Representan la forma, no una especie concreta.",
+    "en": "They show the shape, not a given species."
+   },
+   "cita": {
+    "es": "OpenStax, Microbiology, 4.4",
+    "en": "OpenStax, Microbiology, 4.4"
+   },
+   "rev": 1
+  },
+  {
+   "id": "b_clo",
+   "g": "bac",
+   "es": "Clostridioides difficile",
+   "en": "Clostridioides difficile",
+   "que": {
+    "es": "Bacilo grampositivo que forma esporas (el extremo abultado).",
+    "en": "Gram-positive, spore-forming rod (the swollen end)."
+   },
+   "la": "Clostridioides difficile",
+   "funcion": {
+    "es": "En una microbiota sana puede estar sin causar daño.",
+    "en": "In a healthy microbiota it can be present without causing harm."
+   },
+   "rel": {
+    "es": "Sus esporas resisten mucho tiempo en el ambiente.",
+    "en": "Its spores survive for long in the environment."
+   },
+   "clinica": {
+    "es": "Tras antibióticos puede crecer y soltar toxinas: diarrea y colitis seudomembranosa.",
+    "en": "After antibiotics it can overgrow and release toxins: diarrhoea and pseudomembranous colitis."
+   },
+   "cita": {
+    "es": "OpenStax, Microbiology, 24.3",
+    "en": "OpenStax, Microbiology, 24.3"
+   }
   }
  ]
 }
