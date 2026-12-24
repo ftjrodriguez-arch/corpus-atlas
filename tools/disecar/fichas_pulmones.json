@@ -166,14 +166,14 @@
 "en": "Holds pulmonary artery, two veins, bronchus, bronchial vessels, nerves and lymphatics."
 },
 "rel": {
-"es": "Arteria arriba, venas abajo y bronquio detrás; el vago pasa por detrás y el frénico por delante.",
-"en": "Artery above, veins below, bronchus behind; vagus behind and phrenic nerve in front."
+"es": "En general, la arteria queda arriba, las venas abajo y el bronquio algo detrás; el vago pasa por detrás y el frénico por delante.",
+"en": "As a rule the artery is above, the veins below and the bronchus slightly behind; vagus behind and phrenic nerve in front."
 },
 "clinica": {
-"es": "El bronquio lobar superior derecho se separa ya en el pedículo.",
-"en": "The right upper lobar bronchus branches off already in the root."
+"es": "El bronquio lobar superior derecho se separa ya en el pedículo y queda por encima de la arteria; el izquierdo nace dentro del pulmón.",
+"en": "The right upper lobar bronchus branches off already in the root, above the artery; the left one arises inside the lung."
 },
-"cita": "Gray para estudiantes, p. 168-169 (PDF 194-195)",
+"cita": "Gray para estudiantes, p. 167-169 (PDF 193-195); Netter, lám. 196 (PDF 227)",
 "rev": 0,
 "falta": 1
 },
@@ -246,8 +246,8 @@
 "en": "Enters the root and gives the lobar bronchi."
 },
 "clinica": {
-"es": "Los cuerpos extraños inhalados se alojan sobre todo aquí.",
-"en": "Inhaled foreign bodies lodge here most often."
+"es": "Los cuerpos extraños inhalados se alojan con más frecuencia en el lado derecho.",
+"en": "Inhaled foreign bodies lodge more often on the right side."
 },
 "cita": "Gray para estudiantes, p. 172 (PDF 198)",
 "rev": 0
@@ -374,8 +374,8 @@
 "en": "Takes deoxygenated blood to the lungs."
 },
 "rel": {
-"es": "Se divide a nivel del disco T5–T6, por debajo de la carina.",
-"en": "It divides at the T5–T6 disc, below the carina."
+"es": "Se divide por debajo de T4–T5, delante, debajo y a la izquierda de la carina.",
+"en": "It divides below T4–T5, in front of, below and to the left of the carina."
 },
 "clinica": {
 "es": "Es la vía por donde llegan los émbolos a los pulmones.",
@@ -805,8 +805,8 @@
 "en": "Give the wall elasticity."
 },
 "rel": {
-"es": "Unen costillas y esternón.",
-"en": "Link ribs to sternum."
+"es": "Los siete primeros llegan al esternón; el 8.º, el 9.º y el 10.º se unen al cartílago de arriba; el 11.º y el 12.º quedan libres.",
+"en": "The first seven reach the sternum; the 8th, 9th and 10th join the cartilage above; the 11th and 12th end free."
 },
 "clinica": {
 "es": "Permiten el movimiento de la pared al respirar.",
@@ -1465,7 +1465,7 @@
 "es": "Rodea cada pulmón por separado.",
 "en": "Surrounds each lung separately."
 },
-"cita": "Gray para estudiantes, p. 164 (PDF 190)",
+"cita": "Gray para estudiantes, p. 164 y 167 (PDF 190 y 193)",
 "rev": 0,
 "clinica": {
 "es": "Si entra aire (neumotórax), el pulmón se colapsa.",
