@@ -16,7 +16,7 @@ from corazon_voxel import dentro
 mm=.001
 ESC={
  'lum':dict(h=.0006,caja=([-.063,.862,-.106],[.126,.206,.128]),vert=[('L3','n64'),('L4','n62'),('L5','n63'),('S1','n156')],disc=[('L3L4','n1022'),('L4L5','n1023'),('L5S1','n1024')],
-  corta={'S1':.9235},parte='L4',ycor=(.932,1.063),wlla=11,wllp=(4.5,9),supra=('L3','L4','L5'),amax=10.5,caps=3.3,
+  corta={'S1':.9235},parte='L4',ycor=(.932,1.063),wlla=11,wllp=(4.5,7.5),supra=('L3','L4','L5'),amax=10.5,caps=3.3,
   eje=[[.914,-.081],[.922,-.0745],[.93,-.067],[.938,-.0600],[.946,-.0535],[.954,-.0475],[.97,-.0415],[.986,-.0365],[1.002,-.0310],[1.018,-.0285],[1.034,-.0275],[1.055,-.0245],[1.075,-.0252]],
   # raíces del lado izquierdo: puntos de paso (mm: x, y, z) desde que salen del saco hasta el nervio espinal; «g» = centro del ganglio. Se apartan luego del hueso y del disco
   raices={'L3':dict(p=[(5.5,1064,-25),(9,1055,-26),(13,1045,-27.5),(17.5,1040,-28),(24,1033,-24),(30,1023,-18),(34,1012,-12)],g=3),
@@ -80,7 +80,11 @@ class Escena:
         s.k=k;c=s.c=ESC[k];s.h=c['h'];s.o=np.array(c['caja'][0]);s.n=(np.array(c['caja'][1])/s.h).astype(int);s.F={}
         for nm,i in c['vert']+c['disc']: s.F[nm]=campo(A[i+'|P'],A[i+'|I'],s.o,s.h,s.n)
         for nm,y in c['corta'].items(): Y=(s.o[1]+np.arange(s.n[1])*s.h)[None,:,None];s.F[nm]=np.maximum(s.F[nm],(y-Y).astype(np.float32))
-        s.V=[v for v,_ in c['vert']];s.D=[d for d,_ in c['disc']];s.H=np.minimum.reduce([s.F[v] for v in s.V]);s.U=np.minimum(s.H,np.minimum.reduce([s.F[d] for d in s.D]))
+        s.V=[v for v,_ in c['vert']];s.D=[d for d,_ in c['disc']]
+        for a,b in zip(s.V[:-1],s.V[1:]):
+            # las carillas del atlas se tocan o se cruzan: cada hueso se queda en su lado y entre los dos queda la interlínea articular (0,9 mm)
+            A_,B_=s.F[a],s.F[b];s.F[a]=np.maximum(A_,(A_-B_)/2+.00045);s.F[b]=np.maximum(B_,(B_-A_)/2+.00045)
+        s.H=np.minimum.reduce([s.F[v] for v in s.V]);s.U=np.minimum(s.H,np.minimum.reduce([s.F[d] for d in s.D]))
     def val(s,F,X): return nd.map_coordinates(F,((np.asarray(X)-s.o)/s.h).reshape(-1,3).T,order=1,mode='nearest').reshape(np.shape(X)[:-1])
     def rayo(s,F,X,d,L,paso=.0003):
         """distancia al primer punto con F<0 desde X hacia d; nan si no llega"""
@@ -110,8 +114,8 @@ def escena(k,A):
     yd=[dat['disc'][d]['o'][1] for d in E.D];y0,y1=c['ycor'];ys=np.arange(y0,y1,.0014);s_=np.linspace(-1,1,15)
     # longitudinal anterior y posterior: cintas apoyadas en cuerpos y discos
     def cinta(anchos,dz,gr,ini):
-        X=np.stack([anchos[:,None]*s_,np.repeat(ys[:,None],15,1),np.repeat(ini[:,None],15,1)],-1);t=E.rayo(E.U,X,[0,0,-dz],.06);z=X[...,2]-dz*t;hz=suaviza(z,.6);z=suaviza(z,.8);zs=suaviza(z,2.2);z=np.maximum(z,zs) if dz>0 else np.minimum(z,zs);z=nd.gaussian_filter1d(z,1,axis=1,mode='nearest')
-        e=gr*np.sqrt(np.maximum(0,1-s_**4))+.00012;b=X.copy();b[...,2]=(np.minimum(hz,z) if dz>0 else np.maximum(hz,z))-dz*.0004;a=X.copy();a[...,2]=z+dz*e;return rejilla(a,b)
+        X=np.stack([anchos[:,None]*s_,np.repeat(ys[:,None],15,1),np.repeat(ini[:,None],15,1)],-1);t=E.rayo(E.U,X,[0,0,-dz],.06);z=X[...,2]-dz*t;hz=suaviza(z,.6);z=suaviza(z,.8);zs=suaviza(z,2.2);z=np.maximum(z,zs) if dz>0 else np.minimum(z,zs);z=nd.gaussian_filter1d(z,1,axis=1,mode='nearest') if dz>0 else nd.gaussian_filter1d(np.minimum(z,z[:,7:8]+.0022),1,axis=1,mode='nearest');hz=hz if dz>0 else np.minimum(hz,z+.0006)
+        e=gr*np.sqrt(np.maximum(0,1-s_**4))+.00012;b=X.copy();b[...,2]=hz+dz*.0001;z=np.maximum(z,hz) if dz>0 else np.minimum(z,hz);a=X.copy();a[...,2]=z+dz*e;return rejilla(a,b)
     R['lla']=cinta(np.full(len(ys),c['wlla']*mm),1,.0013,np.full(len(ys),.03))
     w=c['wllp'][0]*mm+(c['wllp'][1]-c['wllp'][0])*mm*np.exp(-np.min([((ys-y)/.0045)**2 for y in yd],0));R['llp']=cinta(w,-1,.0010,E.eje(ys)-.004)
     for a,b in zip(E.V[:-1],E.V[1:]):
@@ -143,13 +147,19 @@ def escena(k,A):
         def pieza(F,ob,it=8):
             F=np.where(M,F,.001);q=np.argwhere(F<0);l,m_=q.min(0)-3,q.max(0)+4;P,I=redes(nd.gaussian_filter(F[l[0]:m_[0],l[1]:m_[1],l[2]:m_[2]],.8),E.o+l*h,h);P=alisa(P,I,it);P,I=mayor(P,I,.35);return simple(P,I,ob)
         cart=np.maximum(J-.0011,-(Hn-.00005))
-        R['cap_'+n]=pieza(np.maximum(np.maximum(J-r,-(Hn-.0001)),-(cart-.0004)),7000)
+        R['cap_'+n]=pieza(np.maximum(np.maximum(J-r,-(Hn-.0003)),-(cart-.0004)),7000)
     # supraespinoso: cordón por las puntas de las espinosas
     pt=[]
     for v in c['supra']:
         F=E.F[v][int(round(-E.o[0]/h))]<0;zi=np.flatnonzero(F.any(0))[0];yi=np.flatnonzero(F[:,zi:zi+3].any(1));pt+=[(E.o[1]+h*yi[-1],E.o[2]+h*zi),(E.o[1]+h*yi[0],E.o[2]+h*zi)]
     pt=np.array(sorted(pt));y=np.arange(pt[0,0],pt[-1,0],.0012);z=nd.gaussian_filter1d(np.interp(y,pt[:,0],pt[:,1]),3,mode='nearest')-.0006;f=np.arange(17)/16*2*np.pi;kk=np.sqrt(np.clip(np.minimum(np.arange(len(y)),np.arange(len(y))[::-1])/4+.02,0,1))[:,None];Q=np.stack([.0032*kk*np.cos(f),np.repeat(y[:,None],17,1),z[:,None]+.0014*kk*np.sin(f)],-1);g=np.arange(len(y)*16).reshape(-1,16);G=np.c_[g,g[:,:1]];P=Q[:,:16].reshape(-1,3);I=np.concatenate([np.c_[G[:-1,:-1].ravel(),G[1:,:-1].ravel(),G[1:,1:].ravel()],np.c_[G[:-1,:-1].ravel(),G[1:,1:].ravel(),G[:-1,1:].ravel()]]);I=np.concatenate([I]+[np.c_[np.full(14,r_[0]),r_[1:-1],r_[2:]][:,::s] for r_,s in((g[0],1),(g[-1],-1))]);R['supra']=(P,I)
     v=np.einsum('ij,ij->i',P[I[:,0]],np.cross(P[I[:,1]],P[I[:,2]])).sum();R['supra']=(P,I if v>0 else I[:,::-1])
+    # ningún ligamento entra en el hueso (se vería un jirón en los cortes)
+    for n,U in [(n,E.U if n in('lla','llp') else E.H) for n in R if n not in E.V]:
+        P,I=R[n];G=[np.gradient(U,E.h,axis=a) for a in range(3)]
+        for _ in range(12):
+            d=E.val(U,P);g=np.stack([E.val(a,P) for a in G],-1);g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9;P=P+np.clip(.00018-d,0,.0008)[:,None]*g
+        R[n]=(P,I)
     return E,R,dat
 def guarda(R,b):
     pl=[];o=0;f=open(b+'.bin','wb')
@@ -172,9 +182,9 @@ if __name__=='__main__':
             for n in sorted({x.split('|')[0] for x in Z.files}): P,I=uso(Z,n);T[f'{k}_{n}']=(P,I,normales(P,I))
             P0,I0,N0=T[f'{k}_{c["parte"]}'];K=cKDTree(P0)
             for n in sorted({x.split('|')[0] for x in Q.files}):
-                # cara de fuera: la normal de la vértebra entera (así no se ve la junta); tapas: normal propia, con sus vértices aparte
+                # las tapas entran 0,03 mm: dos caras en el mismo sitio dejarían jirones en los cortes. Cara de fuera: la normal de la vértebra entera (así no se ve la junta); tapas: normal propia, con sus vértices aparte
                 P,I=uso(Q,n);C=Q[n+'|C'];u,i=np.unique(I[C==0],return_inverse=True);e,j=K.query(P[u],k=3);w=1/(e+1e-6);N=(N0[j]*w[...,None]).sum(1);N/=np.linalg.norm(N,axis=1,keepdims=True);v=P[I[C==1]].reshape(-1,3);J=np.arange(len(v)).reshape(-1,3);g=np.cross(v[1::3]-v[::3],v[2::3]-v[::3]);g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-20
-                T[f'{k}_{n}']=(np.concatenate([P[u],v]),np.concatenate([i.reshape(-1,3),J+len(u)]),np.concatenate([N,np.repeat(g,3,0)]))
+                T[f'{k}_{n}']=(np.concatenate([P[u],v-np.repeat(g,3,0)*.00003]),np.concatenate([i.reshape(-1,3),J+len(u)]),np.concatenate([N,np.repeat(g,3,0)]))
             G=[np.gradient(E.U,E.h,axis=a) for a in range(3)];r={}
             for n,q in c['raices'].items():
                 p=np.array(q['p'])*mm;L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];from_=np.linspace(0,L[-1],41)
