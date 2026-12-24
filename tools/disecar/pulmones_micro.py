@@ -114,11 +114,11 @@ def membrana(PZ, LIN):
     # neumocitos II: dos células cúbicas en los rincones, entre los capilares
     P2 = [(-1.5, 1, 15.5), (2, -1, -23)]; n2 = X * 0 + 99; nu2 = n2.copy(); lam = n2.copy(); micro = n2.copy(); rng = np.random.default_rng(5)
     for x, s, z in P2:
-        y0 = s * 9.2 + (1.5 if s > 0 else -1); q = ((np.abs((X - x) / 9.6) ** 3 + np.abs((Y - y0) / 7.6) ** 3 + np.abs((Z - z) / 9.4) ** 3) ** (1 / 3) - 1) * 7.8 + .35 * ru(X * .25, Y * .25, Z * .25, 4); n2 = mn(n2, q); nu2 = mn(nu2, elip(X - x + 1.5, Y - y0 + s * 2, Z - z, 4.4, 3.4, 4.4))
+        y0 = s * 9.2 + (1.5 if s > 0 else -1); q = ((np.abs((X - x) / 9.6) ** 3 + np.abs((Y - y0) / 7.6) ** 3 + np.abs((Z - z) / 9.4) ** 3) ** (1 / 3) - 1) * 7.8 + .35 * ru(X * .25, Y * .25, Z * .25, 4); n2 = mn(n2, q); nu2 = mn(nu2, elip(X - x, Y - y0 + s * 2.6, Z - z, 4.1, 2.9, 4.1))   # el núcleo, en la base; los cuerpos lamelares, hacia el alvéolo
         for k in range(11):
             for _ in range(60):
                 v = nrm(rng.normal(size=3)); p = np.array([x, y0, z]) + v * [6.6, 4.9, 6.4]
-                if v[1] * s > -.2 and all(np.linalg.norm(p - o) > 3.4 for o in LIN.setdefault('lam', [])): LIN['lam'].append(p.tolist()); lam = mn(lam, elip(X - p[0], Y - p[1], Z - p[2], 1.75, 1.35, 1.75)); break
+                if elip(p[0] - x, p[1] - y0 + s * 2.6, p[2] - z, 4.1, 2.9, 4.1) > 2.1 and v[1] * s > -.35 and all(np.linalg.norm(p - o) > 3.4 for o in LIN.setdefault('lam', [])): LIN['lam'].append(p.tolist()); lam = mn(lam, elip(X - p[0], Y - p[1], Z - p[2], 1.75, 1.35, 1.75)); break
         for k in range(90):
             v = nrm(rng.normal(size=3) + [0, s * .9, 0])
             if v[1] * s < .25: continue
@@ -138,14 +138,17 @@ def membrana(PZ, LIN):
     fb = []
     for k in range(9): z0 = -30 + k * 7.3; fb += segs(curva([(x, float(1.3 * math.sin(x * .3 + k) + .5), z0 + 2.2 * math.sin(x * .16 + k * 2), .55) for x in range(-13, 14, 3)], 4))
     fi = mx(mx(tubos(G, fb, .2), M + 1.4), -(C - 2.6)); PZ_('m_fib', mx(fi, caja()), 16000)
-    # eritrocitos bicóncavos, algo doblados, en fila dentro de los capilares
+    # eritrocitos: discos bicóncavos con el perfil de Evans y Fung (centro hundido, borde grueso), de unos 13,6 unidades en una luz de 17, ladeados y algo doblados al pasar
+    R0 = 6.8; ro = np.linspace(0, 1, 160); H_ = R0 / 3.91 * .5 * np.sqrt(mx(1 - ro ** 2, 0)) * (.81 + 7.83 * ro ** 2 - 4.39 * ro ** 4); pr = np.stack([ro * R0, H_], 1); pr = np.concatenate([pr, np.stack([np.full(12, R0), np.linspace(H_[-1], 0, 12)], 1)])
+    tr, ty = np.arange(0, 14, .1), np.arange(0, 12, .1); A, B = np.meshgrid(tr, ty, indexing='ij'); D = np.min(np.hypot(A[..., None] - pr[:, 0], B[..., None] - pr[:, 1]), -1); den = B < np.interp(A, ro * R0, H_, right=-1); D = np.where(den, -D, D)
     er = X * 0 + 99
-    for P, us in ((c1, (.17, .33, .47, .6, .74)), (c2, (.2, .34, .5, .63, .78)), (c3, (.5,))):
+    for P, us, g0 in ((c1, (.17, .32, .47, .62, .77), 0), (c2, (.2, .35, .5, .64, .785), 1), (c3, (.5,), 2)):
         L = remuestra(P, .5); t = tangente(L)
         for j, u in enumerate(us):
-            i = int(u * (len(L) - 1)); p = L[i, :3]; B_ = base(nrm(t[i] + [.25 * math.sin(j * 2.1), .35 * math.cos(j * 1.7), 0]), j); w = G.ventana(p - 9, p + 9); q = np.stack([X[w] - p[0], Y[w] - p[1], Z[w] - p[2]], -1) @ B_; r = np.sqrt(q[..., 0] ** 2 + q[..., 2] ** 2); y = q[..., 1] - .035 * r * r; R0 = 5.7; k = np.clip(r / R0, 0, 1); g = 1.55 * (.42 + 1.05 * k ** 2 - .55 * k ** 4) ; f = np.sqrt(mx(r - (R0 - 1.35), 0) ** 2 + y ** 2 * np.where(r < R0 - 1.35, (1.35 / g) ** 2, 1)) - 1.35; er[w] = mn(er[w], mx(f, C[w] + 1.0))
-            LIN.setdefault('gr', []).append([*map(float, p)])
-    PZ_('m_eri', mx(er, caja()), 24000)
+            i = int(u * (len(L) - 1)); p = L[i, :3]; a = 2.2 * j + 2.6 * g0 + .5; o = nrm(np.cross(t[i], [math.cos(a), math.sin(a), .1])); n = nrm(t[i] * .74 + o * .67); B_ = base(n, 0); w = G.ventana(p - 10, p + 10); q = np.stack([X[w] - p[0], Y[w] - p[1], Z[w] - p[2]], -1) @ B_
+            r_ = np.sqrt(q[..., 0] ** 2 + q[..., 2] ** 2); y = np.abs(q[..., 1] - .022 * q[..., 0] ** 2 + .35); ir, iy = np.clip(r_ / .1, 0, 138.9), np.clip(y / .1, 0, 118.9); a0, b0 = ir.astype(int), iy.astype(int); fr, fy = ir - a0, iy - b0
+            f = D[a0, b0] * (1 - fr) * (1 - fy) + D[a0 + 1, b0] * fr * (1 - fy) + D[a0, b0 + 1] * (1 - fr) * fy + D[a0 + 1, b0 + 1] * fr * fy; er[w] = mn(er[w], mx(f, luz[w] + .35)); LIN.setdefault('gr', []).append([*map(float, p)])
+    PZ_('m_eri', mx(er, caja()), 44000)
     # macrófago: posado en el alvéolo, con prolongaciones y partículas dentro
     c = np.array([-26., 23.5, 12.]); br = []
     for k, (a, e_, l) in enumerate([(200, -38, 12), (250, -45, 12), (320, -36, 13), (20, -34, 13), (75, -42, 13), (130, -40, 12), (160, 12, 8), (290, 20, 7), (60, 28, 7)]):

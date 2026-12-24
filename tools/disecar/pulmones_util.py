@@ -70,6 +70,14 @@ def sinmigas(V, T, minimo=60):
         if (q == p).all(): break
         p = q
     u, i, m = np.unique(p[T[:, 0]], return_inverse=True, return_counts=True); T = T[m[i] >= minimo]; k = np.unique(T); r = np.zeros(len(V), int); r[k] = np.arange(len(k)); return V[k], r[T]
+def trozo_mayor(V, T):
+    """número de triángulos del trozo más grande"""
+    p = np.arange(len(V))
+    while True:
+        q = p.copy(); np.minimum.at(q, T.ravel(), np.repeat(p[T].min(1), 3)); q = q[q]
+        if (q == p).all(): break
+        p = q
+    return int(np.bincount(p[T[:, 0]]).max())
 def rejilla(lo, hi, h): return Rejilla(np.floor(np.array(lo) / h) * h, np.array(hi), h)
 def asienta(V, T, F, G, it=14):
     """tras reducir la malla: reparte los vértices por la superficie y los devuelve a F = 0, para que no queden triángulos doblados (picaduras); las aristas vivas no se mueven"""
