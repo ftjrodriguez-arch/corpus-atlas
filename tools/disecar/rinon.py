@@ -117,7 +117,7 @@ def separa(V, T, cortes, hol=.02):
             if len(g) > 4 and all(q % 2 == 0 for q in gr.values()) and all((v.co - p).length < r for v in W): L += g
         if not L: print('    ! corte sin lazo en', [round(q, 1) for q in p]); continue
         LZ.append((np.array(p), np.array(n), [(tuple(x.verts[0].co), tuple(x.verts[1].co)) for x in L])); bmesh.ops.split_edges(bm, edges=L)
-    bm.verts.index_update(); V = np.array([v.co[:] for v in bm.verts]); bmesh.ops.triangulate(bm, faces=bm.faces[:]); T = np.array([[v.index for v in f.verts] for f in bm.faces]); bm.free(); k = np.unique(T); r_ = np.zeros(len(V), int); r_[k] = np.arange(len(k)); V, T = V[k], r_[T]
+    bm.verts.index_update(); V = np.array([v.co[:] for v in bm.verts]).round(5); bmesh.ops.triangulate(bm, faces=bm.faces[:]); T = np.array([[v.index for v in f.verts] for f in bm.faces]); bm.free(); k = np.unique(T); r_ = np.zeros(len(V), int); r_[k] = np.arange(len(k)); V, T = V[k], r_[T]
     p = np.arange(len(V))
     while True:
         q = p.copy(); np.minimum.at(q, T.ravel(), np.repeat(p[T].min(1), 3)); q = q[q]
@@ -132,12 +132,20 @@ def separa(V, T, cortes, hol=.02):
         g = uv2[ct].mean(1); a_, b_ = uv[q[:, 0]], uv[q[:, 1]]; cr = (a_[None, :, 1] > g[:, None, 1]) != (b_[None, :, 1] > g[:, None, 1]); xx = a_[None, :, 0] + (g[:, None, 1] - a_[None, :, 1]) * (b_ - a_)[None, :, 0] / np.where((b_ - a_)[None, :, 1] == 0, 1e-12, (b_ - a_)[None, :, 1]); ct = ct[((cr & (xx > g[:, None, 0])).sum(1) % 2) == 1]
         if not len(ct): print('    ! tapa vacía en', p.round(1)); continue
         m = np.einsum('ij,j->i', np.cross(cv[ct[:, 1]] - cv[ct[:, 0]], cv[ct[:, 2]] - cv[ct[:, 0]]), n) < 0; ct[m] = ct[m][:, ::-1]; cl_ = {tuple(q) for q in cv.round(4).tolist()}
-        for s_ in S:
+        lados = {1: [], -1: []}
+        for q, s_ in enumerate(S):
             t = np.array([tuple(q) in cl_ for q in s_[0].round(4).tolist()]) if len(s_[0]) else np.zeros(0, bool)
             if t.sum() < 5: continue
             f = t[s_[1]].any(1); la = np.einsum('ij,j->i', s_[0][s_[1][f]].mean(1) - p, n)
             for sg in (1, -1):
-                if (la * sg > 1e-5).sum() > 4: s_[1] = np.concatenate([s_[1], (ct[:, ::-1] if sg > 0 else ct) + len(s_[0])]); s_[0] = np.concatenate([s_[0], cv])
+                if (la * sg > 1e-5).sum() > 4: lados[sg].append(q)
+        dos = set(lados[1]) & set(lados[-1]); fuera_ = set()
+        for sg in (1, -1):   # una tapa por lado; las paredes de fuera y de dentro de un tubo quedan en la misma pieza
+            if not lados[sg]: continue
+            g = lados[sg][:1] + [q for q in lados[sg][1:] if q not in dos]; b = S[g[0]]
+            for q in g[1:]: b[1] = np.concatenate([b[1], S[q][1] + len(b[0])]); b[0] = np.concatenate([b[0], S[q][0]]); fuera_.add(q)
+            b[1] = np.concatenate([b[1], (ct[:, ::-1] if sg > 0 else ct) + len(b[0])]); b[0] = np.concatenate([b[0], cv])
+        S = [s_ for q, s_ in enumerate(S) if q not in fuera_]
     for v, t in S:   # cada cara del corte se retira hol hacia su lado: dos tapas en el mismo sitio parpadean
         for p, n, ar in LZ:
             k = np.isin(np.arange(len(v)), t); cl_ = {tuple(q) for q in np.array(ar).reshape(-1, 3).round(4).tolist()}; m = np.array([tuple(q) in cl_ for q in v.round(4).tolist()]) | ((np.abs((v - p) @ n) < 2e-5) & (np.linalg.norm(v - p, axis=1) < 500)); m &= k
@@ -308,47 +316,100 @@ def linea(V, eje, n):
         k = (q >= b[i] - .5) & (q <= b[i + 1] + .5)
         if k.sum() > 3: c = V[k].mean(0); e = np.delete(np.arange(3), eje); L.append([*c, np.median(np.linalg.norm((V[k] - c)[:, e], axis=1))])
     return np.array(L)
+def gira(e, a):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return {'y': np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]), 'z': np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])}[e]
+# Posición de cada riñón (rev:1). Las mallas de origen traen el polo superior hacia fuera (eje principal: -1,5° el izquierdo, -11,9° el derecho). Los libros dicen que el eje sigue al psoas,
+# con el polo superior hacia dentro (Gray, fig. 4.142; Netter, lám. 308), pero no dan la cifra: se gira en el plano frontal hasta 17°, entre el eje del psoas del atlas (11-12°) y su borde lateral (19°).
+# El hilio ya mira 25° hacia delante. El desplazamiento (mm) deja libres el bazo, las vértebras y el hígado. (grados, lado·x, y, z)
+POSE = {'n3551': (18.5, (3.5, -5, 1)), 'n3552': (-29., (2.5, -4, 0))}
+VERT = ['n55', 'n56', 'n57', 'n60', 'n61', 'n62', 'n63', 'n64', 'n1020', 'n1021', 'n1022', 'n1023', 'n1024', 'n1026', 'n1027', 'n1028']
 def v_s():
-    HR = lee('data/rinon_hra.glb', ['n3551', 'n3552', 'n3555', 'n3556']); B = lee('trailers/modelos/rinones_cuerpo.glb', ['n2179', 'n2615', 'n2172', 'n2171', 'n2591', 'n2593', 'n2200', 'n2201', 'n2610', 'n2611', 'n3557', 'n3558', 'n3553', 'n3584', 'n3585']); h = .6; K = {}
+    HR = lee('data/rinon_hra.glb', ['n3551', 'n3552', 'n3555', 'n3556']); B = lee('trailers/modelos/rinones_cuerpo.glb', ['n2179', 'n2615', 'n2172', 'n2171', 'n2591', 'n2593', 'n3557', 'n3558', 'n3553', 'n3584', 'n3585', 'n2802', 'n3515', *VERT]); h = .6; K = {}; TF = {}
     for k in ('n3551', 'n3552'):
-        V, T = HR[k]; G = rejilla(V.min(0) - 14, V.max(0) + 14, h); F = maciza(V, T, G, 11.); K[k] = (F, G); P('s_' + k, F, G, 9000)
-    G = rejilla([-76, 975, -46], [80, 1216, 48], h)
-    lle = lambda k: np.where(np.ones(tuple(G.n), bool), 40., 0).astype(f32)
-    KF = lle(0)
-    for F, g in K.values(): i = np.round((g.lo - G.lo) / h).astype(int); a = np.maximum(i, 0); b = np.minimum(i + g.n, G.n); w = tuple(slice(a[q], b[q]) for q in range(3)); KF[w] = mn(KF[w], F[tuple(slice(a[q] - i[q], b[q] - i[q]) for q in range(3))])
-    ao = linea(B['n2179'][0], 1, 10); ca = linea(B['n2615'][0], 1, 8); suav = lambda L: np.vstack([L[:1], (L[:-2] + L[1:-1] * 2 + L[2:]) / 4, L[-1:]]); ao, ca = suav(ao), suav(ca); ao[:, 3] = np.linspace(8.2, 9.2, len(ao)); ca[:, 3] = 10.
-    def ili(k, L, r): q = linea(B[k][0], 1, 6)[::-1]; q[:, 3] = r; return segs(curva(np.vstack([[*L[0, :3], r * 1.1], q[1:]]), 8))
-    fA = tubos(G, segs(curva(ao, 8)), 0); fIa = tubos(G, ili('n2200', ao, 5.) + ili('n2201', ao, 5.), 1.); fA_ = sU(fA, fIa, 3).astype(f32)
-    ca[:, 0] = mn(ca[:, 0], -11.5); fV = tubos(G, segs(curva(ca, 8)), 0); cv = [segs(empuja(np.array([*map(lambda s: s[:4], S), S[-1][4:]]), [(fA_, .4)], G, (0, 1))) for S in (ili('n2610', ca, 5.6), ili('n2611', ca, 5.6))]; fIv = tubos(G, cv[0] + cv[1], 1.); fV_ = sU(fV, fIv, 3).astype(f32)
-    ra, rv, pe, LIN['s'] = [], [], [], {}
+        V, T = HR[k]; g_, d_ = POSE[k]; s = 1 if k == 'n3551' else -1; c0, M, d_ = V.mean(0), gira('z', g_), np.array(d_) * [s, 1, 1]; TF[k] = lambda p, c0=c0, M=M, d_=d_: (np.asarray(p, float) - c0) @ M.T + c0 + d_
+        V = TF[k](V); G = rejilla(V.min(0) - 14, V.max(0) + 14, h); F = maciza(V, T, G, 11.); K[k] = (F, G); P('s_' + k, F, G, 9000)
+    G = rejilla([-80, 888, -52], [82, 1216, 50], h)
+    def junto(D_, G):   # los campos D_ = [(F, rejilla)] llevados a la rejilla G
+        o = np.full(tuple(G.n), 40., f32)
+        for F, g in D_:
+            i = np.round((g.lo - G.lo) / G.h).astype(int); a = np.maximum(i, 0); b = np.minimum(i + g.n, G.n)
+            if (b > a).all(): w = tuple(slice(a[q], b[q]) for q in range(3)); o[w] = mn(o[w], F[tuple(slice(a[q] - i[q], b[q] - i[q]) for q in range(3))])
+        return o
+    KF = junto(K.values(), G); fH = G.lleno()
+    for k in VERT: fH = mn(fH, sdf(*B[k], G, 12.))
+    suav = lambda L: np.vstack([L[:1], (L[:-2] + L[1:-1] * 2 + L[2:]) / 4, L[-1:]]); y4 = lambda P: np.array(P, float)
+    # ── aorta, cava e ilíacas: ejes de los vasos del atlas (n2200, n2198, n2194, n2610, n2608 y n2601 y sus parejas) ──
+    ao, ca = suav(linea(B['n2179'][0], 1, 10)), suav(linea(B['n2615'][0], 1, 8)); ao[:, 3] = np.interp(ao[:, 1], [1032, 1060, 1200], [7.8, 8.6, 9.2]); ca[:, 3] = np.interp(ca[:, 1], [1030, 1060, 1170], [9., 10., 10.])
+    ao = empuja(curva(ao, 6), [(fH, .4)], G, (0, 0)); fA = tubos(G, segs(ao), 0).astype(f32); ca = empuja(curva(ca, 6), [(fH, .4), (fA, .4)], G, (0, 0)); a0, v0 = ao[0], ca[0]; EA, EV = {'s_aorta': ao, 's_iliA': [], 's_iliAe': [], 's_iliAi': [], 's_arenal': []}, {'s_cava': ca, 's_iliV': [], 's_iliVe': [], 's_iliVi': [], 's_vrenal': []}
+    for s in (1, -1):
+        m = lambda P: y4([[q[0] * s, *q[1:]] for q in P]); c = curva(np.vstack([[*(a0[:3] + [0, 5, 0]), 5.6], [a0[0] + s * 4.5, a0[1] - 7, a0[2] - .5, 5.6], m([(16, 1008, 30 if s < 0 else 24, 5.3), (24, 992, 23 if s < 0 else 18, 5.2), (29, 982, 16 if s < 0 else 12.5, 5.)])]), 8); c = empuja(c, [(fH, 7. if s < 0 else .5)], G, (1, 0)); p = c[-1]   # la derecha pasa por delante de las venas
+        EA['s_iliA'].append(c); EA['s_iliAe'].append(empuja(curva(np.vstack([p, m([(35.5, 972, 9.5, 4.4), (41, 959, 5.5, 4.2), (45.5, 946, 3, 4.2), (50, 929, 3.5, 4.2), (53, 915, 10, 4.2), (54, 900, 21, 4.2)])]), 8), [(fH, .5)], G, (1, 1))); EA['s_iliAi'].append(empuja(curva(np.vstack([p, m([(29.5, 971, 4, 3.6), (30.5, 958, -5, 3.3), (31, 943, -11, 3.1)])]), 8), [(fH, .5)], G, (1, 1)))
+    fIA = tubos(G, sum([segs(q) for k in ('s_aorta', 's_iliA', 's_iliAe', 's_iliAi') for q in ([EA[k]] if k == 's_aorta' else EA[k])], []), 0).astype(f32); con = [(fH, .4), (fIA, .4)]
+    for s in (1, -1):
+        m = lambda P: y4([[q[0] * s, *q[1:]] for q in P]); v1 = [(0, 1018, 19, 5.2), (8.5, 1002, 16, 5.4), (16.5, 984, 11, 5.4)] if s > 0 else [(14.5, 1014, 17, 5.6), (18, 999, 10.5, 5.2), (19, 984, 6.5, 5.2)]
+        c = empuja(curva(np.vstack([[*(v0[:3] + [0, 5, 0]), 6.4], [v0[0] + s * 3.5, v0[1] - 5, v0[2] - 1, 6.2], m(v1)]), 8), con, G, (1, 0)); p = c[-1]; EV['s_iliV'].append(c)
+        EV['s_iliVe'].append(empuja(curva(np.vstack([p, m([(26, 971, 6.5, 4.9), (33, 955, 2, 4.8), (38, 938, 1.5, 4.8), (41, 922, 6, 4.8), (44, 906, 14, 4.8), (45, 896, 20, 4.8)])]), 8), con, G, (1, 0))); EV['s_iliVi'].append(empuja(curva(np.vstack([p, m([(20, 970, 1, 4.2), (21.5, 957, -7, 4.), (23, 943, -14, 3.8)])]), 8), con, G, (1, 0)))
+    fV = tubos(G, sum([segs(q) for k in ('s_cava', 's_iliV', 's_iliVe', 's_iliVi') for q in ([EV[k]] if k == 's_cava' else EV[k])], []), 0).astype(f32)
+    # ── vasos renales: salen del gran vaso y acompañan al riñón girado; la pelvis y el uréter, igual ──
+    pe, CM = [], []; LIN['s'] = {}; HI = {}
+    def lleva(k, L):   # el extremo del riñón va con él; el de la aorta o la cava no se mueve
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L[:, :3], axis=0), axis=1))]; s /= s[-1]; w = (s * s * (3 - 2 * s))[:, None]; L = L.copy(); L[:, :3] = L[:, :3] * (1 - w) + TF[k](L[:, :3]) * w; return L
     for lado, art, ven, ur, pel, rk in ((1, 'n2172', 'n2593', 'n3557', 'n3555', 'n3551'), (-1, 'n2171', 'n2591', 'n3558', 'n3556', 'n3552')):
-        H = HR[pel][0].mean(0); d = lambda L: L if (L[-1, 0] * lado > L[0, 0] * lado) else L[::-1]
-        a = d(linea(B[art][0], 0, 6)); y0 = a[0, 1]; ini = [np.interp(y0, ao[:, 1], ao[:, q]) for q in range(3)]; a = np.array([[*ini, 2.9], *[[*q[:3], 2.7] for q in a[1:-1]], [H[0] + lado * 1, H[1] + 5, H[2] + 1.5, 2.4]]); a = empuja(curva(a, 8), [(fV_, .5)], G, (1, 1)); ra += segs(a)
-        v = d(linea(B[ven][0], 0, 7)); ini = [np.interp(v[0, 1], ca[:, 1], ca[:, q]) for q in range(3)]; v = np.array([[*ini, 4.4], *[[*q[:3], 4.0] for q in v[1:-1]], [H[0] - lado * 2, H[1] + 1, H[2] + 8, 3.6]]); fa = tubos(G, segs(a), 0).astype(f32); v = empuja(curva(v, 8), [(fA_, .5), (fa, .4)], G, (1, 1)); rv += segs(v)
-        u = linea(B[ur][0], 1, 26)[::-1]; u[:, 3] = 2.3; u = suav(suav(u)); u = np.vstack([[H[0] + lado * 2, H[1], H[2] - 3, 6.5], [H[0] - lado * 5, H[1] - 6, H[2] - 3, 5.], [H[0] - lado * 8.5, H[1] - 15, H[2] - 2, 3.], u[u[:, 1] < H[1] - 24]]); u = empuja(curva(u, 6), [(fIa.astype(f32), .6), (fIv.astype(f32), .6)], G, (1, 1)) if 1 else u; pe.append(u); LIN['s'][rk] = [list(map(float, q[:3])) for q in u]
-    fRa = tubos(G, ra, 0); fRv = tubos(G, rv, 0); fA2 = sU(fA_, fRa, 2.); fV2 = mx(sU(fV_, fRv, 3.), .3 - fA2); ends = lambda F, L: mx(mx(F, G.Y - L[-1, 1] + 1), 980 - G.Y); fA2, fV2 = ends(fA2, ao), ends(fV2, ca)
-    def parte(U, D_, t):
-        for k in D_: P(k, mx(mx(U, .3 - KF), (D_[k] - np.minimum.reduce([D_[q] for q in D_ if q != k])) * .5 - .12), G, t[k])
-    parte(fA2, {'s_aorta': fA, 's_iliA': fIa, 's_arenal': fRa}, {'s_aorta': 7000, 's_iliA': 4000, 's_arenal': 5000}); parte(fV2, {'s_cava': fV, 's_iliV': fIv, 's_vrenal': fRv}, {'s_cava': 7000, 's_iliV': 4000, 's_vrenal': 6000})
-    G2 = rejilla([-80, 822, -50], [84, 1140, 48], h); vj = sdf(*B['n3553'], G2, 12.); KG = np.full(tuple(G2.n), 40., f32)
-    for F, g in K.values(): i = np.round((g.lo - G2.lo) / h).astype(int); a = np.maximum(i, 0); b = np.minimum(i + g.n, G2.n); w = tuple(slice(a[q], b[q]) for q in range(3)); KG[w] = mn(KG[w], F[tuple(slice(a[q] - i[q], b[q] - i[q]) for q in range(3))])
-    fu = tubos(G2, segs(pe[0]) + segs(pe[1]), 0); P('s_ureter', mx(mx(fu, .3 - KG), .15 - vj), G2, 12000); P('s_vejiga', vj, G2, 7000)
-    for k in ('n3584', 'n3585'):
-        V, T = B[k]; g = rejilla(V.min(0) - 3, V.max(0) + 3, h); F = sdf(V, T, g, 8.); kk = np.full(tuple(g.n), 40., f32)
-        for Fk, gk in K.values(): i = np.round((gk.lo - g.lo) / h).astype(int); a = np.maximum(i, 0); b = np.minimum(i + gk.n, g.n)
-        for Fk, gk in K.values():
-            i = np.round((gk.lo - g.lo) / h).astype(int); a = np.maximum(i, 0); b = np.minimum(i + gk.n, g.n)
-            if (b > a).all(): w = tuple(slice(a[q], b[q]) for q in range(3)); kk[w] = mn(kk[w], Fk[tuple(slice(a[q] - i[q], b[q] - i[q]) for q in range(3))])
-        P('s_' + k, mx(F, .5 - kk), g, 5000)
+        H0 = HR[pel][0].mean(0); H = TF[rk](H0); HI[rk] = H; d = lambda L: L if (L[-1, 0] * lado > L[0, 0] * lado) else L[::-1]
+        a = d(linea(B[art][0], 0, 6)); ini = [np.interp(a[0, 1], ao[:, 1], ao[:, q]) for q in range(3)]; a = lleva(rk, y4([[*ini, 2.9], *[[*q[:3], 2.7] for q in a[1:-1]], [H0[0] + lado * 1, H0[1] + 5, H0[2] + 1.5, 2.4]])); a = empuja(curva(a, 8), [(fV, .5), (fH, .4)], G, (1, 1)); EA['s_arenal'].append(a)
+        v = d(linea(B[ven][0], 0, 7)); ini = [np.interp(v[0, 1], ca[:, 1], ca[:, q]) for q in range(3)]; v = lleva(rk, y4([[*ini, 4.4], *[[*q[:3], 4.0] for q in v[1:-1]], [H0[0] - lado * 2, H0[1] + 1, H0[2] + 8, 3.6]])); fa = tubos(G, segs(a), 0).astype(f32); EV['s_vrenal'].append(empuja(curva(v, 8), [(fIA, .5), (fa, .4), (fH, .4)], G, (1, 1)))
+        # uréter: baja por delante del psoas, cruza POR DELANTE del final de la ilíaca común (Gray, p. 379; Netter, lám. 308), sigue la pared de la pelvis y entra en la vejiga por detrás y por fuera
+        m = lambda P: y4([[q[0] * lado, *q[1:]] for q in P]); u = linea(B[ur][0], 1, 26)[::-1]; u = lleva(rk, u[::-1])[::-1]; u = suav(suav(u[(u[:, 1] < H[1] - 26) & (u[:, 1] > 1022)])); u[:, 3] = 2.3
+        u = np.vstack([[H[0] + lado * 2, H[1], H[2] - 3, 6.5], [H[0] - lado * 5, H[1] - 6, H[2] - 3, 5.], [H[0] - lado * 8.5, H[1] - 15, H[2] - 2, 3.], u[::2], m([(32, 1006, 21, 2.2), (28.5, 992, 22.5, 2.1), (28.5, 980, 20.5, 2.1), (27, 968, 16, 2.2), (24.5, 955, 11, 2.3), (25, 940, 3, 2.3), (29.5, 925, -8, 2.3), (36, 909, -21, 2.3), (38.5, 895, -32, 2.3), (34, 880, -39, 2.2), (26, 868, -39, 2.1), (19, 861, -33, 2.)])])
+        pe.append(curva(u, 6)); ck = TF[rk](HR[rk][0].mean(0)); CM += [seg for q in (13, 0, -13) for seg in segs(curva([[*(H + [lado * 1.5, 0, -3]), 5.], [*(H * .72 + ck * .28 + [0, q * .6, -1]), 3.4], [*(H * .4 + ck * .6 + [0, q * 1.3, -1]), 3.]], 5))]   # cálices mayores dentro del seno
+    U_ = np.concatenate(pe); print('   uréter, y mínima', U_[:, 1].min()); fIA2 = mn(fIA, tubos(G, sum([segs(q) for q in EA['s_arenal']], []), 0)).astype(f32); fIV2 = mn(fV, tubos(G, sum([segs(q) for q in EV['s_vrenal']], []), 0)).astype(f32)
+    for i in (0, 1):   # solo se aparta el tramo que está dentro de la rejilla de los vasos
+        u = pe[i]; k = (u[:, 1] > 900) & (u[:, 1] < u[0, 1] - 14); w = np.where(k)[0]; u[w[0]:w[-1] + 1] = empuja(u[w[0]:w[-1] + 1], [(fIA2, .6), (fIV2, .6), (fH, 1.5), (KF, .8)], G, (1, 1)); LIN['s'][('n3551', 'n3552')[i]] = [list(map(float, q[:3])) for q in u]
+        q = u[(u[:, 1] < 1000) & (u[:, 1] > 960)]; print('   uréter', ('izquierdo', 'derecho')[i], 'hueco a arterias', round(roce(q, np.vstack(EA['s_iliA'] + EA['s_iliAe'] + EA['s_iliAi'])), 2), 'a venas', round(roce(q, np.vstack(EV['s_iliV'] + EV['s_iliVe'] + EV['s_iliVi'])), 2))
+    def tajo(F, L, G):   # extremo plano, perpendicular al vaso
+        p, t = L[-1, :3], nrm(L[-1, :3] - L[-4, :3]); q = [G.X - p[0], G.Y - p[1], G.Z - p[2]]; return np.where(q[0] ** 2 + q[1] ** 2 + q[2] ** 2 < (L[-1, 3] * 2) ** 2, mx(F, q[0] * t[0] + q[1] * t[1] + q[2] * t[2]), F).astype(f32)
+    def arbol(E_, gran, com, ram, ren, veta, tris, r0):   # un solo campo continuo; después se corta por planos y cada trozo toma su nombre
+        t1 = [segs(q) for q in [E_[gran], *E_[com]]]; U = tubos(G, sum(t1, []) + sum([segs(q) for k in ram for q in E_[k]], []), 2.5); U = sU(U, tubos(G, sum([segs(q) for q in E_[ren]], []), 0), 2.5); U = mx(U, veta).astype(f32)
+        for q in [E_[gran], *[x for k in ram for x in E_[k]]]: U = tajo(U, q, G)
+        U = unida(U, G, E_[gran][len(E_[gran]) // 2, :3]); V, T = M_(U, G, tris); CT = []
+        todo = [E_[gran], *[q for k in (com, *ram, ren) for q in E_[k]]]
+        def corte(L, d):   # a d mm del origen o más allá, donde la rama ya está libre de sus vecinas
+            s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L[:, :3], axis=0), axis=1))]; i = min(int(np.searchsorted(s, d)), len(L) - 3)
+            while i < len(L) - 3 and min(roce(L[i:i + 1], q) for q in todo if q is not L) < 3.2: i += 1
+            CT.append((L[i, :3], L[i + 1, :3] - L[i - 1, :3], L[i, 3] * 2.)); return L[:i + 1], L[i:]
+        EJ = {gran: [E_[gran]], **{k: [] for k in (com, *ram, ren)}}   # eje de cada pieza entre sus cortes
+        def nombra(k, padre, q, d): a, b = corte(q, d); EJ[padre].append(a); EJ[k].append(b)
+        for q in E_[com]: nombra(com, gran, q, 19)
+        for k in ram:
+            for q in E_[k]: nombra(k, com, q, 9.5)
+        for q in E_[ren]: nombra(ren, gran, q, r0)
+        reparte_(separa(V, T, CT), {k: np.vstack(v) for k, v in EJ.items()})
+        return U
+    FA = arbol(EA, 's_aorta', 's_iliA', ('s_iliAe', 's_iliAi'), 's_arenal', mx(.3 - KF, .15 - fH), 26000, 12.5); FV = arbol(EV, 's_cava', 's_iliV', ('s_iliVe', 's_iliVi'), 's_vrenal', mx(mx(.3 - KF, .15 - fH), .25 - FA), 28000, 14.)
+    # ── uréter y vejiga ──
+    G2 = rejilla([-84, 822, -54], [86, 1150, 50], h); vj = sdf(*B['n3553'], G2, 12.); KG = junto(K.values(), G2); VG = junto([(FA, G), (FV, G)], G2); fu = tubos(G2, segs(pe[0]) + segs(pe[1]) + CM, .8); rec = lambda a, b: round(100 * float(((a < 0) & (b < 0)).sum() / max(1, (a < 0).sum())), 2); print('   uréter: % dentro del riñón', rec(fu, KG), 'de los vasos', rec(fu, VG)); P('s_ureter', mx(mx(mx(fu, .3 - KG), .15 - vj), .15 - VG), G2, 12000); P('s_vejiga', vj, G2, 7000)
+    # ── suprarrenales: van con su riñón y se recolocan (búsqueda reproducible) hasta no atravesar nada; la derecha queda detrás de la cava ──
+    r = np.random.default_rng(5); FB = {'bazo': (sdf(*B['n2802'], G, 12.), 1.), 'higado': (sdf(*B['n3515'], G, 12.), .6), 'vertebras': (fH, 1.), 'arterias': (FA, .5), 'venas': (FV, .5), 'rinon': (KF, .5)}
+    for k, rk in (('n3584', 'n3551'), ('n3585', 'n3552')):
+        V, T = B[k]; V = TF[rk](V); c = V.mean(0); w = V[::max(1, len(V) // 700)] - c
+        def mide(x): M = gira('z', x[3]) @ gira('y', x[4]); q = w @ M.T + c + x[:3]; return {n: float(muestra(F, G, q).min()) for n, (F, _) in FB.items()}, q
+        def coste(x): d, q = mide(x); return sum(max(0, FB[n][1] + .25 - d[n]) ** 2 * 6 for n in FB) + .35 * max(0, d['rinon'] - 2.5) ** 2 + .02 * (x[:3] ** 2).sum() + .004 * (x[3:] ** 2).sum()
+        x = np.zeros(5); b = coste(x); print('   suprarrenal', k, 'al empezar', {a: round(q, 1) for a, q in mide(x)[0].items()})
+        for i in range(2600):
+            y = x + r.normal(size=5) * np.array([1.6, 1.6, 1.6, 4, 5]) * (.15 + math.exp(-i / 700)); q = coste(y)
+            if q < b: x, b = y, q
+        print('   suprarrenal', k, 'mueve', x.round(1).tolist(), {a: round(q, 1) for a, q in mide(x)[0].items()}); M = gira('z', x[3]) @ gira('y', x[4]); V = (V - c) @ M.T + c + x[:3]; g = rejilla(V.min(0) - 3, V.max(0) + 3, h); P('s_' + k, sdf(V, T, g, 8.), g, 5000)
 
+def CL_ini(CL, EJ): return int(np.linalg.norm(EJ[:, :3] - CL['n_des'][0, :3], axis=1).argmin()) - 3
 def v_n():
     """la nefrona: ESQUEMA de una nefrona yuxtamedular (asa larga); grosores exagerados y longitudes acortadas. Corteza por encima de y = 15"""
     r = np.random.default_rng(11); C = np.array([-30., 62, 0]); R = 15.; pv = nrm([.8, .6, 0]); T = {}
     J = lambda L, s=.9: [(*(np.array(q[:3]) + r.normal(size=3) * s * (0 < i < len(L) - 1)), q[3]) for i, q in enumerate(L)]
-    ur = C - pv * R; pct = [(*(ur + pv * 2), 3.4), (*(ur - pv * 4), 3.6)] + J([(-55, 46, 7, 3.7), (-63, 55, 11, 3.8), (-60, 72, 9, 3.8), (-62, 86, 4, 3.8), (-74, 92, -2, 3.8), (-86, 86, -4, 3.8), (-82, 77, 2, 3.8), (-68, 76, -2, 3.8), (-57, 70, -9, 3.8), (-64, 62, -11, 3.8), (-79, 66, -6, 3.8), (-88, 58, 1, 3.8), (-80, 50, 3, 3.8), (-68, 48, -5, 3.8), (-57, 40, -8, 3.8), (-63, 31, -5, 3.8), (-76, 36, 2, 3.8), (-80, 26, 3, 3.7), (-68, 19, 1, 3.7), (-58, 15, 0, 3.7)], .7) + [(-52, 5, 0, 3.7), (-50, -10, 0, 3.6), (-50, -26, 0, 3.4)]
-    des = [(-50, -26, 0, 1.9), (-50, -60, 0, 1.8), (-49, -95, 0, 1.8), (-46, -114, 0, 1.8), (-36, -123, 0, 1.8)]; asc = [(-36, -123, 0, 1.8), (-26, -114, 0, 1.8), (-23, -95, 0, 1.8), (-22, -74, 0, 1.8)]
-    tal = [(-22, -74, 0, 2.9), (-21, -45, 0, 2.9), (-17, -10, 0, 2.9), (-10, 25, 0, 2.9), (-7.5, 48, 0, 2.9), (-10, 62, 0, 2.9), (-11.4, 69, 0, 2.9)]; md = [(-11.4, 69, 0, 2.9), (-11.7, 73, 0, 2.9), (-10.4, 78, 0, 2.9)]
-    dct = [(-10.4, 78, 0, 2.9), (-7, 85, 1, 3.)] + J([(-9, 94, 3, 3.1), (0, 101, 4, 3.1), (9, 95, 6, 3.1), (6, 86, 8, 3.1), (13, 80, 5, 3.1), (21, 87, 3, 3.1), (17, 98, 1, 3.1), (26, 104, 2, 3.1), (34, 97, 5, 3.1), (30, 86, 4, 3.1), (38, 79, 1, 3.1)], .5) + [(48, 76, 0, 3.2), (56, 68, 0, 3.4)]
+    # ── un solo túbulo, de la cápsula al colector: la luz es continua y cada tramo es un trozo del mismo eje ──
+    ur = C - pv * R; pct = [(*(ur + pv * 3), 4.3), (*(ur - pv * .5), 3.7), (*(ur - pv * 5), 3.6)] + J([(-55, 46, 7, 3.7), (-63, 55, 11, 3.8), (-60, 72, 9, 3.8), (-62, 86, 4, 3.8), (-74, 92, -2, 3.8), (-86, 86, -4, 3.8), (-82, 77, 2, 3.8), (-68, 76, -2, 3.8), (-57, 70, -9, 3.8), (-64, 62, -11, 3.8), (-79, 66, -6, 3.8), (-88, 58, 1, 3.8), (-80, 50, 3, 3.8), (-68, 48, -5, 3.8), (-57, 40, -8, 3.8), (-63, 31, -5, 3.8), (-76, 36, 2, 3.8), (-80, 26, 3, 3.7), (-68, 19, 1, 3.7), (-58, 15, 0, 3.7)], .7) + [(-52, 5, 0, 3.7), (-50, -10, 0, 3.6), (-50, -21, 0, 3.4), (-50, -28, 0, 2.7)]
+    des = [(-50, -35, 0, 2.), (-50, -60, 0, 1.9), (-49, -95, 0, 1.9), (-46, -114, 0, 1.9), (-36, -123, 0, 1.9)]; asc = [(-26, -114, 0, 1.9), (-23, -95, 0, 1.9), (-22, -81, 0, 2.), (-22, -74, 0, 2.5)]
+    tal = [(-21.8, -67, 0, 2.9), (-21, -45, 0, 2.9), (-17, -10, 0, 2.9), (-10, 25, 0, 2.9), (-7.5, 48, 0, 2.9), (-10, 62, 0, 2.9), (-11.4, 69, 0, 2.9)]; md = [(-11.7, 73, 0, 2.9), (-10.4, 78, 0, 2.9)]
+    dct = [(-7, 85, 1, 3.)] + J([(-9, 94, 3, 3.1), (0, 101, 4, 3.1), (9, 95, 6, 3.1), (6, 86, 8, 3.1), (13, 80, 5, 3.1), (21, 87, 3, 3.1), (17, 98, 1, 3.1), (26, 104, 2, 3.1), (34, 97, 5, 3.1), (30, 86, 4, 3.1), (38, 79, 1, 3.1)], .5) + [(48, 76, 0, 3.2), (54, 70.5, 0, 3.3), (60, 64, 0, 3.3)]
     col = [(60, 104, 0, 4.2), (60, 60, 0, 4.5), (60, 0, 0, 4.8), (59, -70, 0, 5.2), (56, -135, 0, 5.8)]
     def campo(L4, n, G, cor=(1, 1)):
         c = curva(L4, n); F = tubos(G, segs(c), 0)
@@ -361,40 +422,74 @@ def v_n():
         G = G_(L4, h); F, c = campo(L4, n, G, cor); CL[k] = c; F = sX(F, -(F + par), .2)
         if men: F = men(F, G)
         P(k, F, G, tris, 1); T[k] = c
-    sinC = lambda F, G: mx(F, R - .1 - np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + (G.Z - C[2]) ** 2))
-    tubo('n_pct', pct, 1.55, 7, 30000, .45, (1, 1), sinC); lo = curva(des + asc[1:], 10); tubo('n_des', lo[:41].tolist(), .75, 1, 9000, .28); tubo('n_asc', lo[40:].tolist(), .75, 1, 7000, .28); tubo('n_tal', tal, 1.05, 10, 12000)
-    dcb = [(48, 76, 0), (56, 68, 0)]; tubo('n_dct', dct, 1.1, 7, 20000, .45, (1, 1), lambda F, G: mx(F, 4.45 - np.sqrt((G.X - 60) ** 2 + G.Z ** 2))); tubo('n_col', col, 1.4, 10, 14000, .5)
-    G = G_(md, .3); F, c = campo(md, 10, G); F = sX(F, -(F + 1.25), .2); s = (G.X + 11.2) * .8 + (G.Y - 73) * .1; P('n_md', mx(F, s + 1.0 + .02), G, 3000, 1); P('n_mdb', mx(F, -s - 1.0 + .02), G, 3000, 1); CL['n_md'] = c
+    TR_ = [('n_pct', pct, 1.55), ('n_des', des, .8), ('n_asc', asc, .8), ('n_tal', tal, 1.05), ('n_md', md, 1.25), ('n_dct', dct, 1.1)]; NC = 7; EJ = curva([q for _, L, _ in TR_ for q in L], NC); i0, pa = 0, []
+    for k, L, par in TR_: i1 = i0 + len(L); CL[k] = [max(i0 - 1, 0) * NC, (i1 - 1) * NC]; pa += [par] * len(L); i0 = i1
+    PAR = np.interp(np.arange(len(EJ)) / NC, np.arange(len(pa)), pa); sa = np.r_[0, np.cumsum(np.linalg.norm(np.diff(EJ[:, :3], axis=0), axis=1))]
+    def vueltas(L, hueco, it=60):   # separa entre sí las vueltas del mismo túbulo para que no se fundan
+        L = L.copy(); lej = np.abs(sa[:, None] - sa[None]) > 16
+        for _ in range(it):
+            d = L[:, None, :3] - L[None, :, :3]; m = np.linalg.norm(d, axis=2) + 1e-9; f = np.where(lej, mx(0, L[:, None, 3] + L[None, :, 3] + hueco - m), 0); q = f.argmax(1); n_ = np.arange(len(L)); g = f[n_, q]; L[:, :3] += d[n_, q] / m[n_, q][:, None] * (g * .3)[:, None]; mv = g > 0
+            if not mv.any(): break
+            L[2:-2, :3] = L[2:-2, :3] * .8 + (L[1:-3, :3] + L[3:-1, :3]) * .1
+        d = np.linalg.norm(L[:, None, :3] - L[None, :, :3], axis=2) - L[:, None, 3] - L[None, :, 3]; print('   túbulo: hueco mínimo entre vueltas', round(float(d[lej].min()), 2)); return L
+    EJ = vueltas(EJ, .9); CL = {k: EJ[a:b + 1] for k, (a, b) in CL.items()}; cc = curva(col, 10); CL['n_col'] = cc
+    G = rejilla([-97, -138, -20], [68, 111, 20], .4); den = EJ.copy(); den[:, 3] -= PAR; dc = cc.copy(); dc[:, 3] -= 1.4; ini = 3 * NC
+    X, Y, Z = G.X - C[0], G.Y - C[1], G.Z - C[2]; ax = X * pv[0] + Y * pv[1]; no = np.sqrt(mx(X * X + Y * Y + Z * Z - ax * ax, 0)); e = np.sqrt((ax / 1.04) ** 2 + (no / .99) ** 2) + ru(X * .1, Y * .1, Z * .1, 21) * .4 - R; e = e + 1.5 * np.exp(-(no / 5.) ** 2) * (ax > 0)   # algo ovoide, hundida en el polo vascular
+    nu = np.zeros(e.shape, f32)   # núcleos planos de la hoja parietal
+    for q in range(70):
+        y = 1 - 2 * (q + .5) / 70; a = q * 2.39996 + .4 * math.sin(q * 5.); d = np.array([math.sqrt(1 - y * y) * math.cos(a), y, math.sqrt(1 - y * y) * math.sin(a)])
+        if abs(d.dot(pv)) > .86: continue
+        w = G.ventana(list(C + d * R - 4), list(C + d * R + 4)); m = C + d * R; nu[w] = mx(nu[w], .22 * np.exp(-((G.X[w] - m[0]) ** 2 + (G.Y[w] - m[1]) ** 2 + (G.Z[w] - m[2]) ** 2) / 3.4))
+    fue = tubos(G, segs(EJ[:ini + 1]), 0); fue = sU((e - nu).astype(f32), fue, 3.); fue = mn(fue, sU(tubos(G, segs(EJ[ini:]), 0), tubos(G, segs(cc), 0), 1.2)); luz = sU((e + .8).astype(f32), tubos(G, segs(den[:ini + 1]), 0), 3.); luz = mn(luz, tubos(G, segs(den[ini:]) + segs(dc), 0)); del nu, no
+    U = sX(fue, -luz, .15).astype(f32); del fue, luz
+    for a, b in ((0, 1), (-1, -2)): t = nrm(cc[a, :3] - cc[b, :3]); w = (G.X - cc[a, 0]) ** 2 + (G.Y - cc[a, 1]) ** 2 + (G.Z - cc[a, 2]) ** 2 < 90; U = np.where(w, mx(U, (G.X - cc[a, 0]) * t[0] + (G.Y - cc[a, 1]) * t[1] + (G.Z - cc[a, 2]) * t[2]), U)
     # corpúsculo: cápsula (hoja parietal) y ovillo de asas capilares
-    PA = C + pv * (R - 1) + [0, 0, -3.3]; PE = C + pv * (R - 1) + [0, 0, 3.1]; G = rejilla(C - 21, C + 21, .4); X, Y, Z = G.X - C[0], G.Y - C[1], G.Z - C[2]; e = np.sqrt(X * X + Y * Y + Z * Z) + ru(X * .12, Y * .12, Z * .12, 21) * .35 - R
+    PA = C + pv * (R - 1.6) + [0, 0, -3.3]; PE = C + pv * (R - 1.6) + [0, 0, 3.1]
     aff = [(34, 66, -15, 3.), (20, 66, -14, 3.), (4, 72, -12, 3.), (-8, 74, -7.5, 2.9), (*PA, 2.6), (*(C + pv * 9 + [0, 0, -2.5]), 2.1)]; eff = [(*(C + pv * 9 + [0, 0, 2.5]), 1.7), (*PE, 1.9), (-9, 70, 8, 2.1), (-3, 60, 11, 2.1), (-3, 47, 10, 2.1), (-9, 36, 7, 2.0)]
-    fa, ca = campo(aff, 10, G); fe, ce = campo(eff, 10, G); cu, _ = campo(pct[:3], 8, G, (0, 0)); lum = cu + 1.55; cap_ = sX(mx(e, -(e + .75)), -mn(fa, fe) + .1, .3); cap_ = mx(cap_, -mx(lum, -99)); P('n_cap', cap_, G, 14000, 1); asa = []; po = C + pv * 8.6
+    fa, ca = campo(aff, 10, G, (0, 0)); fe, ce = campo(eff, 10, G, (0, 0)); fae = mn(fa, fe); rb = mx(fae - 1., np.abs(e + .4) - 1.1); U = np.where(ax > 6, sU(U, rb.astype(f32), 1.), U); U = np.where(ax > 4, mx(U, .1 - fae), U).astype(f32); del X, Y, Z, ax, rb, e   # reborde alrededor de las arteriolas
+    V, T_ = M_(U, G, 125000, 1); CT = [(EJ[a, :3], EJ[a + 1, :3] - EJ[a - 1, :3], EJ[a, 3] * 1.9) for a in (int(1.75 * NC), *[int(np.abs(np.linalg.norm(EJ[:, :3] - CL[k][0, :3], axis=1)).argmin()) for k in ('n_des', 'n_asc', 'n_tal', 'n_md', 'n_dct')], int(np.linalg.norm(EJ[:, :3] - [51.5, 72.6, 0], axis=1).argmin()))]
+    S = separa(V, T_, CT, .008); print('   túbulo: trozos', len(S), 'de 8'); casc = [(*(C + d * R), 0.) for d in map(nrm, np.random.default_rng(3).normal(size=(300, 3)))]; EJE = {'n_cap': casc, **{k: CL[k][3:-3] for k, _, _ in TR_}, 'n_col': cc}; EJE['n_pct'] = EJ[2 * NC + 2:CL_ini(CL, EJ)]
+    mdt = [t for t in S if np.linalg.norm(t[0].mean(0) - CL['n_md'][len(CL['n_md']) // 2, :3]) < 3.5]; S = [t for t in S if not any(t is q for q in mdt)]; EJE.pop('n_md'); reparte_(S, EJE)
+    for t in separa(*mdt[0], [([-12.2, 73, 0], [.8, .1, 0], 60.)], .008): pon_('n_md' if t[0][:, 0].mean() < -11.6 else 'n_mdb', [t])
+    G = rejilla(C - 21, C + 21, .4); X, Y, Z = G.X - C[0], G.Y - C[1], G.Z - C[2]; e = np.sqrt(X * X + Y * Y + Z * Z) - R; fa, fe = campo(aff, 10, G)[0], campo(eff, 10, G)[0]; asa = []; po = C + pv * 8.6
     for i in range(30):
         y = 1 - 2 * (i + .5) / 30; a = i * 2.39996; d = np.array([math.sqrt(1 - y * y) * math.cos(a), y, math.sqrt(1 - y * y) * math.sin(a)]);
         if d.dot(pv) > .72: continue
         t = nrm(np.cross(d, r.normal(size=3))); t2 = np.cross(d, t); s_ = 1 if i % 2 else -1; q0, q1 = po + [0, 0, -2.2], po + [0, 0, 2.2]; b = C + d * 9.6
         asa += segs(curva([(*q0, 1.3), (*(q0 * .45 + (C + d * 4) * .55 + t * 2.2), 1.1), (*(b + t * 3 - d * 1.5), 1.05), (*(b + t2 * 2.6 + d * 1.1), 1.05), (*(b - t * 3 - d * .6), 1.05), (*(C + d * 5 - t2 * 2.4), 1.05), (*(q1 * .5 + (C + d * 3) * .5 - t * 2), 1.1), (*q1, 1.3)], 7))
     gl = tubos(G, asa, .35); gl = mx(gl, e + 2.0); P('n_glo', mx(gl, .1 - mn(fa, fe)), G, 46000, 1); P('n_mes', mx(mx(elip(X - pv[0] * 5.5, Y - pv[1] * 5.5, Z, 5.2, 5.2, 4.) + ru(X * .5, Y * .5, Z * .5, 22) * .8, .15 - gl), .15 - mn(fa, fe)), G, 6000, 1)
-    vis = lambda F, G: mx(F, -99)
     tubo('n_aff', aff, .8, 10, 9000, .4); tubo('n_eff', eff, .85, 10, 9000, .28)
     G = rejilla([-22, 60, -16], [2, 86, 4], .3); f0 = campo(aff, 10, G)[0]; c = CL['n_aff']; f = G.lleno(); w = [q for q in c if 1.0 < np.linalg.norm(q[:3] - PA) and q[0] < -7 and np.linalg.norm(q[:3] - C) > R + .8]
     for i, q in enumerate(w):
         for k in range(5): a = k * 1.2566 + i * .63; n1 = nrm(np.cross(pv, [0, 0, 1.])); d = n1 * math.cos(a) + np.cross(pv, n1) * math.sin(a); f = sU(f, elip(G.X - q[0] - d[0] * 2.9, G.Y - q[1] - d[1] * 2.9, G.Z - q[2] - d[2] * 2.9, 1.15, 1.15, 1.15), .5)
-    fm, _ = campo(md, 10, G, (0, 0)); P('n_jg', mx(mx(mx(f, .05 - f0), .1 - fm), R + .2 - np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + (G.Z - C[2]) ** 2)), G, 5000, 1)
+    fm = tubos(G, segs(CL['n_md']), 0); P('n_jg', mx(mx(mx(f, .05 - f0), .1 - fm), R + .2 - np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + (G.Z - C[2]) ** 2)), G, 5000, 1)
     # vasos vecinos: arteria y vena corticales radiadas, red peritubular y vasos rectos
     tubo('n_acr', [(36, 18, -16, 4.), (36, 60, -16, 3.8), (37, 112, -15, 3.2)], 1.3, 12, 7000, .4, (1, 1)); tubo('n_vcr', [(47, 18, -15, 4.8), (47, 60, -15, 4.6), (47, 112, -14, 3.8)], 1.1, 12, 7000, .4, (1, 1))
-    obst = ['n_pct', 'n_des', 'n_asc', 'n_tal', 'n_md', 'n_dct', 'n_col', 'n_aff', 'n_eff']; G = rejilla([-98, -134, -24], [70, 114, 24], .7); OB = tubos(G, sum([segs(CL[k]) for k in obst], []) , 0); OB = mn(OB, np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + G.Z ** 2) - R).astype(f32); con = [(OB, .35)]
+    obst = ['n_pct', 'n_des', 'n_asc', 'n_tal', 'n_md', 'n_dct', 'n_col', 'n_aff']; G = rejilla([-98, -134, -30], [70, 114, 24], .45); OB = tubos(G, sum([segs(CL[k]) for k in obst], []) , 0); OB = mn(OB, np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + G.Z ** 2) - R).astype(f32); con = [(OB, .5)]
     def helice(c, paso, sep, rr, f0, n):
         L = []; s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c[:, :3], axis=0), axis=1))]); u = np.linspace(0, s[-1], n)
         for x in u: p = np.array([np.interp(x, s, c[:, q]) for q in range(4)]); q = np.array([np.interp(min(x + .5, s[-1]), s, c[:, k]) - np.interp(max(x - .5, 0), s, c[:, k]) for k in range(3)]); t = nrm(q); a = nrm(np.cross(t, [.1, .3, 1.])); b = np.cross(t, a); g = f0 + x / paso; L.append([*(p[:3] + (a * math.cos(g) + b * math.sin(g)) * (p[3] + sep)), rr])
         return np.array(L)
     fin = CL['n_eff'][-1]; pe = []
-    A1 = empuja(np.vstack([curva([(*fin[:3], 1.5), (-22, 34, 8, 1.2), (-44, 34, 6, 1.1), (-56, 30, 4, 1.)], 8), helice(CL['n_pct'][12:][::-1][30:], 9., 1.6, .95, 0., 190)]), con, G, (1, 0)); A2 = empuja(np.vstack([curva([(*fin[:3], 1.4), (4, 44, 10, 1.1), (14, 62, 12, 1.), (20, 76, 11, 1.)], 8), helice(CL['n_dct'][14:], 8., 1.6, .95, 1., 110), curva([(50, 80, -6, 1.), (48, 82, -12, 1.2), (47, 83, -14, 1.4)], 5)]), con, G, (1, 1))
-    A3 = empuja(np.vstack([helice(CL['n_pct'][30:], 11., 1.7, .85, 2.6, 150)[::-1], curva([(-40, 92, -14, 1.), (-10, 88, -16, 1.1), (20, 92, -20, 1.2), (36, 94, -23, 1.4), (43, 94, -21, 1.4), (46.5, 94, -15, 1.4)], 8)]), con, G, (0, 1)); fp = tubos(G, segs(A1) + segs(A2) + segs(A3), .5)
-    vd, va = [], []; LV = []
-    for i, (y, z, dx) in enumerate(((-62, 4.4, 5.5), (-88, -4.4, 6.5), (-112, 3.6, 8))):
-        a = curva([(*fin[:3], 1.4), (-18, 24, z * 1.4, 1.2), (-38, 6, z * 1.6, 1.1), (-50 + dx, -20, z, 1.05), (-50 + dx, y + 12, z, 1.), (-45 + dx, y + 2, z * .8, 1.)], 14); b = curva([(-45 + dx, y + 2, z * .8, 1.), (-39 + dx * .4, y - 1.5, z * .6, 1.1), (-33, y + 5, z * .8, 1.25), (-31 + i, y + 24, z, 1.3), (-28 + i * 2, -10, z * 1.5, 1.35), (2 + i, 10, -9 - i * 2, 1.4), (33, 24, -24, 1.6), (43, 26 + i * 3, -23, 1.6), (46.5, 27 + i * 3, -16, 1.7)], 14); a, b = empuja(a, con, G, (1, 1)), empuja(b, con, G, (1, 1)); vd += segs(a); va += segs(b); LV.append(np.vstack([a, b[1:]]))
-    fd = tubos(G, vd, .5); fv = tubos(G, va, .5); g2 = lambda F: mx(F, .2 - OB); av = tubos(G, segs(CL['n_acr']) + segs(CL['n_vcr']), 0); P('n_per', mx(g2(mx(fp, .15 - mn(fd, fv))), .2 - av), G, 26000, 1); P('n_vrd', g2(fd), G, 12000, 1); P('n_vra', mx(mx(g2(fv), .1 - fd), .2 - av), G, 14000, 1)
+    # red: dos capilares alrededor del túbulo proximal unidos por peldaños, uno alrededor del distal, y tres asas de vasos rectos continuas (bajan, dan la vuelta y suben)
+    lib = lambda L, f_=(1, 1), it=90: empuja(np.asarray(L, float), con, G, f_, None, it); px = CL['n_pct']; n0 = 4 * NC
+    H1 = helice(px[n0:-3 * NC][::-1], 9., 1.7, .95, 0., 200); H3 = helice(px[n0:-3 * NC][::-1], 11., 1.8, .9, 2.6, 180); A1 = lib(np.vstack([curva([(*fin[:3], 1.6), (-20, 31, 9, 1.3), (-40, 27, 9, 1.2), (-50, 18, 8, 1.1), (*H1[0, :3], .95)], 8)[:-1], H1])); A3 = lib(np.vstack([H3, curva([(*H3[-1, :3], .95), (-40, 90, -15, 1.1), (-10, 89, -17, 1.2), (20, 92, -20, 1.3), (36, 94, -23, 1.4), (43, 94, -21, 1.5), (47, 94, -15, 1.5)], 8)[1:]]), (0, 1))
+    A2 = lib(np.vstack([curva([(*fin[:3], 1.5), (-10, 31.5, 7, 1.3), (-3, 31, 12, 1.2), (5, 42, 13, 1.15), (12, 60, 12, 1.1), (16, 72, 12, 1.), (*helice(CL['n_dct'][5 * NC:-NC], 8., 1.7, .95, 1., 110)[0, :3], .95)], 8)[:-1], helice(CL['n_dct'][5 * NC:-NC], 8., 1.7, .95, 1., 110), curva([(*helice(CL['n_dct'][5 * NC:-NC], 8., 1.7, .95, 1., 110)[-1, :3], .95), (51, 80, -7, 1.1), (48.5, 82, -12, 1.3), (47, 83, -15, 1.5)], 6)[1:]]))
+    pel_ = []   # peldaños: cada extremo cae en el eje del otro capilar
+    for w, (a, b) in enumerate([(A1[-1], A3), (A3[0], A1), *[(A1[q], A3) for q in range(46, len(A1) - 8, 13)]]):
+        q = b[np.linalg.norm(b[:, :3] - a[:3], axis=1).argmin()]; n_ = max(5, int(np.linalg.norm(q[:3] - a[:3]) / .8))
+        if n_ < 16 or w < 2: pel_.append(lib(np.linspace([*a[:3], .8], [*q[:3], .8], n_), (1, 1), 40))
+    ASA = []; LV = []
+    for i, (y, z, dx) in enumerate(((-60, 5.4, 6.), (-86, -5.4, 6.), (-108, 0., 10.))):
+        x0, x1 = -50 + dx, (-28.5, -28.5, -33)[i]; c = curva([(*fin[:3], 1.6), (-18 - i, 22, z * 1.5 + 4, 1.35), (-34, 4, z * 1.7 + 1, 1.2), (x0, -20, z, 1.1), (x0, y + 14, z, 1.05), (x0 + 1.2, y + 5, z * .95, 1.05), ((x0 + x1) / 2, y, z * .9, 1.1), (x1 - 1.2, y + 5, z * .95, 1.2), (x1, y + 14, z, 1.3), (x1 + 1, -22, z * 1.1, 1.4), (-8 + i, 4, -9 - i * 2.5, 1.5), (14, 17, -16 - i * 2.5, 1.6), (33, 26 + i * 1.2, -24, 1.7), (43, 28 + i, -23, 1.7), (47, 29 + i, -15, 1.8)], 12); c = lib(c); ASA.append(c); LV.append(c)
+    fv = tubos(G, segs(A1) + segs(A2) + segs(A3) + sum([segs(q) for q in [*pel_, *ASA]], []), .45); av = tubos(G, segs(CL['n_acr']) + segs(CL['n_vcr']), 0); print('   vasos: hueco mínimo al túbulo', round(min(float((muestra(OB, G, q[5:, :3]) - q[5:, 3]).min()) for q in [A1, A2, A3, *ASA]), 2), 'a la arteria', round(min(roce(q, CL['n_acr']) for q in [A2, A3, *ASA]), 2))
+    fv = mx(mx(mx(fv, .15 - av), .12 - OB), .05 - campo(eff, 10, G)[0]).astype(f32); fv = unida(fv, G, A1[8, :3]); V, T_ = M_(fv, G, 62000, 1); CT = []; EV = {'n_per': [A1[10:], A2[10:], A3, *pel_], 'n_vrd': [], 'n_vra': []}
+    for c in ASA:
+        b = int(c[:, 1].argmin()); s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c[:, :3], axis=0), axis=1))]; i = int(np.searchsorted(s_, 12))
+        while i < b and min(roce(c[i:i + 1], q) for q in [A1, A2, A3, *pel_, *[q for q in ASA if q is not c]]) < 1.: i += 1
+        for w in (i, b): CT.append((c[w, :3], c[w + 1, :3] - c[w - 1, :3], c[w, 3] * 2.2))
+        EV['n_per'].append(c[:i]); EV['n_vrd'].append(c[i:b]); EV['n_vra'].append(c[b:])
+    S = separa(V, T_, CT, .008); print('   vasos: trozos', len(S)); reparte_(S, {k: np.vstack(q) for k, q in EV.items()})
     o = lambda c, m=1: [[round(float(x), 2) for x in q] for q in c[::m]]; LIN['n'] = {k: o(CL[k], 2 if len(CL[k]) > 25 else 1) for k in CL}; LIN['n'].update(per=o(A1, 3), per2=o(A2, 3), vr=[o(q, 3) for q in LV], asa=[o(np.array([s[:4] for s in asa[i * 49:i * 49 + 49]]), 3) for i in range(len(asa) // 49)])
 
 if __name__ == '__main__':
@@ -403,15 +498,15 @@ if __name__ == '__main__':
     if 'v_n' in globals(): F_['n'] = v_n
     for v in (VIS or list(F_)):
         if v == '-': continue
-        t = time.time(); PZ.clear(); print('==', v, flush=True); F_[v](); np.savez(os.path.join(TR, v + '.npz'), **{k + s: a for k, (V, T) in PZ.items() for s, a in (('.V', V.astype(f32)), ('.T', T.astype(np.int32)))}); import json; LIN and json.dump(LIN, open(os.path.join(TR, v + '.json'), 'w'), default=float); LIN.clear(); print('   s', round(time.time() - t), flush=True)
+        t = time.time(); PZ.clear(); print('==', v, flush=True); F_[v](); np.savez(os.path.join(TR, v + '.npz'), filo_=np.array(sorted(FILO & set(PZ)), dtype='U20'), **{k + s: a for k, (V, T) in PZ.items() for s, a in (('.V', V.astype(f32)), ('.T', T.astype(np.int32)))}); import json; LIN and json.dump(LIN, open(os.path.join(TR, v + '.json'), 'w'), default=float); LIN.clear(); print('   s', round(time.time() - t), flush=True)
     bpy.ops.wm.read_factory_settings(use_empty=True); n = 0
     for v in F_:
         f = os.path.join(TR, v + '.npz')
         if not os.path.exists(f): continue
         D = np.load(f)
-        for k in sorted({q[:-2] for q in D.files}):
+        for k in sorted({q[:-2] for q in D.files if q != 'filo_'}):
             V = D[k + '.V'] * .001; T = D[k + '.T']; vol = np.einsum('ij,ij->i', V[T[:, 0]], np.cross(V[T[:, 1]], V[T[:, 2]])).sum(); T = T if vol > 0 else T[:, ::-1]; n += len(T)
-            me = bpy.data.meshes.new(k); me.from_pydata(np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1).tolist(), [], T.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(T)); me.validate(); me.update(); bpy.context.scene.collection.objects.link(bpy.data.objects.new(k, me))
+            me = bpy.data.meshes.new(k); me.from_pydata(np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1).tolist(), [], T.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(T)); me.validate(); me.update(); 'filo_' in D.files and k in D['filo_'] and me.set_sharp_from_angle(angle=math.radians(50)); bpy.context.scene.collection.objects.link(bpy.data.objects.new(k, me))
     SAL = os.path.join(RAIZ, 'disecar', 'modelos', 'rinon.glb'); bpy.ops.export_scene.gltf(filepath=SAL, export_format='GLB', export_yup=True, export_apply=False, export_materials='NONE', export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6, export_draco_position_quantization=15, export_draco_normal_quantization=9)
     # recorridos para «Funciona» (modelos/rinon_lin.json, en mm): los leen las bolitas de disecar/rinon.js
     lee_ = lambda v: json.load(open(os.path.join(TR, v + '.json'))); LR, LS, LN = lee_('r'), lee_('s'), lee_('n')['n']; red2 = lambda L, m=1: [[round(x, 1) for x in q[:3]] for q in [*L[:-1:m], L[-1]]]

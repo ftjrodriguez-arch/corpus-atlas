@@ -611,6 +611,102 @@
    "rev": 1
   },
   {
+   "g": "vasos",
+   "es": "Arterias ilíacas externas",
+   "en": "External iliac arteries",
+   "la": "Aa. iliacae externae",
+   "que": {
+    "es": "Rama de la ilíaca común que baja hacia el muslo.",
+    "en": "Branch of the common iliac that runs down towards the thigh."
+   },
+   "funcion": {
+    "es": "Lleva la sangre a la pierna: bajo el ligamento inguinal pasa a llamarse femoral.",
+    "en": "Carries blood to the leg: below the inguinal ligament it becomes the femoral artery."
+   },
+   "rel": {
+    "es": "Sigue el borde medial del psoas. Aquí se corta antes del ligamento inguinal.",
+    "en": "Follows the medial border of the psoas. Here it is cut before the inguinal ligament."
+   },
+   "clinica": {
+    "es": "Su pulso se palpa a la altura del ligamento inguinal.",
+    "en": "Its pulse can be felt at the inguinal ligament."
+   },
+   "cita": "Snell, Anatomía clínica, PDF p. 575 y 691",
+   "rev": 1
+  },
+  {
+   "g": "vasos",
+   "es": "Arterias ilíacas internas",
+   "en": "Internal iliac arteries",
+   "la": "Aa. iliacae internae",
+   "que": {
+    "es": "Rama de la ilíaca común que entra en la pelvis.",
+    "en": "Branch of the common iliac that enters the pelvis."
+   },
+   "funcion": {
+    "es": "Riega las vísceras de la pelvis.",
+    "en": "Supplies the pelvic organs."
+   },
+   "rel": {
+    "es": "Baja por delante de la articulación sacroilíaca. Aquí se ve solo su comienzo.",
+    "en": "Descends in front of the sacroiliac joint. Only its first part is shown here."
+   },
+   "clinica": {
+    "es": "En el trasplante de riñón, la arteria renal del donante se puede unir a ella.",
+    "en": "In a kidney transplant, the donor renal artery can be joined to it."
+   },
+   "cita": "Snell, Anatomía clínica, PDF p. 680, 691 y 760",
+   "rev": 1
+  },
+  {
+   "g": "vasos",
+   "es": "Venas ilíacas externas",
+   "en": "External iliac veins",
+   "la": "Vv. iliacae externae",
+   "que": {
+    "es": "Continuación de la vena femoral dentro del abdomen.",
+    "en": "Continuation of the femoral vein inside the abdomen."
+   },
+   "funcion": {
+    "es": "Recoge la sangre de la pierna.",
+    "en": "Collects blood from the leg."
+   },
+   "rel": {
+    "es": "Va por el lado medial de la arteria ilíaca externa.",
+    "en": "Runs on the medial side of the external iliac artery."
+   },
+   "clinica": {
+    "es": "En el trasplante de riñón, la vena renal del donante se puede unir a ella.",
+    "en": "In a kidney transplant, the donor renal vein can be joined to it."
+   },
+   "cita": "Snell, Anatomía clínica, PDF p. 680 y 762",
+   "rev": 1
+  },
+  {
+   "g": "vasos",
+   "es": "Venas ilíacas internas",
+   "en": "Internal iliac veins",
+   "la": "Vv. iliacae internae",
+   "que": {
+    "es": "Venas que salen de la pelvis y se unen a las ilíacas externas.",
+    "en": "Veins that leave the pelvis and join the external iliac veins."
+   },
+   "funcion": {
+    "es": "Recogen la sangre de las paredes y las vísceras de la pelvis.",
+    "en": "Collect blood from the walls and organs of the pelvis."
+   },
+   "rel": {
+    "es": "Aquí se ve solo su último tramo.",
+    "en": "Only their last part is shown here."
+   },
+   "clinica": {
+    "es": "Sus ramas finas pueden sangrar mucho en una fractura de pelvis.",
+    "en": "Their thin branches can bleed heavily in a pelvic fracture."
+   },
+   "cita": "Snell, Anatomía clínica, PDF p. 753 y 762",
+   "rev": 1
+  },
+  {
    "ids": [
     "n56",
     "n57",
