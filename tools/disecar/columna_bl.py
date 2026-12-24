@@ -10,7 +10,7 @@ def L4():
     m=menos;med=[m(cu),m(tp)];det=med+[m(sa),m(pe)];x0=(1,0,0,0);tqd=(-tq[0],0,tq[2],tq[3])
     res=[det+[m(ez),x0],det+[ez,m(ex)]]
     return {'cu':('uno',[[cu,m(tq),m(tqd)],[m(cu),pe,(0,-1,0,-1011.8)]]),'tr':('par',[[cu,tq],[m(cu),tp]]),'sa':('par',[med+[sa,x0]]),'pe':('par',[med+[m(sa),pe,x0,(0,1,0,1011.8)]]),'es':('uno',[[ez,ex,(1,0,0,-6.5)]]),'ia':('par',[c+[ia] for c in res]),'la':('par',[c+[m(ia)] for c in res])}
-CORTES={'lum':('L4',L4)}
+CORTES={'lum':('L4',L4),'cer':(None,None)};SOLO=os.environ.get('ESC','').split(',') if os.environ.get('ESC') else list(CORTES)
 def celda(P,I,pl,dentro=None):
     """con «dentro» (la esponjosa), las tapas son solo el aro de cortical que la rodea"""
     m=bpy.data.meshes.new('m');k=len(I)
@@ -72,12 +72,14 @@ def conducto(P,I,q):
     r=saca(b);b.free();return r
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));TUN=__import__('json').load(open(f'{t}/tuneles.json'))
 for k,(v,fn) in CORTES.items():
+    if k not in SOLO: continue
     D=np.load(f'{t}/{k}.npz');lim={}
     for n in sorted({x.split('|')[0] for x in D.files}):
         P,I=D[n+'|P']*1000,D[n+'|I']
         if n in TUN.get(k,{}): P,I=limpia(P,I,n);P,I=conducto(P,I,TUN[k][n]);print('conducto',n,len(I))
         lim[n]=limpia(P,I,n)
     np.savez(f'{t}/{k}_bl.npz',**{f'{n}|{q}':(x/1000 if q=='P' else x) for n,(P,I) in lim.items() for q,x in (('P',P),('I',I))});out={}
+    if not v: continue
     for e in ('','e'):
      P,I=lim[e+v]
      for n,(modo,cs) in fn().items():
