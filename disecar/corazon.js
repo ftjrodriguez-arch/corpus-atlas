@@ -1,5 +1,6 @@
-/* «Disecar»: corazón. Mallas: HuBMAP HRA (CC BY 4.0) del atlas; tabique, valvas y velos separados con tools/disecar/corazon.py (disecar/modelos/corazon_piezas.glb);
-   cuerdas de la mitral, raíces y red de conducción de trailers/modelos/corazon_red.glb (recorrido esquemático) y cuerdas de la tricúspide, nodos y trabécula de data/corazon.glb.
+/* «Disecar»: corazón. Mallas: HuBMAP HRA (CC BY 4.0) del atlas. Lo separado o rehecho (tabique, valvas con su posición cerrada, venas repartidas por su recorrido, vasos continuos) sale de
+   tools/disecar/corazon_partes.py y corazon.py (disecar/modelos/corazon_piezas.glb) y sustituye a la malla del mismo nombre del atlas; coronarias, aurículas y papilares, de trailers/modelos/corazon.glb;
+   red de conducción de trailers/modelos/corazon_red.glb (recorrido esquemático) y nodos de data/corazon.glb.
    El latido, el cierre de las válvulas y la onda eléctrica son los del tráiler y del módulo del corazón (mismo cálculo, mismas constantes). Fichas con cita: corazon.json. */
 (()=>{const {V3,cl,mix,ss}=DIS,V=(x,y,z)=>new V3(x,y,z);
 /* eje del corazón: B = punto medio de los anillos auriculoventriculares, U = hacia la punta, LG = largo; medidos sobre las mallas completas */
@@ -8,19 +9,12 @@ const u={hB:{value:B},hU:{value:U},hL:{value:LG},hA:{value:0},hV:{value:0}};
 const def=`uniform vec3 hB,hU;uniform float hL,hA,hV;vec3 trDef(vec3 p){vec3 q=p-hB;float s=dot(q,hU)/hL;vec3 r=q-hU*s*hL;float rl=length(r),g=1.-smoothstep(.9*hL,1.5*hL,rl);
  float kv=.13*hV*smoothstep(-.08,.2,s)*(1.-.55*smoothstep(.7,1.05,s)),ka=.08*hA*(1.-smoothstep(-.14,.06,s))*(1.-smoothstep(.55,.9,-s)),dl=.12*hL*hV*(s>=0.?max(0.,1.-s):max(0.,1.+s/.75));return p+(-r*(kv+ka)+hU*dl)*g;}`;
 const dcpu=p=>{const q=p.clone().sub(B),s=q.dot(U)/LG,r=q.clone().addScaledVector(U,-s*LG),g=1-ss(.9*LG,1.5*LG,r.length()),h=u.hV.value,a=u.hA.value,kv=.13*h*ss(-.08,.2,s)*(1-.55*ss(.7,1.05,s)),ka=.08*a*(1-ss(-.14,.06,s))*(1-ss(.55,.9,-s)),dl=.12*LG*h*(s>=0?Math.max(0,1-s):Math.max(0,1+s/.75));return p.addScaledVector(r,-(kv+ka)*g).addScaledVector(U,dl*g);};
-/* cierre de las válvulas auriculoventriculares: el borde libre converge al eje y sube; las cuerdas siguen a la valva y al papilar */
-function marco(g,C,ax){const P=g.attributes.position,p=V(0,0,0);let a=1e9,b=-1e9;for(let i=0;i<P.count;i++){const d=p.fromBufferAttribute(P,i).sub(C).dot(ax);a=Math.min(a,d);b=Math.max(b,d);}
- const a1=V(0,0,0).crossVectors(ax,V(0,1,0)).normalize(),a2=V(0,0,0).crossVectors(ax,a1);let xx=0,xy=0,yy=0;for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i).sub(C);if((p.dot(ax)-a)/(b-a)>.8){const x=p.dot(a1),y=p.dot(a2);xx+=x*x;xy+=x*y;yy+=y*y;}}
- const th=.5*Math.atan2(2*xy,xx-yy),c=Math.cos(th),s=Math.sin(th),e1=a1.clone().multiplyScalar(c).addScaledVector(a2,s),e2=a1.clone().multiplyScalar(-s).addScaledVector(a2,c),l1=Math.sqrt(xx*c*c+2*xy*s*c+yy*s*s),l2=Math.sqrt(Math.max(1e-12,xx*s*s-2*xy*s*c+yy*c*c));return {C,ax,a,sp:b-a,lens:Math.min(l1,l2)/Math.max(l1,l2)<.55,u1:l1>=l2?e1:e2,u2:l1>=l2?e2:e1};}
-const _c=V(0,0,0),_r=V(0,0,0);function valva(p,F,k,wc){_c.copy(p).sub(F.C);const dep=_c.dot(F.ax);_r.copy(_c).addScaledVector(F.ax,-dep);const t=(dep-F.a)/F.sp,w=wc!==undefined?wc:ss(.04,.9,Math.min(t,1));if(w<=0)return;const l=.28*k*w*F.sp*(wc!==undefined?1:ss(.1,1,Math.min(t,1.2)));
- if(F.lens){const c1=_r.dot(F.u1),c2=_r.dot(F.u2);p.copy(F.C).addScaledVector(F.ax,dep-l).addScaledVector(F.u1,c1*(1-.65*k*w)).addScaledVector(F.u2,c2*(1-.97*k*w));}else p.copy(F.C).addScaledVector(F.ax,dep-l).addScaledVector(_r,1-.9*k*w);}
-const MOV=[],SG=[];let FM,FT,PM,PT_;
+/* cierre de las válvulas: cada valva y cada cuerda trae su posición cerrada (_b). En la mitral y la tricúspide la base no se mueve del anillo y el borde libre baja pegado al de enfrente */
+const AVC=['mit_ant','mit_post','tri_ant','tri_inf','tri_sep','ch_ma2','ch_mp2','ch_tri_ant','ch_tri_inf','ch_tri_sep'],MOV=[],SG=[];
 /* lo que cierra se prepara la primera vez que late: hasta entonces no hace falta */
-function prepLatido(D){if(MOV.length)return;const pon=(ids,F,pv,pp)=>{for(const id of ids){const g=D.m[id],Bp=g.attributes.position.array.slice();let W=null;if(pv){W=new Float32Array(Bp.length/3);for(let i=0;i<W.length;i++){const x=Bp[i*3],y=Bp[i*3+1],z=Bp[i*3+2];let a=1e9,b=1e9;for(let j=0;j<pv.length;j+=9)a=Math.min(a,(pv[j]-x)**2+(pv[j+1]-y)**2+(pv[j+2]-z)**2);for(let j=0;j<pp.length;j+=3)b=Math.min(b,(pp[j]-x)**2+(pp[j+1]-y)**2+(pp[j+2]-z)**2);W[i]=Math.sqrt(b)/(Math.sqrt(a)+Math.sqrt(b)+1e-9);}}MOV.push({g,F,B:Bp,W});}};
- const jun=ids=>ids.flatMap(i=>[...D.m[i].attributes.position.array]);pon(['mit_ant','mit_post'],FM);pon(['tri_ant','tri_inf','tri_sep'],FT);pon(['ch_ma2','ch_mp2'],FM,PM,jun(['xLVpa','n2078']));pon(['ch_tri_ant','ch_tri_inf','ch_tri_sep'],FT,PT_,jun(['n2073','n2074','n2075']));
- for(const id of ['va_ao_d','va_ao_i','va_ao_n','va_pu_a','va_pu_d','va_pu_i']){const g=D.m[id];SG.push({g,A:g.attributes.position.array.slice(),B:g.attributes._b.array});}}
-let kAnt=0,sAnt=0;function mueve(kav,sao){const p=V(0,0,0);if(Math.abs(kav-kAnt)>1e-4){kAnt=kav;for(const o of MOV){const A=o.g.attributes.position.array;for(let i=0;i<A.length;i+=3){p.set(o.B[i],o.B[i+1],o.B[i+2]);if(kav>0)valva(p,o.F,kav,o.W?o.W[i/3]:undefined);A[i]=p.x;A[i+1]=p.y;A[i+2]=p.z;}o.g.attributes.position.needsUpdate=true;o.g.computeVertexNormals();}}
- if(Math.abs(sao-sAnt)>1e-4){sAnt=sao;for(const o of SG){const A=o.g.attributes.position.array;for(let i=0;i<A.length;i++)A[i]=o.A[i]+(o.B[i]-o.A[i])*sao;o.g.attributes.position.needsUpdate=true;o.g.computeVertexNormals();}}}
+function prepLatido(D){if(MOV.length)return;for(const [l,ids] of [[MOV,AVC],[SG,['va_ao_d','va_ao_i','va_ao_n','va_pu_a','va_pu_d','va_pu_i']]])for(const id of ids){const g=D.m[id];l.push({g,A:g.attributes.position.array.slice(),B:g.attributes._b.array});}}
+const lleva=(l,k)=>{for(const o of l){const A=o.g.attributes.position.array;for(let i=0;i<A.length;i++)A[i]=o.A[i]+(o.B[i]-o.A[i])*k;o.g.attributes.position.needsUpdate=true;o.g.computeVertexNormals();}};
+let kAnt=0,sAnt=0;function mueve(kav,sao){if(Math.abs(kav-kAnt)>1e-4){kAnt=kav;lleva(MOV,kav);}if(Math.abs(sao-sAnt)>1e-4){sAnt=sao;lleva(SG,sao);}}
 const late=e=>{u.hA.value=e.a;u.hV.value=e.v;mueve(e.kav,e.sao);};
 /* ciclo por fases (k 0–1), a cámara lenta: la duración de cada fase es esquemática */
 const FA=[0,.3,.45,.6,.82,1];
@@ -46,20 +40,18 @@ const MU={humedo:.4,rug:.5,rel:.4},AU={...MU,color:'#8f463f',corte:'#b0564a',fde
 const CO=(i,l,ca)=>({color:'#d9a234',vc:true,rel:0,frag:'diffuseColor.rgb=vec3(.62,.40,.10);',fdef:fd,u:on,luz:ondaC(i,l,ca)});
 const nodo=CO('0.',.012),avn=CO('.05',.1),haz=CO('.148','(.5/4.5)','.014');
 const P=(id,g,t,m,tej,o,sep,x={})=>({id,g,t,m,tej,o,sep,def:1,...x});
-const CAM=['n2072','n2076','n2077','n2079','tabique'],COND=['cd_sa','cd_av','cd_his','cd_ri','cd_rd','cd_pi','cd_pd'],COR=['n2125','n2124','n2123','n2122','n2132','n2128','n2130','n2131'],GV=['n2202','n2137','n2145','n2134','n2135','n2136','n2138','n2139','n2081','n2105','n2716','n2503','n2499','n2502'],VP=['n2106','n2718','n2720','n2719'];
+const CAM=['n2072','n2076','n2077','n2079','tabique'],COND=['cd_sa','cd_av','cd_his','cd_ri','cd_rd','cd_pi','cd_pd'],VEN=['n2132','n2128','n2130','v_menor','v_marg_d','v_ant','v_marg_i','n2131','v_aur_i'],COR=['n2125','n2124','n2123','n2122',...VEN],GV=['n2202','n2137','n2145','n2134','n2135','n2136','n2138','n2139','n2081','n2105','n2716','n2503','n2499','n2502'],VP=['n2106','n2718','n2720','n2719'];
 const VALV=['mit_ant','mit_post','tri_ant','tri_inf','tri_sep'],SEMI=['va_ao_d','va_ao_i','va_ao_n','va_pu_a','va_pu_d','va_pu_i'],SOS=['xLVpa','n2078','n2074','n2073','n2075','ch_mit','ch_tri','tm_trabecula'];
 const todo=(ids,a)=>Object.fromEntries(ids.map(i=>[i,a]));
 const SN='Snell, Anatomía clínica por regiones, 10.ª ed., pág. ';
 DIS.organo({id:'corazon',titulo:['Corazón','Heart'],fichas:'corazon.json',
 modelos:['../trailers/modelos/corazon.glb','../data/corazon.glb','../trailers/modelos/corazon_red.glb','modelos/corazon_piezas.glb'],
-usa:n=>!/^(vs_|ch_mit_|cd_(haz|rama|purk)|va_ao$|va_pu$|n2068|n2069)/.test(n),
+usa:n=>!/^(vs_|ch_mit_|cd_(haz|rama|purk)|va_ao$|va_pu$|rz_|un_cay|n2068|n2069|n2133|xMVa|xTVa)/.test(n),
 glsl:{def,u},cam:[14,8],
-prepara(D){const m=D.m;FM=marco(m.xMVa,V(.03282916,1.28238132,.00675378),V(.44450414,-.55975984,.69934612));FT=marco(m.xTVa,V(.00264373,1.2698507,.04461724),V(.78300951,-.45475622,.42437353));PM=m.xMVa.attributes.position.array;PT_=m.xTVa.attributes.position.array;
+prepara(D){const m=D.m;
  for(const k in m)if(/^cd_/.test(k)&&m[k].attributes._s){const s=m[k].attributes._s,c=new Float32Array(s.count*3);for(let i=0;i<s.count;i++)c[i*3]=s.getX(i)/.5;m[k].setAttribute('color',new THREE.BufferAttribute(c,3));}
  /* boca de las coronarias: el atlas la abre en cuchara contra la pared de la aorta; se ajusta al calibre del propio vaso (igual que en el tráiler) */
- for(const [k,a,b,Rr] of [['n2125',V(.0236,1.3194,.0146),V(.0292,1.3180,.0143),.0017],['n2122',V(.0099,1.3143,.0335),V(.0091,1.3140,.0385),.0017]]){const g=m[k],Q=g.attributes.position,d=b.clone().sub(a),Ld=d.length(),p=V(0,0,0),q=V(0,0,0);d.normalize();for(let i=0;i<Q.count;i++){p.fromBufferAttribute(Q,i).sub(a);let h=p.dot(d);if(h>Ld||p.length()>.009)continue;p.addScaledVector(d,-h);const r=p.length(),w=ss(Ld,Ld*.6,h);if(r>Rr)p.multiplyScalar(mix(1,(Rr+.0002*(1-Math.exp(-(r-Rr)/.001)))/r,w));h=Math.max(h,-.0004);q.copy(a).addScaledVector(d,h).add(p);Q.setXYZ(i,q.x,q.y,q.z);}Q.needsUpdate=true;g.computeVertexNormals();}
- /* las venas braquiocefálicas acaban en una tapa rizada: se recorta */
- for(const [k,n,c] of [['n2499',V(0,-1,0),1.4075],['n2502',V(-1,0,0),.028]]){const g=m[k],Q=g.attributes.position,I=g.index.array,o=[],p=V(0,0,0);const f=i=>p.fromBufferAttribute(Q,i).dot(n)+c;for(let i=0;i<I.length;i+=3)if(f(I[i])>0&&f(I[i+1])>0&&f(I[i+2])>0)o.push(I[i],I[i+1],I[i+2]);g.setIndex(o);}},
+ for(const [k,a,b,Rr] of [['n2125',V(.0236,1.3194,.0146),V(.0292,1.3180,.0143),.0017],['n2122',V(.0099,1.3143,.0335),V(.0091,1.3140,.0385),.0017]]){const g=m[k],Q=g.attributes.position,d=b.clone().sub(a),Ld=d.length(),p=V(0,0,0),q=V(0,0,0);d.normalize();for(let i=0;i<Q.count;i++){p.fromBufferAttribute(Q,i).sub(a);let h=p.dot(d);if(h>Ld||p.length()>.009)continue;p.addScaledVector(d,-h);const r=p.length(),w=ss(Ld,Ld*.6,h);if(r>Rr)p.multiplyScalar(mix(1,(Rr+.0002*(1-Math.exp(-(r-Rr)/.001)))/r,w));h=Math.max(h,-.0004);q.copy(a).addScaledVector(d,h).add(p);Q.setXYZ(i,q.x,q.y,q.z);}Q.needsUpdate=true;g.computeVertexNormals();}},
 /* cada rótulo del impulso se apoya en el punto más cercano de su propia malla */
 monta(D){const p=V(0,0,0);for(const f of DIS.O.funciona)for(const q of f.pasos)for(const x of q.rot||[]){let m=1e9,b=null;for(const y of D.p[x.id].ms){const P=y.geometry.attributes.position;for(let i=0;i<P.count;i++){const d=p.fromBufferAttribute(P,i).distanceToSquared(x.v);if(d<m){m=d;b=p.clone();}}}x.v=b;}},
 grupos:[{id:'camaras',t:['Cámaras','Chambers']},{id:'valvulas',t:['Válvulas','Valves']},{id:'sosten',t:['Papilares y cuerdas','Papillary muscles and cords']},{id:'arterias',t:['Arterias coronarias','Coronary arteries']},{id:'venas',t:['Venas del corazón','Cardiac veins']},{id:'vasos',t:['Grandes vasos','Great vessels']},{id:'conduccion',t:['Sistema de conducción','Conduction system'],oculto:1}],
@@ -97,16 +89,21 @@ piezas:[
  P('n2132','venas',['Seno coronario','Coronary sinus'],['n2132'],'vena',{},[.03,-.045,-.1],{fina:1,exCam:[180,-20]}),
  P('n2128','venas',['Vena cardíaca mayor','Great cardiac vein'],['n2128'],'vena',{},[.095,.012,.085],{fina:1}),
  P('n2130','venas',['Vena cardíaca media','Middle cardiac vein'],['n2130'],'vena',{},[0,-.095,.01],{fina:1,exCam:[0,-60]}),
- P('n2131','venas',['Venas posteriores del ventrículo izquierdo','Posterior veins of the left ventricle'],['n2131','n2133'],'vena',{},[.075,-.085,-.06],{fina:1,exCam:[150,-30]}),
- P('n2202','vasos',['Aorta ascendente','Ascending aorta'],['n2202','rz_ao'],'arteria',ART,[-.012,.062,.006],{marco:1}),
- P('n2137','vasos',['Arco aórtico','Aortic arch'],['n2137','un_cay'],'arteria',ART,[-.006,.084,0],{marco:1}),
+ P('v_menor','venas',['Vena cardíaca menor','Small cardiac vein'],['v_menor'],'vena',{},[-.05,-.085,-.03],{fina:1,exCam:[-60,-50]}),
+ P('v_marg_d','venas',['Vena marginal derecha','Right marginal vein'],['v_marg_d'],'vena',{},[-.07,-.09,.06],{fina:1,exCam:[-20,-20]}),
+ P('v_ant','venas',['Venas anteriores del ventrículo derecho','Anterior veins of the right ventricle'],['v_ant'],'vena',{},[-.05,-.03,.125],{fina:1,exCam:[-20,5]}),
+ P('v_marg_i','venas',['Vena marginal izquierda','Left marginal vein'],['v_marg_i'],'vena',{},[.115,-.03,-.035],{fina:1,exCam:[110,0]}),
+ P('n2131','venas',['Venas posteriores del ventrículo izquierdo','Posterior veins of the left ventricle'],['n2131'],'vena',{},[.075,-.085,-.06],{fina:1,exCam:[150,-50]}),
+ P('v_aur_i','venas',['Vena de la aurícula izquierda','Left atrial vein'],['v_aur_i'],'vena',{},[.1,.06,-.02],{fina:1,exCam:[100,20],noExamen:1}),
+ P('n2202','vasos',['Aorta ascendente','Ascending aorta'],['n2202'],'arteria',ART,[-.012,.062,.006],{marco:1}),
+ P('n2137','vasos',['Arco aórtico','Aortic arch'],['n2137'],'arteria',ART,[-.006,.084,0],{marco:1}),
  P('n2145','vasos',['Aorta torácica','Thoracic aorta'],['n2145'],'arteria',ART,[.005,.075,-.07],{exCam:[170,0]}),
  P('n2134','vasos',['Tronco braquiocefálico','Brachiocephalic trunk'],['n2134'],'arteria',ART,[-.012,.092,.004]),
  P('n2135','vasos',['Arteria carótida común derecha','Right common carotid artery'],['n2135'],'arteria',ART,[-.014,.1,.004]),
  P('n2136','vasos',['Arteria subclavia derecha','Right subclavian artery'],['n2136'],'arteria',ART,[-.024,.096,.004],{marco:2}),
  P('n2138','vasos',['Arteria carótida común izquierda','Left common carotid artery'],['n2138'],'arteria',ART,[0,.094,0]),
  P('n2139','vasos',['Arteria subclavia izquierda','Left subclavian artery'],['n2139'],'arteria',ART,[.014,.092,0],{marco:2}),
- P('n2081','vasos',['Tronco pulmonar','Pulmonary trunk'],['n2081','rz_pu'],'vena',AZ,[.03,.062,.03],{marco:1}),
+ P('n2081','vasos',['Tronco pulmonar','Pulmonary trunk'],['n2081'],'vena',AZ,[.03,.062,.03],{marco:1}),
  P('n2105','vasos',['Arteria pulmonar izquierda','Left pulmonary artery'],['n2105'],'vena',AZ,[.06,.066,-.02]),
  P('n2716','vasos',['Arteria pulmonar derecha','Right pulmonary artery'],['n2716'],'vena',AZ,[-.05,.07,-.05],{exCam:[180,10]}),
  P('n2503','vasos',['Vena cava superior','Superior vena cava'],['n2503'],'vena',{},[-.068,.06,.004],{marco:1}),
@@ -126,9 +123,9 @@ piezas:[
  P('cd_pd','conduccion',['Fibras de Purkinje del ventrículo derecho','Purkinje fibres of the right ventricle'],['cd_pd2'],'cuerda',haz,[-.04,-.05,.05],{fina:1,noExamen:1})],
 conjuntos:[{id:'mitral',g:'valvulas',t:['Válvula mitral','Mitral valve'],p:['mit_ant','mit_post']},{id:'tricuspide',g:'valvulas',t:['Válvula tricúspide','Tricuspid valve'],p:['tri_ant','tri_inf','tri_sep']},{id:'aortica',g:'valvulas',t:['Válvula aórtica','Aortic valve'],p:['va_ao_d','va_ao_i','va_ao_n']},{id:'pulmonar',g:'valvulas',t:['Válvula pulmonar','Pulmonary valve'],p:['va_pu_a','va_pu_d','va_pu_i']}],
 aberturas:[
- {id:'frente',t:['Por delante','From the front'],n:[0,0,-1],c:[.1,.046],corta:CAM,quita:['n2122','n2124','n2128','n2125','n2130'],cam:[10,6]},
+ {id:'frente',t:['Por delante','From the front'],n:[0,0,-1],c:[.1,.046],corta:CAM,quita:['n2122','n2124','n2128','n2125','n2130','v_menor','v_marg_d','v_ant'],cam:[10,6]},
  {id:'cuatro',t:['Cuatro cámaras','Four chambers'],n:[-.18,-.88,-.43],c:[1.31,1.1465],corta:CAM,quita:[...GV,...COR,...SEMI,...VP.filter(i=>i==='n2106'||i==='n2720')],cam:[12,56]},
- {id:'base',t:['Cuatro válvulas','Four valves'],corta:[],quita:['n2072','n2077',...GV,...VP,'n2614','n2132','n2123'],cam:[-140,48],marco:[...VALV,...SEMI],hol:1.5}],
+ {id:'base',t:['Cuatro válvulas','Four valves'],corta:[],quita:['n2072','n2077',...GV,...VP,'n2614','n2123',...VEN.filter(i=>!/n2128|n2130|v_ant|n2131|v_marg/.test(i))],cam:[-140,48],marco:[...VALV,...SEMI],hol:1.5}],
 funciona:[
  {id:'ciclo',t:['Ciclo','Cycle'],dur:26,nota:['Tiempos esquemáticos.','Schematic timing.'],
   entra(D){prepLatido(D);sangre(D);FZ.ab=null;D.fuerza=todo(COND,0);},
