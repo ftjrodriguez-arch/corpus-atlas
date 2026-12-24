@@ -48,14 +48,16 @@ input[type=range]{accent-color:var(--ac);height:44px;margin:0;cursor:pointer}
 #l{position:fixed;inset:0;display:grid;place-items:center;color:var(--mu);transition:opacity .4s;pointer-events:none}#l.f{opacity:0}
 #sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.modo :is(#bar,#pista,#lat,#bLis){display:none!important}
+/* pantallas medianas: la barra se corre a la izquierda para no chocar con los botones del rincón */
+@media(min-width:1181px) and (max-width:1380px){#bar{left:calc(50% - 75px)}#bar .sep input{width:150px}}
 @media(max-width:1180px) and (min-width:761px){#bar .t .b span{display:none}#bar .sep input{width:130px}}
-@media(min-width:761px){#bar .t2{display:contents}}
+@media(min-width:761px){#bar .t2{display:contents}}#lis .g button[data-i]{flex:1;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}#pista{background:var(--pan);border-radius:4px;padding:5px 12px;width:max-content;max-width:calc(100vw - 32px);margin-inline:auto}#pista:empty{padding:0}#mas{position:fixed;top:64px;z-index:6;display:grid;gap:4px;padding:8px;min-width:210px}#mas[hidden]{display:none}#mas .b{justify-content:flex-start;background:none}@media(max-width:1020px) and (min-width:761px){#lat{bottom:auto;top:76px;flex-direction:column}}@media(max-width:760px){#mas{display:none}}
 @media(max-width:760px){
  #cab{padding:max(10px,env(safe-area-inset-top)) 12px 6px;gap:6px}#cab h1{font-size:25px}#cab .b span{display:none}#cab .b{background:var(--pan)}
  #bar{left:0;right:0;bottom:0;transform:none;max-width:none;border-radius:0;flex-wrap:wrap;padding:6px 10px calc(4px + env(safe-area-inset-bottom));gap:2px 8px}
  #bar .sep{flex:1;padding:0}#bar .sep input{flex:1;width:0;min-width:80px}#bar .t{flex-basis:100%;gap:0;order:3}#bar .t .b{flex:1;flex-direction:column;gap:2px;background:none;padding:4px 0;font-size:13px;min-height:54px;min-width:0;box-shadow:none}
  body.plegado #bar{left:auto;right:12px;bottom:12px;border-radius:6px;padding:0}
- #pista{bottom:142px;font-size:15px}
+ #pista{bottom:142px;font-size:15px;white-space:normal;text-wrap:balance}
  #lat{right:12px;bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 52px);flex-direction:column}
  .pan{border-radius:8px 8px 0 0}
  #fic{left:0;right:0;top:auto;bottom:0;width:auto;max-height:46vh;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}#fic h2{font-size:22px}#fic .la{margin-bottom:10px}#fic .ac{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 10px;padding:0 16px;scrollbar-width:none}#fic .ac .b{flex:none}
@@ -69,6 +71,6 @@ body.modo :is(#bar,#pista,#lat,#bLis){display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #cab .b,.pan .x{background:var(--pan)}#lis .cb{position:sticky;top:-14px;z-index:2;margin:-14px -14px 0;padding:14px 14px 1px;background:var(--pan)}html:not(.claro) #lis .cb{background:#0b0e11}html.claro #lis .cb{background:#fbfcfa}#lis h2{margin:4px 0 10px}
 .enls .b{margin:0 6px 6px 0}@media(min-width:761px){.enls{display:none}}
-@media(max-width:760px){#cab .enl{display:none}body.cuadro #lat{display:none}body.lista :is(#bar,#lat,#pista,#et){display:none!important}#et button{white-space:normal;max-width:136px;height:auto;min-height:26px;padding:3px 6px;line-height:1.15;text-align:left}#fun .fi{flex-wrap:nowrap}#fun .fi .b{padding:0 11px;flex:none}}
+@media(max-width:760px){#cab .enl{display:none}body.cuadro #lat{display:none}body.lista :is(#bar,#lat,#pista,#et){display:none!important}#et button{white-space:normal;max-width:136px;height:auto;min-height:26px;padding:3px 6px;line-height:1.15;text-align:left}#fun .fi{flex-wrap:nowrap}#fun .fi .b{padding:0 11px;flex:none}}@media(max-width:379px){#bar{column-gap:6px}#bar .sep{gap:6px}#bar .sep input{min-width:44px}#bar #bAbr{padding:0 12px}#fun .fi{gap:4px}#fun .fi .ch{gap:4px;min-width:0}#fun .fi .b{padding:0 8px;font-size:14px}}
 </style></head><body><canvas id="c" tabindex="0"></canvas><div id="et"></div><div id="l"></div><p id="sr" aria-live="polite"></p>
 <script>{const o=(/[?&]o=([a-z0-9_]+)/.exec(location.search)||[])[1]||'corazon';if(/[?&]tema=claro/.test(location.search))document.documentElement.classList.add('claro');document.write(['../lib/three.min.js','../lib/GLTFLoader.js','../lib/DRACOLoader.js','../lib/RoomEnvironment.js','motor.js',o+'.js'].map(x=>'<script src="'+x+'"><\/script>').join(''));}</script></body></html>

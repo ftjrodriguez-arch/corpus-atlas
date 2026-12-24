@@ -328,4 +328,4 @@ grupos:[{id:'pre',t:['Parte que envía','Sending side']},{id:'hen',t:['Entre las
 piezas:PZ,variantes:VAR,
 aberturas:[ab('ad',{cam:[16,9]}),ab('as',{cam:[14,12]}),ab('aa',{cam:[12,8]}),ab('dd',{cam:[12,8]}),ab('el',{cam:[16,12]}),ab('pm',{cam:[16,12]}),ab('ei',{cam:[8,7]}),ab('ax',{cam:[24,14]}),ab('ca',{cam:[14,10]}),ab('ne',{cam:[6,8],t:['Abrir los somas','Open the cell bodies'],corta:['ne_1soma','ne_1nucleo','ne_2soma','ne_2nucleo']})],
 funciona:[senal,potencial,conduccion,ciclo,transmisores],
-enlaces:[{t:['Placa motora paso a paso','Neuromuscular junction step by step'],msg:{a:'sinapsis'}},{t:['La glía por dentro','Glia up close'],msg:{a:'neurona'}}]});});
+enlaces:[{t:['Placa motora paso a paso','Neuromuscular junction step by step'],msg:{a:'placa'}},{t:['La glía por dentro','Glia up close'],msg:{a:'neurona'}}]});});

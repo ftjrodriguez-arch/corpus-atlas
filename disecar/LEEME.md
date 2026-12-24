@@ -15,6 +15,7 @@
 4. **En la app:** una tarjeta en `src/70w-disecar.js` (y en `DSC_IR` las escenas a las que enlace), la miniatura `img/explorar/disecar_<id>.webp` (320×200) en `sw.js`, los archivos nuevos en `BG_FILES` (`src/51…`) y, si tiene tráiler, su línea en la tabla `dsc` de `trailers/motor.js`.
 5. Montar con `node tools/fuente.js montar`.
 
+Al elegir una pieza en la lista, `D.ensena` la deja siempre a la vista: quita el corte o la abertura que la esconden, lleva la cámara a su `exCam` y deja casi transparentes las que la tapan (`p.auto`, hasta la siguiente elección).
 Lo que se cierra o se mueve de sitio (valvas, cuerdas) lleva su segunda posición en el atributo `_b` del GLB. Para rehacer el corazón: órdenes en la cabecera de `tools/disecar/corazon.py`.
 
 ## Neurona y sinapsis
@@ -23,3 +24,12 @@ Lo que se cierra o se mueve de sitio (valvas, cuerdas) lleva su segunda posició
 «Funciona» de la sinapsis: `senal`, `potencial` (modelo de Hodgkin y Huxley; compuertas y gráfica leen la misma curva), `conduccion`, `ciclo` y `transmisores` (datos y citas en `TR`). Los iones y moléculas son puntos que se recalculan en cada fotograma (`PU`); las copias de una pieza repetida se mueven con `mueve`. En un modo, `repite:1` repite el paso elegido y `tras(D,el,paso)` completa el panel.
 
 Con `?qa` el lienzo se puede copiar (para hacer miniaturas). Desde la consola: `DIS.abre('id')`, `DIS.separa(0–1)`, `DIS.vista(giro, altura)`, `DIS.elige(['id'])`, `DIS.fun(n)`.
+
+## El cerebro
+`tools/disecar/cerebro.py` (`giros`, de 3 a 5 minutos, y `resto`) genera `modelos/cerebro.glb` a partir de los modelos de los tráileres y de `tools/disecar/cerebro_piezas/`. La corteza se reparte en 25 piezas por lado; el hemisferio izquierdo es el derecho reflejado. Los límites entre giros son aproximados. Las piezas dobles comparten ficha con `f`. Para un órgano con muchas piezas sirven `muestra`, `fan` y `mueve` en las aberturas, `colores` (botón y leyenda) y `cerca` (distancia mínima al acercarse).
+
+El corte de lado pinta además el cerebelo con `modelos/cerebelo_volumen.png` (`cerebro_volumen/6_cerebelo.py`; sus medidas van en `CBV` de `cerebro.js`) y, a menos de 1,2 mm de la línea media, enseña lo mismo que «Cara medial» (`medio()`). La bifurcación carotídea y la cerebral anterior se funden y se reparten en `circulo()` de `cerebro.py`; la comunicante anterior es solo el puente, y en «Arterias» se retira el extremo posterior del giro recto (`parte()`) para que se vea.
+
+La partición de la corteza sale de `tools/disecar/cerebro_volumen/` (1 a 5): el encéfalo se reparte en celdas de 0,5 mm con una etiqueta cada una, sin huecos, y de ahí salen los giros, la sustancia blanca (`giros2.npz`, que lee `cerebro.py resto`) y `modelos/cerebro_volumen.png` (0,6 mm). El corte libre se pinta con ese volumen y el toque responde con la misma cuenta; si se regenera, hay que copiar `volumen.json` en `VOL` de `cerebro.js`. Los dos cortes fijos del cerebelo usan `modelos/cerebelo_cortes.png` (`cerebro_piezas/secciones.py`): el árbol blanco es un dibujo esquemático dentro del contorno del atlas. `node tools/disecar/prueba_toque.js` comprueba en doce vistas cortadas que la pieza que responde es la que pinta el píxel.
+
+Fichas: `node tools/disecar/fichas.js tools/disecar/fichas_giros.json,<las anteriores> tools/disecar/mapa_cerebro.json disecar/cerebro.json` (los giros, uno a uno, en `fichas_giros.json`). `NOMB` dice qué nombres salen en cada vista.
