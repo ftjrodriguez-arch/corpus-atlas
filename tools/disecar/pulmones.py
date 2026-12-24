@@ -261,30 +261,58 @@ def e_aire():
         S_ = s[m] + al; fa = np.abs((S_ - 2.4) % 4.4 - 2.2) - 1.25; ini = 3.5; fuera = mx(ini - S_, S_ - (s[-1] - (1.5 if len(C) else 7.)))
         f = np.sqrt(mx(np.abs(ro - P[m, 3] - .3) - .25, 0) ** 2 + mx(fa, 0) ** 2) - .45; f = mx(mx(f, (co - .62) * 5), fuera); f = f.reshape(tuple(G2.n)).astype(f32); C.append(sinmigas(*malla(f, G2, 26000 if not C else 9000, 1), 120))
     PZ['cartil'] = junta(C); guarda('aire')
+def huecos_(F, G, n):
+    """en cada corte plano de la rejilla, lo de fuera que no llega al borde es un hueco dentro del tubo"""
+    s = F < 0
+    for q in range(3):
+        a = np.moveaxis(s, q, 0); l = ~a; r = np.zeros_like(a); r[:, 0] = l[:, 0]; r[:, -1] = l[:, -1]; r[:, :, 0] |= l[:, :, 0]; r[:, :, -1] |= l[:, :, -1]
+        while True:
+            k = r.sum()
+            for e in (1, 2):
+                b, c = np.moveaxis(r, e, 0), np.moveaxis(l, e, 0)
+                for i in range(1, len(b)): b[i] |= b[i - 1] & c[i]
+                for i in range(len(b) - 2, -1, -1): b[i] |= b[i + 1] & c[i]
+            if r.sum() == k: break
+        h = (l & ~r).sum((1, 2)) * G.h ** 2; i = h.argsort()[::-1][:4]; print('    huecos', n, 'xyz'[q], 'cortes con hueco > 0,5 mm2:', int((h > .5).sum()), 'mayores', [(round(float(G.lo[q] + G.h * k), 1), round(float(h[k]), 1)) for k in i if h[k] > .5], flush=True)
 def e_vasos():
     B, AR, VE = leelin()
     for T, tr in ((AR, 130000), (VE, 130000)):
         X = T.todo(); G = rejilla(X[:, :3].min(0) - 14, X[:, :3].max(0) + 14, .5); F = tubos(G, segm(T, sube=.12), .9, margen=2.)
+        # la unión suave de dos ramas abulta más que cada una: lo que pise un bronquio (con sus cartílagos) o, en las venas, una arteria, se rebaja
+        for Q, hol in ((B, .35), (AR, .3))[:1 if T is AR else 2]: F = mx(F, hol - tubos(G, [(*q[:3], q[3] + .9 * g_, *q[4:7], q[7] + .9 * g_) for q in segm(Q, sube=.12) for g_ in [Q is B and max(q[3], q[7]) > 5]], .9, margen=2.)).astype(f32)
         for q in T.R:   # boca limpia donde el vaso se corta
             if q[2] is None: p, t = q[1][0, :3], nrm(q[1][3, :3] - q[1][0, :3]); w = G.ventana(p - 17, p + 17); F[w] = mx(F[w], (p[0] - G.X[w]) * t[0] + (p[1] - G.Y[w]) * t[1] + (p[2] - G.Z[w]) * t[2] + .6)
-        piezas(T, F, G, tr); del F
+        huecos_(F, G, T is AR and 'arterias' or 'venas'); piezas(T, F, G, tr); del F
     guarda('vasos')
 def guarda(e): np.savez(TR + '/%s.npz' % e, **{n + s: v for n, q in PZ.items() for s, v in (('_V', q[0].astype(np.float32)), ('_T', q[1]))}); print('   guardado', e, sum(len(q[1]) for q in PZ.values()), 'triángulos'); PZ.clear()
 
 HUE = ['n%d' % i for i in [*range(66, 78), *range(186, 197), 277, *range(78, 91), *range(197, 207), *range(48, 60)]]
 # ───────────────────────── lóbulos y segmentos ─────────────────────────
+PARED = {}   # pared lisa del tórax de cada lado, para mover con el mismo campo el pulmón, sus ramas y el diafragma
+def corrida(C_, G, p): return grad(C_, G, p, 1.6) * (2.4 * np.clip((17. - muestra(C_, G, p)) / 14., 0, 1))[:, None]
+HUESO = 3.3   # mm del hueso al pulmón: parietal .4-1.3, cavidad 1.5-1.9, visceral 2.2-2.9
 def lobulos_limpios(h, zona):
     """lóbulos sin las marcas en escalera del atlas y sin solaparse: rendija de 0,5 mm en las cisuras"""
     D = lee('trailers/modelos/torax.glb', list(LOB) + HUE); G = rejilla(*zona, h); S = {}; H = sdf(*junta([D[k] for k in HUE if k in D]), G, 9.)
     for _ in range(int(9 / h ** 2)):   # huella suave de vértebras y costillas: sin escalones
         for q in range(3): a = np.moveaxis(H, q, 0); b = a.copy(); b[1:-1] = (a[:-2] + 2 * a[1:-1] + a[2:]) / 4; H = np.moveaxis(b, 0, q)
-    H = np.ascontiguousarray(H, f32)
+    H = np.ascontiguousarray(H, f32); C_ = sdf(*malla((H - 8.).astype(f32), G, 200000, 1), G, 28.) + 8.   # pared del tórax lisa: costillas y vértebras con sus huecos cerrados
+    for _ in range(int(9 / h ** 2)):
+        for q in range(3): a = np.moveaxis(C_, q, 0); b = a.copy(); b[1:-1] = (a[:-2] + 2 * a[1:-1] + a[2:]) / 4; C_ = np.moveaxis(b, 0, q)
+    C_ = np.ascontiguousarray(C_, f32); w = np.clip((np.abs(G.X) - 30.) / 22., 0, 1); H = mn(H, H * w + mn(H, C_) * (1 - w)).astype(f32)   # la columna, sin escalones: así no deja hoyos en el pulmón
+    PARED[zona[1][0] < 20] = C_, G
+    def corre(F):
+        """aparta el pulmón entero de la pared 2,4 mm, cada vez menos hacia dentro (nada a 17 mm): el filo de la base conserva su grosor; recortarlo lo agujereaba"""
+        o = F.copy(); I = np.argwhere((C_ < 17.) & (np.abs(F) < 6.9))
+        for i in np.array_split(I, max(1, len(I) // 1500000)):
+            p = i * G.h + G.lo; o[tuple(i.T)] = muestra(F, G, p - corrida(C_, G, p))
+        return o.astype(f32)
     for k, l in LOB.items():
         if (zona[1][0] < 20) != (l[0] == 'R'): continue
         F = sdf(*D[k], G, 7.)
         for _ in range(int(3 / h ** 2)):
             for q in range(3): a = np.moveaxis(F, q, 0); b = a.copy(); b[1:-1] = (a[:-2] + 2 * a[1:-1] + a[2:]) / 4; F = np.moveaxis(b, 0, q)
-        S[l] = sX(np.ascontiguousarray(F, f32), 1. - H, 2.5).astype(f32)   # a 1 mm de vértebras y costillas
+        S[l] = sX(corre(np.ascontiguousarray(F, f32)), HUESO - .5 - H, 2.5).astype(f32)   # entre el hueso y el pulmón caben las tres hojas de la pleura
     o = {}
     for l in S: r = [S[k] for k in S if k != l]; o[l] = mx(S[l], (S[l] - np.minimum.reduce(r)) * .5 + .25)
     return o, G, H
@@ -294,7 +322,10 @@ def e_mete():
     E = np.load(TR + '/ejes2.npz'); o = {k: E[k].astype(float) for k in E.files}; n = 0
     aj = lambda k, c: np.min([(dis(c, Q) - Q[None, :, 3]).min(1) for h, Q in o.items() if h[0] != k[0]], 0) - c[:, 3]   # hueco con los otros dos árboles
     for z in (ZR, ZL):
-        S, G, H = lobulos_limpios(.8, z); U = np.minimum.reduce(list(S.values())); hil = np.array([-32 if z is ZR else 36, 1318, -12.])
+        S, G, H = lobulos_limpios(.8, z); C_ = PARED[z is ZR][0]
+        for k, P in o.items():
+            if (P[:, 0].mean() < 0) == (z is ZR): P[:, :3] += corrida(C_, G, P[:, :3]) * np.clip((np.abs(P[:, 0]) - 25) / 20, 0, 1)[:, None]   # las ramas se mueven con el pulmón
+        U = np.minimum.reduce(list(S.values())); hil = np.array([-32 if z is ZR else 36, 1318, -12.])
         for k, P in o.items():
             if (P[:, 0].mean() < 0) != (z is ZR): continue
             for v in range(30):
@@ -319,11 +350,11 @@ def e_lobulos():
         S, G, H = lobulos_limpios(.6, z); del H; TB = G.lleno(6.)
         for T in TT: TB = tubos(G, segm(T, sube=.12), .9, F=TB, margen=2.)
         TG = G.lleno(6.)   # los gruesos tallan también la superficie (hilio); los finos se quedan a 1 mm de ella y no asoman
-        for T in TT: TG = tubos(G, [q for q in segm(T, sube=.12) if q[3] > 2.6], .9, F=TG, margen=2.)
+        for T in TT: TG = tubos(G, [q for q in segm(T, sube=.12) if q[3] > 2.6 and np.linalg.norm(np.array(q[:3], float) - [-32 if z is ZR else 36, 1318, -12]) < 75], .9, F=TG, margen=2.)
         # el hueco de cada bronquio y vaso: así el corte solo enseña lo que atraviesa
         G2 = rejilla(z[0], np.array(z[1]) + 3, 2.4)
         for l, F in S.items():
-            TL = mx(mn(.3 - TB, -F - 1.), .3 - TG); Fc = mx(F, TL).astype(f32); PZ['l_' + l] = asienta(*sinmigas(*malla(Fc, G, 62000, 1), 30), Fc, G, 6); del Fc; print('   lóbulo', l, 'cm3', round(float((F < 0).sum() * G.h ** 3 / 1000)))
+            TL = mx(mn(.3 - TB, -F - 2.3), .5 - TG); Fc = mx(F, TL).astype(f32); PZ['l_' + l] = asienta(*sinmigas(*malla(Fc, G, 62000, 1), 30), Fc, G, 6); del Fc; print('   lóbulo', l, 'cm3', round(float((F < 0).sum() * G.h ** 3 / 1000)))
             for k, d in territorios(l, G2, B).items():
                 f = mx(F, pasa(d, G2, G) + .12); f = mx(f, TL).astype(f32); PZ['s_' + k] = asienta(*sinmigas(*malla(f, G, 19000, 1), 400), f, G); print('      ', k, 'cm3', round(float((f < 0).sum() * G.h ** 3 / 1000)))
     guarda('lobulos')
@@ -335,7 +366,7 @@ def e_pleura():
         # los huecos que el atlas deja alrededor de bronquios y vasos, cerrados: la pleura no entra en el pulmón
         TH = tubos(G, [q for T in leelin() for q in segm(T, sube=3.) if min(abs(q[0]), abs(q[4])) > 40], .9, F=G.lleno(6.), margen=2.); U = mn(U, TH).astype(f32); del TH
         c_ = sdf(*malla((U - 5.).astype(f32), G, 90000, 1), G, 9.); U = mn(U, np.where(U < 4.5, c_ + 5.2, U)).astype(f32); del c_
-        m = (Vd > G.lo + 3).all(1) & (Vd < G.lo + (np.array(G.n) - 4) * G.h).all(1); i = np.where(m)[0]   # el diafragma del atlas entraba 2 mm en la base del pulmón
+        m = (Vd > G.lo + 3).all(1) & (Vd < G.lo + (np.array(G.n) - 4) * G.h).all(1); i = np.where(m)[0]; C_ = PARED[sd == 'D'][0]; Vd[i] += corrida(C_, G, Vd[i]) * np.clip((Vd[i, 1] - 1095) / 25, 0, 1)[:, None] * np.clip((np.abs(Vd[i, 0]) - 15) / 20, 0, 1)[:, None]   # con el pulmón; el diafragma del atlas entraba 2 mm en la base del pulmón
         for _ in range(25):
             f = muestra(U, G, Vd[i]); k = f < 3.9
             if not k.any(): break
@@ -343,9 +374,19 @@ def e_pleura():
         tot.append((U, G, H, sd))
     E_ = np.unique(np.sort(np.concatenate([Td[:, [0, 1]], Td[:, [1, 2]], Td[:, [2, 0]]]), 1), axis=0); n = np.bincount(E_.ravel(), minlength=len(Vd))[:, None]
     for _ in range(3): m = np.zeros_like(Vd); np.add.at(m, E_[:, 0], Vd[E_[:, 1]]); np.add.at(m, E_[:, 1], Vd[E_[:, 0]]); Vd = Vd * .6 + m / n * .4   # antes de medir la pleura: así no asoma por él
+    # las costillas tocaban el diafragma: se aparta (las dos caras a la vez) para que quepa el receso
+    from mathutils.kdtree import KDTree
+    for _ in range(5):
+        kd = KDTree(len(Vd)); [kd.insert(v, i) for i, v in enumerate(Vd.tolist())]; kd.balance(); D_ = np.zeros_like(Vd)
+        for (U, G, H, sd) in tot:
+            i = np.where((Vd > G.lo + 3).all(1) & (Vd < G.lo + (np.array(G.n) - 4) * G.h).all(1))[0]; q = np.clip(4.6 * np.clip((Vd[i, 1] - 1108) / 16, 0, 1) - muestra(H, G, Vd[i]), 0, 1.5); D_[i] += grad(H, G, Vd[i], 1.6) * (q * (np.abs(Vd[i, 0]) > 30))[:, None]
+        L_ = np.linalg.norm(D_, axis=1); print('    diafragma a menos de 4,6 mm de una costilla:', int((L_ > .05).sum()), flush=True); M_v = np.zeros_like(Vd)
+        for i, v in enumerate(Vd.tolist()):
+            j = [q[1] for q in kd.find_range(v, 7.)]; w = L_[j]
+            if w.max() > .05: k = w > .05; M_v[i] = D_[j][k].mean(0) * min(1., k.sum() / (len(j) * .3))
+        Vd = Vd + M_v
     for (U, G, H, sd) in tot:
         # a qué lado del diafragma está cada punto: por la cara (de fuera o de dentro) del vértice más próximo
-        from mathutils.kdtree import KDTree
         d = np.abs(sdf(Vd, Td, G, 14.)); nv = np.zeros_like(Vd); fn = np.cross(Vd[Td[:, 1]] - Vd[Td[:, 0]], Vd[Td[:, 2]] - Vd[Td[:, 0]]); fn *= np.sign(np.einsum('ij,ij->i', Vd[Td[:, 0]], fn).sum()) or 1.
         for q in range(3): np.add.at(nv, Td[:, q], fn)
         fu = (nv * (Vd - [-62 if sd == 'D' else 62, 1130, 5])).sum(1) > 0; kd = KDTree(len(Vd)); [kd.insert(v, i) for i, v in enumerate(Vd.tolist())]; kd.balance()
@@ -361,13 +402,15 @@ def e_pleura():
         for _ in range(2): Wp = lisa(Wp, G.h)
         TG = G.lleno(6.)   # por el hilio entran bronquios y vasos: ahí las hojas se abren
         for T in leelin(): TG = tubos(G, [q for q in segm(T, sube=.12) if max(q[3], q[7]) > 2.4], .9, F=TG, margen=3.)
-        TG = 1.2 - TG; mayor = lambda V, T: sinmigas(V, T, max(60, trozo_mayor(V, T)))
-        fuera_ = {}
-        def hoja(n, fu, de, t):
-            fu, de = mx(fu, mn(TG, U + 3.)), mx(de, mn(TG - .5, U + 3.))   # solo la boca del hilio, no a lo largo de cada tubo
-            L = [asienta(*mayor(*malla(f.astype(f32), G, t, 2)), f.astype(f32), G, 6) for f in (fu, de)]; fuera_[n] = L[0]; PZ[n] = junta([L[0], (L[1][0], L[1][1][:, ::-1])]); print('   ', n, len(PZ[n][1]), flush=True)
-        hoja('p_par' + sd, Wp, Wp + np.where(U > 2.4, .55, .9), 26000); hoja('p_vis' + sd, U - 1.1, U - .4, 32000); c = mx(Wp + .95, U - 1.75); hoja('p_cav' + sd, c, mx(c + .3, U - 1.), 20000)
-        f = mx(mx(Wp + .95, 1.9 - U), mx(rec + .4, G.Y - 1226)); f = mx(f, sdf(*fuera_['p_par' + sd], G, 4.) + .7).astype(f32); PZ['p_rec' + sd] = asienta(*mayor(*malla(f, G, 16000, 1)), f, G, 5); print('   rec', len(PZ['p_rec' + sd][1]))   # nunca fuera de la hoja parietal ya mallada
+        TG = (1.5 - TG).astype(f32); nota = lambda n: print('   ', n, len(PZ[n][1]), flush=True); hoyo = mx(TG, -9.)
+        n = 'p_par' + sd; PZ[n] = lamina(Wp, G, 34000, lambda V: np.where(muestra(U, G, V) > 3.3, .5, .85), hoyo); nota(n)
+        n = 'p_vis' + sd; PZ[n] = lamina(U - 1.1, G, 32000, .7, hoyo); nota(n)
+        n = 'p_cav' + sd; PZ[n] = lamina(U - 1.75, G, 26000, .4, mx(hoyo, Wp + .9)); nota(n)
+        # receso: una lámina a media altura entre la pleura de las costillas y la del diafragma
+        n = 'p_rec' + sd; a = (sK - 1. - np.clip(H - .45, 0, 2.1)).astype(f32)
+        for _ in range(4): a = lisa(a, G.h)
+        no_ = mx(mx(Wp + .45, 2.2 - U), mx(rec + .4, G.Y - 1226)).astype(f32); c_ = np.abs(a) < .5; print('    receso: casillas de la lámina', int((c_ & (G.Y < 1226) & (rec < 0)).sum()), 'libres', [int((c_ & (q < 0) & (G.Y < 1226) & (rec < 0)).sum()) for q in (Wp + .45, 2.2 - U, rec + .4)], flush=True)
+        PZ[n] = lamina(a, G, 9000, .6, no_, trozo=True); nota(n)
     PZ['x_dia'] = (Vd, Td); guarda('pleura')
 def e_acino():
     import pulmones_micro as M; L = {}; M.acino(PZ, L); json.dump(L, open(TR + '/acino.json', 'w')); guarda('acino')

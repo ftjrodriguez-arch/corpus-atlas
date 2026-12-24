@@ -87,6 +87,33 @@ def asienta(V, T, F, G, it=14):
         m = np.zeros_like(V); np.add.at(m, a, V[b]); np.add.at(m, b, V[a]); d = m / n - V; d -= g * (d * g).sum(1, keepdims=True); L = np.linalg.norm(d, axis=1, keepdims=True); d *= np.minimum(1, G.h * .5 / (L + 1e-9)) * .5; d[viva] = 0; V += d
         g = grad(F, G, V, G.h * .8); f = muestra(F, G, V); e = G.h * .8; h1, h0 = muestra(F, G, V + g * e), muestra(F, G, V - g * e); s_ = np.maximum((h1 - h0) / (2 * e), .35); q = np.clip(f / s_, -.3 * G.h, .3 * G.h)[:, None]; q[viva] = 0; V -= q * g
     return V, T
+def reduce_(V, T, t):
+    """reduce una malla abierta a unos t triángulos"""
+    i, q = np.unique(T, return_inverse=True); me = bpy.data.meshes.new('t'); me.from_pydata(V[i].tolist(), [], q.reshape(-1, 3).tolist()); me.update(); ob = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(ob); m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = min(1., t / len(T))
+    ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); mm = ev.to_mesh(); mm.calc_loop_triangles(); P = np.zeros(len(mm.vertices) * 3); mm.vertices.foreach_get('co', P); q = np.zeros(len(mm.loop_triangles) * 3, np.int32); mm.loop_triangles.foreach_get('vertices', q); ev.to_mesh_clear()
+    bpy.data.objects.remove(ob); bpy.data.meshes.remove(me); return P.reshape(-1, 3), q.reshape(-1, 3)
+def lamina(F, G, t, esp, hoyo=None, suave=2, trozo=False):
+    """hoja de grosor constante sobre F = 0: se malla solo la cara de fuera, se le abren los agujeros (hoyo > 0) y la de dentro es la misma a «esp» mm (número o función de los puntos), cosidas por el borde"""
+    F = F.astype(f32); V, T = malla(F, G, 0 if trozo else t, suave)
+    if trozo: T = T[(muestra(hoyo, G, V)[T] <= 0).all(1)]; V, T = sinmigas(V, T, max(60, trozo_mayor(V, T))); V, T = reduce_(V, T, t)   # la hoja ocupa una parte pequeña del campo: primero se recorta y luego se reduce
+    V, T = asienta(V, T, F, G, 8)
+    if hoyo is not None: T = T[(muestra(hoyo, G, V)[T] <= 0).all(1)]
+    V, T = sinmigas(V, T, max(60, trozo_mayor(V, T)))
+    def borde(T): E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); _, i, n = np.unique(np.sort(E, 1), axis=0, return_index=True, return_counts=True); return E[i[n == 1]]
+    for _ in range(6):   # sin puntas: fuera los triángulos con dos lados en el borde y los vértices por donde el borde pasa dos veces
+        b = borde(T); n = np.bincount(b.ravel(), minlength=len(V)); c = {tuple(sorted(e)) for e in b.tolist()}
+        k = np.array([sum(tuple(sorted((q[a], q[(a + 1) % 3]))) in c for a in range(3)) for q in T.tolist()]) < 2 if len(c) else np.ones(len(T), bool); k &= ~(n > 2)[T].any(1)
+        if k.all(): break
+        T = T[k]
+    V, T = sinmigas(V, T, max(60, trozo_mayor(V, T))); b = borde(T); i = np.unique(b)
+    if len(i) and hoyo is not None:   # el borde, liso
+        for _ in range(12):
+            m = np.zeros_like(V); np.add.at(m, b[:, 0], V[b[:, 1]]); np.add.at(m, b[:, 1], V[b[:, 0]]); V[i] = V[i] * .5 + m[i] / np.bincount(b.ravel(), minlength=len(V))[i][:, None] * .5; g = grad(F, G, V[i]); V[i] -= g * np.clip(muestra(F, G, V[i]), -.5, .5)[:, None]; V[i] -= grad(hoyo, G, V[i]) * np.clip(muestra(hoyo, G, V[i]) + .1, 0, .6)[:, None]
+    n = grad(F, G, V, G.h * 1.2); fn = np.zeros_like(V); q = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
+    for a in range(3): np.add.at(fn, T[:, a], q)
+    if (fn * n).sum() < 0: T = T[:, ::-1]; b = b[:, ::-1]; fn = -fn
+    n = fn / (np.linalg.norm(fn, axis=1, keepdims=True) + 1e-9); e = esp(V) if callable(esp) else np.full(len(V), float(esp)); N = len(V)
+    return np.concatenate([V, V - n * e[:, None]]), np.concatenate([T, T[:, ::-1] + N, np.stack([b[:, 1], b[:, 0], b[:, 0] + N], 1), np.stack([b[:, 1], b[:, 0] + N, b[:, 1] + N], 1)])
 def M_(F, G, tris, suave=2): F = lisa(F, G.h); return asienta(*sinmigas(*malla(F, G, tris, suave)), F, G)
 def pasa(F, G, H):
     """lleva un campo de la rejilla G a la H (interpolación trilineal por ejes)"""
