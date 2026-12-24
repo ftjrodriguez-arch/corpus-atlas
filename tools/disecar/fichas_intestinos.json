@@ -1923,13 +1923,33 @@
    }
   },
   {
+   "id": "v_nuk",
+   "g": "cri",
+   "es": "Núcleos de la cripta",
+   "en": "Nuclei of the crypt",
+   "que": {
+    "es": "Núcleos de las células de la cripta, cerca de la base.",
+    "en": "Nuclei of the crypt cells, near the base."
+   },
+   "la": "Nuclei",
+   "funcion": {
+    "es": "Guardan el ADN de cada célula.",
+    "en": "They hold each cell’s DNA."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   },
+   "rev": 1
+  },
+  {
    "id": "v_nuc",
    "g": "ep",
-   "es": "Núcleos",
-   "en": "Nuclei",
+   "es": "Núcleos de los enterocitos",
+   "en": "Nuclei of the enterocytes",
    "que": {
-    "es": "Núcleos de las células del epitelio, cerca de la base.",
-    "en": "Nuclei of the epithelial cells, near the base."
+    "es": "Núcleos ovalados, cerca de la base de cada enterocito.",
+    "en": "Oval nuclei near the base of each enterocyte."
    },
    "la": "Nuclei",
    "funcion": {
