@@ -69,7 +69,15 @@ def lisa(F, h):
     F = np.clip(F, -3 * h, 3 * h).astype(f32)
     for q in range(3): a = np.moveaxis(F, q, 0); b = a.copy(); b[1:-1] = (a[:-2] + 2 * a[1:-1] + a[2:]) / 4; F = np.moveaxis(b, 0, q)
     return F
-def P(n, F, G, tris, suave=2): PZ[n] = malla(lisa(F, G.h), G, tris, suave); print('   ', n, len(PZ[n][1]), flush=True)
+def sinmigas(V, T, minimo=60):
+    """quita los trozos de menos de «minimo» triángulos"""
+    p = np.arange(len(V))
+    while True:
+        q = p.copy(); np.minimum.at(q, T.ravel(), np.repeat(p[T].min(1), 3)); q = q[q]
+        if (q == p).all(): break
+        p = q
+    u, i, m = np.unique(p[T[:, 0]], return_inverse=True, return_counts=True); T = T[m[i] >= minimo]; k = np.unique(T); r = np.zeros(len(V), int); r[k] = np.arange(len(k)); return V[k], r[T]
+def P(n, F, G, tris, suave=2): PZ[n] = sinmigas(*malla(lisa(F, G.h), G, tris, suave)); print('   ', n, len(PZ[n][1]), flush=True)
 def rejilla(lo, hi, h): return Rejilla(np.floor(np.array(lo) / h) * h, np.array(hi), h)
 
 def v_r():
@@ -206,7 +214,7 @@ def v_n():
         if men: F = men(F, G)
         P(k, F, G, tris, 1); T[k] = c
     sinC = lambda F, G: mx(F, R - .1 - np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + (G.Z - C[2]) ** 2))
-    tubo('n_pct', pct, 1.55, 7, 30000, .45, (1, 1), sinC); lo = curva(des + asc[1:], 10); tubo('n_des', lo[:41].tolist(), .6, 1, 7000, .36); tubo('n_asc', lo[40:].tolist(), .6, 1, 6000, .36); tubo('n_tal', tal, 1.05, 10, 12000)
+    tubo('n_pct', pct, 1.55, 7, 30000, .45, (1, 1), sinC); lo = curva(des + asc[1:], 10); tubo('n_des', lo[:41].tolist(), .75, 1, 9000, .28); tubo('n_asc', lo[40:].tolist(), .75, 1, 7000, .28); tubo('n_tal', tal, 1.05, 10, 12000)
     dcb = [(48, 76, 0), (56, 68, 0)]; tubo('n_dct', dct, 1.1, 7, 20000, .45, (1, 1), lambda F, G: mx(F, 4.45 - np.sqrt((G.X - 60) ** 2 + G.Z ** 2))); tubo('n_col', col, 1.4, 10, 14000, .5)
     G = G_(md, .3); F, c = campo(md, 10, G); F = sX(F, -(F + 1.25), .2); s = (G.X + 11.2) * .8 + (G.Y - 73) * .1; P('n_md', mx(F, s + 1.0 + .02), G, 3000, 1); P('n_mdb', mx(F, -s - 1.0 + .02), G, 3000, 1); CL['n_md'] = c
     # corpúsculo: cápsula (hoja parietal) y ovillo de asas capilares
@@ -220,7 +228,7 @@ def v_n():
         asa += segs(curva([(*q0, 1.3), (*(q0 * .45 + (C + d * 4) * .55 + t * 2.2), 1.1), (*(b + t * 3 - d * 1.5), 1.05), (*(b + t2 * 2.6 + d * 1.1), 1.05), (*(b - t * 3 - d * .6), 1.05), (*(C + d * 5 - t2 * 2.4), 1.05), (*(q1 * .5 + (C + d * 3) * .5 - t * 2), 1.1), (*q1, 1.3)], 7))
     gl = tubos(G, asa, .35); gl = mx(gl, e + 2.0); P('n_glo', mx(gl, .1 - mn(fa, fe)), G, 46000, 1); P('n_mes', mx(mx(elip(X - pv[0] * 5.5, Y - pv[1] * 5.5, Z, 5.2, 5.2, 4.) + ru(X * .5, Y * .5, Z * .5, 22) * .8, .15 - gl), .15 - mn(fa, fe)), G, 6000, 1)
     vis = lambda F, G: mx(F, -99)
-    tubo('n_aff', aff, .8, 10, 9000, .4); tubo('n_eff', eff, .55, 10, 7000, .36)
+    tubo('n_aff', aff, .8, 10, 9000, .4); tubo('n_eff', eff, .85, 10, 9000, .28)
     G = rejilla([-22, 60, -16], [2, 86, 4], .3); f0 = campo(aff, 10, G)[0]; c = CL['n_aff']; f = G.lleno(); w = [q for q in c if 1.0 < np.linalg.norm(q[:3] - PA) and q[0] < -7 and np.linalg.norm(q[:3] - C) > R + .8]
     for i, q in enumerate(w):
         for k in range(5): a = k * 1.2566 + i * .63; n1 = nrm(np.cross(pv, [0, 0, 1.])); d = n1 * math.cos(a) + np.cross(pv, n1) * math.sin(a); f = sU(f, elip(G.X - q[0] - d[0] * 2.9, G.Y - q[1] - d[1] * 2.9, G.Z - q[2] - d[2] * 2.9, 1.15, 1.15, 1.15), .5)
@@ -234,10 +242,10 @@ def v_n():
         return np.array(L)
     fin = CL['n_eff'][-1]; pe = []
     A1 = empuja(np.vstack([curva([(*fin[:3], 1.5), (-22, 34, 8, 1.2), (-44, 34, 6, 1.1), (-56, 30, 4, 1.)], 8), helice(CL['n_pct'][12:][::-1][30:], 9., 1.6, .95, 0., 190)]), con, G, (1, 0)); A2 = empuja(np.vstack([curva([(*fin[:3], 1.4), (4, 44, 10, 1.1), (14, 62, 12, 1.), (20, 76, 11, 1.)], 8), helice(CL['n_dct'][14:], 8., 1.6, .95, 1., 110), curva([(50, 80, -6, 1.), (48, 82, -12, 1.2), (47, 83, -14, 1.4)], 5)]), con, G, (1, 1))
-    A3 = empuja(np.vstack([helice(CL['n_pct'][30:], 11., 1.7, .85, 2.6, 150)[::-1], curva([(-40, 92, -14, 1.), (-10, 88, -16, 1.1), (20, 92, -19, 1.2), (40, 94, -18, 1.4), (46, 94, -15, 1.4)], 8)]), con, G, (0, 1)); fp = tubos(G, segs(A1) + segs(A2) + segs(A3), .5)
+    A3 = empuja(np.vstack([helice(CL['n_pct'][30:], 11., 1.7, .85, 2.6, 150)[::-1], curva([(-40, 92, -14, 1.), (-10, 88, -16, 1.1), (20, 92, -20, 1.2), (36, 94, -23, 1.4), (43, 94, -21, 1.4), (46.5, 94, -15, 1.4)], 8)]), con, G, (0, 1)); fp = tubos(G, segs(A1) + segs(A2) + segs(A3), .5)
     vd, va = [], []; LV = []
     for i, (y, z, dx) in enumerate(((-62, 4.4, 5.5), (-88, -4.4, 6.5), (-112, 3.6, 8))):
-        a = curva([(*fin[:3], 1.4), (-18, 24, z * 1.4, 1.2), (-38, 6, z * 1.6, 1.1), (-50 + dx, -20, z, 1.05), (-50 + dx, y + 12, z, 1.), (-45 + dx, y + 2, z * .8, 1.)], 14); b = curva([(-45 + dx, y + 2, z * .8, 1.), (-39 + dx * .4, y - 1.5, z * .6, 1.1), (-33, y + 5, z * .8, 1.25), (-31 + i, y + 24, z, 1.3), (-28 + i * 2, -10, z * 1.5, 1.35), (2 + i, 10, -9 - i * 2, 1.4), (34, 24, -20, 1.6), (45, 27 + i * 3, -15, 1.7)], 14); a, b = empuja(a, con, G, (1, 1)), empuja(b, con, G, (1, 1)); vd += segs(a); va += segs(b); LV.append(np.vstack([a, b[1:]]))
+        a = curva([(*fin[:3], 1.4), (-18, 24, z * 1.4, 1.2), (-38, 6, z * 1.6, 1.1), (-50 + dx, -20, z, 1.05), (-50 + dx, y + 12, z, 1.), (-45 + dx, y + 2, z * .8, 1.)], 14); b = curva([(-45 + dx, y + 2, z * .8, 1.), (-39 + dx * .4, y - 1.5, z * .6, 1.1), (-33, y + 5, z * .8, 1.25), (-31 + i, y + 24, z, 1.3), (-28 + i * 2, -10, z * 1.5, 1.35), (2 + i, 10, -9 - i * 2, 1.4), (33, 24, -24, 1.6), (43, 26 + i * 3, -23, 1.6), (46.5, 27 + i * 3, -16, 1.7)], 14); a, b = empuja(a, con, G, (1, 1)), empuja(b, con, G, (1, 1)); vd += segs(a); va += segs(b); LV.append(np.vstack([a, b[1:]]))
     fd = tubos(G, vd, .5); fv = tubos(G, va, .5); g2 = lambda F: mx(F, .2 - OB); av = tubos(G, segs(CL['n_acr']) + segs(CL['n_vcr']), 0); P('n_per', mx(g2(mx(fp, .15 - mn(fd, fv))), .2 - av), G, 26000, 1); P('n_vrd', g2(fd), G, 12000, 1); P('n_vra', mx(mx(g2(fv), .1 - fd), .2 - av), G, 14000, 1)
     o = lambda c, m=1: [[round(float(x), 2) for x in q] for q in c[::m]]; LIN['n'] = {k: o(CL[k], 2 if len(CL[k]) > 25 else 1) for k in CL}; LIN['n'].update(per=o(A1, 3), per2=o(A2, 3), vr=[o(q, 3) for q in LV], asa=[o(np.array([s[:4] for s in asa[i * 49:i * 49 + 49]]), 3) for i in range(len(asa) // 49)])
 
