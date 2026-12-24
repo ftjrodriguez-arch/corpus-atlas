@@ -21,7 +21,7 @@ Lo que se cierra o se mueve de sitio (valvas, cuerdas) lleva su segunda posició
 ## Neurona y sinapsis
 `sinapsis.js` tiene varias escenas (`variantes`; se abre una con `?v=<id>`). Las mallas salen de `tools/disecar/sinapsis.py` (campos de distancia y Blender; orden en su cabecera, con el nombre de una escena se rehace solo esa). Las piezas repetidas van una vez en el GLB y su lista de sitios en `modelos/sinapsis_rep.json`. Fichas: `tools/disecar/fichas_sinapsis.json` y `mapa_sinapsis.json`.
 
-«Funciona» de la sinapsis: `senal`, `potencial` (modelo de Hodgkin y Huxley; compuertas y gráfica leen la misma curva), `conduccion`, `ciclo` y `transmisores` (datos y citas en `TR`). Los iones y moléculas son puntos que se recalculan en cada fotograma (`PU`); las copias de una pieza repetida se mueven con `mueve`. En un modo, `repite:1` repite el paso elegido y `tras(D,el,paso)` completa el panel.
+«Funciona» de la sinapsis: `senal`, `potencial` (modelo de Hodgkin y Huxley; compuertas y gráfica leen la misma curva), `conduccion`, `ciclo` y `transmisores` (datos y citas en `TR`). Los iones y moléculas son puntos que se recalculan en cada fotograma (`PU`); las copias de una pieza repetida se mueven con `mueve`. En un modo, `repite:1` repite el paso elegido y `tras(D,el,paso)` completa el panel. Los nombres van fuera del dibujo: `fueraTel` (teléfono, dos columnas arriba y dos abajo) y `fueraCa` (canales de la membrana); en los demás pasos, `tl:[lado, píxeles]` en un rótulo elige su sitio en el teléfono.
 
 Con `?qa` el lienzo se puede copiar (para hacer miniaturas). Desde la consola: `DIS.abre('id')`, `DIS.separa(0–1)`, `DIS.vista(giro, altura)`, `DIS.elige(['id'])`, `DIS.fun(n)`.
 

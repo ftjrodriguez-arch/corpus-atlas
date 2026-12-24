@@ -20,10 +20,11 @@
      nomTel(it,z,botones,anc)          en teléfono, coloca los rótulos y devuelve sus líneas · ladoEx(p,tocar): aviso de lado en el examen (HTML)
      cuadro(D){…}                      antes de cada dibujo y de cada toque · piezas con toque:{fdef,frag,u}: GLSL que decide qué responde la tapa de un corte · D.extra[i].userData.toque: material de toque de un dibujo propio
      examenTodo:1                      «¿Qué es esto?» pregunta también por las piezas de los grupos ocultos
-     funciona:[{id,t,dur,entra(D),pasos:[{t,x,c(cita),k:[a,b] tramo 0–1,cam?,marco?:[ids],ab?:'abertura',rot?:[{id,t,v}] rótulos}],cada(D,k,t),sale(D)}]
+     funciona:[{id,t,dur,entra(D),pasos:[{t,x,c(cita),k:[a,b] tramo 0–1,cam?,marco?:[ids],ab?:'abertura',rot?:[{id,t,v,tl?:[0 izquierda|1 derecha, píxeles por debajo del punto] en teléfono}] rótulos}],cada(D,k,t),sale(D)}]
           (un grupo con interno:1 no sale en la lista: piezas de apoyo de las animaciones)
      variantes:[{id,gr:[es,en],t,x:[es,en],cam,ab:'abertura con la que empieza',fun:'id de funciona'}]   opcional: varias escenas en un órgano, con un selector. Cada pieza, conjunto, abertura o paso de «funciona» lleva va:'id'; la lista, el corte y el examen usan solo la escena puesta (?v=id para empezar por otra)
      En «funciona», tras(D,el,paso) opcional: añade algo al panel de texto. Con repite:1, cada paso se repite hasta que se elige otro. Un elemento con id «gra» (una gráfica) reserva su sitio en la pantalla.
+     alto: opcional, píxeles reservados arriba en pantalla grande. nomTel(it,zona,botones,puntos): opcional, coloca los nombres en el teléfono y devuelve el SVG de sus líneas; con nomEsc, también en pantalla grande
      enlaces:[{t,msg:{…}}]             botones que avisan a la app (postMessage) para abrir otra escena
    }). La pantalla se dibuja solo cuando algo cambia. */
 const DIS=(()=>{'use strict';
@@ -101,7 +102,7 @@ function coloca(){const s=E.sep,A=E.ab,k=E.abK;for(const p of ord){p.gr.position
   if(A&&A.n&&A.corta.includes(p.id)){p.pl[0].normal.copy(A.N);p.pl[0].constant=mix(A.c[0],A.c[1],k)-A.N.dot(u);}else{p.pl[0].normal.set(0,1,0);p.pl[0].constant=lejos;}
   if(E.corte){p.pl[1].normal.copy(E.corte.N);p.pl[1].constant=E.corte.c;}else{p.pl[1].normal.set(0,1,0);p.pl[1].constant=lejos;}}sombra=true;pide();}
 /* ── encuadre: el sujeto ocupa la zona libre de paneles ── */
-function zona(){let a=0,b=TEL()?58:70,c=W,d=H;const r=s=>{const e=$(s);return e&&!e.hidden&&e.offsetParent!==null||e&&!e.hidden&&getComputedStyle(e).position==='fixed'&&getComputedStyle(e).display!=='none'?e.getBoundingClientRect():null;};
+function zona(){let a=0,b=TEL()?58:O&&O.alto||70,c=W,d=H;const r=s=>{const e=$(s);return e&&!e.hidden&&e.offsetParent!==null||e&&!e.hidden&&getComputedStyle(e).position==='fixed'&&getComputedStyle(e).display!=='none'?e.getBoundingClientRect():null;};
  for(const s of ['#bar','#abe','#fun','#exa','#cor','#vis']){const q=r(s);if(q&&q.width>200)d=Math.min(d,q.top);}
  const f=r('#fic'),l=r('#lis'),g=O&&O.variantes&&r('#gra');if(g){if(TEL())b=Math.max(b,g.bottom+4);else c=g.left;}if(TEL()){if(f)d=Math.min(d,f.top);if(l)d=Math.min(d,Math.max(l.top,H*.4));}else{if(f)c=Math.min(c,f.left);if(l)a=l.right;}
  if(d-b<H*.25)d=b+H*.25;return {a,b,c,d};}
@@ -166,11 +167,11 @@ function etiq(){const on=E.nombres&&!E.modo||D.rotulos;if(!on){if(etq.dataset.v)
  const xs=it.map(i=>i.x),x0=Math.min(...xs),x1=Math.max(...xs);
  /* en el teléfono el órgano llena el ancho: cada rótulo busca el sitio más cercano en un lateral donde no tape ningún punto señalado ni otro rótulo; si no lo hay, no sale */
  const yl=TEL()?$('#lat').getBoundingClientRect().bottom+24:0;/* en teléfono, por debajo de los botones laterales */
-  if(TEL()&&!O.nomTel){const pu=[];for(const i of it.sort((a,b)=>a.y-b.y)){const id=i.a.c?i.a.c.id:i.a.p.id||i.a.n,bt=rotulo(i,id),w=bt.offsetWidth,hh=Math.max(bt.offsetHeight,30);let m=1e9,g=null;for(const l of [0,1]){const X=l?z.c-w-6:z.a+6;for(let y=z.b+hh/2+4;y<z.d-hh/2-4;y+=5){if(it.some(q=>q.x>X-7&&q.x<X+w+7&&Math.abs(q.y-y)<hh/2+7)||pu.some(q=>X<q.X+q.w+5&&q.X<X+w+5&&Math.abs(q.y-y)<(hh+q.hh)/2+4))continue;const c=Math.hypot(cl(i.x,X,X+w)-i.x,y-i.y)+110*tapa(X,y,w,hh)+(pu.some(q=>{for(let t=.1;t<1;t+=.1){const u=i.x+(cl(i.x,X,X+w)-i.x)*t,v=i.y+(y-i.y)*t;if(u>q.X-2&&u<q.X+q.w+2&&Math.abs(v-q.y)<q.hh/2+2&&(Math.abs(v-y)>hh/2||u<X||u>X+w))return true;}return false;})?80:0)+(bt.l===l?-14:0)+(Math.abs((bt.Y||0)-y)<6?-8:0);if(c<m){m=c;g={X,y,w,hh,l};}}}
+  if(TEL()&&!O.nomTel){const pu=[];for(const i of it.sort((a,b)=>a.y-b.y)){const id=i.a.c?i.a.c.id:i.a.p.id||i.a.n,bt=rotulo(i,id),w=bt.offsetWidth,hh=Math.max(bt.offsetHeight,30);let m=1e9,g=null;const tl=i.a.p.tl/* lado y altura preferidos */;for(const l of tl?[tl[0]]:[0,1]){const X=l?z.c-w-6:z.a+6;for(let y=z.b+hh/2+4;y<z.d-hh/2-4;y+=5){if(it.some(q=>q.x>X-7&&q.x<X+w+7&&Math.abs(q.y-y)<hh/2+7)||pu.some(q=>X<q.X+q.w+5&&q.X<X+w+5&&Math.abs(q.y-y)<(hh+q.hh)/2+4))continue;const c=Math.hypot(cl(i.x,X,X+w)-i.x,y-i.y-(tl?tl[1]:0))+110*tapa(X,y,w,hh)+(pu.some(q=>{for(let t=.1;t<1;t+=.1){const u=i.x+(cl(i.x,X,X+w)-i.x)*t,v=i.y+(y-i.y)*t;if(u>q.X-2&&u<q.X+q.w+2&&Math.abs(v-q.y)<q.hh/2+2&&(Math.abs(v-y)>hh/2||u<X||u>X+w))return true;}return false;})?80:0)+(bt.l===l?-14:0)+(Math.abs((bt.Y||0)-y)<6?-8:0);if(c<m){m=c;g={X,y,w,hh,l};}}}
    if(!g||m>400){bt.hidden=true;continue;}usa.add(id);pu.push(g);bt.l=g.l;bt.Y=g.y;bt.style.transform=`translate(${g.X.toFixed(1)}px,${(g.y-bt.offsetHeight/2).toFixed(1)}px)`;const e=cl(i.x,g.X,g.X+w),f=i.y<g.y-hh/2?g.y-hh/2:i.y>g.y+hh/2?g.y+hh/2:i.y,ex=f===i.y?(i.x<g.X?g.X:g.X+w):e;s+=`<path d="M${i.x.toFixed(1)} ${i.y.toFixed(1)}L${ex.toFixed(1)} ${f.toFixed(1)}"/><circle cx="${i.x.toFixed(1)}" cy="${i.y.toFixed(1)}" r="2.8"/>`;}}
  else lado.forEach((q,l)=>{q.sort((a,b)=>a.y-b.y);const a=l?Math.max(z.b+18,Math.min(yl,z.d-22-q.length*30)):z.b+18,b=z.d-22,al=Math.min(alto,(b-a)/Math.max(1,q.length));let u=a-al;for(const i of q){i.Y=Math.max(i.y,u+al);u=i.Y;}let top=b;for(let k=q.length-1;k>=0;k--){if(q[k].Y>top)q[k].Y=top;top=q[k].Y-al;}
   for(const i of q){const id=i.a.p.id||i.a.n,bt=rotulo(i,id);usa.add(id);const w=bt.offsetWidth,hh=bt.offsetHeight;const X=l?Math.min(z.c-w-(TEL()?6:18),Math.max(x1+46,i.x+30)):Math.max(z.a+(TEL()?6:18),Math.min(x0-46-w,i.x-30-w));bt.style.transform=`translate(${X.toFixed(1)}px,${(i.Y-hh/2).toFixed(1)}px)`;const e=l?X:X+w;s+=`<path d="M${i.x.toFixed(1)} ${i.y.toFixed(1)}L${e.toFixed(1)} ${i.Y.toFixed(1)}"/><circle cx="${i.x.toFixed(1)}" cy="${i.y.toFixed(1)}" r="2.8"/>`;}});
- for(const [k,b] of boton)if(!usa.has(k))b.hidden=true;if(O.nomTel&&TEL())s=O.nomTel(it,z,boton,anc);etq.firstChild.innerHTML=s;}
+ for(const [k,b] of boton)if(!usa.has(k))b.hidden=true;if(O.nomTel&&(TEL()||O.nomEsc))s=O.nomTel(it,z,boton,anc);etq.firstChild.innerHTML=s;}
 /* ── gestos: girar, desplazar, acercar, tocar, mover una pieza ── */
 const pt=new Map(),iner={x:0,y:0};let arr=null,pinza=0,larga=0,ult=0;
 const cerca=()=>TEL()||matchMedia('(pointer:coarse)').matches?15:6;
