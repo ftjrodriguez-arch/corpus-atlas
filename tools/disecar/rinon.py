@@ -3,7 +3,7 @@
 # r = el riñón, s = los dos riñones en su sitio, n = la nefrona; cada escena se guarda en <carpeta>/<escena>.npz y al final se escribe el GLB con las que haya.
 # Forma exterior: riñón izquierdo del HuBMAP HRA (data/rinon_hra.glb, CC BY 4.0). El interior es MODELADO PROPIO: se reparte el volumen con campos de distancia, así que
 # las piezas vecinas comparten límite y no se atraviesan. Disposición según Gray para estudiantes (cap. 4, riñones): corteza, columnas entre las pirámides, papila dentro del cáliz
-# menor, 2-3 cálices mayores, pelvis y uréter; arteria → segmentarias → interlobulares (por las columnas) → arqueadas (por la base de la pirámide) → corticales radiadas.
+# menor, 2-3 cálices mayores, pelvis y uréter; arteria → segmentarias → interlobares (por las columnas) → arqueadas (por la base de la pirámide) → corticales radiadas.
 # El número de pirámides (9) y el trazado de los vasos son un ejemplo: varían de una persona a otra.
 import sys, os, json, math, time, numpy as np, bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -220,18 +220,19 @@ def v_r():
     def adentro(o, d, val):  # punto del rayo donde frac = val
         t = np.linspace(0, 55, 551); return o + d * t[int(np.argmax(muestra(frac, G, W(o + d * t[:, None])) > val))]
     L9 = L; frac = frac.astype(f32); CAL = VU.astype(f32); cort = cort.astype(f32); PAR = [(i, j) for i in range(9) for j in range(i) if float(np.dot(AX[i][1], AX[j][1])) > .28 and (i, j) not in ((6, 5), (8, 7))]   # entre las dos de delante y entre las dos de detrás no hay columna: ahí se abre el hilio
-    # Cada arteria interlobular nace de una segmentaria, rodea los cálices por el seno (camino más corto que no los toca), sube por el centro de su columna y acaba en dos arqueadas sobre la
+    # Cada arteria interlobar nace de una segmentaria, rodea los cálices por el seno (camino más corto que no los toca), sube por el centro de su columna y acaba en dos arqueadas sobre la
     # base de las pirámides vecinas; su vena va al lado. Las cuatro columnas del plano frontal llevan los vasos en el plano del corte coronal (FP), y ahí se ven abiertos a lo largo.
     r = np.random.default_rng(7); FP = f0 - .72; q4 = lambda q, rr: (*W(q), rr); LABIO = mx(SK - .85, -SS).astype(f32); con = [(CAL, .35), (PY, .1), (LABIO, .4)]; HA = np.array([l0 - 11, 3, f0 + 4.]); HB = np.array([l0 - 31, 7, f0 + 4.]); HV = np.array([l0 - 12, 0, f0 + 10.])
-    SEGA = [(l0 + 2, 14, f0 + 4.), (l0 + 1, 8, f0 + 7.2), (l0 + 1, -8, f0 + 7.2), (l0 + 2, -16, f0 + 4.), (l0 + 0, 0, f0 - 8.3)]; SEGV = [(l0 - 2, 16, f0 + 6.8), (l0 - 1, 0, f0 + 8.6), (l0 - 2, -16, f0 + 6.8)]
+    SEGA = [(l0 + 2, 14, f0 + 4.), (l0 + 1, 8, f0 + 7.2), (l0 + 1, -8, f0 + 7.2), (l0 + 2, -16, f0 + 4.), (l0 + 0, 0, f0 - 8.3)]; SEGV = [(l0 + 4, 11, f0 + 7.5), (l0 - 1, 0, f0 + 8.6), (l0 + 4, -12, f0 + 7.5)]
     aren = curva([q4(HB, 2.9), q4((HA + HB) / 2 + [0, .6, .4], 2.8), q4(HA, 2.6)], 8); aseg = []
     for k, s in enumerate(SEGA): md = (HA + np.array(s)) / 2 + ([-2, 5.5, -6] if k == 4 else [0, s[1] * .14, 1.2]); aseg.append(empuja(curva([q4(HA, 2.3), q4(md, 1.8), q4(s, 1.3)], 14), con, G, (1, 0)))
-    print('   segmentarias: hueco al borde del hilio', [round(float((muestra(LABIO, G, q[:, :3]) - q[:, 3]).min()), 2) for q in aseg]); fa = tubos(G, sum([segs(q) for q in [aren] + aseg], []), .8); vren = curva([q4(HV + [-19, 5, -3], 4.2), q4(HV + [-9, 2, -.5], 4.), q4(HV, 3.6)], 8); vseg = []
-    for s in SEGV: vseg.append(empuja(curva([q4(HV, 3.2), q4((HV + np.array(s)) / 2 + [0, s[1] * .1, .6], 2.6), q4(s, 1.7)], 14), con + [(fa, .3)], G, (1, 0)))
+    print('   segmentarias: hueco al borde del hilio', [round(float((muestra(LABIO, G, q[:, :3]) - q[:, 3]).min()), 2) for q in aseg]); fa = tubos(G, sum([segs(q) for q in [aren] + aseg], []), .8); vren = curva([q4(HV + [-19, 2, .2], 4.2), q4(HV + [-9, .8, .4], 4.), q4(HV, 3.6)], 8); vseg = []
+    for s in SEGV: vseg.append(empuja(curva([q4(HV, 3.2), q4((HV + np.array(s)) / 2 + [0, s[1] * .1, .6], 2.6), q4(s, 2.3)], 14), con + [(fa, .3)], G, (1, 0)))
     m_ = tuple((np.array(F_.shape) + 1) // 2 for F_ in (SS,))[0]; Gc = Rejilla(G.lo, G.lo + (m_ - 1) * .8 - .01, .8); c_ = lambda F: F[::2, ::2, ::2]; CALc, PYc, SSc, SKc, cortc = c_(CAL), c_(PY), c_(SS), c_(SK), c_(cort); UL = {}; ARR = {id(q): q[:0] for q in aseg + vseg}   # ARR = lo que hay entre el tronco y cada vaso
     aint, vint, aarq, varq, arad, vrad, CAD, ARC = [], [], [], [], [], [], [[], []], []
     def nivel(o, d, lev): t = np.linspace(4, 55, 1021); return o + d * t[int(np.argmax(muestra(cort, G, W(o + d * t[:, None])) > lev))]
     def sinus(o, d): t = np.linspace(0, 55, 551); return o + d * t[int(np.argmax(muestra(frac, G, W(o + d * t[:, None])) > .06))]
+    RAMA = {id(q): k for k, q in enumerate(vseg)}; RAIZ_V = {(1, 0): 0, (2, 1): 0, (7, 1): 0, (5, 2): 0, (3, 2): 1, (6, 2): 2, (4, 3): 2, (7, 3): 2, (8, 3): 2}   # las tres raíces de la vena renal: superior, media e inferior
     INF = []; NIV = (2.6, .95); lleno_ = lambda q: np.array([q[0], q[1], 0.])
     for i, j in sorted(PAR, key=lambda q: (max(q) > 4, q)):
         cor = max(i, j) < 5; tras = max(i, j) > 6; oi, di = AX[i][:2]; oj, dj = AX[j][:2]
@@ -239,20 +240,25 @@ def v_r():
         o = (oi + oj) / 2; d = nrm(di + dj); av = dj - di; av = nrm(av - d * av.dot(d)); n = np.cross(d, av); n = n if n[2] > 0 else -n; INF.append((i, j, cor, tras, o, d, oi, di, oj, dj, av, n))
     for v in (0, 1):   # primero todas las arterias y después las venas
         r0 = (.78, .9)[v]
+        if v:   # las raíces de la vena se apartan también de las interlobares ya trazadas
+            fi_ = tubos(G, sum([segs(q) for q in [aren] + aseg + aint], []), 0)
+            for q in vseg: q[:] = empuja(q, con + [(fi_, .3)], G, (1, 0))
         for I_, (i, j, cor, tras, o, d, oi, di, oj, dj, av, n) in enumerate(INF if v == 0 else sorted(INF, key=lambda q: (q[3], q[2]))):
             des = av * (-.95, 1.0)[v]; q0, q1 = sinus(o, d), nivel(o, d, NIV[v]); u_ = np.linspace(0, .7, 71)[:, None]; z_ = W(q0 * (1 - u_) + q1 * u_ + des); q0 = q0 + (q1 - q0) * u_[int(np.argmax((muestra(CAL, G, z_) > r0 + .75) & (muestra(PY, G, z_) > r0 + .1)))]; col_ = np.array([(*W(q0 * (1 - u) + q1 * u + des), r0 * (.98 - .14 * u)) for u in np.linspace(0, 1, 12)])
             me_ = np.round((col_[0, :3] - Gc.lo) / .8).astype(int); ca = None
-            for ext, hol in ((0, .45), (0, .25), (1, .45), (0, .1), (1, .25), (1, .1), (1, 0)):   # ext: una vena puede desembocar en otra interlobular ya trazada
-                if ext and not v: continue
-                PAD = (aseg[4:] if tras else aseg[:4]) if v == 0 else vseg + (vint if ext else []); otros = [q for L_ in ([aren], aseg, aint, [vren] if v else [], vseg if v else [], vint) for q in L_ if not any(q is p for p in PAD)]; so_ = sum([segs(q) for q in otros], [])
+            for fam, ext, hol in [(1, *q) for q in ((0, .45), (0, .25), (1, .45), (0, .1), (1, .25), (1, .1))] + [(0, *q) for q in ((0, .45), (0, .25), (1, .45), (0, .1), (1, .25), (1, .1), (1, 0))]:   # ext: una vena puede desembocar en otra interlobar ya trazada; fam: en la raíz que le toca o en una vena suya
+                if (ext or fam) and not v: continue
+                PAD = (aseg[4:] if tras else aseg[:4]) if v == 0 else [q for q in vseg + (vint if ext else []) if not fam or RAMA[id(q)] == RAIZ_V[(i, j)]]
+                if not PAD: continue
+                otros = [q for L_ in ([aren], aseg, aint, [vren] if v else [], vseg if v else [], vint) for q in L_ if not any(q is p for p in PAD)]; so_ = sum([segs(q) for q in otros], [])
                 OVc = tubos(Gc, so_, 0); PAc = tubos(Gc, sum([segs(q[len(q) // 2:]) for q in PAD], []), 0)
                 cl_ = np.minimum.reduce([CALc - .3, PYc - .1, OVc - .2]) - r0 - hol; li = ((cl_ > 0) | (PAc < .4)) & ((SSc < -r0 - .2) | (mx(cortc + 1.5, SKc + 1.6 + r0) < 0)); li[tuple(slice(q - 1, q + 2) for q in me_)] = True; ca = camino(li, 1 + 3 * np.exp(-mx(cl_, 0) / .9) + np.clip(SSc, 0, 1.2) * 1.2, PAc < -.3, me_)
                 if ca is not None: break
             if ca is None: print('   ! sin camino', 'av'[v], i, j); continue
             c0 = Gc.lo + ca * .8; ej = np.concatenate([q[len(q) // 2:] for q in PAD]); e = ej[np.argmin(np.linalg.norm(ej[:, :3] - c0[0], axis=1))]; pa = next(q for q in PAD if (np.abs(q - e).sum(1) < 1e-9).any()); ie = int(np.argmin(np.linalg.norm(pa[:, :3] - e[:3], axis=1)))
-            c0 = c0[1:-1] if len(c0) > 4 else c0[1:2]; L = remuestra(np.vstack([[*e[:3], min(e[3], r0 * 1.3)], np.c_[c0, np.full(len(c0), r0 * 1.02)], col_]), .9); f_c = (L[:, :3] - c) @ M.T; dc = np.linalg.norm(L[:, None, :3] - col_[None, :, :3], axis=2).min(1) < .6
-            OV = tubos(G, so_, 0); L = empuja(L, [(CAL, .3), (PY, .1), (OV, .15)], G, (1, 1), (np.where(dc)[0], f, float(W([0, 0, FP]) @ f)) if cor else None); (aint, vint)[v].append(L); pre = np.vstack([ARR[id(pa)], pa[:ie + 1]]); ARR[id(L)] = pre; UL[id(pa)] = max(UL.get(id(pa), 0), ie)
-            hc, hp, ho = [float((muestra(F_, G, L[1:, :3]) - L[1:, 3]).min()) for F_ in (CAL, PY, OV)]; print('  ', 'av'[v], (i, j), 'plano' if cor else 'detrás' if tras else 'delante', 'largo', round(float(np.linalg.norm(np.diff(L[:, :3], axis=0), axis=1).sum())), 'hueco a cálices, pirámides y vasos', round(hc, 2), round(hp, 2), round(ho, 2), 'holgura', hol, 'ext', ext)
+            c0 = c0[1:-1] if len(c0) > 4 else c0[1:2]; L = remuestra(np.vstack([[*e[:3], min(e[3], r0 * 1.3)], np.c_[c0, np.full(len(c0), r0 * 1.02)], col_]), .9); s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L[:, :3], axis=0), axis=1))]; L[:, 3] = mx(L[:, 3], np.interp(s_, [0, 3, 12], [min(e[3] * .9, (1.15, 1.5)[v]), min(e[3] * .85, (1.05, 1.4)[v]), 0])); f_c = (L[:, :3] - c) @ M.T; dc = np.linalg.norm(L[:, None, :3] - col_[None, :, :3], axis=2).min(1) < .6
+            OV = tubos(G, so_, 0); L = empuja(L, [(CAL, .3), (PY, .1), (OV, .15)], G, (1, 1), (np.where(dc)[0], f, float(W([0, 0, FP]) @ f)) if cor else None); (aint, vint)[v].append(L); pre = np.vstack([ARR[id(pa)], pa[:ie + 1]]); ARR[id(L)] = pre; RAMA[id(L)] = RAMA.get(id(pa), -1); UL[id(pa)] = max(UL.get(id(pa), 0), ie)
+            hc, hp, ho = [float((muestra(F_, G, L[1:, :3]) - L[1:, 3]).min()) for F_ in (CAL, PY, OV)]; print('  ', 'av'[v], (i, j), 'plano' if cor else 'detrás' if tras else 'delante', 'largo', round(float(np.linalg.norm(np.diff(L[:, :3], axis=0), axis=1).sum())), 'hueco a cálices, pirámides y vasos', round(hc, 2), round(hp, 2), round(ho, 2), 'holgura', hol, 'ext', ext, 'raíz', RAMA[id(L)])
             for oo, dd, sg in ((oi, di, -1), (oj, dj, 1)):
                 k_ = i if sg < 0 else j
                 if v and k_ < 5: oo, dd = np.array([AX[k_][0][0], AX[k_][0][1], FP]), nrm(lleno_(AX[k_][1]))   # las venas arqueadas se unen en el centro de la base
@@ -267,7 +273,7 @@ def v_r():
             if id(q) not in UL: print('   ! rama sin interlobulares'); continue
             q = q[:UL[id(q)] + 1].copy(); u = np.linspace(0, 1, len(q)); q[:, 3] = np.minimum(q[:, 3], np.interp(u, [.45, 1], [q[0, 3], r1])); o_.append(q)
         return o_
-    aseg, vseg = poda(aseg, .92), poda(vseg, 1.05)
+    aseg, vseg = poda(aseg, 1.1), poda(vseg, 1.5)
     FA, FV = tubos(G, sum([segs(q) for q in aarq + aint], []), 0), tubos(G, sum([segs(q) for q in varq + vint], []), 0)
     for v, cu, n, cor in ARC:
         for k in ((.3, .44, .58, .72, .86, .99) if v == 0 else (.24, .4, .56, .72, .88)):
@@ -279,7 +285,9 @@ def v_r():
             rr = (.46, .52)[v]; b = nrm(r.normal(size=3)) * .35; b = b - f * b.dot(f) if cor else b
             if v == 0: ps = [(*q, rr), (*(q + g * L_ * .5 + b), rr * .9), (*(q + g * L_), rr * .7)]
             else: ps = [(*q, rr), (*(q + g * .5 - n_ * .95), rr), (*(q + g * 1.7 - n_ * 1.35), rr), (*(q + g * L_ * .6 - n_ * 1.35 + b), rr * .9), (*(q + g * L_ - n_ * 1.35), rr * .7)]   # pasa por detrás de la arteria arqueada
-            L = curva(ps, 4); (arad, vrad)[v].append(L)
+            L = curva(ps, 4); pl = (L[:, :3] - W([0, 0, f0 - .6])) @ f
+            if not cor and (np.abs(pl) - L[:, 3]).min() < .25: continue   # el corte coronal la dejaría en un trocito suelto
+            (arad, vrad)[v].append(L)
     print('   vasos: interlobulares', len(aint), len(vint), 'arqueadas', len(aarq), len(varq), 'radiadas', len(arad), len(vrad), 'hueco mínimo arteria-vena (interlobulares)', round(min(roce(a_i, b_i) for a_i in aint for b_i in vint), 2))
     Gv = rejilla(G.lo, G.lo + (G.n - 1) * h, .28); pv_ = lambda F: pasa(F.astype(f32), G, Gv); TA = {'aren': [aren], 'aseg': aseg, 'aint': aint, 'aarq': aarq, 'arad': arad}; TV = {'vren': [vren] + vseg, 'vint': vint, 'varq': varq, 'vrad': vrad}
     campo_ = lambda T_: {k: tubos(Gv, sum([segs(q) for q in s], []), 0).astype(f32) for k, s in T_.items()}; CA, CV = campo_(TA), campo_(TV); CALv = pv_(CAL); borde = pv_(np.where((SS > 0) & (l_ > l0 + 5), SK + 1.4, l0 - 29 - l_))
@@ -323,11 +331,14 @@ def gira(e, a):
 # El hilio ya mira 25° hacia delante. El desplazamiento (mm) deja libres el bazo, las vértebras y el hígado. (grados, lado·x, y, z)
 POSE = {'n3551': (18.5, (3.5, -5, 1)), 'n3552': (-29., (2.5, -4, 0))}
 VERT = ['n55', 'n56', 'n57', 'n60', 'n61', 'n62', 'n63', 'n64', 'n1020', 'n1021', 'n1022', 'n1023', 'n1024', 'n1026', 'n1027', 'n1028']
+COST = ['n73', 'n74', 'n76', 'n77', 'n193', 'n194', 'n195', 'n196']
 def v_s():
-    HR = lee('data/rinon_hra.glb', ['n3551', 'n3552', 'n3555', 'n3556']); B = lee('trailers/modelos/rinones_cuerpo.glb', ['n2179', 'n2615', 'n2172', 'n2171', 'n2591', 'n2593', 'n3557', 'n3558', 'n3553', 'n3584', 'n3585', 'n2802', 'n3515', *VERT]); h = .6; K = {}; TF = {}
+    HR = lee('data/rinon_hra.glb', ['n3551', 'n3552', 'n3555', 'n3556']); B = lee('trailers/modelos/rinones_cuerpo.glb', ['n2179', 'n2615', 'n2172', 'n2171', 'n2591', 'n2593', 'n3557', 'n3558', 'n3553', 'n3584', 'n3585', 'n2802', 'n3515', *VERT, *COST]); h = .6; K = {}; TF = {}
     for k in ('n3551', 'n3552'):
         V, T = HR[k]; g_, d_ = POSE[k]; s = 1 if k == 'n3551' else -1; c0, M, d_ = V.mean(0), gira('z', g_), np.array(d_) * [s, 1, 1]; TF[k] = lambda p, c0=c0, M=M, d_=d_: (np.asarray(p, float) - c0) @ M.T + c0 + d_
-        V = TF[k](V); G = rejilla(V.min(0) - 14, V.max(0) + 14, h); F = maciza(V, T, G, 11.); K[k] = (F, G); P('s_' + k, F, G, 9000)
+        V = TF[k](V); G = rejilla(V.min(0) - 14, V.max(0) + 14, h); F = maciza(V, T, G, 11. if s > 0 else 12.5); K[k] = (F, G); L_ = F
+        for _ in range(8): L_ = lisa(L_, 4 * h)   # alisa la pared del seno, que traía picaduras
+        P('s_' + k, L_, G, 12000)
     G = rejilla([-80, 888, -52], [82, 1216, 50], h)
     def junto(D_, G):   # los campos D_ = [(F, rejilla)] llevados a la rejilla G
         o = np.full(tuple(G.n), 40., f32)
@@ -389,7 +400,7 @@ def v_s():
     # ── uréter y vejiga ──
     G2 = rejilla([-84, 822, -54], [86, 1150, 50], h); vj = sdf(*B['n3553'], G2, 12.); KG = junto(K.values(), G2); VG = junto([(FA, G), (FV, G)], G2); fu = tubos(G2, segs(pe[0]) + segs(pe[1]) + CM, .8); rec = lambda a, b: round(100 * float(((a < 0) & (b < 0)).sum() / max(1, (a < 0).sum())), 2); print('   uréter: % dentro del riñón', rec(fu, KG), 'de los vasos', rec(fu, VG)); P('s_ureter', mx(mx(mx(fu, .3 - KG), .15 - vj), .15 - VG), G2, 12000); P('s_vejiga', vj, G2, 7000)
     # ── suprarrenales: van con su riñón y se recolocan (búsqueda reproducible) hasta no atravesar nada; la derecha queda detrás de la cava ──
-    r = np.random.default_rng(5); FB = {'bazo': (sdf(*B['n2802'], G, 12.), 1.), 'higado': (sdf(*B['n3515'], G, 12.), .6), 'vertebras': (fH, 1.), 'arterias': (FA, .5), 'venas': (FV, .5), 'rinon': (KF, .5)}
+    r = np.random.default_rng(5); FB = {'bazo': (sdf(*B['n2802'], G, 12.), 1.), 'higado': (sdf(*B['n3515'], G, 12.), .6), 'vertebras': (fH, 1.), 'costillas': (np.minimum.reduce([sdf(*B[q], G, 12.) for q in COST]), .8), 'arterias': (FA, .5), 'venas': (FV, .5), 'rinon': (KF, .5)}
     for k, rk in (('n3584', 'n3551'), ('n3585', 'n3552')):
         V, T = B[k]; V = TF[rk](V); c = V.mean(0); w = V[::max(1, len(V) // 700)] - c
         def mide(x): M = gira('z', x[3]) @ gira('y', x[4]); q = w @ M.T + c + x[:3]; return {n: float(muestra(F, G, q).min()) for n, (F, _) in FB.items()}, q
@@ -462,7 +473,7 @@ def v_n():
     G = rejilla([-22, 60, -16], [2, 86, 4], .3); f0 = campo(aff, 10, G)[0]; c = CL['n_aff']; f = G.lleno(); w = [q for q in c if 1.0 < np.linalg.norm(q[:3] - PA) and q[0] < -7 and np.linalg.norm(q[:3] - C) > R + .8]
     for i, q in enumerate(w):
         for k in range(5): a = k * 1.2566 + i * .63; n1 = nrm(np.cross(pv, [0, 0, 1.])); d = n1 * math.cos(a) + np.cross(pv, n1) * math.sin(a); f = sU(f, elip(G.X - q[0] - d[0] * 2.9, G.Y - q[1] - d[1] * 2.9, G.Z - q[2] - d[2] * 2.9, 1.15, 1.15, 1.15), .5)
-    fm = tubos(G, segs(CL['n_md']), 0); P('n_jg', mx(mx(mx(f, .05 - f0), .1 - fm), R + .2 - np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + (G.Z - C[2]) ** 2)), G, 5000, 1)
+    fm = tubos(G, segs(CL['n_md']), 0); P('n_jg', mx(mx(mx(f, .05 - f0), .1 - fm), R + .2 - np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + (G.Z - C[2]) ** 2)), G, 5000, 1); PZ['n_jg'] = sinmigas(*PZ['n_jg'], 200)
     # vasos vecinos: arteria y vena corticales radiadas, red peritubular y vasos rectos
     tubo('n_acr', [(36, 18, -16, 4.), (36, 60, -16, 3.8), (37, 112, -15, 3.2)], 1.3, 12, 7000, .4, (1, 1)); tubo('n_vcr', [(47, 18, -15, 4.8), (47, 60, -15, 4.6), (47, 112, -14, 3.8)], 1.1, 12, 7000, .4, (1, 1))
     obst = ['n_pct', 'n_des', 'n_asc', 'n_tal', 'n_md', 'n_dct', 'n_col', 'n_aff']; G = rejilla([-98, -134, -30], [70, 114, 24], .45); OB = tubos(G, sum([segs(CL[k]) for k in obst], []) , 0); OB = mn(OB, np.sqrt((G.X - C[0]) ** 2 + (G.Y - C[1]) ** 2 + G.Z ** 2) - R).astype(f32); con = [(OB, .5)]
