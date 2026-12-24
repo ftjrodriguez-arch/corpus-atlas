@@ -9,9 +9,9 @@ from scipy import ndimage as ni
 from scipy.spatial import cKDTree as KD
 A=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,A+'/../trailers');from fusion import *
 T='X:/tmp/corpus-v173/DISECAR/trab/cer/';D='X:/tmp/corpus-v173/TRAILERS/modelos/_dump/';H=.00045
-def vol(b):
+def vol(b):  # v: [posición, número, componentes]
     r=open(T+b+'.bin','rb').read();o={}
-    for e in json.load(open(T+b+'.json')): o[e['id']]=({k:np.frombuffer(r,np.float32,v[1]*(2 if k[:3]=='TEX' else 3),v[0]).reshape(-1,2 if k[:3]=='TEX' else 3).astype(float) for k,v in e['at'].items()},np.frombuffer(r,np.uint32,e['i'][1],e['i'][0]).reshape(-1,3).astype(np.int64))
+    for e in json.load(open(T+b+'.json')): o[e['id']]=({k:np.frombuffer(r,np.float32,v[1]*v[2],v[0]).reshape(-1,v[2]).astype(float) for k,v in e['at'].items()},np.frombuffer(r,np.uint32,e['i'][1],e['i'][0]).reshape(-1,3).astype(np.int64))
     return o
 paso=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 honda=lambda uv:np.clip(paso(.02,.45,uv[:,0])*.75+paso(.45,.95,uv[:,1])*.45,0,1)
@@ -73,7 +73,7 @@ def par(nom,ids,B,f,**o):
     for i in ids.split(): g.setdefault(lado(i),[]).append(i)
     for s,l in g.items(): pon(nom+('_'+s if s in 'di' and s else ''),*f(l,B,**o))
 for nom,ids,m in [('caudado','n2968 n2969',2600),('putamen','n2970 n2971',2200),('palido','n2972 n2973',2200),('hipocampo','n2963 n2964',2200),('amigdala','n2965 n2966',900),('talamo','n2994 n2995',2600),('cgl','n3001 n3006',500),('cgm','n3002 n3007',500),('nrojo','n3015 n3016',700)]: par(nom,ids,E,liso,meta=m,s={'putamen':7,'palido':6,'caudado':3}.get(nom,1.6))
-for nom,ids,m in [('fornix','n2979 n2980',2200),('estria','n2981 n2982',746),('tracto_optico','n2992 n2993',1200),('quiasma','n3005 n3008',890),('ventriculo_lat','n2984 n2985',2898),('mesencefalo','n3022 n3025',4200),('pie','n3009 n3010',2600),('col_sup','n3018 n3019',458),('col_inf','n3020 n3021',464),('puente','n3034 n3035',6000),('bulbo','n3038 n3418',5000),('piramide','n3039 n3042',960),('oliva','n3040 n3041',960),('estria_med','n2997 n2998',842)]: par(nom,ids,E,menos,meta=m)
+for nom,ids,m in [('estria','n2981 n2982',746),('tracto_optico','n2992 n2993',1200),('quiasma','n3005 n3008',890),('ventriculo_lat','n2984 n2985',2898),('mesencefalo','n3022 n3025',4200),('pie','n3009 n3010',2600),('col_sup','n3018 n3019',458),('col_inf','n3020 n3021',464),('puente','n3034 n3035',6000),('bulbo','n3038 n3418',5000),('piramide','n3039 n3042',960),('oliva','n3040 n3041',960),('estria_med','n2997 n2998',842)]: par(nom,ids,E,menos,meta=m)
 for nom,i,m in [('com_ant','n2977',1616),('com_post','n2999',1648),('com_fornix','n2978',2400),('nsept','n2967',548),('septum','n2986',2000),('habenula','n2991',768),('pineal','n3586',634),('ventriculo_3','n3000',3600),('acueducto','n3017',1016),('ventriculo_4','n3036',4200)]: pon(nom,*menos([i],E,m))
 for nom,ids,m in [('snigra','k27 k28',900),('claustro','k29 k30',900),('accumbens','k31 k32',700),('subtalamico','k33 k34',600),('t_ant','k1 k2',700),('t_dl','k3 k4 k9 k10',900),('t_md','k5 k6',900),('t_lm','k7 k8 k25 k26',700),('t_pul','k11 k12',1000),('t_va','k13 k14',700),('t_vl','k15 k16',800),('t_vpl','k17 k18',800),('t_vpm','k19 k20',700),('t_cm','k21 k22 k23 k24',700)]: par(nom,ids,K,liso,meta=m,h=.0002,s=4.5 if nom=='claustro' else 1.6)
 r=float(os.environ.get('ART','.55'))
@@ -87,8 +87,8 @@ for nom,ids in [('a_acer_ant','n2715 n2717'),('a_perical',n_(2270,2277)),('a_ace
 par('a_carotida','n2312 n2313',E,arte,y=1.568);par('a_vert','n2336 n2338',E,arte,y=1.545);pon('a_com_ant',*arte(['wil'],RJ))
 for nom,ids in [('a_basilar','n2333'),('a_pont',n_(2321,2324)),('a_esp','n2317 n2318')]: pon(nom,*arte(ids.split(),E))
 for k,(a,I) in PZ.items():
-    if k in('cbl_pedunculo_superior_i',) or k.endswith('_i') and not re.match('cbl_(ant|post)_i',k): continue
-    pon(k,a['POSITION'],a['NORMAL'],I)
+    if k.endswith('_i'): continue  # el lado izquierdo se refleja al cargar
+    pon(k,a['POSITION'],a['NORMAL'],I,{'_h':a['_H'].reshape(-1)} if '_H' in a else {})
 # fibras del calloso: una de cada tres, con su recorrido (_s, 0 derecha – 1 izquierda) y su número (_f)
 for k in ['q1','q2','q3','q4']:
     a,I=Q[k];P,uv=a['POSITION'],a['TEXCOORD_0'];f=np.unique(uv[:,1].round(5));si=f[::3];m=np.isin(uv[:,1].round(5),si);I=I[m[I].all(1)];u,J=np.unique(I,return_inverse=True);P,uv=P[u],uv[u];J=J.reshape(-1,3);pon(k,P,normales(P,J),J,{'_s':uv[:,0],'_f':uv[:,1]});print(k,len(f),'fibras',len(J),P[uv[:,0]<.1].mean(0).round(3))
