@@ -28,6 +28,9 @@ Con `?qa` el lienzo se puede copiar (para hacer miniaturas). Desde la consola: `
 ## Riñón
 `rinon.js` tiene tres escenas: `ri` (el riñón), `si` (los dos en su sitio) y `ne` (la nefrona). Las mallas salen de `tools/disecar/rinon.py` (orden en su cabecera; `r`, `s` o `n` rehacen una sola escena, menos de un minuto cada una): forma exterior del HRA e interior propio repartido con campos de distancia, sin usar el riñón de Z-Anatomy. `modelos/rinon_lin.json` guarda los recorridos que siguen las bolitas de «Funciona». Los vecinos vienen de `trailers/modelos/rinones_cuerpo.glb`. Fichas: `fichas_rinon.json` y `mapa_rinon.json`.
 
+## Intestinos
+`intestinos.js` tiene cuatro escenas: `in` (los intestinos), `pa` (la pared), `vi` (la vellosidad) y `mi` (la microbiota). Las mallas salen de `tools/disecar/intestinos.py` (etapas `asas tubos vasos meso vecinos`) e `intestinos_micro.py` (`pared vello biota`); `glb` lo junta todo en `modelos/intestinos.glb` y `modelos/intestinos_lin.json` (recorridos y sitios de las piezas repetidas). El eje del colon y del duodeno es el del atlas, apartado de huesos, riñones y grandes vasos; las asas crecen desde el recorrido del atlas sin tocarse (2,6 m, declarado en pantalla). Cada punto de los tubos lleva `_ax` (vector al eje) y `_u` (sitio a lo largo; el colon suma 2): con eso `trDef` hace la segmentación, el peristaltismo y las haustras. Fichas: `fichas_intestinos.json` y `mapa_intestinos.json`.
+
 ## El cerebro
 `tools/disecar/cerebro.py` (`giros`, de 3 a 5 minutos, y `resto`) genera `modelos/cerebro.glb` a partir de los modelos de los tráileres y de `tools/disecar/cerebro_piezas/`. La corteza se reparte en 25 piezas por lado; el hemisferio izquierdo es el derecho reflejado. Los límites entre giros son aproximados. Las piezas dobles comparten ficha con `f`. Para un órgano con muchas piezas sirven `muestra`, `fan` y `mueve` en las aberturas, `colores` (botón y leyenda) y `cerca` (distancia mínima al acercarse).
 

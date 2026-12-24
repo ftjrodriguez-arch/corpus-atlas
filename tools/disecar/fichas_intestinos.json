@@ -1,0 +1,1164 @@
+{
+ "nota": "Fichas de «Intestinos». Cita comprobada en el libro o artículo; rev:1 = por revisar.",
+ "piezas": [
+  {
+   "id": "d1",
+   "g": "del",
+   "es": "Duodeno, porción superior",
+   "en": "Duodenum, superior part",
+   "que": {
+    "es": "Primer tramo del delgado: va del píloro al cuello de la vesícula, a la derecha de L1.",
+    "en": "First stretch of the small bowel: from the pylorus to the neck of the gallbladder, to the right of L1."
+   },
+   "la": "Pars superior duodeni",
+   "funcion": {
+    "es": "Recibe el contenido ácido del estómago.",
+    "en": "Receives the acid contents of the stomach."
+   },
+   "rel": {
+    "es": "Es el único tramo del duodeno que no es retroperitoneal.",
+    "en": "The only part of the duodenum that is not retroperitoneal."
+   },
+   "clinica": {
+    "es": "La mayoría de las úlceras duodenales aparecen aquí.",
+    "en": "Most duodenal ulcers occur here."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 312 (PDF 338)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 312 (PDF 338)"
+   }
+  },
+  {
+   "id": "d2",
+   "g": "del",
+   "es": "Duodeno, porción descendente",
+   "en": "Duodenum, descending part",
+   "que": {
+    "es": "Baja a la derecha de la columna hasta el borde inferior de L3.",
+    "en": "Runs down to the right of the spine to the lower border of L3."
+   },
+   "la": "Pars descendens duodeni",
+   "funcion": {
+    "es": "En su papila mayor desembocan la bilis y el jugo pancreático.",
+    "en": "Bile and pancreatic juice enter through its major papilla."
+   },
+   "rel": {
+    "es": "Rodea la cabeza del páncreas y pasa por delante del riñón derecho.",
+    "en": "It hugs the head of the pancreas and lies in front of the right kidney."
+   },
+   "clinica": {
+    "es": "El territorio del tronco celíaco pasa al de la mesentérica superior hacia la mitad de esta porción.",
+    "en": "The coeliac territory gives way to the superior mesenteric one about halfway down this part."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 312 (PDF 338); Gray para estudiantes, p. 351 (PDF 377)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 312 (PDF 338); Gray’s Anatomy for Students (Spanish ed.), p. 351 (PDF 377)"
+   }
+  },
+  {
+   "id": "d3",
+   "g": "del",
+   "es": "Duodeno, porción horizontal",
+   "en": "Duodenum, horizontal part",
+   "que": {
+    "es": "La porción más larga: cruza de derecha a izquierda.",
+    "en": "The longest part: it crosses from right to left."
+   },
+   "la": "Pars horizontalis duodeni",
+   "funcion": {
+    "es": "Sigue mezclando el contenido con bilis y jugo pancreático.",
+    "en": "Keeps mixing the contents with bile and pancreatic juice."
+   },
+   "rel": {
+    "es": "Pasa por delante de la cava, la aorta y la columna; los vasos mesentéricos superiores la cruzan por delante.",
+    "en": "It passes in front of the vena cava, aorta and spine; the superior mesenteric vessels cross in front of it."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 313 (PDF 339)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 313 (PDF 339)"
+   }
+  },
+  {
+   "id": "d4",
+   "g": "del",
+   "es": "Duodeno, porción ascendente",
+   "en": "Duodenum, ascending part",
+   "que": {
+    "es": "Sube por la izquierda de la aorta hasta el borde superior de L2.",
+    "en": "Climbs to the left of the aorta up to the upper border of L2."
+   },
+   "la": "Pars ascendens duodeni",
+   "funcion": {
+    "es": "Lleva el contenido al yeyuno.",
+    "en": "Delivers the contents to the jejunum."
+   },
+   "rel": {
+    "es": "Termina en el ángulo duodenoyeyunal.",
+    "en": "It ends at the duodenojejunal flexure."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 313 (PDF 339)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 313 (PDF 339)"
+   }
+  },
+  {
+   "id": "adj",
+   "g": "del",
+   "es": "Ángulo duodenoyeyunal",
+   "en": "Duodenojejunal flexure",
+   "que": {
+    "es": "Curva brusca donde acaba el duodeno y empieza el yeyuno.",
+    "en": "Sharp bend where the duodenum ends and the jejunum begins."
+   },
+   "la": "Flexura duodenojejunalis",
+   "funcion": {
+    "es": "Aquí el intestino deja de estar fijo a la pared posterior.",
+    "en": "Here the bowel stops being fixed to the posterior wall."
+   },
+   "rel": {
+    "es": "Lo sujeta el músculo suspensorio del duodeno (ligamento de Treitz), que no está dibujado.",
+    "en": "It is held by the suspensory muscle of the duodenum (ligament of Treitz), not drawn here."
+   },
+   "clinica": {
+    "es": "Si el intestino no gira bien durante el desarrollo, la raíz del mesenterio queda corta y puede retorcerse (vólvulo).",
+    "en": "If the bowel fails to rotate properly during development, the mesenteric root is short and can twist (volvulus)."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 313 (PDF 339); Gray para estudiantes, p. 325 (PDF 351)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 313 (PDF 339); Gray’s Anatomy for Students (Spanish ed.), p. 325 (PDF 351)"
+   }
+  },
+  {
+   "id": "yey",
+   "g": "del",
+   "es": "Yeyuno",
+   "en": "Jejunum",
+   "que": {
+    "es": "Las dos quintas partes siguientes al duodeno, sobre todo arriba y a la izquierda.",
+    "en": "The proximal two fifths after the duodenum, mostly in the upper left."
+   },
+   "la": "Jejunum",
+   "funcion": {
+    "es": "Absorbe la mayor parte de los hidratos de carbono y las proteínas.",
+    "en": "Absorbs most carbohydrate and protein."
+   },
+   "rel": {
+    "es": "Es más ancho y de pared más gruesa que el íleon, con pliegues circulares más marcados.",
+    "en": "Wider and thicker walled than the ileum, with more prominent circular folds."
+   },
+   "clinica": {
+    "es": "Tiene menos arcadas y vasos rectos más largos: así se distingue en una operación.",
+    "en": "It has fewer arcades and longer straight vessels, which helps to recognise it at surgery."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 314 (PDF 340); OpenStax, Anatomy and Physiology 2e, 23.7",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 314 (PDF 340); OpenStax, Anatomy and Physiology 2e, 23.7"
+   }
+  },
+  {
+   "id": "ile",
+   "g": "del",
+   "es": "Íleon",
+   "en": "Ileum",
+   "que": {
+    "es": "Las tres quintas partes finales del delgado, sobre todo abajo y a la derecha.",
+    "en": "The distal three fifths of the small bowel, mostly in the lower right."
+   },
+   "la": "Ileum",
+   "funcion": {
+    "es": "Sigue absorbiendo agua y grasas.",
+    "en": "Goes on absorbing water and fats."
+   },
+   "rel": {
+    "es": "Pared más fina, menos pliegues, más arcadas y más grasa en su mesenterio que el yeyuno.",
+    "en": "Thinner wall, fewer folds, more arcades and more mesenteric fat than the jejunum."
+   },
+   "clinica": {
+    "es": "El divertículo de Meckel, un resto embrionario, se encuentra en el íleon.",
+    "en": "Meckel’s diverticulum, an embryonic remnant, is found in the ileum."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 314 (PDF 340); Gray para estudiantes, p. 318 (PDF 344); OpenStax, Anatomy and Physiology 2e, 23.7",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 314 (PDF 340); Gray’s Anatomy for Students (Spanish ed.), p. 318 (PDF 344); OpenStax, Anatomy and Physiology 2e, 23.7"
+   }
+  },
+  {
+   "id": "ilet",
+   "g": "del",
+   "es": "Íleon terminal",
+   "en": "Terminal ileum",
+   "que": {
+    "es": "Último tramo del delgado, antes del ciego. Su límite aquí es orientativo.",
+    "en": "Last stretch of the small bowel before the caecum. Its limit here is approximate."
+   },
+   "la": "Pars terminalis ilei",
+   "funcion": {
+    "es": "Único lugar donde se absorben la vitamina B12 y las sales biliares.",
+    "en": "The place where vitamin B12 and bile salts are absorbed."
+   },
+   "rel": {
+    "es": "Entra en el ciego por el orificio ileal.",
+    "en": "It enters the caecum through the ileal orifice."
+   },
+   "clinica": {
+    "es": "Si se extirpa, puede faltar B12; al quitar más de 100 cm de íleon, las sales biliares llegan al colon y dan diarrea.",
+    "en": "If it is removed, B12 may run short; when more than 100 cm of ileum is resected, bile salts reach the colon and cause diarrhoea."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.7; Manual MSD, síndrome del intestino corto (rev. 2025)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.7; MSD Manual, short bowel syndrome (rev. 2025)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "valv",
+   "g": "gru",
+   "es": "Válvula ileocecal",
+   "en": "Ileocaecal valve",
+   "que": {
+    "es": "Dos labios que sobresalen dentro del ciego y dejan una hendidura.",
+    "en": "Two lips that bulge into the caecum, leaving a slit."
+   },
+   "la": "Papilla ilealis",
+   "funcion": {
+    "es": "Dificulta el reflujo del ciego al íleon y regula el paso del contenido.",
+    "en": "Hinders reflux from the caecum into the ileum and regulates passage."
+   },
+   "rel": {
+    "es": "Está donde el ciego continúa como colon ascendente.",
+    "en": "It sits where the caecum becomes the ascending colon."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 314 (PDF 340); Gray para estudiantes, p. 315 (PDF 341)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 314 (PDF 340); Gray’s Anatomy for Students (Spanish ed.), p. 315 (PDF 341)"
+   }
+  },
+  {
+   "id": "ciego",
+   "g": "gru",
+   "es": "Ciego",
+   "en": "Caecum",
+   "que": {
+    "es": "Comienzo del intestino grueso, un fondo de saco por debajo del íleon.",
+    "en": "Start of the large bowel, a pouch below the ileum."
+   },
+   "la": "Caecum",
+   "funcion": {
+    "es": "Recibe el contenido del íleon y empieza a absorber agua y sales.",
+    "en": "Receives the ileal contents and starts absorbing water and salts."
+   },
+   "rel": {
+    "es": "Está en la fosa ilíaca derecha y suele ser intraperitoneal.",
+    "en": "It lies in the right iliac fossa and is usually intraperitoneal."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 319 (PDF 345); Gray para estudiantes, p. 320 (PDF 346)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 319 (PDF 345); Gray’s Anatomy for Students (Spanish ed.), p. 320 (PDF 346)"
+   }
+  },
+  {
+   "id": "apen",
+   "g": "gru",
+   "es": "Apéndice vermiforme",
+   "en": "Vermiform appendix",
+   "que": {
+    "es": "Tubo hueco y estrecho que nace del ciego por debajo del íleon.",
+    "en": "Narrow hollow tube arising from the caecum below the ileum."
+   },
+   "la": "Appendix vermiformis",
+   "funcion": {
+    "es": "Su pared tiene mucho tejido linfoide.",
+    "en": "Its wall is rich in lymphoid tissue."
+   },
+   "rel": {
+    "es": "La tenia libre lleva a su base; la punta es muy variable (retrocecal, pélvica…).",
+    "en": "The free taenia leads to its base; the tip varies greatly (retrocaecal, pelvic…)."
+   },
+   "clinica": {
+    "es": "Apendicitis: el dolor suele empezar alrededor del ombligo y a las 6-10 horas pasa a la fosa ilíaca derecha.",
+    "en": "Appendicitis: pain usually starts around the navel and moves to the right iliac fossa after 6-10 hours."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 321 (PDF 347); Gray para estudiantes, p. 322 (PDF 348)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 321 (PDF 347); Gray’s Anatomy for Students (Spanish ed.), p. 322 (PDF 348)"
+   }
+  },
+  {
+   "id": "casc",
+   "g": "gru",
+   "es": "Colon ascendente",
+   "en": "Ascending colon",
+   "que": {
+    "es": "Sube por el lado derecho hasta debajo del hígado.",
+    "en": "Climbs the right side to just below the liver."
+   },
+   "la": "Colon ascendens",
+   "funcion": {
+    "es": "Absorbe agua y sales del contenido, todavía líquido.",
+    "en": "Absorbs water and salts from the still liquid contents."
+   },
+   "rel": {
+    "es": "Es retroperitoneal.",
+    "en": "It is retroperitoneal."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 319 (PDF 345); Gray para estudiantes, p. 322 (PDF 348)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 319 (PDF 345); Gray’s Anatomy for Students (Spanish ed.), p. 322 (PDF 348)"
+   }
+  },
+  {
+   "id": "fhep",
+   "g": "gru",
+   "es": "Ángulo cólico derecho (hepático)",
+   "en": "Right colic (hepatic) flexure",
+   "que": {
+    "es": "Giro del colon bajo el lóbulo derecho del hígado.",
+    "en": "Turn of the colon below the right lobe of the liver."
+   },
+   "la": "Flexura coli dextra",
+   "funcion": {
+    "es": "Une el colon ascendente con el transverso.",
+    "en": "Joins the ascending and the transverse colon."
+   },
+   "rel": {
+    "es": "Queda más bajo que el ángulo izquierdo.",
+    "en": "It lies lower than the left flexure."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 322 (PDF 348); Gray para estudiantes, p. 323 (PDF 349)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 322 (PDF 348); Gray’s Anatomy for Students (Spanish ed.), p. 323 (PDF 349)"
+   }
+  },
+  {
+   "id": "ctra",
+   "g": "gru",
+   "es": "Colon transverso, dos tercios proximales",
+   "en": "Transverse colon, proximal two thirds",
+   "que": {
+    "es": "Parte del transverso que irriga la arteria mesentérica superior.",
+    "en": "Part of the transverse colon supplied by the superior mesenteric artery."
+   },
+   "la": "Colon transversum",
+   "funcion": {
+    "es": "Mezcla y avanza el contenido mientras absorbe agua.",
+    "en": "Mixes and moves the contents while absorbing water."
+   },
+   "rel": {
+    "es": "Cuelga del mesocolon transverso: es móvil.",
+    "en": "It hangs from the transverse mesocolon, so it is mobile."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 322 (PDF 348); Gray para estudiantes, p. 351 (PDF 377)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 322 (PDF 348); Gray’s Anatomy for Students (Spanish ed.), p. 351 (PDF 377)"
+   }
+  },
+  {
+   "id": "ctrb",
+   "g": "gru",
+   "es": "Colon transverso, tercio distal",
+   "en": "Transverse colon, distal third",
+   "que": {
+    "es": "Desde aquí irriga la arteria mesentérica inferior.",
+    "en": "From here on the supply comes from the inferior mesenteric artery."
+   },
+   "la": "Colon transversum",
+   "funcion": {
+    "es": "Mezcla y avanza el contenido.",
+    "en": "Mixes and moves the contents."
+   },
+   "rel": {
+    "es": "Sube hacia el bazo.",
+    "en": "It climbs towards the spleen."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 351 (PDF 377)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 351 (PDF 377)"
+   }
+  },
+  {
+   "id": "fesp",
+   "g": "gru",
+   "es": "Ángulo cólico izquierdo (esplénico)",
+   "en": "Left colic (splenic) flexure",
+   "que": {
+    "es": "Giro más cerrado, alto y posterior que el derecho.",
+    "en": "A sharper, higher and more posterior turn than the right one."
+   },
+   "la": "Flexura coli sinistra",
+   "funcion": {
+    "es": "Une el transverso con el descendente.",
+    "en": "Joins the transverse and the descending colon."
+   },
+   "rel": {
+    "es": "Está bajo el bazo y lo sujeta el ligamento frenocólico.",
+    "en": "It lies below the spleen, held by the phrenicocolic ligament."
+   },
+   "clinica": {
+    "es": "Es zona de unión entre dos territorios arteriales: más vulnerable si falta riego.",
+    "en": "It is the junction of two arterial territories, so it is more vulnerable to poor flow."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 323 (PDF 349); Gray para estudiantes, p. 351 (PDF 377)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 323 (PDF 349); Gray’s Anatomy for Students (Spanish ed.), p. 351 (PDF 377)"
+   }
+  },
+  {
+   "id": "cdes",
+   "g": "gru",
+   "es": "Colon descendente",
+   "en": "Descending colon",
+   "que": {
+    "es": "Baja por el lado izquierdo hasta la fosa ilíaca.",
+    "en": "Runs down the left side to the iliac fossa."
+   },
+   "la": "Colon descendens",
+   "funcion": {
+    "es": "Sigue secando el contenido y lo conduce hacia el sigmoide.",
+    "en": "Goes on drying the contents and leads them to the sigmoid."
+   },
+   "rel": {
+    "es": "Es retroperitoneal.",
+    "en": "It is retroperitoneal."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 322 (PDF 348); Gray para estudiantes, p. 323 (PDF 349)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 322 (PDF 348); Gray’s Anatomy for Students (Spanish ed.), p. 323 (PDF 349)"
+   }
+  },
+  {
+   "id": "sigma",
+   "g": "gru",
+   "es": "Colon sigmoide",
+   "en": "Sigmoid colon",
+   "que": {
+    "es": "Asa en S que llega hasta el nivel de S3.",
+    "en": "S-shaped loop reaching the level of S3."
+   },
+   "la": "Colon sigmoideum",
+   "funcion": {
+    "es": "Lleva las heces al recto.",
+    "en": "Leads faeces to the rectum."
+   },
+   "rel": {
+    "es": "Cuelga del mesocolon sigmoide y es muy móvil.",
+    "en": "It hangs from the sigmoid mesocolon and is very mobile."
+   },
+   "clinica": {
+    "es": "Es el sitio más frecuente de divertículos: la mucosa y la submucosa salen por donde los vasos rectos atraviesan el músculo.",
+    "en": "The most common site of diverticula: mucosa and submucosa push out where the straight vessels pierce the muscle."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 323 (PDF 349); Wedel et al., Viszeralmedizin 2015;31:76-82 (PMC4789973)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 323 (PDF 349); Wedel et al., Viszeralmedizin 2015;31:76-82 (PMC4789973)"
+   }
+  },
+  {
+   "id": "recto",
+   "g": "gru",
+   "es": "Recto",
+   "en": "Rectum",
+   "que": {
+    "es": "Tramo final, por delante del sacro.",
+    "en": "Final stretch, in front of the sacrum."
+   },
+   "la": "Rectum",
+   "funcion": {
+    "es": "Almacena las heces antes de la defecación.",
+    "en": "Stores faeces before defecation."
+   },
+   "rel": {
+    "es": "No tiene tenias ni haustras: el músculo longitudinal lo rodea por completo.",
+    "en": "It has neither taeniae nor haustra: longitudinal muscle surrounds it completely."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 323 (PDF 349); OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 323 (PDF 349); OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "anal",
+   "g": "gru",
+   "es": "Conducto anal",
+   "en": "Anal canal",
+   "que": {
+    "es": "Últimos centímetros del tubo digestivo.",
+    "en": "Last centimetres of the digestive tract."
+   },
+   "la": "Canalis analis",
+   "funcion": {
+    "es": "Con sus esfínteres, retiene o deja salir las heces.",
+    "en": "With its sphincters it holds or releases faeces."
+   },
+   "rel": {
+    "es": "Continúa el recto y se abre en el ano.",
+    "en": "It continues the rectum and opens at the anus."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 323 (PDF 349); OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 323 (PDF 349); OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "esfex",
+   "g": "gru",
+   "es": "Esfínter externo del ano",
+   "en": "External anal sphincter",
+   "que": {
+    "es": "Anillo de músculo esquelético alrededor del conducto anal.",
+    "en": "Ring of skeletal muscle around the anal canal."
+   },
+   "la": "Musculus sphincter ani externus",
+   "funcion": {
+    "es": "Es voluntario: permite aguantar la defecación.",
+    "en": "It is voluntary: it lets you hold back defecation."
+   },
+   "rel": {
+    "es": "Rodea por fuera al esfínter interno, de músculo liso.",
+    "en": "It surrounds the internal sphincter, made of smooth muscle."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
+   },
+   "rev": 1
+  },
+  {
+   "id": "t_lib",
+   "g": "rel",
+   "es": "Tenia libre",
+   "en": "Free taenia",
+   "que": {
+    "es": "Una de las tres cintas en que se reúne el músculo longitudinal del colon.",
+    "en": "One of the three bands into which the colon’s longitudinal muscle is gathered."
+   },
+   "la": "Taenia libera",
+   "funcion": {
+    "es": "Su tono frunce el colon y forma las haustras.",
+    "en": "Its tone puckers the colon and forms the haustra."
+   },
+   "rel": {
+    "es": "Lleva directamente a la base del apéndice.",
+    "en": "It leads straight to the base of the appendix."
+   },
+   "clinica": {
+    "es": "Sirve de guía para encontrar el apéndice en una operación.",
+    "en": "It guides the surgeon to the appendix."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 320 (PDF 346); Gray para estudiantes, p. 321 (PDF 347); OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 320 (PDF 346); Gray’s Anatomy for Students (Spanish ed.), p. 321 (PDF 347); OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "t_ome",
+   "g": "rel",
+   "es": "Tenia omental",
+   "en": "Omental taenia",
+   "que": {
+    "es": "Cinta de músculo longitudinal; en el colon transverso se le une el omento mayor.",
+    "en": "Band of longitudinal muscle; at the transverse colon the greater omentum attaches to it."
+   },
+   "la": "Taenia omentalis",
+   "funcion": {
+    "es": "Frunce el colon junto con las otras dos.",
+    "en": "Puckers the colon together with the other two."
+   },
+   "rel": {
+    "es": "El omento mayor no está dibujado.",
+    "en": "The greater omentum is not drawn."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 320 (PDF 346); Netter, lámina 276 (PDF 311)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 320 (PDF 346); Netter, plate 276 (PDF 311)"
+   }
+  },
+  {
+   "id": "t_mes",
+   "g": "rel",
+   "es": "Tenia mesocólica",
+   "en": "Mesocolic taenia",
+   "que": {
+    "es": "Cinta de músculo longitudinal del lado del mesocolon.",
+    "en": "Band of longitudinal muscle on the mesocolic side."
+   },
+   "la": "Taenia mesocolica",
+   "funcion": {
+    "es": "Frunce el colon junto con las otras dos.",
+    "en": "Puckers the colon together with the other two."
+   },
+   "rel": {
+    "es": "En el recto las tres se abren y forman una capa continua.",
+    "en": "At the rectum the three spread into a continuous layer."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 320 (PDF 346); Netter, lámina 276 (PDF 311)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 320 (PDF 346); Netter, plate 276 (PDF 311)"
+   }
+  },
+  {
+   "id": "epi",
+   "g": "rel",
+   "es": "Apéndices omentales (epiploicos)",
+   "en": "Omental (epiploic) appendices",
+   "que": {
+    "es": "Bolsitas de grasa cubiertas de peritoneo que cuelgan del colon.",
+    "en": "Small fat-filled sacs of peritoneum hanging from the colon."
+   },
+   "la": "Appendices omentales",
+   "funcion": {
+    "es": "Se desconoce su función.",
+    "en": "Their function is unknown."
+   },
+   "rel": {
+    "es": "Junto con las tenias y las haustras, distinguen el colon del delgado.",
+    "en": "With the taeniae and haustra, they tell the colon from the small bowel."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 320 (PDF 346); OpenStax, Anatomy and Physiology 2e, 23.5",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 320 (PDF 346); OpenStax, Anatomy and Physiology 2e, 23.5"
+   }
+  },
+  {
+   "id": "mes",
+   "g": "mes",
+   "es": "Mesenterio",
+   "en": "Mesentery",
+   "que": {
+    "es": "Abanico de peritoneo doble que sujeta el yeyuno y el íleon.",
+    "en": "Fan of double peritoneum that holds the jejunum and ileum."
+   },
+   "la": "Mesenterium",
+   "funcion": {
+    "es": "Lleva los vasos, los nervios y la linfa de las asas, y las deja moverse.",
+    "en": "Carries the vessels, nerves and lymph of the loops and lets them move."
+   },
+   "rel": {
+    "es": "Su raíz es corta: baja en diagonal desde el ángulo duodenoyeyunal hasta la unión ileocecal.",
+    "en": "Its root is short: it runs obliquely from the duodenojejunal flexure to the ileocaecal junction."
+   },
+   "clinica": {
+    "es": "Si la raíz queda corta por malrotación, el intestino puede retorcerse.",
+    "en": "If malrotation leaves a short root, the bowel can twist."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 309 (PDF 335); Gray para estudiantes, p. 325 (PDF 351)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 309 (PDF 335); Gray’s Anatomy for Students (Spanish ed.), p. 325 (PDF 351)"
+   }
+  },
+  {
+   "id": "mct",
+   "g": "mes",
+   "es": "Mesocolon transverso",
+   "en": "Transverse mesocolon",
+   "que": {
+    "es": "Pliegue de peritoneo que une el transverso a la pared posterior.",
+    "en": "Fold of peritoneum joining the transverse colon to the posterior wall."
+   },
+   "la": "Mesocolon transversum",
+   "funcion": {
+    "es": "Lleva los vasos cólicos medios.",
+    "en": "Carries the middle colic vessels."
+   },
+   "rel": {
+    "es": "Nace por delante del páncreas.",
+    "en": "It arises in front of the pancreas."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 309 (PDF 335); Netter, lámina 265 (PDF 300)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 309 (PDF 335); Netter, plate 265 (PDF 300)"
+   }
+  },
+  {
+   "id": "mcs",
+   "g": "mes",
+   "es": "Mesocolon sigmoide",
+   "en": "Sigmoid mesocolon",
+   "que": {
+    "es": "Pliegue que une el sigmoide a la pared; su raíz tiene forma de V invertida.",
+    "en": "Fold joining the sigmoid to the wall; its root is shaped like an inverted V."
+   },
+   "la": "Mesocolon sigmoideum",
+   "funcion": {
+    "es": "Lleva los vasos sigmoideos y rectales superiores.",
+    "en": "Carries the sigmoid and superior rectal vessels."
+   },
+   "rel": {
+    "es": "El vértice de la V queda cerca de la división de la arteria ilíaca común izquierda.",
+    "en": "The apex of the V lies near the division of the left common iliac artery."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 309 (PDF 335)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 309 (PDF 335)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "map",
+   "g": "mes",
+   "es": "Mesoapéndice",
+   "en": "Mesoappendix",
+   "que": {
+    "es": "Pequeño pliegue que une el apéndice al íleon terminal.",
+    "en": "Small fold joining the appendix to the terminal ileum."
+   },
+   "la": "Mesoappendix",
+   "funcion": {
+    "es": "Lleva los vasos apendiculares.",
+    "en": "Carries the appendicular vessels."
+   },
+   "rel": {
+    "es": "Dentro va la arteria apendicular.",
+    "en": "The appendicular artery runs inside it."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 321 (PDF 347)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 321 (PDF 347)"
+   }
+  },
+  {
+   "id": "ams",
+   "g": "art",
+   "es": "Arteria mesentérica superior",
+   "en": "Superior mesenteric artery",
+   "que": {
+    "es": "Rama de la aorta a la altura de L1.",
+    "en": "Branch of the aorta at the level of L1."
+   },
+   "la": "Arteria mesenterica superior",
+   "funcion": {
+    "es": "Riega desde la mitad del duodeno hasta los dos tercios proximales del transverso.",
+    "en": "Supplies from mid duodenum to the proximal two thirds of the transverse colon."
+   },
+   "rel": {
+    "es": "Cruza por delante de la porción horizontal del duodeno y entra en el mesenterio.",
+    "en": "It crosses in front of the horizontal duodenum and enters the mesentery."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 348 (PDF 374); Gray para estudiantes, p. 351 (PDF 377)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 348 (PDF 374); Gray’s Anatomy for Students (Spanish ed.), p. 351 (PDF 377)"
+   }
+  },
+  {
+   "id": "a_yi",
+   "g": "art",
+   "es": "Ramas yeyunales e ileales",
+   "en": "Jejunal and ileal branches",
+   "que": {
+    "es": "Ramas que salen del lado izquierdo de la mesentérica superior.",
+    "en": "Branches from the left side of the superior mesenteric artery."
+   },
+   "la": "Arteriae jejunales et ileales",
+   "funcion": {
+    "es": "Llevan sangre al yeyuno y al íleon.",
+    "en": "Carry blood to the jejunum and ileum."
+   },
+   "rel": {
+    "es": "Van entre las dos hojas del mesenterio.",
+    "en": "They run between the two layers of the mesentery."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 349 (PDF 375)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 349 (PDF 375)"
+   }
+  },
+  {
+   "id": "a_arc",
+   "g": "art",
+   "es": "Arcadas arteriales",
+   "en": "Arterial arcades",
+   "que": {
+    "es": "Arcos que unen unas ramas con otras.",
+    "en": "Arches joining one branch to the next."
+   },
+   "la": "Arcus arteriales",
+   "funcion": {
+    "es": "Dan caminos alternativos a la sangre.",
+    "en": "Provide alternative routes for the blood."
+   },
+   "rel": {
+    "es": "Una o dos filas en el yeyuno y más hacia el íleon.",
+    "en": "One or two rows in the jejunum and more towards the ileum."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 349 (PDF 375); Gray para estudiantes, p. 350 (PDF 376)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 349 (PDF 375); Gray’s Anatomy for Students (Spanish ed.), p. 350 (PDF 376)"
+   }
+  },
+  {
+   "id": "a_rec",
+   "g": "art",
+   "es": "Vasos rectos",
+   "en": "Straight vessels",
+   "que": {
+    "es": "Ramas finales que van de la última arcada a la pared.",
+    "en": "Final branches from the last arcade to the wall."
+   },
+   "la": "Vasa recta",
+   "funcion": {
+    "es": "Entran en la pared por el borde mesentérico.",
+    "en": "They enter the wall along the mesenteric border."
+   },
+   "rel": {
+    "es": "Largos en el yeyuno y cortos en el íleon.",
+    "en": "Long in the jejunum and short in the ileum."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 314 (PDF 340); Gray para estudiantes, p. 350 (PDF 376)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 314 (PDF 340); Gray’s Anatomy for Students (Spanish ed.), p. 350 (PDF 376)"
+   }
+  },
+  {
+   "id": "a_ilc",
+   "g": "art",
+   "es": "Arteria ileocólica",
+   "en": "Ileocolic artery",
+   "que": {
+    "es": "Rama que baja hacia la fosa ilíaca derecha.",
+    "en": "Branch running down to the right iliac fossa."
+   },
+   "la": "Arteria ileocolica",
+   "funcion": {
+    "es": "Riega el final del íleon, el ciego, el apéndice y el principio del ascendente.",
+    "en": "Supplies the end of the ileum, the caecum, the appendix and the start of the ascending colon."
+   },
+   "rel": {
+    "es": "De ella sale la arteria apendicular.",
+    "en": "The appendicular artery arises from it."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 321 (PDF 347); Gray para estudiantes, p. 350 (PDF 376)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 321 (PDF 347); Gray’s Anatomy for Students (Spanish ed.), p. 350 (PDF 376)"
+   }
+  },
+  {
+   "id": "a_ape",
+   "g": "art",
+   "es": "Arteria apendicular",
+   "en": "Appendicular artery",
+   "que": {
+    "es": "Rama fina de la ileocólica.",
+    "en": "Fine branch of the ileocolic artery."
+   },
+   "la": "Arteria appendicularis",
+   "funcion": {
+    "es": "Riega el apéndice.",
+    "en": "Supplies the appendix."
+   },
+   "rel": {
+    "es": "Corre por el borde del mesoapéndice.",
+    "en": "It runs along the edge of the mesoappendix."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 321 (PDF 347)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 321 (PDF 347)"
+   }
+  },
+  {
+   "id": "a_cder",
+   "g": "art",
+   "es": "Arteria cólica derecha",
+   "en": "Right colic artery",
+   "que": {
+    "es": "Rama inconstante de la mesentérica superior.",
+    "en": "Inconstant branch of the superior mesenteric artery."
+   },
+   "la": "Arteria colica dextra",
+   "funcion": {
+    "es": "Riega el colon ascendente.",
+    "en": "Supplies the ascending colon."
+   },
+   "rel": {
+    "es": "Va por detrás del peritoneo.",
+    "en": "It runs behind the peritoneum."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 350 (PDF 376)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 350 (PDF 376)"
+   }
+  },
+  {
+   "id": "a_med",
+   "g": "art",
+   "es": "Arteria cólica media",
+   "en": "Middle colic artery",
+   "que": {
+    "es": "Rama que entra en el mesocolon transverso.",
+    "en": "Branch that enters the transverse mesocolon."
+   },
+   "la": "Arteria colica media",
+   "funcion": {
+    "es": "Riega el colon transverso con una rama derecha y otra izquierda.",
+    "en": "Supplies the transverse colon through a right and a left branch."
+   },
+   "rel": {
+    "es": "Sale de la mesentérica superior.",
+    "en": "It arises from the superior mesenteric artery."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 350 (PDF 376)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 350 (PDF 376)"
+   }
+  },
+  {
+   "id": "ami",
+   "g": "art",
+   "es": "Arteria mesentérica inferior",
+   "en": "Inferior mesenteric artery",
+   "que": {
+    "es": "Rama de la aorta a la altura de L3.",
+    "en": "Branch of the aorta at the level of L3."
+   },
+   "la": "Arteria mesenterica inferior",
+   "funcion": {
+    "es": "Riega desde el tercio distal del transverso hasta la parte alta del recto.",
+    "en": "Supplies from the distal third of the transverse colon to the upper rectum."
+   },
+   "rel": {
+    "es": "Baja por la izquierda de la aorta.",
+    "en": "It runs down to the left of the aorta."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 350 (PDF 376); Gray para estudiantes, p. 351 (PDF 377)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 350 (PDF 376); Gray’s Anatomy for Students (Spanish ed.), p. 351 (PDF 377)"
+   }
+  },
+  {
+   "id": "a_cizq",
+   "g": "art",
+   "es": "Arteria cólica izquierda",
+   "en": "Left colic artery",
+   "que": {
+    "es": "Primera rama de la mesentérica inferior.",
+    "en": "First branch of the inferior mesenteric artery."
+   },
+   "la": "Arteria colica sinistra",
+   "funcion": {
+    "es": "Riega el colon descendente y el ángulo izquierdo.",
+    "en": "Supplies the descending colon and the left flexure."
+   },
+   "rel": {
+    "es": "Se divide en rama ascendente y descendente.",
+    "en": "It divides into an ascending and a descending branch."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 350 (PDF 376)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 350 (PDF 376)"
+   }
+  },
+  {
+   "id": "a_sig",
+   "g": "art",
+   "es": "Arterias sigmoideas",
+   "en": "Sigmoid arteries",
+   "que": {
+    "es": "Ramas de la mesentérica inferior para el sigmoide.",
+    "en": "Branches of the inferior mesenteric artery for the sigmoid."
+   },
+   "la": "Arteriae sigmoideae",
+   "funcion": {
+    "es": "Riegan el final del descendente y el sigmoide.",
+    "en": "Supply the end of the descending colon and the sigmoid."
+   },
+   "rel": {
+    "es": "Van dentro del mesocolon sigmoide.",
+    "en": "They run inside the sigmoid mesocolon."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 323 (PDF 349)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 323 (PDF 349)"
+   }
+  },
+  {
+   "id": "a_rsup",
+   "g": "art",
+   "es": "Arteria rectal superior",
+   "en": "Superior rectal artery",
+   "que": {
+    "es": "Final de la mesentérica inferior.",
+    "en": "Terminal part of the inferior mesenteric artery."
+   },
+   "la": "Arteria rectalis superior",
+   "funcion": {
+    "es": "Riega la parte alta del recto.",
+    "en": "Supplies the upper rectum."
+   },
+   "rel": {
+    "es": "Se divide en dos ramas, una a cada lado del recto.",
+    "en": "It splits into two branches, one on each side of the rectum."
+   },
+   "cita": {
+    "es": "Gray para estudiantes, p. 323 (PDF 349); Gray para estudiantes, p. 324 (PDF 350)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 323 (PDF 349); Gray’s Anatomy for Students (Spanish ed.), p. 324 (PDF 350)"
+   }
+  },
+  {
+   "id": "a_mar",
+   "g": "art",
+   "es": "Arteria marginal",
+   "en": "Marginal artery",
+   "que": {
+    "es": "Arcada continua que bordea el colon.",
+    "en": "Continuous arcade along the colon."
+   },
+   "la": "Arteria marginalis coli",
+   "funcion": {
+    "es": "Une los territorios de las dos mesentéricas.",
+    "en": "Links the territories of both mesenteric arteries."
+   },
+   "rel": {
+    "es": "De ella salen los vasos rectos del colon.",
+    "en": "The straight vessels of the colon arise from it."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 650",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 650"
+   }
+  },
+  {
+   "id": "a_rcol",
+   "g": "art",
+   "es": "Vasos rectos del colon",
+   "en": "Straight vessels of the colon",
+   "que": {
+    "es": "Ramas de la arteria marginal que abrazan el colon.",
+    "en": "Branches of the marginal artery that embrace the colon."
+   },
+   "la": "Vasa recta coli",
+   "funcion": {
+    "es": "Atraviesan el músculo para llegar a la submucosa y la mucosa.",
+    "en": "They pierce the muscle to reach the submucosa and mucosa."
+   },
+   "rel": {
+    "es": "Se dibujan solo algunas.",
+    "en": "Only some are drawn."
+   },
+   "clinica": {
+    "es": "Por donde cruzan el músculo pueden salir los divertículos.",
+    "en": "Diverticula can push out where they cross the muscle."
+   },
+   "cita": {
+    "es": "Netter, lámina 288 (PDF 323); Wedel et al., Viszeralmedizin 2015 (PMC4789973)",
+    "en": "Netter, plate 288 (PDF 323); Wedel et al., Viszeralmedizin 2015 (PMC4789973)"
+   }
+  },
+  {
+   "id": "v_ms",
+   "g": "ven",
+   "es": "Vena mesentérica superior",
+   "en": "Superior mesenteric vein",
+   "que": {
+    "es": "Vena principal del delgado y de la mitad derecha del colon.",
+    "en": "Main vein of the small bowel and the right half of the colon."
+   },
+   "la": "Vena mesenterica superior",
+   "funcion": {
+    "es": "Lleva a la porta lo absorbido: azúcares y aminoácidos.",
+    "en": "Carries absorbed sugars and amino acids to the portal vein."
+   },
+   "rel": {
+    "es": "Sube a la derecha de la arteria.",
+    "en": "It climbs to the right of the artery."
+   },
+   "cita": {
+    "es": "Netter, láminas 290-291 (PDF 325-326); OpenStax, Anatomy and Physiology 2e, 23.7",
+    "en": "Netter, plates 290-291 (PDF 325-326); OpenStax, Anatomy and Physiology 2e, 23.7"
+   },
+   "rev": 1
+  },
+  {
+   "id": "v_yi",
+   "g": "ven",
+   "es": "Venas yeyunales e ileales",
+   "en": "Jejunal and ileal veins",
+   "que": {
+    "es": "Acompañan a las ramas arteriales.",
+    "en": "They accompany the arterial branches."
+   },
+   "la": "Venae jejunales et ileales",
+   "funcion": {
+    "es": "Recogen la sangre de las asas.",
+    "en": "Drain the loops."
+   },
+   "rel": {
+    "es": "Se dibujan solo los troncos.",
+    "en": "Only the trunks are drawn."
+   },
+   "cita": {
+    "es": "Netter, láminas 290-291 (PDF 325-326)",
+    "en": "Netter, plates 290-291 (PDF 325-326)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "v_mi",
+   "g": "ven",
+   "es": "Vena mesentérica inferior",
+   "en": "Inferior mesenteric vein",
+   "que": {
+    "es": "Recoge la sangre del colon izquierdo y del recto alto.",
+    "en": "Drains the left colon and the upper rectum."
+   },
+   "la": "Vena mesenterica inferior",
+   "funcion": {
+    "es": "Lleva esa sangre hacia la porta.",
+    "en": "Carries that blood towards the portal vein."
+   },
+   "rel": {
+    "es": "Suele desembocar en la esplénica, como aquí.",
+    "en": "It usually joins the splenic vein, as shown here."
+   },
+   "cita": {
+    "es": "Netter, láminas 290-291 (PDF 325-326)",
+    "en": "Netter, plates 290-291 (PDF 325-326)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "v_esp",
+   "g": "ven",
+   "es": "Vena esplénica",
+   "en": "Splenic vein",
+   "que": {
+    "es": "Viene del bazo por detrás del páncreas.",
+    "en": "Comes from the spleen behind the pancreas."
+   },
+   "la": "Vena splenica",
+   "funcion": {
+    "es": "Se une a la mesentérica superior.",
+    "en": "Joins the superior mesenteric vein."
+   },
+   "rel": {
+    "es": "La unión de ambas forma la porta.",
+    "en": "Their union forms the portal vein."
+   },
+   "cita": {
+    "es": "Netter, láminas 290-291 (PDF 325-326)",
+    "en": "Netter, plates 290-291 (PDF 325-326)"
+   },
+   "rev": 1
+  },
+  {
+   "id": "v_por",
+   "g": "ven",
+   "es": "Vena porta",
+   "en": "Portal vein",
+   "que": {
+    "es": "Tronco venoso que entra en el hígado.",
+    "en": "Venous trunk entering the liver."
+   },
+   "la": "Vena portae hepatis",
+   "funcion": {
+    "es": "Lleva al hígado casi todo lo que absorbe el intestino, salvo las grasas de cadena larga.",
+    "en": "Takes to the liver almost everything the bowel absorbs, except long-chain fats."
+   },
+   "rel": {
+    "es": "Se forma detrás del cuello del páncreas.",
+    "en": "It forms behind the neck of the pancreas."
+   },
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.7",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.7"
+   }
+  }
+ ]
+}
