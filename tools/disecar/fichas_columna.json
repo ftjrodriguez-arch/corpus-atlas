@@ -1,0 +1,585 @@
+{
+"o": "columna",
+"piezas": [
+{
+"id": "L4cu",
+"es": "Cuerpo vertebral",
+"en": "Vertebral body",
+"la": "Corpus vertebrae",
+"que": {
+"es": "Bloque de hueso de la parte delantera de la vértebra. El de las lumbares es el más voluminoso.",
+"en": "Block of bone at the front of the vertebra. The lumbar ones are the bulkiest."
+},
+"funcion": {
+"es": "Soporta la mayor parte del peso y lo pasa al disco de debajo.",
+"en": "Bears most of the weight and passes it to the disc below."
+},
+"rel": {
+"es": "Por detrás limita el agujero vertebral, por donde baja el saco dural.",
+"en": "Its back wall bounds the vertebral foramen, where the dural sac runs."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 109; Neumann, Fundamentos de rehabilitación física, pág. PDF 287",
+"rev": 1
+},
+{
+"id": "L4pe",
+"es": "Pedículo",
+"en": "Pedicle",
+"la": "Pediculus arcus vertebrae",
+"que": {
+"es": "Puente corto y grueso entre el cuerpo y el arco posterior.",
+"en": "Short, thick bridge between the body and the rear arch."
+},
+"funcion": {
+"es": "Une el cuerpo con el arco y limita por arriba y por abajo los agujeros de conjunción.",
+"en": "Joins the body to the arch and bounds the intervertebral foramina above and below."
+},
+"rel": {
+"es": "La raíz L4 gira justo por debajo del pedículo de L4 para salir.",
+"en": "The L4 root turns just below the L4 pedicle to leave."
+},
+"clinica": {
+"es": "Ese giro sitúa la raíz cerca del disco, y por eso una hernia puede alcanzarla.",
+"en": "That turn brings the root close to the disc, so a herniation can reach it."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137",
+"rev": 1
+},
+{
+"id": "L4la",
+"es": "Lámina",
+"en": "Lamina",
+"la": "Lamina arcus vertebrae",
+"que": {
+"es": "Placa de hueso que va del pedículo a la apófisis espinosa; las dos cierran el arco por detrás.",
+"en": "Plate of bone from the pedicle to the spinous process; the two close the arch at the back."
+},
+"funcion": {
+"es": "Protege por detrás el conducto vertebral.",
+"en": "Protects the back of the vertebral canal."
+},
+"rel": {
+"es": "En ella se insertan los ligamentos amarillos.",
+"en": "The ligamenta flava attach to it."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 272",
+"rev": 1
+},
+{
+"id": "L4es",
+"es": "Apófisis espinosa",
+"en": "Spinous process",
+"la": "Processus spinosus",
+"que": {
+"es": "Saliente de la línea media, hacia atrás. Se palpa bajo la piel.",
+"en": "Midline projection pointing backward. It can be felt under the skin."
+},
+"funcion": {
+"es": "Da inserción a músculos y ligamentos, que tiran de ella como de una palanca.",
+"en": "Muscles and ligaments attach to it and pull on it like a lever."
+},
+"rel": {
+"es": "Se une a las vecinas por los ligamentos interespinoso y supraespinoso.",
+"en": "Joined to its neighbours by the interspinous and supraspinous ligaments."
+},
+"clinica": {
+"es": "Las lumbares sirven de referencia para la punción lumbar.",
+"en": "The lumbar ones are landmarks for lumbar puncture."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 155; Neumann, Fundamentos de rehabilitación física, pág. PDF 274",
+"rev": 1
+},
+{
+"id": "L4tr",
+"es": "Apófisis transversa",
+"en": "Transverse process",
+"la": "Processus transversus",
+"que": {
+"es": "Saliente lateral, uno a cada lado.",
+"en": "Side projection, one on each side."
+},
+"funcion": {
+"es": "Da inserción a músculos y a los ligamentos intertransversos.",
+"en": "Muscles and the intertransverse ligaments attach to it."
+},
+"rel": {
+"es": "Nace donde el pedículo se une a la lámina.",
+"en": "It arises where the pedicle meets the lamina."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 274",
+"rev": 1
+},
+{
+"id": "L4sa",
+"es": "Apófisis articular superior",
+"en": "Superior articular process",
+"la": "Processus articularis superior",
+"que": {
+"es": "Saliente hacia arriba con una carilla cubierta de cartílago.",
+"en": "Upward projection with a cartilage-covered facet."
+},
+"funcion": {
+"es": "Se articula con la vértebra de arriba. En la zona lumbar la carilla queda casi vertical.",
+"en": "Articulates with the vertebra above. In the lumbar region the facet is almost vertical."
+},
+"rel": {
+"es": "Forma la pared posterior del agujero de conjunción.",
+"en": "Forms the rear wall of the intervertebral foramen."
+},
+"clinica": {
+"es": "La artrosis de esta articulación puede estrechar el conducto.",
+"en": "Osteoarthritis of this joint can narrow the canal."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 282; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 138",
+"rev": 1
+},
+{
+"id": "L4ia",
+"es": "Apófisis articular inferior",
+"en": "Inferior articular process",
+"la": "Processus articularis inferior",
+"que": {
+"es": "Saliente hacia abajo con una carilla articular.",
+"en": "Downward projection with an articular facet."
+},
+"funcion": {
+"es": "Encaja con la vértebra de abajo. Al flexionar, su carilla se desliza hacia arriba y hacia delante.",
+"en": "Fits with the vertebra below. In flexion its facet slides up and forward."
+},
+"rel": {
+"es": "De pie, estas articulaciones aguantan en torno al 20 % de la carga.",
+"en": "When standing, these joints carry about 20% of the load."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 309",
+"rev": 1
+},
+{
+"id": "L3",
+"es": "Vértebra L3",
+"en": "L3 vertebra",
+"la": "Vertebra lumbalis III",
+"que": {
+"es": "Vértebra lumbar entera, con su cuerpo, su arco y sus siete apófisis.",
+"en": "Whole lumbar vertebra, with its body, arch and seven processes."
+},
+"funcion": {
+"es": "Con L4 forma un segmento que se mueve en el disco y en dos articulaciones posteriores.",
+"en": "With L4 it forms a segment that moves at the disc and at two rear joints."
+},
+"rel": {
+"es": "La raíz L3 sale por debajo de su pedículo.",
+"en": "The L3 root leaves below its pedicle."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137",
+"rev": 1
+},
+{
+"id": "L5",
+"es": "Vértebra L5",
+"en": "L5 vertebra",
+"la": "Vertebra lumbalis V",
+"que": {
+"es": "Última vértebra lumbar, apoyada en el sacro.",
+"en": "Last lumbar vertebra, resting on the sacrum."
+},
+"funcion": {
+"es": "Transmite el peso del tronco al sacro.",
+"en": "Transfers the weight of the trunk to the sacrum."
+},
+"rel": {
+"es": "La raíz L5 sale por debajo de su pedículo.",
+"en": "The L5 root leaves below its pedicle."
+},
+"clinica": {
+"es": "Si se desliza hacia delante sobre el sacro se llama espondilolistesis y puede lesionar la cola de caballo.",
+"en": "If it slips forward on the sacrum it is called spondylolisthesis and can injure the cauda equina."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 308"
+},
+{
+"id": "S1",
+"es": "Sacro",
+"en": "Sacrum",
+"la": "Os sacrum",
+"que": {
+"es": "Hueso formado por vértebras soldadas. Aquí se ve solo la parte alta, cortada a la altura de S2-S3.",
+"en": "Bone made of fused vertebrae. Only the upper part is shown, cut at S2-S3."
+},
+"funcion": {
+"es": "Pasa el peso de la columna a los huesos de la cadera.",
+"en": "Passes the weight of the spine to the hip bones."
+},
+"rel": {
+"es": "Su conducto contiene el final del saco dural; las raíces sacras salen por sus agujeros.",
+"en": "Its canal holds the end of the dural sac; the sacral roots leave through its foramina."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 138 y 142",
+"rev": 1
+},
+{
+"id": "anillo",
+"es": "Anillo fibroso",
+"en": "Annulus fibrosus",
+"la": "Anulus fibrosus",
+"que": {
+"es": "Capas concéntricas de fibras de colágeno. Las de una capa cruzan a las de la siguiente, a unos 65° de la vertical. Aquí se agrupan en pocas capas; las reales son más.",
+"en": "Concentric layers of collagen fibres. Those in one layer cross those in the next, at about 65° to the vertical. They are grouped here into a few layers; there are more in reality."
+},
+"funcion": {
+"es": "Contiene el núcleo y resiste la separación, el deslizamiento y la torsión.",
+"en": "Holds the nucleus in and resists separation, sliding and twisting."
+},
+"rel": {
+"es": "Se une al reborde de los cuerpos y a las plataformas de cartílago.",
+"en": "Attached to the rims of the bodies and to the cartilage endplates."
+},
+"clinica": {
+"es": "Con la edad pueden aparecer desgarros, sobre todo atrás y a un lado, por donde sale el núcleo.",
+"en": "With age it can tear, mostly at the back and to one side, letting the nucleus out."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 288; Kapandji, Fisiología articular, tomo III, pág. PDF 32 y 146",
+"rev": 1
+},
+{
+"id": "nucleo",
+"es": "Núcleo pulposo",
+"en": "Nucleus pulposus",
+"la": "Nucleus pulposus",
+"que": {
+"es": "Gel con un 70 a 90 % de agua, aplanado y situado en la parte media y posterior del disco.",
+"en": "Gel that is 70–90% water, flattened and lying in the middle-to-back part of the disc."
+},
+"funcion": {
+"es": "Reparte la presión: soporta cerca del 75 % de la carga y el anillo, el 25 %.",
+"en": "Spreads pressure: it bears about 75% of the load and the annulus 25%."
+},
+"rel": {
+"es": "Lo rodea el anillo; arriba y abajo tiene las plataformas de cartílago.",
+"en": "Surrounded by the annulus, with the cartilage endplates above and below."
+},
+"clinica": {
+"es": "Si sale por un desgarro del anillo, es una hernia discal.",
+"en": "If it escapes through a tear in the annulus, that is a disc herniation."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 287; Kapandji, Fisiología articular, tomo III, pág. PDF 36 y 146"
+},
+{
+"id": "placa",
+"es": "Plataforma de cartílago",
+"en": "Cartilage endplate",
+"la": "Lamina cartilaginea",
+"que": {
+"es": "Lámina fina de cartílago entre el hueso y el disco.",
+"en": "Thin sheet of cartilage between bone and disc."
+},
+"funcion": {
+"es": "Une el disco al cuerpo vertebral.",
+"en": "Joins the disc to the vertebral body."
+},
+"rel": {
+"es": "Cubre las caras superior e inferior del cuerpo.",
+"en": "Covers the upper and lower faces of the body."
+},
+"clinica": {
+"es": "Si cede bajo la presión, el núcleo se hunde en el hueso (hernia intraesponjosa).",
+"en": "If it gives way under pressure, the nucleus sinks into the bone (intravertebral herniation)."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 288; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 109-110; Kapandji, Fisiología articular, tomo III, pág. PDF 146",
+"rev": 1
+},
+{
+"id": "lla",
+"es": "Ligamento longitudinal anterior",
+"en": "Anterior longitudinal ligament",
+"la": "Ligamentum longitudinale anterius",
+"que": {
+"es": "Cinta ancha por delante de los cuerpos y los discos.",
+"en": "Broad band in front of the bodies and discs."
+},
+"funcion": {
+"es": "Da estabilidad y frena la extensión.",
+"en": "Gives stability and limits extension."
+},
+"rel": {
+"es": "Va del occipital al sacro.",
+"en": "Runs from the occipital bone to the sacrum."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 272-274",
+"rev": 1
+},
+{
+"id": "llp",
+"es": "Ligamento longitudinal posterior",
+"en": "Posterior longitudinal ligament",
+"la": "Ligamentum longitudinale posterius",
+"que": {
+"es": "Cinta por detrás de los cuerpos, dentro del conducto; estrecha en los cuerpos y más ancha en los discos.",
+"en": "Band behind the bodies, inside the canal; narrow at the bodies and wider at the discs."
+},
+"funcion": {
+"es": "Da estabilidad y refuerza el disco por detrás.",
+"en": "Gives stability and reinforces the back of the disc."
+},
+"rel": {
+"es": "Queda delante del saco dural.",
+"en": "Lies in front of the dural sac."
+},
+"clinica": {
+"es": "Es más débil a los lados: por eso la hernia suele ser posterolateral.",
+"en": "It is weaker at the sides, which is why herniation is usually posterolateral."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 274; Kapandji, Fisiología articular, tomo III, pág. PDF 148",
+"rev": 1
+},
+{
+"id": "amarillo",
+"es": "Ligamento amarillo",
+"en": "Ligamentum flavum",
+"la": "Ligamentum flavum",
+"que": {
+"es": "Banda elástica, de color amarillo por su tejido elástico. Las lumbares son las más gruesas.",
+"en": "Elastic band, yellow because of its elastic tissue. The lumbar ones are the thickest."
+},
+"funcion": {
+"es": "Se estira al flexionar, limita la flexión y protege el disco.",
+"en": "Stretches in flexion, limits it and protects the disc."
+},
+"rel": {
+"es": "Va de la cara anterior de una lámina a la lámina de abajo.",
+"en": "Runs from the front of one lamina to the lamina below."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 272"
+},
+{
+"id": "interesp",
+"es": "Ligamento interespinoso",
+"en": "Interspinous ligament",
+"la": "Ligamentum interspinale",
+"que": {
+"es": "Lámina fina entre dos apófisis espinosas.",
+"en": "Thin sheet between two spinous processes."
+},
+"funcion": {
+"es": "Se tensa al flexionar.",
+"en": "Tightens in flexion."
+},
+"rel": {
+"es": "Por delante llega al ligamento amarillo y por detrás al supraespinoso.",
+"en": "Reaches the ligamentum flavum in front and the supraspinous ligament behind."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 274 y 309",
+"rev": 1
+},
+{
+"id": "supra",
+"es": "Ligamento supraespinoso",
+"en": "Supraspinous ligament",
+"la": "Ligamentum supraspinale",
+"que": {
+"es": "Cordón que une las puntas de las apófisis espinosas.",
+"en": "Cord joining the tips of the spinous processes."
+},
+"funcion": {
+"es": "Se tensa al flexionar.",
+"en": "Tightens in flexion."
+},
+"rel": {
+"es": "Va de C7 al sacro; en el cuello lo continúa el ligamento nucal. Aquí llega hasta L5.",
+"en": "Runs from C7 to the sacrum; in the neck it continues as the nuchal ligament. Here it reaches L5."
+},
+"cita": "Gray, Anatomía para estudiantes, pág. PDF 107; Neumann, Fundamentos de rehabilitación física, pág. PDF 274",
+"rev": 1
+},
+{
+"id": "capsula",
+"es": "Cápsulas articulares",
+"en": "Facet joint capsules",
+"la": "Capsulae articulares",
+"que": {
+"es": "Envoltura de las articulaciones entre las apófisis articulares.",
+"en": "Wrapping of the joints between articular processes."
+},
+"funcion": {
+"es": "En la flexión máxima se tensan e impiden que la vértebra avance más.",
+"en": "In full flexion they tighten and stop the vertebra from moving further forward."
+},
+"rel": {
+"es": "Quedan justo detrás del agujero de conjunción.",
+"en": "They lie just behind the intervertebral foramen."
+},
+"clinica": {
+"es": "Cierran por detrás el espacio de la raíz cuando la hernia la empuja.",
+"en": "They close off the space behind the root when a herniation pushes it."
+},
+"cita": "Neumann, Fundamentos de rehabilitación física, pág. PDF 272 y 309; Kapandji, Fisiología articular, tomo III, pág. PDF 148",
+"rev": 1
+},
+{
+"id": "saco",
+"es": "Saco dural",
+"en": "Dural sac",
+"la": "Saccus durae matris",
+"que": {
+"es": "Funda de duramadre llena de líquido cefalorraquídeo. Termina hacia S2.",
+"en": "Sheath of dura mater filled with cerebrospinal fluid. It ends at about S2."
+},
+"funcion": {
+"es": "Envuelve y protege la cola de caballo.",
+"en": "Wraps and protects the cauda equina."
+},
+"rel": {
+"es": "Está detrás de los cuerpos y los discos y delante de los ligamentos amarillos.",
+"en": "Lies behind the bodies and discs and in front of the ligamenta flava."
+},
+"clinica": {
+"es": "Una hernia central grande puede comprimirlo entero.",
+"en": "A large central herniation can compress all of it."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 133, 137 y 142"
+},
+{
+"id": "cola",
+"es": "Cola de caballo",
+"en": "Cauda equina",
+"la": "Cauda equina",
+"que": {
+"es": "Haz largo de raíces que baja por debajo del final de la médula.",
+"en": "Long bundle of roots running below the end of the spinal cord."
+},
+"funcion": {
+"es": "Lleva la fuerza y la sensibilidad de las piernas, y el control de la vejiga y el recto.",
+"en": "Carries strength and feeling for the legs, and bladder and bowel control."
+},
+"rel": {
+"es": "Baja dentro del saco dural, por detrás de los discos.",
+"en": "Runs inside the dural sac, behind the discs."
+},
+"clinica": {
+"es": "Su compresión es una urgencia: cuesta orinar o no se nota pasar la orina, cambia la sensibilidad de los genitales y el ano, y hay debilidad en las dos piernas.",
+"en": "Its compression is an emergency: trouble passing urine or not feeling it flow, changed feeling in the genitals and around the anus, and weakness in both legs."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138 y 158; GIRFT (NHS England), National Suspected Cauda Equina Syndrome Pathway, 2023, act. marzo de 2026, pág. 6-7",
+"rev": 1
+},
+{
+"id": "raizL3",
+"es": "Raíz L3",
+"en": "L3 root",
+"la": "Radix nervi spinalis",
+"que": {
+"es": "Raíz anterior (motora) y posterior (sensitiva), que se unen después del ganglio en el nervio espinal.",
+"en": "Anterior (motor) and posterior (sensory) roots, which join after the ganglion to form the spinal nerve."
+},
+"funcion": {
+"es": "Interviene en extender la rodilla (con L4) y en el reflejo rotuliano. Su piel es la cara interna de la parte baja del muslo.",
+"en": "Helps extend the knee (with L4) and takes part in the knee jerk. Its skin is the inner side of the lower thigh."
+},
+"rel": {
+"es": "Sale por el agujero L3-L4, bajo el pedículo de L3.",
+"en": "Leaves through the L3-L4 foramen, below the L3 pedicle."
+},
+"clinica": {
+"es": "La hernia posterolateral que la comprime es la del disco L2-L3.",
+"en": "The posterolateral herniation that presses on it is at the L2-L3 disc."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138; Gray, Anatomía para estudiantes, pág. PDF 651; Gray, pág. PDF 573",
+"rev": 1
+},
+{
+"id": "raizL4",
+"es": "Raíz L4",
+"en": "L4 root",
+"la": "Radix nervi spinalis",
+"que": {
+"es": "Raíz anterior (motora) y posterior (sensitiva), que se unen después del ganglio en el nervio espinal.",
+"en": "Anterior (motor) and posterior (sensory) roots, which join after the ganglion to form the spinal nerve."
+},
+"funcion": {
+"es": "Interviene en extender la rodilla (con L3), en levantar el pie (con L5) y en el reflejo rotuliano. Su piel llega a la cara interna del tobillo y del dedo gordo.",
+"en": "Helps extend the knee (with L3) and lift the foot (with L5), and takes part in the knee jerk. Its skin reaches the inner side of the ankle and big toe."
+},
+"rel": {
+"es": "Sale por el agujero L4-L5, bajo el pedículo de L4.",
+"en": "Leaves through the L4-L5 foramen, below the L4 pedicle."
+},
+"clinica": {
+"es": "La hernia posterolateral que la comprime es la del disco L3-L4.",
+"en": "The posterolateral herniation that presses on it is at the L3-L4 disc."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138; Gray, Anatomía para estudiantes, pág. PDF 651; Gray, pág. PDF 573; Suri y cols., Spine 2011;36:63-73",
+"rev": 1
+},
+{
+"id": "raizL5",
+"es": "Raíz L5",
+"en": "L5 root",
+"la": "Radix nervi spinalis",
+"que": {
+"es": "Raíz anterior (motora) y posterior (sensitiva), que se unen después del ganglio en el nervio espinal.",
+"en": "Anterior (motor) and posterior (sensory) roots, which join after the ganglion to form the spinal nerve."
+},
+"funcion": {
+"es": "Interviene en levantar el pie (con L4). Su piel llega al dorso del pie y al dedo gordo.",
+"en": "Helps lift the foot (with L4). Its skin area reaches the top of the foot and the big toe."
+},
+"rel": {
+"es": "Sale por el agujero L5-S1, bajo el pedículo de L5.",
+"en": "Leaves through the L5-S1 foramen, below the L5 pedicle."
+},
+"clinica": {
+"es": "La hernia posterolateral que la comprime es la del disco L4-L5.",
+"en": "The posterolateral herniation that presses on it is at the L4-L5 disc."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138; Gray, Anatomía para estudiantes, pág. PDF 651",
+"rev": 1
+},
+{
+"id": "raizS1",
+"es": "Raíz S1",
+"en": "S1 root",
+"la": "Radix nervi spinalis",
+"que": {
+"es": "Raíz anterior (motora) y posterior (sensitiva), que se unen después del ganglio en el nervio espinal.",
+"en": "Anterior (motor) and posterior (sensory) roots, which join after the ganglion to form the spinal nerve."
+},
+"funcion": {
+"es": "Interviene en empujar con el pie (con S2) y en el reflejo aquíleo. Su piel llega al borde lateral del pie.",
+"en": "Helps push off with the foot (with S2) and takes part in the ankle jerk. Its skin area reaches the outer edge of the foot."
+},
+"rel": {
+"es": "Sale por el primer agujero del sacro. El conducto que lleva hasta él está modelado, no viene del atlas.",
+"en": "It leaves through the first foramen of the sacrum. The canal leading to it is modelled, not from the atlas."
+},
+"clinica": {
+"es": "La hernia posterolateral que la comprime es la del disco L5-S1.",
+"en": "The posterolateral herniation that presses on it is at the L5-S1 disc."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138; Gray, Anatomía para estudiantes, pág. PDF 651",
+"rev": 1
+},
+{
+"id": "ganglio",
+"es": "Ganglio espinal",
+"en": "Spinal ganglion",
+"la": "Ganglion sensorium nervi spinalis",
+"que": {
+"es": "Abultamiento de la raíz posterior.",
+"en": "Swelling of the posterior root."
+},
+"funcion": {
+"es": "Contiene los cuerpos de las neuronas sensitivas.",
+"en": "Holds the cell bodies of the sensory neurons."
+},
+"rel": {
+"es": "Está en el agujero de conjunción, junto al pedículo; el de S1, dentro del sacro.",
+"en": "Lies in the intervertebral foramen, beside the pedicle; the S1 one, inside the sacrum."
+},
+"clinica": {
+"es": "Una hernia foraminal puede comprimirlo.",
+"en": "A foraminal herniation can compress it."
+},
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 56-60",
+"rev": 1
+}
+]
+}

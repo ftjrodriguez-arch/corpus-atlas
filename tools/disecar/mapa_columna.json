@@ -1,0 +1,31 @@
+{
+"piezas": {
+"L4cu": "L4cu",
+"L4pe": "L4pe",
+"L4la": "L4la",
+"L4es": "L4es",
+"L4tr": "L4tr",
+"L4sa": "L4sa",
+"L4ia": "L4ia",
+"L3": "L3",
+"L5": "L5",
+"S1": "S1",
+"anillo": "anillo",
+"nucleo": "nucleo",
+"placa": "placa",
+"lla": "lla",
+"llp": "llp",
+"amarillo": "amarillo",
+"interesp": "interesp",
+"supra": "supra",
+"capsula": "capsula",
+"saco": "saco",
+"cola": "cola",
+"raizL3": "raizL3",
+"raizL4": "raizL4",
+"raizL5": "raizL5",
+"raizS1": "raizS1",
+"ganglio": "ganglio"
+},
+"dentro": {}
+}
