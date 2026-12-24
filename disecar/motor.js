@@ -15,7 +15,7 @@
      aberturas:[{id,t,n:[x,y,z],c:[inicio,fin],corta:[ids],quita:[ids],cam:[giro,altura],conj:1}]   «Abrir»: un plano (se conserva lo que cumple p·n+c>0) barre las piezas «corta»; «quita» se desvanecen; con «conj:1», en el teléfono cada conjunto de piezas (una válvula) lleva un solo rótulo
      funciona:[{id,t,dur,entra(D),pasos:[{t,x,c(cita),k:[a,b] tramo 0–1,cam?,marco?:[ids],ab?:'abertura',rot?:[{id,t,v}] rótulos}],cada(D,k,t),sale(D)}]
      variantes:[{id,gr:[es,en],t,x:[es,en],cam,ab:'abertura con la que empieza',fun:'id de funciona'}]   opcional: varias escenas en un órgano, con un selector. Cada pieza, conjunto, abertura o paso de «funciona» lleva va:'id'; la lista, el corte y el examen usan solo la escena puesta (?v=id para empezar por otra)
-     En «funciona», tras(D,el,paso) opcional: añade algo al panel de texto. Un elemento con id «gra» (una gráfica) reserva su sitio en la pantalla.
+     En «funciona», tras(D,el,paso) opcional: añade algo al panel de texto. Con repite:1, cada paso se repite hasta que se elige otro. Un elemento con id «gra» (una gráfica) reserva su sitio en la pantalla.
      enlaces:[{t,msg:{…}}]             botones que avisan a la app (postMessage) para abrir otra escena
    }). La pantalla se dibuja solo cuando algo cambia. */
 const DIS=(()=>{'use strict';
@@ -46,7 +46,7 @@ const SH=`uniform float uEsc,uRel,uCal,uOp,uGlK,uApa;uniform vec3 uCor,uGl,uOff;
 float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n31(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){return n31(p)*.55+n31(p*2.1+3.7)*.28+n31(p*4.3+9.1)*.17;}`;
-const D={m:{},p:{},S,C,R,V3,cl,mix,ss,ES,tx,lin,fx:{},u:{uT:{value:0}},CLARO};let O=null;
+const D={m:{},p:{},esc,S,C,R,V3,cl,mix,ss,ES,tx,lin,fx:{},u:{uT:{value:0}},CLARO};let O=null;
 /* material de un tejido; o: color, corte, rug, humedo, esc, rel, calor, solido, def, vc, u, frag, luz, fdef */
 D.mat=(tej,o={})=>{const t=TEJ[tej]||TEJ.organo,m=new THREE.MeshPhysicalMaterial({color:lin(o.color||t[0]),roughness:o.rug??t[1],clearcoat:(o.humedo??t[2])*.42,clearcoatRoughness:.4,side:THREE.DoubleSide,envMapIntensity:CLARO?.62:.46,vertexColors:!!o.vc,clipShadows:true,
   /* siempre con mezcla propia: opaca y transparente usan el mismo programa y no hay parones al desvanecer una pieza */blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
@@ -115,7 +115,7 @@ function camara(){const e=ejes(cam.y,cam.p);C.position.copy(cam.o).addScaledVect
 let ant=0;const anim=[];/* {f(dt)→sigue} */
 D.anima=f=>{anim.push(f);pide();};
 function paso(dt){let vivo=false;const f=F.f;
- if(E.modo==='fun'&&f&&(F.on||F.k!==F.kv)){D.u.uT.value+=dt;if(F.on){F.k+=dt/f.dur;if(F.tope&&F.k>=F.tope){F.k=F.tope;F.on=false;}if(F.k>=1)F.k-=1;}F.kv=F.k;funPinta();f.cada(D,F.k,D.u.uT.value,f.pasos[Math.max(0,F.j)]);vivo=true;}
+ if(E.modo==='fun'&&f&&(F.on||F.k!==F.kv)){D.u.uT.value+=dt;if(F.on){F.k+=dt/f.dur;if(F.tope&&F.k>=F.tope){F.k=F.tope;F.on=false;}if(f.repite&&F.j>=0&&(F.k>=1||F.k>=f.pasos[F.j].k[1]))F.k=f.pasos[F.j].k[0]+1e-5;if(F.k>=1)F.k-=1;}F.kv=F.k;funPinta();f.cada(D,F.k,D.u.uT.value,f.pasos[Math.max(0,F.j)]);vivo=true;}
  if(ir.a){ir.t+=dt;const k=ss(0,1,ir.t/ir.T);cam.o.lerpVectors(ir.de.o,ir.a.o,k);cam.y=mix(ir.de.y,ir.a.y,k);cam.p=mix(ir.de.p,ir.a.p,k);cam.d=Math.exp(mix(Math.log(ir.de.d),Math.log(ir.a.d),k));if(ir.t>=ir.T)ir.a=null;vivo=true;}
  if(iner.x||iner.y){cam.y-=iner.x*dt;cam.p=cl(cam.p+iner.y*dt,-LIM,LIM);const f=Math.exp(-dt*5);iner.x*=f;iner.y*=f;if(Math.hypot(iner.x,iner.y)<.03)iner.x=iner.y=0;vivo=true;}
  for(let i=anim.length-1;i>=0;i--){if(!anim[i](dt))anim.splice(i,1);vivo=true;}
