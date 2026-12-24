@@ -455,10 +455,10 @@
 "en": "Runs inside the dural sac, behind the discs."
 },
 "clinica": {
-"es": "Su compresión es una urgencia: retención de orina, anestesia en silla de montar, debilidad en las dos piernas.",
-"en": "Compression is an emergency: urinary retention, saddle numbness, weakness in both legs."
+"es": "Su compresión es una urgencia: cuesta orinar o no se nota pasar la orina, cambia la sensibilidad de los genitales y el ano, y hay debilidad en las dos piernas.",
+"en": "Its compression is an emergency: trouble passing urine or not feeling it flow, changed feeling in the genitals and around the anus, and weakness in both legs."
 },
-"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138 y 158",
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138 y 158; GIRFT (NHS England), National Suspected Cauda Equina Syndrome Pathway, 2023, act. marzo de 2026, pág. 6-7",
 "rev": 1
 },
 {
@@ -471,8 +471,8 @@
 "en": "Anterior (motor) and posterior (sensory) roots, which join after the ganglion to form the spinal nerve."
 },
 "funcion": {
-"es": "Interviene en extender la rodilla (con L4) y en el reflejo rotuliano.",
-"en": "Helps extend the knee (with L4) and takes part in the knee jerk."
+"es": "Interviene en extender la rodilla (con L4) y en el reflejo rotuliano. Su piel es la cara interna de la parte baja del muslo.",
+"en": "Helps extend the knee (with L4) and takes part in the knee jerk. Its skin is the inner side of the lower thigh."
 },
 "rel": {
 "es": "Sale por el agujero L3-L4, bajo el pedículo de L3.",
@@ -482,7 +482,7 @@
 "es": "La hernia posterolateral que la comprime es la del disco L2-L3.",
 "en": "The posterolateral herniation that presses on it is at the L2-L3 disc."
 },
-"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138; Gray, Anatomía para estudiantes, pág. PDF 651",
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138; Gray, Anatomía para estudiantes, pág. PDF 651; Gray, pág. PDF 573",
 "rev": 1
 },
 {
@@ -495,8 +495,8 @@
 "en": "Anterior (motor) and posterior (sensory) roots, which join after the ganglion to form the spinal nerve."
 },
 "funcion": {
-"es": "Interviene en extender la rodilla (con L3), en levantar el pie (con L5) y en el reflejo rotuliano.",
-"en": "Helps extend the knee (with L3) and lift the foot (with L5), and takes part in the knee jerk."
+"es": "Interviene en extender la rodilla (con L3), en levantar el pie (con L5) y en el reflejo rotuliano. Su piel llega a la cara interna del tobillo y del dedo gordo.",
+"en": "Helps extend the knee (with L3) and lift the foot (with L5), and takes part in the knee jerk. Its skin reaches the inner side of the ankle and big toe."
 },
 "rel": {
 "es": "Sale por el agujero L4-L5, bajo el pedículo de L4.",
@@ -506,7 +506,7 @@
 "es": "La hernia posterolateral que la comprime es la del disco L3-L4.",
 "en": "The posterolateral herniation that presses on it is at the L3-L4 disc."
 },
-"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138; Gray, Anatomía para estudiantes, pág. PDF 651",
+"cita": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 137-138; Gray, Anatomía para estudiantes, pág. PDF 651; Gray, pág. PDF 573; Suri y cols., Spine 2011;36:63-73",
 "rev": 1
 },
 {
@@ -547,8 +547,8 @@
 "en": "Helps push off with the foot (with S2) and takes part in the ankle jerk. Its skin area reaches the outer edge of the foot."
 },
 "rel": {
-"es": "Sale por el primer agujero del sacro. Dentro del hueso, su recorrido es aproximado.",
-"en": "Leaves through the first sacral foramen. Its path inside the bone is approximate."
+"es": "Sale por el primer agujero del sacro. El conducto que lleva hasta él está modelado, no viene del atlas.",
+"en": "It leaves through the first foramen of the sacrum. The canal leading to it is modelled, not from the atlas."
 },
 "clinica": {
 "es": "La hernia posterolateral que la comprime es la del disco L5-S1.",

@@ -31,5 +31,6 @@ Fichas: `node tools/disecar/fichas.js tools/disecar/fichas_giros.json,<las anter
 
 ## La columna
 `tools/disecar/columna.py mallas` → Blender con `columna_bl.py` (parte L4 por planos) → `columna.py junta` → `trailers/empaqueta.js` generan `modelos/columna.glb` y `columna_datos.json`. Los huesos son los del atlas, alisados. Discos, saco, raíces y hernia se construyen en `columna.js` con esos datos para poder deformarlos; el espesor de las plataformas, el número de láminas del anillo y las formas de la hernia son modelado propio, por revisar.
+Hueso: `lum_X` (cortical), `lum_eX` (esponjosa) y `lum_tL4…` (tapas entre piezas); el color del corte lo ponen los materiales `ESP` y `TAP`. El conducto de S1 no existe en el sacro del atlas: lo abre `columna_bl.py` (`conducto`) siguiendo el recorrido de la raíz, por eso su ficha va por revisar. `lum_saco` es el saco con las vainas en una sola superficie.
 `variantes` son las escenas (`lum`, `vert`, `disco`); cada pieza dice en `va` en cuáles sale. Pruebas: `DIS.columna.pon()`, `DIS.columna.hernia({niv,dir,tam,lado})` y `DIS.columna.cam(v)`. Para la cervical y la torácica se añade una entrada en `ESC` de `columna.py`.
 Fichas: `node tools/disecar/fichas.js tools/disecar/fichas_columna.json tools/disecar/mapa_columna.json disecar/columna.json`.

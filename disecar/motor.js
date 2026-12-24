@@ -102,8 +102,8 @@ function coloca(){const s=E.sep,A=E.ab,k=E.abK;for(const p of ord){p.gr.position
   if(E.corte){p.pl[1].normal.copy(E.corte.N);p.pl[1].constant=E.corte.c;}else{p.pl[1].normal.set(0,1,0);p.pl[1].constant=lejos;}}sombra=true;pide();}
 /* ── encuadre: el sujeto ocupa la zona libre de paneles ── */
 function zona(){let a=0,b=TEL()?58:70,c=W,d=H;const r=s=>{const e=$(s);return e&&!e.hidden&&e.offsetParent!==null||e&&!e.hidden&&getComputedStyle(e).position==='fixed'&&getComputedStyle(e).display!=='none'?e.getBoundingClientRect():null;};
- for(const s of ['#bar','#abe','#fun','#exa','#cor','#vis']){const q=r(s);if(q&&q.width>200)d=Math.min(d,q.top);}
- const f=r('#fic'),l=r('#lis'),g=O&&O.variantes&&r('#gra');if(g){if(TEL())b=Math.max(b,g.bottom+4);else c=g.left;}if(TEL()){if(f)d=Math.min(d,f.top);if(l)d=Math.min(d,Math.max(l.top,H*.4));}else{if(f)c=Math.min(c,f.left);if(l)a=l.right;}
+ for(const s of ['#bar','#abe','#fun','#exa','#cor','#vis']){const q=r(s);if(q&&q.width>200){if(q.left>W/2)c=Math.min(c,q.left);else d=Math.min(d,q.top);}}
+ const f=r('#fic'),l=r('#lis'),g=O&&O.variantes&&r('#gra');if(g){if(TEL())b=Math.max(b,g.bottom+4);else c=Math.min(c,g.left);}if(TEL()){if(f)d=Math.min(d,f.top);if(l)d=Math.min(d,Math.max(l.top,H*.4));}else{if(f)c=Math.min(c,f.left);if(l)a=l.right;}
  if(d-b<H*.25)d=b+H*.25;return {a,b,c,d};}
 const ejes=(y,p)=>{const cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p);return {x:new V3(cy,0,-sy),y:new V3(-sy*sp,cp,-cy*sp),z:new V3(sy*cp,sp,cy*cp)};};
 /* centro y distancia para que un conjunto de cajas quepa en la zona libre, vistas desde un giro y una altura */
