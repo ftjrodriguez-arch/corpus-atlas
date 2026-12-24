@@ -16,3 +16,6 @@
 5. Montar con `node tools/fuente.js montar`.
 
 Con `?qa` el lienzo se puede copiar (para hacer miniaturas). Desde la consola: `DIS.abre('id')`, `DIS.separa(0–1)`, `DIS.vista(giro, altura)`, `DIS.elige(['id'])`, `DIS.fun(n)`.
+
+## El cerebro
+`tools/disecar/cerebro.py` (`giros`, de 3 a 5 minutos, y `resto`) genera `modelos/cerebro.glb` a partir de los modelos de los tráileres y de `tools/disecar/cerebro_piezas/`. La corteza se reparte en 24 giros por lado; el hemisferio izquierdo es el derecho reflejado. Los límites entre giros son aproximados. Las piezas dobles comparten ficha con `f`. Para un órgano con muchas piezas sirven `muestra`, `fan` y `mueve` en las aberturas, `colores` (botón y leyenda) y `cerca` (distancia mínima al acercarse).
