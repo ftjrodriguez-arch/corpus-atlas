@@ -18,7 +18,15 @@
 Al elegir una pieza en la lista, `D.ensena` la deja siempre a la vista: quita el corte o la abertura que la esconden, lleva la cámara a su `exCam` y deja casi transparentes las que la tapan (`p.auto`, hasta la siguiente elección).
 Lo que se cierra o se mueve de sitio (valvas, cuerdas) lleva su segunda posición en el atributo `_b` del GLB. Para rehacer el corazón: órdenes en la cabecera de `tools/disecar/corazon.py`.
 
+## Neurona y sinapsis
+`sinapsis.js` tiene varias escenas (`variantes`; se abre una con `?v=<id>`). Las mallas salen de `tools/disecar/sinapsis.py` (campos de distancia y Blender; orden en su cabecera, con el nombre de una escena se rehace solo esa). Las piezas repetidas van una vez en el GLB y su lista de sitios en `modelos/sinapsis_rep.json`. Fichas: `tools/disecar/fichas_sinapsis.json` y `mapa_sinapsis.json`.
+
+«Funciona» de la sinapsis: `senal`, `potencial` (modelo de Hodgkin y Huxley; compuertas y gráfica leen la misma curva), `conduccion`, `ciclo` y `transmisores` (datos y citas en `TR`). Los iones y moléculas son puntos que se recalculan en cada fotograma (`PU`); las copias de una pieza repetida se mueven con `mueve`. En un modo, `repite:1` repite el paso elegido y `tras(D,el,paso)` completa el panel. Los nombres van fuera del dibujo: `fueraTel` (teléfono, dos columnas arriba y dos abajo) y `fueraCa` (canales de la membrana); en los demás pasos, `tl:[lado, píxeles]` en un rótulo elige su sitio en el teléfono.
+
 Con `?qa` el lienzo se puede copiar (para hacer miniaturas). Desde la consola: `DIS.abre('id')`, `DIS.separa(0–1)`, `DIS.vista(giro, altura)`, `DIS.elige(['id'])`, `DIS.fun(n)`.
+
+## Riñón
+`rinon.js` tiene tres escenas: `ri` (el riñón), `si` (los dos en su sitio) y `ne` (la nefrona). Las mallas salen de `tools/disecar/rinon.py` (orden en su cabecera; `r`, `s` o `n` rehacen una sola escena, menos de un minuto cada una): forma exterior del HRA e interior propio repartido con campos de distancia, sin usar el riñón de Z-Anatomy. `modelos/rinon_lin.json` guarda los recorridos que siguen las bolitas de «Funciona». Los vecinos vienen de `trailers/modelos/rinones_cuerpo.glb`. Fichas: `fichas_rinon.json` y `mapa_rinon.json`.
 
 ## El cerebro
 `tools/disecar/cerebro.py` (`giros`, de 3 a 5 minutos, y `resto`) genera `modelos/cerebro.glb` a partir de los modelos de los tráileres y de `tools/disecar/cerebro_piezas/`. La corteza se reparte en 25 piezas por lado; el hemisferio izquierdo es el derecho reflejado. Los límites entre giros son aproximados. Las piezas dobles comparten ficha con `f`. Para un órgano con muchas piezas sirven `muestra`, `fan` y `mueve` en las aberturas, `colores` (botón y leyenda) y `cerca` (distancia mínima al acercarse).
