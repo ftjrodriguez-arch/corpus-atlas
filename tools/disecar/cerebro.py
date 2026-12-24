@@ -8,7 +8,7 @@ import sys,os,json,re,numpy as np
 from scipy import ndimage as ni
 from scipy.spatial import cKDTree as KD
 A=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,A+'/../trailers');from fusion import *
-T='X:/tmp/corpus-v173/DISECAR/corr2/cer/';D='X:/tmp/corpus-v173/TRAILERS/modelos/_dump/';H=.00045
+T='X:/tmp/corpus-v173/DISECAR/corr3/cer/';D='X:/tmp/corpus-v173/TRAILERS/modelos/_dump/';H=.00045
 def vol(b):  # v: [posición, número, componentes]
     r=open(T+b+'.bin','rb').read();o={}
     for e in json.load(open(T+b+'.json')): o[e['id']]=({k:np.frombuffer(r,np.float32,v[1]*v[2],v[0]).reshape(-1,v[2]).astype(float) for k,v in e['at'].items()},np.frombuffer(r,np.uint32,e['i'][1],e['i'][0]).reshape(-1,3).astype(np.int64))
@@ -81,11 +81,27 @@ r=float(os.environ.get('ART','.55'))
 def arte(ids,B,y=0):
     P=[]
     for i in ids:  # cada vaso por separado: los cortos no se tocan
-        V,N,I=junta([i],B);V,I=suelda(V,I);V,I=decima(V,I,max(1200,int(len(I)*r)));I=I[(V[I][:,:,1]>y).all(1)];u,J=np.unique(I,return_inverse=True);V=V[u];P.append((V,J.reshape(-1,3)))
+        V,N,I=junta([i],B);V,I=suelda(V,I);V,I=decima(V,I,max(1200,int(len(I)*r)));I=I[(V[I][:,:,1]>y).all(1)];C=V-V.mean(0);I=I if np.einsum('ij,ij->i',C[I[:,0]],np.cross(C[I[:,1]],C[I[:,2]])).sum()>0 else I[:,::-1].copy()  # muchas vienen del revés y se daban sombra a sí mismas
+        u,J=np.unique(I,return_inverse=True);V=V[u];P.append((V,J.reshape(-1,3)))
     n=np.cumsum([0]+[len(v) for v,_ in P]);V=np.concatenate([v for v,_ in P]);I=np.concatenate([i+k for (_,i),k in zip(P,n)]);return V,normales(V,I),I
 n_=lambda a,b:' '.join('n%d'%i for i in range(a,b+1))
-for nom,ids in [('a_acer_ant','n2715 n2717'),('a_perical',n_(2270,2277)),('a_acer_med','n2309 n2311 n2310 n2308 n2282 n2283'),('a_ram_fp',n_(2294,2307)),('a_ram_t',n_(2284,2293)),('a_acer_post','n2329 n2331'),('a_occ','n2325 n2326 n2327 n2328 n2330 n2332'),('a_estr',n_(2278,2281)),('a_com_post','n2315 n2316'),('a_cbl_sup','n2334 n2335'),('a_cbl_ai','n2319 n2320'),('a_cbl_pi','n2337 n2339')]: par(nom,ids,E,arte)
-par('a_carotida','n2312 n2313',E,arte,y=1.568);par('a_vert','n2336 n2338',E,arte,y=1.545);pon('a_com_ant',*arte(['wil'],RJ))
+for nom,ids in [('a_perical',n_(2270,2277)),('a_ram_fp',n_(2294,2307)),('a_ram_t',n_(2284,2293)),('a_acer_post','n2329 n2331'),('a_occ','n2325 n2326 n2327 n2328 n2330 n2332'),('a_estr',n_(2278,2281)),('a_com_post','n2315 n2316'),('a_cbl_sup','n2334 n2335'),('a_cbl_ai','n2319 n2320'),('a_cbl_pi','n2337 n2339')]: par(nom,ids,E,arte)
+par('a_vert','n2336 n2338',E,arte,y=1.545)
+def circulo(h=.00022):
+    """bifurcación de la carótida interna, cerebral media (primer tramo) y cerebral anterior: se funden en un solo volumen y se reparten, cada punto a la arteria del atlas más cercana, así las paredes siguen
+    sin trozos sueltos. El manguito que las une (wil, tools/trailers/encefalo_red.py) queda repartido entre ellas; la cerebral anterior se prolonga hasta dentro del comienzo de la pericallosa (el atlas los deja a 1 mm).
+    La comunicante anterior es solo el puente. Lado derecho; el izquierdo es su reflejo, como en el atlas"""
+    from corazon_red import Pz,curva
+    W,_,J=junta(['wil'],RJ);tr=W[J].mean(1)[:,0];parte=lambda q:(lambda I:(lambda u,j:(W[u],j.reshape(-1,3)))(*np.unique(I,return_inverse=True)))(J[q]);man=parte(tr<-.0065);pue=parte(np.abs(tr)<.0065)
+    A=[suelda(E[i][0]['POSITION'],E[i][1]) for i in('n2312','n2309','n2715')];o=np.array([-.041,1.564,-.008]);n=tuple(np.ceil((np.array([-.0005,1.6235,.0395])-o)/h).astype(int))
+    z=Pz();z.tubo(curva([np.array(p)/1000 for p in[(-4.4,1615.6,32.4),(-4.2,1617.7,30.9),(-4.05,1619.1,30.0),(-3.75,1620.0,30.1),(-3.1,1620.35,31.1),(-2.75,1620.6,32.2)]],26),np.r_[np.linspace(.00118,.00112,14),np.linspace(.00112,.0005,12)],0,14);en=z.sale()
+    S=[solido(*a,o,h,n) for a in A];S[2]=np.maximum(S[2],solido(en[0],en[2],o,h,n));F=np.maximum.reduce(S+[solido(*man,o,h,n)]);F=ni.gaussian_filter(F,1.5);w=np.stack([ni.distance_transform_edt(s<.5) for s in S]).argmin(0)
+    for k,(nom,m) in enumerate((('a_carotida',1500),('a_acer_med',1500),('a_acer_ant',1500))):
+        V,I=red(np.minimum(F,ni.gaussian_filter((w==k).astype(np.float32),1.2)+.03),o,h);V=suave(V,I,3);V,I=decima(V,I,m)
+        if k==1: V2,_,I2=arte(['n2308','n2282'],E);I=np.concatenate([I,I2+len(V)]);V=np.concatenate([V,V2])
+        N=normales(V,I);pon(nom+'_d',V,N,I);pon(nom+'_i',V*[-1,1,1],N*[-1,1,1],I[:,::-1].copy())
+    V,I=suelda(*pue);pon('a_com_ant',V,normales(V,I),I)
+circulo()
 for nom,ids in [('a_basilar','n2333'),('a_pont',n_(2321,2324)),('a_esp','n2317 n2318')]: pon(nom,*arte(ids.split(),E))
 for k,(a,I) in PZ.items():
     if k.endswith('_i'): continue  # el lado izquierdo se refleja al cargar

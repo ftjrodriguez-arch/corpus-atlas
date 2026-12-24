@@ -129,7 +129,7 @@
   "a_ram_fp": "Ramas frontales y parietales de la cerebral media",
   "a_ram_t": "Ramas temporales y angular de la cerebral media",
   "a_com_post": "Círculo arterial (polígono de Willis): comunicantes",
-  "a_com_ant": "Círculo arterial (polígono de Willis): comunicantes",
+  "a_com_ant": "a_com_ant",
   "a_acer_post": "Arteria cerebral posterior",
   "a_occ": "Ramas occipitales de la cerebral posterior",
   "a_cbl_sup": "Arterias cerebelosas",

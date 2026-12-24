@@ -23,6 +23,9 @@ def arbol(U,Z,dom,cla,ejes,nucleo,paso=2.0,prof=1.0):
         mio=den&np.isin(cla,l);d2=ni.distance_transform_edt(np.pad(mio,1))[1:-1,1:-1]*P  # hasta el borde del lobulillo: superficie o fisura
         l_,n=ni.label(mio);tt=np.bincount(l_.ravel());tt[0]=0;mio=l_==tt.argmax()
         blanco=np.minimum(blanco,np.maximum(traza(A,1.15 if L>9 else .8,.42),.55-d2))
+        # raíz: desde el centro hasta que el eje está bien dentro de su lobulillo; aquí la fisura no la corta (se cierra antes de llegar a lo blanco)
+        ij=lambda q:[(q[:,0]-U[0,0])/P,(q[:,1]-Z[0,0])/P];den_=ni.map_coordinates(d2,ij(A),order=1);k0=int(np.argmax(den_>1.35)) if (den_>1.35).any() else len(A)//3;q0=np.argwhere(nucleo<.0)*P+[U[0,0],Z[0,0]];c0=q0[KD(q0).query(A[0])[1]] if len(q0) else A[0]
+        rz=np.concatenate([seg(c0,A[0],20),A[:k0+12]]);w0=np.interp(k0,[0,len(A)-1],[1.15 if L>9 else .8,.42]);blanco=np.minimum(blanco,np.maximum(traza(rz,w0*1.15,w0),.5-di))
         # folias: puntos a «prof» del borde, cada «paso» mm
         an=mio&(np.abs(d2-prof)<P*.75)&(nucleo>1.5);q=np.argwhere(an)
         if len(q)<5: continue
@@ -49,6 +52,13 @@ def arbol(U,Z,dom,cla,ejes,nucleo,paso=2.0,prof=1.0):
                     B=A[max(0,min(len(A)-1,i0)-int(dd*6))];M=C*.55+A[i0]*.45;f=[bez(B,A[max(0,i0-int(dd*2.5))]*.55+M*.45,M)]+[bez(M,M*.45+x*.55+(x-C)*.12,x) for x,_ in g]
                 gr=np.minimum.reduce([traza(x,.36 if (z==0 and len(f)>1) else .29,.21) for z,x in enumerate(f)]);gr=np.maximum(gr,.5-d2);S.append((l,gr));blanco=np.minimum(blanco,gr)
     blanco=np.maximum(blanco,np.where(nucleo<.3,-9,.5-di))
+    # lámina suelta: se une por el camino más corto a lo que ya está unido al centro
+    for _ in range(12):
+        e,k=ni.label((blanco<0)&den,np.ones((3,3)));pr=e[np.unravel_index(np.where(den,nucleo,9).argmin(),e.shape)];su=[i for i in range(1,k+1) if i!=pr]
+        if not su: break
+        g=lambda m:np.argwhere(m)*P+[U[0,0],Z[0,0]];Q=g(e==pr);t=KD(Q);r=[(t.query(g(e==i)),i) for i in su];(dd,ii),i=min(r,key=lambda x:x[0][0].min());j=dd.argmin();blanco=np.minimum(blanco,traza(seg(g(e==i)[j],Q[ii[j]],30),.28,.32))
+    for i in su: blanco[e==i]=.5  # resto al otro lado del fastigio: no puede unirse sin cruzar el ventrículo
+    print('láminas unidas al centro; borradas',len(su))
     # fisuras: a media distancia entre ramas vecinas, y entre lobulillos; se cierran antes de llegar a lo blanco
     D=np.stack([g for _,g in S]);D=np.partition(D,1,0)[:2];fi=(D[1]-D[0]<.17)&(blanco>.42)&den
     e=np.zeros(U.shape,bool)

@@ -1,6 +1,6 @@
 // Prueba: en cada vista cortada, la pieza que responde el toque en un píxel es la que pinta ese píxel (se enciende cada pieza y se mira qué píxeles cambian), y su color casa con el nombre.
 // (d.js: utilidad de Playwright, en X:/tmp/corpus-v173/DISECAR/corr2; ejecutar desde esa carpeta)
-const d=require('./d.js'),fs=require('fs');const VI=[['medial'],['hipotalamo'],['cerebelo'],...[0,1,2].flatMap(e=>[.3,.45,.62].map(k=>['corte'+e+'_'+k,e,k]))];
+const d=require('./d.js'),fs=require('fs');const VI=[['medial'],['hipotalamo'],['cerebelo'],['arterias'],...[.43,.5,.54].map(k=>['corte1_'+k,1,k]),...[0,1,2].flatMap(e=>[.3,.45,.62].map(k=>['corte'+e+'_'+k,e,k]))];
 d.va(async b=>{const p=await d.abre(b,process.env.TEL?'tel':'esc','&qa'),mal=[];let TOT=0,BIEN=0;const solo=process.argv[2];
 for(const [n,e,k] of VI){if(solo&&!n.startsWith(solo))continue;
  await p.evaluate(([n,e])=>{if(e===undefined){if(DIS.E.corte)document.querySelector('#cor [data-q]')?.click();DIS.abre(n);}else DIS.abre(null);},[n,e]);await d.z(2500);
