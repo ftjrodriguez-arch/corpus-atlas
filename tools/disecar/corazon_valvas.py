@@ -15,7 +15,8 @@ def suave(X,n,cerrado=True):
     return X
 class Valvula:
     NS=22
-    def __init__(s,P,I,c,ax,comis,noms,COAP=.0045,HUND=.0055):
+    def __init__(s,P,I,c,ax,comis,noms,COAP=.0045,HUND=.0055,une=None):
+        # une=(θ0,θc,θ1,L): tramo en el que la malla del HRA salta de golpe de una valva larga a una corta (comisura septal de la tricúspide); se rellena con tejido que baja hasta L en θc
         s.c=c;s.ax=ax;s.e1=nr(np.cross(ax,[0,1,0]));s.e2=np.cross(ax,s.e1);s.noms=noms;s.T=trimesh.Trimesh(*suelda(P,I),process=False)
         # columnas: 2,5° aprox., con las comisuras exactas y el centro de cada valva
         A=[];s.val=[]
@@ -23,16 +24,55 @@ class Valvula:
             n=2*round((b-a)/2.5/2);t=np.linspace(a,b,n+1);s.val.append((len(A),n));A+=list(t[:-1])
         s.A=np.radians(A);s.N=len(A);v=.5-.5*np.cos(np.pi*np.linspace(0,1,s.NS));s.S=.35*v+.65*np.linspace(0,1,s.NS)
         In=[];Ou=[]
+        s.tri=une is not None
+        if s.tri: bs=s.bases()
+        for j,th in enumerate(s.A):
+            i,o=s.meridiano(th,bs[j] if s.tri else None);In.append(i);Ou.append(o)
+        s.I0=np.array(In);s.O0=np.array(Ou)
+        if s.tri: s.rellena(*une)
+        s.cierra(COAP,HUND)
+    def lazo(s,th):
+        """contorno del meridiano: el más largo de los que llegan a la base (una lengüeta que cuelga por encima no cuenta)"""
+        d=s.e1*np.cos(th)+s.e2*np.sin(th);n=np.cross(s.ax,d);l=[]
+        for L in s.T.section(plane_origin=s.c,plane_normal=n).discrete:
+            L=np.asarray(L)
+            if ((L-s.c)@d).mean()>0 and np.allclose(L[0],L[-1]) and arco(L)[-1]>.004: l.append(L[:-1])
+        r=[((L-s.c)@d).max() for L in l];return l[int(np.argmax(r))],d
+    def bases(s):
+        """punto de la base de cada meridiano: entre los más alejados de la punta, la sucesión que menos salta de uno al siguiente"""
+        K=[];Co=[]
         for th in s.A:
-            i,o=s.meridiano(th);In.append(i);Ou.append(o)
-        s.I0=np.array(In);s.O0=np.array(Ou);s.cierra(COAP,HUND)
-    def meridiano(s,th):
+            L,d=s.lazo(th);X=np.stack([(L-s.c)@d,(L-s.c)@s.ax],1);t=np.argmax(X[:,1]-X[:,0]*.8);q=np.linalg.norm(X-X[t],axis=1);k=np.where(q>q.max()*.72)[0];K.append((L[k],k,q.max()-q[k]))
+        N=len(K);best=None
+        for ini in range(0,len(K[0][0]),max(1,len(K[0][0])//10)):
+            c=np.full(len(K[0][0]),1e9);c[ini]=K[0][2][ini]*.15;pr=[]
+            for j in range(1,N+1):
+                A,B=K[j-1][0],K[j%N][0];m=c[None]+np.maximum(0,np.linalg.norm(B[:,None]-A[None],axis=2)-.0008)*2;b=m.argmin(1);pr.append(b);c=m.min(1)+K[j%N][2]*.15
+            if best is None or c[ini]<best[0]: best=(c[ini],ini,pr)
+        _,i,pr=best;o=[0]*N
+        for j in range(N,0,-1): o[j%N]=int(K[j%N][1][i]);i=pr[j-1][i]
+        return o
+    def rellena(s,a,m,b,Lm):
+        """entre los meridianos a y b (grados) el perfil pasa de uno a otro de forma continua y con la longitud mínima Lm en m"""
+        g=np.degrees(s.A);ia,im,ib=[int(np.argmin(np.abs((g-x+180)%360-180))) for x in (a,m,b)];n=(ib-ia)%s.N;nm=(im-ia)%s.N
+        def cil(P,j): d=s.e1*np.cos(s.A[j])+s.e2*np.sin(s.A[j]);return np.stack([(P-s.c)@d,(P-s.c)@s.ax],-1)
+        for M in ('I0','O0'):
+            Z=getattr(s,M);A,B=cil(Z[ia],ia),cil(Z[ib],ib)
+            for q in range(1,n):
+                j=(ia+q)%s.N;t=q/n;C=A*(1-ss(0,1,t))+B*ss(0,1,t);L=arco(C)[-1];La=arco(cil(Z[ia],ia))[-1];Lb=arco(cil(Z[ib],ib))[-1]
+                w=1-abs(q-nm)/(nm if q<nm else n-nm);Lq=((La if q<nm else Lb)*(1-w)+Lm*w);f=min(1,Lq/L);C=rem(C,s.S*f);d=s.e1*np.cos(s.A[j])+s.e2*np.sin(s.A[j]);Z[j]=s.c+C@np.stack([d,s.ax])
+        # al acortar, las dos caras vuelven a juntarse en el borde
+        for q in range(1,n):
+            j=(ia+q)%s.N;w=ss(.7,1,s.S)[:,None];e=.5*(s.I0[j]+s.O0[j]);h=s.O0[j]-s.I0[j];k=np.linalg.norm(h[-1])>2e-5
+            if k: s.O0[j]=s.O0[j]-h*w**2*.98
+        print('   comisura rellenada: meridianos',ia,im,ib)
+    def meridiano(s,th,base=None):
         d=s.e1*np.cos(th)+s.e2*np.sin(th);n=np.cross(s.ax,d);best=None
         for L in s.T.section(plane_origin=s.c,plane_normal=n).discrete:
             L=np.asarray(L);r=(L-s.c)@d
             if r.mean()<0 or not np.allclose(L[0],L[-1]): continue
             if best is None or arco(L)[-1]>arco(best)[-1]: best=L
-        L=best[:-1];X=np.stack([(L-s.c)@d,(L-s.c)@s.ax],1);tip=np.argmax(X[:,1]-X[:,0]*.8);b=np.argmax(np.linalg.norm(X-X[tip],axis=1))
+        L=best[:-1] if base is None else s.lazo(th)[0];X=np.stack([(L-s.c)@d,(L-s.c)@s.ax],1);tip=np.argmax(X[:,1]-X[:,0]*.8);b=np.argmax(np.linalg.norm(X-X[tip],axis=1)) if base is None else base
         a_,b_=sorted((tip,b));c1=X[a_:b_+1];c2=np.concatenate([X[b_:],X[:a_+1]])
         if a_==tip: c1=c1[::-1]
         else: c2=c2[::-1]
@@ -68,7 +108,8 @@ class Valvula:
                 d=np.array([np.linalg.norm(hor(O-B[k]))/L[k] for k in m]);O=O+sum((x-d.mean())*nr(hor(B[k]-O))*.0004 for x,k in zip(d,m))
             O=O+ax*((B[m].mean(0)-O)@ax+HUND);s.O=O;s.linea=[]
             for q in range(3):
-                n=s.val[q][1];j=idx(q,np.arange(n+1));x=arco(B[j]);h=n//2;Ca,Cb=B[j[0]],B[j[-1]]
+                n=s.val[q][1];j=idx(q,np.arange(n+1));x=arco(B[j]);h=n//2;Ca,Cb=B[j[0]],B[j[-1]];y=arco(s.I0[j,-1])/arco(s.I0[j,-1])[-1]*x[-1] # el reparto por la línea atiende a la base y al borde libre, para no estirar un tramo más que otro
+                for l,r in ((0,h),(h,n)): x[l:r+1]=x[l]+(x[r]-x[l])*(.45*(x[l:r+1]-x[l])/(x[r]-x[l])+.55*(y[l:r+1]-y[l])/(y[r]-y[l]))
                 for k in range(n):
                     if k<=h: z=x[k]/x[h];C0=Ca;sg=1
                     else: z=(x[-1]-x[k])/(x[-1]-x[h]);C0=Cb;sg=-1
@@ -99,6 +140,10 @@ class Valvula:
         s.I1=In;s.O1=In+Nn*h[...,None]
         # la cara ventricular junto a la base no se mueve
         w0=ss(.03,.15,X)[...,None];s.O1=s.O0*(1-w0)+s.O1*w0;s.X=X
+        # y ninguna de las dos caras cruza a la otra: la ventricular queda siempre al menos a medio espesor por debajo de la auricular
+        for _ in range(6 if len(s.val)==3 else 0):   # en la mitral no hace falta y la arrugaría
+            n=np.cross(np.roll(s.I1,-1,0)-np.roll(s.I1,1,0),np.gradient(s.I1,axis=1));n=nr(n+1e-14);n*=np.sign(np.median(np.einsum('ijk,ijk->ij',n,s.O1-s.I1)))
+            f=np.maximum(0,.55*h-np.einsum('ijk,ijk->ij',s.O1-s.I1,n))*ss(.0,.06,X)*(1-ss(.6,.8,X))*(X>0);f=np.maximum(f,.25*(np.roll(f,1,0)+np.roll(f,-1,0)+np.pad(f,((0,0),(1,0)))[:,:-1]+np.pad(f,((0,0),(0,1)))[:,1:]));s.O1=s.O1+n*(f*ss(.0,.06,X))[...,None]
     def pieza(s,q):
         """malla cerrada de una valva: (abierta, cerrada, triángulos)"""
         j0,n=s.val[q];J=(j0+np.arange(n+1))%s.N;NS=s.NS;V0=np.concatenate([s.I0[J].reshape(-1,3),s.O0[J].reshape(-1,3)]);V1=np.concatenate([s.I1[J].reshape(-1,3),s.O1[J].reshape(-1,3)]);o=(n+1)*NS;id=lambda i,k,c:c*o+i*NS+k;T=[]

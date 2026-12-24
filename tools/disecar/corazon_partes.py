@@ -11,8 +11,8 @@ mm=lambda *p:np.array(p)*1e-3
 # ── válvulas auriculoventriculares y cuerdas
 cen=lambda k:C1[k]['POSITION'].mean(0)
 AV={}
-for v,ve,at,cm,nn in [('xMVa','n2079','n2077',[(-137,40),(40,223)],['mit_ant','mit_post']),('xTVa','n2076','n2072',[(-128,-18),(-18,107),(107,232)],['tri_ant','tri_inf','tri_sep'])]:
-    AV[v]=V=Valvula(C1[v]['POSITION'],C1[v]['I'],cen(v),nr(cen(ve)-cen(at)),cm,nn)
+for v,ve,at,cm,nn in [('xMVa','n2079','n2077',[(-137,40),(40,223)],['mit_ant','mit_post']),('xTVa','n2076','n2072',[(-137,-13),(-13,107),(107,223)],['tri_ant','tri_inf','tri_sep'])]:
+    AV[v]=V=Valvula(C1[v]['POSITION'],C1[v]['I'],cen(v),nr(cen(ve)-cen(at)),cm,nn,une=(215,223,247,.0085) if v=='xTVa' else None)
     for q,n in enumerate(nn): a,b,T=V.pieza(q);pon(n,a,T,b=b)
 for ids,D,vs,pp in [(['ch_ma2','ch_mp2'],C3,['mit_ant','mit_post'],['xLVpa','n2078']),(['ch_tri_ant','ch_tri_inf','ch_tri_sep'],C2,['tri_ant','tri_inf','tri_sep'],['n2073','n2074','n2075'])]:
     V0=np.concatenate([S[k]['P'] for k in vs]);V1=np.concatenate([S[k]['b'] for k in vs]);PA=np.concatenate([C1[k]['POSITION'] for k in pp])
@@ -99,4 +99,7 @@ L=loft(G('n2502'),[mm(-9.5,1371.5,16),mm(-3.5,1377,17.5),mm(3,1385,20.5),mm(13,1
 # ── venas del corazón
 print('venas');from corazon_venas import venas
 venas(G,pon)
+# ── cara septal del ventrículo derecho y forro izquierdo del tabique
+print('ventrículos');from corazon_voxel import caras
+P9,I9=G('n2079');k9=sorted(comps(P9,I9),key=lambda c:-abs(vol(P9,c)));ej=C1['n2076']['POSITION'].mean(0)-P9[np.unique(k9[0])].mean(0);cp_,rs_=caras(G('n2076'),(P9,k9[0]),(P9,k9[1]),nr(ej),[C1[k]['POSITION'] for k in ('xTVa','xMVa')]+[C3[k]['POSITION'] for k in ('va_ao','va_pu')]);pon('F_cap',*cp_);pon('F_res',*rs_)
 import pickle;pickle.dump(dict(S=S,AV=AV,L=dict(as_=L_as,tp=L_tp)),open(SAL+'.pkl','wb'));np.savez(SAL+'.npz',**{k+'|'+q:v for k,m in S.items() for q,v in m.items()})

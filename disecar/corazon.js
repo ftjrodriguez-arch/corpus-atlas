@@ -58,7 +58,8 @@ prepara(D){const m=D.m;
  /* boca de las coronarias: el atlas la abre en cuchara contra la pared de la aorta; se ajusta al calibre del propio vaso (igual que en el tráiler) */
  for(const [k,a,b,Rr] of [['n2125',V(.0236,1.3194,.0146),V(.0292,1.3180,.0143),.0017],['n2122',V(.0099,1.3143,.0335),V(.0091,1.3140,.0385),.0017]]){const g=m[k],Q=g.attributes.position,d=b.clone().sub(a),Ld=d.length(),p=V(0,0,0),q=V(0,0,0);d.normalize();for(let i=0;i<Q.count;i++){p.fromBufferAttribute(Q,i).sub(a);let h=p.dot(d);if(h>Ld||p.length()>.009)continue;p.addScaledVector(d,-h);const r=p.length(),w=ss(Ld,Ld*.6,h);if(r>Rr)p.multiplyScalar(mix(1,(Rr+.0002*(1-Math.exp(-(r-Rr)/.001)))/r,w));h=Math.max(h,-.0004);q.copy(a).addScaledVector(d,h).add(p);Q.setXYZ(i,q.x,q.y,q.z);}Q.needsUpdate=true;g.computeVertexNormals();}},
 /* cada rótulo del impulso se apoya en el punto más cercano de su propia malla */
-monta(D){const p=V(0,0,0);for(const f of DIS.O.funciona)for(const q of f.pasos)for(const x of q.rot||[]){let m=1e9,b=null;for(const y of D.p[x.id].ms){const P=y.geometry.attributes.position;for(let i=0;i<P.count;i++){const d=p.fromBufferAttribute(P,i).distanceToSquared(x.v);if(d<m){m=d;b=p.clone();}}}x.v=b;}},
+monta(D){/* sombra del latido: three clona el material de sombra de las piezas con planos de corte y el clon pierde la deformación (sombreaba el corazón sin contraer) */for(const q of Object.values(D.p))for(const x of q.ms){const m=x.customDepthMaterial;if(m)m.clone=()=>{const c=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});c.onBeforeCompile=m.onBeforeCompile;return c;};}
+ const p=V(0,0,0);for(const f of DIS.O.funciona)for(const q of f.pasos)for(const x of q.rot||[]){let m=1e9,b=null;for(const y of D.p[x.id].ms){const P=y.geometry.attributes.position;for(let i=0;i<P.count;i++){const d=p.fromBufferAttribute(P,i).distanceToSquared(x.v);if(d<m){m=d;b=p.clone();}}}x.v=b;}},
 grupos:[{id:'camaras',t:['Cámaras','Chambers']},{id:'valvulas',t:['Válvulas','Valves']},{id:'sosten',t:['Papilares y cuerdas','Papillary muscles and cords']},{id:'arterias',t:['Arterias coronarias','Coronary arteries']},{id:'venas',t:['Venas del corazón','Cardiac veins']},{id:'vasos',t:['Grandes vasos','Great vessels']},{id:'conduccion',t:['Sistema de conducción','Conduction system'],oculto:1}],
 /* al encender la conducción, las paredes se vuelven transparentes para verla */
 alMostrar(D,g){if(g==='conduccion')for(const i of CAM)D.p[i].fan=true;},
@@ -129,8 +130,8 @@ piezas:[
 conjuntos:[{id:'mitral',g:'valvulas',t:['Válvula mitral','Mitral valve'],p:['mit_ant','mit_post']},{id:'tricuspide',g:'valvulas',t:['Válvula tricúspide','Tricuspid valve'],p:['tri_ant','tri_inf','tri_sep']},{id:'aortica',g:'valvulas',t:['Válvula aórtica','Aortic valve'],camAis:EJE.ao,p:['va_ao_d','va_ao_i','va_ao_n']},{id:'pulmonar',g:'valvulas',t:['Válvula pulmonar','Pulmonary valve'],camAis:EJE.pu,p:['va_pu_a','va_pu_d','va_pu_i']}],
 aberturas:[
  {id:'frente',t:['Por delante','From the front'],n:[0,0,-1],c:[.1,.046],corta:CAM,quita:['n2131','v_marg_i','n2122','n2124','n2128','n2125','n2130','v_menor','v_marg_d','v_ant'],cam:[10,6]},
- {id:'cuatro',t:['Cuatro cámaras','Four chambers'],n:[-.18,-.88,-.43],c:[1.31,1.1465],corta:CAM,quita:[...GV,...COR,...SEMI,...VP.filter(i=>i==='n2106'||i==='n2720')],cam:[12,56]},
- {id:'base',t:['Cuatro válvulas','Four valves'],corta:[],quita:['n2072','n2077',...GV,...VP,'n2614','n2123',...VEN.filter(i=>!/n2128|n2130|v_ant|n2131|v_marg/.test(i))],cam:[-140,48],marco:[...VALV,...SEMI],hol:1.5}],
+ {id:'cuatro',t:['Cuatro cámaras','Four chambers'],n:[-.18,-.88,-.43],c:[1.31,1.1465],corta:CAM,quita:[...GV,...COR.filter(i=>i!=='n2132'),...SEMI,...VP.filter(i=>i==='n2106'||i==='n2720')],cam:[12,56]},
+ {id:'base',t:['Cuatro válvulas','Four valves'],corta:[],quita:['n2072','n2077',...GV,...VP,'n2614','n2123',...VEN.filter(i=>!/n2128|n2130|v_ant|n2131|v_marg/.test(i))],cam:[-140,48],marco:[...VALV,...SEMI],hol:1.5,conj:1}],
 funciona:[
  {id:'ciclo',t:['Ciclo','Cycle'],dur:26,nota:['Tiempos esquemáticos.','Schematic timing.'],
   entra(D){prepLatido(D);sangre(D);FZ.ab=null;D.fuerza=todo(COND,0);},

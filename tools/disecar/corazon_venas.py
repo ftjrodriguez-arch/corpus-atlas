@@ -40,17 +40,27 @@ def apoya(C,r,E,solo=True,h=.55,it=7,fijo=None):
         C=C+m
         if k<it-2: C=np.concatenate([C[:1],.5*C[1:-1]+.25*(C[2:]+C[:-2]),C[-1:]])
     return C,a0,E(C)[0]
-def vena(C,r,M=14,punta=(False,True)):
+def vena(C,r,M=14,punta=(False,True),fin=None):
     """tubo macizo con extremos redondeados; punta: se afina en ese extremo"""
     n=len(C);r=r.copy();s=np.linspace(0,1,n)
     if punta[1]: r*=1-.5*ss(.6,1,s)
     if punta[0]: r*=1-.5*ss(.4,0,s) if False else 1-.5*(1-ss(0,.4,s))
-    C=gf(C,.8,axis=0,mode='nearest');T,U,W=marcos(C);an=np.arange(M)*2*np.pi/M;q=np.cos(an)[None,:,None]*U[:,None]+np.sin(an)[None,:,None]*W[:,None];R=[]
+    e0,e1=C[0].copy(),C[-1].copy();C=gf(C,.8,axis=0,mode='nearest');C[0],C[-1]=e0,e1;T,U,W=marcos(C);an=np.arange(M)*2*np.pi/M;q=np.cos(an)[None,:,None]*U[:,None]+np.sin(an)[None,:,None]*W[:,None];R=[]
     for f in (80,55,28): f=np.radians(f);R.append(C[0]-T[0]*r[0]*np.sin(f)+q[0]*r[0]*np.cos(f))
     R+=list(C[:,None]+q*r[:,None,None])
     for f in (28,55,80): f=np.radians(f);R.append(C[-1]+T[-1]*r[-1]*np.sin(f)+q[-1]*r[-1]*np.cos(f))
     R=np.array(R);N=len(R);P=np.concatenate([R.reshape(-1,3),C[:1]-T[0]*r[0],C[-1:]+T[-1]*r[-1]]);k=N*M;j=np.arange(M);z=(j+1)%M;I=np.concatenate([lados(N,M),np.stack([np.full(M,k),z,j],1),np.stack([np.full(M,k+1),(N-1)*M+j,(N-1)*M+z],1)]);return P,(I if vol(P,I)>0 else I[:,::-1])
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
+def arco_(C): return np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))])
+def boca(q,G):
+    """el seno del HRA acaba a 3 mm de la aurícula derecha: se prolonga por la pared, de unos 5 mm, hasta su cara interior (Gray: el seno termina en la aurícula derecha)"""
+    C,r=q;P,I=G('n2072');c=max(comps(P,I),key=len);t=trimesh.Trimesh(P,c,process=False);s=np.sign(vol(P,c));e=C[-1];a,_,f=trimesh.proximity.closest_point(t,e[None]);n=t.face_normals[f[0]]*s;d=nr(nr(a[0]-e)-n);h,_,fi=t.ray.intersects_location([a[0]+d*2e-4],[d]);o=np.argsort(np.linalg.norm(h-a[0],axis=1))[0];g=np.linalg.norm(h[o]-a[0]);m=t.face_normals[fi[o]];m=m*np.sign(m@d);b=a[0]+d*(g+.0006);print('   boca del seno: pared mm',round(g*1e3,1),'orificio',np.round(b*1e3,1))
+    C=np.concatenate([C[:-1],[a[0],.5*(a[0]+b),b]]);r=np.concatenate([r[:-1],r[-4:-1]])
+    # lo que sobresaldría dentro de la aurícula, para recortarlo: la boca queda a ras de la pared
+    u=nr(np.cross(m,[0,1,.3]));w=np.cross(m,u);Q=np.array([h[o]+m*z+u*x*.012+w*y*.012 for z in (.0002,.012) for x,y in ((-1,-1),(1,-1),(1,1),(-1,1))]);T=np.array([[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]]);return C,r,(Q,T if vol(Q,T)>0 else T[:,::-1])
+def hasta(q,p,E,n=9):
+    """prolonga una vena por la superficie hasta p"""
+    C,r=q;x=np.linspace(0,1,n+1)[1:-1,None];T=nr(C[-1]-C[-4]);L=np.linalg.norm(p-C[-1]);X=C[-1]*(1-x)+p*x+T*L*.25*np.sin(np.pi*x);D=np.concatenate([C,X]);return D,np.concatenate([r,np.full(len(X),np.median(r[-5:]))])
 def venas(G,pon):
     mm=lambda *p:np.array(p)*1e-3;V={}
     P,I=G('n2132');cs=sorted(comps(P,I),key=lambda c:-len(c));A=(P,cs[0]);B=(P,cs[1]);P,I=G('n2130');c3=sorted(comps(P,I),key=lambda c:-len(c));M=[(P,c) for c in c3]
@@ -69,7 +79,7 @@ def venas(G,pon):
     def fin(id,q,solo=True,h=.55,pega=None,punta=(True,False),part=None):
         C,r=q;C,a,b=apoya(C,r,E,solo,h)
         if pega is not None:   # el extremo final entra en la vena que la recibe
-            D=pega;k=np.argmin(np.linalg.norm(D-C[-1],axis=1));C=np.concatenate([C,[.5*(C[-1]+D[k]),D[k]]]);r=np.concatenate([r,r[-1:],r[-1:]]);C,r=junta((C,r))
+            D=pega;k=np.argmin(np.linalg.norm(D-C[-1],axis=1));C=np.concatenate([C,[.5*(C[-1]+D[k]),D[k]]]);r=np.concatenate([r,r[-1:],r[-1:]]);q_=C[-1];C,r=junta((C,r));C[-3:]=[C[-3]*.6+(.4*C[-3]+.0*q_),.5*C[-3]+.5*q_,q_]
         inf.setdefault(id,[]).append((a,b,r));V.setdefault(id,[]).append(vena(C,r,punta=punta));return C
     # el seno sigue a la cardíaca mayor sin escalón: empieza con su calibre y se ensancha poco a poco
     q=np.linspace(0,1,len(seno[0]));rj=np.median(may[1][-4:]);rs=np.median(seno[1][len(q)//3:]);seno=(seno[0],rj+(rs-rj)*ss(0,.45,q))
@@ -85,15 +95,20 @@ def venas(G,pon):
         C=C+gf(((g_*(1-ce)[:,None]+fu*ce[:,None])*f_[:,None]),1.5,axis=0,mode='nearest')
     print('     vueltas',_)
     b0=E(C)[0];kj=np.argmin(np.linalg.norm(C-J,axis=1));print('     unión mayor–seno: hondura mm',np.round(b0[kj-6:kj+8]*1e3,1),'radio',np.round(r[kj-6:kj+8]*1e3,1))
-    S=C[kj:];GM=C[:kj+1];V['n2132']=[vena(S,r[kj:],punta=(False,False))];V['n2128']=[vena(GM,r[:kj+1],punta=(True,False))];inf['n2132']=[(a0[kj:],b0[kj:],r[kj:])];inf['n2128']=[(a0[:kj],b0[:kj],r[:kj])]
-    ME=fin('n2130',junta(u(media,(bajo[0][::-1],np.minimum(bajo[1][::-1],.0032)))),pega=S[-3:]);fin('v_menor',men,pega=ME[-6:]);MN=V and men[0]
+    S,rs_,tb=boca((C[kj:],r[kj:]),G);pon('F_boca',*tb);r=np.concatenate([r[:kj],rs_]);GM=C[:kj+1];V['n2132']=[vena(S,r[kj:],punta=(False,False))];z=arco_(S);k=np.where(z>z[-1]-.016)[0];d_=nr(S[-1]-S[-3])*.004;pon('L_seno',*vena(np.concatenate([S[k],S[-1:]+d_/2,S[-1:]+d_]),np.concatenate([np.maximum(r[kj:][k]-.0008,.001)*(1-.75*(1-ss(0,.35,np.linspace(0,1,len(k))))),[r[-1]-.0008]*2]),M=20,punta=(False,False)));pon('F_seno',*vena(np.concatenate([S[k],S[-1:]+d_/2,S[-1:]+d_]),np.concatenate([r[kj:][k],r[-1:],r[-1:]]),M=20,punta=(False,False)));V['n2128']=[vena(GM,r[:kj+1],punta=(True,False))];inf['n2132']=[(a0[kj:],b0[kj:],r[kj:])];inf['n2128']=[(a0[:kj],b0[:kj],r[:kj])]
+    ME=fin('n2130',junta(u(media,(bajo[0][::-1],np.minimum(bajo[1][::-1],.0032)))),pega=S[-9:-6]);MN=fin('v_menor',hasta(men,S[-5],E),pega=S[-5:-3])
     fin('v_marg_d',mde,pega=apoya(men[0],men[1],E)[0][:3]);fin('v_marg_i',(mi[0][::-1],mi[1][::-1]),pega=S[:4]);fin('v_aur_i',aur,pega=GM[-26:]);
     for q in (an2,ant1,ant3): fin('v_ant',q)
     main=None
     for q,(C,r) in pl:
         r=r*.95
         if q==0: main=fin('n2131',(C[::-1],r[::-1]),False,.5,pega=S)
-        else: o=fin('n2131',(C[::-1],r[::-1]),False,.5,pega=main if q in(1,2,3,4,7) else None) ;main=np.concatenate([main,o])
-    for id,l in V.items(): pon(id,*une(*l));x=inf[id];print('     profundidad del centro mm (− dentro): antes',[round(a.min()*1e3,1) for a,_,_ in x],'después',[round((b).min()*1e3,1) for _,b,_ in x],'radio',[round(np.median(r)*1e3,1) for _,_,r in x])
+        elif q==6: continue   # trozo suelto de 5 mm, sin conexión con el resto
+        else: o=fin('n2131',(C[::-1],r[::-1]),False,.5,pega=main);main=np.concatenate([main,o])
+    for id,l in V.items():
+        if id in ('n2131','v_ant','n2130','v_menor'):  # tramos que Blender une en una sola pieza
+            for q,m in enumerate(l): pon('T_%s_%d'%(id,q),*m)
+        else: pon(id,*une(*l))
+        x=inf[id];print('     profundidad del centro mm (− dentro): antes',[round(a.min()*1e3,1) for a,_,_ in x],'después',[round((b).min()*1e3,1) for _,b,_ in x],'radio',[round(np.median(r)*1e3,1) for _,_,r in x])
     # la vena marginal acompaña a la rama marginal de la coronaria derecha: ¿cuál de las dos candidatas?
     P,I=G('n2122');mg=cKDTree(P[np.unique(sorted(comps(P,I),key=lambda c:-len(c))[1])]);print('   distancia media a la arteria marginal derecha mm: rama de n2132',round(mg.query(mde[0])[0].mean()*1e3,1),'· rama de n2130',round(mg.query(an2[0])[0].mean()*1e3,1))
