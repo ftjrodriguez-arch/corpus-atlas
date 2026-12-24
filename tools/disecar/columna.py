@@ -29,10 +29,10 @@ ESC={
   saco=dict(y=(.9262,1.0635),ax=7.6,az=5.6,punta=.95)),
  # cervical: C5-C7 enteras. El eje es el centro del conducto medido en el plano medio; las raíces salen de la médula y pasan por detrás de la arteria vertebral
  'cer':dict(h=.0005,caja=([-.040,1.4335,-.083],[.080,.0625,.090]),vert=[('C5','n45'),('C6','n43'),('C7','n46')],disc=[('C5C6','n1017'),('C6C7','n1018')],
-  corta={},parte=None,ycor=(1.4425,1.488),wlla=7.5,wllp=(3.5,5.5),supra=('C5','C6','C7'),amax=8,caps=2.3,xcap=.0085,inter=.0003,yam=(.017,.013),kn=.72,sube=.006,abre=.0016,
-  eje=[[1.434,-.0372],[1.444,-.0340],[1.450,-.0325],[1.456,-.0300],[1.462,-.0272],[1.468,-.0254],[1.474,-.0247],[1.480,-.0236],[1.486,-.0225],[1.492,-.0215],[1.5,-.0205]],
+  corta={},parte=None,ycor=(1.4465,1.4835),wlla=7.5,wllp=(3.5,5.5),supra=('C5','C6','C7'),amax=8,caps=2.3,xcap=.0085,inter=.0003,yam=(.017,.013),kn=.72,sube=.006,abre=.0016,nace=.66,borde=1,vaina=11,
+  eje=[[1.434,-.0355],[1.444,-.0322],[1.450,-.0302],[1.456,-.0280],[1.462,-.0264],[1.468,-.0254],[1.474,-.0247],[1.480,-.0236],[1.486,-.0225],[1.492,-.0215],[1.5,-.0205]],
   raices={'C6':dict(p=[(7.6,1475.2,-24),(10.8,1474.2,-22),(15.5,1473.2,-20.3),(20,1471.2,-20),(25,1467,-18.5),(30,1462,-14)],g=2),
-          'C7':dict(p=[(7.6,1461.4,-28),(10.8,1460.6,-26.6),(15.5,1459.6,-25),(20,1457.2,-24.4),(25,1453,-22.5),(30,1447.5,-18)],g=2)},
+          'C7':dict(p=[(7.6,1461.4,-27),(10.8,1460.6,-26.2),(15.5,1459.6,-25),(20,1457.2,-24.4),(25,1453,-22.5),(30,1447.5,-18)],g=2)},
   corteza=.7,des=1.0,arteria=('n2338',1.4395,1.4885),medula=(6.3,3.7,1.4385,1.491),
   saco=dict(y=(1.4405,1.4892),ax=8.6,az=5.6,punta=1.4406)),
 }
@@ -130,13 +130,29 @@ def escena(k,A):
         F=E.F[d]
         for _ in range(3):
             a=E.rayo(-F,q+0*u,f,.03);b=E.rayo(-F,q+0*u,-f,.03);t=E.rayo(-F,q,u,.02);m=E.rayo(-F,q,-u,.02);q=q+f*(a-b)/2+u*(t-m)/2
+        if c.get('borde'):
+            # el eje del disco sigue el hueco real entre los dos cuerpos (recta por el punto medio del hueco, de delante a atrás): en C6-C7 el disco del atlas va menos inclinado que el hueco
+            a_,b_=E.F[E.V[j]],E.F[E.V[j+1]];wv=np.arange(-.007,.007,.0001)
+            for _ in range(3):
+                sv=np.linspace(-.0088,.0062,16);W=q+f*sv[:,None,None]+u*wv[None,:,None];A_,B_=E.val(a_,W)<0,E.val(b_,W)<0;ok=A_.any(1)&B_.any(1);wa=wv[A_.argmax(1)];wb=wv[len(wv)-1-B_[:,::-1].argmax(1)];ok&=wa>wb;k1,k0=np.polyfit(sv[ok],((wa+wb)/2)[ok],1);q=q+u*k0;f=f+u*k1;f/=np.linalg.norm(f);u=np.cross(f,[1.,0,0]);u*=np.sign(u[1])
+            print(d,'hueco: columnas',ok.sum(),'giro final',round(float(k1),4),'alto mm',((wa-wb)[ok]*1e3).round(1))
         th=np.arange(NT)/NT*2*np.pi;dr=np.cos(th)[:,None]*np.array([1.,0,0])+np.sin(th)[:,None]*f  # θ=90° delante
         Rr=E.rayo(-F,np.repeat(q[None],NT,0)[:,None,:]*1.0,[0,0,0],.0003)[:,0]*0
         Rr=np.array([E.rayo(-F,q,x,.045) for x in dr]);Rr=nd.gaussian_filter1d(Rr,1,mode='wrap');Rr=(Rr+Rr[(NT//2-np.arange(NT))%NT])/2
+        if c.get('borde'):
+            # el disco cervical del atlas se queda corto por detrás (hasta 3,8 mm en C6-C7): se lleva hasta el reborde de las dos vértebras
+            a_,b_=E.F[E.V[j]],E.F[E.V[j+1]];rr=np.arange(.004,.016,.0002);W=q+dr[:,None]*rr[None,:,None];ex=[]
+            for B_,w_ in ((a_,u),(b_,-u)): v_=E.val(B_,W+w_*.0042)<0;ex.append(rr[len(rr)-1-v_[:,::-1].argmax(1)]*v_.any(1))
+            Rb=np.minimum(*ex)-.0003;pe=np.clip((-np.sin(th)-.35)/.3,0,1);nu_=Rr+pe*np.clip(Rb-Rr,0,.005);nu_=nd.gaussian_filter1d(nu_,1.2,mode='wrap');nu_=(nu_+nu_[(NT//2-np.arange(NT))%NT])/2;print(d,'borde de atrás mm',(Rr[3*NT//4]*1e3).round(2),'->',(nu_[3*NT//4]*1e3).round(2));Rr=nu_
         rs=[0,.25,.5,.7,.85,.96];T=[];B=[];des=c['des']*mm
         for r in rs:
             # el centro del disco va algo atrás (des), igual que en columna.js; las caras no pasan del hueso
             X=q+dr*(Rr*r)[:,None]-f*des*(1-r);hu=[E.rayo(E.H,X,w_,.02,.0001)-.00012 for w_ in (u,-u)];T.append(np.fmin(E.rayo(-F,X,u,.02),hu[0]));B.append(np.fmin(E.rayo(-F,X,-u,.02),hu[1]))
+            if c.get('borde'):
+                # altura con signo: si el plano medio del disco pasa por dentro de un cuerpo (el hueco se inclina por detrás), esa cara queda al otro lado
+                for M,h_,B_,w_ in ((T,hu[0],a_,u),(B,hu[1],b_,-u)):
+                    en=E.val(B_,X)<.00012;sa=-E.rayo(-B_,X,-w_,.006,.0001)-.0002;h_=np.where(en,sa,h_);M[-1]=np.where(np.abs(np.nan_to_num(h_,nan=1))<.0036,h_,M[-2] if len(M)>1 else M[-1])
+                continue
             # en el reborde el disco de partida está redondeado y su cara se aleja del hueso (6 mm detrás en L5-S1): el anillo llega hasta él, sin escalón
             if r==rs[-1]:
                 for M,h_ in ((T,hu[0]),(B,hu[1])):M[-1]=np.fmax(M[-1],np.fmin(h_,M[-2]-1.0*mm))
@@ -221,13 +237,13 @@ def fusiona(cad,h,k,resta=None,caja=None):
             m=max(a[3],b[3])+.002;i=np.maximum(0,((np.minimum(a[:3],b[:3])-m-lo)/h).astype(int));j=np.minimum(n,((np.maximum(a[:3],b[:3])+m-lo)/h).astype(int)+2);X=np.stack(np.meshgrid(*[lo[c]+h*np.arange(i[c],j[c]) for c in range(3)],indexing='ij'),-1);s_=tuple(slice(x,y) for x,y in zip(i,j));G[s_]=np.minimum(G[s_],capsulas(X,np.array([a,b])))
         F=G if F is None else np.where(np.minimum(F,G)<.003,une(F,G,k),np.minimum(F,G))
     return F,lo,n
-def nervios(D,E):
+def nervios(D,E,cordon=None):
     """raíz (dos raicillas que se juntan en el ganglio y siguen como nervio) y ganglio, cada uno macizo y sin partes montadas. Mismo recorrido que «nervios» de columna.js"""
     e=np.array(D['eje']);sc=D['saco'];ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));h=.0003
     def ez(y): w=3.5-np.abs(np.arange(-3,4));return float((np.interp(y+np.arange(-3,4)*.003,e[:,0],e[:,1])*w).sum()/w.sum())
     R={}
     for n,q in D['raices'].items():
-        p=np.array(q['p'])/1000;NA=9;kn=D.get('kn',1);a,b=p[0],p[2];T=(b-a)/np.linalg.norm(b-a);Y=min(a[1]+D.get('sube',.016),sc['y'][1]-.0004);c0=np.array([a[0]*.86,Y,ez(Y)]);c1=a-T*(Y-a[1])*.5;t=(np.arange(NA)/NA)[:,None];C=np.concatenate([c0*(1-t)**2+2*c1*(1-t)*t+a*t*t,p]);g=q['g']+NA;cad=[]
+        p=np.array(q['p'])/1000;NA=9;kn=D.get('kn',1);a,b=p[0],p[2];T=(b-a)/np.linalg.norm(b-a);Y=min(a[1]+D.get('sube',.016),sc['y'][1]-.0004);c0=np.array([a[0]*D.get('nace',.86),Y,ez(Y)]);c1=a-T*(Y-a[1])*.5;t=(np.arange(NA)/NA)[:,None];C=np.concatenate([c0*(1-t)**2+2*c1*(1-t)*t+a*t*t,p]);g=q['g']+NA;cad=[]
         for w in (1,-1):
             L=[]
             for k in range(g+4):
@@ -235,6 +251,7 @@ def nervios(D,E):
             cad.append(np.array(L))
         cad.append(np.array([[*c,(.0019+(.0002)*min(1,k/4))*kn] for k,c in enumerate(C[g+2:])]));gg=np.array([[C[k][0],C[k][1],C[k][2]-.0002,.0028*kn*np.sqrt(max(.03,1-((k-g)/4)**2*.94))] for k in range(g-4,g+5)])
         F,lo,m=fusiona(cad,h,.0005);G,_,_=fusiona([gg],h,.0005,caja=(lo,m));G=nd.gaussian_filter(G,.8);g_=np.stack(np.meshgrid(*[lo[c]+h*np.arange(m[c]) for c in range(3)],indexing='ij'),-1);hu=.00015-E.val(E.H,g_);F=np.maximum(np.maximum(nd.gaussian_filter(F,.7),-(G+.0003)),hu);G=np.maximum(G,hu)
+        if cordon is not None: F=np.maximum(F,.00012-E.val(cordon,g_))  # la raíz nace en la cara de la médula, no dentro
         for nm,W,ob in (('raiz_',F,5200),('gan_',G,1100)): P,I=redes(W,lo,h);P=alisa(P,I,6);P,I=mayor(P,I,.02);P,I=simple(P,I,ob);R[nm+n]=(P,I,normales(P,I));print(nm+n,len(P),len(I))
     return R
 def guarda(R,b):
@@ -274,7 +291,7 @@ if __name__=='__main__':
             if 'medula' in c:
                 # médula: sección elíptica (ancha de lado a lado) con el surco medio anterior; medidas esquemáticas
                 ax_,az_,y0,y1=c['medula'];X=E.X;y_=E.o[1]+np.arange(E.n[1])*E.h;ez=nd.gaussian_filter1d(E.eje(y_),.004/E.h,mode='nearest')[None,:,None];zz=X[...,2]-ez;B=(np.hypot(X[...,0]/(ax_*mm),zz/(az_*mm))-1)*min(ax_,az_)*mm+.0009*np.exp(-(X[...,0]/.0007)**2)*(zz>0);B=np.maximum(np.maximum(B,y0-X[...,1]),X[...,1]-y1)
-                P,I=redes(nd.gaussian_filter(B.astype(np.float32),.8),E.o,E.h);P=alisa(P,I,8);P,I=mayor(P,I);P,I=simple(P,I,5000);T[f'{k}_medula']=(P,I,normales(P,I))
+                E.cordon=nd.gaussian_filter(B.astype(np.float32),.8);P,I=redes(E.cordon,E.o,E.h);P=alisa(P,I,8);P,I=mayor(P,I);P,I=simple(P,I,5000);T[f'{k}_medula']=(P,I,normales(P,I))
             G=[np.gradient(E.U,E.h,axis=a) for a in range(3)];r={}
             for n,q in c['raices'].items():
                 p=np.array(q['p'])*mm;L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];from_=np.linspace(0,L[-1],41)
@@ -285,13 +302,13 @@ if __name__=='__main__':
                     if 'libre' in q: f[X[:,1]<q['libre']*mm]=0
                     Y=X+.5*f;Y[1:-1]+=.3*((Y[:-2]+Y[2:])/2-Y[1:-1]);Y[0]=X[0];Y[-1]=X[-1];X=Y
                 d=E.val(E.U,X)-rad;print(n,'holgura mín mm',(d.min()*1000).round(2),'en',X[d.argmin()].round(4),'ganglio',X[gi].round(4));r[n]=dict(p=np.round(X*1000,2).tolist(),r=np.round(rad*1000,2).tolist(),g=gi)
-            D[k]['raices']=r;[D[k].__setitem__(q,c[q]) for q in ('kn','sube','abre') if q in c];D[k]['saco']=c['saco'];D[k].pop('canal',None)
+            D[k]['raices']=r;[D[k].__setitem__(q,c[q]) for q in ('kn','sube','abre','nace') if q in c];D[k]['saco']=c['saco'];D[k].pop('canal',None)
             # saco dural con la vaina de cada raíz hasta el ganglio, en una sola superficie
             sc=c['saco'];X=E.X;Y=X[...,1];kk=np.sqrt(np.clip((Y-sc['y'][0])/(sc['punta']-sc['y'][0]),.004,1));y1=E.o[1]+np.arange(E.n[1])*E.h;ez=nd.gaussian_filter1d(E.eje(y1),.004/E.h,mode='nearest')[None,:,None]
             a_,b_=sc['ax']*mm*kk,sc['az']*mm*kk;q=np.hypot(X[...,0]/a_,(X[...,2]-ez)/b_);S=((q-1)*np.minimum(a_,b_)).astype(np.float32);Xa=X.copy();Xa[...,0]=np.abs(Xa[...,0])
             for n,z in r.items():
-                g=z['g']-2;q=np.c_[np.array(z['p'])[:g+1],np.array(z['r'])[:g+1]+np.linspace(1.1,.35,g+1)*c.get('kn',1)]*mm;S=une(S,capsulas(Xa,q[::3] if (g%3)==0 else np.r_[q[::3],q[-1:]]),.0028)
+                g=z['g']-c.get('vaina',2);q=np.c_[np.array(z['p'])[:g+1],np.array(z['r'])[:g+1]+np.linspace(1.1,.35,g+1)*c.get('kn',1)]*mm;S=une(S,capsulas(Xa,q[::3] if (g%3)==0 else np.r_[q[::3],q[-1:]]),.0028)
             S=np.maximum(S,-(E.H-.0002));S=np.maximum(S,Y-sc['y'][1]);S=np.maximum(S,sc['y'][0]-Y)
             P,I=redes(nd.gaussian_filter(S,.9),E.o,E.h);P=alisa(P,I,8);P,I=mayor(P,I);P,I=simple(P,I,9000);T[f'{k}_saco']=(P,I,normales(P,I))
-            for n,m in nervios(D[k],E).items(): T[f'{k}_{n}']=m
+            for n,m in nervios(D[k],E,getattr(E,'cordon',None)).items(): T[f'{k}_{n}']=m
         guarda(T,f'{t}/columna');json.dump(D,open(sal,'w'),separators=(',',':'),allow_nan=False);print(os.path.getsize(sal),'bytes de datos')
