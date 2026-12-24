@@ -106,8 +106,8 @@ HN('ventromedial','Núcleo ventromedial','Ventromedial nucleus','#4169b8',[.016,
 HN('arqueado','Núcleo arqueado (infundibular)','Arcuate (infundibular) nucleus','#8a63b8',[.008,-.05,.02]);
 HN('posterior','Núcleo posterior del hipotálamo','Posterior hypothalamic nucleus','#cf5a4e',[.01,.006,-.02]);
 LR('hip_lateral','hnuc','f','Área hipotalámica lateral','Lateral hypothalamic area','cerebro',NUC('#c99a62'),[.03,-.006,.008],{...S,cam:[-75,0]});
-HN('mamilar_medial','Núcleo mamilar medial','Medial mammillary nucleus','#b3414e',[.012,-.034,-.02]);
-HN('mamilar_lateral','Núcleo mamilar lateral','Lateral mammillary nucleus','#dd8a80',[.03,-.034,-.02],{fina:1,cam:[-75,0]});
+HN('mamilar_medial','Núcleo mamilar medial','Medial mammillary nucleus','#b3414e',[.012,-.034,-.02],{busca:'cuerpo mamilar mammillary body tuberculo mamilar'});
+HN('mamilar_lateral','Núcleo mamilar lateral','Lateral mammillary nucleus','#dd8a80',[.03,-.034,-.02],{fina:1,cam:[-75,0],busca:'cuerpo mamilar mammillary body tuberculo mamilar'});
 /* ── ventrículos ── */
 LR('ventriculo_lat','ventriculos','m','Ventrículo lateral','Lateral ventricle','organo',AGUA,[.01,.05,-.012],{...S,cam:[-60,20]});
 UN('ventriculo_3','ventriculos','Tercer ventrículo','Third ventricle','organo',AGUA,[0,.0,.024],{...S,exCam:[80,5]});
@@ -274,7 +274,7 @@ prepara(D){const m=D.m,col=(g,f)=>{const n=g.attributes.position.count,c=new Flo
  {const [r,v]=parte(m.g_fro_orb_d,(x,y,z)=>(x/.0095)**2+((z-.0305)/.0085)**2-1+.10*Math.sin(x*900+z*500));m.g_fro_orb_d=r;m.g_fro_orb_ventana_d=v;}
  for(const p of piezas)for(const n of p.m)if(!m[n]&&n.endsWith('_i')&&m[n.slice(0,-1)+'d'])m[n]=D.espejo(m[n.slice(0,-1)+'d']);},
 monta(D){D.sinNombre=p=>{const a=D.E.ab,q=!D.E.aisl&&(LAM.med?NOMB.medial:a&&!D.E.corte&&D.E.sep<.3&&NOMB[a.id]),l=q&&(TEL?q.t:q.e);return !!l&&!l.includes(LAM.med==='i'?p.id.replace(/_i$/,'_d'):p.id);};
- /* al mover el corte, la profundidad se mide con todas las piezas puestas */{const c=document.querySelector('#cor'),f=()=>{if(D.fuerza&&(D.fuerza===MF.d||D.fuerza===MF.i))D.fuerza=null;};for(const t of ['input','click']){c.addEventListener(t,f,true);c.addEventListener(t,()=>D.E.corte&&LAM.m&&medio(D));}}
+ /* al mover el corte, la profundidad se mide con todas las piezas puestas */{const c=document.querySelector('#cor'),f=()=>{if(D.fuerza&&(D.fuerza===MF.d||D.fuerza===MF.i))D.fuerza=null;};for(const t of ['input','click']){c.addEventListener(t,f,true);/* después de que el panel haya respondido */document.body.addEventListener(t,()=>D.E.corte&&LAM.m&&medio(D));}}
 D.extra=[];lamina(D);
  /* el despiece se lee de frente: al soltar «Separar», la cámara gira una vez */
  {const s=document.querySelector('#rSep');let g=0;s.addEventListener('change',()=>{if(D.E.ab||D.E.modo)return;if(D.E.sep>.3&&!g){g=1;D.vista(0,14);}else if(D.E.sep<.05&&g){g=0;D.vista(-62,14);}});}
