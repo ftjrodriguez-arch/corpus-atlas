@@ -17,4 +17,7 @@
 
 Lo que se cierra o se mueve de sitio (valvas, cuerdas) lleva su segunda posición en el atributo `_b` del GLB. Para rehacer el corazón: órdenes en la cabecera de `tools/disecar/corazon.py`.
 
+## Neurona y sinapsis
+`sinapsis.js` tiene varias escenas (`variantes`; se abre una con `?v=<id>`). Las mallas salen de `tools/disecar/sinapsis.py` (campos de distancia y Blender; orden en su cabecera, con el nombre de una escena se rehace solo esa). Las piezas repetidas van una vez en el GLB y su lista de sitios en `modelos/sinapsis_rep.json`. Fichas: `tools/disecar/fichas_sinapsis.json` y `mapa_sinapsis.json`.
+
 Con `?qa` el lienzo se puede copiar (para hacer miniaturas). Desde la consola: `DIS.abre('id')`, `DIS.separa(0–1)`, `DIS.vista(giro, altura)`, `DIS.elige(['id'])`, `DIS.fun(n)`.
