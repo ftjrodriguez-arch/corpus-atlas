@@ -51,9 +51,10 @@ L_sd=tubo_reg('n2136',mm(-14.8,1412.6,16.2),[(mm(-3,1404,14),.0031),(mm(-9,1409.
 L_ci=tubo_reg('n2138',mm(16.6,1395.8,3.3),[(mm(20.5,1372,4.),.0048),(mm(19,1384,3.8),.0042)],hasta=mm(18.5,1436,4))
 L_si=tubo_reg('n2139',mm(23.1,1389,-5.3),[(mm(24.5,1370,-9),.0048),(mm(24.3,1380,-7.5),.0043)],hasta=mm(52,1421,0))
 arco_=tapa(*G('n2137'));na=normales(*arco_)
+n_=len(L_as['r']);L_as['r']=L_as['r']-.0006*np.clip((np.arange(n_)-(n_-13))/12,0,1)[:,None]  # se afina hacia el arco: sin escalón en la unión
 for k,L in dict(as_=L_as,to=L_to,bc=L_bc,cd=L_cd,sd=L_sd,ci=L_ci,si=L_si).items():
     t=t_ao if k in('as_','to') else .0011;e={'as_':(0,.002),'to':(.003,0)}.get(k,(0,0));pon('E_'+k,*macizo(L,0,e));e={'as_':(.004,.001),'to':(.005,.004),'bc':(0,0),'cd':(0,.004),'sd':(0,.004),'ci':(0,.004),'si':(0,.004)}[k];pon('L_'+k,*macizo(L,-t,e))
-pon('E_ar',*arco_);pon('L_ar',arco_[0]-na*.0014,arco_[1])
+pon('E_union',*macizo(recorta(L_as,.8,1),0.,(0,.004)));pon('E_ar',*arco_);pon('L_ar',arco_[0]-na*.0014,arco_[1])
 # por dónde se separa cada rama: un tubo más ancho que empieza en el corte
 def funda(id,L,p,dr=.0016,crece=0,ext=.006):
     f=frac(L,p);Q=recorta(L,f,1);Q['r']=Q['r']+crece*np.linspace(0,1,len(Q['r']))[:,None]
@@ -72,6 +73,8 @@ for k,L,t in(('tp',L_tp,.0011),('pi',L_pi,.0011),('pd',L_pd,.0011)): pon('E_'+k,
 funda('pi',L_pi,mm(35.5,1346.5,-6.5),.003);funda('pd',L_pd,mm(9.8,1341,1.4),.003)
 # ── venas grandes
 print('cavas')
+# bocas: último tramo de la luz en cada extremo libre, para que siga saliendo por él aunque la luz se recoja cerca de la pared
+for k,L,t,ini in (('as_',L_as,t_ao,1),('to',L_to,t_ao,0),('cd',L_cd,.0011,0),('sd',L_sd,.0011,0),('ci',L_ci,.0011,0),('si',L_si,.0011,0),('tp',L_tp,.0011,1),('pi',L_pi,.0011,0),('pd',L_pd,.0011,0)): pon('L_boca_'+k,*macizo(recorta(L,0,.12) if ini else recorta(L,.88,1),-t,(.004,0) if ini else (0,.004)))
 RA=G('n2072');pc=mm(-14.6,1262.7,21.8);L_ci_=tubo_reg('n2614',pc,[],n=50,M=48,hasta=mm(-10.5,1203,12.))
 # la boca de la cava se abre hasta el borde del orificio de la aurícula derecha
 r=L_ci_['r'];K=RA[0];ok=(K[:,1]<1.276)&(K[:,1]>1.247);K=K[ok];C0=L_ci_['C'][0];T0=-L_ci_['T'][0];an=np.arange(48)*2*np.pi/48;d0=L_ci_['d'][0];bo=np.zeros((48,3))
@@ -91,12 +94,9 @@ for i in range(nz):
 def pared(Ro,Ri):
     X=np.array(list(Ro)+list(Ri[::-1]));N,M=X.shape[:2];I=lados(N,M);j=np.arange(M);q=(j+1)%M;e=(N-1)*M;I=np.concatenate([I,np.stack([e+j,e+q,q],1),np.stack([e+j,q,j],1)]);P=X.reshape(-1,3);return P,(I if vol(P,I)>0 else I[:,::-1])
 pon('n2614',*pared(Ro,Ri))
-L=loft(G('n2499'),[mm(-17.2,1375.5,17.2),mm(-19,1388,17.5),mm(-23.5,1400,16.5),mm(-25.5,1409.5,15.5)],26,M=48,rmax=.0165,sl=1.8,sa=1.6);L['r']=np.minimum(L['r'],gf(np.median(L['r'],1),2)[:,None]*1.35);pon('n2499',*tubo(L,.0009))
+L=loft(G('n2499'),[mm(-17.2,1375.5,17.2),mm(-19,1388,17.5),mm(-23.5,1400,16.5),mm(-25.5,1409.5,15.5)],26,M=48,rmax=.0165,sl=1.8,sa=1.6);L['r']=np.minimum(L['r'],gf(np.median(L['r'],1),2)[:,None]*1.35);L['r'][:7]*=np.linspace(.78,1,7)[:,None];pon('n2499',*tubo(L,.0009))
 L=loft(G('n2502'),[mm(-9.5,1371.5,16),mm(-3.5,1377,17.5),mm(3,1385,20.5),mm(13,1396,23),mm(20,1404,23),mm(26.2,1411,22.5)],34,M=48,rmax=.0145,sl=2,sa=1.8);L['r']=np.minimum(L['r'],gf(np.median(L['r'],1),2)[:,None]*1.35);pon('n2502',*tubo(L,.0009))
 # ── venas del corazón
 print('venas');from corazon_venas import venas
 venas(G,pon)
-# ── trabéculas que cruzan del ventrículo derecho al tabique: se quedan enteras con el tabique
-print('trabéculas');from corazon_voxel import finas
-P9,I9=G('n2079');k9=sorted(comps(P9,I9),key=lambda c:-abs(vol(P9,c)));pon('F_tr',*finas(G('n2076'),(P9,k9[1]),[G('n2076'),(P9,k9[0]),(P9,k9[1])]))
 import pickle;pickle.dump(dict(S=S,AV=AV,L=dict(as_=L_as,tp=L_tp)),open(SAL+'.pkl','wb'));np.savez(SAL+'.npz',**{k+'|'+q:v for k,m in S.items() for q,v in m.items()})

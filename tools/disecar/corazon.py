@@ -75,21 +75,22 @@ P,I=suelda(C['n2079']['POSITION'],C['n2079']['I']);cs=sorted(comps(P,I),key=lamb
 if vol(P,SP)<0: SP=SP[:,::-1]
 N=np.zeros_like(P);f=np.cross(P[SP[:,1]]-P[SP[:,0]],P[SP[:,2]]-P[SP[:,0]])
 for q in range(3): np.add.at(N,SP[:,q],f)
-# la herramienta de corte (K) es el propio tabique ensanchado (1,2 mm por la izquierda; hasta 5 mm por la derecha, para que la capa de trabéculas se quede con él) y muy alisado.
+# la herramienta de corte (K) es el propio tabique ensanchado (0,9 mm) y muy alisado.
 # Todo el músculo se reparte con ese único cortador: lo de dentro es tabique y lo de fuera, pared libre. Al compartir la superficie de corte no queda rendija.
 no=nr(N);u_=np.unique(SP);w_=no[u_]*np.linalg.norm(N[u_],axis=1)[:,None];ej=np.linalg.eigh(w_.T@w_)[1][:,-1];ej=ej*np.sign(ej@(C['n2076']['POSITION'].mean(0)-C['n2079']['POSITION'].mean(0)))
-x_=np.clip((np.abs(no@ej)-.35)/.5,0,1);x_=x_*x_*(3-2*x_);hol=.0009+np.where(no@ej>0,.0042,0)*x_;print('eje del tabique',np.round(ej,3))
+print('eje del tabique',np.round(ej,3));hol=np.full(len(P),.0009)
 K=rehaz(malla('K',P+no*hol[:,None],SP),1.0,28,9000)
 P2,I2=suelda(C['n2076']['POSITION'],C['n2076']['I']);if_=vol(P,VI);VI=VI if if_>0 else VI[:,::-1];I2=I2 if vol(P2,I2)>0 else I2[:,::-1]
 izq=bool_(malla('izq',P,VI),malla('SP',P,SP),'UNION');der=malla('VD',P2,I2);todo=bool_(copia(izq),der,'UNION')
-# las trabéculas finas que pasan del tabique a la pared derecha se cortaban a medias y dejaban dientes: se quedan enteras con el tabique
-K=bool_(K,malla('tr',X['F_tr']['P'],X['F_tr']['I']),'UNION')
 sep=bool_(copia(todo),K,'INTERSECT');pon('tabique',*limpia(*saca(sep)))
 izq=bool_(izq,K,'DIFFERENCE');der=bool_(bool_(der,K,'DIFFERENCE'),izq,'DIFFERENCE');pon('n2079',*limpia(*saca(izq)));pon('n2076',*limpia(*saca(der)))
 # ── vasos
 Mx=lambda k:malla(k,X[k]['P'],X[k]['I'])
-def arbol(E,L,vox,su,caras): S_=rehaz(une([Mx(k) for k in E]),vox,su,caras);Lu=rehaz(une([Mx(k) for k in L]),vox,su,caras);return bool_(S_,Lu,'DIFFERENCE')
-W=arbol(['E_ar','E_as_','E_to','E_bc','E_cd','E_sd','E_ci','E_si'],['L_ar','L_as_','L_to','L_bc','L_cd','L_sd','L_ci','L_si'],.55,5,15000)
+def arbol(E,L,vox,su,caras):
+    """pared = exterior unido − luz unida. Donde la luz quedaba a menos de 0,8 mm de la cara exterior (o la rompía, en las uniones) se retira, salvo en las bocas"""
+    S_=rehaz(une([Mx(k) for k in E]),vox,su,caras);Lu=rehaz(une([Mx(k) for k in L]),vox,su,caras);H_=copia(S_);m=H_.modifiers.new('d','DISPLACE');m.strength=-.8;m.mid_level=0;aplica(H_);rehaz(H_,vox,2)
+    b=[k.replace('L_','L_boca_') for k in L if k.replace('L_','L_boca_') in X];return bool_(S_,bool_(Lu,une([H_]+[Mx(k) for k in b]),'INTERSECT'),'DIFFERENCE')
+W=arbol(['E_ar','E_union','E_as_','E_to','E_bc','E_cd','E_sd','E_ci','E_si'],['L_ar','L_as_','L_to','L_bc','L_cd','L_sd','L_ci','L_si'],.55,5,15000)
 arco=copia(W)
 for id,f in [('n2202','F_as_'),('n2145','F_to'),('n2134','F_bc'),('n2135','F_cd'),('n2136','F_sd'),('n2138','F_ci'),('n2139','F_si')]:
     F=Mx(f);o=bool_(copia(W),F,'INTERSECT')
