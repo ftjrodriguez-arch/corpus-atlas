@@ -1,0 +1,405 @@
+{
+ "piezas": [
+  {
+   "id": "g_fro_inf",
+   "es": "Giro frontal inferior",
+   "en": "Inferior frontal gyrus",
+   "la": "Gyrus frontalis inferior",
+   "que": {
+    "es": "Giro frontal más bajo de la cara lateral, justo encima del surco lateral.",
+    "en": "Lowest frontal gyrus on the lateral side, just above the lateral sulcus."
+   },
+   "funcion": {
+    "es": "Sus porciones opercular y triangular forman el área motora del habla (Broca), casi siempre en el hemisferio izquierdo.",
+    "en": "Its opercular and triangular parts form the motor speech area (Broca), almost always in the left hemisphere."
+   },
+   "rel": {
+    "es": "Su borde cubre la ínsula por delante.",
+    "en": "Its edge covers the front of the insula."
+   },
+   "clinica": {
+    "es": "Si se daña el dominante, cuesta formar frases (afasia motora). Lo irriga la cerebral media.",
+    "en": "Damage on the dominant side makes it hard to form sentences (motor aphasia). Supplied by the middle cerebral artery."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 325 (PDF 342); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)"
+  },
+  {
+   "id": "g_paracentral",
+   "es": "Lobulillo paracentral, parte anterior",
+   "en": "Paracentral lobule, anterior part",
+   "la": "Gyrus paracentralis anterior",
+   "que": {
+    "es": "Continuación del giro precentral en la cara medial. Es del lóbulo frontal.",
+    "en": "Continuation of the precentral gyrus on the medial side. It belongs to the frontal lobe."
+   },
+   "funcion": {
+    "es": "Corteza motora de la pierna y el pie del lado contrario.",
+    "en": "Motor cortex for the opposite leg and foot."
+   },
+   "rel": {
+    "es": "El surco central lo separa de la parte posterior, que es sensitiva.",
+    "en": "The central sulcus separates it from the posterior part, which is sensory."
+   },
+   "clinica": {
+    "es": "Lo irriga la cerebral anterior: si se ocluye, la debilidad es mayor en la pierna contraria.",
+    "en": "Supplied by the anterior cerebral artery: if it is blocked, weakness is greatest in the opposite leg."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 457 (PDF 474)",
+   "rev": 1
+  },
+  {
+   "id": "g_paracentral_post",
+   "es": "Lobulillo paracentral, parte posterior",
+   "en": "Paracentral lobule, posterior part",
+   "la": "Gyrus paracentralis posterior",
+   "que": {
+    "es": "Continuación del giro poscentral en la cara medial. Es del lóbulo parietal.",
+    "en": "Continuation of the postcentral gyrus on the medial side. It belongs to the parietal lobe."
+   },
+   "funcion": {
+    "es": "Corteza sensitiva de la pierna y el pie del lado contrario.",
+    "en": "Sensory cortex for the opposite leg and foot."
+   },
+   "rel": {
+    "es": "Está detrás del surco central y delante del precúneo.",
+    "en": "It lies behind the central sulcus and in front of the precuneus."
+   },
+   "clinica": {
+    "es": "Lo irriga la cerebral anterior: su oclusión quita sensibilidad sobre todo en la pierna contraria.",
+    "en": "Supplied by the anterior cerebral artery: blockage mainly affects sensation in the opposite leg."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 447 (PDF 464)",
+   "rev": 1
+  },
+  {
+   "id": "g_supramarginal",
+   "es": "Giro supramarginal",
+   "en": "Supramarginal gyrus",
+   "la": "Gyrus supramarginalis",
+   "que": {
+    "es": "Giro del lóbulo parietal inferior que rodea el final del surco lateral.",
+    "en": "Gyrus of the inferior parietal lobule that surrounds the end of the lateral sulcus."
+   },
+   "funcion": {
+    "es": "En el hemisferio dominante participa, junto con el angular, en la lectura y el pensamiento abstracto.",
+    "en": "In the dominant hemisphere it takes part, with the angular gyrus, in reading and abstract thinking."
+   },
+   "rel": {
+    "es": "Está detrás del giro poscentral y delante del angular.",
+    "en": "It lies behind the postcentral gyrus and in front of the angular gyrus."
+   },
+   "clinica": {
+    "es": "Si se daña en el lado dominante, se altera el cálculo y la lectura.",
+    "en": "Damage on the dominant side impairs calculation and reading."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 320 (PDF 337); Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)"
+  },
+  {
+   "id": "g_angular",
+   "es": "Giro angular",
+   "en": "Angular gyrus",
+   "la": "Gyrus angularis",
+   "que": {
+    "es": "Giro del lóbulo parietal inferior, detrás del supramarginal.",
+    "en": "Gyrus of the inferior parietal lobule, behind the supramarginal gyrus."
+   },
+   "funcion": {
+    "es": "Coordina lo que llega de la corteza visual, auditiva y sensitiva, e influye en el área de Wernicke.",
+    "en": "It coordinates input from the visual, auditory and sensory cortex, and influences Wernicke's area."
+   },
+   "rel": {
+    "es": "Lo irriga una rama propia de la cerebral media.",
+    "en": "It has its own branch of the middle cerebral artery."
+   },
+   "clinica": {
+    "es": "Si se daña en el lado dominante, se altera el cálculo y la lectura.",
+    "en": "Damage on the dominant side impairs calculation and reading."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 377 (PDF 394); Prometheus, Cabeza, cuello y neuroanatomía, p. 497 (PDF 514); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)"
+  },
+  {
+   "id": "g_par_sup",
+   "es": "Lobulillo parietal superior",
+   "en": "Superior parietal lobule",
+   "la": "Lobulus parietalis superior",
+   "que": {
+    "es": "Parte alta de la cara lateral del lóbulo parietal, encima del surco intraparietal.",
+    "en": "Upper part of the lateral parietal lobe, above the intraparietal sulcus."
+   },
+   "funcion": {
+    "es": "La corteza parietal posterior representa el espacio, necesario para agarrar con precisión y dirigir los ojos.",
+    "en": "The posterior parietal cortex represents space, needed for precise grasping and for directing the eyes."
+   },
+   "rel": {
+    "es": "Está detrás del giro poscentral. Por la cara medial sigue con el precúneo.",
+    "en": "It lies behind the postcentral gyrus. On the medial side it continues as the precuneus."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 454 (PDF 471)",
+   "rev": 1
+  },
+  {
+   "id": "g_precuneo",
+   "es": "Precúneo",
+   "en": "Precuneus",
+   "la": "Precuneus",
+   "que": {
+    "es": "Parte medial del lóbulo parietal. También se llama precuña.",
+    "en": "Medial part of the parietal lobe."
+   },
+   "funcion": {
+    "es": "Forma parte de la corteza de asociación parietal.",
+    "en": "It is part of the parietal association cortex."
+   },
+   "rel": {
+    "es": "Está entre el lobulillo paracentral, por delante, y el surco parietooccipital, por detrás.",
+    "en": "It lies between the paracentral lobule, in front, and the parieto-occipital sulcus, behind."
+   },
+   "clinica": {
+    "es": "Recibe ramas precuneales propias.",
+    "en": "It receives its own precuneal branches."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 377 (PDF 394)",
+   "rev": 1
+  },
+  {
+   "id": "g_tem_sup",
+   "es": "Giro temporal superior",
+   "en": "Superior temporal gyrus",
+   "la": "Gyrus temporalis superior",
+   "que": {
+    "es": "Giro temporal más alto, justo debajo del surco lateral.",
+    "en": "Highest temporal gyrus, just below the lateral sulcus."
+   },
+   "funcion": {
+    "es": "Recibe e interpreta el sonido. En el hemisferio dominante contiene el área de Wernicke, que comprende el lenguaje.",
+    "en": "It receives and interprets sound. In the dominant hemisphere it contains Wernicke's area, which understands language."
+   },
+   "rel": {
+    "es": "En su cara superior, dentro del surco, están los giros temporales transversos.",
+    "en": "On its upper side, inside the sulcus, lie the transverse temporal gyri."
+   },
+   "clinica": {
+    "es": "Si se daña el área de Wernicke, la persona no entiende las frases (afasia sensitiva).",
+    "en": "If Wernicke's area is damaged, the person does not understand sentences (sensory aphasia)."
+   },
+   "cita": "Snell, Anatomía clínica, p. 1128; Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 325 (PDF 342); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)"
+  },
+  {
+   "id": "g_tem_med",
+   "es": "Giro temporal medio",
+   "en": "Middle temporal gyrus",
+   "la": "Gyrus temporalis medius",
+   "que": {
+    "es": "El giro de en medio de los tres de la cara lateral del lóbulo temporal.",
+    "en": "The middle one of the three gyri on the lateral temporal lobe."
+   },
+   "funcion": {
+    "es": "Forma parte de la corteza de asociación temporal.",
+    "en": "It is part of the temporal association cortex."
+   },
+   "rel": {
+    "es": "Está entre los surcos temporales superior e inferior.",
+    "en": "It lies between the superior and inferior temporal sulci."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339)",
+   "rev": 1
+  },
+  {
+   "id": "g_tem_inf",
+   "es": "Giro temporal inferior",
+   "en": "Inferior temporal gyrus",
+   "la": "Gyrus temporalis inferior",
+   "que": {
+    "es": "Giro temporal más bajo, justo en el borde: se ve de lado y también desde abajo.",
+    "en": "Lowest temporal gyrus, right on the edge: it is seen from the side and also from below."
+   },
+   "funcion": {
+    "es": "Forma parte de la corteza de asociación temporal.",
+    "en": "It is part of the temporal association cortex."
+   },
+   "rel": {
+    "es": "Por la base, el surco occipitotemporal lo separa del giro occipitotemporal lateral.",
+    "en": "On the base, the occipitotemporal sulcus separates it from the lateral occipitotemporal gyrus."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340)",
+   "rev": 1
+  },
+  {
+   "id": "g_tem_polo",
+   "es": "Polo temporal",
+   "en": "Temporal pole",
+   "la": "Polus temporalis",
+   "que": {
+    "es": "Punta delantera del lóbulo temporal.",
+    "en": "Front tip of the temporal lobe."
+   },
+   "funcion": {
+    "es": "Forma parte de la corteza de asociación temporal.",
+    "en": "It is part of the temporal association cortex."
+   },
+   "rel": {
+    "es": "Está delante de los giros temporales, debajo del surco lateral.",
+    "en": "It lies in front of the temporal gyri, below the lateral sulcus."
+   },
+   "cita": "Netter, Atlas, lám. 106 (PDF 125)",
+   "rev": 1
+  },
+  {
+   "id": "g_fusiforme",
+   "es": "Giro occipitotemporal lateral (fusiforme)",
+   "en": "Lateral occipitotemporal (fusiform) gyrus",
+   "la": "Gyrus occipitotemporalis lateralis",
+   "que": {
+    "es": "Giro largo de la base, entre los lóbulos temporal y occipital.",
+    "en": "Long gyrus on the base, between the temporal and occipital lobes."
+   },
+   "funcion": {
+    "es": "Forma parte de la corteza de asociación.",
+    "en": "It is part of the association cortex."
+   },
+   "rel": {
+    "es": "Está entre el giro temporal inferior y el occipitotemporal medial.",
+    "en": "It lies between the inferior temporal and the medial occipitotemporal gyri."
+   },
+   "clinica": {
+    "es": "Su límite cambia mucho de una persona a otra; a veces no se distinguen los dos giros occipitotemporales.",
+    "en": "Its limits vary a lot between people; sometimes the two occipitotemporal gyri cannot be told apart."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340); Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 325 (PDF 342)",
+   "rev": 1
+  },
+  {
+   "id": "g_parahipocampal",
+   "es": "Giro parahipocampal",
+   "en": "Parahippocampal gyrus",
+   "la": "Gyrus parahippocampalis",
+   "que": {
+    "es": "El giro más medial del lóbulo temporal. Su extremo delantero se dobla y forma el uncus.",
+    "en": "The most medial gyrus of the temporal lobe. Its front end folds over and forms the uncus."
+   },
+   "funcion": {
+    "es": "Pertenece al sistema límbico.",
+    "en": "It belongs to the limbic system."
+   },
+   "rel": {
+    "es": "Por detrás y arriba sigue con el giro del cíngulo.",
+    "en": "Behind and above, it continues as the cingulate gyrus."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340); Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341)"
+  },
+  {
+   "id": "g_cuneo",
+   "es": "Cúneo",
+   "en": "Cuneus",
+   "la": "Cuneus",
+   "que": {
+    "es": "Cuña de corteza en la cara medial del lóbulo occipital.",
+    "en": "Wedge of cortex on the medial side of the occipital lobe."
+   },
+   "funcion": {
+    "es": "En su borde inferior está parte de la corteza visual primaria.",
+    "en": "Its lower edge holds part of the primary visual cortex."
+   },
+   "rel": {
+    "es": "Está entre el surco parietooccipital, por delante, y el calcarino, por debajo.",
+    "en": "It lies between the parieto-occipital sulcus, in front, and the calcarine sulcus, below."
+   },
+   "clinica": {
+    "es": "Si se daña, se pierde parte del campo visual del lado contrario. Lo irriga la cerebral posterior.",
+    "en": "Damage causes loss of part of the opposite visual field. Supplied by the posterior cerebral artery."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)"
+  },
+  {
+   "id": "g_lingual",
+   "es": "Giro lingual",
+   "en": "Lingual gyrus",
+   "la": "Gyrus lingualis",
+   "que": {
+    "es": "Giro con forma de lengua, en la cara medial y la base del lóbulo occipital.",
+    "en": "Tongue-shaped gyrus on the medial side and base of the occipital lobe."
+   },
+   "funcion": {
+    "es": "En su borde superior está parte de la corteza visual primaria.",
+    "en": "Its upper edge holds part of the primary visual cortex."
+   },
+   "rel": {
+    "es": "Está debajo del surco calcarino. Parece seguir al parahipocampal, pero no comparten función.",
+    "en": "It lies below the calcarine sulcus. It seems to continue the parahippocampal gyrus, but they do not share a function."
+   },
+   "clinica": {
+    "es": "Si se daña, se pierde parte del campo visual del lado contrario. Lo irriga la cerebral posterior.",
+    "en": "Damage causes loss of part of the opposite visual field. Supplied by the posterior cerebral artery."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340); Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)"
+  },
+  {
+   "id": "g_occ_lat",
+   "es": "Giros occipitales laterales y polo occipital",
+   "en": "Lateral occipital gyri and occipital pole",
+   "la": "Gyri occipitales; polus occipitalis",
+   "que": {
+    "es": "Cara lateral del lóbulo occipital y su punta posterior.",
+    "en": "Lateral side of the occipital lobe and its back tip."
+   },
+   "funcion": {
+    "es": "El área visual primaria llega hasta el polo; alrededor está la corteza visual de asociación.",
+    "en": "The primary visual area reaches the pole; around it lies the visual association cortex."
+   },
+   "rel": {
+    "es": "El surco calcarino termina cerca del polo.",
+    "en": "The calcarine sulcus ends near the pole."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 329 (PDF 346); Prometheus, Cabeza, cuello y neuroanatomía, p. 494 (PDF 511)",
+   "rev": 1
+  },
+  {
+   "id": "g_cbl_pedunculo_superior",
+   "es": "Pedúnculo cerebeloso superior",
+   "en": "Superior cerebellar peduncle",
+   "la": "Pedunculus cerebellaris superior",
+   "que": {
+    "es": "Une el cerebelo con el mesencéfalo.",
+    "en": "Joins the cerebellum to the midbrain."
+   },
+   "funcion": {
+    "es": "Lleva sobre todo las salidas del cerebelo: núcleo rojo y tálamo.",
+    "en": "Mainly carries cerebellar output: red nucleus and thalamus."
+   },
+   "rel": {
+    "es": "Sale del hilio del núcleo dentado y bordea el cuarto ventrículo.",
+    "en": "Leaves the hilum of the dentate nucleus and borders the fourth ventricle."
+   },
+   "clinica": {
+    "es": "Se cruza en el mesencéfalo (decusación).",
+    "en": "Crosses in the midbrain (decussation)."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 371 (PDF 388); Netter, Atlas, lám. 114 (PDF 133)",
+   "rev": 1
+  },
+  {
+   "id": "g_fornix",
+   "es": "Fórnix",
+   "en": "Fornix",
+   "la": "Fornix",
+   "que": {
+    "es": "Arco de fibras bajo el cuerpo calloso.",
+    "en": "Arch of fibres under the corpus callosum."
+   },
+   "funcion": {
+    "es": "Une el hipocampo con los cuerpos mamilares e hipotálamo.",
+    "en": "Joins the hippocampus to the mammillary bodies and hypothalamus."
+   },
+   "rel": {
+    "es": "Forma parte del sistema límbico, con pilares, cuerpo y columnas.",
+    "en": "Part of the limbic system, with crura, body and columns."
+   },
+   "clinica": {
+    "es": "Es vía clave del circuito de la memoria.",
+    "en": "Key pathway of the memory circuit."
+   },
+   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 331 (PDF 348); Prometheus, Cabeza, cuello y neuroanatomía, p. 349 (PDF 366)",
+   "rev": 1
+  }
+ ]
+}

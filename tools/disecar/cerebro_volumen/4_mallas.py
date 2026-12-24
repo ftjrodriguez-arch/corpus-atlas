@@ -21,6 +21,6 @@ if __name__=='__main__':
     with PE(12) as ex:
         for k,V,N,I in ex.map(uno,[k for k in NOM if k[:2]=='g_']+['wm','cap']):
             q=((V*1000-o)/h-.5).T;m=lambda A:ni.map_coordinates(A,q,order=1,mode='nearest');c=np.clip((m(bl)-.25)/.6,0,1);H=np.clip(paso(.02,.45,np.clip(m(pro)/9,0,1))*.75+paso(.45,.95,c)*.45,0,1)
-            H=np.where(m(dW)<1.2,.28,H) # cara interna, pegada a la sustancia blanca
+            H=np.where(m(dW)<1.7,.14,H) # cara interna, pegada a la sustancia blanca
             R[k+'|V'],R[k+'|N'],R[k+'|I'],R[k+'|h']=V,N,I,H;n+=len(I);print(k,len(I),end=' ')
     np.savez('giros2.npz',**R);print('\ntotal',n)
