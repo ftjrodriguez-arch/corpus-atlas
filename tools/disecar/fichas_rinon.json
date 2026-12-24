@@ -23,11 +23,14 @@
     "en": "The right is slightly lower than the left because of the liver; the left is a little longer and narrower."
    },
    "clinica": {
-    "es": "Sus polos superiores están delante de las costillas 11 y 12 y de los senos pleurales: ojo en las punciones.",
-    "en": "The upper poles lie in front of ribs 11–12 and the pleural recesses: take care with punctures."
+    "es": "El polo superior del derecho está delante de la 12.ª costilla; el del izquierdo, delante de la 11.ª y la 12.ª. Detrás quedan también los senos pleurales: cuidado en las punciones.",
+    "en": "The upper pole of the right kidney lies in front of rib 12; that of the left, in front of ribs 11 and 12. The pleural recesses are also behind them: take care with punctures."
    },
-   "cita": "Gray para estudiantes, p. 373 (PDF 399)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 373 (PDF 399) y p. 375 (PDF 401)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 373 (PDF 399) and p. 375 (PDF 401)"
+   },
+   "rev": 0
   },
   {
    "id": null,
@@ -51,7 +54,10 @@
     "es": "Se despega con facilidad salvo en el riñón enfermo.",
     "en": "Peels off easily except in a diseased kidney."
    },
-   "cita": "Gray para estudiantes, p. 377 (PDF 403)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 377 (PDF 403)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 377 (PDF 403)"
+   },
    "rev": 0,
    "falta": 1
   },
@@ -77,7 +83,10 @@
     "es": "La fascia renal debe abrirse en cualquier cirugía del riñón.",
     "en": "The renal fascia must be opened in any kidney surgery."
    },
-   "cita": "Gray para estudiantes, p. 376 (PDF 402)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 376 (PDF 402)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 376 (PDF 402)"
+   },
    "rev": 0,
    "falta": 1
   },
@@ -103,7 +112,10 @@
     "es": "La grasa del seno rodea todo lo que pasa por el hilio.",
     "en": "Sinus fat surrounds everything crossing the hilum."
    },
-   "cita": "Gray para estudiantes, p. 377 (PDF 403)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 377 (PDF 403)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 377 (PDF 403)"
+   },
    "rev": 0,
    "falta": 1
   },
@@ -132,8 +144,11 @@
     "es": "En cirugía se distinguen del riñón por ese tabique.",
     "en": "In surgery the septum separates them from the kidney."
    },
-   "cita": "Gray para estudiantes, p. 374 (PDF 400); Gray para estudiantes, p. 376 (PDF 402)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 374 (PDF 400) y p. 376 (PDF 402)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 374 (PDF 400) and p. 376 (PDF 402)"
+   },
+   "rev": 0
   },
   {
    "ids": [
@@ -162,8 +177,11 @@
     "es": "Su adelgazamiento en la ecografía sugiere daño crónico.",
     "en": "Thinning on ultrasound suggests chronic damage."
    },
-   "cita": "Gray para estudiantes, p. 377 (PDF 403)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 377 (PDF 403)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 377 (PDF 403)"
+   },
+   "rev": 0
   },
   {
    "ids": [
@@ -192,8 +210,11 @@
     "es": "No deben confundirse con una masa en las imágenes.",
     "en": "They should not be mistaken for a mass on imaging."
    },
-   "cita": "Gray para estudiantes, p. 377 (PDF 403)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 377 (PDF 403)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 377 (PDF 403)"
+   },
+   "rev": 0
   },
   {
    "ids": [
@@ -222,8 +243,11 @@
     "es": "En el modelo se muestran como bloques, sin detalle de tubos.",
     "en": "In the model they are shown as solid blocks without tubule detail."
    },
-   "cita": "Gray para estudiantes, p. 377 (PDF 403)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 377 (PDF 403)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 377 (PDF 403)"
+   },
+   "rev": 0
   },
   {
    "ids": [
@@ -250,8 +274,11 @@
     "es": "Es donde desemboca la orina de la pirámide; el daño de las papilas altera el drenaje.",
     "en": "Where pyramid urine exits; papillary damage impairs drainage."
    },
-   "cita": "Gray para estudiantes, p. 377 (PDF 403); Gray para estudiantes, p. 379 (PDF 405)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 377 (PDF 403)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 377 (PDF 403)"
+   },
+   "rev": 0
   },
   {
    "ids": [
@@ -280,7 +307,10 @@
     "es": "La dilatación de cálices y pelvis en la ecografía indica obstrucción.",
     "en": "Dilated calyces and pelvis on ultrasound indicate obstruction."
    },
-   "cita": "Gray para estudiantes, p. 377 (PDF 403); Gray para estudiantes, p. 379 (PDF 405)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 377 (PDF 403)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 377 (PDF 403)"
+   },
    "rev": 0
   },
   {
@@ -305,8 +335,11 @@
     "es": "Ahí pueden quedar cálculos.",
     "en": "Stones may lodge there."
    },
-   "cita": "Gray para estudiantes, p. 377 (PDF 403); Gray para estudiantes, p. 379 (PDF 405)",
-   "rev": 1,
+   "cita": {
+    "es": "Gray para estudiantes, p. 377 (PDF 403) y p. 379 (PDF 405)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 377 (PDF 403) and p. 379 (PDF 405)"
+   },
+   "rev": 0,
    "falta": 1
   },
   {
@@ -334,7 +367,10 @@
     "es": "Los cálculos pueden atascarse en tres estrechamientos: unión pieloureteral, cruce de los vasos ilíacos y entrada en la vejiga.",
     "en": "Stones may lodge at three narrowings: pelvi-ureteric junction, iliac vessel crossing and bladder entry."
    },
-   "cita": "Gray para estudiantes, p. 377 (PDF 403); Gray para estudiantes, p. 379 (PDF 405)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 377 (PDF 403) y p. 379 (PDF 405)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 377 (PDF 403) and p. 379 (PDF 405)"
+   },
    "rev": 0
   },
   {
@@ -362,7 +398,10 @@
     "es": "Tres estrechamientos (unión pieloureteral, cruce ilíaco y vejiga) donde se atascan los cálculos; dolor referido T11–L2.",
     "en": "Three narrowings (PUJ, iliac crossing, bladder wall) trap stones; referred pain T11–L2."
    },
-   "cita": "Gray para estudiantes, p. 379-380 (PDF 405-406)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 379-380 (PDF 405-406)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 379-380 (PDF 405-406)"
+   },
    "rev": 0
   },
   {
@@ -387,7 +426,10 @@
     "es": "También pueden formarse cálculos en ella, con dolor.",
     "en": "Stones may also form in it, causing pain."
    },
-   "cita": "Gray para estudiantes, p. 379-380 (PDF 405-406)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 379-380 (PDF 405-406)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 379-380 (PDF 405-406)"
+   },
    "rev": 0
   },
   {
@@ -412,7 +454,10 @@
     "es": "Un aneurisma puede comprimir la vena renal izquierda.",
     "en": "An aneurysm can compress the left renal vein."
    },
-   "cita": "Gray para estudiantes, p. 378 (PDF 404)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 378 (PDF 404)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 378 (PDF 404)"
+   },
    "rev": 0
   },
   {
@@ -440,8 +485,11 @@
     "es": "Son frecuentes las arterias accesorias: importante en cirugía y trasplante.",
     "en": "Accessory arteries are common: important for surgery and transplant."
    },
-   "cita": "Gray para estudiantes, p. 378 (PDF 404)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 378 (PDF 404)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 378 (PDF 404)"
+   },
+   "rev": 0
   },
   {
    "ids": [
@@ -470,7 +518,10 @@
     "es": "Su obstrucción daña el territorio que irrigan.",
     "en": "Their blockage injures the territory they supply."
    },
-   "cita": "Gray para estudiantes, p. 378 (PDF 404)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 378 (PDF 404)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 378 (PDF 404)"
+   },
    "rev": 1
   },
   {
@@ -498,8 +549,11 @@
     "es": "Puede quedar comprimida entre la aorta y la mesentérica superior.",
     "en": "It may be squeezed between aorta and superior mesenteric artery."
    },
-   "cita": "Gray para estudiantes, p. 378 (PDF 404)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 378 (PDF 404)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 378 (PDF 404)"
+   },
+   "rev": 0
   },
   {
    "id": "n2615",
@@ -523,8 +577,11 @@
     "es": "Referencia clave en la cirugía renal derecha.",
     "en": "Key landmark in right kidney surgery."
    },
-   "cita": "Gray para estudiantes, p. 378 (PDF 404)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 378 (PDF 404)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 378 (PDF 404)"
+   },
+   "rev": 0
   },
   {
    "ids": [
@@ -551,7 +608,10 @@
     "es": "Deben ligarse con cuidado en la nefrectomía.",
     "en": "Handle with care during nephrectomy."
    },
-   "cita": "Gray para estudiantes, p. 378 (PDF 404)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 378 (PDF 404)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 378 (PDF 404)"
+   },
    "rev": 1
   },
   {
@@ -579,7 +639,10 @@
     "es": "Ese cruce es un punto de atasco de cálculos.",
     "en": "That crossing is a stone lodging point."
    },
-   "cita": "Gray para estudiantes, p. 379-380 (PDF 405-406)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 379-380 (PDF 405-406)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 379-380 (PDF 405-406)"
+   },
    "rev": 0
   },
   {
@@ -607,7 +670,10 @@
     "es": "El uréter pasa cerca de ellas.",
     "en": "The ureter runs close to them."
    },
-   "cita": "Gray para estudiantes, p. 378 (PDF 404)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 378 (PDF 404)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 378 (PDF 404)"
+   },
    "rev": 1
   },
   {
@@ -631,8 +697,11 @@
     "es": "Su pulso se palpa a la altura del ligamento inguinal.",
     "en": "Its pulse can be felt at the inguinal ligament."
    },
-   "cita": "Snell, Anatomía clínica, PDF p. 575 y 691",
-   "rev": 1
+   "cita": {
+    "es": "Snell, Anatomía clínica, p. 575 y 691 (PDF 575 y 691)",
+    "en": "Snell, Clinical Anatomy (Spanish ed.), p. 575 and 691 (PDF 575 and 691)"
+   },
+   "rev": 0
   },
   {
    "g": "vasos",
@@ -655,8 +724,11 @@
     "es": "En el trasplante de riñón, la arteria renal del donante se puede unir a ella.",
     "en": "In a kidney transplant, the donor renal artery can be joined to it."
    },
-   "cita": "Snell, Anatomía clínica, PDF p. 680, 691 y 760",
-   "rev": 1
+   "cita": {
+    "es": "Snell, Anatomía clínica, p. 680, 691 y 760 (PDF 680, 691 y 760)",
+    "en": "Snell, Clinical Anatomy (Spanish ed.), p. 680, 691 and 760 (PDF 680, 691 and 760)"
+   },
+   "rev": 0
   },
   {
    "g": "vasos",
@@ -679,8 +751,11 @@
     "es": "En el trasplante de riñón, la vena renal del donante se puede unir a ella.",
     "en": "In a kidney transplant, the donor renal vein can be joined to it."
    },
-   "cita": "Snell, Anatomía clínica, PDF p. 680 y 762",
-   "rev": 1
+   "cita": {
+    "es": "Snell, Anatomía clínica, p. 680 y 762 (PDF 680 y 762)",
+    "en": "Snell, Clinical Anatomy (Spanish ed.), p. 680 and 762 (PDF 680 and 762)"
+   },
+   "rev": 0
   },
   {
    "g": "vasos",
@@ -703,7 +778,10 @@
     "es": "Sus ramas finas pueden sangrar mucho en una fractura de pelvis.",
     "en": "Their thin branches can bleed heavily in a pelvic fracture."
    },
-   "cita": "Snell, Anatomía clínica, PDF p. 753 y 762",
+   "cita": {
+    "es": "Snell, Anatomía clínica, p. 753 y 762 (PDF 753 y 762)",
+    "en": "Snell, Clinical Anatomy (Spanish ed.), p. 753 and 762 (PDF 753 and 762)"
+   },
    "rev": 1
   },
   {
@@ -737,7 +815,10 @@
     "es": "El nivel renal ayuda a interpretar imágenes y dolor lumbar.",
     "en": "Renal level helps read images and flank pain."
    },
-   "cita": "Gray para estudiantes, p. 373 (PDF 399)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 373 (PDF 399)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 373 (PDF 399)"
+   },
    "rev": 0
   },
   {
@@ -764,15 +845,18 @@
     "en": "Partly protect the kidney."
    },
    "rel": {
-    "es": "El derecho llega a la 12.ª; el izquierdo, a la 11.ª y 12.ª.",
-    "en": "The right reaches rib 12; the left ribs 11 and 12."
+    "es": "El polo superior del riñón derecho queda delante de la 12.ª; el del izquierdo, delante de la 11.ª y la 12.ª.",
+    "en": "The upper pole of the right kidney lies in front of rib 12; that of the left, in front of ribs 11 and 12."
    },
    "clinica": {
     "es": "Una fractura costal baja puede acompañarse de lesión renal.",
     "en": "A low rib fracture may come with kidney injury."
    },
-   "cita": "Gray para estudiantes, p. 375 (PDF 401)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 375 (PDF 401)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 375 (PDF 401)"
+   },
+   "rev": 0
   },
   {
    "id": "n3515",
@@ -796,7 +880,10 @@
     "es": "Se separa del riñón por peritoneo.",
     "en": "Separated from the kidney by peritoneum."
    },
-   "cita": "Gray para estudiantes, p. 374 (PDF 400)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 374 (PDF 400)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 374 (PDF 400)"
+   },
    "rev": 0
   },
   {
@@ -821,8 +908,11 @@
     "es": "Puede lesionarse en cirugía renal izquierda.",
     "en": "It may be injured in left renal surgery."
    },
-   "cita": "Gray para estudiantes, p. 374 (PDF 400)",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 374 (PDF 400)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 374 (PDF 400)"
+   },
+   "rev": 0
   },
   {
    "id": "n_cap",
@@ -894,10 +984,13 @@
     "en": "By narrowing or widening it changes how much blood is filtered."
    },
    "rel": {
-    "es": "Sale de una arteria interlobulillar (cortical radiada).",
-    "en": "Arises from an interlobular (cortical radiate) artery."
+    "es": "Sale de una arteria cortical radiada (interlobulillar).",
+    "en": "Arises from a cortical radiate (interlobular) artery."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.4",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 25.4; Netter, lám. 312 (PDF 348)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 25.4; Netter, plate 312 (PDF 348)"
+   },
    "rev": 1
   },
   {
@@ -928,14 +1021,17 @@
     "en": "Modified muscle cells in the wall of the afferent arteriole."
    },
    "funcion": {
-    "es": "Segregan renina.",
-    "en": "They secrete renin."
+    "es": "Segregan renina cuando baja la presión, cuando llega poco cloruro de sodio a la mácula densa o cuando las estimula el sistema simpático.",
+    "en": "They secrete renin when pressure falls, when little sodium chloride reaches the macula densa or when the sympathetic system stimulates them."
    },
    "rel": {
     "es": "Junto a la mácula densa: las dos forman el aparato yuxtaglomerular.",
     "en": "Next to the macula densa: together they form the juxtaglomerular apparatus."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.4; OpenStax, Anatomy and Physiology 2e, 25.8",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 25.4 y 25.8; Chicharro, Fisiología del ejercicio, p. 574 (PDF 579)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 25.4 and 25.8; Chicharro, Exercise Physiology (in Spanish), p. 574 (PDF 579)"
+   },
    "rev": 1
   },
   {
@@ -947,8 +1043,8 @@
     "en": "Group of tubule cells exactly where it touches the arterioles of its own glomerulus."
    },
    "funcion": {
-    "es": "Detecta el sodio y el flujo del líquido, y regula la renina y la filtración.",
-    "en": "Senses sodium and fluid flow, and regulates renin and filtration."
+    "es": "Detecta el cloruro de sodio y el flujo del líquido, y regula la renina y la filtración.",
+    "en": "Senses sodium chloride and fluid flow, and regulates renin and filtration."
    },
    "rel": {
     "es": "Entre la rama ascendente gruesa y el túbulo distal.",
@@ -1061,8 +1157,8 @@
     "en": "Duct that receives several nephrons and descends to the papilla."
    },
    "funcion": {
-    "es": "Decide la orina final: la ADH abre el paso al agua y la aldosterona recupera sodio.",
-    "en": "Sets the final urine: ADH opens the way for water and aldosterone recovers sodium."
+    "es": "Decide la orina final. Con mucha ADH sale agua y el líquido se concentra hasta unos 1200 mOsm/kg; sin ella sigue diluido. La aldosterona recupera sodio.",
+    "en": "Sets the final urine. With plenty of ADH water leaves and the fluid is concentrated to about 1200 mOsm/kg; without it, it stays dilute. Aldosterone recovers sodium."
    },
    "rel": {
     "es": "Cruza toda la médula, paralelo al asa.",
@@ -1144,7 +1240,10 @@
     "es": "Nace de una arteria arqueada.",
     "en": "Arises from an arcuate artery."
    },
-   "cita": "Netter, lámina 312; Snell, Anatomía clínica, PDF p. 678",
+   "cita": {
+    "es": "Netter, lám. 312 (PDF 348); Snell, Anatomía clínica, p. 678 (PDF 678)",
+    "en": "Netter, plate 312 (PDF 348); Snell, Clinical Anatomy (Spanish ed.), p. 678 (PDF 678)"
+   },
    "rev": 1
   },
   {
@@ -1163,7 +1262,10 @@
     "es": "Desemboca en una vena arqueada.",
     "en": "Drains into an arcuate vein."
    },
-   "cita": "Netter, lámina 312; Snell, Anatomía clínica, PDF p. 678",
+   "cita": {
+    "es": "Netter, lám. 312 (PDF 348); Snell, Anatomía clínica, p. 678 (PDF 678)",
+    "en": "Netter, plate 312 (PDF 348); Snell, Clinical Anatomy (Spanish ed.), p. 678 (PDF 678)"
+   },
    "rev": 1
   },
   {
@@ -1182,8 +1284,11 @@
     "es": "En el seno, entre la vena y la vía urinaria.",
     "en": "In the sinus, between the vein and the urinary tract."
    },
-   "cita": "Netter, lámina 312; Snell, Anatomía clínica, PDF p. 678",
-   "rev": 1
+   "cita": {
+    "es": "Netter, lám. 312 (PDF 348); Snell, Anatomía clínica, p. 678 (PDF 678)",
+    "en": "Netter, plate 312 (PDF 348); Snell, Clinical Anatomy (Spanish ed.), p. 678 (PDF 678)"
+   },
+   "rev": 0
   },
   {
    "id": "aint",
@@ -1198,11 +1303,14 @@
     "en": "They carry blood to the base of the pyramids."
    },
    "rel": {
-    "es": "Suben entre dos pirámides vecinas.",
-    "en": "They climb between two neighbouring pyramids."
+    "es": "Suben entre dos pirámides vecinas. Netter y Snell las llaman interlobulares.",
+    "en": "They climb between two neighbouring pyramids. The Spanish editions of Netter and Snell call them “interlobulares”."
    },
-   "cita": "Netter, lámina 312; Snell, Anatomía clínica, PDF p. 678",
-   "rev": 1
+   "cita": {
+    "es": "Netter, lám. 312 (PDF 348); Snell, Anatomía clínica, p. 678 (PDF 678)",
+    "en": "Netter, plate 312 (PDF 348); Snell, Clinical Anatomy (Spanish ed.), p. 678 (PDF 678)"
+   },
+   "rev": 0
   },
   {
    "id": "aarq",
@@ -1220,8 +1328,11 @@
     "es": "En el límite entre corteza y médula.",
     "en": "At the border between cortex and medulla."
    },
-   "cita": "Netter, lámina 312; Snell, Anatomía clínica, PDF p. 678",
-   "rev": 1
+   "cita": {
+    "es": "Netter, lám. 312 (PDF 348); Snell, Anatomía clínica, p. 678 (PDF 678)",
+    "en": "Netter, plate 312 (PDF 348); Snell, Clinical Anatomy (Spanish ed.), p. 678 (PDF 678)"
+   },
+   "rev": 0
   },
   {
    "id": "arad",
@@ -1239,8 +1350,11 @@
     "es": "Nacen de las arqueadas.",
     "en": "They arise from the arcuate arteries."
    },
-   "cita": "Netter, lámina 312; Snell, Anatomía clínica, PDF p. 678",
-   "rev": 1
+   "cita": {
+    "es": "Netter, lám. 312 (PDF 348); Snell, Anatomía clínica, p. 678 (PDF 678)",
+    "en": "Netter, plate 312 (PDF 348); Snell, Clinical Anatomy (Spanish ed.), p. 678 (PDF 678)"
+   },
+   "rev": 0
   },
   {
    "id": "vint",
@@ -1255,10 +1369,13 @@
     "en": "They carry blood to the renal vein."
    },
    "rel": {
-    "es": "Al lado de las arterias interlobulares.",
+    "es": "Al lado de las arterias interlobares.",
     "en": "Beside the interlobar arteries."
    },
-   "cita": "Netter, lámina 312; Snell, Anatomía clínica, PDF p. 678",
+   "cita": {
+    "es": "Netter, lám. 312 (PDF 348); Snell, Anatomía clínica, p. 678 (PDF 678)",
+    "en": "Netter, plate 312 (PDF 348); Snell, Clinical Anatomy (Spanish ed.), p. 678 (PDF 678)"
+   },
    "rev": 1
   },
   {
@@ -1277,7 +1394,10 @@
     "es": "En el límite entre corteza y médula, junto a las arterias arqueadas.",
     "en": "At the border between cortex and medulla, beside the arcuate arteries."
    },
-   "cita": "Netter, lámina 312; Snell, Anatomía clínica, PDF p. 678",
+   "cita": {
+    "es": "Netter, lám. 312 (PDF 348); Snell, Anatomía clínica, p. 678 (PDF 678)",
+    "en": "Netter, plate 312 (PDF 348); Snell, Clinical Anatomy (Spanish ed.), p. 678 (PDF 678)"
+   },
    "rev": 1
   },
   {
@@ -1296,7 +1416,10 @@
     "es": "Acompañan a las arterias del mismo nombre.",
     "en": "They accompany the arteries of the same name."
    },
-   "cita": "Netter, lámina 312; Snell, Anatomía clínica, PDF p. 678",
+   "cita": {
+    "es": "Netter, lám. 312 (PDF 348); Snell, Anatomía clínica, p. 678 (PDF 678)",
+    "en": "Netter, plate 312 (PDF 348); Snell, Clinical Anatomy (Spanish ed.), p. 678 (PDF 678)"
+   },
    "rev": 1
   },
   {
@@ -1315,8 +1438,11 @@
     "es": "Rodea los cálices, la pelvis y los vasos.",
     "en": "Surrounds the calyces, pelvis and vessels."
    },
-   "cita": "Netter, lámina 312; Snell, Anatomía clínica, PDF p. 678",
-   "rev": 1
+   "cita": {
+    "es": "Gray para estudiantes, p. 377 (PDF 403)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 377 (PDF 403)"
+   },
+   "rev": 0
   }
  ]
 }

@@ -210,7 +210,7 @@ function elige(ids,callado,cual){limpia();E.sel=ids&&ids.length?new Set(ids):nul
 D.elige=elige;
 const secs=[['que','Qué es','What it is'],['funcion','Qué hace','What it does'],['rel','Con qué se relaciona','Relations'],['clinica','En la clínica','Clinical note']];
 const cuerpo=f=>secs.map(([k,a,b])=>f[k]&&tx(f[k])?`<h3>${L(a,b)}</h3><p>${esc(tx(f[k]))}</p>`:'').join('');
-const cita=f=>f.cita?`<p class="ci">${L('Fuente','Source')}: ${esc(f.cita)}.${f.rev?` <b class="rv">${L('Por revisar','To be reviewed')}</b>`:''}</p>`:'';
+const cita=f=>f.cita?`<p class="ci">${L('Fuente','Source')}: ${esc(tx(f.cita))}.${f.rev?` <b class="rv">${L('Por revisar','To be reviewed')}</b>`:''}</p>`:'';
 function ficha(callado,cual){const el=$('#fic');document.body.classList.toggle('ficha',!!E.sel);if(!E.sel){el.hidden=true;pide();return;}const ids=[...E.sel],c=cual&&conj[cual]||ids.length>1&&Object.values(conj).find(c=>c.p.length===ids.length&&c.p.every(i=>E.sel.has(i))),p=c||D.p[ids[0]],f=FI.fichas[p.id]||FI.fichas[p.f]||{},q=ids.map(i=>D.p[i]);
  const dentro=FI.dentro[p.id]||[],padre=!c&&Object.values(conj).find(k=>k.p.includes(p.id)),b=(a,t,pr)=>`<button class="b" data-a="${a}"${pr===undefined?'':` aria-pressed="${!!pr}"`}>${t}</button>`;
  el.innerHTML=`<button class="b x" data-a="cierra" aria-label="${L('Cerrar la ficha','Close')}">${IC.x}</button><h2>${esc(tx(p.t))}</h2><p class="la">${esc(f.la||'')}${f.la&&ES&&p.t[1]?' · ':''}${ES?`<span lang="en">${esc(p.t[1])}</span>`:''}</p>
