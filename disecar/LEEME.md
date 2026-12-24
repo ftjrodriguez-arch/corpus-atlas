@@ -28,6 +28,10 @@ Con `?qa` el lienzo se puede copiar (para hacer miniaturas). Desde la consola: `
 ## Riñón
 `rinon.js` tiene tres escenas: `ri` (el riñón), `si` (los dos en su sitio) y `ne` (la nefrona). Las mallas salen de `tools/disecar/rinon.py` (orden en su cabecera; `r`, `s` o `n` rehacen una sola escena, menos de un minuto cada una): forma exterior del HRA e interior propio repartido con campos de distancia, sin usar el riñón de Z-Anatomy. `modelos/rinon_lin.json` guarda los recorridos que siguen las bolitas de «Funciona». Los vecinos vienen de `trailers/modelos/rinones_cuerpo.glb`. Fichas: `fichas_rinon.json` y `mapa_rinon.json`.
 
+## Pulmones
+`pulmones.js` tiene tres escenas: `pu` (los pulmones), `ac` (el acino) y `me` (la membrana respiratoria). Mallas: `tools/disecar/pulmones.py` (orden y etapas en su cabecera; `pulmones_micro.py` lleva las dos escenas al microscopio). Lóbulos y ejes de bronquios y vasos, del atlas (`trailers/modelos/torax.glb`, de donde vienen también costillas y vértebras); las ramas finas, los segmentos, la pleura y lo microscópico son modelado propio.
+Los vasos y bronquios van dentro de lóbulos y segmentos macizos, que llevan tallado el hueco de cada uno: así el corte solo enseña lo que atraviesa. La respiración es el campo `trDef` (la caja lleva el atributo `aC`). Fichas: `fichas_pulmones.json` y `mapa_pulmones.json`.
+
 ## El cerebro
 `tools/disecar/cerebro.py` (`giros`, de 3 a 5 minutos, y `resto`) genera `modelos/cerebro.glb` a partir de los modelos de los tráileres y de `tools/disecar/cerebro_piezas/`. La corteza se reparte en 25 piezas por lado; el hemisferio izquierdo es el derecho reflejado. Los límites entre giros son aproximados. Las piezas dobles comparten ficha con `f`. Para un órgano con muchas piezas sirven `muestra`, `fan` y `mueve` en las aberturas, `colores` (botón y leyenda) y `cerca` (distancia mínima al acercarse).
 
