@@ -521,15 +521,15 @@ function exAt(at,off,near){if(near==='@cam'){const c=exAt(at,off);if(!c)return c
   if(p&&off)p.add(new V3(romSide==='L'?-off[0]:off[0],off[1],off[2]));return p;}
 function exCamAt(c){const p=exAt(c.tgt,c.off);return p?{tgt:p,th:romSide==='L'?-c.th:c.th,ph:c.ph,r:c.r}:null;}
 /* cámara: del plano anterior a la del plano en 0,9 s y después de cam a cam2 a lo largo del plano */
-function exCam(P,t){const a=exCamAt(P.cam),b=P.cam2?exCamAt(P.cam2):a;if(!a||!b)return;let x=Math.min(1,t/P.dur);x=x*x*(3-2*x);const c={tgt:a.tgt.clone().lerp(b.tgt,x),th:a.th+(b.th-a.th)*x,ph:a.ph+(b.ph-a.ph)*x,r:a.r+(b.r-a.r)*x};
+function exCam(P,t){const a=exCamAt(P.cam),b=P.cam2?exCamAt(P.cam2):a;if(!a||!b)return;let x=Math.min(1,t/P.dur);x=x*x*(3-2*x);const c={tgt:a.tgt.clone().lerp(b.tgt,x),th:a.th+(b.th-a.th)*x,ph:a.ph+(b.ph-a.ph)*x,r:(a.r+(b.r-a.r)*x)*(isPhone()&&!EXP.man?1.55:1)};/* en el teléfono la zona libre es pequeña: la cámara se aleja */
   const L=EXP.c0;if(L&&t<.9){let y=t/.9;y=y*y*(3-2*y);c.tgt=L.tgt.clone().lerp(c.tgt,y);c.th=L.th+(c.th-L.th)*y;c.ph=L.ph+(c.ph-L.ph)*y;c.r=L.r+(c.r-L.r)*y;}
   EXP.cam=c;orb.T.tgt.copy(c.tgt);orb.tgt.copy(c.tgt);orb.T.th=orb.th=c.th;orb.T.ph=orb.ph=c.ph;orb.T.r=orb.r=c.r;FIT_USER=false;}
 /* ── capa sobre el visor ── */
 function exOverlay(){if(EXP.el)return EXP.el;const d=document.createElement('div');d.id='exOv';d.innerHTML=`<div class="exfade"></div><div class="extop"><b></b><span></span></div><div class="exlab"></div><div class="exsub"><p aria-live="polite"></p><small></small></div>`;stage.appendChild(d);return EXP.el=d;}
 function exLabels(P,t){camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.tgt.y+orb.r*Math.cos(orb.ph),orb.tgt.z+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));camera.lookAt(orb.tgt);camera.updateMatrixWorld();const box=EXP.el.querySelector('.exlab'),r=cv.getBoundingClientRect(),L=(P.rot||[]).filter(x=>!x.t||(t>=x.t[0]&&t<x.t[1]));
   while(box.children.length<L.length){const s=document.createElement('span');s.innerHTML='<i></i><em></em>';box.appendChild(s);}while(box.children.length>L.length)box.lastChild.remove();
-  const sb=EXP.el.querySelector('.exsub').getBoundingClientRect(),tb=EXP.el.querySelector('.extop').getBoundingClientRect(),yMax=sb.top-r.top-14,yMin=tb.bottom-r.top+12;
-  L.forEach((x,i)=>{const s=box.children[i],p=exAt(x.at,x.off,x.near);if(!p){s.hidden=true;return;}p.project(camera);let X=(p.x*.5+.5)*r.width,Y=(-p.y*.5+.5)*r.height;const fuera=Y>yMax||Y<yMin;Y=Math.min(yMax,Math.max(yMin,Y));X=Math.min(r.width-12,Math.max(12,X));s.classList.toggle('nodot',fuera);s.hidden=p.z>1;const tt=E2(x.txt);if(s.lastChild.textContent!==tt)s.lastChild.textContent=tt;
+  const sb=EXP.el.querySelector('.exsub').getBoundingClientRect(),tb=EXP.el.querySelector('.extop').getBoundingClientRect(),yMax=sb.top-r.top-14,yMin=tb.bottom-r.top+12,xm=isPhone()||EXP.man?12:Math.max(12,panel.getBoundingClientRect().right-r.left+14);
+  L.forEach((x,i)=>{const s=box.children[i],p=exAt(x.at,x.off,x.near);if(!p){s.hidden=true;return;}p.project(camera);let X=(p.x*.5+.5)*r.width,Y=(-p.y*.5+.5)*r.height;const fuera=Y>yMax||Y<yMin;Y=Math.min(yMax,Math.max(yMin,Y));X=Math.min(r.width-12,Math.max(xm,X));s.classList.toggle('nodot',fuera);s.hidden=p.z>1;const tt=E2(x.txt);if(s.lastChild.textContent!==tt)s.lastChild.textContent=tt;
     const a=x.t?Math.min(1,(t-x.t[0])/.5,(x.t[1]-t)/.4):Math.min(1,t/.6);s.style.opacity=Math.max(0,a).toFixed(2);const iz=X>r.width*.62;s._p={X,Y,iz};s.classList.toggle('izq',iz);});
   /* B3.5c: rótulos que se pisan (sobre todo los que quedan fuera del encuadre y se pegan al borde): se separan en vertical */
   const V=[...box.children].filter(s=>!s.hidden&&s._p).map(s=>{const w=s.offsetWidth||160,h=(s.offsetHeight||22)+4,x0=s._p.iz?s._p.X-w:s._p.X;return {s,x0,x1:x0+w,h,Y:s._p.Y};}).sort((p,q)=>p.Y-q.Y);
@@ -539,7 +539,7 @@ function exLabels(P,t){camera.position.set(orb.tgt.x+orb.r*Math.sin(orb.ph)*Math
   for(const q of V){const P=q.s._p;q.s.style.transform=`translate(${P.X.toFixed(1)}px,${q.Y.toFixed(1)}px)${P.iz?' translateX(-100%)':''}`;}}
 /* subtítulo: «txt» y, desde «tt», «txt2» (un subtítulo largo tapaba lo que el plano enseña) */
 function exSub(P,t){const q=EXP.el.querySelector('.exsub p'),x=E2(P.txt2&&t>=P.tt?P.txt2:P.txt);if(q.textContent!==x){q.textContent=x;if(EXP.vox&&!EXP.man&&P.txt2&&t>=P.tt)voxSay(x);}}
-function exScene(i){const e=EXP.e,P=e.planos[i];if(!P)return;EXP.c0=EXP.cam?{tgt:EXP.cam.tgt.clone(),th:EXP.cam.th,ph:EXP.cam.ph,r:EXP.cam.r}:null;EXP.i=i;EXP.t=0;EXP.c2=false;exApply(P);EXP.key='';exFloor(!!P.ancla);if(!P.ancla){body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);EXP.dz=null;}exPose(P,0);exCam(P,0);
+function exScene(i){const e=EXP.e,P=e.planos[i];if(!P)return;EXP.c0=EXP.cam&&(EXP.play||EXP.man)?{tgt:EXP.cam.tgt.clone(),th:EXP.cam.th,ph:EXP.cam.ph,r:EXP.cam.r}:null;EXP.i=i;EXP.t=0;EXP.c2=false;exApply(P);EXP.key='';exFloor(!!P.ancla);if(!P.ancla){body.quaternion.identity();body.position.set(0,0,0);body.updateMatrixWorld(true);EXP.dz=null;}exPose(P,0);exCam(P,0);
   const el=exOverlay();el.querySelector('.extop b').textContent=E2(e.titulo);el.querySelector('.extop span').textContent=(i+1)+' / '+e.planos.length;el.querySelector('.exsub p').textContent=E2(P.txt);el.querySelector('.exsub small').textContent=E2(e.aviso||EXP.d.aviso);
   if(EXP.vox&&!EXP.man)voxSay(E2(P.txt));const b=$('#artCard');if(b)b.querySelectorAll('[data-exp]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.exp===i));}
 /* t avanza con el reloj de la app o, en la grabación, a saltos fijos (exStep) */
@@ -548,8 +548,8 @@ function exStep(dt){const P=EXP.e.planos[EXP.i];EXP.t+=dt;if(EXP.t>=P.dur){if(EX
      violeta (azul); el resto de cambios sigue siendo de golpe */
   if(P.color2&&P.tcd){const f=(EXP.t-(P.tc||0))/P.tcd,k=f<0?0:f>=1?5:1+Math.min(3,Math.floor(f*4));if(k!==EXP.c2){EXP.c2=k;const C=Object.assign({},P.color);if(k)for(const sp in P.color2)C[sp]=k<5&&P.color[sp]==='ag'&&P.color2[sp]==='azul'?'mix'+k:P.color2[sp];exApply(P,C);}}
   else if(P.color2){const on=EXP.t>=(P.tc||0);if(on!==!!EXP.c2){EXP.c2=on;exApply(P,on?Object.assign({},P.color,P.color2):P.color);}}
-  exPose(P,EXP.t);exCam(P,EXP.t);exSub(P,EXP.t);exLabels(P,EXP.t);const f=EXP.el.querySelector('.exfade'),a=EXP.t<.45?1-EXP.t/.45:P.dur-EXP.t<.3&&EXP.i+1<EXP.e.planos.length?1-(P.dur-EXP.t)/.3:0;f.style.opacity=(EXP.i===0&&EXP.t<.45?0:a).toFixed(3);}
-function exTick(dt){if(!EXP.on)return;if(EXP.play&&!EXP.man)exStep(dt);else{const P=EXP.e.planos[EXP.i];exLabels(P,EXP.t);}}
+  exPose(P,EXP.t);exCam(P,EXP.t);exSub(P,EXP.t);exLabels(P,EXP.t);const f=EXP.el.querySelector('.exfade'),a=EXP.t<.45?1-EXP.t/.45:P.dur-EXP.t<.3&&EXP.i+1<EXP.e.planos.length?1-(P.dur-EXP.t)/.3:0;f.style.opacity=(!EXP.play&&!EXP.man||EXP.i===0&&EXP.t<.45?0:a).toFixed(3);}
+function exTick(dt){if(!EXP.on)return;if(EXP.play&&!EXP.man)exStep(dt);else{const P=EXP.e.planos[EXP.i];exLabels(P,EXP.t);EXP.el.querySelector('.exfade').style.opacity=0;}}
 async function exStart(){if(!AM.on)return;let d;try{d=await exLoad();}catch(e){return;}const e=exFor(AM.mod.id);if(!e)return;const q=AM.seq;
   for(const b of ['bolsas','nervioso_periferico','arterial','piel']){const k=amKs(b);if(k&&SYS[k].state!=='loaded'){try{await loadSys(k);}catch(x){}if(!AM.on||q!==AM.seq)return;}}
   if(AM.sec!=='ex')return;Object.assign(EXP,{on:true,e,cam:null,c0:null,play:false});amClear();amSec([]);for(const m of meshes)if(m.userData.ag||m.userData.an){m.userData.ag=m.userData.an=false;refreshState(m);}
