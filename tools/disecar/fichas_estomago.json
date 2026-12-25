@@ -379,8 +379,8 @@
     "en": "Gives off the right gastro-omental artery and a branch to the duodenum and pancreas."
    },
    "clinica": {
-    "es": "Una úlcera de la cara posterior del duodeno puede perforarla y sangrar mucho.",
-    "en": "An ulcer on the back wall of the duodenum can perforate it and bleed heavily."
+    "es": "Una úlcera de la cara posterior del duodeno puede perforar esta arteria o, más a menudo, la pancreatoduodenal posterosuperior, y sangrar mucho.",
+    "en": "An ulcer on the back wall of the duodenum can perforate this artery or, more often, the posterior superior pancreaticoduodenal artery, and bleed heavily."
    },
    "cita": {
     "es": "Gray para estudiantes, p. 315, 347 (PDF 341, 373)",
@@ -982,13 +982,13 @@
    "es": "Aorta",
    "en": "Aorta",
    "que": {
-    "es": "El cayado cruza el esófago por la izquierda y la aorta descendente acaba detrás de él.",
-    "en": "The arch crosses the oesophagus on the left, and the descending aorta ends up behind it."
+    "es": "El cayado cruza el esófago por delante y por la izquierda, y la aorta descendente acaba detrás de él.",
+    "en": "The arch crosses the oesophagus in front and on the left, and the descending aorta ends up behind it."
    },
    "la": "Aorta",
    "cita": {
-    "es": "Gray para estudiantes, p. 222-223 (PDF 248-249)",
-    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 222-223 (PDF 248-249)"
+    "es": "Gray para estudiantes, p. 222-223 (PDF 248-249); Snell, p. 483",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 222-223 (PDF 248-249); Snell (Spanish ed.), p. 483"
    }
   },
   {
@@ -1080,7 +1080,8 @@
    "cita": {
     "es": "Snell, p. 607-608; Netter, lámina 270 (PDF 305)",
     "en": "Snell (Spanish ed.), p. 607-608; Netter, plate 270 (PDF 305)"
-   }
+   },
+   "rev": 1
   },
   {
    "id": "k_sub",
