@@ -22,7 +22,10 @@
     "es": "Cirrosis: el tejido se llena de cicatrices y nódulos. La sangre de la porta pasa mal y sube su presión: aparecen ascitis, varices en el esófago y encefalopatía. Hay hipertensión portal con un gradiente de más de 5 mm Hg, y es clínicamente significativa desde 10.",
     "en": "Cirrhosis: the tissue fills with scars and nodules. Portal blood struggles to get through and its pressure rises: ascites, oesophageal varices and encephalopathy appear. Portal hypertension means a gradient above 5 mm Hg; it is clinically significant from 10."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 356 (PDF 382); Snell, Anatomía clínica por regiones, p. 654; Xie y Benmassaoud, World J Hepatol 2025;17(6):104761",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 356 (PDF 382); Snell, Anatomía clínica por regiones, p. 654; Xie y Benmassaoud, World J Hepatol 2025;17(6):104761",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Gray’s Anatomy for Students (Spanish ed.), p. 356 (PDF 382); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 654; Xie & Benmassaoud, World J Hepatol 2025;17(6):104761"
+   },
    "rev": 0
   },
   {
@@ -43,7 +46,10 @@
     "es": "El estómago y el esófago dejan su huella en su cara de abajo.",
     "en": "The stomach and oesophagus leave their impression on its underside."
    },
-   "cita": "Gray para estudiantes, p. 330 (PDF 356); Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 654",
+   "cita": {
+    "es": "Gray para estudiantes, p. 330 (PDF 356); Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 654",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 330 (PDF 356); Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 654"
+   },
    "rev": 0
   },
   {
@@ -64,7 +70,10 @@
     "es": "Queda por delante del hilio.",
     "en": "It lies in front of the porta hepatis."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 654",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 654",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 654"
+   },
    "rev": 0
   },
   {
@@ -85,7 +94,10 @@
     "es": "Queda por detrás del hilio.",
     "en": "It lies behind the porta hepatis."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 339 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 339 (PDF 365)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Gray’s Anatomy for Students (Spanish ed.), p. 339 (PDF 365)"
+   },
    "rev": 0
   },
   {
@@ -106,7 +118,10 @@
     "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
     "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 1
   },
   {
@@ -127,7 +142,10 @@
     "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
     "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 1
   },
   {
@@ -148,7 +166,10 @@
     "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
     "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 1
   },
   {
@@ -169,7 +190,10 @@
     "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
     "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 1
   },
   {
@@ -190,7 +214,10 @@
     "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
     "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 1
   },
   {
@@ -215,7 +242,10 @@
     "es": "Como cada segmento tiene riego propio, el cirujano puede quitar unos y dejar otros. En la hepatectomía derecha se quitan del V al VIII.",
     "en": "Because each segment has its own supply, a surgeon can remove some and leave others. A right hepatectomy removes V to VIII."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 1
   },
   {
@@ -240,7 +270,10 @@
     "es": "Como cada segmento tiene riego propio, el cirujano puede quitar unos y dejar otros. En la hepatectomía derecha se quitan del V al VIII.",
     "en": "Because each segment has its own supply, a surgeon can remove some and leave others. A right hepatectomy removes V to VIII."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 1
   },
   {
@@ -265,7 +298,10 @@
     "es": "Como cada segmento tiene riego propio, el cirujano puede quitar unos y dejar otros. En la hepatectomía derecha se quitan del V al VIII.",
     "en": "Because each segment has its own supply, a surgeon can remove some and leave others. A right hepatectomy removes V to VIII."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 1
   },
   {
@@ -290,7 +326,10 @@
     "es": "Como cada segmento tiene riego propio, el cirujano puede quitar unos y dejar otros. En la hepatectomía derecha se quitan del V al VIII.",
     "en": "Because each segment has its own supply, a surgeon can remove some and leave others. A right hepatectomy removes V to VIII."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 1
   },
   {
@@ -311,7 +350,10 @@
     "es": "Marca por delante el límite entre los lóbulos derecho e izquierdo. En su borde libre va el ligamento redondo.",
     "en": "In front it marks the boundary between right and left lobes. The round ligament runs in its free edge."
    },
-   "cita": "Gray para estudiantes, p. 330 (PDF 356); Snell, Anatomía clínica por regiones, p. 655",
+   "cita": {
+    "es": "Gray para estudiantes, p. 330 (PDF 356); Snell, Anatomía clínica por regiones, p. 655",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 330 (PDF 356); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 655"
+   },
    "rev": 0
   },
   {
@@ -336,7 +378,10 @@
     "es": "Lo acompañan venas pequeñas que comunican la porta con la pared del abdomen y se dilatan en la hipertensión portal.",
     "en": "Small veins run with it, linking the portal vein to the abdominal wall; they dilate in portal hypertension."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 655-656; Gray para estudiantes, p. 275 (PDF 301)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 655-656; Gray para estudiantes, p. 275 (PDF 301)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 655-656; Gray’s Anatomy for Students (Spanish ed.), p. 275 (PDF 301)"
+   },
    "rev": 0
   },
   {
@@ -357,7 +402,10 @@
     "es": "Separa el lóbulo caudado del izquierdo.",
     "en": "It separates the caudate lobe from the left lobe."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 655-656; Gray para estudiantes, p. 331 (PDF 357)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 655-656; Gray para estudiantes, p. 331 (PDF 357)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 655-656; Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357)"
+   },
    "rev": 0
   },
   {
@@ -378,7 +426,10 @@
     "es": "Continúa la hoja derecha del ligamento falciforme.",
     "en": "It continues the right layer of the falciform ligament."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 655"
+   },
    "rev": 0
   },
   {
@@ -399,7 +450,10 @@
     "es": "Se junta con la hoja anterior en el ligamento triangular derecho.",
     "en": "It meets the anterior layer at the right triangular ligament."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357)"
+   },
    "rev": 0
   },
   {
@@ -416,7 +470,10 @@
     "es": "Fija el lóbulo derecho al diafragma.",
     "en": "It fixes the right lobe to the diaphragm."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 655"
+   },
    "rev": 0
   },
   {
@@ -437,7 +494,10 @@
     "es": "Continúa la hoja izquierda del ligamento falciforme.",
     "en": "It continues the left layer of the falciform ligament."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 655"
+   },
    "rev": 0
   },
   {
@@ -458,7 +518,10 @@
     "es": "La rodean los ligamentos coronario y triangular derecho.",
     "en": "It is bounded by the coronary and right triangular ligaments."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 655"
+   },
    "rev": 0
   },
   {
@@ -483,7 +546,10 @@
     "es": "Si el hígado la frena, la sangre busca otros caminos: esófago, recto y ombligo. Las varices del esófago pueden sangrar, sobre todo con un gradiente de más de 12 mm Hg.",
     "en": "If the liver holds it back, blood finds other routes: oesophagus, rectum and umbilicus. Oesophageal varices may bleed, above all with a gradient above 12 mm Hg."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 651-652; Snell, Anatomía clínica por regiones, p. 656; Gray para estudiantes, p. 356 (PDF 382); Xie y Benmassaoud, World J Hepatol 2025;17(6):104761",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 651-652; Snell, Anatomía clínica por regiones, p. 656; Gray para estudiantes, p. 356 (PDF 382); Xie y Benmassaoud, World J Hepatol 2025;17(6):104761",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 651-652; Snell, Clinical Anatomy by Regions (Spanish ed.), p. 656; Gray’s Anatomy for Students (Spanish ed.), p. 356 (PDF 382); Xie & Benmassaoud, World J Hepatol 2025;17(6):104761"
+   },
    "rev": 0
   },
   {
@@ -500,7 +566,10 @@
     "es": "Lleva sangre a los segmentos V a VIII.",
     "en": "It carries blood to segments V to VIII."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 655; Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 655; Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 655; Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 0
   },
   {
@@ -521,7 +590,10 @@
     "es": "En ella terminan los ligamentos redondo y venoso.",
     "en": "The round ligament and the ligamentum venosum end on it."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 655; Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 655; Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 655; Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 0
   },
   {
@@ -542,7 +614,10 @@
     "es": "Van con una rama de la arteria y otra de la vía biliar.",
     "en": "They run with a branch of the artery and one of the bile duct."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366)"
+   },
    "rev": 1
   },
   {
@@ -563,7 +638,10 @@
     "es": "Pasan entre segmentos. La media marca el plano que divide el hígado en dos mitades, de la fosa de la vesícula a la cava.",
     "en": "They run between segments. The middle one marks the plane dividing the liver in two halves, from the gallbladder fossa to the vena cava."
    },
-   "cita": "Gray para estudiantes, p. 339-340 (PDF 365); Gray para estudiantes, p. 354 (PDF 380); Snell, Anatomía clínica por regiones, p. 651",
+   "cita": {
+    "es": "Gray para estudiantes, p. 339-340 (PDF 365-366); Gray para estudiantes, p. 354 (PDF 380); Snell, Anatomía clínica por regiones, p. 651",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 339-340 (PDF 365-366); Gray’s Anatomy for Students (Spanish ed.), p. 354 (PDF 380); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 651"
+   },
    "rev": 1
   },
   {
@@ -584,7 +662,10 @@
     "es": "Recibe las venas hepáticas justo debajo del diafragma.",
     "en": "It receives the hepatic veins just below the diaphragm."
    },
-   "cita": "Gray para estudiantes, p. 354 (PDF 380); Gray para estudiantes, p. 390 (PDF 416)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 354 (PDF 380); Gray para estudiantes, p. 390 (PDF 416)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 354 (PDF 380); Gray’s Anatomy for Students (Spanish ed.), p. 390 (PDF 416)"
+   },
    "rev": 0
   },
   {
@@ -601,7 +682,10 @@
     "es": "Lleva sangre con oxígeno al hígado y a sus vecinos.",
     "en": "It carries oxygenated blood to the liver and its neighbours."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357)"
+   },
    "rev": 0
   },
   {
@@ -622,7 +706,10 @@
     "es": "Sube por delante de la porta, con la vía biliar a su derecha.",
     "en": "It climbs in front of the portal vein, with the bile duct on its right."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 656",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 656",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 656"
+   },
    "rev": 0
   },
   {
@@ -643,7 +730,10 @@
     "es": "De ella sale la arteria cística.",
     "en": "The cystic artery arises from it."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 332 (PDF 358)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 332 (PDF 358)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Gray’s Anatomy for Students (Spanish ed.), p. 332 (PDF 358)"
+   },
    "rev": 1
   },
   {
@@ -660,7 +750,10 @@
     "es": "Da oxígeno a los segmentos II, III y IV.",
     "en": "It supplies oxygen to segments II, III and IV."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357)"
+   },
    "rev": 1
   },
   {
@@ -677,7 +770,10 @@
     "es": "Riega la vesícula.",
     "en": "It supplies the gallbladder."
    },
-   "cita": "Gray para estudiantes, p. 332 (PDF 358)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 332 (PDF 358)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 332 (PDF 358)"
+   },
    "rev": 0
   },
   {
@@ -694,7 +790,10 @@
     "es": "Lleva la bilis hacia el hilio, al revés que la sangre que entra.",
     "en": "It carries bile towards the porta hepatis, opposite to the incoming blood."
    },
-   "cita": "Gray para estudiantes, p. 337 (PDF 363); Snell, Anatomía clínica por regiones, p. 658",
+   "cita": {
+    "es": "Gray para estudiantes, p. 337 (PDF 363); Snell, Anatomía clínica por regiones, p. 658",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 337 (PDF 363); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 658"
+   },
    "rev": 1
   },
   {
@@ -711,7 +810,10 @@
     "es": "Se une al derecho en el hilio.",
     "en": "It joins the right duct at the porta hepatis."
    },
-   "cita": "Gray para estudiantes, p. 337 (PDF 363); Snell, Anatomía clínica por regiones, p. 658",
+   "cita": {
+    "es": "Gray para estudiantes, p. 337 (PDF 363); Snell, Anatomía clínica por regiones, p. 658",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 337 (PDF 363); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 658"
+   },
    "rev": 1
   },
   {
@@ -732,7 +834,10 @@
     "es": "Va por delante de la porta y a la derecha de la arteria.",
     "en": "It runs in front of the portal vein and to the right of the artery."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 658; Gray para estudiantes, p. 337 (PDF 363)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 658; Gray para estudiantes, p. 337 (PDF 363)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 658; Gray’s Anatomy for Students (Spanish ed.), p. 337 (PDF 363)"
+   },
    "rev": 0
   },
   {
@@ -753,7 +858,10 @@
     "es": "Cólico biliar: un cálculo lo tapa. Dolor intenso bajo las costillas derechas o en la boca del estómago, de al menos 15 a 30 minutos, que puede ir a la espalda o al hombro derecho.",
     "en": "Biliary colic: a stone blocks it. Severe pain below the right ribs or in the upper middle abdomen, lasting at least 15 to 30 minutes, which may spread to the back or right shoulder."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 661-662; Gray para estudiantes, p. 337 (PDF 363); Guía EASL de cálculos biliares, J Hepatol 2016;65:146-181 (PDF 1 y 6)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 661-662; Gray para estudiantes, p. 337 (PDF 363); Guía EASL de cálculos biliares, J Hepatol 2016;65:146-181 (PDF 1 y 6)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 661-662; Gray’s Anatomy for Students (Spanish ed.), p. 337 (PDF 363); EASL gallstone guidelines, J Hepatol 2016;65:146-181 (PDF 1 and 6)"
+   },
    "rev": 0
   },
   {
@@ -775,10 +883,13 @@
     "en": "It passes behind the first part of the duodenum and the head of the pancreas."
    },
    "clinica": {
-    "es": "Un cálculo aquí corta el paso de la bilis: ictericia, con orina oscura y heces pálidas. Los ojos y la piel amarillean cuando la bilirrubina pasa de unos 3 mg/dl; lo normal es menos de 1.",
-    "en": "A stone here blocks bile: jaundice, with dark urine and pale stools. Eyes and skin turn yellow when bilirubin exceeds about 3 mg/dl; normal is below 1."
+    "es": "Un cálculo aquí corta el paso de la bilis: ictericia, con orina oscura y heces pálidas. Los ojos y la piel amarillean cuando la bilirrubina pasa de unos 3 mg/dl; lo normal es cerca de 1 o menos.",
+    "en": "A stone here blocks bile: jaundice, with dark urine and pale stools. Eyes and skin turn yellow when bilirubin exceeds about 3 mg/dl; normal is about 1 or less."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 658; Gray para estudiantes, p. 337 (PDF 363); Gray para estudiantes, p. 341 (PDF 367); AASLD, Bilirubin Pathways and Pitfalls (2025)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 658; Gray para estudiantes, p. 337 (PDF 363); Gray para estudiantes, p. 341 (PDF 367); AASLD, Bilirubin Pathways and Pitfalls (2025)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 658; Gray’s Anatomy for Students (Spanish ed.), p. 337 (PDF 363); Gray’s Anatomy for Students (Spanish ed.), p. 341 (PDF 367); AASLD, Bilirubin Pathways and Pitfalls (2025)"
+   },
    "rev": 0
   },
   {
@@ -800,10 +911,13 @@
     "en": "It lies level with the tip of the right ninth costal cartilage."
    },
    "clinica": {
-    "es": "Cálculos: los tiene hasta una de cada cinco personas, y ocho de cada diez no notan nada.",
-    "en": "Gallstones: up to one in five people has them, and eight in ten notice nothing."
+    "es": "Cálculos: en Europa los tiene hasta una de cada cinco personas, y la mayoría no nota nada.",
+    "en": "Gallstones: in Europe up to one in five people has them, and most notice nothing."
    },
-   "cita": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660; Guía EASL de cálculos biliares, J Hepatol 2016;65:146-181 (PDF 1)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660; Guía EASL de cálculos biliares, J Hepatol 2016;65:146-181 (PDF 1)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Gray’s Anatomy for Students (Spanish ed.), p. 332 (PDF 358); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 659-660; EASL gallstone guidelines, J Hepatol 2016;65:146-181 (PDF 1)"
+   },
    "rev": 0
   },
   {
@@ -828,7 +942,10 @@
     "es": "Colecistitis: la vesícula se inflama. El dolor puede sentirse en el hombro, porque el diafragma comparte nervios (C3 a C5).",
     "en": "Cholecystitis: the gallbladder is inflamed. Pain may be felt in the shoulder, because the diaphragm shares its nerves (C3 to C5)."
    },
-   "cita": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660; Gray para estudiantes, p. 341 (PDF 367); OpenStax, Anatomy and Physiology 2e, 23.6",
+   "cita": {
+    "es": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660; Gray para estudiantes, p. 341 (PDF 367); OpenStax, Anatomy and Physiology 2e, 23.6",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 332 (PDF 358); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 659-660; Gray’s Anatomy for Students (Spanish ed.), p. 341 (PDF 367); OpenStax, Anatomy and Physiology 2e, 23.6"
+   },
    "rev": 0
   },
   {
@@ -846,10 +963,13 @@
     "en": "It funnels bile to the neck."
    },
    "clinica": {
-    "es": "Aquí puede formarse un saco, la bolsa de Hartmann, donde se quedan cálculos.",
-    "en": "A pouch may form here, Hartmann’s pouch, where stones get caught."
+    "es": "Junto al cuello puede abultarse un saco, la bolsa de Hartmann, donde se quedan cálculos.",
+    "en": "Next to the neck a pouch may bulge, Hartmann’s pouch, where stones get caught."
    },
-   "cita": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660; Gray para estudiantes, p. 341 (PDF 367)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660; Gray para estudiantes, p. 341 (PDF 367)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 332 (PDF 358); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 659-660; Gray’s Anatomy for Students (Spanish ed.), p. 341 (PDF 367)"
+   },
    "rev": 0
   },
   {
@@ -866,7 +986,10 @@
     "es": "Por aquí entra y sale la bilis.",
     "en": "Bile enters and leaves through it."
    },
-   "cita": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660",
+   "cita": {
+    "es": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 332 (PDF 358); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 659-660"
+   },
    "rev": 0
   },
   {
@@ -891,7 +1014,10 @@
     "es": "Un tumor aquí puede apretar el colédoco y dar ictericia.",
     "en": "A tumour here can squeeze the bile duct and cause jaundice."
    },
-   "cita": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 336 (PDF 362); Snell, Anatomía clínica por regiones, p. 666; Snell, Anatomía clínica por regiones, p. 668",
+   "cita": {
+    "es": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 336 (PDF 362); Snell, Anatomía clínica por regiones, p. 666; Snell, Anatomía clínica por regiones, p. 668",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 333 (PDF 359); Gray’s Anatomy for Students (Spanish ed.), p. 336 (PDF 362); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 666; Snell, Clinical Anatomy by Regions (Spanish ed.), p. 668"
+   },
    "rev": 0
   },
   {
@@ -908,7 +1034,10 @@
     "es": "Pasa por detrás de los vasos mesentéricos superiores.",
     "en": "It passes behind the superior mesenteric vessels."
    },
-   "cita": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666",
+   "cita": {
+    "es": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 333 (PDF 359); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 666"
+   },
    "rev": 0
   },
   {
@@ -925,7 +1054,10 @@
     "es": "Detrás de él se unen las venas mesentérica superior y esplénica y nace la porta.",
     "en": "Behind it the superior mesenteric and splenic veins join to form the portal vein."
    },
-   "cita": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666",
+   "cita": {
+    "es": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 333 (PDF 359); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 666"
+   },
    "rev": 0
   },
   {
@@ -946,7 +1078,10 @@
     "es": "Pancreatitis aguda: las enzimas se activan antes de tiempo y dañan la propia glándula. Las causas más comunes son los cálculos y el alcohol. Se diagnostica con dos de tres: dolor típico, amilasa o lipasa más de 3 veces por encima del límite e imagen. El dolor puede ir a la espalda.",
     "en": "Acute pancreatitis: enzymes switch on too early and damage the gland itself. The commonest causes are gallstones and alcohol. Diagnosis needs two of three: typical pain, amylase or lipase over 3 times the limit, and imaging. Pain may spread to the back."
    },
-   "cita": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666; Snell, Anatomía clínica por regiones, p. 668; Guía WSES de pancreatitis aguda grave, World J Emerg Surg 2019;14:27",
+   "cita": {
+    "es": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666; Snell, Anatomía clínica por regiones, p. 668; Guía WSES de pancreatitis aguda grave, World J Emerg Surg 2019;14:27",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 333 (PDF 359); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 666; Snell, Clinical Anatomy by Regions (Spanish ed.), p. 668; WSES guidelines on severe acute pancreatitis, World J Emerg Surg 2019;14:27"
+   },
    "rev": 0
   },
   {
@@ -967,7 +1102,10 @@
     "es": "Hay que cuidarla al quitar el bazo: es fácil dañarla.",
     "en": "Care is needed when removing the spleen: it is easily damaged."
    },
-   "cita": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 338 (PDF 364); Snell, Anatomía clínica por regiones, p. 666; Snell, Anatomía clínica por regiones, p. 668",
+   "cita": {
+    "es": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 338 (PDF 364); Snell, Anatomía clínica por regiones, p. 666; Snell, Anatomía clínica por regiones, p. 668",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 333 (PDF 359); Gray’s Anatomy for Students (Spanish ed.), p. 338 (PDF 364); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 666; Snell, Clinical Anatomy by Regions (Spanish ed.), p. 668"
+   },
    "rev": 0
   },
   {
@@ -992,7 +1130,10 @@
     "es": "Un cálculo atascado en la ampolla puede cerrar también este conducto y causar pancreatitis.",
     "en": "A stone stuck in the ampulla can also block this duct and cause pancreatitis."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 662; Snell, Anatomía clínica por regiones, p. 667; Gray para estudiantes, p. 335 (PDF 361); OpenStax, Anatomy and Physiology 2e, 23.6",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 662; Snell, Anatomía clínica por regiones, p. 667; Gray para estudiantes, p. 335 (PDF 361); OpenStax, Anatomy and Physiology 2e, 23.6",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 662; Snell, Clinical Anatomy by Regions (Spanish ed.), p. 667; Gray’s Anatomy for Students (Spanish ed.), p. 335 (PDF 361); OpenStax, Anatomy and Physiology 2e, 23.6"
+   },
    "rev": 1
   },
   {
@@ -1013,7 +1154,10 @@
     "es": "Se abre en la papila menor, unos 2 cm por encima de la mayor.",
     "en": "It opens at the minor papilla, about 2 cm above the major one."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 667; Snell, Anatomía clínica por regiones, p. 669; Gray para estudiantes, p. 335 (PDF 361)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 667; Snell, Anatomía clínica por regiones, p. 669; Gray para estudiantes, p. 335 (PDF 361)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 667; Snell, Clinical Anatomy by Regions (Spanish ed.), p. 669; Gray’s Anatomy for Students (Spanish ed.), p. 335 (PDF 361)"
+   },
    "rev": 0
   },
   {
@@ -1038,7 +1182,10 @@
     "es": "Es un sitio donde se atascan los cálculos.",
     "en": "Stones often get stuck here."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 658; Snell, Anatomía clínica por regiones, p. 669; Gray para estudiantes, p. 335 (PDF 361); Gray para estudiantes, p. 337 (PDF 363)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 658; Snell, Anatomía clínica por regiones, p. 669; Gray para estudiantes, p. 335 (PDF 361); Gray para estudiantes, p. 337 (PDF 363)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 658; Snell, Clinical Anatomy by Regions (Spanish ed.), p. 669; Gray’s Anatomy for Students (Spanish ed.), p. 335 (PDF 361); Gray’s Anatomy for Students (Spanish ed.), p. 337 (PDF 363)"
+   },
    "rev": 0
   },
   {
@@ -1059,7 +1206,10 @@
     "es": "Pasa por delante del colédoco, la gastroduodenal, la porta y la cava.",
     "en": "It passes in front of the bile duct, gastroduodenal artery, portal vein and vena cava."
    },
-   "cita": "Gray para estudiantes, p. 312-313 (PDF 338)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 312-313 (PDF 338-339)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 312-313 (PDF 338-339)"
+   },
    "rev": 0
   },
   {
@@ -1080,7 +1230,10 @@
     "es": "Por dentro lleva las dos papilas y pliegues circulares.",
     "en": "Inside it has the two papillae and circular folds."
    },
-   "cita": "Gray para estudiantes, p. 312-313 (PDF 338)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 312-313 (PDF 338-339)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 312-313 (PDF 338-339)"
+   },
    "rev": 0
   },
   {
@@ -1097,7 +1250,10 @@
     "es": "Los vasos mesentéricos superiores la cruzan por delante.",
     "en": "The superior mesenteric vessels cross in front of it."
    },
-   "cita": "Gray para estudiantes, p. 312-313 (PDF 338)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 312-313 (PDF 338-339)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 312-313 (PDF 338-339)"
+   },
    "rev": 0
   },
   {
@@ -1114,7 +1270,10 @@
     "es": "Lleva el alimento al yeyuno.",
     "en": "It carries food to the jejunum."
    },
-   "cita": "Gray para estudiantes, p. 312-313 (PDF 338)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 312-313 (PDF 338-339)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 312-313 (PDF 338-339)"
+   },
    "rev": 0
   },
   {
@@ -1131,7 +1290,10 @@
     "es": "Por ella salen juntos la bilis y el jugo del conducto principal.",
     "en": "Bile and juice from the main duct come out here together."
    },
-   "cita": "Gray para estudiantes, p. 313 (PDF 339); Snell, Anatomía clínica por regiones, p. 667",
+   "cita": {
+    "es": "Gray para estudiantes, p. 313 (PDF 339); Snell, Anatomía clínica por regiones, p. 667",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 313 (PDF 339); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 667"
+   },
    "rev": 0
   },
   {
@@ -1148,7 +1310,10 @@
     "es": "Por ella sale el conducto accesorio.",
     "en": "The accessory duct opens here."
    },
-   "cita": "Gray para estudiantes, p. 313 (PDF 339); Snell, Anatomía clínica por regiones, p. 667",
+   "cita": {
+    "es": "Gray para estudiantes, p. 313 (PDF 339); Snell, Anatomía clínica por regiones, p. 667",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 313 (PDF 339); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 667"
+   },
    "rev": 0
   },
   {
@@ -1173,7 +1338,10 @@
     "es": "Un cálculo aquí causa ictericia y puede causar pancreatitis.",
     "en": "A stone here causes jaundice and can cause pancreatitis."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 658; Snell, Anatomía clínica por regiones, p. 662; Gray para estudiantes, p. 341 (PDF 367)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 658; Snell, Anatomía clínica por regiones, p. 662; Gray para estudiantes, p. 341 (PDF 367)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 658; Snell, Clinical Anatomy by Regions (Spanish ed.), p. 662; Gray’s Anatomy for Students (Spanish ed.), p. 341 (PDF 367)"
+   },
    "rev": 0
   },
   {
@@ -1190,7 +1358,10 @@
     "es": "Lleva al hígado la sangre del tubo digestivo, el bazo y el páncreas.",
     "en": "It carries blood from the gut, spleen and pancreas to the liver."
    },
-   "cita": "Snell, Anatomía clínica por regiones, p. 651; Gray para estudiantes, p. 354 (PDF 380)",
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, p. 651; Gray para estudiantes, p. 354 (PDF 380)",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed.), p. 651; Gray’s Anatomy for Students (Spanish ed.), p. 354 (PDF 380)"
+   },
    "rev": 0
   },
   {
@@ -1211,7 +1382,10 @@
     "es": "Pasa por delante del proceso uncinado y de la tercera porción del duodeno.",
     "en": "It passes in front of the uncinate process and the third part of the duodenum."
    },
-   "cita": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 354 (PDF 380)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 354 (PDF 380)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 333 (PDF 359); Gray’s Anatomy for Students (Spanish ed.), p. 354 (PDF 380)"
+   },
    "rev": 0
   },
   {
@@ -1232,7 +1406,10 @@
     "es": "Va por detrás del cuerpo del páncreas.",
     "en": "It runs behind the body of the pancreas."
    },
-   "cita": "Gray para estudiantes, p. 354 (PDF 380); Snell, Anatomía clínica por regiones, p. 651; Snell, Anatomía clínica por regiones, p. 666",
+   "cita": {
+    "es": "Gray para estudiantes, p. 354 (PDF 380); Snell, Anatomía clínica por regiones, p. 651; Snell, Anatomía clínica por regiones, p. 666",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 354 (PDF 380); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 651; Snell, Clinical Anatomy by Regions (Spanish ed.), p. 666"
+   },
    "rev": 0
   },
   {
@@ -1253,7 +1430,10 @@
     "es": "Queda detrás del páncreas.",
     "en": "It lies behind the pancreas."
    },
-   "cita": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666",
+   "cita": {
+    "es": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 333 (PDF 359); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 666"
+   },
    "rev": 0
   },
   {
@@ -1274,7 +1454,10 @@
     "es": "Cruza por delante del uncinado y del duodeno.",
     "en": "It crosses in front of the uncinate process and the duodenum."
    },
-   "cita": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 336 (PDF 362)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 336 (PDF 362)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 333 (PDF 359); Gray’s Anatomy for Students (Spanish ed.), p. 336 (PDF 362)"
+   },
    "rev": 0
   },
   {
@@ -1291,7 +1474,10 @@
     "es": "Da las arterias hepática común y esplénica, entre otras.",
     "en": "It gives the common hepatic and splenic arteries, among others."
    },
-   "cita": "Gray para estudiantes, p. 336 (PDF 362)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 336 (PDF 362)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 336 (PDF 362)"
+   },
    "rev": 0
   },
   {
@@ -1308,7 +1494,10 @@
     "es": "Lleva sangre al hígado; de ella sale la gastroduodenal.",
     "en": "It carries blood to the liver; the gastroduodenal artery arises from it."
    },
-   "cita": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 336 (PDF 362)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 336 (PDF 362)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 331 (PDF 357); Gray’s Anatomy for Students (Spanish ed.), p. 336 (PDF 362)"
+   },
    "rev": 0
   },
   {
@@ -1329,7 +1518,10 @@
     "es": "Va por el borde superior del páncreas.",
     "en": "It follows the upper border of the pancreas."
    },
-   "cita": "Gray para estudiantes, p. 336 (PDF 362); Snell, Anatomía clínica por regiones, p. 667",
+   "cita": {
+    "es": "Gray para estudiantes, p. 336 (PDF 362); Snell, Anatomía clínica por regiones, p. 667",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 336 (PDF 362); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 667"
+   },
    "rev": 0
   },
   {
@@ -1350,7 +1542,10 @@
     "es": "Pasa por detrás de la primera porción del duodeno.",
     "en": "It passes behind the first part of the duodenum."
    },
-   "cita": "Gray para estudiantes, p. 313 (PDF 339); Gray para estudiantes, p. 336 (PDF 362)",
+   "cita": {
+    "es": "Gray para estudiantes, p. 313 (PDF 339); Gray para estudiantes, p. 336 (PDF 362)",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 313 (PDF 339); Gray’s Anatomy for Students (Spanish ed.), p. 336 (PDF 362)"
+   },
    "rev": 0
   },
   {
@@ -1375,7 +1570,10 @@
     "es": "En la hipertensión portal aumenta de tamaño.",
     "en": "It enlarges in portal hypertension."
    },
-   "cita": "Gray para estudiantes, p. 338 (PDF 364); Gray para estudiantes, p. 356 (PDF 382); Snell, Anatomía clínica por regiones, p. 670; OpenStax, Anatomy and Physiology 2e, 21.1",
+   "cita": {
+    "es": "Gray para estudiantes, p. 338 (PDF 364); Gray para estudiantes, p. 356 (PDF 382); Snell, Anatomía clínica por regiones, p. 670; OpenStax, Anatomy and Physiology 2e, 21.1",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 338 (PDF 364); Gray’s Anatomy for Students (Spanish ed.), p. 356 (PDF 382); Snell, Clinical Anatomy by Regions (Spanish ed.), p. 670; OpenStax, Anatomy and Physiology 2e, 21.1"
+   },
    "rev": 0
   },
   {
@@ -1396,7 +1594,10 @@
     "es": "Un lado toca un sinusoide y el otro, un canalículo.",
     "en": "One side touches a sinusoid and the other a canaliculus."
    },
-   "cita": "Cunningham y Porat-Shliom, Front Physiol 2021;12:732929; Comar y cols., J Biomed Sci 2010;17:1",
+   "cita": {
+    "es": "Cunningham y Porat-Shliom, Front Physiol 2021;12:732929; Comar y cols., J Biomed Sci 2010;17:1",
+    "en": "Cunningham & Porat-Shliom, Front Physiol 2021;12:732929; Comar et al., J Biomed Sci 2010;17:1"
+   },
    "rev": 1
   },
   {
@@ -1413,7 +1614,10 @@
     "es": "Hacen de transición: mezclan tareas de las otras dos zonas.",
     "en": "They are a transition, mixing tasks of the other two zones."
    },
-   "cita": "Cunningham y Porat-Shliom, Front Physiol 2021;12:732929",
+   "cita": {
+    "es": "Cunningham y Porat-Shliom, Front Physiol 2021;12:732929",
+    "en": "Cunningham & Porat-Shliom, Front Physiol 2021;12:732929"
+   },
    "rev": 1
   },
   {
@@ -1434,7 +1638,10 @@
     "es": "Una sobredosis de paracetamol daña sobre todo esta zona.",
     "en": "A paracetamol (acetaminophen) overdose damages this zone most."
    },
-   "cita": "Cunningham y Porat-Shliom, Front Physiol 2021;12:732929; Comar y cols., J Biomed Sci 2010;17:1",
+   "cita": {
+    "es": "Cunningham y Porat-Shliom, Front Physiol 2021;12:732929; Comar y cols., J Biomed Sci 2010;17:1",
+    "en": "Cunningham & Porat-Shliom, Front Physiol 2021;12:732929; Comar et al., J Biomed Sci 2010;17:1"
+   },
    "rev": 1
   },
   {
@@ -1451,7 +1658,10 @@
     "es": "Guarda el ADN y dirige la fabricación de proteínas.",
     "en": "It holds the DNA and directs protein making."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 3.3",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 3.3",
+    "en": "OpenStax, Anatomy and Physiology 2e, 3.3"
+   },
    "rev": 1
   },
   {
@@ -1476,7 +1686,10 @@
     "es": "En la cirrosis pierde los poros y aparece una membrana basal: el intercambio empeora.",
     "en": "In cirrhosis it loses its pores and a basement membrane appears: exchange gets worse."
    },
-   "cita": "Braet y Wisse, Comp Hepatol 2002;1:1; OpenStax, Anatomy and Physiology 2e, 23.6",
+   "cita": {
+    "es": "Braet y Wisse, Comp Hepatol 2002;1:1; OpenStax, Anatomy and Physiology 2e, 23.6",
+    "en": "Braet & Wisse, Comp Hepatol 2002;1:1; OpenStax, Anatomy and Physiology 2e, 23.6"
+   },
    "rev": 1
   },
   {
@@ -1497,7 +1710,10 @@
     "es": "Están pegadas a la pared del sinusoide, del lado de la sangre.",
     "en": "They cling to the sinusoid wall, on the blood side."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts et al., Curr Biol 2017;27(21):R1147-R1151"
+   },
    "rev": 0
   },
   {
@@ -1510,7 +1726,10 @@
     "es": "Núcleo del macrófago.",
     "en": "Nucleus of the macrophage."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 3.3",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 3.3",
+    "en": "OpenStax, Anatomy and Physiology 2e, 3.3"
+   },
    "rev": 1
   },
   {
@@ -1531,7 +1750,10 @@
     "es": "Cirrosis: con un daño repetido se activan y depositan colágeno, la cicatriz del hígado.",
     "en": "Cirrhosis: with repeated damage they switch on and lay down collagen, the scar of the liver."
    },
-   "cita": "Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "cita": {
+    "es": "Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+    "en": "Trefts et al., Curr Biol 2017;27(21):R1147-R1151"
+   },
    "rev": 1
   },
   {
@@ -1552,7 +1774,10 @@
     "es": "Se pierden cuando la célula se activa.",
     "en": "They are lost when the cell switches on."
    },
-   "cita": "Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "cita": {
+    "es": "Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+    "en": "Trefts et al., Curr Biol 2017;27(21):R1147-R1151"
+   },
    "rev": 1
   },
   {
@@ -1569,7 +1794,10 @@
     "es": "Traen oxígeno. Van de la tríada a la vena central.",
     "en": "They bring oxygen. They travel from the triad to the central vein."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 18.3; OpenStax, Anatomy and Physiology 2e, 23.6",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 18.3; OpenStax, Anatomy and Physiology 2e, 23.6",
+    "en": "OpenStax, Anatomy and Physiology 2e, 18.3; OpenStax, Anatomy and Physiology 2e, 23.6"
+   },
    "rev": 0
   },
   {
@@ -1586,7 +1814,10 @@
     "es": "Recogen la bilis y la llevan hacia la tríada, al revés que la sangre.",
     "en": "They collect bile and carry it to the triad, opposite to the blood."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.6",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.6"
+   },
    "rev": 1
   },
   {
@@ -1607,7 +1838,10 @@
     "es": "Si la bilis no puede salir, la bilirrubina conjugada pasa a la sangre: ictericia con orina oscura y heces pálidas.",
     "en": "If bile cannot leave, conjugated bilirubin passes into the blood: jaundice with dark urine and pale stools."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; AASLD, Bilirubin Pathways and Pitfalls (2025)",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.6; AASLD, Bilirubin Pathways and Pitfalls (2025)",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.6; AASLD, Bilirubin Pathways and Pitfalls (2025)"
+   },
    "rev": 0
   },
   {
@@ -1628,7 +1862,10 @@
     "es": "Se abre en los sinusoides.",
     "en": "It opens into the sinusoids."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts et al., Curr Biol 2017;27(21):R1147-R1151"
+   },
    "rev": 0
   },
   {
@@ -1645,7 +1882,10 @@
     "es": "Trae sangre con oxígeno, que se mezcla con la de la porta en los sinusoides.",
     "en": "It brings oxygenated blood, which mixes with portal blood in the sinusoids."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts et al., Curr Biol 2017;27(21):R1147-R1151"
+   },
    "rev": 0
   },
   {
@@ -1666,7 +1906,10 @@
     "es": "En la cirrosis crece y rompe la forma del lobulillo.",
     "en": "In cirrhosis it grows and breaks up the lobule."
    },
-   "cita": "Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "cita": {
+    "es": "Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+    "en": "Trefts et al., Curr Biol 2017;27(21):R1147-R1151"
+   },
    "rev": 1
   },
   {
@@ -1683,7 +1926,10 @@
     "es": "Recoge la sangre de los sinusoides y la lleva a las venas hepáticas.",
     "en": "It collects blood from the sinusoids and carries it to the hepatic veins."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.6",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.6"
+   },
    "rev": 0
   },
   {
@@ -1708,7 +1954,10 @@
     "es": "Pancreatitis aguda: las enzimas se activan aquí dentro antes de tiempo. Con fallo de órganos de más de 48 horas se considera grave.",
     "en": "Acute pancreatitis: enzymes switch on in here too early. Organ failure lasting over 48 hours makes it severe."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233; Guía WSES de pancreatitis aguda grave, World J Emerg Surg 2019;14:27",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.6; Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233; Guía WSES de pancreatitis aguda grave, World J Emerg Surg 2019;14:27",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.6; Qu et al., Cell Mol Gastroenterol Hepatol 2015;1:233; WSES guidelines on severe acute pancreatitis, World J Emerg Surg 2019;14:27"
+   },
    "rev": 1
   },
   {
@@ -1725,7 +1974,10 @@
     "es": "Guardan enzimas; muchas, como el tripsinógeno, van inactivas.",
     "en": "They store enzymes; many, such as trypsinogen, are inactive."
    },
-   "cita": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233; OpenStax, Anatomy and Physiology 2e, 23.6",
+   "cita": {
+    "es": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233; OpenStax, Anatomy and Physiology 2e, 23.6",
+    "en": "Qu et al., Cell Mol Gastroenterol Hepatol 2015;1:233; OpenStax, Anatomy and Physiology 2e, 23.6"
+   },
    "rev": 1
   },
   {
@@ -1742,7 +1994,10 @@
     "es": "Dirigen la fabricación de enzimas.",
     "en": "They direct enzyme making."
    },
-   "cita": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233; OpenStax, Anatomy and Physiology 2e, 3.3",
+   "cita": {
+    "es": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233; OpenStax, Anatomy and Physiology 2e, 3.3",
+    "en": "Qu et al., Cell Mol Gastroenterol Hepatol 2015;1:233; OpenStax, Anatomy and Physiology 2e, 3.3"
+   },
    "rev": 1
   },
   {
@@ -1763,7 +2018,10 @@
     "es": "Continúan en el conductillo intercalar.",
     "en": "They continue into the intercalated duct."
    },
-   "cita": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233",
+   "cita": {
+    "es": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233",
+    "en": "Qu et al., Cell Mol Gastroenterol Hepatol 2015;1:233"
+   },
    "rev": 1
   },
   {
@@ -1776,7 +2034,10 @@
     "es": "Núcleos en el centro del acino: ayudan a reconocer estas células.",
     "en": "Nuclei in the middle of the acinus: they help to recognise these cells."
    },
-   "cita": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233",
+   "cita": {
+    "es": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233",
+    "en": "Qu et al., Cell Mol Gastroenterol Hepatol 2015;1:233"
+   },
    "rev": 1
   },
   {
@@ -1793,7 +2054,10 @@
     "es": "Llevan el jugo hacia el conducto principal y añaden bicarbonato.",
     "en": "They carry juice to the main duct and add bicarbonate."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.6; Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.6; Qu et al., Cell Mol Gastroenterol Hepatol 2015;1:233"
+   },
    "rev": 1
   },
   {
@@ -1803,8 +2067,8 @@
    "en": "Beta cells",
    "la": "Cellula beta",
    "que": {
-    "es": "Las más abundantes del islote: cerca del 55 % en el ser humano.",
-    "en": "The most abundant cells of the islet: about 55% in humans."
+    "es": "Las más abundantes del islote: cerca del 55 % al medirlas en islotes humanos; muchos manuales dan un 75 %.",
+    "en": "The most abundant cells of the islet: about 55% when measured in human islets; many textbooks give 75%."
    },
    "funcion": {
     "es": "Vierten insulina cuando sube la glucosa. La insulina hace que músculo, grasa e hígado la guarden.",
@@ -1815,10 +2079,13 @@
     "en": "In humans they are mixed with alpha cells, not grouped in the centre as in mice."
    },
    "clinica": {
-    "es": "Diabetes: la glucosa en ayunas normal es de menos de 100 mg/dl; de 100 a 125 es prediabetes y desde 126, repetida, diabetes. En la tipo 1 las defensas destruyen las células beta; en la tipo 2 el cuerpo responde mal a la insulina.",
-    "en": "Diabetes: normal fasting glucose is below 100 mg/dl; 100 to 125 is prediabetes and 126 or more, repeated, is diabetes. In type 1 the immune system destroys the beta cells; in type 2 the body responds poorly to insulin."
+    "es": "Diabetes: la glucosa en ayunas normal es de menos de 100 mg/dl; de 100 a 125 es prediabetes y desde 126, repetida, diabetes. En la tipo 1 las defensas destruyen las células beta; en la tipo 2 el cuerpo responde mal a la insulina y las células beta acaban por no dar la suficiente.",
+    "en": "Diabetes: normal fasting glucose is below 100 mg/dl; 100 to 125 is prediabetes and 126 or more, repeated, is diabetes. In type 1 the immune system destroys the beta cells; in type 2 the body responds poorly to insulin and the beta cells end up not making enough."
    },
-   "cita": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9; American Diabetes Association, diagnóstico (diabetes.org)",
+   "cita": {
+    "es": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9; American Diabetes Association, diagnóstico (diabetes.org)",
+    "en": "Cabrera et al., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9; American Diabetes Association, diagnosis (diabetes.org)"
+   },
    "rev": 0
   },
   {
@@ -1828,8 +2095,8 @@
    "en": "Alpha cells",
    "la": "Cellula alpha",
    "que": {
-    "es": "Cerca del 38 % del islote humano.",
-    "en": "About 38% of the human islet."
+    "es": "Cerca del 38 % al medirlas en islotes humanos; muchos manuales dan un 20 %.",
+    "en": "About 38% when measured in human islets; many textbooks give 20%."
    },
    "funcion": {
     "es": "Vierten glucagón cuando baja la glucosa. El glucagón hace que el hígado la suelte.",
@@ -1839,7 +2106,10 @@
     "es": "Se reparten por todo el islote, junto a los capilares.",
     "en": "They are spread through the islet, next to the capillaries."
    },
-   "cita": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9",
+   "cita": {
+    "es": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9",
+    "en": "Cabrera et al., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9"
+   },
    "rev": 0
   },
   {
@@ -1856,7 +2126,10 @@
     "es": "Vierten somatostatina, que frena la salida de insulina y de glucagón.",
     "en": "They release somatostatin, which slows the release of insulin and glucagon."
    },
-   "cita": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9",
+   "cita": {
+    "es": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9",
+    "en": "Cabrera et al., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9"
+   },
    "rev": 0
   },
   {
@@ -1869,7 +2142,10 @@
     "es": "Un núcleo por célula.",
     "en": "One nucleus per cell."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 3.3",
+   "cita": {
+    "es": "OpenStax, Anatomy and Physiology 2e, 3.3",
+    "en": "OpenStax, Anatomy and Physiology 2e, 3.3"
+   },
    "rev": 1
   },
   {
@@ -1886,7 +2162,10 @@
     "es": "Recogen las hormonas, que van por la porta al hígado.",
     "en": "They collect the hormones, which travel through the portal vein to the liver."
    },
-   "cita": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9",
+   "cita": {
+    "es": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9",
+    "en": "Cabrera et al., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9"
+   },
    "rev": 1
   }
  ]
