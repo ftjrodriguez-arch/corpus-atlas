@@ -553,7 +553,8 @@ function exStep(dt){const P=EXP.e.planos[EXP.i];EXP.t+=dt;if(EXP.t>=P.dur){if(EX
   if(P.color2&&P.tcd){const f=(EXP.t-(P.tc||0))/P.tcd,k=f<0?0:f>=1?5:1+Math.min(3,Math.floor(f*4));if(k!==EXP.c2){EXP.c2=k;const C=Object.assign({},P.color);if(k)for(const sp in P.color2)C[sp]=k<5&&P.color[sp]==='ag'&&P.color2[sp]==='azul'?'mix'+k:P.color2[sp];exApply(P,C);}}
   else if(P.color2){const on=EXP.t>=(P.tc||0);if(on!==!!EXP.c2){EXP.c2=on;exApply(P,on?Object.assign({},P.color,P.color2):P.color);}}
   exPose(P,EXP.t);exCam(P,EXP.t);exSub(P,EXP.t);exLabels(P,EXP.t);const f=EXP.el.querySelector('.exfade'),a=EXP.t<.45?1-EXP.t/.45:P.dur-EXP.t<.3&&EXP.i+1<EXP.e.planos.length?1-(P.dur-EXP.t)/.3:0;f.style.opacity=(!EXP.play&&!EXP.man||EXP.i===0&&EXP.t<.45?0:a).toFixed(3);}
-function exTick(dt){if(!EXP.on)return;if(EXP.play&&!EXP.man)exStep(dt);else{const P=EXP.e.planos[EXP.i];exLabels(P,EXP.t);EXP.el.querySelector('.exfade').style.opacity=0;}}
+/* mientras llegan las mallas de alta resolución (FZ: copia fija a la vista) el plano espera: si la postura cambia, las piezas nuevas se ven sin colocar */
+function exTick(dt){if(!EXP.on)return;if(EXP.play&&!EXP.man&&FZ)return;if(EXP.play&&!EXP.man)exStep(dt);else{const P=EXP.e.planos[EXP.i];exLabels(P,EXP.t);EXP.el.querySelector('.exfade').style.opacity=0;}}
 async function exStart(){if(!AM.on)return;let d;try{d=await exLoad();}catch(e){return;}const e=exFor(AM.mod.id);if(!e)return;const q=AM.seq;
   for(const b of ['bolsas','nervioso_periferico','arterial','piel']){const k=amKs(b);if(k&&SYS[k].state!=='loaded'){try{await loadSys(k);}catch(x){}if(!AM.on||q!==AM.seq)return;}}
   if(AM.sec!=='ex')return;Object.assign(EXP,{on:true,e,cam:null,c0:null,play:false});amClear();amSec([]);for(const m of meshes)if(m.userData.ag||m.userData.an){m.userData.ag=m.userData.an=false;refreshState(m);}
@@ -563,7 +564,7 @@ function exBody(){const e=EXP.d&&exFor(AM.mod.id);if(!e)return `<p class="muted 
   return `<p class="small">${T(e.lead)}</p><div class="amctl"><button class="btn" data-exa aria-label="${EXP.play?E2(['Pausa','Pause']):E2(['Reproducir','Play'])}">${EXP.play?'❚❚':'▶'}</button><button class="btn" data-exr>${E2(['Desde el principio','From the start'])}</button><button class="btn" data-exv aria-pressed="${EXP.vox}">${E2(['Voz','Voice'])}</button></div>
    <div class="chips">${e.planos.map((P,i)=>`<button data-exp="${i}" aria-pressed="${i===EXP.i}" title="${T(P.txt)}">${i+1}</button>`).join('')}</div>
    <h3>${E2(['Músculos','Muscles'])}</h3>${F.map(f=>`<details class="ammus"><summary><i class="p"></i>${esc(amName(f.en,'muscular'))}</summary><dl class="kv">${li(E2(['Origen','Origin']),f.o)}${li(E2(['Inserción','Insertion']),f.i)}${li(E2(['Recorrido','Course']),f.rec)}${li(E2(['Nervio','Nerve']),f.n)}${li(E2(['Raíces','Roots']),f.raiz)}${li(E2(['Arteria','Artery']),f.a)}${li(E2(['Acción','Action']),f.acc)}</dl><p class="muted small">${esc(f.fuente.join(' · '))}</p></details>`).join('')}
-   <p class="muted small">${T(e.pendiente)}</p><p class="muted small">${T(e.aviso||EXP.d.aviso)}</p>`;}
+   ${e.nota?`<p class="muted small">${T(e.nota)}</p>`:""}<p class="muted small">${T(e.aviso||EXP.d.aviso)}</p>`;}
 function exBind(el){exMandos();const on=(q,f)=>el.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b));
   on('[data-exa]',exPlay);
   on('[data-exr]',()=>{if(!EXP.on)return;EXP.cam=null;exScene(0);EXP.play=true;renderAM();});on('[data-exv]',b=>{EXP.vox=!EXP.vox;b.setAttribute('aria-pressed',EXP.vox);if(!EXP.vox)voxStop();});
