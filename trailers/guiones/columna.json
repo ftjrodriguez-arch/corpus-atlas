@@ -115,7 +115,7 @@
    "camara": "De lateral a posterior.",
    "texto": {
     "es": "Los erectores extienden la columna",
-    "en": "The erector spinae straighten the spine"
+    "en": "The erector spinae extend the spine"
    },
    "rotulos": [
     {
@@ -197,7 +197,7 @@
    "camara": "Posterior, baja.",
    "texto": {
     "es": "La médula suele acabar entre L1 y L2",
-    "en": "The cord ends between L1 and L2"
+    "en": "The cord usually ends between L1 and L2"
    },
    "rotulos": [
     {
@@ -269,7 +269,7 @@
   "Cola de caballo y nervios lumbares: modelado propio, esquemático (4 hebras por raíz lumbar y 3 por sacra).",
   "El núcleo pulposo del atlas es una esfera: se aplana y ensancha. No se anima su desplazamiento (el texto no lo dice).",
   "El cuello va rígido con T1: la app no reparte la flexión cervical por vértebras.",
-  "Costillas: la app las deforma unos milímetros al flexionar (hasta 6 mm) y hasta 17 mm al rotar; por eso no salen en la rotación."
+  "Las vértebras, las costillas y el esternón salen de la app como sólidos (residuo 0,0 mm, reexportado el 2026-12-25); solo los cartílagos costales y los ligamentos se deforman."
  ],
  "partes": [
   {
