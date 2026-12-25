@@ -1,0 +1,1382 @@
+{
+ "piezas": [
+  {
+   "id": "l_der",
+   "g": "lob",
+   "es": "Lóbulo hepático derecho",
+   "en": "Right lobe of liver",
+   "la": "Lobus hepatis dexter",
+   "que": {
+    "es": "El lóbulo más grande. Ocupa el hipocondrio derecho, bajo la cúpula del diafragma.",
+    "en": "The largest lobe. It fills the right hypochondrium, under the dome of the diaphragm."
+   },
+   "funcion": {
+    "es": "Filtra la sangre del intestino, fabrica bilis y proteínas y guarda glucógeno.",
+    "en": "It filters blood from the gut, makes bile and proteins and stores glycogen."
+   },
+   "rel": {
+    "es": "El ligamento falciforme lo separa del izquierdo por delante. Por debajo toca el riñón derecho y el colon.",
+    "en": "The falciform ligament separates it from the left lobe in front. Below, it touches the right kidney and the colon."
+   },
+   "clinica": {
+    "es": "Cirrosis: el tejido se llena de cicatrices y nódulos. La sangre de la porta pasa mal y sube su presión: aparecen ascitis, varices en el esófago y encefalopatía. Hay hipertensión portal con un gradiente de más de 5 mm Hg, y es clínicamente significativa desde 10.",
+    "en": "Cirrhosis: the tissue fills with scars and nodules. Portal blood struggles to get through and its pressure rises: ascites, oesophageal varices and encephalopathy appear. Portal hypertension means a gradient above 5 mm Hg; it is clinically significant from 10."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 356 (PDF 382); Snell, Anatomía clínica por regiones, p. 654; Xie y Benmassaoud, World J Hepatol 2025;17(6):104761",
+   "rev": 0
+  },
+  {
+   "id": "l_izq",
+   "g": "lob",
+   "es": "Lóbulo hepático izquierdo",
+   "en": "Left lobe of liver",
+   "la": "Lobus hepatis sinister",
+   "que": {
+    "es": "Más pequeño y aplanado. Cruza la línea media por delante del estómago.",
+    "en": "Smaller and flatter. It crosses the midline in front of the stomach."
+   },
+   "funcion": {
+    "es": "Hace lo mismo que el derecho: todos los lobulillos trabajan igual.",
+    "en": "It does the same job as the right lobe: all lobules work alike."
+   },
+   "rel": {
+    "es": "El estómago y el esófago dejan su huella en su cara de abajo.",
+    "en": "The stomach and oesophagus leave their impression on its underside."
+   },
+   "cita": "Gray para estudiantes, p. 330 (PDF 356); Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 654",
+   "rev": 0
+  },
+  {
+   "id": "l_cua",
+   "g": "lob",
+   "es": "Lóbulo cuadrado",
+   "en": "Quadrate lobe",
+   "la": "Lobus quadratus",
+   "que": {
+    "es": "Parte de la cara de abajo, entre la vesícula y la fisura del ligamento redondo.",
+    "en": "Part of the underside, between the gallbladder and the fissure of the round ligament."
+   },
+   "funcion": {
+    "es": "Se cuenta con el lóbulo derecho por su forma, pero trabaja con el izquierdo.",
+    "en": "By shape it belongs to the right lobe, but functionally it goes with the left."
+   },
+   "rel": {
+    "es": "Queda por delante del hilio.",
+    "en": "It lies in front of the porta hepatis."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 654",
+   "rev": 0
+  },
+  {
+   "id": "l_cau",
+   "g": "lob",
+   "es": "Lóbulo caudado",
+   "en": "Caudate lobe",
+   "la": "Lobus caudatus",
+   "que": {
+    "es": "Parte de atrás del hígado, entre la vena cava y la fisura del ligamento venoso.",
+    "en": "Back part of the liver, between the vena cava and the fissure of the ligamentum venosum."
+   },
+   "funcion": {
+    "es": "Es el segmento I. Funciona aparte de los lóbulos derecho e izquierdo.",
+    "en": "It is segment I. It is functionally separate from the right and left lobes."
+   },
+   "rel": {
+    "es": "Queda por detrás del hilio.",
+    "en": "It lies behind the porta hepatis."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 339 (PDF 365)",
+   "rev": 0
+  },
+  {
+   "id": "s1",
+   "g": "seg",
+   "es": "Segmento I",
+   "en": "Segment I",
+   "la": "Segmentum posterius; lobus caudatus",
+   "que": {
+    "es": "Posterior, junto a la cava: es el lóbulo caudado. Aquí su límite es aproximado.",
+    "en": "Posterior, next to the vena cava: it is the caudate lobe. Its boundary here is approximate."
+   },
+   "funcion": {
+    "es": "Lleva su propia rama de la porta, de la arteria y de la vía biliar.",
+    "en": "It has its own branch of the portal vein, the artery and the bile ducts."
+   },
+   "rel": {
+    "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
+    "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 1
+  },
+  {
+   "id": "s2",
+   "g": "seg",
+   "es": "Segmento II",
+   "en": "Segment II",
+   "la": "Segmentum posterius laterale sinistrum",
+   "que": {
+    "es": "Arriba y a la izquierda del todo. Aquí su límite es aproximado.",
+    "en": "Upper part of the far left. Its boundary here is approximate."
+   },
+   "funcion": {
+    "es": "Lleva su propia rama de la porta, de la arteria y de la vía biliar.",
+    "en": "It has its own branch of the portal vein, the artery and the bile ducts."
+   },
+   "rel": {
+    "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
+    "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 1
+  },
+  {
+   "id": "s3",
+   "g": "seg",
+   "es": "Segmento III",
+   "en": "Segment III",
+   "la": "Segmentum anterius laterale sinistrum",
+   "que": {
+    "es": "Abajo y a la izquierda, junto al ligamento falciforme. Aquí su límite es aproximado.",
+    "en": "Lower part of the left side, next to the falciform ligament. Its boundary here is approximate."
+   },
+   "funcion": {
+    "es": "Lleva su propia rama de la porta, de la arteria y de la vía biliar.",
+    "en": "It has its own branch of the portal vein, the artery and the bile ducts."
+   },
+   "rel": {
+    "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
+    "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 1
+  },
+  {
+   "id": "s4a",
+   "g": "seg",
+   "es": "Segmento IVa",
+   "en": "Segment IVa",
+   "la": "Segmentum mediale sinistrum",
+   "que": {
+    "es": "Mitad de arriba del segmento IV, entre el ligamento falciforme y la vena hepática media. Aquí su límite es aproximado.",
+    "en": "Upper half of segment IV, between the falciform ligament and the middle hepatic vein. Its boundary here is approximate."
+   },
+   "funcion": {
+    "es": "Lleva su propia rama de la porta, de la arteria y de la vía biliar.",
+    "en": "It has its own branch of the portal vein, the artery and the bile ducts."
+   },
+   "rel": {
+    "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
+    "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 1
+  },
+  {
+   "id": "s4b",
+   "g": "seg",
+   "es": "Segmento IVb",
+   "en": "Segment IVb",
+   "la": "Segmentum mediale sinistrum",
+   "que": {
+    "es": "Mitad de abajo del segmento IV: incluye el lóbulo cuadrado. Aquí su límite es aproximado.",
+    "en": "Lower half of segment IV: it includes the quadrate lobe. Its boundary here is approximate."
+   },
+   "funcion": {
+    "es": "Lleva su propia rama de la porta, de la arteria y de la vía biliar.",
+    "en": "It has its own branch of the portal vein, the artery and the bile ducts."
+   },
+   "rel": {
+    "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
+    "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 1
+  },
+  {
+   "id": "s5",
+   "g": "seg",
+   "es": "Segmento V",
+   "en": "Segment V",
+   "la": "Segmentum anterius mediale dextrum",
+   "que": {
+    "es": "Abajo y delante, en el lado derecho, junto a la vesícula. Aquí su límite es aproximado.",
+    "en": "Lower front part of the right side, next to the gallbladder. Its boundary here is approximate."
+   },
+   "funcion": {
+    "es": "Lleva su propia rama de la porta, de la arteria y de la vía biliar.",
+    "en": "It has its own branch of the portal vein, the artery and the bile ducts."
+   },
+   "rel": {
+    "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
+    "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
+   },
+   "clinica": {
+    "es": "Como cada segmento tiene riego propio, el cirujano puede quitar unos y dejar otros. En la hepatectomía derecha se quitan del V al VIII.",
+    "en": "Because each segment has its own supply, a surgeon can remove some and leave others. A right hepatectomy removes V to VIII."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 1
+  },
+  {
+   "id": "s6",
+   "g": "seg",
+   "es": "Segmento VI",
+   "en": "Segment VI",
+   "la": "Segmentum anterius laterale dextrum",
+   "que": {
+    "es": "Abajo y detrás, en el lado derecho, cerca del riñón. Aquí su límite es aproximado.",
+    "en": "Lower back part of the right side, near the kidney. Its boundary here is approximate."
+   },
+   "funcion": {
+    "es": "Lleva su propia rama de la porta, de la arteria y de la vía biliar.",
+    "en": "It has its own branch of the portal vein, the artery and the bile ducts."
+   },
+   "rel": {
+    "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
+    "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
+   },
+   "clinica": {
+    "es": "Como cada segmento tiene riego propio, el cirujano puede quitar unos y dejar otros. En la hepatectomía derecha se quitan del V al VIII.",
+    "en": "Because each segment has its own supply, a surgeon can remove some and leave others. A right hepatectomy removes V to VIII."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 1
+  },
+  {
+   "id": "s7",
+   "g": "seg",
+   "es": "Segmento VII",
+   "en": "Segment VII",
+   "la": "Segmentum posterius laterale dextrum",
+   "que": {
+    "es": "Arriba y detrás, en el lado derecho: lleva casi toda el área desnuda. Aquí su límite es aproximado.",
+    "en": "Upper back part of the right side: it carries most of the bare area. Its boundary here is approximate."
+   },
+   "funcion": {
+    "es": "Lleva su propia rama de la porta, de la arteria y de la vía biliar.",
+    "en": "It has its own branch of the portal vein, the artery and the bile ducts."
+   },
+   "rel": {
+    "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
+    "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
+   },
+   "clinica": {
+    "es": "Como cada segmento tiene riego propio, el cirujano puede quitar unos y dejar otros. En la hepatectomía derecha se quitan del V al VIII.",
+    "en": "Because each segment has its own supply, a surgeon can remove some and leave others. A right hepatectomy removes V to VIII."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 1
+  },
+  {
+   "id": "s8",
+   "g": "seg",
+   "es": "Segmento VIII",
+   "en": "Segment VIII",
+   "la": "Segmentum posterius mediale dextrum",
+   "que": {
+    "es": "Arriba y delante, en el lado derecho, bajo la cúpula del diafragma. Aquí su límite es aproximado.",
+    "en": "Upper front part of the right side, under the dome of the diaphragm. Its boundary here is approximate."
+   },
+   "funcion": {
+    "es": "Lleva su propia rama de la porta, de la arteria y de la vía biliar.",
+    "en": "It has its own branch of the portal vein, the artery and the bile ducts."
+   },
+   "rel": {
+    "es": "Las venas hepáticas pasan entre segmentos; la porta entra por el centro de cada uno.",
+    "en": "Hepatic veins run between segments; the portal vein enters the middle of each one."
+   },
+   "clinica": {
+    "es": "Como cada segmento tiene riego propio, el cirujano puede quitar unos y dejar otros. En la hepatectomía derecha se quitan del V al VIII.",
+    "en": "Because each segment has its own supply, a surgeon can remove some and leave others. A right hepatectomy removes V to VIII."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 1
+  },
+  {
+   "id": "g_fal",
+   "g": "lig",
+   "es": "Ligamento falciforme",
+   "en": "Falciform ligament",
+   "la": "Ligamentum falciforme hepatis",
+   "que": {
+    "es": "Pliegue de peritoneo en forma de hoz. Aquí se ve solo la parte pegada al hígado.",
+    "en": "Sickle-shaped fold of peritoneum. Only the part next to the liver is shown."
+   },
+   "funcion": {
+    "es": "Une el hígado a la pared anterior del abdomen.",
+    "en": "It joins the liver to the anterior abdominal wall."
+   },
+   "rel": {
+    "es": "Marca por delante el límite entre los lóbulos derecho e izquierdo. En su borde libre va el ligamento redondo.",
+    "en": "In front it marks the boundary between right and left lobes. The round ligament runs in its free edge."
+   },
+   "cita": "Gray para estudiantes, p. 330 (PDF 356); Snell, Anatomía clínica por regiones, p. 655",
+   "rev": 0
+  },
+  {
+   "id": "g_red",
+   "g": "lig",
+   "es": "Ligamento redondo del hígado",
+   "en": "Round ligament of liver",
+   "la": "Ligamentum teres hepatis",
+   "que": {
+    "es": "Cordón fibroso: es el resto de la vena umbilical del feto.",
+    "en": "A fibrous cord: the remnant of the fetal umbilical vein."
+   },
+   "funcion": {
+    "es": "Antes de nacer traía la sangre con oxígeno de la placenta.",
+    "en": "Before birth it brought oxygenated blood from the placenta."
+   },
+   "rel": {
+    "es": "Va del ombligo a la rama izquierda de la porta.",
+    "en": "It runs from the umbilicus to the left branch of the portal vein."
+   },
+   "clinica": {
+    "es": "Lo acompañan venas pequeñas que comunican la porta con la pared del abdomen y se dilatan en la hipertensión portal.",
+    "en": "Small veins run with it, linking the portal vein to the abdominal wall; they dilate in portal hypertension."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 655-656; Gray para estudiantes, p. 275 (PDF 301)",
+   "rev": 0
+  },
+  {
+   "id": "g_ven",
+   "g": "lig",
+   "es": "Ligamento venoso",
+   "en": "Ligamentum venosum",
+   "la": "Ligamentum venosum",
+   "que": {
+    "es": "Resto fibroso del conducto venoso del feto.",
+    "en": "Fibrous remnant of the fetal ductus venosus."
+   },
+   "funcion": {
+    "es": "Antes de nacer desviaba la sangre de la vena umbilical hacia la cava sin pasar por el hígado.",
+    "en": "Before birth it diverted blood from the umbilical vein to the vena cava, bypassing the liver."
+   },
+   "rel": {
+    "es": "Separa el lóbulo caudado del izquierdo.",
+    "en": "It separates the caudate lobe from the left lobe."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 655-656; Gray para estudiantes, p. 331 (PDF 357)",
+   "rev": 0
+  },
+  {
+   "id": "g_corS",
+   "g": "lig",
+   "es": "Ligamento coronario, hoja anterior",
+   "en": "Coronary ligament, anterior layer",
+   "la": "Ligamentum coronarium",
+   "que": {
+    "es": "Pliegue de peritoneo que salta del diafragma al hígado por delante del área desnuda.",
+    "en": "Fold of peritoneum passing from the diaphragm to the liver in front of the bare area."
+   },
+   "funcion": {
+    "es": "Sujeta el hígado al diafragma.",
+    "en": "It attaches the liver to the diaphragm."
+   },
+   "rel": {
+    "es": "Continúa la hoja derecha del ligamento falciforme.",
+    "en": "It continues the right layer of the falciform ligament."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+   "rev": 0
+  },
+  {
+   "id": "g_corI",
+   "g": "lig",
+   "es": "Ligamento coronario, hoja posterior",
+   "en": "Coronary ligament, posterior layer",
+   "la": "Ligamentum coronarium",
+   "que": {
+    "es": "Pliegue de peritoneo que cierra el área desnuda por detrás y por abajo.",
+    "en": "Fold of peritoneum closing the bare area behind and below."
+   },
+   "funcion": {
+    "es": "Sujeta el hígado al diafragma.",
+    "en": "It attaches the liver to the diaphragm."
+   },
+   "rel": {
+    "es": "Se junta con la hoja anterior en el ligamento triangular derecho.",
+    "en": "It meets the anterior layer at the right triangular ligament."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357)",
+   "rev": 0
+  },
+  {
+   "id": "g_triD",
+   "g": "lig",
+   "es": "Ligamento triangular derecho",
+   "en": "Right triangular ligament",
+   "la": "Ligamentum triangulare dextrum",
+   "que": {
+    "es": "Punta en la que se unen las dos hojas del ligamento coronario.",
+    "en": "Corner where the two layers of the coronary ligament meet."
+   },
+   "funcion": {
+    "es": "Fija el lóbulo derecho al diafragma.",
+    "en": "It fixes the right lobe to the diaphragm."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+   "rev": 0
+  },
+  {
+   "id": "g_triI",
+   "g": "lig",
+   "es": "Ligamento triangular izquierdo",
+   "en": "Left triangular ligament",
+   "la": "Ligamentum triangulare sinistrum",
+   "que": {
+    "es": "Pliegue de peritoneo del borde superior del lóbulo izquierdo.",
+    "en": "Fold of peritoneum on the upper edge of the left lobe."
+   },
+   "funcion": {
+    "es": "Fija el lóbulo izquierdo al diafragma.",
+    "en": "It fixes the left lobe to the diaphragm."
+   },
+   "rel": {
+    "es": "Continúa la hoja izquierda del ligamento falciforme.",
+    "en": "It continues the left layer of the falciform ligament."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+   "rev": 0
+  },
+  {
+   "id": "g_des",
+   "g": "lig",
+   "es": "Área desnuda",
+   "en": "Bare area",
+   "la": "Area nuda",
+   "que": {
+    "es": "Zona de atrás del lóbulo derecho sin peritoneo.",
+    "en": "Part of the back of the right lobe with no peritoneum."
+   },
+   "funcion": {
+    "es": "Aquí el hígado toca directamente el diafragma.",
+    "en": "Here the liver is in direct contact with the diaphragm."
+   },
+   "rel": {
+    "es": "La rodean los ligamentos coronario y triangular derecho.",
+    "en": "It is bounded by the coronary and right triangular ligaments."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 655",
+   "rev": 0
+  },
+  {
+   "id": "p_tro",
+   "g": "por",
+   "es": "Vena porta",
+   "en": "Portal vein",
+   "la": "Vena portae hepatis",
+   "que": {
+    "es": "Vena gruesa que recoge la sangre del tubo digestivo, el bazo, el páncreas y la vesícula.",
+    "en": "Large vein collecting blood from the gut, spleen, pancreas and gallbladder."
+   },
+   "funcion": {
+    "es": "Trae cerca del 70 % de la sangre del hígado, cargada de nutrientes.",
+    "en": "It brings about 70% of the liver’s blood, loaded with nutrients."
+   },
+   "rel": {
+    "es": "Se forma detrás del cuello del páncreas. En el hilio queda por detrás de la arteria y de la vía biliar.",
+    "en": "It forms behind the neck of the pancreas. At the porta hepatis it lies behind the artery and the bile duct."
+   },
+   "clinica": {
+    "es": "Si el hígado la frena, la sangre busca otros caminos: esófago, recto y ombligo. Las varices del esófago pueden sangrar, sobre todo con un gradiente de más de 12 mm Hg.",
+    "en": "If the liver holds it back, blood finds other routes: oesophagus, rectum and umbilicus. Oesophageal varices may bleed, above all with a gradient above 12 mm Hg."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 651-652; Snell, Anatomía clínica por regiones, p. 656; Gray para estudiantes, p. 356 (PDF 382); Xie y Benmassaoud, World J Hepatol 2025;17(6):104761",
+   "rev": 0
+  },
+  {
+   "id": "p_der",
+   "g": "por",
+   "es": "Rama derecha de la porta",
+   "en": "Right branch of portal vein",
+   "la": "Ramus dexter venae portae hepatis",
+   "que": {
+    "es": "Rama corta y ancha para la mitad derecha del hígado.",
+    "en": "Short, wide branch for the right half of the liver."
+   },
+   "funcion": {
+    "es": "Lleva sangre a los segmentos V a VIII.",
+    "en": "It carries blood to segments V to VIII."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 655; Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 0
+  },
+  {
+   "id": "p_izq",
+   "g": "por",
+   "es": "Rama izquierda de la porta",
+   "en": "Left branch of portal vein",
+   "la": "Ramus sinister venae portae hepatis",
+   "que": {
+    "es": "Rama más larga, para la mitad izquierda.",
+    "en": "Longer branch, for the left half."
+   },
+   "funcion": {
+    "es": "Lleva sangre a los segmentos II, III y IV.",
+    "en": "It carries blood to segments II, III and IV."
+   },
+   "rel": {
+    "es": "En ella terminan los ligamentos redondo y venoso.",
+    "en": "The round ligament and the ligamentum venosum end on it."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 655; Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 0
+  },
+  {
+   "id": "p_seg",
+   "g": "por",
+   "es": "Ramas de la porta en un segmento",
+   "en": "Portal branches in one segment",
+   "la": "",
+   "que": {
+    "es": "Ramas que entran por el centro del segmento. Las más finas son modelado propio.",
+    "en": "Branches entering the middle of the segment. The finest ones are our own modelling."
+   },
+   "funcion": {
+    "es": "Reparten la sangre hasta los lobulillos.",
+    "en": "They distribute blood to the lobules."
+   },
+   "rel": {
+    "es": "Van con una rama de la arteria y otra de la vía biliar.",
+    "en": "They run with a branch of the artery and one of the bile duct."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365)",
+   "rev": 1
+  },
+  {
+   "id": "vh",
+   "g": "ven",
+   "es": "Venas hepáticas",
+   "en": "Hepatic veins",
+   "la": "Venae hepaticae",
+   "que": {
+    "es": "Hay tres grandes: derecha, media e izquierda. Las ramas finas son modelado propio.",
+    "en": "There are three large ones: right, middle and left. The fine branches are our own modelling."
+   },
+   "funcion": {
+    "es": "Recogen la sangre ya filtrada y la llevan a la vena cava.",
+    "en": "They collect filtered blood and carry it to the vena cava."
+   },
+   "rel": {
+    "es": "Pasan entre segmentos. La media marca el plano que divide el hígado en dos mitades, de la fosa de la vesícula a la cava.",
+    "en": "They run between segments. The middle one marks the plane dividing the liver in two halves, from the gallbladder fossa to the vena cava."
+   },
+   "cita": "Gray para estudiantes, p. 339-340 (PDF 365); Gray para estudiantes, p. 354 (PDF 380); Snell, Anatomía clínica por regiones, p. 651",
+   "rev": 1
+  },
+  {
+   "id": "v_cava",
+   "g": "ven",
+   "es": "Vena cava inferior",
+   "en": "Inferior vena cava",
+   "la": "Vena cava inferior",
+   "que": {
+    "es": "Vena grande que sube por detrás del hígado.",
+    "en": "Large vein running up behind the liver."
+   },
+   "funcion": {
+    "es": "Lleva al corazón la sangre de la mitad inferior del cuerpo y la del hígado.",
+    "en": "It takes blood from the lower half of the body and the liver to the heart."
+   },
+   "rel": {
+    "es": "Recibe las venas hepáticas justo debajo del diafragma.",
+    "en": "It receives the hepatic veins just below the diaphragm."
+   },
+   "cita": "Gray para estudiantes, p. 354 (PDF 380); Gray para estudiantes, p. 390 (PDF 416)",
+   "rev": 0
+  },
+  {
+   "id": "a_com",
+   "g": "art",
+   "es": "Arteria hepática común",
+   "en": "Common hepatic artery",
+   "la": "Arteria hepatica communis",
+   "que": {
+    "es": "Rama del tronco celíaco.",
+    "en": "Branch of the coeliac trunk."
+   },
+   "funcion": {
+    "es": "Lleva sangre con oxígeno al hígado y a sus vecinos.",
+    "en": "It carries oxygenated blood to the liver and its neighbours."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357)",
+   "rev": 0
+  },
+  {
+   "id": "a_pro",
+   "g": "art",
+   "es": "Arteria hepática propia",
+   "en": "Hepatic artery proper",
+   "la": "Arteria hepatica propria",
+   "que": {
+    "es": "Continúa a la hepática común y sube hacia el hilio.",
+    "en": "It continues the common hepatic artery and climbs to the porta hepatis."
+   },
+   "funcion": {
+    "es": "Trae cerca del 30 % de la sangre del hígado, rica en oxígeno.",
+    "en": "It brings about 30% of the liver’s blood, rich in oxygen."
+   },
+   "rel": {
+    "es": "Sube por delante de la porta, con la vía biliar a su derecha.",
+    "en": "It climbs in front of the portal vein, with the bile duct on its right."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357); Snell, Anatomía clínica por regiones, p. 656",
+   "rev": 0
+  },
+  {
+   "id": "a_der",
+   "g": "art",
+   "es": "Arteria hepática derecha",
+   "en": "Right hepatic artery",
+   "la": "Ramus dexter arteriae hepaticae propriae",
+   "que": {
+    "es": "Rama para la mitad derecha. Las ramas finas son modelado propio.",
+    "en": "Branch for the right half. The fine branches are our own modelling."
+   },
+   "funcion": {
+    "es": "Da oxígeno a los segmentos V a VIII.",
+    "en": "It supplies oxygen to segments V to VIII."
+   },
+   "rel": {
+    "es": "De ella sale la arteria cística.",
+    "en": "The cystic artery arises from it."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 332 (PDF 358)",
+   "rev": 1
+  },
+  {
+   "id": "a_izq",
+   "g": "art",
+   "es": "Arteria hepática izquierda",
+   "en": "Left hepatic artery",
+   "la": "Ramus sinister arteriae hepaticae propriae",
+   "que": {
+    "es": "Rama para la mitad izquierda. Las ramas finas son modelado propio.",
+    "en": "Branch for the left half. The fine branches are our own modelling."
+   },
+   "funcion": {
+    "es": "Da oxígeno a los segmentos II, III y IV.",
+    "en": "It supplies oxygen to segments II, III and IV."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357)",
+   "rev": 1
+  },
+  {
+   "id": "a_cis",
+   "g": "art",
+   "es": "Arteria cística",
+   "en": "Cystic artery",
+   "la": "Arteria cystica",
+   "que": {
+    "es": "Rama fina de la arteria hepática derecha.",
+    "en": "Thin branch of the right hepatic artery."
+   },
+   "funcion": {
+    "es": "Riega la vesícula.",
+    "en": "It supplies the gallbladder."
+   },
+   "cita": "Gray para estudiantes, p. 332 (PDF 358)",
+   "rev": 0
+  },
+  {
+   "id": "b_der",
+   "g": "bil",
+   "es": "Conducto hepático derecho",
+   "en": "Right hepatic duct",
+   "la": "Ductus hepaticus dexter",
+   "que": {
+    "es": "Recoge la bilis de la mitad derecha. Las ramas finas son modelado propio.",
+    "en": "It collects bile from the right half. The fine branches are our own modelling."
+   },
+   "funcion": {
+    "es": "Lleva la bilis hacia el hilio, al revés que la sangre que entra.",
+    "en": "It carries bile towards the porta hepatis, opposite to the incoming blood."
+   },
+   "cita": "Gray para estudiantes, p. 337 (PDF 363); Snell, Anatomía clínica por regiones, p. 658",
+   "rev": 1
+  },
+  {
+   "id": "b_izq",
+   "g": "bil",
+   "es": "Conducto hepático izquierdo",
+   "en": "Left hepatic duct",
+   "la": "Ductus hepaticus sinister",
+   "que": {
+    "es": "Recoge la bilis de la mitad izquierda. Las ramas finas son modelado propio.",
+    "en": "It collects bile from the left half. The fine branches are our own modelling."
+   },
+   "funcion": {
+    "es": "Se une al derecho en el hilio.",
+    "en": "It joins the right duct at the porta hepatis."
+   },
+   "cita": "Gray para estudiantes, p. 337 (PDF 363); Snell, Anatomía clínica por regiones, p. 658",
+   "rev": 1
+  },
+  {
+   "id": "b_hco",
+   "g": "bil",
+   "es": "Conducto hepático común",
+   "en": "Common hepatic duct",
+   "la": "Ductus hepaticus communis",
+   "que": {
+    "es": "Unión de los conductos hepáticos derecho e izquierdo. Mide unos 4 cm.",
+    "en": "Union of the right and left hepatic ducts. It is about 4 cm long."
+   },
+   "funcion": {
+    "es": "Baja la bilis hasta el conducto cístico.",
+    "en": "It carries bile down to the cystic duct."
+   },
+   "rel": {
+    "es": "Va por delante de la porta y a la derecha de la arteria.",
+    "en": "It runs in front of the portal vein and to the right of the artery."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 658; Gray para estudiantes, p. 337 (PDF 363)",
+   "rev": 0
+  },
+  {
+   "id": "b_cis",
+   "g": "bil",
+   "es": "Conducto cístico",
+   "en": "Cystic duct",
+   "la": "Ductus cysticus",
+   "que": {
+    "es": "Conducto fino entre la vesícula y la vía biliar.",
+    "en": "Thin duct between the gallbladder and the bile duct."
+   },
+   "funcion": {
+    "es": "La bilis lo recorre en los dos sentidos: entra en ayunas y sale al comer.",
+    "en": "Bile runs through it both ways: in while fasting, out after eating."
+   },
+   "clinica": {
+    "es": "Cólico biliar: un cálculo lo tapa. Dolor intenso bajo las costillas derechas o en la boca del estómago, de al menos 15 a 30 minutos, que puede ir a la espalda o al hombro derecho.",
+    "en": "Biliary colic: a stone blocks it. Severe pain below the right ribs or in the upper middle abdomen, lasting at least 15 to 30 minutes, which may spread to the back or right shoulder."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 661-662; Gray para estudiantes, p. 337 (PDF 363); Guía EASL de cálculos biliares, J Hepatol 2016;65:146-181 (PDF 1 y 6)",
+   "rev": 0
+  },
+  {
+   "id": "b_col",
+   "g": "bil",
+   "es": "Colédoco",
+   "en": "Common bile duct",
+   "la": "Ductus choledochus",
+   "que": {
+    "es": "Unión del hepático común y el cístico. Mide unos 8 cm.",
+    "en": "Union of the common hepatic and cystic ducts. It is about 8 cm long."
+   },
+   "funcion": {
+    "es": "Lleva la bilis al duodeno.",
+    "en": "It carries bile to the duodenum."
+   },
+   "rel": {
+    "es": "Pasa por detrás de la primera porción del duodeno y de la cabeza del páncreas.",
+    "en": "It passes behind the first part of the duodenum and the head of the pancreas."
+   },
+   "clinica": {
+    "es": "Un cálculo aquí corta el paso de la bilis: ictericia, con orina oscura y heces pálidas. Los ojos y la piel amarillean cuando la bilirrubina pasa de unos 3 mg/dl; lo normal es menos de 1.",
+    "en": "A stone here blocks bile: jaundice, with dark urine and pale stools. Eyes and skin turn yellow when bilirubin exceeds about 3 mg/dl; normal is below 1."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 658; Gray para estudiantes, p. 337 (PDF 363); Gray para estudiantes, p. 341 (PDF 367); AASLD, Bilirubin Pathways and Pitfalls (2025)",
+   "rev": 0
+  },
+  {
+   "id": "ve_fon",
+   "g": "ves",
+   "es": "Fondo de la vesícula",
+   "en": "Fundus of gallbladder",
+   "la": "Fundus vesicae biliaris",
+   "que": {
+    "es": "Extremo redondeado que asoma por el borde inferior del hígado.",
+    "en": "Rounded end that peeps out below the lower edge of the liver."
+   },
+   "funcion": {
+    "es": "Parte del depósito de bilis.",
+    "en": "Part of the bile reservoir."
+   },
+   "rel": {
+    "es": "Queda a la altura de la punta del 9.º cartílago costal derecho.",
+    "en": "It lies level with the tip of the right ninth costal cartilage."
+   },
+   "clinica": {
+    "es": "Cálculos: los tiene hasta una de cada cinco personas, y ocho de cada diez no notan nada.",
+    "en": "Gallstones: up to one in five people has them, and eight in ten notice nothing."
+   },
+   "cita": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660; Guía EASL de cálculos biliares, J Hepatol 2016;65:146-181 (PDF 1)",
+   "rev": 0
+  },
+  {
+   "id": "ve_cue",
+   "g": "ves",
+   "es": "Cuerpo de la vesícula",
+   "en": "Body of gallbladder",
+   "la": "Corpus vesicae biliaris",
+   "que": {
+    "es": "Parte principal de la vesícula. Caben de 30 a 50 ml de bilis.",
+    "en": "Main part of the gallbladder. It holds 30 to 50 ml of bile."
+   },
+   "funcion": {
+    "es": "Guarda la bilis y la concentra hasta 10 veces.",
+    "en": "It stores bile and concentrates it up to 10 times."
+   },
+   "rel": {
+    "es": "Está pegado a la cara de abajo del hígado.",
+    "en": "It lies against the underside of the liver."
+   },
+   "clinica": {
+    "es": "Colecistitis: la vesícula se inflama. El dolor puede sentirse en el hombro, porque el diafragma comparte nervios (C3 a C5).",
+    "en": "Cholecystitis: the gallbladder is inflamed. Pain may be felt in the shoulder, because the diaphragm shares its nerves (C3 to C5)."
+   },
+   "cita": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660; Gray para estudiantes, p. 341 (PDF 367); OpenStax, Anatomy and Physiology 2e, 23.6",
+   "rev": 0
+  },
+  {
+   "id": "ve_inf",
+   "g": "ves",
+   "es": "Infundíbulo de la vesícula",
+   "en": "Infundibulum of gallbladder",
+   "la": "Infundibulum vesicae biliaris",
+   "que": {
+    "es": "Zona que se estrecha entre el cuerpo y el cuello.",
+    "en": "Narrowing zone between body and neck."
+   },
+   "funcion": {
+    "es": "Conduce la bilis hacia el cuello.",
+    "en": "It funnels bile to the neck."
+   },
+   "clinica": {
+    "es": "Aquí puede formarse un saco, la bolsa de Hartmann, donde se quedan cálculos.",
+    "en": "A pouch may form here, Hartmann’s pouch, where stones get caught."
+   },
+   "cita": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660; Gray para estudiantes, p. 341 (PDF 367)",
+   "rev": 0
+  },
+  {
+   "id": "ve_cul",
+   "g": "ves",
+   "es": "Cuello de la vesícula",
+   "en": "Neck of gallbladder",
+   "la": "Collum vesicae biliaris",
+   "que": {
+    "es": "Parte estrecha que se continúa con el conducto cístico.",
+    "en": "Narrow part continuing into the cystic duct."
+   },
+   "funcion": {
+    "es": "Por aquí entra y sale la bilis.",
+    "en": "Bile enters and leaves through it."
+   },
+   "cita": "Gray para estudiantes, p. 332 (PDF 358); Snell, Anatomía clínica por regiones, p. 659-660",
+   "rev": 0
+  },
+  {
+   "id": "q_cab",
+   "g": "pan",
+   "es": "Cabeza del páncreas",
+   "en": "Head of pancreas",
+   "la": "Caput pancreatis",
+   "que": {
+    "es": "Parte ancha, metida en la C del duodeno.",
+    "en": "Wide part, tucked into the C of the duodenum."
+   },
+   "funcion": {
+    "es": "Fabrica jugo digestivo y hormonas, como el resto del páncreas.",
+    "en": "It makes digestive juice and hormones, like the rest of the pancreas."
+   },
+   "rel": {
+    "es": "El colédoco pasa por detrás o por dentro de ella.",
+    "en": "The bile duct passes behind it or through it."
+   },
+   "clinica": {
+    "es": "Un tumor aquí puede apretar el colédoco y dar ictericia.",
+    "en": "A tumour here can squeeze the bile duct and cause jaundice."
+   },
+   "cita": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 336 (PDF 362); Snell, Anatomía clínica por regiones, p. 666; Snell, Anatomía clínica por regiones, p. 668",
+   "rev": 0
+  },
+  {
+   "id": "q_unc",
+   "g": "pan",
+   "es": "Proceso uncinado",
+   "en": "Uncinate process",
+   "la": "Processus uncinatus",
+   "que": {
+    "es": "Gancho de la parte baja de la cabeza.",
+    "en": "Hook from the lower part of the head."
+   },
+   "rel": {
+    "es": "Pasa por detrás de los vasos mesentéricos superiores.",
+    "en": "It passes behind the superior mesenteric vessels."
+   },
+   "cita": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666",
+   "rev": 0
+  },
+  {
+   "id": "q_cll",
+   "g": "pan",
+   "es": "Cuello del páncreas",
+   "en": "Neck of pancreas",
+   "la": "Collum pancreatis",
+   "que": {
+    "es": "Parte estrecha entre la cabeza y el cuerpo.",
+    "en": "Narrow part between head and body."
+   },
+   "rel": {
+    "es": "Detrás de él se unen las venas mesentérica superior y esplénica y nace la porta.",
+    "en": "Behind it the superior mesenteric and splenic veins join to form the portal vein."
+   },
+   "cita": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666",
+   "rev": 0
+  },
+  {
+   "id": "q_cue",
+   "g": "pan",
+   "es": "Cuerpo del páncreas",
+   "en": "Body of pancreas",
+   "la": "Corpus pancreatis",
+   "que": {
+    "es": "Parte alargada que cruza la línea media hacia la izquierda.",
+    "en": "Long part crossing the midline to the left."
+   },
+   "rel": {
+    "es": "Está detrás del estómago y delante de la aorta. La vena esplénica va por detrás.",
+    "en": "It lies behind the stomach and in front of the aorta. The splenic vein runs behind it."
+   },
+   "clinica": {
+    "es": "Pancreatitis aguda: las enzimas se activan antes de tiempo y dañan la propia glándula. Las causas más comunes son los cálculos y el alcohol. Se diagnostica con dos de tres: dolor típico, amilasa o lipasa más de 3 veces por encima del límite e imagen. El dolor puede ir a la espalda.",
+    "en": "Acute pancreatitis: enzymes switch on too early and damage the gland itself. The commonest causes are gallstones and alcohol. Diagnosis needs two of three: typical pain, amylase or lipase over 3 times the limit, and imaging. Pain may spread to the back."
+   },
+   "cita": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666; Snell, Anatomía clínica por regiones, p. 668; Guía WSES de pancreatitis aguda grave, World J Emerg Surg 2019;14:27",
+   "rev": 0
+  },
+  {
+   "id": "q_col",
+   "g": "pan",
+   "es": "Cola del páncreas",
+   "en": "Tail of pancreas",
+   "la": "Cauda pancreatis",
+   "que": {
+    "es": "Punta izquierda del páncreas.",
+    "en": "Left tip of the pancreas."
+   },
+   "rel": {
+    "es": "Llega al hilio del bazo.",
+    "en": "It reaches the hilum of the spleen."
+   },
+   "clinica": {
+    "es": "Hay que cuidarla al quitar el bazo: es fácil dañarla.",
+    "en": "Care is needed when removing the spleen: it is easily damaged."
+   },
+   "cita": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 338 (PDF 364); Snell, Anatomía clínica por regiones, p. 666; Snell, Anatomía clínica por regiones, p. 668",
+   "rev": 0
+  },
+  {
+   "id": "q_wir",
+   "g": "con",
+   "es": "Conducto pancreático principal",
+   "en": "Main pancreatic duct",
+   "la": "Ductus pancreaticus",
+   "que": {
+    "es": "Conducto de Wirsung. Recorre el páncreas de la cola a la cabeza. Las ramitas son modelado propio.",
+    "en": "Duct of Wirsung. It runs from tail to head. The side branches are our own modelling."
+   },
+   "funcion": {
+    "es": "Lleva el jugo pancreático al duodeno: más de 1 litro al día.",
+    "en": "It carries pancreatic juice to the duodenum: over 1 litre a day."
+   },
+   "rel": {
+    "es": "Se une al colédoco en la ampolla.",
+    "en": "It joins the bile duct at the ampulla."
+   },
+   "clinica": {
+    "es": "Un cálculo atascado en la ampolla puede cerrar también este conducto y causar pancreatitis.",
+    "en": "A stone stuck in the ampulla can also block this duct and cause pancreatitis."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 662; Snell, Anatomía clínica por regiones, p. 667; Gray para estudiantes, p. 335 (PDF 361); OpenStax, Anatomy and Physiology 2e, 23.6",
+   "rev": 1
+  },
+  {
+   "id": "q_san",
+   "g": "con",
+   "es": "Conducto pancreático accesorio",
+   "en": "Accessory pancreatic duct",
+   "la": "Ductus pancreaticus accessorius",
+   "que": {
+    "es": "Conducto de Santorini, más fino. Drena parte de la cabeza.",
+    "en": "Duct of Santorini, thinner. It drains part of the head."
+   },
+   "funcion": {
+    "es": "Es otra salida para el jugo pancreático.",
+    "en": "It is a second way out for pancreatic juice."
+   },
+   "rel": {
+    "es": "Se abre en la papila menor, unos 2 cm por encima de la mayor.",
+    "en": "It opens at the minor papilla, about 2 cm above the major one."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 667; Snell, Anatomía clínica por regiones, p. 669; Gray para estudiantes, p. 335 (PDF 361)",
+   "rev": 0
+  },
+  {
+   "id": "q_amp",
+   "g": "con",
+   "es": "Ampolla hepatopancreática",
+   "en": "Hepatopancreatic ampulla",
+   "la": "Ampulla hepatopancreatica",
+   "que": {
+    "es": "Ampolla de Vater: ensanchamiento donde se unen colédoco y conducto principal.",
+    "en": "Ampulla of Vater: the widening where the bile duct and main duct join."
+   },
+   "funcion": {
+    "es": "Un esfínter la rodea y regula la salida de bilis y jugo.",
+    "en": "A sphincter surrounds it and controls the release of bile and juice."
+   },
+   "rel": {
+    "es": "Está dentro de la pared del duodeno.",
+    "en": "It lies inside the wall of the duodenum."
+   },
+   "clinica": {
+    "es": "Es un sitio donde se atascan los cálculos.",
+    "en": "Stones often get stuck here."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 658; Snell, Anatomía clínica por regiones, p. 669; Gray para estudiantes, p. 335 (PDF 361); Gray para estudiantes, p. 337 (PDF 363)",
+   "rev": 0
+  },
+  {
+   "id": "d_sup",
+   "g": "duo",
+   "es": "Duodeno, porción superior",
+   "en": "Duodenum, superior part",
+   "la": "Pars superior duodeni",
+   "que": {
+    "es": "Primera porción, tras el píloro.",
+    "en": "First part, after the pylorus."
+   },
+   "funcion": {
+    "es": "Recibe el contenido ácido del estómago.",
+    "en": "It receives acid contents from the stomach."
+   },
+   "rel": {
+    "es": "Pasa por delante del colédoco, la gastroduodenal, la porta y la cava.",
+    "en": "It passes in front of the bile duct, gastroduodenal artery, portal vein and vena cava."
+   },
+   "cita": "Gray para estudiantes, p. 312-313 (PDF 338)",
+   "rev": 0
+  },
+  {
+   "id": "d_des",
+   "g": "duo",
+   "es": "Duodeno, porción descendente",
+   "en": "Duodenum, descending part",
+   "la": "Pars descendens duodeni",
+   "que": {
+    "es": "Segunda porción, a la derecha de la cabeza del páncreas.",
+    "en": "Second part, to the right of the head of the pancreas."
+   },
+   "funcion": {
+    "es": "Aquí llegan la bilis y el jugo pancreático.",
+    "en": "Bile and pancreatic juice arrive here."
+   },
+   "rel": {
+    "es": "Por dentro lleva las dos papilas y pliegues circulares.",
+    "en": "Inside it has the two papillae and circular folds."
+   },
+   "cita": "Gray para estudiantes, p. 312-313 (PDF 338)",
+   "rev": 0
+  },
+  {
+   "id": "d_inf",
+   "g": "duo",
+   "es": "Duodeno, porción inferior",
+   "en": "Duodenum, inferior part",
+   "la": "Pars horizontalis duodeni",
+   "que": {
+    "es": "Tercera porción. Cruza de derecha a izquierda.",
+    "en": "Third part. It crosses from right to left."
+   },
+   "rel": {
+    "es": "Los vasos mesentéricos superiores la cruzan por delante.",
+    "en": "The superior mesenteric vessels cross in front of it."
+   },
+   "cita": "Gray para estudiantes, p. 312-313 (PDF 338)",
+   "rev": 0
+  },
+  {
+   "id": "d_asc",
+   "g": "duo",
+   "es": "Duodeno, porción ascendente",
+   "en": "Duodenum, ascending part",
+   "la": "Pars ascendens duodeni",
+   "que": {
+    "es": "Cuarta porción. Sube a la izquierda de la aorta y acaba en el yeyuno.",
+    "en": "Fourth part. It climbs on the left of the aorta and ends at the jejunum."
+   },
+   "funcion": {
+    "es": "Lleva el alimento al yeyuno.",
+    "en": "It carries food to the jejunum."
+   },
+   "cita": "Gray para estudiantes, p. 312-313 (PDF 338)",
+   "rev": 0
+  },
+  {
+   "id": "d_pma",
+   "g": "duo",
+   "es": "Papila duodenal mayor",
+   "en": "Major duodenal papilla",
+   "la": "Papilla duodeni major",
+   "que": {
+    "es": "Relieve en la pared interna de la segunda porción.",
+    "en": "Bump on the inner wall of the second part."
+   },
+   "funcion": {
+    "es": "Por ella salen juntos la bilis y el jugo del conducto principal.",
+    "en": "Bile and juice from the main duct come out here together."
+   },
+   "cita": "Gray para estudiantes, p. 313 (PDF 339); Snell, Anatomía clínica por regiones, p. 667",
+   "rev": 0
+  },
+  {
+   "id": "d_pme",
+   "g": "duo",
+   "es": "Papila duodenal menor",
+   "en": "Minor duodenal papilla",
+   "la": "Papilla duodeni minor",
+   "que": {
+    "es": "Relieve más pequeño, por encima de la mayor.",
+    "en": "Smaller bump, above the major one."
+   },
+   "funcion": {
+    "es": "Por ella sale el conducto accesorio.",
+    "en": "The accessory duct opens here."
+   },
+   "cita": "Gray para estudiantes, p. 313 (PDF 339); Snell, Anatomía clínica por regiones, p. 667",
+   "rev": 0
+  },
+  {
+   "id": "x_bil",
+   "g": "vec",
+   "es": "Colédoco",
+   "en": "Common bile duct",
+   "la": "Ductus choledochus",
+   "que": {
+    "es": "Trae la bilis del hígado y de la vesícula.",
+    "en": "It brings bile from the liver and gallbladder."
+   },
+   "funcion": {
+    "es": "La vierte en el duodeno.",
+    "en": "It pours it into the duodenum."
+   },
+   "rel": {
+    "es": "Baja por detrás del duodeno y de la cabeza del páncreas.",
+    "en": "It descends behind the duodenum and the head of the pancreas."
+   },
+   "clinica": {
+    "es": "Un cálculo aquí causa ictericia y puede causar pancreatitis.",
+    "en": "A stone here causes jaundice and can cause pancreatitis."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 658; Snell, Anatomía clínica por regiones, p. 662; Gray para estudiantes, p. 341 (PDF 367)",
+   "rev": 0
+  },
+  {
+   "id": "x_por",
+   "g": "vec",
+   "es": "Vena porta",
+   "en": "Portal vein",
+   "la": "Vena portae hepatis",
+   "que": {
+    "es": "Nace detrás del cuello del páncreas.",
+    "en": "It forms behind the neck of the pancreas."
+   },
+   "funcion": {
+    "es": "Lleva al hígado la sangre del tubo digestivo, el bazo y el páncreas.",
+    "en": "It carries blood from the gut, spleen and pancreas to the liver."
+   },
+   "cita": "Snell, Anatomía clínica por regiones, p. 651; Gray para estudiantes, p. 354 (PDF 380)",
+   "rev": 0
+  },
+  {
+   "id": "x_vms",
+   "g": "vec",
+   "es": "Vena mesentérica superior",
+   "en": "Superior mesenteric vein",
+   "la": "Vena mesenterica superior",
+   "que": {
+    "es": "Recoge la sangre del intestino delgado y de parte del grueso.",
+    "en": "It collects blood from the small intestine and part of the large."
+   },
+   "funcion": {
+    "es": "La lleva a la porta.",
+    "en": "It carries it to the portal vein."
+   },
+   "rel": {
+    "es": "Pasa por delante del proceso uncinado y de la tercera porción del duodeno.",
+    "en": "It passes in front of the uncinate process and the third part of the duodenum."
+   },
+   "cita": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 354 (PDF 380)",
+   "rev": 0
+  },
+  {
+   "id": "x_ves",
+   "g": "vec",
+   "es": "Vena esplénica",
+   "en": "Splenic vein",
+   "la": "Vena splenica",
+   "que": {
+    "es": "Vena del bazo.",
+    "en": "Vein of the spleen."
+   },
+   "funcion": {
+    "es": "Lleva a la porta la sangre del bazo y de parte del páncreas.",
+    "en": "It carries blood from the spleen and part of the pancreas to the portal vein."
+   },
+   "rel": {
+    "es": "Va por detrás del cuerpo del páncreas.",
+    "en": "It runs behind the body of the pancreas."
+   },
+   "cita": "Gray para estudiantes, p. 354 (PDF 380); Snell, Anatomía clínica por regiones, p. 651; Snell, Anatomía clínica por regiones, p. 666",
+   "rev": 0
+  },
+  {
+   "id": "x_aor",
+   "g": "vec",
+   "es": "Aorta abdominal",
+   "en": "Abdominal aorta",
+   "la": "Pars abdominalis aortae",
+   "que": {
+    "es": "Arteria principal del abdomen.",
+    "en": "Main artery of the abdomen."
+   },
+   "funcion": {
+    "es": "De ella salen el tronco celíaco y la mesentérica superior.",
+    "en": "The coeliac trunk and superior mesenteric artery arise from it."
+   },
+   "rel": {
+    "es": "Queda detrás del páncreas.",
+    "en": "It lies behind the pancreas."
+   },
+   "cita": "Gray para estudiantes, p. 333 (PDF 359); Snell, Anatomía clínica por regiones, p. 666",
+   "rev": 0
+  },
+  {
+   "id": "x_ams",
+   "g": "vec",
+   "es": "Arteria mesentérica superior",
+   "en": "Superior mesenteric artery",
+   "la": "Arteria mesenterica superior",
+   "que": {
+    "es": "Sale de la aorta por detrás del cuello del páncreas.",
+    "en": "It leaves the aorta behind the neck of the pancreas."
+   },
+   "funcion": {
+    "es": "Riega el intestino y parte de la cabeza del páncreas.",
+    "en": "It supplies the intestine and part of the head of the pancreas."
+   },
+   "rel": {
+    "es": "Cruza por delante del uncinado y del duodeno.",
+    "en": "It crosses in front of the uncinate process and the duodenum."
+   },
+   "cita": "Gray para estudiantes, p. 333 (PDF 359); Gray para estudiantes, p. 336 (PDF 362)",
+   "rev": 0
+  },
+  {
+   "id": "x_cel",
+   "g": "vec",
+   "es": "Tronco celíaco",
+   "en": "Coeliac trunk",
+   "la": "Truncus coeliacus",
+   "que": {
+    "es": "Rama corta de la aorta, por encima del páncreas.",
+    "en": "Short branch of the aorta, above the pancreas."
+   },
+   "funcion": {
+    "es": "Da las arterias hepática común y esplénica, entre otras.",
+    "en": "It gives the common hepatic and splenic arteries, among others."
+   },
+   "cita": "Gray para estudiantes, p. 336 (PDF 362)",
+   "rev": 0
+  },
+  {
+   "id": "x_hep",
+   "g": "vec",
+   "es": "Arteria hepática común",
+   "en": "Common hepatic artery",
+   "la": "Arteria hepatica communis",
+   "que": {
+    "es": "Rama del tronco celíaco hacia la derecha.",
+    "en": "Branch of the coeliac trunk to the right."
+   },
+   "funcion": {
+    "es": "Lleva sangre al hígado; de ella sale la gastroduodenal.",
+    "en": "It carries blood to the liver; the gastroduodenal artery arises from it."
+   },
+   "cita": "Gray para estudiantes, p. 331 (PDF 357); Gray para estudiantes, p. 336 (PDF 362)",
+   "rev": 0
+  },
+  {
+   "id": "x_aes",
+   "g": "vec",
+   "es": "Arteria esplénica",
+   "en": "Splenic artery",
+   "la": "Arteria splenica",
+   "que": {
+    "es": "Arteria sinuosa que va al bazo.",
+    "en": "Winding artery to the spleen."
+   },
+   "funcion": {
+    "es": "De paso riega el cuerpo y la cola del páncreas.",
+    "en": "On the way it supplies the body and tail of the pancreas."
+   },
+   "rel": {
+    "es": "Va por el borde superior del páncreas.",
+    "en": "It follows the upper border of the pancreas."
+   },
+   "cita": "Gray para estudiantes, p. 336 (PDF 362); Snell, Anatomía clínica por regiones, p. 667",
+   "rev": 0
+  },
+  {
+   "id": "x_gdu",
+   "g": "vec",
+   "es": "Arteria gastroduodenal",
+   "en": "Gastroduodenal artery",
+   "la": "Arteria gastroduodenalis",
+   "que": {
+    "es": "Rama que baja de la hepática común.",
+    "en": "Branch descending from the common hepatic artery."
+   },
+   "funcion": {
+    "es": "Sus ramas riegan la cabeza del páncreas y el duodeno.",
+    "en": "Its branches supply the head of the pancreas and the duodenum."
+   },
+   "rel": {
+    "es": "Pasa por detrás de la primera porción del duodeno.",
+    "en": "It passes behind the first part of the duodenum."
+   },
+   "cita": "Gray para estudiantes, p. 313 (PDF 339); Gray para estudiantes, p. 336 (PDF 362)",
+   "rev": 0
+  },
+  {
+   "id": "x_baz",
+   "g": "vec",
+   "es": "Bazo",
+   "en": "Spleen",
+   "la": "Splen",
+   "que": {
+    "es": "Órgano del sistema linfático, bajo las costillas izquierdas, entre la IX y la X.",
+    "en": "Organ of the lymphatic system, under the left ribs, between IX and X."
+   },
+   "funcion": {
+    "es": "Filtra la sangre y retira los hematíes viejos.",
+    "en": "It filters blood and removes old red cells."
+   },
+   "rel": {
+    "es": "La cola del páncreas llega a su hilio.",
+    "en": "The tail of the pancreas reaches its hilum."
+   },
+   "clinica": {
+    "es": "En la hipertensión portal aumenta de tamaño.",
+    "en": "It enlarges in portal hypertension."
+   },
+   "cita": "Gray para estudiantes, p. 338 (PDF 364); Gray para estudiantes, p. 356 (PDF 382); Snell, Anatomía clínica por regiones, p. 670; OpenStax, Anatomy and Physiology 2e, 21.1",
+   "rev": 0
+  }
+ ]
+}
