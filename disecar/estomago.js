@@ -34,10 +34,10 @@ if(_u>6.5)return p+_ax*uMo;
 if(_u>4.5){float s=_h,a=1.-smoothstep(18.,46.,abs(s-${f1(HE.hi)})),h=smoothstep(0.,.3,uHh),R=max(${f1(HE.r+2.2)}*h,11.*uRe)*a;if(R<.01)return p;vec3 C=cvH(s,uHh),o=p*1000.-C;float r=length(o);return (C+o*pow(r*r*r+R*R*R,1./3.)/r)*.001;}
 if(_u>1.5)c=boE((_u-2.-uBo)*${f1(LE)});
 else{float s=_u;for(int i=0;i<2;i++){float f=fract(uOt+float(i)*.5),x=mix(.36,.985,f),w=mix(9.,7.,f),q=(s-x)*${f1(LS)};c+=uOn*smoothstep(0.,.15,f)*mix(.16,.46,smoothstep(.1,.75,f))*(1.-smoothstep(.93,1.,f))*exp(-q*q/(w*w*1.6));}
- float r=(s-1.)*${f1(LS)};c-=uPi*.30*exp(-r*r/60.);c-=uLl*.13*(1.-smoothstep(.45,.8,s))*smoothstep(.0,.1,s);p-=_ax/max(length(_ax),.001)*_p*.92*uLl;
+ float r=(s-1.)*${f1(LS)};c-=uPi*.30*exp(-r*r/60.);c-=uLl*.13*(1.-smoothstep(.45,.8,s))*smoothstep(.0,.1,s);p-=_ax/max(length(_ax),.001)*max(_p-.01,0.)*.92*uLl;
  if(_h>0.&&uBk+uRe>0.)p+=(cvP(_h/${f1(HE.p)})*.001-p)*boE(_h+${f1(HE.h0)}-uBo*${f1(LE)})*(1.-smoothstep(${f1(HE.hk-4)},${f1(HE.hk+30)},_h));}
 p+=_ax*c;if(uHh>0.&&_h>0.){float s=_h,s2=s-${f1(HE.su)}*uHh*smoothstep(${f1(HE.hi-205)},${f1(HE.hi+6)},s)*(1.-smoothstep(${f1(HE.hk+6)},${f1(HE.hk+104)},s)),z=s2-${f1(HE.hi)},g=1.-smoothstep(0.,.25,uHh),ab=200.*g*g;vec3 t=cvT(s),t2=cvT(s2),o=p*1000.-cvH(s,0.),v=cross(t,t2);float k=dot(t,t2);o=o*k+cross(v,o)+v*dot(v,o)/(1.+k);
- float b=6.5+.01*(z-28.)*(z-28.)+ab,a=max(-o.z,0.);o.z+=a-a/sqrt(1.+a*a/(b*b));float L=min(${f1(HE.r)}+(z<0.?.03:.008)*z*z,90.)+ab;p=(cvH(s2,uHh)+o/sqrt(1.+dot(o,o)/(L*L)))*.001;}
+ float b=6.5+.01*(z-28.)*(z-28.)+ab,a=max(-o.z,0.);o.z+=a-a/sqrt(1.+a*a/(b*b));float L=min(${f1(HE.r)}+(z<0.?.03:.008)*z*z,90.)+ab;p=(cvH(s2,uHh)+o/sqrt(1.+dot(o,o)/(L*L))*(1.-${f1(HE.hm)}*min(_p*100.,1.)*smoothstep(0.,.2,uHh)))*.001;}
 return p;}`;
 /* ── piezas ── */
 /* con los pliegues aplanados, la luz sigue a la superficie que queda */const PLA='if(uLl>0.){vec3 g=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));g*=dot(g,normal)<0.?-1.:1.;normal=normalize(mix(normal,g,uLl));}',PZ=[],p=(va,id,g,t,m,tej,sep,o={},x={})=>PZ.push({va,id,g,t,m:[].concat(m),tej,o,sep:sep.map(q=>q*K),marco:1,...x}),so={solido:1},df={solido:1,def:1},OR=(c,k)=>({color:c,corte:k,humedo:.75,vc:1,tinte:1});

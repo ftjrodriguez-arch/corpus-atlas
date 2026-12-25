@@ -91,7 +91,7 @@ def v_organo():
         for f in q: F = np.maximum(F, f + hol)
         F = np.maximum(F, hol - arr).astype(f32); V, T = M_(F, G, tri[n], 1); eo = None
         if n == 'cardias': d = V - pc; an = np.arctan2(d @ np.cross(tc, [0, 0, 1.]), d[:, 2]); eo = ss(.6, -.6, d @ tc - 5.5 - 1.6 * np.abs(((an * 5 / math.pi) % 2) - 1) * 2 + 1.6)   # línea Z: borde en zigzag
-        a = atr_s(V); pon(n, V, T, True, co=color(V, G, O, L, eo), _p=np.clip(-muestra(O, G, V) - muestra(D['W'], G, V), 0, 6), **a)
+        a = atr_s(V); pon(n, V, T, True, co=color(V, G, O, L, eo), _p=np.clip(-muestra(O, G, V) / 2.5, 0, 1) * 10 + np.clip(-muestra(O, G, V) - muestra(D['W'], G, V), 0, 6), **a)   # _p: 0 en la cara de fuera, 10 en la de dentro, más el alto del pliegue
     LIN.update(est=AS[:int(np.abs(sS - LS).argmin()) + 1:6, :4], kpil=1., kinc=si / LS, bul=AS[int(np.abs(sS - LS).argmin())::6, :4], eso=AE[:i + 1:8, :4], khi=S_HI / LE, kct=S_CT / LE)
     # ── esófago ──
     G = rejilla([-13, 1208, -41], [23, 1472, 16], .5); O = campo_tubos(G, segs(AE[::4]), 0, margen=9.); q = np.argwhere(np.abs(O + 2) < 5); V = G.lo + q * G.h; on, s, r, _ = ondaeso(V); L = np.full(O.shape, 5., f32); L[tuple(q.T)] = (O[tuple(q.T)] + 4.3 + on).astype(f32); L = np.where(O < -6.9, -1., L).astype(f32); sv = np.full(O.shape, 0., f32); sv[tuple(q.T)] = s
@@ -225,17 +225,17 @@ def v_omentos():
 # Cada punto lleva su sitio (_h, mm) en una curva que baja por el esófago, pasa el hiato y entra en el estómago. Al herniarse, el sitio sube por la curva y el punto gira con ella;
 # cerca del hiato su distancia a la curva no puede pasar de HR, y hacia atrás, de lo que dejan los pilares. El músculo se aparta de la misma curva hasta HR + 2,2: así el estómago pasa por el hiato, no a través del músculo.
 HP = [(.7, 1455, 0), (.7, 1430, -6.5), (.7, 1405, -14), (.8, 1386, -19), (.9, 1371, -22.5), (.9, 1352, -26.9), (1.3, 1336, -29.4), (1.4, 1312, -28.5), (1.4, 1288, -23.8), (1, 1266, -16.5), (.9, 1250, -10.2), (1.6, 1238, -5), (4.4, 1226, 1.4), (10, 1216, 7.4), (18, 1207, 13), (28, 1199, 18), (40, 1189, 25), (50, 1176, 35), (54, 1160, 45), (47, 1143, 54), (36, 1129, 61), (21, 1121, 64.5)]
-HPA = 6.; HR = 15.; HSU = 70.5
+HM = .6; HPA = 6.; HR = 15.; HSU = 70.5
 _h = spl([(*p, 1.) for p in HP], .5)[:, :3]; _l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(_h, axis=0), axis=1))]; HC = np.stack([np.interp(np.arange(0, _l[-1], HPA), _l, _h[:, q]) for q in range(3)], 1)   # la curva, un punto cada HPA mm
 HI = float(_l[np.abs(_h[:, 1] - 1240).argmin()]); HK = float(_l[np.abs(_h[:, 1] - 1206).argmin()])   # sitio del hiato y del cardias
 def hcur(s, h=0.):
     """punto y tangente de la curva en el sitio s; con h la curva se adelanta un poco en el hiato, para no empujar la aorta"""
     x = np.clip(s / HPA, 0, len(HC) - 1.001); f = lambda x: (lambda i, t: HC[i] * (1 - t) + HC[i + 1] * t)(np.floor(np.clip(x, 0, len(HC) - 1.001)).astype(int), (np.clip(x, 0, len(HC) - 1.001) % 1)[:, None]); return f(x) + np.array([1., 0, 11.3]) * (h * np.exp(-((s - HI - 30) / 40) ** 2))[:, None], uni(f(x + 1.) - f(x - 1.))
 def hsit(V): k = np.empty(len(V)); D = [np.linalg.norm(V[i:i + 20000, None] - HC[None], axis=2) for i in range(0, len(V), 20000)]; return np.concatenate([(lambda w: (w * np.arange(len(HC))).sum(1) / w.sum(1) * HPA)(np.exp(-(d - d.min(1, keepdims=True)) / 4.)) for d in D])
-def hest(V, s, h):
-    """puntos del esófago y del estómago con la hernia h (0–1)"""
+def hest(V, s, h, k=0.):
+    """puntos del esófago y del estómago con la hernia h (0–1); k = 1 en la cara de dentro, que se recoge hacia la curva para no cruzar la de fuera donde el hiato las aprieta"""
     d = HSU * h * ss(HI - 205, HI + 6, s) * (1 - ss(HK + 6, HK + 104, s)); s2 = s - d; C, t = hcur(s); C2, t2 = hcur(s2, h); o = V - C; v = np.cross(t, t2); c = (t * t2).sum(1, keepdims=True); o = o * c + np.cross(v, o) + v * (v * o).sum(1, keepdims=True) / (1 + c)
-    z = s2 - HI; ab = 200 * (1 - ss(0, .25, h)) ** 2; b = 6.5 + .01 * (z - 28) ** 2 + ab; a = np.maximum(-o[:, 2], 0); o[:, 2] += a - a * (1 + (a / b) ** 2) ** -.5; r = np.linalg.norm(o, axis=1); L = HR + np.where(z < 0, .03 * z ** 2, .008 * z ** 2); L = np.minimum(L, 90.) + ab; return C2 + o * ((1 + (r / L) ** 2) ** -.5)[:, None]
+    z = s2 - HI; ab = 200 * (1 - ss(0, .25, h)) ** 2; b = 6.5 + .01 * (z - 28) ** 2 + ab; a = np.maximum(-o[:, 2], 0); o[:, 2] += a - a * (1 + (a / b) ** 2) ** -.5; r = np.linalg.norm(o, axis=1); L = HR + np.where(z < 0, .03 * z ** 2, .008 * z ** 2); L = np.minimum(L, 90.) + ab; return C2 + o * ((1 + (r / L) ** 2) ** -.5 * (1 - HM * k * ss(0, .2, h)))[:, None]
 def hdia(V, h):
     """el hiato se ensancha: el músculo se aparta de la curva"""
     s = hsit(V); C, t = hcur(s, h); o = V - C; r = np.linalg.norm(o, axis=1); R = (HR + 2.2) * ss(0, .3, h) * (1 - ss(18, 46, np.abs(s - HI))); return C + (V - C) * (((r ** 3 + R ** 3) ** (1 / 3)) / r)[:, None]
@@ -252,7 +252,7 @@ def v_vecinos():
     j = int(np.abs(sS - LS - 19).argmin()); G = rejilla([-70, 1036, 0], [46, 1150, 66], .8); DU = spl(DUO_, .5); i0 = int(np.linalg.norm(DU[:, :3] - AS[j, :3], axis=1).argmin()); tg = uni((DU[i0 + 4, :3] - DU[i0 - 4, :3])[None])[0]; d = DU[max(i0 - 10, 0):]; F = campo_tubos(G, segs(d[::4]), 0, margen=9.); W_ = np.maximum(F, -(F + 2.8)); s0 = DU[i0, :3]; co = (G.X - s0[0]) * tg[0] + (G.Y - s0[1]) * tg[1] + (G.Z - s0[2]) * tg[2]; le = (G.X - s0[0]) ** 2 + (G.Y - s0[1]) ** 2 + (G.Z - s0[2]) ** 2; e = d[-1, :3]; te = uni((d[-1, :3] - d[-9, :3])[None])[0]; c2 = (G.X - e[0]) * te[0] + (G.Y - e[1]) * te[1] + (G.Z - e[2]) * te[2]; l2 = (G.X - e[0]) ** 2 + (G.Y - e[1]) ** 2 + (G.Z - e[2]) ** 2; F = np.maximum.reduce([W_, np.where(le < 400, .05 - co, -9), np.where(l2 < 400, c2, -9)]).astype(f32); V, T = M_(F, G, 16000, 1); pon('i_duo', V, T, True); LIN['duo'] = d[::8, :4]
     G = rejilla([-46, 1036, -50], [60, 1266, 32], .7); F = suav(sdf(*atlas('diafragma'), G, 9.), 3) - .25; h = campo_tubos(G, segs(AE[(AE[:, 1] < 1262)][::4]), 0, margen=9.); ao = sdf(*PZ['i_aor'], G, 9.); arco = (1 - np.sqrt(((G.X - 10.5) / 11) ** 2 + ((G.Y - 1150) / np.where(G.Y > 1150, 26, 20)) ** 2)) * 11; F = sX(sX(F, 1.1 - h, 1.2), mx(.5 - ao, -3), 1.); F = sX(F, arco.astype(f32), 2.);   # hiato aórtico: arco liso por encima del tronco celíaco; sin él la aorta deja el borde del pilar en jirones
     cu = np.sqrt(((G.X - 6) / 44) ** 2 + ((G.Z + 8) / 34) ** 2) - 1 + .03 * np.sin(G.X * .22) ; F = np.maximum(F, cu * 40).astype(f32); V, T = malla_tri(F + .9, G); F = suav(mn(sdf(V, T, G, 5.) - .9, mx(F, 6 - ao)).astype(f32), 3)   # junto a la aorta se quita lo que mide menos de 1,8 mm: borde sin flecos
-    V, T = M_(F.astype(f32), G, 26000, 2); pon('dia', V, T, True, _ax=V * 0, _u=V[:, 0] * 0 + 5, _h=hsit(V)); LIN['her'] = dict(c=HC, p=HPA, hi=HI, hk=HK, su=HSU, r=HR, h0=float(sE[np.abs(AE[:, 1] - 1455).argmin()])); guarda('vecinos')
+    V, T = M_(F.astype(f32), G, 26000, 2); pon('dia', V, T, True, _ax=V * 0, _u=V[:, 0] * 0 + 5, _h=hsit(V)); LIN['her'] = dict(c=HC, p=HPA, hi=HI, hk=HK, su=HSU, r=HR, hm=HM, h0=float(sE[np.abs(AE[:, 1] - 1455).argmin()])); guarda('vecinos')
 def suav(F, n):
     for _ in range(n):
         for a in range(3): b = np.moveaxis(F, a, 0); c = b.copy(); c[1:-1] = (b[:-2] + 2 * b[1:-1] + b[2:]) / 4; F = np.ascontiguousarray(np.moveaxis(c, 0, a))
