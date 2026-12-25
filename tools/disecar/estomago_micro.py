@@ -36,7 +36,7 @@ def v_pared():
     C = lambda L_, m: campo_tubos(G, [s for q in L_ for s in segs(np.array(q))], 0, margen=m); po = C(Po, 1.6); gg = C(Gl, 1.6); lu = C(Lu, 1.4); V, T = M_(mx(mx(F, -po), .06 - gg).astype(f32), G, 120000, 1); pon('w_muc', V, orienta(V, T), True)
     V, T = M_(mx(mx(mx(gg, -lu), -po), caja(G, WZ1 + .12)).astype(f32), G, 84000, 1); pon('w_gla', V, orienta(V, T), True); print('   fositas', len(L), 'glándulas a la vista', len(Gl))
     losa('w_mmu', 1, pl(-.2), pl(-2.4), 16000, .5, ()); fib = lambda f, a, p: (lambda x, z: a * np.abs(np.sin((x * f[0] + z * f[1]) * math.pi / p)) ** .7)
-    losa('w_sub', 2, pl(-2.8), c(-14.), 26000, .6); al = lambda y, f, a, p, s: (lambda x, z: y + s * (fib(f, a, p)(x, z) - a))
+    al = lambda y, f, a, p, s: (lambda x, z: y + s * (fib(f, a, p)(x, z) - a))
     losa('w_obl', 3, al(-14.6, (.707, .707), .7, 3.2, 1), al(-20.4, (.707, .707), .4, 3.2, -1), 26000, .42, (), 1); losa('w_cir', 4, al(-21., (1., 0.), .8, 3.4, 1), al(-31., (1., 0.), .4, 3.4, -1), 26000, .42, (), 1); losa('w_lon', 5, al(-33.4, (0., 1.), .8, 3.3, 1), al(-40.6, (0., 1.), .4, 3.3, -1), 26000, .42, (), 1); losa('w_ser', 6, c(-41.2), c(-42.9), 6000, .6)
     # plexos: redes planas de cordones con ganglios en los nudos
     def red(n, y, z1, nx, nz, r0, ga, sem, sigue=False):
@@ -46,12 +46,14 @@ def v_pared():
             for j in range(nx):
                 if j < nx - 1: t_(N[i, j], N[i, j + 1])
                 if i < nz - 1: t_(N[i, j], N[i + 1, j]); j < nx - 1 and g.random() < .5 and t_(N[i, j], N[i + 1, j + 1])
-        pon(n, *P3(*junta([vaso(q, 1.5, 5) for q in O])))
-    red('w_mie', -32.4, zf(5), 12, 8, .3, .42, 5); red('w_sup', -13.7, zf(3) - .5, 13, 7, .22, .3, 8)
+        pon(n, *P3(*junta([vaso(q, 1.5, 5) for q in O]))); return O
+    red('w_mie', -32.4, zf(5), 12, 8, .3, .42, 5); SU = red('w_sup', -13.7, zf(3) - .5, 13, 7, .22, .3, 8)
     # vasos de la submucosa: corren a lo ancho, asoman en su escalón y mandan ramas a la base de la mucosa
     zz = zf(2) - .4; A = [np.array([(x, -8.6 + plie(x, zz) * .35 + .5 * math.sin(x * .2), zz, 1.5) for x in np.linspace(-WX + 2.6, WX - 2.6, 50)])]; B = [np.array([(x, -11.4 + plie(x, zz) * .3 + .4 * math.sin(x * .17 + 1), zz - .2, 1.9) for x in np.linspace(-WX + 2.6, WX - 2.6, 50)])]
     for i, x in enumerate(np.linspace(-WX + 7, WX - 9, 9)):
         for K, dx, q, rr in ((A, 0., A[0], .72), (B, 2.6, B[0], .85)): k = int(np.abs(q[:, 0] - x - dx).argmin()); p = q[k, :3]; ye = float(plie(p[0] + 1, zf(1))) - 3.; K.append(curva([(*p, rr), (p[0] + .6, p[1] * .4 + ye * .6 - 1, zz - 1.2, rr * .9), (p[0] + 1, ye, zf(1) - 1.6, rr * .75), (p[0] + 1.1, ye + 1.5, zf(1) - 3.2, rr * .6)], 6))
+    # la submucosa lleva tallado el hueco de cada vaso y cada nervio: así el corte sale macizo y solo enseña lo que cruza el plano
+    hueco = [s for L_, m in ((A, .1), (B, .1), (SU, .22)) for q in L_ for s in segs(np.asarray(q) + [0, 0, 0, m])]; losa('w_sub', 2, pl(-2.8), c(-14.), 90000, .3, (lambda G: .24 - campo_tubos(G, hueco, 0, margen=1.6),), 1)
     pon('w_art', *P3(*junta([vaso(q, 1., 10) for q in A]))); pon('w_ven', *P3(*junta([vaso(q, 1., 10) for q in B]))); LIN['esc'] = dict(X=WX, z0=WZ0, z1=WZ1, e=ESC); guarda('pared')
 # ════════ epitelio con células de tamaño distinto: las parietales ocupan el sitio de varias ════════
 class Epi(Epitelio):
@@ -162,7 +164,7 @@ def v_glandula():
         g = rejilla([a - 2, t0 - 14, ZB - 2], [b + 2, t1 + 5, 2], 1.); o = 1.6 * np.sin(g.X * .07 + 1) * np.cos(g.Z * .08); ba = t0 + 0 * g.X; F = mx(mx(np.abs(g.X - (a + b) / 2) - (b - a) / 2, mx(g.Z, ZB - g.Z)), mx(t0 - g.Y, g.Y - t1 - o))
         for x, z in F_: F = sX(F, 4.2 + .8 * np.sin(g.Y * .2) - np.hypot(g.X - x - 1.2 * np.sin(g.Y * .12), g.Z - z), 3.)
         L.append(M_(F.astype(f32), g, 9000, 2))
-    pon('g_mco', *P3(*junta(L)), True)
+    V, T = P3(*junta(L)); pon('g_mco', V, T, True, _ax=np.c_[0 * V[:, 0], -.66 * np.maximum(V[:, 1] - t0, 0), 0 * V[:, 0]], _u=0 * V[:, 0] + 7)   # _u = 7: el gel adelgaza en «La barrera»
     # ── Helicobacter pylori: bacilo en espiral con flagelos en un polo ──
     def heli(s): g = np.random.default_rng(s); t = np.linspace(0, 1, 30); w = g.uniform(0, 6); cu = np.stack([(t - .5) * 13, 1.25 * np.sin(t * 12.5 + w), 1.25 * np.cos(t * 12.5 + w), 1.25 - .5 * np.abs(2 * t - 1) ** 6], 1); L = [vaso(cu, .5, 10)]; [L.append(vaso(np.c_[-6.4 - u * 8, cu[0, 1] * (1 - u) + (1.6 * u) * math.sin(k * 1.6) + .7 * np.sin(u * 9 + k), cu[0, 2] * (1 - u) + 1.6 * u * math.cos(k * 1.6) + .7 * np.cos(u * 9 + k), 0 * u + .2], .6, 5)) for k in range(4) for u in [np.linspace(0, 1, 18)]]; return junta(L)
     L = []; HP = [(-34, 20, -9, .5), (-14, 15.5, -20, -.5), (22, 16, -8, 2.6), (37, 24, -22, .3), (-66, 17, -20, 2.9), (70, 17, -26, -.3), (164, 15.5, -20, .4), (212, 19, -24, 2.7)]
