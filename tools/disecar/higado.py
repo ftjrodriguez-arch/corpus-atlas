@@ -61,6 +61,7 @@ def campos():
     q = lambda a, *b: suaviza((a - np.minimum.reduce(b)) * .5, 3); fI, fIV, fL, fR = q(I, der, izq, IV), q(IV, der, izq, I), q(izq, der, IV, I), q(der, izq, IV, I); bIL = suaviza((izq - IV) * .5, 3); bCL = suaviza((I - izq) * .5, 3)
     # la cava va por fuera, en su surco; el lóbulo caudado acaba por debajo de la boca de las venas hepáticas
     cav = tubos(G, segs(cur(CAVA)), 0, margen=14.); L = sX(L, .45 - cav, 1.2); L = sX(L, -(np.where(fI < 0, 1233 - Y, 9.) + 0.), .8)
+    L_ini = L.copy()
     # hilio: surco transversal en el que se alojan la porta y sus dos ramas; se abre hacia abajo
     tr = [segs(cur([(x + dx, y + dy, z + dz, r + e) for x, y, z, r in H_])) for H_, e in ((P_DER[:2], 2.6), (P_IZQ[:4], 2.4)) for dx, dy, dz in ((0, 0, 0), (0, -5, -1.5), (0, -10, -3))]; hil = tubos(G, sum(tr, []), 3., margen=10.); L = sX(L, -hil, 2.5)
     # fisuras del ligamento redondo (entre III y IV) y del ligamento venoso (entre I y III), y fosa de la vesícula
@@ -69,9 +70,11 @@ def campos():
     r_ = lambda a, *b: np.maximum.reduce([a, *b]).astype(f32); pr = (X - PR0[0]) * PRn[0] + (Y - PR0[1]) * PRn[1] + (Z - PR0[2]) * PRn[2]; h = Y - yH(X, Z); s_ = (Y - yS(X, Z)) / math.hypot(1, .55)
     seg = {'s1': fI, 's2': r_(fL, -s_), 's3': r_(fL, s_), 's4a': r_(fIV, 1196 - Y), 's4b': r_(fIV, Y - 1196), 's5': r_(fR, pr, h), 's8': r_(fR, pr, -h), 's6': r_(fR, -pr, h), 's7': r_(fR, -pr, -h)}
     
-    # lóbulo cuadrado: la parte del segmento IV que da a la cara visceral (en la cara de delante solo asoma en el borde)
+    # lóbulo cuadrado: la parte del segmento IV que da a la cara visceral. El corte con el lóbulo derecho nace en el mismo borde inferior, así por delante no asoma (Netter, lám. 277; Gray, p. 331)
     from mathutils.kdtree import KDTree
-    q = np.argwhere((np.abs(L) < .7) & (fIV < 0)); p_ = G.lo + q * G.h; n_ = grad(L, G, p_, 1.6); p_ = p_[(n_[:, 1] < -.2) & (n_[:, 2] < .45)][::3]; kd = KDTree(len(p_)); [kd.insert(v, i) for i, v in enumerate(p_.tolist())]; kd.balance(); H = rejilla([-54, 1120, 20], [20, 1216, 104], 2.4); cu = pasa(np.array([kd.find(v)[2] for v in np.stack([H.X, H.Y, H.Z], -1).reshape(-1, 3).tolist()], f32).reshape(tuple(H.n)), H, G) - 6.5; lob = {'l_cau': fI, 'l_izq': fL, 'l_cua': r_(fIV, cu), 'l_der': mn(fR, r_(fIV, -cu))}
+    q = np.argwhere((np.abs(L_ini) < .7) & (fIV < 7)); p_ = G.lo + q * G.h; n_ = grad(L_ini, G, p_, 2.4); H = rejilla([-54, 1120, 14], [24, 1216, 106], 2.); W = np.stack([H.X, H.Y, H.Z], -1).reshape(-1, 3).tolist(); vis_ = (n_[:, 2] < -.12) | (n_[:, 1] < -.80); D_ = []
+    for m in (vis_, ~vis_): a = p_[m][::2]; kd = KDTree(len(a)); [kd.insert(v, i) for i, v in enumerate(a.tolist())]; kd.balance(); D_.append(suaviza(np.array([kd.find(v)[2] for v in W], f32).reshape(tuple(H.n)), 2))
+    cu = pasa(sX((D_[0] - D_[1]) * .6 + .6, D_[0] - 20., 5.).astype(f32), H, G); lob = {'l_cau': fI, 'l_izq': fL, 'l_cua': r_(fIV, cu), 'l_der': mn(fR, r_(fIV, -cu))}
     o = {'L': L, 'ves': ves, 'cav': cav, 'bIL': bIL, 'bCL': bCL, 'pr': pr.astype(f32), **seg, **lob}; np.savez(f, **{k: v.astype(f32) for k, v in o.items()})
     for k in seg: print('   ', k, 'cm3', round(float(((L < 0) & (seg[k] < 0)).sum()) * G.h ** 3 / 1000, 1))
     print('    hígado cm3', round(float((L < 0).sum()) * G.h ** 3 / 1000, 1)); return o
@@ -92,37 +95,72 @@ def aparta(L, con, fijo=(1, 0), it=40, paso=1.2):
 def cabe(L, con, hol=.12, r0=.65):
     """adelgaza la rama donde no cabe entre sus vecinas"""
     m = np.minimum.reduce([muestra(F, Gh, L[:, :3]) - hol for F, h in con]); L = L.copy(); L[1:, 3] = np.clip(m, r0, L[:, 3])[1:]; L[1:-1, 3] = np.minimum(L[1:-1, 3], (L[:-2, 3] + L[1:-1, 3] + L[2:, 3]) / 3); return L
-def crece(A, nom, madre, p0, d0, r0, pts, con, niv=0, corta=420, hasta=9, rmin=1., k_=.38, frac=.62):
-    """reparte los puntos «pts» en dos grupos una y otra vez y lleva una rama a cada uno; cada rama se aparta de los campos «con»"""
-    if len(pts) < corta * .45 or niv > hasta: return
-    def grupos(q):
-        c = q - q.mean(0); w, E = np.linalg.eigh(c.T @ c); m = c @ E[:, 2] > 0
-        for _ in range(8):
-            a, b = q[m].mean(0), q[~m].mean(0); n = np.linalg.norm(q - a, axis=1) < np.linalg.norm(q - b, axis=1)
-            if (n == m).all() or n.sum() < 5 or (~n).sum() < 5: break
-            m = n
-        return [q[m], q[~m]]
-    for g in (grupos(pts) if len(pts) >= corta else [pts]):
-        c = g.mean(0); v = c - p0; l = np.linalg.norm(v); fin = len(g) < corta; p1 = p0 + v * (frac if not fin else .95); l1 = np.linalg.norm(p1 - p0); r1 = max(rmin, r0 * (len(g) / max(len(pts), 1)) ** k_); re = max(rmin * .85, r1 * (.88 if not fin else .7))
-        m = p0 + d0 * l1 * .35 + (p1 - p0) * .22; mj = None; rg = np.random.default_rng(len(A.R))
-        for k in range(9):   # si por el camino recto se cruza con otro vaso, se prueba a rodearlo
-            x = rg.normal(size=3) * l1 * .09 * max(k, .9); x -= nrm(v) * x.dot(nrm(v)); L = remuestra(curva([(*p0, r1), (*(m + x), r1 * .98), (*(p1 + x * .6), re)], 10), 1.2); L = aparta(L, con); L[:, 3] = np.linspace(r1, re, len(L)); q = min(float((muestra(F, Gh, L[2:, :3]) - L[2:, 3]).min()) for F, h in con)
-            if mj is None or q > mj[0]: mj = (q, L)
-            if q > .1: break
-        if mj[0] < -.7: continue
-        L = cabe(mj[1], con); d = nrm(L[-1, :3] - L[-3, :3]); i = A.mas(nom, L, madre, niv)
-        if not fin: crece(A, nom, i, L[-1, :3], d, re, g, con, niv + 1, corta, hasta, rmin, k_, frac)
+def esparce(p, sep, ya=None, n=99999):
+    """puntos de p separados al menos «sep», por orden"""
+    o = [] if ya is None else [*ya]; m = len(o)
+    for q in p:
+        if len(o) - m >= n: break
+        if not o or (((np.array(o) - q) ** 2).sum(1) > sep * sep).all(): o.append(q)
+    return np.array(o[m:]).reshape(-1, 3)
+RT, MU = 1., 2.55   # radio de las puntas (mm) y exponente de Murray: el radio de una rama elevado a MU es la suma de los de sus hijas
+def lejanos(p, sep, d0, n=999):
+    """puntos de p de más lejos a más cerca de los ya puestos (d0 = distancia a la línea madre), hasta que quedan a menos de «sep»: primero las ramas largas y después las que rellenan"""
+    d = d0.copy(); o = []
+    while len(o) < n:
+        i = int(d.argmax())
+        if d[i] < sep: break
+        o.append(p[i]); d = np.minimum(d, np.linalg.norm(p - p[i], axis=1))
+    return np.array(o).reshape(-1, 3)
+def brota(A, nom, raices, obj, con, niv=1, bf=.22, ka=.75, suelto=None, sem=1):
+    """árbol vascular: cada punta de «obj» se une a la rama ya hecha que menos cuesta (largo de la rama nueva + bf · recorrido hasta la raíz + castigo del giro), así las ramas salen en ángulo agudo a favor de la corriente y unas de otras.
+    El grosor sale de la ley de Murray (r^MU = suma de los de las hijas). «con» = [(campo, holgura)] lo que no se puede tocar; raices = [(nombre, rama madre, línea, desde qué punto se ramifica)]"""
+    rg = np.random.default_rng(sem); K = []; tan = lambda L: (lambda t: t / (np.linalg.norm(t, axis=1, keepdims=True) + 1e-9))(np.gradient(L[:, :3], axis=0))
+    lar = lambda L: np.r_[0, np.cumsum(np.linalg.norm(np.diff(L[:, :3], axis=0), axis=1))]
+    for n_, ma, L, i0 in raices: K.append(dict(n=n_, L=L, t=tan(L), s=lar(L), i0=i0, ma=None, raiz=ma, g=0))
+    hol = lambda L, C_: min(float((muestra(F, Gh, L[:, :3]) - L[:, 3] - h).min()) for F, h in C_); sin_ = 0
+    for q in obj:
+        P = np.vstack([k['L'][k['i0']:, :3] for k in K]); T = np.vstack([k['t'][k['i0']:] for k in K]); S = np.concatenate([k['s'][k['i0']:] for k in K]); I = np.concatenate([np.full(len(k['L']) - k['i0'], i) for i, k in enumerate(K)]); J = np.concatenate([np.arange(k['i0'], len(k['L'])) for k in K])
+        v = q - P; d = np.linalg.norm(v, axis=1) + 1e-6; c = (v * T).sum(1) / d; co = d * (1 + ka * (1 - c)) + bf * (S + d) + np.where(c < .2, 40 * (.2 - c) + 6, 0); mj = None; vis = []
+        for w in np.argsort(co)[:160]:
+            if len(vis) >= 9: break
+            if any(np.linalg.norm(P[w] - x) < 3.5 for x in vis): continue
+            vis.append(P[w]); l = d[w]; b = P[w]; x = rg.normal(size=3); u = nrm(q - b); x = nrm(x - u * x.dot(u)) * l * .07; rn = .95
+            L = remuestra(curva([(*b, rn), (*(b + nrm(u + T[w] * .8) * l * .3 + x * .4), rn), (*(b + u * l * .68 + T[w] * l * .07 + x), rn), (*q, rn)], 10), 1.2); L = aparta(L, con, it=14); e = L[min(4, len(L) - 2):]
+            if I[w] < len(raices) and suelto is not None: h = min(hol(e, suelto), hol(L[int(len(L) * .55):], con))
+            else: h = hol(e, con)
+            rod = lar(L)[-1] / max(np.linalg.norm(q - b), 3); h = min(h, .3) - 2 * max(0, rod - 1.35)
+            if mj is None or h > mj[0]: mj = (h, L, int(I[w]), int(J[w]))
+            if h > .05: break
+        if mj[0] < -.45: sin_ += 1; continue
+        L = mj[1]; k = K[mj[2]]; K.append(dict(n=k['n'], L=L, t=tan(L), s=lar(L) + k['s'][mj[3]], i0=min(3, len(L) - 1), ma=mj[2], en=mj[3], raiz=None, g=k['g'] + 1))
+    m = len(raices); cu = [np.ones(len(k['L'])) for k in K]
+    for i in range(len(K) - 1, m - 1, -1): k = K[i]; cu[k['ma']][:k['en'] + 1] += cu[i][0]
+    for i in range(m):   # la línea madre también se afina según lo que le queda por recoger
+        L = K[i]['L']; t = RT * np.maximum(cu[i] - 1, 1) ** (1 / MU) * 1.2; w = np.clip(np.linspace(-.5, 1.4, len(L)), 0, 1); q = np.minimum(L[:, 3], L[:, 3] * (1 - w) + t * w)
+        for _ in range(20): q[1:-1] = q[1:-1] * .5 + (q[:-2] + q[2:]) * .25
+        L[:, 3] = np.minimum(L[:, 3], q)
+    id_ = {i: K[i]['raiz'] for i in range(m)}
+    for i in range(m, len(K)):
+        k = K[i]; M = K[k['ma']]['L']; L = k['L']; b = M[min(k['en'], len(M) - 1)]; fin = k['en'] >= len(M) - 2; L[:, 3] = cu[i] ** (1 / MU) * RT
+        w = np.clip(1 - np.arange(len(L)) / 9, 0, 1)[:, None]; L[:, :3] += (b[:3] - L[0, :3]) * w * w * (3 - 2 * w); L[:, 3] = np.minimum(L[:, 3], b[3] * (.98 if fin else .82))
+        for _ in range(16): L[1:-1, 3] = L[1:-1, 3] * .5 + (L[:-2, 3] + L[2:, 3]) * .25
+        n0 = len(L); L = empuja(L, con if k['ma'] >= m or suelto is None else suelto, Gh, (1, 0), None, 10); L = cabe(L, con if k['ma'] >= m or suelto is None else suelto, r0=.6); u = np.linspace(0, 1, len(L)); L[:, 3] = np.maximum(L[:, 3] * (1 - .3 * np.clip((u - .5) / .5, 0, 1)), .55); k['L'] = L; id_[i] = A.mas(k['n'], L, id_[k['ma']], niv + k['g'] - 1)
+    print('     ', nom, 'puntas', len(K) - m, 'sin sitio', sin_, 'mayor nivel', max(k['g'] for k in K)); return A
 def lado(L, V0, sep):
     """línea paralela a L, a «sep» mm de su pared por el lado que mira hacia V0"""
     t = np.gradient(L[:, :3], axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9; n = V0 - t * (t @ V0)[:, None]
     for _ in range(6): n[1:-1] = n[1:-1] * .5 + (n[:-2] + n[2:]) * .25
     n -= t * (n * t).sum(1, keepdims=True); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; return L[:, :3] + n * (L[:, 3] + sep)[:, None]
 VA_, VB_ = nrm([.5, -.5, .75]), nrm([-.55, .5, .7])   # la arteria va por delante y a la izquierda de la porta; el conducto, por delante y a la derecha (Gray, p. 337)
-def acompana(Pt, con, V0, kr, r0, r1, hasta, nom, fijos={}):
+def acompana(Pt, con, V0, kr, r0, r1, hasta, nom, fijos={}, rcor=1.02):
     """árbol que sigue al de la porta (Pt) por un lado, hasta el nivel «hasta»"""
     A = Arbol(); eq = {}
     for i, (n, L, ma, niv) in enumerate(Pt.R):
         if niv > hasta or (ma is not None and ma not in eq): continue
+        if i not in fijos and ma is not None:
+            k = int((L[:, 3] > rcor).sum())
+            if k < 7: continue
+            L = L[:k]
         if i in fijos: eq[i] = A.mas(nom(n), aparta(cur(fijos[i]), con[:1] + con[2:], (1, 0)), eq.get(ma), niv); continue
         r = np.clip(L[:, 3] * kr, r0, r1); mj = None; t = nrm(L[-1, :3] - L[0, :3])
         for g in (0, 35, -35, 70, -70, 110, -110, 150):   # si por ese lado no cabe, se busca otro alrededor de la porta
@@ -132,21 +170,21 @@ def acompana(Pt, con, V0, kr, r0, r1, hasta, nom, fijos={}):
             q = min(q, .3) - 2.5 * max(0, np.linalg.norm(np.diff(Q[:, :3], axis=0), axis=1).sum() / max(np.linalg.norm(Q[-1, :3] - Q[0, :3]), 4.) - 1.3)   # ni dar rodeos
             if mj is None or q > mj[0]: mj = (q, Q)
             if q > .1: break
-        if mj[0] < -.6 and niv > 1: continue
-        Q = cabe(mj[1], con); eq[i] = A.mas(nom(n), Q, eq.get(ma), niv)
+        if mj[0] < -.6 and niv > 1 or ma is not None and i not in fijos and float(muestra(con[1][0], Gh, mj[1][8:, :3]).min(initial=9)) < .8: continue   # antes no se dibuja que asomar fuera del hígado
+        Q = cabe(mj[1], con, .28, .5); eq[i] = A.mas(nom(n), Q, eq.get(ma), niv)
     return A
 def afina(A):
     """las ramas que acaban se adelgazan hacia la punta"""
     ma = {q[2] for q in A.R}
     for i, q in enumerate(A.R):
-        if i not in ma and q[3] > 0: u = np.linspace(0, 1, len(q[1])); q[1][:, 3] *= 1 - .55 * np.clip((u - .35) / .65, 0, 1) ** 1.5; q[1][:, 3] = np.maximum(q[1][:, 3], .42)
+        if i not in ma and q[3] > 0: u = np.linspace(0, 1, len(q[1])); q[1][:, 3] *= 1 - .25 * np.clip((u - .5) / .5, 0, 1); q[1][:, 3] = np.maximum(q[1][:, 3], .45)
 def guarda_arbol(f, D): json.dump({k: [[n, np.asarray(L).round(3).tolist(), m, v] for n, L, m, v in A.R] for k, A in D.items()}, open(g_(f), 'w'))
 def lee_arbol(f):
     o = {}
     for k, R in json.load(open(g_(f))).items(): A = Arbol(); A.R = [(n, np.array(L), m, v) for n, L, m, v in R]; o[k] = A
     return o
 def e_ejes():
-    C = campos(); G = Gh; L = C['L']; den = (-L).astype(f32); r = np.random.default_rng(4); idx = np.argwhere(L[::4, ::4, ::4] < -4.5) * 4; W = G.lo + idx * G.h + r.normal(size=(len(idx), 3)) * .8; val = lambda F: F[tuple(idx.T)]
+    C = campos(); G = Gh; L = C['L']; den = (-L).astype(f32); r = np.random.default_rng(4); idx = np.argwhere(L[::4, ::4, ::4] < -3.4) * 4; W = G.lo + idx * G.h + r.normal(size=(len(idx), 3)) * .8; val = lambda F: F[tuple(idx.T)]
     enS = {k: W[val(C[k]) < 0] for k in ('s1', 's2', 's3', 's4a', 's4b', 's5', 's6', 's7', 's8')}; print('   puntos', {k: len(v) for k, v in enS.items()})
     # venas hepáticas principales, sobre su límite
     lim = {'d': C['pr'], 'm': None}; fIV = mn(C['s4a'], C['s4b']); bm_ = suaviza((fIV - np.minimum.reduce([C[k] for k in ('s5', 's6', 's7', 's8')])) * .5, 2); y2 = ((G.Y - yS(G.X, G.Z)) / math.hypot(1, .55)).astype(f32)
@@ -155,45 +193,43 @@ def e_ejes():
         for _ in range(30): d = muestra(F, G, V_[:, :3]); w = np.clip((np.arange(len(V_)) - 2) / i0, 0, 1); V_[:, :3] -= grad(F, G, V_[:, :3]) * (d * w * .5)[:, None]; V_[1:-1, :3] = V_[1:-1, :3] * .7 + (V_[:-2, :3] + V_[2:, :3]) * .15
         print('   vena hepática: distancia máxima a su límite', round(float(np.abs(muestra(F, G, V_[i0 + 2:, :3])).max()), 2), 'dentro del hígado', round(float(muestra(den, G, V_[i0:, :3]).min()), 1))
     HV = Arbol(); it = HV.mas('vh_med', vht); im = HV.mas('vh_med', vhm, it); ii = HV.mas('vh_izq', vhi, it); id_ = HV.mas('vh_der', vhd); fH = tubos(G, HV.segs(), 0)
-    # porta
-    PO = Arbol(); t0 = PO.mas('p_tro', cur(PORTA)); td = PO.mas('p_der', cur(P_DER), t0); ti = PO.mas('p_izq', cur(P_IZQ), t0); LD, LI_ = PO.R[td][1], PO.R[ti][1]; con = [(fH, 3.), (den, 2.2), (C['cav'], 1.5), (C['ves'], 2.)]
-    en = lambda L_, p: int(np.linalg.norm(L_[:, :3] - np.array(p, float), axis=1).argmin())
-    def rama(nom, ma, p0, d0, r0, pts, **k):   # tronco de la rama: del padre al centro de su territorio
-        c = pts.mean(0); c = c if k.get('al') is None else np.array(k['al'], float); L_ = remuestra(curva([(*p0, r0), (*(p0 + nrm(d0) * np.linalg.norm(c - p0) * .3), r0 * .97), (*(p0 + (c - p0) * .72), r0 * .9)], 12), 1.2); L_ = cabe(aparta(L_, con), con); i = PO.mas(nom, L_, ma, 1); crece(PO, nom, i, L_[-1, :3], nrm(L_[-1, :3] - L_[-4, :3]), r0 * .9, pts, con, 2); return i
+    # porta: un tronco por segmento, que se ramifica solo dentro de él
+    PO = Arbol(); t0 = PO.mas('p_tro', cur(PORTA)); td = PO.mas('p_der', cur(P_DER), t0); ti = PO.mas('p_izq', cur(P_IZQ), t0); LD, LI_ = PO.R[td][1], PO.R[ti][1]; con = [(fH, 2.6), (den, 2.2), (C['cav'], 1.5), (C['ves'], 2.)]
+    en = lambda L_, p: int(np.linalg.norm(L_[:, :3] - np.array(p, float), axis=1).argmin()); hondo = lambda q: muestra(den, G, q)
+    def metas(q, sep, F, L_):   # puntas: a 3-9 mm de la superficie del hígado o cerca del límite del territorio
+        q = q[r.permutation(len(q))[:9000]]; return lejanos(q, sep, np.linalg.norm(q[:, None] - L_[None, ::2, :3], axis=2).min(1))
+    def rama(nom, ma, p0, d0, r0, pts, sg, k=.6, sep=18.5):   # tronco de la rama: del padre hacia el centro de su territorio
+        c = pts.mean(0); L_ = remuestra(curva([(*p0, r0), (*(p0 + nrm(d0) * np.linalg.norm(c - p0) * .22), r0 * .97), (*(p0 + (c - p0) * k), r0 * .9)], 12), 1.2); L_ = cabe(aparta(L_, [con[0], (den, 5.2), *con[2:]]), [con[0], *con[2:]]);   # el tronco, más hondo: a su lado van la arteria y el conducto
+        i = PO.mas(nom, L_, ma, 1); F = np.maximum.reduce([C[q] for q in sg]) if len(sg) == 1 else mn(C[sg[0]], C[sg[1]])
+        q = pts[r.permutation(len(pts))[:9000]]; q = q[(muestra(fH, G, q) > 4) & (muestra(F, G, q) < -3)]; brota(PO, nom + ' ' + '/'.join(sg), [(nom, i, L_, int(len(L_) * .3))], metas(q, sep, F, L_), con + [((-F).astype(f32), 1.2)], 2, suelto=con, sem=len(PO.R)); return i
     e = LD[-1, :3]; an = PO.mas('p_der', empuja(cur([(*e, 4.2), (-53, 1181.5, 43, 4.), (-60, 1183.5, 49, 3.8)]), con, G, (1, 0)), td, 1); po = PO.mas('p_der', empuja(cur([(*e, 4.2), (-55, 1178, 30, 4.), (-65, 1177.5, 20, 3.8)]), con, G, (1, 0)), td, 1); ea, ep = PO.R[an][1][-1, :3], PO.R[po][1][-1, :3]
-    rama('p_s8', an, ea, [-.5, .8, .2], 3.4, enS['s8']); rama('p_s5', an, ea, [-.4, -.7, .5], 3., enS['s5']); rama('p_s7', po, ep, [-.5, .6, -.5], 3.4, enS['s7']); rama('p_s6', po, ep, [-.6, -.7, -.1], 3.2, enS['s6'])
-    q = LI_[en(LI_, (2, 1182, 59)), :3]; rama('p_s2', ti, q, [.7, .7, 0], 2.7, enS['s2']); q = LI_[-1, :3]; rama('p_s3', ti, q, [.8, .1, .5], 2.8, enS['s3']); q = LI_[en(LI_, (4, 1188, 68)), :3]; rama('p_s4', ti, q, [-.6, .7, .2], 2.5, enS['s4a']); rama('p_s4', ti, q, [-.8, .1, .4], 2.5, enS['s4b']); q = LI_[en(LI_, (-12, 1174, 46)), :3]; rama('p_s1', ti, q, [0, .5, -.9], 1.7, enS['s1'])
+    rama('p_s8', an, ea, [-.5, .8, .2], 3.4, enS['s8'], ['s8']); rama('p_s5', an, ea, [-.4, -.7, .5], 3., enS['s5'], ['s5']); rama('p_s7', po, ep, [-.5, .6, -.5], 3.4, enS['s7'], ['s7']); rama('p_s6', po, ep, [-.6, -.7, -.1], 3.2, enS['s6'], ['s6'])
+    q = LI_[en(LI_, (2, 1182, 59)), :3]; rama('p_s2', ti, q, [.8, .4, -.5], 2.7, enS['s2'], ['s2'], .6); q = LI_[-1, :3]; rama('p_s3', ti, q, [.8, .1, .5], 2.8, enS['s3'], ['s3']); q = LI_[en(LI_, (4, 1188, 68)), :3]; rama('p_s4', ti, q, [-.6, .7, .2], 2.5, enS['s4a'], ['s4a']); rama('p_s4', ti, q, [-.8, .1, .4], 2.5, enS['s4b'], ['s4b'], .5, 15.); q = LI_[en(LI_, (-12, 1174, 46)), :3]; rama('p_s1', ti, q, [0, .5, -.9], 1.7, enS['s1'], ['s1'], .5, 11.)
     fP = tubos(G, PO.segs(), 0); AR = Arbol()
     # arteria: tronco propio, por delante y a la izquierda de la porta; después acompaña a cada rama
     def fuera(PT, V0, kr, r0, r1, obst, nom, fij):
-        A = acompana(PT, [(fP, .25), (den, .9), (C['ves'], .6), *obst], V0, kr, r0, r1, 3, nom, fij); return A
+        A = acompana(PT, [(fP, .42), (den, .9), (C['ves'], .6), *obst], V0, kr, r0, r1, 3, nom, fij); return A
     v = np.array([.15, -.75, .65]); t = np.gradient(LI_[:, :3], axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); n = v - t * (t @ v)[:, None]; n /= np.linalg.norm(n, axis=1, keepdims=True); q = LI_[:, :3] + n * (LI_[:, 3] + 2.1)[:, None]; m = len(q) - 1
     AI = [A_PRO[-1][:3] + (1.8,)] + [(*q[int(u * m)], r_) for u, r_ in ((.36, 1.7), (.52, 1.6), (.68, 1.5), (.84, 1.4), (1., 1.3))]   # la izquierda, por delante y por debajo de la porta izquierda
-    AR = fuera(PO, VA_, .42, .75, 2., [(fH, .4), (C['cav'], .8)], lambda n: {'p_tro': 'a_pro', 'p_der': 'a_der', 'p_izq': 'a_izq', **{'p_s%d' % k: 'a_der' for k in (5, 6, 7, 8)}, **{'p_s%d' % k: 'a_izq' for k in (1, 2, 3, 4)}}[n], {t0: A_PRO, td: A_DER, ti: AI})
-    fA = tubos(G, AR.segs(), 0); VB = fuera(PO, VB_, .40, .7, 1.9, [(fH, .4), (fA, .25), (C['cav'], .8)], lambda n: {'p_tro': 'b_hco', 'p_der': 'b_der', 'p_izq': 'b_izq', **{'p_s%d' % k: 'b_der' for k in (5, 6, 7, 8)}, **{'p_s%d' % k: 'b_izq' for k in (1, 2, 3, 4)}}[n], {t0: B_HCO, td: B_DER, ti: B_IZQ})
+    AR = fuera(PO, VA_, .42, .75, 2., [(fH, .55), (C['cav'], .8)], lambda n: {'p_tro': 'a_pro', 'p_der': 'a_der', 'p_izq': 'a_izq', **{'p_s%d' % k: 'a_der' for k in (5, 6, 7, 8)}, **{'p_s%d' % k: 'a_izq' for k in (1, 2, 3, 4)}}[n], {t0: A_PRO, td: A_DER, ti: AI})
+    fA = tubos(G, AR.segs(), 0); VB = fuera(PO, VB_, .40, .7, 1.9, [(fH, .55), (fA, .42), (C['cav'], .8)], lambda n: {'p_tro': 'b_hco', 'p_der': 'b_der', 'p_izq': 'b_izq', **{'p_s%d' % k: 'b_der' for k in (5, 6, 7, 8)}, **{'p_s%d' % k: 'b_izq' for k in (1, 2, 3, 4)}}[n], {t0: B_HCO, td: B_DER, ti: B_IZQ})
     fB = tubos(G, VB.segs(), 0); conH = [(np.minimum.reduce([fP, fA, fB]), .7), (den, 2.), (C['cav'], 1.5), (C['ves'], 2.)]
-    # ramas de las venas hepáticas: cada una recoge lo que tiene más cerca, a los dos lados de su límite
-    libre = W[(val(fP) > 3.) & (val(C['s1']) > 0)]; mai = [('vh_der', id_, HV.R[id_][1][10:]), ('vh_med', im, HV.R[im][1][10:]), ('vh_izq', ii, HV.R[ii][1][14:])]
+    # ramas de las venas hepáticas: entre las de la porta, cada vena recoge lo que tiene más cerca a los dos lados de su límite
+    vP = val(fP); libre = W[(vP > 2.6) & (val(C['s1']) > 0)]; mai = [('vh_der', id_, HV.R[id_][1], 7), ('vh_med', im, HV.R[im][1], 7), ('vh_izq', ii, HV.R[ii][1], 9)]
     d = np.stack([np.linalg.norm(libre[:, None] - m[2][None, ::3, :3], axis=2).min(1) for m in mai]); du = d.argmin(0); lab = lambda F: muestra(F, G, libre); izq_ = lab(C['bIL']) < 0; der_ = lab(bm_) > 0; du = np.where(izq_, 2, du); du = np.where(der_ & (du == 2), 1, du); du = np.where((lab(C['pr']) > 2) & der_, 0, du)
-    for k, (nom, ma, M) in enumerate(mai):
-        g = libre[du == k]; n = 9; est = np.clip(np.linspace(.04, 1, n) + np.random.default_rng(k + 3).uniform(-.045, .045, n), .02, 1) * (len(M) - 1); est = M[est.astype(int)]; u = np.linalg.norm(g[:, None] - est[None, :, :3], axis=2).argmin(1)
-        for j in range(n):
-            q = g[u == j]
-            if len(q) < 40: continue
-            e_ = est[j]; t = nrm(M[min(int(j / (n - 1) * (len(M) - 1)) + 2, len(M) - 1), :3] - M[max(int(j / (n - 1) * (len(M) - 1)) - 2, 0), :3]); s_ = (q - e_[:3]) @ nrm(np.cross(t, [0, 0, 1.] if abs(t[2]) < .8 else [0, 1., 0]))
-            for lado_ in ((q[s_ > 0], q[s_ <= 0]) if len(q) > 160 else (q,)):
-                if len(lado_) > 30: crece(HV, nom, ma, e_[:3], nrm(nrm(lado_.mean(0) - e_[:3]) + t * .6), min(e_[3] * .5, 1.75), lado_, conH, 2, corta=300)
-    for A in (PO, AR, VB, HV): afina(A)
+    for k, (nom, ma, M, i0) in enumerate(mai):
+        g = libre[du == k]; g = g[muestra(fP, G, g) > 3.6]; brota(HV, nom, [(nom, ma, M, i0)], metas(g, 19., None, M), conH, 1, sem=k + 5)
+    for A in (AR, VB): afina(A)
     print('   ramas: porta', len(PO.R), 'arteria', len(AR.R), 'bilis', len(VB.R), 'hepáticas', len(HV.R)); guarda_arbol('arboles.json', dict(po=PO, ar=AR, bi=VB, hv=HV))
     fV = tubos(G, HV.segs(), 0)
     for a, b, A_, F in (('porta', 'hepáticas', PO, fV), ('arteria', 'porta', AR, fP), ('arteria', 'hepáticas', AR, fV), ('bilis', 'porta', VB, fP), ('bilis', 'arteria', VB, fA), ('bilis', 'hepáticas', VB, fV)):
         q = np.vstack([x[1] for x in A_.R]); m = muestra(F, G, q[:, :3]) - q[:, 3]; print('   hueco', a, '-', b, 'mín', round(float(m.min()), 2), 'cruzan %', round(100 * float((m < -.05).mean()), 2), q[m.argmin(), :3].round().tolist())
     for k in range(1, 9):   # la porta, en su segmento
         q = [x[1] for x in PO.R if x[0] == 'p_s%d' % k]; q = np.vstack(q)[:, :3]; F = mn(C['s4a'], C['s4b']) if k == 4 else C['s%d' % k]; print('   porta del segmento', k, '% dentro', round(100 * float((muestra(F, G, q) < 0).mean()), 1))
-CIST = [(-32, 1158.5, 37.3, 2.6), (-29.8, 1160.2, 38.2, 2.2), (-27, 1158.6, 40, 1.9), (-26.2, 1153.5, 42, 1.8), (-27.8, 1148, 43.6, 1.8), (-28.6, 1142, 45.3, 1.8), (-25.2, 1137.6, 45.4, 1.9)]
+CIST = [(-38.5, 1151.6, 37.5, 4.2), (-35.6, 1154, 37.3, 3.2), (-32.6, 1156.4, 37.3, 2.5), (-29.6, 1157.8, 38.2, 2.1), (-27.2, 1156.6, 40, 1.9), (-26.6, 1152.6, 42, 1.8), (-27.8, 1148, 43.6, 1.8), (-28.6, 1142, 45.3, 1.8), (-25.2, 1137.6, 45.4, 1.9)]
 A_CIS = [(-31, 1168, 49.8, 1.), (-35, 1162.5, 48.5, .95), (-38, 1157, 47.5, .9), (-41, 1152.5, 50, .85), (-43, 1149, 55, .8)]
 A_COM = [(17, 1144.5, 31, 2.8), (9, 1138.5, 38.5, 2.75), (2, 1135, 45, 2.65), (-3, 1138, 47, 2.5)]
-L_RED = [(4.5, 1190, 71.5, 1.5), (5, 1186, 77, 2.), (5, 1177, 85, 2.3), (4.5, 1166, 94, 2.4), (5, 1155, 101, 2.4), (6, 1140, 106, 2.4), (7, 1124, 109, 2.3)]
+L_RED = [(4.5, 1190, 71.5, 1.3), (5, 1186, 77, 1.6), (5, 1177, 85, 1.8), (4.4, 1166, 93, 1.9), (4.2, 1155, 98.5, 1.85), (4.6, 1143, 102, 1.6)]
 L_VEN = [(-1, 1183.5, 46, 1.3), (5, 1189, 41, 1.5), (8, 1199, 34, 1.5), (8.5, 1212, 29, 1.5), (7, 1226, 26, 1.4), (1, 1236.5, 27, 1.3)]
 def extras():
     """vasos y conductos sueltos que también horadan el hígado o pasan junto a él"""
@@ -230,7 +266,7 @@ COR_S = [(6, 1245, 36), (-4, 1247, 32), (-14, 1249, 27), (-26, 1252, 18), (-45, 
 COR_I = [(-98, 1192, -32), (-86, 1181, -46), (-66, 1175, -52), (-47, 1174, -44), (-34, 1173, -20), (-26, 1172, 3)]
 TRI_I = [(10, 1243, 36), (16, 1243, 28), (26, 1243, 20), (40, 1241, 14), (56, 1236, 14), (64, 1233, 17)]
 def e_higado():
-    C = campos(); X_ = extras(); D = lee_arbol('arboles.json'); L = C['L']; GRU = [(D['hv'].segs() + segs(X_['cava']), 1.2), (D['po'].segs(), .8), (D['ar'].segs() + segs(X_['a_cis']), .5), (D['bi'].segs() + segs(X_['b_cis']) + segs(X_['b_col']), .7), (segs(X_['l_red']) + segs(X_['l_ven']), .1)]
+    C = campos(); X_ = extras(); D = lee_arbol('arboles.json'); L = C['L']; GRU = [(D['hv'].segs() + segs(X_['cava'] + np.array([0, 0, 0, .3])), 1.2), (D['po'].segs(), .8), (D['ar'].segs() + segs(X_['a_cis']), .5), (D['bi'].segs() + segs(X_['b_cis']) + segs(X_['b_col']), .7), (segs(X_['l_red']) + segs(X_['l_ven']), .1)]
     def pieza(n, F, tris, h=.5, hol=.12):
         i = np.argwhere(mx(F, L) < 0); lo, hi = Gh.lo + i.min(0) * Gh.h - 3, Gh.lo + i.max(0) * Gh.h + 3; G = rejilla(lo, hi, h); U = mx(pasa(L, Gh, G), pasa(F, Gh, G) + hol); w = sdf(*FAL, G, 2.)
         for q, k_ in GRU: w = mn(w, tubos(G, q, k_, margen=1.5 + k_))
@@ -245,10 +281,16 @@ def e_higado():
         if len(i): pt.append(q[i[-1]])
     pt = np.array(pt)
     for _ in range(10): pt[1:-1] = pt[1:-1] * .5 + (pt[:-2] + pt[2:]) * .25
-    lr = X_['l_red']; k = int(np.argmin(np.linalg.norm(pt[:, None] - lr[None, :, :3], axis=2).min(1))); j = int(np.linalg.norm(lr[:, :3] - pt[k], axis=1).argmin()); pt = pt[:k]; fin = lr[j + 3:, :3] + np.array([0, .24, .97]) * 2.45; print('   falciforme: puntos', len(pt), pt[0].round(), pt[-1].round(), 'desemboca en', lr[j, :3].round())
-    p = remuestra(np.vstack([np.c_[pt, np.ones(len(pt))], np.c_[fin, np.ones(len(fin))]]), 1.6)[:, :3]; m = len(p); g = grad(L, Gh, np.minimum(np.maximum(p, Gh.lo + 4), Gh.lo + (Gh.n - 6) * Gh.h), 2.); u = np.linspace(0, 1, m); nf = int(m * len(fin) * 1.5 / (len(fin) * 1.5 + len(pt) * 1.6)); g[-nf:] = nrm([0, .25, 1.])
-    for _ in range(30): g[1:-1] = g[1:-1] * .5 + (g[:-2] + g[2:]) * .25
-    g[:, 0] = 0; g /= np.linalg.norm(g, axis=1, keepdims=True); al = np.interp(u, [0, .2, .6, .8, 1], [5, 8, 15, 17, 3]); s0 = np.sin(np.arange(m) * .35) * .25; q = p.copy(); q[:, 0] += s0 * np.clip(u * 4, 0, 1); pon_m('g_fal', *cinta(q, g, al, 1.0, .3))
+    lr = X_['l_red']; k = int(np.argmin(np.linalg.norm(pt[:, None] - lr[None, :, :3], axis=2).min(1))); j = int(np.linalg.norm(lr[:, :3] - pt[k], axis=1).argmin()); pt = pt[:k]
+    # abajo, la inserción se acerca sin codo al ligamento redondo, que es el borde libre de la hoja (Netter, lám. 277; Gray, p. 331)
+    c_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pt, axis=0), axis=1))]; w = np.clip(1 - (c_[-1] - c_) / 42., 0, 1); w = w * w * (3 - 2 * w); pt[:, 0] = pt[:, 0] * (1 - w) + lr[j, 0] * w
+    for _ in range(8): f = muestra(L, Gh, pt); g = grad(L, Gh, pt, 2.); g[:, 0] = 0; pt -= g * np.clip(f, -1.5, 1.5)[:, None] * .7; pt[1:-1] = pt[1:-1] * .5 + (pt[:-2] + pt[2:]) * .25
+    fin = lr[j + 3:, :3] + np.array([0, .24, .97]) * 1.6; print('   falciforme: puntos', len(pt), pt[0].round(), pt[-1].round(), 'desemboca en', lr[j, :3].round())
+    p = remuestra(np.vstack([np.c_[pt, np.ones(len(pt))], np.c_[fin, np.ones(len(fin))]]), 1.6)[:, :3]
+    for _ in range(14): p[1:-1] = p[1:-1] * .5 + (p[:-2] + p[2:]) * .25
+    m = len(p); g = grad(L, Gh, np.minimum(np.maximum(p, Gh.lo + 4), Gh.lo + (Gh.n - 6) * Gh.h), 2.); u = np.linspace(0, 1, m); nf = int(m * len(fin) * 1.2 / (len(fin) * 1.2 + len(pt) * 1.6)); g[-nf:] = nrm([0, .3, 1.])
+    for _ in range(40): g[1:-1] = g[1:-1] * .5 + (g[:-2] + g[2:]) * .25
+    g[:, 0] = 0; g /= np.linalg.norm(g, axis=1, keepdims=True); g[:, 0] = np.interp(u, [0, .15, .5, .8, 1], [0, -.2, -.55, -.45, -.1]) + .10 * np.sin(np.arange(m) * .19); g /= np.linalg.norm(g, axis=1, keepdims=True); al = np.interp(u, [0, .12, .35, .7, .9, 1], [4, 9, 16, 19, 12, 2.5]) + .7 * np.sin(np.arange(m) * .27); pon_m('g_fal', *cinta(p, g, al, .7, .3))
     G = rejilla([-4, 1118, 66], [14, 1196, 114], .35); P('g_red', mx(tubos(G, segs(lr), 0), .14 - tubos(G, sum([A.segs() for A in D.values()], []), 0)), G, 2600); G = rejilla([-6, 1178, 20], [14, 1242, 52], .35); P('g_ven', tubos(G, segs(X_['l_ven']), 0), G, 1800)
     FAL = PZ['g_fal']
     for k, t in (('s1', 12000), ('s2', 22000), ('s3', 22000), ('s4a', 24000), ('s4b', 18000), ('s5', 26000), ('s6', 26000), ('s7', 34000), ('s8', 34000)): pieza(k, C[k], t)
@@ -269,11 +311,16 @@ def e_higado():
         for _ in range(4): f = muestra(L, Gh, W); W += grad(L, Gh, W) * np.clip(.2 - f, 0, 2)[:, None]
         PZ[k] = (W, T)
     guarda('higado')
-def monta(U, G, R, tris, mas=()):
-    """reparte un árbol entre sus piezas: cada punto es de la rama cuyo eje tiene más cerca (diferencia de campos), así los trozos casan en la unión y ninguno se mete en otro. mas = [(nombre, campo)]"""
+def monta(U, G, R, tris, mas=(), planos=()):
+    """reparte un árbol entre sus piezas: cada punto es de la rama cuyo eje tiene más cerca (diferencia de campos), así los trozos casan en la unión y ninguno se mete en otro. mas = [(nombre, campo)]; planos = [(pieza de antes, pieza de después, punto, dirección, radio)]: ahí el corte es plano, a escuadra con el vaso; con solo dos nombres, la primera acaba en la superficie de la segunda"""
     E = {}
     for q in R: E.setdefault(q[0], []).extend(segs(q[1]))
-    nom = list(E) + [n for n, _ in mas]; F = [tubos(G, E[n], 0) for n in E] + [f for _, f in mas]; A = np.stack(F).argmin(0)
+    nom = list(E) + [n for n, _ in mas]; F = [tubos(G, E[n], 0) for n in E] + [f for _, f in mas]
+    for a, b, *z in planos:
+        if not z: i, j = nom.index(a), nom.index(b); F[i] = np.maximum(F[i], .1 - F[j]); continue   # la rama a acaba en la superficie del tubo b
+        p, t, ra = z
+        w = G.ventana(np.asarray(p) - ra, np.asarray(p) + ra); q = [G.X[w] - p[0], G.Y[w] - p[1], G.Z[w] - p[2]]; t = nrm(t); c = q[0] * t[0] + q[1] * t[1] + q[2] * t[2]; i, j = nom.index(a), nom.index(b); K = np.stack([f[w] for f in F]).argmin(0); m = ((K == i) | (K == j)) & (q[0] ** 2 + q[1] ** 2 + q[2] ** 2 < ra * ra); e = np.minimum(F[i][w], F[j][w]); F[i] = F[i].copy(); F[j] = F[j].copy(); F[i][w] = np.where(m, e + c, F[i][w]); F[j][w] = np.where(m, e - c, F[j][w])
+    A = np.stack(F).argmin(0)
     for i, n in enumerate(nom):
         o = np.minimum.reduce([f for k, f in enumerate(F) if k != i]); w = np.argwhere((U < .5) & (A == i));
         if not len(w): print('    ! sin sitio', n); continue
@@ -294,14 +341,15 @@ def e_vasos():
     R = [('a_com', X_['a_com'], None, 0)] + [(q[0], q[1], 0 if q[2] is None else q[2] + 1, q[3]) for q in D['ar'].R] + [('a_cis', X_['a_cis'], 2, 1)]; U, G = arbol(R, 0, .5, [ini(R[0][1])]); monta(U, G, R, .3)
     # vía biliar: tubos con luz fuera del hígado; la vesícula se une al conducto cístico
     ve = atlas('n3516'); hB = .4; R = [(q[0], q[1], q[2], q[3]) for q in D['bi'].R]; hc = R[0][1]; co = X_['b_col']; co[-1, :3] = hc[0, :3]; ci = X_['b_cis']; ci[-1, :3] = hc[3, :3]
-    lo, hi = mr([q[1] for q in R] + [co, ci]); lo = np.minimum(lo, ve[0].min(0) - 3); G = rejilla(lo, hi, hB); fu = tubos(G, sum([segs(q[1]) for q in R], []) + segs(co) + segs(ci), .7); H = rejilla(ve[0].min(0) - 4, ve[0].max(0) + 4, hB); vF = suaviza(sdf(*ve, H, 9.), 9); w = tuple(slice(int(round(a)), int(round(a)) + n) for a, n in zip((H.lo - G.lo) / hB, H.n))
+    lo, hi = mr([q[1] for q in R] + [co, ci]); lo = np.minimum(lo, ve[0].min(0) - 3); G = rejilla(lo, hi, hB); fu = tubos(G, sum([segs(q[1]) for q in R], []) + segs(co) + segs(ci), .7); H = rejilla(ve[0].min(0) - 4, ve[0].max(0) + 4, hB); vF = suaviza(sdf(*ve, H, 9.), 9); a0 = nrm([-.26, -.6, .76]); c0 = ve[0].mean(0); s_ = (ve[0] - c0) @ a0; b_ = s_.min() + .32 * (s_.max() - s_.min()); m_ = ve[0][np.abs(s_ - b_) < 2].mean(0); em = np.array([-33.4, 1155.9, 37.3]); sH = (H.X - c0[0]) * a0[0] + (H.Y - c0[1]) * a0[1] + (H.Z - c0[2]) * a0[2]; vF = np.where(sH < b_ + 2, sX(vF, cap(H.X, H.Y, H.Z, (*em, 2.4, *m_, 13.)).astype(f32), 3.), vF).astype(f32)   # el cuello se afina hasta el conducto cístico (Netter, lám. 280)
+    w = tuple(slice(int(round(a)), int(round(a)) + n) for a, n in zip((H.lo - G.lo) / hB, H.n))
     VE = G.lleno(); w = tuple(slice(max(q.start, 0), min(q.stop, n)) for q, n in zip(w, G.n)); VE[w] = vF[tuple(slice(0, q.stop - q.start) for q in w)]; fu = sU(fu, VE, .9)
-    de = lambda L_, e: segs(np.c_[L_[:, :3], np.maximum(L_[:, 3] - e, .3)]); luz = tubos(G, sum([de(q[1], 1.) for q in R if q[3] == 0], []) + de(co, 1.) + de(ci, .95), .5); luz = sU(luz, mx(VE + 1.6, 4.5 - np.sqrt((G.X + 30.5) ** 2 + (G.Y - 1159.5) ** 2 + (G.Z - 37.5) ** 2)), .8); luz = np.where(VE < 2, luz, luz); U = sX(fu, -luz, .15).astype(f32); U = tapon(U, G, [ini(co)])
+    de = lambda L_, e: segs(np.c_[L_[:, :3], np.maximum(L_[:, 3] - e, .3)]); luz = tubos(G, sum([de(q[1], 1.) for q in R if q[3] == 0], []) + de(co, 1.) + de(ci, .95), .5); luz = sU(luz, mx(VE + 1.6, 4.5 - np.sqrt((G.X + 35) ** 2 + (G.Y - 1154.5) ** 2 + (G.Z - 37.4) ** 2)), .8); luz = np.where(VE < 2, luz, luz); U = sX(fu, -luz, .15).astype(f32); U = tapon(U, G, [ini(co)])
     U = unida(U, G, co[len(co) // 2, :3] + np.array([co[len(co) // 2, 3] - .4, 0, 0]))
     c0, a0 = ve[0].mean(0), nrm([-.26, -.6, .76]); s_ = (ve[0] - c0) @ a0; s0, s1 = s_.min(), s_.max(); X = (G.X - c0[0]) * a0[0] + (G.Y - c0[1]) * a0[1] + (G.Z - c0[2]) * a0[2]; X = (X - s0) / (s1 - s0); lar = s1 - s0
     # fondo, cuerpo, infundíbulo y cuello: tramos del eje de la vesícula
-    tr = [('ve_cul', -.5, .1), ('ve_inf', .1, .26), ('ve_cue', .26, .72), ('ve_fon', .72, 1.5)]; R = [('b_col', co)] + [(q[0], q[1]) for q in R] + [('b_cis', ci[2:])]; base_ = np.minimum(VE - .35, 9)
-    monta(U, G, R, .33, [(n, base_ + 2 * mx(mx(a - X, X - b) * lar, 0)) for n, a, b in tr])
+    tr = [('ve_cul', -.5, .13), ('ve_inf', .13, .28), ('ve_cue', .26, .72), ('ve_fon', .72, 1.5)]; R = [('b_col', co)] + [(q[0], q[1]) for q in R] + [('b_cis', ci[5:])]; base_ = np.minimum(VE - .35, 9); k0 = int(np.linalg.norm(ci[:, :3] - np.array([-31.6, 1157, 37.5]), axis=1).argmin()); tg = lambda k: nrm(ci[k + 1, :3] - ci[k - 1, :3])
+    monta(U, G, R, .33, [(n, base_ + 2 * mx(mx(a - X, X - b) * lar, 0)) for n, a, b in tr], [('ve_cul', 'b_cis', ci[k0, :3], tg(k0), 5.2), ('b_cis', 'b_hco')])
     guarda('vasos')
 # ── el páncreas: ejes propios de esta escena (mm del atlas) ──
 DUO = [(-13, 1133, 51, 10.5), (-24, 1133.5, 48.5, 11), (-35, 1132.5, 39, 11.2), (-45, 1128, 27.5, 11.3), (-52, 1119.5, 19.5, 11.3), (-54.8, 1109, 17.5, 11.3), (-55, 1097, 17.3, 11.3), (-54.5, 1086, 18, 11.3), (-52.5, 1075, 21, 11.3), (-47, 1065, 26.5, 11.3), (-38, 1058.5, 32, 11.2), (-27, 1056, 36, 11), (-16, 1056.5, 39, 11), (-6, 1060.5, 41, 10.8), (1, 1068.5, 42, 10.6), (6.5, 1078, 42, 10.5), (13, 1086.5, 42, 10.4), (21, 1090.5, 41.5, 10.3), (29, 1088, 42, 10.2), (35, 1082, 43, 10.2)]
@@ -331,10 +379,14 @@ def e_pancreas():
     c['ves'][-1, :3] = c['por'][0, :3]; c['vms'][-1, :3] = c['por'][0, :3]; c['gdu'][0, :3] = c['hep'][np.linalg.norm(c['hep'][:, :3] - c['gdu'][0, :3], axis=1).argmin(), :3]
     # conductos del páncreas, con sus ramitas a los dos lados
     den = (-pa0).astype(f32); R = [('q_wir', c['wir'])]; R2 = [('q_san', c['san'])]; r = np.random.default_rng(7); W = c['wir']; T = np.gradient(W[:, :3], axis=0)
-    for i in range(3, len(W) - 14, 4):
-        for s in (1, -1):
-            t = nrm(T[i]); n = nrm(np.cross(t, [0, 0, 1.]) * s + r.normal(size=3) * .35 + t * -.55); l = float(np.clip(muestra(den, G, (W[i, :3] + n * 3)[None])[0] + 2., 1.6, 7)); p = W[i, :3]; L = cur([(*p, .8), (*(p + n * l * .5 + r.normal(size=3) * .4), .7), (*(p + n * l), .55)], .8); R.append(('q_wir', L))
+    i, s = 4, 1
+    while i < len(W) - 14:
+        t = nrm(T[i]); a = r.uniform(0, 1); n = nrm(np.cross(t, [0, 0, 1.]) * s + r.normal(size=3) * .45 + t * -r.uniform(.45, 1.1)); p = W[i, :3]; l = float(np.clip(muestra(den, G, (p + n * 4)[None])[0] + 3., 2., 9)) * r.uniform(.6, 1.); q = p + n * l; x = r.normal(size=3) * .07 * l; g0 = r.uniform(.6, .85)
+        L = cur([(*p, g0), (*(p + n * l * .4 - t * l * .08 + x), g0 * .92), (*q, .5)], .8); R.append(('q_wir', L))
+        if l > 3.6: b = L[len(L) // 2, :3]; m = nrm(n + np.cross(n, t) * r.choice([-1, 1]) * .8 - t * .3); R.append(('q_wir', cur([(*b, .55), (*(b + (n + m) * l * .13), .52), (*(b + m * l * .45), .45)], .7)))
+        i += int(r.integers(2, 5)); s = -s if r.uniform() < .8 else s
     f1 = np.minimum(tubos(G, sum([segs(q[1]) for q in R], []), .3), tubos(G, segs(c['amp']), .2)); f2 = t_('san'); con = np.minimum(f1, f2); vasos = np.minimum.reduce([fijo[k] for k in ('por', 'vms', 'ams', 'ves', 'aor', 'hep', 'gdu', 'aes', 'cel')])
+    w4 = c['wir'].copy(); w4 = w4[8:-3]; w4[:, 3] += 2.1; pa0 = sU(pa0, tubos(G, segs(w4), .6), 3.5).astype(f32)   # el conducto va por dentro de la glándula hasta unirse al colédoco (Gray, p. 335): lleva tejido por todos los lados
     pa = mx(mx(pa0, .3 - duo), .3 - np.minimum(vasos, fijo['col'])); pa = unida(mx(pa, .35 - con), G, np.array([-28, 1112, 36.])); X, Y, Z = G.X, G.Y, G.Z
     # reparto: cabeza | cuello (delante de los vasos mesentéricos) | cuerpo | cola; el proceso uncinado es la parte baja que pasa por detrás
     ccl = X + 9.5 + (Y - 1122) * .25; cco = X - 7 + (Y - 1126) * .3; cca = X - 47 + (Y - 1140) * .35; unc = np.maximum((Y - 1103.5) + (X + 22) * .12, -(X + 25) - (1103 - Y) * .15)
