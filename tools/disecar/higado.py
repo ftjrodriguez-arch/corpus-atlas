@@ -1,6 +1,6 @@
 # Hígado y páncreas de «Disecar»: escenas «El hígado» y «El páncreas» (disecar/modelos/higado.glb). Lo microscópico está en higado_micro.py.
 #   "X:/software/Blender 5.2/blender.exe" -b --factory-startup -P tools/disecar/higado.py -- <carpeta de trabajo> <etapa>…
-# Etapas, por orden: ejes (vasos y vías: solo líneas), higado (segmentos, lóbulos, ligamentos, vesícula), vasos (mallas de los vasos), pancreas, lobulillo, acino, glb.
+# Etapas, por orden: ejes (vasos y vías: solo líneas), vasos (mallas de los vasos y la vesícula), higado (segmentos, lóbulos y ligamentos, con el hueco de esos vasos), pancreas, lobulillo, acino, glb.
 # Del atlas (Z-Anatomy, CC BY-SA 4.0; tools/disecar/higado_piezas/atlas.npz) salen la forma del hígado, el reparto de los ocho segmentos, la vesícula, el páncreas, el estómago y el bazo.
 # MODELADO PROPIO: los límites V-VIII / VI-VII, V / VIII, VI / VII y II / III, que se recolocan para que cada vena hepática corra entre dos segmentos; los árboles de la porta, la arteria, la vía biliar
 # y las venas hepáticas; la cava, los ligamentos, los conductos y el duodeno. Todo sale de un mismo reparto del espacio: cada pieza lleva tallado el hueco de las que pasan por dentro.
@@ -72,12 +72,73 @@ def campos():
     
     # lóbulo cuadrado: la parte del segmento IV que da a la cara visceral. El corte con el lóbulo derecho nace en el mismo borde inferior, así por delante no asoma (Netter, lám. 277; Gray, p. 331)
     from mathutils.kdtree import KDTree
-    q = np.argwhere((np.abs(L_ini) < .7) & (fIV < 7)); p_ = G.lo + q * G.h; n_ = grad(L_ini, G, p_, 2.4); H = rejilla([-54, 1120, 14], [24, 1216, 106], 2.); W = np.stack([H.X, H.Y, H.Z], -1).reshape(-1, 3).tolist(); vis_ = (n_[:, 2] < -.12) | (n_[:, 1] < -.80); D_ = []
+    q = np.argwhere((np.abs(L_ini) < .7) & (fIV < 7)); p_ = G.lo + q * G.h; n_ = grad(L_ini, G, p_, 2.4); H = rejilla([-54, 1120, 14], [24, 1216, 106], 2.); W = np.stack([H.X, H.Y, H.Z], -1).reshape(-1, 3).tolist(); vis_ = ((n_[:, 2] < -.12) | (n_[:, 1] < -.80)) & (p_[:, 1] < 1198); D_ = []   # lo que mira atrás por encima de 1198 es el surco de la cava, no la cara visceral
     for m in (vis_, ~vis_): a = p_[m][::2]; kd = KDTree(len(a)); [kd.insert(v, i) for i, v in enumerate(a.tolist())]; kd.balance(); D_.append(suaviza(np.array([kd.find(v)[2] for v in W], f32).reshape(tuple(H.n)), 2))
-    cu = pasa(sX((D_[0] - D_[1]) * .6 + .6, D_[0] - 20., 5.).astype(f32), H, G); lob = {'l_cau': fI, 'l_izq': fL, 'l_cua': r_(fIV, cu), 'l_der': mn(fR, r_(fIV, -cu))}
+    cu = pasa(sX((D_[0] - D_[1]) * .6 + .6, D_[0] - 20., 5.).astype(f32), H, G); zl = np.interp(G.e[0], [-48, -23, -12.5, -2.5, 3.5, 8], [32, 36, 40, 47, 56, 60])[:, None, None]; cu = sX(sX(cu, G.Y - 1201, 8.), zl - G.Z, 3.).astype(f32); v_, q_ = red(cu, G); cu = sdf(v_, np.concatenate([q_[:, [0, 1, 2]], q_[:, [0, 2, 3]]]), G, 9.)   # con techo por debajo de la cara diafragmática, por detrás acaba en el porta hepatis, y en mm de verdad: si no, la holgura de la junta se abría en grieta
+    lob = {'l_cau': fI, 'l_izq': fL, 'l_cua': r_(fIV, cu), 'l_der': mn(fR, r_(fIV, -cu))}
     o = {'L': L, 'ves': ves, 'cav': cav, 'bIL': bIL, 'bCL': bCL, 'pr': pr.astype(f32), **seg, **lob}; np.savez(f, **{k: v.astype(f32) for k, v in o.items()})
     for k in seg: print('   ', k, 'cm3', round(float(((L < 0) & (seg[k] < 0)).sum()) * G.h ** 3 / 1000, 1))
     print('    hígado cm3', round(float((L < 0).sum()) * G.h ** 3 / 1000, 1)); return o
+def vasos_(quita=()):
+    """la piel de los vasos ya mallados, sin las tapas por las que se unen sus trozos: (BVH, normales)"""
+    from mathutils.bvhtree import BVHTree
+    D = np.load(g_('vasos.npz')); M = {k[:-2]: (D[k].astype(float), D[k[:-2] + '.T'].astype(int)) for k in D.files if k.endswith('.V') and k[:-2] not in quita}
+    for k, (V, T) in M.items():   # caras hacia fuera
+        if np.einsum('ij,ij->i', V[T[:, 0]], np.cross(V[T[:, 1]], V[T[:, 2]])).sum() < 0: M[k] = (V, T[:, ::-1])
+    return piel_(M)
+def piel_(M):
+    from mathutils.bvhtree import BVHTree
+    B = {k: BVHTree.FromPolygons(V.tolist(), T.tolist()) for k, (V, T) in M.items()}; Vs, Ts, n = [], [], 0
+    for k, (V, T) in M.items():
+        c = V[T].mean(1); ok = np.ones(len(T), bool); fn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12
+        for j, (W, _) in M.items():
+            if j == k: continue
+            for i in np.where(((c > W.min(0) - .3) & (c < W.max(0) + .3)).all(1))[0]:
+                h = B[j].find_nearest(c[i].tolist(), .3)
+                if h[0] is not None and np.dot(h[1], fn[i]) < -.6: ok[i] = False
+        Vs.append(V); Ts.append(T[ok] + n); n += len(V)
+    return BVHTree.FromPolygons(np.vstack(Vs).tolist(), np.vstack(Ts).tolist())
+def despega(V, T, B, hol=.12, it=12, tope=1.2):
+    """aparta la malla de la piel B: ni vértices, ni aristas, ni centros a menos de «hol» mm ni por dentro. Al reducir, las cuerdas de la pared del hueco se metían en el vaso y el corte lo pintaba a jirones"""
+    V = np.asarray(V, float).copy(); T = np.asarray(T); W = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [.5, .5, 0], [0, .5, .5], [.5, 0, .5], [1 / 3, 1 / 3, 1 / 3]]); act = np.arange(len(T)); n0 = None
+    for _ in range(it):
+        mv = np.zeros_like(V); mx_ = np.zeros(len(V)); mal = []
+        for f in act:
+            q = V[T[f]]; m = False
+            for w in W:
+                p = w @ q; h = B.find_nearest(p.tolist(), tope)
+                if h[0] is None: continue
+                d = p - np.array(h[0]); n = np.array(h[1]); s = d @ n; e = h[3]
+                if abs(s) < .5 * e: continue   # el punto más cercano es una arista: signo dudoso
+                d_ = e if s > 0 else -e
+                if d_ >= hol: continue
+                m = True; u = n * (hol + .02 - d_)
+                for a, k in zip(T[f], w):
+                    if k > 0:
+                        g = u * min(1, k * 1.6); l = np.linalg.norm(g)
+                        if l > mx_[a]: mx_[a] = l; mv[a] = g
+            if m: mal.append(f)
+        n0 = len(mal) if n0 is None else n0
+        if not mal: break
+        V += mv; v_ = np.zeros(len(V), bool); v_[mx_ > 0] = True; act = np.where(v_[T].any(1))[0]
+    print('       despega: caras pegadas a un vaso', n0, '->', len(mal), flush=True); return V
+def ladea(R, F, hol):
+    """corre las ramas que rozan F (campo en Gh) hasta dejarlas a «hol» mm, sin soltarlas de su rama madre; R = [(nombre, línea, madre, nivel)]"""
+    o = []
+    for n, L, ma, *z in R:
+        L = np.array(L, float)
+        if ma is not None: M = o[ma][1]; b = M[np.linalg.norm(M[:, :3] - L[0, :3], axis=1).argmin(), :3]; k = min(6, len(L) - 1); L[:k + 1, :3] += (b - L[0, :3]) * np.linspace(1, 0, k + 1)[:, None]
+        for _ in range(25):
+            d = muestra(F, Gh, L[:, :3]) - L[:, 3] - hol; q = np.where(d < 0, d, 0); q[0] = 0
+            if q.min() > -.03: break
+            m = grad(F, Gh, L[:, :3]) * q[:, None] * .6; m[1:-1] = m[1:-1] * .5 + (m[:-2] + m[2:]) * .25; m[0] = 0; L[:, :3] -= m
+        o.append((n, L, ma, *z))
+    return o
+def campo_(pre):
+    w = Gh.lleno()
+    for k, (v, t) in PZ.items():
+        if k.startswith(pre): w = mn(w, sdf(v, t, Gh, 6.))
+    return w
 def sobre(L_, F, it=40):
     """lleva una cadena a la superficie F = 0"""
     L_ = L_.copy()
@@ -266,12 +327,22 @@ COR_S = [(6, 1245, 36), (-4, 1247, 32), (-14, 1249, 27), (-26, 1252, 18), (-45, 
 COR_I = [(-98, 1192, -32), (-86, 1181, -46), (-66, 1175, -52), (-47, 1174, -44), (-34, 1173, -20), (-26, 1172, 3)]
 TRI_I = [(10, 1243, 36), (16, 1243, 28), (26, 1243, 20), (40, 1241, 14), (56, 1236, 14), (64, 1233, 17)]
 def e_higado():
-    C = campos(); X_ = extras(); D = lee_arbol('arboles.json'); L = C['L']; GRU = [(D['hv'].segs() + segs(X_['cava'] + np.array([0, 0, 0, .3])), 1.2), (D['po'].segs(), .8), (D['ar'].segs() + segs(X_['a_cis']), .5), (D['bi'].segs() + segs(X_['b_cis']) + segs(X_['b_col']), .7), (segs(X_['l_red']) + segs(X_['l_ven']), .1)]
+    C = campos(); X_ = extras(); D = lee_arbol('arboles.json'); L = C['L']; BV = vasos_(); DV = np.load(g_('vasos.npz')); MV = [(DV[k].astype(float), DV[k[:-2] + '.T'].astype(int)) for k in DV.files if k.endswith('.V')]; GRU = [(segs(X_['l_red']) + segs(X_['l_ven']), .1), (sum([segs(q[1] - np.array([0, 0, 0, .4])) for q in D['bi'].R if q[3] == 0], []) + segs(X_['b_cis'] - np.array([0, 0, 0, .4])), .5)]; HE = []   # los conductos grandes son huecos: el eje rellena su luz, que no es hígado
     def pieza(n, F, tris, h=.5, hol=.12):
         i = np.argwhere(mx(F, L) < 0); lo, hi = Gh.lo + i.min(0) * Gh.h - 3, Gh.lo + i.max(0) * Gh.h + 3; G = rejilla(lo, hi, h); U = mx(pasa(L, Gh, G), pasa(F, Gh, G) + hol); w = sdf(*FAL, G, 2.)
         for q, k_ in GRU: w = mn(w, tubos(G, q, k_, margen=1.5 + k_))
+        for v, t in MV:   # el hueco de cada vaso, con la pared tal como quedó mallada
+            if (v.max(0) > G.lo).all() and (v.min(0) < G.lo + G.n * G.h).all(): w = mn(w, sdf(v, t, G, 2.) - .15)
         U = sX(U, .3 - w, .3).astype(f32); P(n, U, G, tris)
-        V, T = PZ[n]; print('       cm3', round(float(np.einsum('ij,ij->i', V[T[:, 0]], np.cross(V[T[:, 1]], V[T[:, 2]])).sum() / 6000), 1))
+        V, T = PZ[n]; vol = np.einsum('ij,ij->i', V[T[:, 0]], np.cross(V[T[:, 1]], V[T[:, 2]])).sum(); T = T if vol > 0 else T[:, ::-1]; V = despega(V, T, BV)
+        if n == 'l_cua': V, T = sinmigas(V, T, trozo_mayor(V, T))   # sin la esquirla que queda junto a la fisura
+        if n[:2] == 'l_':   # y tampoco se mete en los lóbulos ya hechos: comparten la superficie de unión
+            from mathutils.bvhtree import BVHTree
+            for v, t in HE:
+                k = (v > V.min(0) - 1).all(1) & (v < V.max(0) + 1).all(1)
+                if k.any(): V = despega(V, T, BVHTree.FromPolygons(v.tolist(), t.tolist()), .04, 14, 1.5)
+            V = despega(V, T, BV, .06); HE.append((V, T))
+        PZ[n] = (V, T); print('       cm3', round(float(np.einsum('ij,ij->i', V[T[:, 0]], np.cross(V[T[:, 1]], V[T[:, 2]])).sum() / 6000), 1))
     # ligamento falciforme: sigue el límite entre el lóbulo izquierdo y el segmento IV por delante y por arriba; su borde libre lleva el ligamento redondo
     c = np.array([5., 1205, 58]); pt = []
     for a in np.radians(np.arange(118, -36, -2.)):   # de atrás (arriba) hacia delante y abajo
@@ -294,7 +365,7 @@ def e_higado():
     G = rejilla([-4, 1118, 66], [14, 1196, 114], .35); P('g_red', mx(tubos(G, segs(lr), 0), .14 - tubos(G, sum([A.segs() for A in D.values()], []), 0)), G, 2600); G = rejilla([-6, 1178, 20], [14, 1242, 52], .35); P('g_ven', tubos(G, segs(X_['l_ven']), 0), G, 1800)
     FAL = PZ['g_fal']
     for k, t in (('s1', 12000), ('s2', 22000), ('s3', 22000), ('s4a', 24000), ('s4b', 18000), ('s5', 26000), ('s6', 26000), ('s7', 34000), ('s8', 34000)): pieza(k, C[k], t)
-    pieza('l_cau', C['l_cau'], 9000); pieza('l_izq', C['l_izq'], 36000, .5, .06); pieza('l_cua', C['l_cua'], 11000)
+    pieza('l_cau', C['l_cau'], 9000); pieza('l_izq', C['l_izq'], 36000, .5, .06); pieza('l_cua', C['l_cua'], 14000, .5, .02)
     s_, n_ = enpiel(COR_S, L); i_, ni = enpiel(COR_I, L); a = np.vstack([s_, i_[1:]]); na = np.vstack([n_, ni[1:]]); ce = int(np.linalg.norm(a - a[len(s_) - 1], axis=1).argmin())
     for _ in range(10): a[1:-1] = a[1:-1] * .6 + (a[:-2] + a[2:]) * .2; na[1:-1] = na[1:-1] * .6 + (na[:-2] + na[2:]) * .2
     na /= np.linalg.norm(na, axis=1, keepdims=True); hh = np.full(len(a), 6.); hh += 5 * np.exp(-((np.arange(len(a)) - ce) / 5.) ** 2); w = 9; pon_m('g_corS', *cinta(a[:ce - w + 1], na[:ce - w + 1], hh[:ce - w + 1])); pon_m('g_triD', *cinta(a[ce - w:ce + w + 1], na[ce - w:ce + w + 1], hh[ce - w:ce + w + 1])); pon_m('g_corI', *cinta(a[ce + w:], na[ce + w:], hh[ce + w:]))
@@ -305,7 +376,7 @@ def e_higado():
         cr = (q0[1] > y) != (q1[1] > y); de ^= cr & (x < (q1[0] - q0[0]) * (y - q0[1]) / (q1[1] - q0[1] + 1e-12) + q0[0]); e = q1 - q0; k = np.clip(((x - q0[0]) * e[0] + (y - q0[1]) * e[1]) / (e @ e + 1e-9), 0, 1); dm = mn(dm, np.hypot(x - q0[0] - e[0] * k, y - q0[1] - e[1] * k))
     dt = np.interp(G.Y, [1170, 1200, 1250], [20, 14, 34]); de = mx(mx(np.where(de, -dm, dm) + .8, G.Z - dt), 1.2 - pasa(C['cav'], Gh, G)).astype(f32)
     W = np.where((Gh.X > G.lo[0]) & (Gh.X < G.e[0][-1]) & (Gh.Y > G.lo[1]) & (Gh.Y < G.e[1][-1]) & (Gh.Z < G.e[2][-1]) & (Gh.Z > G.lo[2]), pasa(de, G, Gh), 9.).astype(f32)
-    tapa = mx(W, -1.8 - L); pieza('g_des', mx(C['l_der'], tapa + .05), 10000, .5, .06); pieza('l_der', mx(C['l_der'], .05 - tapa), 110000, .5, .06)
+    tapa = mx(W, -1.8 - L); pieza('g_des', mx(C['l_der'], tapa + .05), 10000, .5, .06); pieza('l_der', mx(C['l_der'], .05 - tapa), 110000, .5, .02)
     for k in [q for q in PZ if q in ('g_fal', 'g_corS', 'g_corI', 'g_triD', 'g_triI')]:   # las hojas se apoyan en la piel sin meterse: así no asoman por la tapa de un corte
         W, T = PZ[k]; W = W.copy()
         for _ in range(4): f = muestra(L, Gh, W); W += grad(L, Gh, W) * np.clip(.2 - f, 0, 2)[:, None]
@@ -338,9 +409,9 @@ def e_vasos():
     # cava y venas hepáticas, un solo hueco continuo
     R = [('v_cava', X_['cava'], None, 0)] + [(q[0], q[1], 0 if q[2] is None else q[2] + 1, q[3]) for q in D['hv'].R]; k = (X_['cava'][:, 1] > 1120); R[0] = ('v_cava', X_['cava'][k], None, 0); U, G = arbol(R, 0, 1.2, [ini(R[0][1]), fi_(R[0][1])]); monta(U, G, R, .13)
     # arterias: hepática común → propia → derecha e izquierda; la cística sale de la derecha
-    R = [('a_com', X_['a_com'], None, 0)] + [(q[0], q[1], 0 if q[2] is None else q[2] + 1, q[3]) for q in D['ar'].R] + [('a_cis', X_['a_cis'], 2, 1)]; U, G = arbol(R, 0, .5, [ini(R[0][1])]); monta(U, G, R, .3)
+    R = [('a_com', X_['a_com'], None, 0)] + [(q[0], q[1], 0 if q[2] is None else q[2] + 1, q[3]) for q in D['ar'].R] + [('a_cis', X_['a_cis'], 2, 1)]; R[2:-1] = ladea(R, campo_(('p_', 'vh', 'v_')), .32)[2:-1]; U, G = arbol(R, 0, .5, [ini(R[0][1])]); monta(U, G, R, .3)
     # vía biliar: tubos con luz fuera del hígado; la vesícula se une al conducto cístico
-    ve = atlas('n3516'); hB = .4; R = [(q[0], q[1], q[2], q[3]) for q in D['bi'].R]; hc = R[0][1]; co = X_['b_col']; co[-1, :3] = hc[0, :3]; ci = X_['b_cis']; ci[-1, :3] = hc[3, :3]
+    ve = atlas('n3516'); hB = .4; R = ladea([(q[0], q[1], q[2], q[3]) for q in D['bi'].R], campo_(('p_', 'vh', 'v_', 'a_')), .32); hc = R[0][1]; co = X_['b_col']; co[-1, :3] = hc[0, :3]; ci = X_['b_cis']; ci[-1, :3] = hc[3, :3]
     lo, hi = mr([q[1] for q in R] + [co, ci]); lo = np.minimum(lo, ve[0].min(0) - 3); G = rejilla(lo, hi, hB); fu = tubos(G, sum([segs(q[1]) for q in R], []) + segs(co) + segs(ci), .7); H = rejilla(ve[0].min(0) - 4, ve[0].max(0) + 4, hB); vF = suaviza(sdf(*ve, H, 9.), 9); a0 = nrm([-.26, -.6, .76]); c0 = ve[0].mean(0); s_ = (ve[0] - c0) @ a0; b_ = s_.min() + .32 * (s_.max() - s_.min()); m_ = ve[0][np.abs(s_ - b_) < 2].mean(0); em = np.array([-33.4, 1155.9, 37.3]); sH = (H.X - c0[0]) * a0[0] + (H.Y - c0[1]) * a0[1] + (H.Z - c0[2]) * a0[2]; vF = np.where(sH < b_ + 2, sX(vF, cap(H.X, H.Y, H.Z, (*em, 2.4, *m_, 13.)).astype(f32), 3.), vF).astype(f32)   # el cuello se afina hasta el conducto cístico (Netter, lám. 280)
     w = tuple(slice(int(round(a)), int(round(a)) + n) for a, n in zip((H.lo - G.lo) / hB, H.n))
     VE = G.lleno(); w = tuple(slice(max(q.start, 0), min(q.stop, n)) for q, n in zip(w, G.n)); VE[w] = vF[tuple(slice(0, q.stop - q.start) for q in w)]; fu = sU(fu, VE, .9)
@@ -350,6 +421,11 @@ def e_vasos():
     # fondo, cuerpo, infundíbulo y cuello: tramos del eje de la vesícula
     tr = [('ve_cul', -.5, .13), ('ve_inf', .13, .28), ('ve_cue', .26, .72), ('ve_fon', .72, 1.5)]; R = [('b_col', co)] + [(q[0], q[1]) for q in R] + [('b_cis', ci[5:])]; base_ = np.minimum(VE - .35, 9); k0 = int(np.linalg.norm(ci[:, :3] - np.array([-31.6, 1157, 37.5]), axis=1).argmin()); tg = lambda k: nrm(ci[k + 1, :3] - ci[k - 1, :3])
     monta(U, G, R, .33, [(n, base_ + 2 * mx(mx(a - X, X - b) * lar, 0)) for n, a, b in tr], [('ve_cul', 'b_cis', ci[k0, :3], tg(k0), 5.2), ('b_cis', 'b_hco')])
+    # la arteria y la vía biliar pasan junto a la porta y las venas hepáticas sin meterse en ellas
+    q = {k: v for k, v in PZ.items() if k[:2] in ('p_', 'vh', 'v_')}; B = piel_(q)
+    for k in [k for k in PZ if k[:2] == 'a_']: PZ[k] = (despega(*PZ[k], B, .06), PZ[k][1])
+    B = piel_({**q, **{k: v for k, v in PZ.items() if k[:2] == 'a_'}})
+    for k in [k for k in PZ if k[:2] == 'b_']: PZ[k] = (despega(*PZ[k], B, .06), PZ[k][1])
     guarda('vasos')
 # ── el páncreas: ejes propios de esta escena (mm del atlas) ──
 DUO = [(-13, 1133, 51, 10.5), (-24, 1133.5, 48.5, 11), (-35, 1132.5, 39, 11.2), (-45, 1128, 27.5, 11.3), (-52, 1119.5, 19.5, 11.3), (-54.8, 1109, 17.5, 11.3), (-55, 1097, 17.3, 11.3), (-54.5, 1086, 18, 11.3), (-52.5, 1075, 21, 11.3), (-47, 1065, 26.5, 11.3), (-38, 1058.5, 32, 11.2), (-27, 1056, 36, 11), (-16, 1056.5, 39, 11), (-6, 1060.5, 41, 10.8), (1, 1068.5, 42, 10.6), (6.5, 1078, 42, 10.5), (13, 1086.5, 42, 10.4), (21, 1090.5, 41.5, 10.3), (29, 1088, 42, 10.2), (35, 1082, 43, 10.2)]
