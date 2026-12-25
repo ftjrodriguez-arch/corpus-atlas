@@ -367,6 +367,10 @@ def e_pancreas():
     # bazo: el del atlas, alisado, con el hueco de los vasos en el hilio y sin tocar la cola del páncreas
     V, T = cierra(*atlas('n2802')); B = rejilla(V.min(0) - 4, V.max(0) + 4, .8); F = suaviza(sdf(V, T, B, 8.), 5); F = sX(F, 1.2 - tubos(B, segs(c['ves']) + segs(c['aes']), .5), 1.); pb = pasa(pa0, G, B); de = (B.X < 91) & (B.Y > 1037); F = np.where(de, mx(F, .8 - pb), F); P('x_baz', F.astype(f32), B, 22000)
     json.dump({k: np.asarray(v).round(2).tolist() for k, v in c.items()}, open(g_('pancreas_ejes.json'), 'w')); guarda('pancreas')
+def e_micro(n):
+    import higado_micro as M; M.__dict__[n](PZ, LIN, P); json.dump(LIN, open(g_(n + '_ejes.json'), 'w'), default=lambda o: o.tolist() if hasattr(o, 'tolist') else float(o)); guarda(n)
+def e_lobulillo(): e_micro('lobulillo')
+def e_acino(): e_micro('acino')
 def e_glb():
     bpy.ops.wm.read_factory_settings(use_empty=True); n = 0
     for e in ('higado', 'vasos', 'pancreas', 'lobulillo', 'acino'):

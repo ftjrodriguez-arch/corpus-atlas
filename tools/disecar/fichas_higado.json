@@ -1377,6 +1377,517 @@
    },
    "cita": "Gray para estudiantes, p. 338 (PDF 364); Gray para estudiantes, p. 356 (PDF 382); Snell, Anatomía clínica por regiones, p. 670; OpenStax, Anatomy and Physiology 2e, 21.1",
    "rev": 0
+  },
+  {
+   "id": "l_h1",
+   "g": "cel",
+   "es": "Hepatocitos de la zona 1",
+   "en": "Zone 1 hepatocytes",
+   "la": "Hepatocyti",
+   "que": {
+    "es": "Los más cercanos a la tríada: reciben primero la sangre, la más rica en oxígeno. El tamaño y el número de células son esquemáticos.",
+    "en": "The closest to the triad: they get blood first, when it is richest in oxygen. Cell size and number are schematic."
+   },
+   "funcion": {
+    "es": "Fabrican glucosa nueva, queman grasa y convierten el amoníaco en urea.",
+    "en": "They make new glucose, burn fat and turn ammonia into urea."
+   },
+   "rel": {
+    "es": "Un lado toca un sinusoide y el otro, un canalículo.",
+    "en": "One side touches a sinusoid and the other a canaliculus."
+   },
+   "cita": "Cunningham y Porat-Shliom, Front Physiol 2021;12:732929; Comar y cols., J Biomed Sci 2010;17:1",
+   "rev": 1
+  },
+  {
+   "id": "l_h2",
+   "g": "cel",
+   "es": "Hepatocitos de la zona 2",
+   "en": "Zone 2 hepatocytes",
+   "la": "Hepatocyti",
+   "que": {
+    "es": "Zona intermedia. El tamaño y el número de células son esquemáticos.",
+    "en": "Middle zone. Cell size and number are schematic."
+   },
+   "funcion": {
+    "es": "Hacen de transición: mezclan tareas de las otras dos zonas.",
+    "en": "They are a transition, mixing tasks of the other two zones."
+   },
+   "cita": "Cunningham y Porat-Shliom, Front Physiol 2021;12:732929",
+   "rev": 1
+  },
+  {
+   "id": "l_h3",
+   "g": "cel",
+   "es": "Hepatocitos de la zona 3",
+   "en": "Zone 3 hepatocytes",
+   "la": "Hepatocyti",
+   "que": {
+    "es": "Los que rodean la vena central: les llega la sangre con menos oxígeno. El tamaño y el número de células son esquemáticos.",
+    "en": "Those around the central vein: they get blood with the least oxygen. Cell size and number are schematic."
+   },
+   "funcion": {
+    "es": "Transforman fármacos con el citocromo P450, fabrican grasa y atrapan el amoníaco que queda en forma de glutamina.",
+    "en": "They process drugs with cytochrome P450, make fat and trap leftover ammonia as glutamine."
+   },
+   "clinica": {
+    "es": "Una sobredosis de paracetamol daña sobre todo esta zona.",
+    "en": "A paracetamol (acetaminophen) overdose damages this zone most."
+   },
+   "cita": "Cunningham y Porat-Shliom, Front Physiol 2021;12:732929; Comar y cols., J Biomed Sci 2010;17:1",
+   "rev": 1
+  },
+  {
+   "id": "l_nuc",
+   "g": "cel",
+   "es": "Núcleos de los hepatocitos",
+   "en": "Hepatocyte nuclei",
+   "la": "Nucleus",
+   "que": {
+    "es": "Núcleo redondeado con su nucléolo. Aquí se dibujan los que alcanza el corte.",
+    "en": "Rounded nucleus with its nucleolus. Only those reached by the cut are drawn."
+   },
+   "funcion": {
+    "es": "Guarda el ADN y dirige la fabricación de proteínas.",
+    "en": "It holds the DNA and directs protein making."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 3.3",
+   "rev": 1
+  },
+  {
+   "id": "l_end",
+   "g": "sin",
+   "es": "Endotelio del sinusoide",
+   "en": "Sinusoidal endothelium",
+   "la": "",
+   "que": {
+    "es": "Pared muy fina, llena de poros (fenestraciones) agrupados y sin lámina basal. En el ser humano miden de 50 a 300 nm; aquí se ven mucho más grandes.",
+    "en": "Very thin wall full of clustered pores (fenestrae), with no basal lamina. In humans they measure 50 to 300 nm; here they look much larger."
+   },
+   "funcion": {
+    "es": "Deja pasar el plasma hasta el hepatocito y retiene las células de la sangre.",
+    "en": "It lets plasma through to the hepatocyte and holds back blood cells."
+   },
+   "rel": {
+    "es": "Entre él y el hepatocito queda el espacio de Disse.",
+    "en": "Between it and the hepatocyte lies the space of Disse."
+   },
+   "clinica": {
+    "es": "En la cirrosis pierde los poros y aparece una membrana basal: el intercambio empeora.",
+    "en": "In cirrhosis it loses its pores and a basement membrane appears: exchange gets worse."
+   },
+   "cita": "Braet y Wisse, Comp Hepatol 2002;1:1; OpenStax, Anatomy and Physiology 2e, 23.6",
+   "rev": 1
+  },
+  {
+   "id": "l_kup",
+   "g": "sin",
+   "es": "Células de Kupffer",
+   "en": "Kupffer cells",
+   "la": "Macrophagocytus stellatus",
+   "que": {
+    "es": "Macrófagos que viven dentro del sinusoide.",
+    "en": "Macrophages living inside the sinusoid."
+   },
+   "funcion": {
+    "es": "Retiran bacterias, hematíes viejos y restos.",
+    "en": "They remove bacteria, old red cells and debris."
+   },
+   "rel": {
+    "es": "Están pegadas a la pared del sinusoide, del lado de la sangre.",
+    "en": "They cling to the sinusoid wall, on the blood side."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "rev": 0
+  },
+  {
+   "id": "l_kun",
+   "g": "sin",
+   "es": "Núcleos de las células de Kupffer",
+   "en": "Kupffer cell nuclei",
+   "la": "Nucleus",
+   "que": {
+    "es": "Núcleo del macrófago.",
+    "en": "Nucleus of the macrophage."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 3.3",
+   "rev": 1
+  },
+  {
+   "id": "l_est",
+   "g": "sin",
+   "es": "Células estrelladas",
+   "en": "Stellate cells",
+   "la": "Cellula perisinusoidalis",
+   "que": {
+    "es": "Células del espacio de Disse, el hueco entre el endotelio y el hepatocito. Sus brazos abrazan el sinusoide.",
+    "en": "Cells of the space of Disse, the gap between endothelium and hepatocyte. Their arms wrap around the sinusoid."
+   },
+   "funcion": {
+    "es": "En reposo guardan vitamina A.",
+    "en": "At rest they store vitamin A."
+   },
+   "clinica": {
+    "es": "Cirrosis: con un daño repetido se activan y depositan colágeno, la cicatriz del hígado.",
+    "en": "Cirrhosis: with repeated damage they switch on and lay down collagen, the scar of the liver."
+   },
+   "cita": "Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "rev": 1
+  },
+  {
+   "id": "l_vit",
+   "g": "sin",
+   "es": "Gotas con vitamina A",
+   "en": "Vitamin A droplets",
+   "la": "",
+   "que": {
+    "es": "Gotas de grasa de la célula estrellada.",
+    "en": "Fat droplets of the stellate cell."
+   },
+   "funcion": {
+    "es": "Reserva de vitamina A.",
+    "en": "Vitamin A store."
+   },
+   "clinica": {
+    "es": "Se pierden cuando la célula se activa.",
+    "en": "They are lost when the cell switches on."
+   },
+   "cita": "Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "rev": 1
+  },
+  {
+   "id": "l_eri",
+   "g": "sin",
+   "es": "Eritrocitos",
+   "en": "Red blood cells",
+   "la": "Erythrocyti",
+   "que": {
+    "es": "Discos hundidos por el centro.",
+    "en": "Discs with a hollow centre."
+   },
+   "funcion": {
+    "es": "Traen oxígeno. Van de la tríada a la vena central.",
+    "en": "They bring oxygen. They travel from the triad to the central vein."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 18.3; OpenStax, Anatomy and Physiology 2e, 23.6",
+   "rev": 0
+  },
+  {
+   "id": "l_can",
+   "g": "bil",
+   "es": "Canalículos biliares",
+   "en": "Bile canaliculi",
+   "la": "Canaliculus bilifer",
+   "que": {
+    "es": "Surcos entre hepatocitos vecinos. Aquí se dibujan como tubos.",
+    "en": "Grooves between neighbouring hepatocytes. Here they are drawn as tubes."
+   },
+   "funcion": {
+    "es": "Recogen la bilis y la llevan hacia la tríada, al revés que la sangre.",
+    "en": "They collect bile and carry it to the triad, opposite to the blood."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6",
+   "rev": 1
+  },
+  {
+   "id": "l_bil",
+   "g": "tri",
+   "es": "Conductillo biliar",
+   "en": "Bile ductule",
+   "la": "Ductus interlobularis bilifer",
+   "que": {
+    "es": "Conducto de la tríada. Recibe los canalículos.",
+    "en": "Duct of the triad. It receives the canaliculi."
+   },
+   "funcion": {
+    "es": "Saca la bilis del lobulillo.",
+    "en": "It carries bile out of the lobule."
+   },
+   "clinica": {
+    "es": "Si la bilis no puede salir, la bilirrubina conjugada pasa a la sangre: ictericia con orina oscura y heces pálidas.",
+    "en": "If bile cannot leave, conjugated bilirubin passes into the blood: jaundice with dark urine and pale stools."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; AASLD, Bilirubin Pathways and Pitfalls (2025)",
+   "rev": 0
+  },
+  {
+   "id": "l_por",
+   "g": "tri",
+   "es": "Rama de la vena porta",
+   "en": "Portal vein branch",
+   "la": "Vena interlobularis",
+   "que": {
+    "es": "La más ancha de la tríada.",
+    "en": "The widest part of the triad."
+   },
+   "funcion": {
+    "es": "Trae sangre del intestino con nutrientes.",
+    "en": "It brings nutrient-rich blood from the gut."
+   },
+   "rel": {
+    "es": "Se abre en los sinusoides.",
+    "en": "It opens into the sinusoids."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "rev": 0
+  },
+  {
+   "id": "l_art",
+   "g": "tri",
+   "es": "Rama de la arteria hepática",
+   "en": "Hepatic artery branch",
+   "la": "Arteria interlobularis",
+   "que": {
+    "es": "Arteriola de la tríada.",
+    "en": "Arteriole of the triad."
+   },
+   "funcion": {
+    "es": "Trae sangre con oxígeno, que se mezcla con la de la porta en los sinusoides.",
+    "en": "It brings oxygenated blood, which mixes with portal blood in the sinusoids."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "rev": 0
+  },
+  {
+   "id": "l_con",
+   "g": "tri",
+   "es": "Tejido conjuntivo",
+   "en": "Connective tissue",
+   "la": "",
+   "que": {
+    "es": "Envuelve la tríada en cada esquina. Entre lobulillos se exagera aquí para ver el hexágono: es un esquema.",
+    "en": "It wraps the triad at each corner. Between lobules it is exaggerated here to show the hexagon: this is a diagram."
+   },
+   "funcion": {
+    "es": "Sostiene los vasos y conductos.",
+    "en": "It supports vessels and ducts."
+   },
+   "clinica": {
+    "es": "En la cirrosis crece y rompe la forma del lobulillo.",
+    "en": "In cirrhosis it grows and breaks up the lobule."
+   },
+   "cita": "Trefts y cols., Curr Biol 2017;27(21):R1147-R1151",
+   "rev": 1
+  },
+  {
+   "id": "l_vc",
+   "g": "sin",
+   "es": "Vena central",
+   "en": "Central vein",
+   "la": "Vena centralis",
+   "que": {
+    "es": "Vena del centro del lobulillo.",
+    "en": "Vein in the centre of the lobule."
+   },
+   "funcion": {
+    "es": "Recoge la sangre de los sinusoides y la lleva a las venas hepáticas.",
+    "en": "It collects blood from the sinusoids and carries it to the hepatic veins."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6",
+   "rev": 0
+  },
+  {
+   "id": "a_cel",
+   "g": "aci",
+   "es": "Células acinares",
+   "en": "Acinar cells",
+   "la": "Cellula acinosa",
+   "que": {
+    "es": "Células agrupadas como un racimo. El tamaño y el número son esquemáticos.",
+    "en": "Cells grouped like a bunch of grapes. Size and number are schematic."
+   },
+   "funcion": {
+    "es": "Fabrican las enzimas digestivas y las vierten cuando llega la CCK.",
+    "en": "They make digestive enzymes and release them when CCK arrives."
+   },
+   "rel": {
+    "es": "Su punta mira a la luz del acino.",
+    "en": "Their tip faces the lumen of the acinus."
+   },
+   "clinica": {
+    "es": "Pancreatitis aguda: las enzimas se activan aquí dentro antes de tiempo. Con fallo de órganos de más de 48 horas se considera grave.",
+    "en": "Acute pancreatitis: enzymes switch on in here too early. Organ failure lasting over 48 hours makes it severe."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233; Guía WSES de pancreatitis aguda grave, World J Emerg Surg 2019;14:27",
+   "rev": 1
+  },
+  {
+   "id": "a_zim",
+   "g": "aci",
+   "es": "Gránulos de cimógeno",
+   "en": "Zymogen granules",
+   "la": "Granula zymogeni",
+   "que": {
+    "es": "Bolsitas llenas de enzimas, junto a la luz del acino.",
+    "en": "Small sacs full of enzymes, next to the lumen of the acinus."
+   },
+   "funcion": {
+    "es": "Guardan enzimas; muchas, como el tripsinógeno, van inactivas.",
+    "en": "They store enzymes; many, such as trypsinogen, are inactive."
+   },
+   "cita": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233; OpenStax, Anatomy and Physiology 2e, 23.6",
+   "rev": 1
+  },
+  {
+   "id": "a_nuc",
+   "g": "aci",
+   "es": "Núcleos de las células acinares",
+   "en": "Acinar cell nuclei",
+   "la": "Nucleus",
+   "que": {
+    "es": "Están en la base de la célula, lejos de la luz.",
+    "en": "They lie at the base of the cell, away from the lumen."
+   },
+   "funcion": {
+    "es": "Dirigen la fabricación de enzimas.",
+    "en": "They direct enzyme making."
+   },
+   "cita": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233; OpenStax, Anatomy and Physiology 2e, 3.3",
+   "rev": 1
+  },
+  {
+   "id": "a_cen",
+   "g": "aci",
+   "es": "Células centroacinares",
+   "en": "Centroacinar cells",
+   "la": "Cellula centroacinosa",
+   "que": {
+    "es": "Las primeras células del conductillo, metidas dentro del acino.",
+    "en": "The first cells of the ductule, tucked inside the acinus."
+   },
+   "funcion": {
+    "es": "Vierten líquido con bicarbonato, que diluye las enzimas y neutraliza el ácido en el duodeno.",
+    "en": "They release bicarbonate-rich fluid, which dilutes the enzymes and neutralises acid in the duodenum."
+   },
+   "rel": {
+    "es": "Continúan en el conductillo intercalar.",
+    "en": "They continue into the intercalated duct."
+   },
+   "cita": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233",
+   "rev": 1
+  },
+  {
+   "id": "a_cno",
+   "g": "aci",
+   "es": "Núcleos de las centroacinares",
+   "en": "Centroacinar cell nuclei",
+   "la": "Nucleus",
+   "que": {
+    "es": "Núcleos en el centro del acino: ayudan a reconocer estas células.",
+    "en": "Nuclei in the middle of the acinus: they help to recognise these cells."
+   },
+   "cita": "Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233",
+   "rev": 1
+  },
+  {
+   "id": "a_con",
+   "g": "aci",
+   "es": "Conductillo intercalar y conducto",
+   "en": "Intercalated and collecting duct",
+   "la": "Ductus intercalatus",
+   "que": {
+    "es": "Tubos finos que salen de cada acino y se unen en otro mayor.",
+    "en": "Thin tubes leaving each acinus and joining a larger one."
+   },
+   "funcion": {
+    "es": "Llevan el jugo hacia el conducto principal y añaden bicarbonato.",
+    "en": "They carry juice to the main duct and add bicarbonate."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 23.6; Qu y cols., Cell Mol Gastroenterol Hepatol 2015;1:233",
+   "rev": 1
+  },
+  {
+   "id": "i_bet",
+   "g": "isl",
+   "es": "Células beta",
+   "en": "Beta cells",
+   "la": "Cellula beta",
+   "que": {
+    "es": "Las más abundantes del islote: cerca del 55 % en el ser humano.",
+    "en": "The most abundant cells of the islet: about 55% in humans."
+   },
+   "funcion": {
+    "es": "Vierten insulina cuando sube la glucosa. La insulina hace que músculo, grasa e hígado la guarden.",
+    "en": "They release insulin when glucose rises. Insulin makes muscle, fat and liver store it."
+   },
+   "rel": {
+    "es": "En el ser humano están mezcladas con las alfa, no agrupadas en el centro como en el ratón.",
+    "en": "In humans they are mixed with alpha cells, not grouped in the centre as in mice."
+   },
+   "clinica": {
+    "es": "Diabetes: la glucosa en ayunas normal es de menos de 100 mg/dl; de 100 a 125 es prediabetes y desde 126, repetida, diabetes. En la tipo 1 las defensas destruyen las células beta; en la tipo 2 el cuerpo responde mal a la insulina.",
+    "en": "Diabetes: normal fasting glucose is below 100 mg/dl; 100 to 125 is prediabetes and 126 or more, repeated, is diabetes. In type 1 the immune system destroys the beta cells; in type 2 the body responds poorly to insulin."
+   },
+   "cita": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9; American Diabetes Association, diagnóstico (diabetes.org)",
+   "rev": 0
+  },
+  {
+   "id": "i_alf",
+   "g": "isl",
+   "es": "Células alfa",
+   "en": "Alpha cells",
+   "la": "Cellula alpha",
+   "que": {
+    "es": "Cerca del 38 % del islote humano.",
+    "en": "About 38% of the human islet."
+   },
+   "funcion": {
+    "es": "Vierten glucagón cuando baja la glucosa. El glucagón hace que el hígado la suelte.",
+    "en": "They release glucagon when glucose falls. Glucagon makes the liver release it."
+   },
+   "rel": {
+    "es": "Se reparten por todo el islote, junto a los capilares.",
+    "en": "They are spread through the islet, next to the capillaries."
+   },
+   "cita": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9",
+   "rev": 0
+  },
+  {
+   "id": "i_del",
+   "g": "isl",
+   "es": "Células delta",
+   "en": "Delta cells",
+   "la": "Cellula delta",
+   "que": {
+    "es": "Pocas: alrededor del 10 % del islote humano.",
+    "en": "Few: around 10% of the human islet."
+   },
+   "funcion": {
+    "es": "Vierten somatostatina, que frena la salida de insulina y de glucagón.",
+    "en": "They release somatostatin, which slows the release of insulin and glucagon."
+   },
+   "cita": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9",
+   "rev": 0
+  },
+  {
+   "id": "i_nuc",
+   "g": "isl",
+   "es": "Núcleos de las células del islote",
+   "en": "Islet cell nuclei",
+   "la": "Nucleus",
+   "que": {
+    "es": "Un núcleo por célula.",
+    "en": "One nucleus per cell."
+   },
+   "cita": "OpenStax, Anatomy and Physiology 2e, 3.3",
+   "rev": 1
+  },
+  {
+   "id": "i_cap",
+   "g": "isl",
+   "es": "Capilares del islote",
+   "en": "Islet capillaries",
+   "la": "Vas capillare",
+   "que": {
+    "es": "Red de capilares que atraviesa el islote. El trazado es esquemático.",
+    "en": "Capillary network crossing the islet. Its layout is schematic."
+   },
+   "funcion": {
+    "es": "Recogen las hormonas, que van por la porta al hígado.",
+    "en": "They collect the hormones, which travel through the portal vein to the liver."
+   },
+   "cita": "Cabrera y cols., PNAS 2006;103:2334-2339; OpenStax, Anatomy and Physiology 2e, 17.9",
+   "rev": 1
   }
  ]
 }
