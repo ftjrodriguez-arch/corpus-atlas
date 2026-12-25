@@ -162,14 +162,18 @@ def r_colon(E, u, th, dentro=False):
         for y, c in (((-3, 905, -52), 1.6), ((3, 880, -59), -1.6), ((1, 860, -57), 1.6)): r = r - 6.5 * dG(s - E.cerca(y), 2.6) * np.clip(np.cos(t - c) * 1.1 + .25, 0, 1) * (s > K[7] - 12)   # pliegues transversos del recto
         r = r - 1.1 * np.clip((s - K[8]) / 5, 0, 1) * np.clip((E.L - 8 - s) / 5, 0, 1) * (.5 + .5 * np.cos(8 * t)) ** 2   # columnas anales
     x = np.clip(1 - s / 19., 0, 1); return np.maximum(r * np.sqrt(np.maximum(1 - x * x, 1e-4)), .15)
-def agujero(V, T):
+def agujero(V, T, F=None, d=None, ra=7.6, rb=7.2, l=9.):
     """abre en el ciego la boca del íleon; devuelve también de qué vértice hereda cada uno sus datos"""
     from mathutils.kdtree import KDTree
-    C, d, F, _, _ = ileo_(); q = nrm(np.cross([0, 1, 0], d)); y = np.cross(d, q); th = np.arange(40) / 40 * 2 * math.pi; c = np.cos(th)[:, None] * q * 7.6 + np.sin(th)[:, None] * y * 7.2; P = np.concatenate([F - d * 9 + c, F + d * 9 + c, [F - d * 9], [F + d * 9]]); j = np.arange(40); k = (j + 1) % 40; Q = np.concatenate([cinta(2, 40, 1), np.stack([0 * j + 80, k, j], 1), np.stack([0 * j + 81, 40 + j, 40 + k], 1)]); Q = orienta(P - F, Q); O = []
+    
+    if F is None: _, d, F, _, _ = ileo_()
+    q = nrm(np.cross([0, 1, 0] if abs(d[1]) < .8 else [1, 0, 0], d)); y = np.cross(d, q); th = np.arange(40) / 40 * 2 * math.pi; c = np.cos(th)[:, None] * q * ra + np.sin(th)[:, None] * y * rb; P = np.concatenate([F - d * l + c, F + d * l + c, [F - d * l], [F + d * l]]); j = np.arange(40); k = (j + 1) % 40; Q = np.concatenate([cinta(2, 40, 1), np.stack([0 * j + 80, k, j], 1), np.stack([0 * j + 81, 40 + j, 40 + k], 1)]); Q = orienta(P - F, Q); O = []
     _, i, jj = np.unique(V.round(4), axis=0, return_index=True, return_inverse=True); W, S = V[i], jj.ravel()[T]; S = S[(S[:, 0] != S[:, 1]) & (S[:, 1] != S[:, 2]) & (S[:, 0] != S[:, 2])]
     for a, b in ((W, S), (P, Q)): me = bpy.data.meshes.new('t'); me.from_pydata(a.tolist(), [], b.tolist()); me.update(); ob = bpy.data.objects.new('t', me); bpy.context.scene.collection.objects.link(ob); O.append(ob)
     m = O[0].modifiers.new('b', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = O[1]; m.solver = 'EXACT'; ev = O[0].evaluated_get(bpy.context.evaluated_depsgraph_get()); mm = ev.to_mesh(); mm.calc_loop_triangles(); W2 = np.array([v.co[:] for v in mm.vertices]); S2 = np.array([t.vertices[:] for t in mm.loop_triangles]); ev.to_mesh_clear(); [bpy.data.objects.remove(o) for o in O]; print('   boca del íleon: triángulos', len(S), '→', len(S2))
     kd = KDTree(len(V)); [kd.insert(v, n) for n, v in enumerate(V)]; kd.balance(); return W2, S2, np.array([kd.find(v)[1] for v in W2])
+lin_ = lambda h: np.array([((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for i in (1, 3, 5)])
+TINTE_R = lin_('#b57a66') / lin_('#e6cbb2')
 def v_tubos():
     E = eje_colon(); K = cortes_colon(E); N = ['ciego', 'casc', 'fhep', 'ctra', 'ctrb', 'fesp', 'cdes', 'sigma', 'recto', 'anal']; Kp = [*K[:4], K[3] + (K[4] - K[3]) * 2 / 3, *K[4:]]; m = 72; th = np.arange(m) / m * 2 * math.pi; print('   colon, largo', round(E.L), 'cortes', [round(q) for q in K])
     for n, a, b in zip(N, Kp[:-1], Kp[1:]):
@@ -179,20 +183,27 @@ def v_tubos():
         V, T, A, U = carcasa(Vo, Vi, Ao, Ai, uo, ui, E.L)
         if n == 'ciego': n1, n2 = len(uo), len(ui); T = np.concatenate([cinta(n1, m, 1), cinta(n2, m, -1, n1 * m), cinta(2, m, 1, (n1 + n2 + 2) * m)]); o = len(V); V = np.concatenate([V, [Vo[0].mean(0)], [Vi[0].mean(0)]]); A = np.concatenate([A, np.zeros((2, 3))]); U = np.r_[U, 0, 0]; j = np.arange(m); T = np.concatenate([T, np.stack([0 * j + o, (j + 1) % m, j], 1), np.stack([0 * j + o + 1, n1 * m + j, n1 * m + (j + 1) % m], 1)])
         T = orienta(V, T)
-        if n == 'ciego': V, T, i = agujero(V, T); A, U = A[i], U[i]
+        if n == 'ciego':
+            V, T, i = agujero(V, T); A, U = A[i], U[i]
+            V, T, i = agujero(V, T, E.C[0], -E.T[0], 2.9, 2.9, 4.); A, U = A[i], U[i]   # orificio del apéndice
         pon(n, V, T, True, _ax=A, _u=U)
     # tenias: cintas de músculo longitudinal; en el recto se abren y forman una capa continua
     for n, c in TEN.items():
-        L = {}; K7 = K[7] + 12; u = np.linspace(.6, K7, int(K7 / 1.6)); w = np.interp(u, [0, 25, K[6], K[7] - 60, K[7] - 25, K[7] + 2, K7], [3.0, 3.4, 3.6, 4.4, 8., 22., 30.]); M = 13; x = np.linspace(-1, 1, M); R0 = np.interp(u, E.s, E.r); e = (.75 * (1 - x[None] ** 4) * np.interp(u, [0, 8, K7 - 40, K7], [.5, 1, 1, .45])[:, None])
+        L = {}; K7 = K[7] + 26; u = np.linspace(.6, K7, int(K7 / 1.6)); w = np.interp(u, [0, 25, K[6], K[7] - 60, K[7] - 25, K[7] + 2, K[7] + 12, K7], [3.0, 3.4, 3.6, 4.4, 8., 22., 30., 30.]); M = 13; x = np.linspace(-1, 1, M); R0 = np.interp(u, E.s, E.r); e = (.75 * (1 - x[None] ** 4) * np.interp(u, [0, 8, K7 - 62, K7 - 6, K7], [.5, 1, 1, .3, -.3])[:, None])
         for lado, de in (('o', e + .02), ('i', e * 0 - .5)):
             t = c + x[None] * np.minimum(w / R0, math.pi / 3 - .004)[:, None]; r = np.stack([r_colon(E, u[i:i + 1], t[i])[0] for i in range(len(u))]); C, T_, a, b, k = E.en(u); d = np.cos(t)[:, :, None] * a[:, None] + np.sin(t)[:, :, None] * b[:, None]; kd = (k[:, None] * d).sum(2); lim = .9 / np.maximum(kd, 1e-6); r = np.where(kd > 1e-3, lim * (1 - np.exp(-(r / lim) - .55 * (r / lim) ** 3)), r) + de; L[lado] = C[:, None] + d * r[:, :, None]
-        ani = np.concatenate([L['o'], L['i'][:, ::-1]], 1); nn, mm = ani.shape[:2]; V = np.concatenate([ani.reshape(-1, 3), [ani[0].mean(0)], [ani[-1].mean(0)]]); T = cinta(nn, mm, 1); j = np.arange(mm); o = nn * mm; q = (nn - 1) * mm; T = np.concatenate([T, np.stack([0 * j + o, (j + 1) % mm, j], 1), np.stack([0 * j + o + 1, q + j, q + (j + 1) % mm], 1)]); A = E.en(np.repeat(u, mm))[0] - V[:-2]; pon(n, V, orienta(V, T), True, _ax=np.concatenate([A, np.zeros((2, 3))]), _u=np.r_[np.repeat(u, mm), u[0], u[-1]] / E.L)
+        ani = np.concatenate([L['o'], L['i'][:, ::-1]], 1); nn, mm = ani.shape[:2]; V = np.concatenate([ani.reshape(-1, 3), [ani[0].mean(0)], [ani[-1].mean(0)]]); T = cinta(nn, mm, 1); j = np.arange(mm); o = nn * mm; q = (nn - 1) * mm; T = np.concatenate([T, np.stack([0 * j + o, (j + 1) % mm, j], 1), np.stack([0 * j + o + 1, q + j, q + (j + 1) % mm], 1)]); A = E.en(np.repeat(u, mm))[0] - V[:-2]; 
+        # color: del blanco de la tenia al del recto, en vetas a lo largo, para que se funda con la capa longitudinal
+        f = np.clip((u - (K[7] - 34)) / 46, 0, 1)[:, None]; tt = c + np.r_[x, x[::-1]][None] * np.minimum(w / R0, math.pi / 3 - .004)[:, None]; f = np.clip(f + .8 * f * (1 - f) * (np.sin(tt * 17) * .6 + np.sin(tt * 41 + 1.3) * .4), 0, 1); f = (f * f * (3 - 2 * f)).ravel(); f = np.r_[f, f[0], f[-1]][:, None]; co = 1 - f + f * TINTE_R
+        pon(n, V, orienta(V, T), True, co=co, _ax=np.concatenate([A, np.zeros((2, 3))]), _u=np.r_[np.repeat(u, mm), u[0], u[-1]] / E.L)
     # esfínter externo del ano: anillo por fuera del conducto anal
     ue = np.linspace(K[8] + 3, E.L - .5, 22); x = (ue - ue[0]) / (ue[-1] - ue[0]); ri = r_colon(E, ue, th) + .35; gr = 5.6 * np.sqrt(np.clip(1 - (2 * x - 1) ** 6, .02, 1))[:, None] * (1 - .12 * np.cos(2 * th)[None]) + .3 * np.sin(x * 19)[:, None]; Vo, Ao = anillos(E, ue, ri + gr, th, 9); Vi, Ai = anillos(E, ue, ri, th, 9); V, T, A, U = carcasa(Vo, Vi, Ao, Ai, ue, ue, E.L); pon('esfex', V, orienta(V, T), True)
     LIN['colon'] = E.C[::6]; LIN['k_colon'] = [k / E.L for k in K]
     # ── delgado: duodeno + asas ──
     Z = np.load(g_('asas.npz')); X, rad = Z['X'], Z['rad']; Cg = alisa(X[:, -1], 4); D = duo_(); u = np.linspace(0, 1, len(D)); des = np.abs(D[:, 2]) * 0
     Pd = np.array([-20., 1096, 26]); refd = uni(Pd - D[:, :3]); rg = uni(alisa(X[:, -2] - Cg, 3)); C = np.concatenate([D[:-6, :3], Cg[1:]]); ref = np.concatenate([refd[:-6], rg[1:]]); R = np.concatenate([D[:-6, 3], rad[1:]]); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; n = int(s[-1] / 1.5); q = np.linspace(0, s[-1], n); I = lambda A: np.stack([np.interp(q, s, A[:, j]) for j in range(A.shape[1])], 1); C, ref, R = alisa(I(C), 8), uni(alisa(I(ref), 10)), alisa(I(R[:, None]), 20)[:, 0]
+    # el final del íleon entra 2,5 mm más, hasta la base de la válvula: el ciego es curvo y si no queda una rendija por detrás
+    di = -ileo_()[1]; C = np.concatenate([C, [C[-1] + di * 1.25, C[-1] + di * 2.5]]); ref = np.concatenate([ref, ref[-1:], ref[-1:]]); R = np.r_[R, R[-1], R[-1]]
     # el marco gira poco a poco: se mide el giro hacia el mesenterio sobre un marco sin torsión y se suaviza (si no, la pared sale retorcida como un trapo)
     E = Eje(C, ref, R); T_ = E.T; p = [nrm(np.cross(T_[0], [.31, .52, .79]))]
     for t in T_[1:]: v = p[-1] - t * p[-1].dot(t); p.append(nrm(v))
@@ -212,7 +223,7 @@ def v_tubos():
         Vo, Ao = anillos(E, uo, r_del(uo, th, False), th); Vi, Ai = anillos(E, ui, r_del(ui, th, True), th); V, T, A, U = carcasa(Vo, Vi, Ao, Ai, uo, ui, E.L); pon(n, V, orienta(V, T), True, _ax=A, _u=U)
     LIN['delgado'] = E.C[::4]; LIN['k_delgado'] = [k / E.L for k in KD]; np.savez(g_('ejes.npz'), dC=E.C, dr=E.r, da=E.a, dK=np.array(KD), cC=eje_colon().C, ca=eje_colon().a, cr=eje_colon().r, cK=np.array(K))
     # ── apéndice: sale del fondo del ciego, donde se juntan las tenias ──
-    Ec = eje_colon(); p0 = Ec.C[0]; d0 = -Ec.T[0]; P = spl([(*(p0 + d0 * -.4), 3.6), (*(p0 + d0 * 6), 3.4), (*(p0 + [5.7, -19.2, -2.7]), 3.2), (*(p0 + [17.5, -30.3, -5.4]), 3.2), (*(p0 + [27.4, -46.2, -2]), 3.3), (*(p0 + [38.8, -63.3, -10.9]), 3.4)], 1.); Ea = Eje(P[:, :3], np.tile([0., 1, .2], (len(P), 1)), P[:, 3]); m = 24; th = np.arange(m) / m * 2 * math.pi; ua = np.linspace(0, Ea.L, 90); cap_ = lambda u, r, f: r * np.sqrt(np.clip(1 - np.clip((u - (f - r)) / r, 0, 1) ** 2, 1e-3, 1)); ro = cap_(ua, np.interp(ua, Ea.s, Ea.r), Ea.L)[:, None] * (1 + .03 * np.sin(ua / 3)[:, None] + 0 * th[None]); Vo, _ = anillos(Ea, ua, ro, th); ub = np.linspace(0, Ea.L - 2.2, 80); Vi, _ = anillos(Ea, ub, cap_(ub, np.full(len(ub), 1.25), Ea.L - 2.2)[:, None] * (1 + .1 * np.sin(3 * th)[None]), th)
+    Ec = eje_colon(); p0 = Ec.C[0]; d0 = -Ec.T[0]; P = spl([(*(p0 + d0 * -1.6), 3.6), (*(p0 + d0 * 6), 3.4), (*(p0 + [5.7, -19.2, -2.7]), 3.2), (*(p0 + [17.5, -30.3, -5.4]), 3.2), (*(p0 + [27.4, -46.2, -2]), 3.3), (*(p0 + [38.8, -63.3, -10.9]), 3.4)], 1.); Ea = Eje(P[:, :3], np.tile([0., 1, .2], (len(P), 1)), P[:, 3]); m = 24; th = np.arange(m) / m * 2 * math.pi; ua = np.linspace(0, Ea.L, 90); cap_ = lambda u, r, f: r * np.sqrt(np.clip(1 - np.clip((u - (f - r)) / r, 0, 1) ** 2, 1e-3, 1)); ro = cap_(ua, np.interp(ua, Ea.s, Ea.r), Ea.L)[:, None] * (1 + .03 * np.sin(ua / 3)[:, None] + 0 * th[None]); Vo, _ = anillos(Ea, ua, ro, th); ub = np.linspace(0, Ea.L - 2.2, 80); Vi, _ = anillos(Ea, ub, cap_(ub, np.interp(ub, [0, 3, 10], [2.3, 1.9, 1.25]), Ea.L - 2.2)[:, None] * (1 + .1 * np.sin(3 * th)[None]), th)
     V, T, A, U = carcasa(Vo, Vi, Vo * 0, Vi * 0, ua, ub, Ea.L); n1, n2 = len(ua), len(ub); T = np.concatenate([cinta(n1, m, 1), cinta(n2, m, -1, n1 * m), cinta(2, m, -1, (n1 + n2) * m)]); o = len(V); j = np.arange(m); q = (n1 - 1) * m; q2 = (n1 + n2 - 1) * m; V = np.concatenate([V, [Vo[-1].mean(0)], [Vi[-1].mean(0)]]); T = np.concatenate([T, np.stack([0 * j + o, q + j, q + (j + 1) % m], 1), np.stack([0 * j + o + 1, q2 + (j + 1) % m, q2 + j], 1)]); pon('apen', V, orienta(V, T), True); LIN['apen'] = Ea.C[::4]; np.savez(g_('apen.npz'), C=Ea.C)
     guarda('tubos')
 def vaso(P, paso=1.6, m=10):
@@ -253,7 +264,7 @@ def hoja_mes():
     """lámina de la raíz a la pared del intestino: se tensa como una tela y se aparta de las asas que no son la suya"""
     f = g_('hoja.npz')
     if os.path.exists(f) and os.path.getmtime(f) > os.path.getmtime(g_('asas.npz')): Z = np.load(f); return Hoja(Z['X'], Z['rad'])
-    Z = np.load(g_('ejes.npz')); k0, k1 = Z['dK'][5], Z['dK'][-1]; C, R = Z['dC'], Z['dr']; s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; N, K = 900, 15; u = np.linspace(k0, k1 - 4, N); I = lambda A: np.stack([np.interp(u, s, A[:, q]) for q in range(3)], 1); P = I(C); r = np.interp(u, s, R); R0 = spl([(*q, 1) for q in RAIZ_M], 1)[:, :3]; w = np.linspace(0, len(R0) - 1, N); R0 = alisa(np.stack([np.interp(w, np.arange(len(R0)), R0[:, q]) for q in range(3)], 1), 5)
+    Z = np.load(g_('ejes.npz')); k0, k1 = Z['dK'][5], Z['dK'][-1]; C, R = Z['dC'], Z['dr']; s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; N, K = 900, 15; u = np.linspace(k0, k1 - 6.5, N); I = lambda A: np.stack([np.interp(u, s, A[:, q]) for q in range(3)], 1); P = I(C); r = np.interp(u, s, R); R0 = spl([(*q, 1) for q in RAIZ_M], 1)[:, :3]; w = np.linspace(0, len(R0) - 1, N); R0 = alisa(np.stack([np.interp(w, np.arange(len(R0)), R0[:, q]) for q in range(3)], 1), 5)
     a = uni(R0 - P); borde = P + a * (r - .9)[:, None]; k = np.linspace(0, 1, K)[None, :, None]; X = R0[:, None] * (1 - k) + borde[:, None] * k; paso = 2
     Cs, rs, us = P[::paso], r[::paso], np.arange(0, N, paso); L_ = u[1] - u[0]
     for it in range(1100):
@@ -301,9 +312,9 @@ def v_vasos():
     vasos_('a_yi', ram, m=10); vasos_('a_arc', arc, m=8); vasos_('a_rec', rec, m=6); print('   ramas', nr, 'arcos', len(arc), 'rectos', len(rec))
     # ── colon: arteria marginal a lo largo del borde mesentérico y arterias rectas ──
     E = eje_colon(); K = cortes_colon(E); R = lambda u: np.interp(u, E.s, E.r); mg = lambda u, x=5.5, g=0.: (lambda q: q[0] + (np.cos(g) * q[2] + np.sin(g) * q[3]) * (R(u) + x)[:, None])(E.en(np.atleast_1d(np.asarray(u, float)))); M = lambda p: E.cerca(p)
-    um, CM = marg_(); marg = np.c_[CM, np.full(len(CM), 1.05)]; cm = lambda u: np.array([np.interp(u, um, CM[:, q]) for q in range(3)]); vasos_('a_mar', [marg], m=10)
+    um, CM = marg_(); marg = np.c_[CM, np.full(len(CM), 1.05)]; cm = lambda u: np.array([np.interp(u, um, CM[:, q]) for q in range(3)]); vasos_('a_mar', [marg[um < cortes_colon(eje_colon())[7] - 128]], m=10)
     rc = []; s = 50.; g = 1
-    while s < K[7] - 48:
+    while s < K[7] - 130:
         p = cm(s); C, T, a, b, _ = E.en([s]); w = g * .62; q = [anillos(E, np.array([s]), r_colon(E, [s], np.array([x])) + e, np.array([x]))[0][0, 0] for x, e in ((w * .45, 1.4), (w * .8, .5), (w * 1.15, .35), (w * 1.6, .1))]; rc.append(curva([(*p, .6), *[(*x, .5 - .06 * i) for i, x in enumerate(q)]], 5)); s += r_.uniform(8, 11); g = -g
     vasos_('a_rcol', rc, m=6)
     c = lambda *P: curva(P, 9); w4 = lambda p, r: (*fuera1(p), r); T0 = lambda y: en_tr(np.array([0, y, 50.]))[:3]
@@ -312,9 +323,14 @@ def v_vasos():
     for n, L in retro_().items():
         L = [q.copy() for q in L]
         if n in ('a_cder', 'a_ilc'): k = min(30, len(L[0]) // 2); d = en_tr(L[0][0, :3])[:3] - L[0][0, :3]; L[0][:k, :3] += d * (1 - np.arange(k) / k)[:, None] ** 2
-        G, F = asas_(); L = [aparta(q, F, G, .4, it=90, fijo=(9, 9), suave=8, sesgo=(0, 0, -.5), tope=7) for q in L]; vasos0(n, L, m={'ami': 14, 'v_mi': 12}.get(n, 10))
+        G, F = asas_(); L = [aparta(q, F, G, .4, it=90, fijo=(9, 9), suave=8, sesgo=(0, 0, -.5), tope=7) for q in L]
+        if n == 'a_ilc': ILC = L
+        vasos0(n, L, m={'ami': 14, 'v_mi': 12}.get(n, 10))
     I_ = retro_()['ami'][0]
-    aa = [ap[k] + [1.5, 6.5, 1.] for k in (12, 28, 44, len(ap) - 6)]; vasos_('a_ape', [c(w4((-60, 982, 8), .95), w4((-56, 968, 1), .85), *[w4(p, .8 - .08 * i) for i, p in enumerate(aa)])] + [np.array([(*(np.array(p) - [0, x * .55, 0]), .4) for x in (0, 3, 6)]) for p in aa[1:]], m=8)
+    # apendicular: nace de la ileocólica, pasa por detrás del íleon y corre entera por el borde libre del mesoapéndice hasta la punta, con ramitas hacia el apéndice
+    X, esp, nn, nap = mapen_(); N, Kt = X.shape[:2]; bl = X[:, -1] * .75 + X[:, -2] * .25; f = np.linspace(0, 1, N); q0 = ILC[2]; q0 = q0[np.linalg.norm(q0[:, :3] - bl[0], axis=1).argmin(), :3]; ini = curva([(*q0, 1.), (*(q0 * .5 + bl[0] * .5 + [0, 1.5, -1]), 1.), (*bl[2], 1.), (*bl[8], 1.)], 8)[:-1]; aa = [np.concatenate([ini, np.c_[bl[8:-1:2], np.interp(f[8:-1:2], [0, .5, 1], [1., .85, .55])]])]
+    for i in np.linspace(nap + 4, N - 26, 7).astype(int): k = np.arange(Kt - 1, -1, -1); ii = np.clip(i + (Kt - 1 - k) * .5, 0, N - 1).astype(int); aa.append(np.c_[X[ii, k] + nn[ii, k] * (esp[ii, k] * .5 + .05)[:, None] * np.clip((Kt - 1 - k) / 3, 0, 1)[:, None], np.linspace(.5, .32, Kt)])
+    vasos0('a_ape', aa, m=8)
     # rectal superior: se parte en dos y baja por la cara posterolateral del recto, pegada a la pared
     pr = lambda y, t, e: anillos(E, np.array([M((2, y, -57))]), r_colon(E, [M((2, y, -57))], np.array([t])) + e, np.array([t]))[0][0, 0]
     ra = []
@@ -325,21 +341,55 @@ def v_vasos():
     conf = np.array([-6., 1122, 38]); vasos_('v_por', [c(w4(conf + [1, -2, 0], 4.8), w4((-9, 1136, 33), 4.9), w4((-13, 1152, 29), 4.8), w4((-17, 1166, 26), 4.4))], m=16); vasos_('v_esp', [c(w4(conf, 4.0), w4((10, 1126, 24), 3.6), w4((30, 1133, 14), 3.4), w4((52, 1142, 2), 3.1), w4((72, 1150, -14), 2.8))], m=14)
     vasos_('v_yi', [[(*(VMS[np.linalg.norm(VMS[:, :3] - np.array(q[0][:3]), axis=1).argmin(), :3]), 1.3), *q] for q in vram], m=10)
     LIN['tronco'] = TR_[::4, :3]; LIN['raiz'] = RAIZ_M; guarda('vasos')
+def ruled(E, s0, s1, raiz, n, k=16, esp=1.3, cae=0., g=0.):
+    """hoja de peritoneo entre una raíz y el borde del colon → red de puntos y grosor"""
+    raiz = [tuple(fuera1(q, 1.6)) for q in raiz]; s = np.linspace(s0, s1, n); C, T_, a, b, _ = E.en(s); d = np.cos(g) * a + np.sin(g) * b; r = np.stack([r_colon(E, s[i:i + 1], np.array([g]))[0] for i in range(n)]); P = C + d * (r - .7); q = spl([(*x, 1) for x in raiz], .5)[:, :3]; w = np.linspace(0, len(q) - 1, n); q = np.stack([np.interp(w, np.arange(len(q)), q[:, j]) for j in range(3)], 1); t = np.linspace(0, 1, k)[None, :, None]; X = q[:, None] * (1 - t) + P[:, None] * t; X = X + np.array([0, cae, 0]) * np.sin(np.pi * t); G, F = base_('duro')
+    for _ in range(30):
+        Y = X[:, :-1].reshape(-1, 3); h = np.maximum(1.4 - muestra(F, G, Y), 0)[:, None]; X[:, :-1] = (Y + uni(grad(F, G, Y, 2.) + np.array([0, 0, .5])) * h * .6).reshape(n, k - 1, 3)
+        for _ in range(3): X[1:-1, 1:-1] = X[1:-1, 1:-1] * .6 + (X[2:, 1:-1] + X[:-2, 1:-1] + X[1:-1, 2:] + X[1:-1, :-2]) * .1
+    X[:, 0] = alisa(X[:, 0], 8)
+    for _ in range(60): X[1:-1, 1:-1] = X[1:-1, 1:-1] * .4 + (X[2:, 1:-1] + X[:-2, 1:-1] + X[1:-1, 2:] + X[1:-1, :-2]) * .15
+    return X, esp
+def mcs_(): E = eje_colon(); return ruled(E, E.cerca((84, 966, 15)), E.cerca((-6, 906, -52)), [(66, 975, 0), (50, 985, -4), (36, 994, 4), (28, 984, 2), (20, 966, -12), (12, 944, -34), (5, 912, -70)], 170, 16, 1.5, 0.)
+def borde_ap(A):
+    """borde libre del mesoapéndice a lo largo del apéndice: a 8 mm del eje en la base y a 4,5 en la punta, por donde dejan sitio las asas (programación dinámica sobre el ángulo)"""
+    G, F = asas_(); n = len(A); T = uni(alisa(np.gradient(A, axis=0), 6)); a = [nrm(np.cross(T[0], [.3, .5, .8]))]
+    for t in T[1:]: a.append(nrm(a[-1] - t * a[-1].dot(t)))
+    a = np.array(a); b = np.cross(T, a); th = np.arange(48) / 48 * 2 * math.pi; ro = np.interp(np.arange(n) / (n - 1), [0, .3, 1], [8, 6.2, 4.6]); P = A[:, None] + ro[:, None, None] * (np.cos(th)[None, :, None] * a[:, None] + np.sin(th)[None, :, None] * b[:, None]); c = np.maximum(1.2 - muestra(F, G, P.reshape(-1, 3)), 0).reshape(n, 48) ** 1.5 + .25 * (1 - uni(P - A[:, None]) @ nrm(np.array([.8, .5, .3]))); c = c + (.6 * np.linalg.norm(P - np.array([-65., 913, 5]), axis=2) * np.clip(1 - np.arange(n) / 14, 0, 1)[:, None])   # empieza donde acaba el tramo del ciego, sin retorcerse
+    dt = np.abs((th[:, None] - th[None] + math.pi) % (2 * math.pi) - math.pi); pe = 14 * dt ** 2 * 3; J = c[0]; B = []
+    for k in range(1, n): m = J[None] + pe; B.append(m.argmin(1)); J = m.min(1) + c[k]
+    i = [int(J.argmin())]
+    for q in B[::-1]: i.append(int(q[i[-1]]))
+    i = i[::-1]; R = P[np.arange(n), i]; print('   borde del mesoapéndice, sitio mínimo', round(float(muestra(F, G, R).min()), 1)); return alisa(R, 6)
+def mapen_():
+    """mesoapéndice: pliegue que nace del final del mesenterio, por encima y por detrás del íleon terminal, sigue la cara posterointerna del ciego y el apéndice y se estrecha hasta la punta (Gray, fig. 4.78) → red (de arriba a la punta × del apéndice al borde libre)"""
+    if 'map' in _eje: return _eje['map']
+    ap = np.load(g_('apen.npz'))['C']; N, Kt = 190, 18; Ec = eje_colon(); s0 = Ec.cerca((-88, 950, 14)); c0, _, a0, b0, _ = Ec.en([s0]); v0 = np.array([-60., 950, -2]) - c0[0]; t0 = math.atan2(v0 @ b0[0], v0 @ a0[0]); um = np.linspace(s0, 3.5, 8); mer = np.array([anillos(Ec, np.array([x]), r_colon(Ec, [x], np.array([t0])) - .3, np.array([t0]))[0][0, 0] for x in um])   # meridiano del ciego hasta el fondo
+    Lt = spl([(-62, 979.5, 8, 1), (-64, 971.5, -.5, 1), *[(*q, 1) for q in mer], *[(*q, 1) for q in ap[7:-3:6]], (*ap[-3], 1)], .5)[:, :3]; w = np.linspace(0, len(Lt) - 1, N); Lt = np.stack([np.interp(w, np.arange(len(Lt)), Lt[:, j]) for j in range(3)], 1); Lt = alisa(Lt, 6); f = np.linspace(0, 1, N); O = spl([(-45, 979.5, 8, 1), (-45, 967, -1.5, 1), (-48.5, 952, 0, 1), (-55.5, 938, 1, 1), (-61.5, 926, 2.8, 1), *[(*q, 1) for q in borde_ap(ap[9:-2])[5::6]], (*(ap[-3] + [.8, 1.5, 0]), 1)], .5)[:, :3]; O = alisa(O, 120); ic = np.maximum.accumulate(np.linalg.norm(Lt[:, None] - O[None], axis=2).argmin(1)).astype(float); ic[0] = 0; ic[-1] = len(O) - 1; ic = np.maximum.accumulate(alisa(ic[:, None], 150)[:, 0]); O = np.stack([np.interp(ic, np.arange(len(O)), O[:, j]) for j in range(3)], 1); t = np.linspace(0, 1, Kt); X = Lt[:, None] * (1 - t[None, :, None]) + O[:, None] * t[None, :, None]; W = np.linalg.norm(O - Lt, axis=1); G, F = asas_(); nap = int(np.argmin(np.linalg.norm(Lt - ap[9], axis=1))); ncg = int(np.argmin(np.linalg.norm(Lt - mer[0], axis=1)))
+    for _ in range(80):
+        Y = X.reshape(-1, 3); mar = np.full((N, Kt), 1.1); mar[:, 0] = .3; fijo = np.ones((N, Kt)); fijo[ncg:, 0] = 0; h = np.maximum(mar.ravel() - muestra(F, G, Y), 0) * fijo.ravel(); X = (Y + uni(grad(F, G, Y, 2.) + np.array([0, 0, -.35])) * h[:, None] * .6).reshape(N, Kt, 3)
+        X[1:-1, 1:-1] = X[1:-1, 1:-1] * .5 + (X[2:, 1:-1] + X[:-2, 1:-1] + X[1:-1, 2:] + X[1:-1, :-2]) * .125; X[1:-1, -1] = X[1:-1, -1] * .6 + (X[2:, -1] + X[:-2, -1]) * .2; X[1:ncg, 0] = X[1:ncg, 0] * .6 + (X[2:ncg + 1, 0] + X[:ncg - 1, 0]) * .2
+    for _ in range(60): X[1:-1, 1:-1] = X[1:-1, 1:-1] * .4 + (X[2:, 1:-1] + X[:-2, 1:-1] + X[1:-1, 2:] + X[1:-1, :-2]) * .15; X[1:-1, -1] = X[1:-1, -1] * .5 + (X[2:, -1] + X[:-2, -1]) * .25
+    h0 = np.clip((ncg + 6 - np.arange(N)) / 12, 0, 1)[:, None]
+    for _ in range(25): Y = X.reshape(-1, 3); X = X + (uni(grad(F, G, Y, 2.)) * np.maximum(2.4 - muestra(F, G, Y), 0)[:, None] * .5).reshape(N, Kt, 3) * h0[:, :, None]; X[1:-1, 1:-1] = X[1:-1, 1:-1] * .6 + (X[2:, 1:-1] + X[:-2, 1:-1] + X[1:-1, 2:] + X[1:-1, :-2]) * .1
+    # el alisado puede rozar las asas: se aparta de ellas midiendo contra su eje y su radio (el borde libre, algo más, por la arteria)
+    De = np.load(g_('ejes.npz')); gc, gr = De['dC'][::2], De['dr'][::2]; mar = np.linspace(.9, 1.7, Kt)[None] * np.ones((N, 1))
+    for _ in range(40):
+        d = X[ncg:, 1:, None] - gc; l = np.linalg.norm(d, axis=3); m = l - gr; k = m.argmin(2)[..., None]; g = np.take_along_axis(m, k, 2)[..., 0]; u = np.take_along_axis(d, k[..., None], 2)[:, :, 0] / np.take_along_axis(l, k, 2)
+        X[ncg:, 1:] += u * np.maximum(mar[ncg:, 1:] - g, 0)[..., None] * .5; X[ncg + 1:-1, 1:-1] = X[ncg + 1:-1, 1:-1] * .92 + (X[ncg + 2:, 1:-1] + X[ncg:-2, 1:-1] + X[ncg + 1:-1, 2:] + X[ncg + 1:-1, :-2]) * .02; X[ncg + 1:-1, -1] = X[ncg + 1:-1, -1] * .94 + (X[ncg + 2:, -1] + X[ncg:-2, -1]) * .03
+    # filas repartidas por igual del borde fijo al libre
+    for i in range(N): l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(X[i], axis=0), axis=1))]; X[i] = np.stack([np.interp(t * l[-1], l, X[i, :, j]) for j in range(3)], 1)
+    # nace de la pared del apéndice, no de su eje: ningún punto entra en la luz
+    u = uni(X[:, -1] - Lt)[:, None]; l = np.linalg.norm(X[:, :, None] - ap, axis=3); k = l.argmin(2); rm = 2.75 + .8 * np.clip(t * 6, 0, 1)[None]; g = l.min(2); d = X - ap[k]; d = uni(np.where((g < 1.)[..., None], u * np.ones_like(d), d)); X = X + d * np.where(g < rm, rm - g, 0)[..., None]
+    n = uni(np.cross(np.gradient(X, axis=0), np.gradient(X, axis=1))); n *= np.sign(n[:, :, 2].mean()); y = f[:, None] * 130; x = t[None] * W[:, None]; on = np.sin(math.pi * np.clip(t * .9 + .05, 0, 1))[None] * np.clip(np.linalg.norm(X[:, -1] - X[:, 0], axis=1) / 9 - .3, 0, 1)[:, None] * (1 - np.exp(-((np.arange(N) - nap) / 22) ** 2))[:, None]
+    X = X + n * (on * (.7 * np.sin(y / 5.3 + x / 3.1) + .45 * np.sin(y / 2.9 - x / 2.2 + 1)))[:, :, None]; esp = np.clip(1.9 + .45 * np.sin(y / 2.1 + x * .9) * np.sin(x / 1.4 + y / 6), 1, 3) * (.45 + .55 * on); esp = np.maximum(esp, .8); h = muestra(F, G, X.reshape(-1, 3)).reshape(N, Kt); print('   mesoapéndice dentro de lo que no toca', int((h[:, 1:] < 0).sum()), 'de', h.size, 'hondo', round(float(-h[:, 1:].min()), 1)); _eje['map'] = (X, esp, n, nap); return _eje['map']
 def v_meso():
     H = hoja_mes(); X = H.X; N, K = X.shape[:2]; u = np.linspace(0, 1, N)[:, None]; v = np.linspace(0, 1, K)[None]; V, T = lamina_(X[:, :], .8 + .25 * u); pon('mes', V, orienta(V, T))
     E = eje_colon(); K_ = cortes_colon(E); Rc = lambda s: np.interp(s, E.s, E.r)
-    def ruled(s0, s1, raiz, n, k=16, esp=1.3, cae=0., g=0.):
-        raiz = [tuple(fuera1(q, 1.6)) for q in raiz]; s = np.linspace(s0, s1, n); C, T_, a, b, _ = E.en(s); d = np.cos(g) * a + np.sin(g) * b; r = np.stack([r_colon(E, s[i:i + 1], np.array([g]))[0] for i in range(n)]); P = C + d * (r - .7); q = spl([(*x, 1) for x in raiz], .5)[:, :3]; w = np.linspace(0, len(q) - 1, n); q = np.stack([np.interp(w, np.arange(len(q)), q[:, j]) for j in range(3)], 1); t = np.linspace(0, 1, k)[None, :, None]; X = q[:, None] * (1 - t) + P[:, None] * t; X = X + np.array([0, cae, 0]) * np.sin(np.pi * t); G, F = base_('duro')
-        for _ in range(30):
-            Y = X[:, :-1].reshape(-1, 3); h = np.maximum(1.4 - muestra(F, G, Y), 0)[:, None]; X[:, :-1] = (Y + uni(grad(F, G, Y, 2.) + np.array([0, 0, .5])) * h * .6).reshape(n, k - 1, 3)
-            for _ in range(3): X[1:-1, 1:-1] = X[1:-1, 1:-1] * .6 + (X[2:, 1:-1] + X[:-2, 1:-1] + X[1:-1, 2:] + X[1:-1, :-2]) * .1
-        X[:, 0] = alisa(X[:, 0], 8)
-        for _ in range(60): X[1:-1, 1:-1] = X[1:-1, 1:-1] * .4 + (X[2:, 1:-1] + X[:-2, 1:-1] + X[1:-1, 2:] + X[1:-1, :-2]) * .15
-        return lamina_(X, esp)
     # mesocolon transverso: de la cara anterior del páncreas a la tenia mesocólica; mesocolon sigmoide: raíz en V invertida sobre los vasos ilíacos izquierdos
-    V, T = ruled(E.cerca((-56, 1098, 44)), E.cerca((82, 1124, 14)), [(-46, 1098, 34), (-28, 1098, 42), (-6, 1103, 45), (16, 1110, 40), (40, 1121, 28), (62, 1130, 14), (74, 1134, 4)], 150, 14, 1.5, 0.); pon('mct', V, orienta(V, T))
-    V, T = ruled(E.cerca((84, 966, 15)), E.cerca((-6, 906, -52)), [(66, 975, 0), (50, 985, -4), (36, 994, 4), (28, 984, 2), (20, 966, -12), (12, 944, -34), (5, 912, -70)], 170, 16, 1.5, 0.); pon('mcs', V, orienta(V, T))
-    ap = np.load(g_('apen.npz'))['C']; n = 60; P = remuestra(np.c_[ap[8:], ap[8:, :1]], 1.)[:, :3]; w = np.linspace(0, len(P) - 1, n); P = np.stack([np.interp(w, np.arange(len(P)), P[:, j]) for j in range(3)], 1) + [0, 2.6, .6]; q = spl([(-56, 938, 2, 1), (-55, 961, 2, 1), (-47, 955, -1, 1), (-37, 942, -6, 1), (*(P[-1] + [-3, 2.5, 0]), 1)], .5)[:, :3]; w = np.linspace(0, len(q) - 1, n); q = np.stack([np.interp(w, np.arange(len(q)), q[:, j]) for j in range(3)], 1); t = np.linspace(0, 1, 8)[None, :, None]; V, T = lamina_(q[:, None] * (1 - t) + P[:, None] * t, 1.3); pon('map', V, orienta(V, T))
+    V, T = lamina_(*ruled(E, E.cerca((-56, 1098, 44)), E.cerca((82, 1124, 14)), [(-46, 1098, 34), (-28, 1098, 42), (-6, 1103, 45), (16, 1110, 40), (40, 1121, 28), (62, 1130, 14), (74, 1134, 4)], 150, 14, 1.5, 0.)); pon('mct', V, orienta(V, T))
+    V, T = lamina_(*mcs_()); pon('mcs', V, orienta(V, T))
+    X, esp, _, _ = mapen_(); V, T = lamina_(X, esp); pon('map', V, orienta(V, T))
     # apéndices epiploicos: bolsitas de grasa junto a las tenias libre y omental
     r = np.random.default_rng(21); MO = []
     for q in range(4):
