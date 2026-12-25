@@ -115,7 +115,7 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('#results b
 $('#results').addEventListener('keydown',e=>{const b=e.target.closest('button'),n=b&&(e.key==='ArrowDown'?b.nextElementSibling:e.key==='ArrowUp'?b.previousElementSibling||$('#q'):null);if(n){n.focus();e.preventDefault();}});
 /* ── una sola puerta ── */
 const T0=showTab;
-const escena3D=()=>MED.on||WIL.on||PCR.on||VIA.on||ENC.on||VIS.on||CAL.on||COR.on||EXP.on;
+const escena3D=()=>MED.on||WIL.on||PCR.on||VIA.on||ENC.on||VIS.on||CAL.on||COR.on;/* las explicaciones (EXP) no van aquí: sus mandos están en el panel */
 const fuera=()=>{try{return !!escena3D();}catch(e){return false;}};
 /* la línea del eje es amarilla sobre oscuro; sobre claro no se ve: en tinta roja, como su leyenda */
 {const f=()=>{axisLine.material.color.set(html.dataset.theme==='light'?0x96291f:0xffe066);DRAW.force=true;};f();new MutationObserver(f).observe(html,{attributes:true,attributeFilter:['data-theme']});}
@@ -130,7 +130,7 @@ function pintaIndice(){const s=SEC[DA.st];if(!s||!s.g.length)return;indice.inner
 function vasos(off){if(off&&!DA.vn){DA.vn=VN.filter(k=>SYS[k].on&&sexOk(k));if(DA.vn.length){DA.vn.forEach(k=>SYS[k].on=false);applySystems();renderSysList();}}else if(!off&&DA.vn){const L=DA.vn;DA.vn=null;if(L.length){L.forEach(k=>{SYS[k].on=true;if(SYS[k].state!=='loaded')loadSys(k);});applySystems();renderSysList();}}}
 function ir(st,h,o){o=o||{};h=h||'';const mismo=DA.st===st&&DA.h===h;if(AREAS&&st!=='fic'){if(vecGroup.children.length)stopTools();patchFocus=null;isoSet=null;applySystems();}if(caseOn&&!(h==='cas'&&st==='est')){clearCase();renderCases();}cierraBus();abreVis(false);
  /* lo que estaba en marcha en una herramienta se apaga al irse a otra (no al abrir una ficha ni los ajustes) */
- if(!mismo&&!o.deja&&st!=='fic'&&st!=='aju'){if(lesson&&h!=='lec')exitLesson();if(ANIM.mode&&h!=='lat')stopAnim();if(gait.on&&h!=='mar')setGait(false);if(SQ.on&&h!=='sen')setSq(false);if(CT.on&&h!=='pru'&&h!=='ter')ctStop();if(h!=='asi'&&h!=='eco'&&(ASIA.g.children.length||(ASIA.marks||[]).length||(ASIA.pins||[]).length))asiaClear();}
+ if(!mismo&&!o.deja&&st!=='fic'&&st!=='aju'){if(lesson&&h!=='lec')exitLesson();if(ANIM.mode&&h!=='lat')stopAnim();if(playing&&h!=='rom'){stopPlay();angle=0;$('#angle').value=0;renderROM();applyPose();}if(gait.on&&h!=='mar')setGait(false);if(SQ.on&&h!=='sen')setSq(false);if(CT.on&&h!=='pru'&&h!=='ter')ctStop();if(h!=='asi'&&h!=='eco'&&(ASIA.g.children.length||(ASIA.marks||[]).length||(ASIA.pins||[]).length))asiaClear();}
  if(!o.deja){if(PHY.on)phyStop();if(fuera()||microAbierta().length)xplCloseAll();else if(AM.on&&h!=='art')amStop();}
  let gira=DA.st==='fic'&&st!=='fic';if(gira){DA.int=1;try{select(null);}finally{DA.int=0;}}
  if(st==='fic'){if(DA.st!=='fic')DA.prev={st:DA.st,h:DA.h,ind:DA.ind};h='fic';}else if(st!=='aju')DA.prev=null;if(st==='aju')h='aju';
@@ -209,18 +209,19 @@ function ventana(){if(!dim||!selected){if(TAP.size){tapaPon([],TAP);}tapK='';ret
 /* ── cámara: el cuerpo ocupa la zona libre de la pantalla ── */
 function libre(){const W=stage.clientWidth,H=stage.clientHeight,m=isPhone();if(DA.st==='ini')return m?[0,56,W,H-250]:[W*.3,78,W,H];
  const U=fu0();let r=[U.x0,U.y0,U.x1,U.y1];if(ECOE.on){const b=ECOE.box.getBoundingClientRect(),g=$('#goniBox');if(m){const g1=g&&!g.hidden?g.getBoundingClientRect().height+8:0;return [6,60,W-6,Math.max(170,b.top-8-g1)];}return [464,80,W-24,H-30];}
- const tr=$('#amTr')||$('#exOv');if(tr)return r;
+ const tr=$('#amTr');if(tr)return r;
  const qb=$('#quizbar');if(qb&&!qb.hidden)r[1]=Math.max(r[1],qb.getBoundingClientRect().bottom+8);
  if(m){r[1]=Math.max(r[1],58);r[3]=Math.min(r[3],H-66-(DA.st==='exp'&&!enPanel()?52:0));if(DA.st==='exp'&&!enPanel())r[2]=W-52;if(FIJOS.some(x=>x&&x.offsetHeight))r[3]-=54;}
  else{const p=panel.getBoundingClientRect();r[1]=Math.max(r[1],76);r[3]=Math.min(r[3],H-(DA.st==='exp'&&!enPanel()&&!FIJOS.some(x=>x&&x.offsetHeight)?28:78));if(p.width)r[0]=Math.max(r[0],p.right+16);if(DA.st==='exp')r[2]=W-(enPanel()?230:200);else r[2]=W-24;if(DA.st==='exp'&&!enPanel())r[0]=180;}
  if(m&&GONI.on&&!ECOE.on)r[3]-=$('#goniBox').offsetHeight+8;
+ {const x=$('#exOv .exsub');if(x){r[1]+=m?34:40;r[3]=Math.min(r[3],x.getBoundingClientRect().top-6);}}
  if(r[3]-r[1]<120){r[1]=58;r[3]=Math.max(200,r[3]);}return r;}
 const fu0=fitUsable,fn0=fitNow,vo0=viewOffset;
 /* un encuadre directo anula el de cuerpo entero que estuviera en espera (la estación de dermatoma acababa lejos y no se veía el punto) */
 /* el resalte de examen solo teñía el brillo: en las piezas blancas (aponeurosis, tendones) no se distinguía */
 {const s0=setState;setState=function(m,st){return s0.call(this,m,st==='hint'&&/aponeuros|tendon|tendin|retinac|fascia|iliotibial|linea alba/i.test(m.userData.c.en)?'pcf0813f':st);};}
 {const f0=focusOn;focusOn=function(){FIT_ID++;return f0.apply(this,arguments);};}
-fitNow=function(c,hx,hy,o){if(fuera()){if(o&&o.da)return;return fn0(c,hx,hy,o);}o=o||{};const r=libre(),W=Math.max(90,r[2]-r[0]),H=Math.max(90,r[3]-r[1]),f=(stage.clientHeight/2)/Math.tan(camera.fov*Math.PI/360),kf=o.kf||.37;orb.T.tgt.copy(c);orb.T.r=DA.fr=Math.min(12,Math.max(o.dmin||.25,hx*f/(kf*W),hy*f/(kf*H)));DA.fz=Math.round(r[1])+'|'+Math.round(r[3]);};
+fitNow=function(c,hx,hy,o){if(EXP.on){exCam(EXP.e.planos[EXP.i],EXP.t);return;}/* la cámara de la explicación la pone su plano: un encuadre atrasado la dejaba mirando al vacío */if(fuera()){if(o&&o.da)return;return fn0(c,hx,hy,o);}o=o||{};const r=libre(),W=Math.max(90,r[2]-r[0]),H=Math.max(90,r[3]-r[1]),f=(stage.clientHeight/2)/Math.tan(camera.fov*Math.PI/360),kf=o.kf||.37;orb.T.tgt.copy(c);orb.T.r=DA.fr=Math.min(12,Math.max(o.dmin||.25,hx*f/(kf*W),hy*f/(kf*H)));DA.fz=Math.round(r[1])+'|'+Math.round(r[3]);};
 viewOffset=function(){if(fuera())return vo0();const W=stage.clientWidth,H=stage.clientHeight;if(W&&H)camera.setViewOffset(W,H,-DA.off[0],-DA.off[1],W,H);};
 {const a0=applySheet;applySheet=function(px){a0(px);if(isPhone()&&(!enPanel()||DA.solo3D)){html.style.setProperty('--sheet',(window.MNAV_H||62)+'px');viewOffset();}};}
 SHEET.full=()=>innerHeight-(window.MNAV_H||62)-58;SHEET.half=()=>Math.round(innerHeight*.46);
