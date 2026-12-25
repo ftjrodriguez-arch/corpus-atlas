@@ -1514,7 +1514,12 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
   & :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame) .acx{right:18px!important}
   & #medPanel~.lbl,& .lbl{white-space:nowrap}
   & :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame):not(.min) iframe{border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--fondo)!important}
-  & .da-esc #panel{display:none!important}
+  & .da-esc:not(.phy-on) #panel{display:none!important}
+  /* ordenador: en un recorrido, la escena se abre al lado del panel; si lo tapa, desaparece «Siguiente» */
+  @media (min-width:880px){& .phy-on :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame):not(.min){left:440px!important}}
+  /* ventana estrecha: panel de 340 px para que la escena pase de 520 px y no use el reparto de rótulos del teléfono */
+  @media (min-width:880px) and (max-width:1120px){& .phy-on.da-esc #panel{width:340px!important}& .phy-on :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame):not(.min){left:340px!important}& .phy-on.da-esc .phydots{display:none}}
+  @media (min-width:880px){& .phy-on .phycard.docked .phyctl{position:sticky;bottom:-40px;z-index:2;background:var(--fondo1);padding:10px 0 14px}& .phy-on .phycard.docked .phyctl .btn{flex:none;white-space:nowrap}& .phy-on .phycard.docked .phydots{min-width:0;gap:2px!important}}
   /* explicación de una articulación: título bajo la barra y subtítulo en la zona que deja libre el panel */
   & #exOv .extop{top:72px;background:none}& #exOv :is(.exsub,.extop){left:0}& body:has(#exOv) :is(#toast,#daAv){bottom:150px!important}
   @media (min-width:880px){& .da-pan #exOv :is(.exsub,.extop){left:440px}}
