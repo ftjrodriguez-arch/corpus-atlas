@@ -280,21 +280,21 @@ function pick(e){const r=cv.getBoundingClientRect();RC.setFromCamera(new THREE.V
 /* ───── rótulos: un vértice visible de su propia pieza, sin pisarse ───── */
 let lbDirty=true,LB=[];const svg=document.querySelector('#lbs svg');
 function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.innerHTML='';
-  const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16,items=[];
+  const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16,items=[];const telC=VIEW===2&&W<=520;/* conducción en el teléfono: puntos a la derecha de la columna de nombres */
   cam.updateMatrixWorld();const cp=cam.position;
   for(const q of DATA.rot){if(q.v!==VIEW)continue;const m=M[q.p];if(!m||!m.visible)continue;
     const pos=m.geometry.attributes.position,nor=m.geometry.attributes.normal,n=pos.count,t=new THREE.Vector3(...q.q);
     const sc=[];for(let i=0;i<n;i+=1){const dx=pos.getX(i)-t.x,dy=pos.getY(i)-t.y,dz=pos.getZ(i)-t.z;sc.push([dx*dx+dy*dy+dz*dz,i]);}
     sc.sort((a,b)=>a[0]-b[0]);let best=null;const blk=Object.values(M).filter(o=>o.visible&&PM[o.name].v===VIEW&&!(PM[o.name].op<1));
-    for(let c=0;c<Math.min(400,sc.length)&&!best;c++){const i=sc[c][1];V.set(pos.getX(i),pos.getY(i),pos.getZ(i));const d=V.distanceTo(cp);
-      const pr=V.clone().project(cam);if(pr.z>1||Math.abs(pr.x)>.97)continue;const sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;if(sy<topM||sy>H-botM)continue;
+    for(let c=0;c<(telC?sc.length:Math.min(400,sc.length))&&!best;c++){const i=sc[c][1];V.set(pos.getX(i),pos.getY(i),pos.getZ(i));const d=V.distanceTo(cp);
+      const pr=V.clone().project(cam);if(pr.z>1||Math.abs(pr.x)>.97)continue;const sx=(pr.x+1)/2*W,sy=(1-pr.y)/2*H;if(sy<topM||sy>H-botM)continue;if(telC&&sx<W*(q.k==='axs'?.62:.42))continue;
       if(nor){const nx=nor.getX(i),ny=nor.getY(i),nz=nor.getZ(i);const vx=cp.x-V.x,vy=cp.y-V.y,vz=cp.z-V.z;if(PM[q.p].op>=1&&(nx*vx+ny*vy+nz*vz)<0&&!/(pata|pies|cap|cuerpo)/.test(q.p)&&false)continue;}
       RC.set(cp,V.clone().sub(cp).normalize());RC.far=d+.01;const h=RC.intersectObjects(blk,false);
       if(h.length&&h[0].distance<d-.35&&h[0].object!==m)continue;if(h.length&&h[0].object===m&&h[0].distance<d-.35)continue;
       best={sx,sy,key:q.k,piece:q.p};}
     if(best)items.push(best);}
   /* colocación: dos columnas pegadas a los bordes del escenario (izquierda y derecha según el lado del vértice), separadas ≥ 22 px, con línea guía al vértice */
-  const mid=VIEW===2&&W>520?W:W/2,Lf=items.filter(a=>a.sx<mid).sort((a,b)=>a.sy-b.sy),Rt=items.filter(a=>a.sx>=mid).sort((a,b)=>a.sy-b.sy);
+  const mid=VIEW===2?W:W/2,Lf=items.filter(a=>a.sx<mid).sort((a,b)=>a.sy-b.sy),Rt=items.filter(a=>a.sx>=mid).sort((a,b)=>a.sy-b.sy);
   const lo=topM,hi=H-botM-4,paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,Math.max(Lf.length,Rt.length))));
   const place=(arr,left)=>{let last=lo-paso;for(const a of arr){a.ly=Math.max(a.sy,last+paso);last=a.ly;}
     for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-paso;if(arr[i].ly>lim)arr[i].ly=lim;}

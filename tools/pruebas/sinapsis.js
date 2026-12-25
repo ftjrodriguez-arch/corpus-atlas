@@ -57,7 +57,7 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
   const {p,errs}=await abre(vp,'es',1,tel);
   for(let v=1;v<=3;v++){await p.evaluate(v=>__sin.setView(v),v);await w(1100);
    const R=await p.evaluate(()=>{const cv=document.getElementById('c').getBoundingClientRect(),top=document.getElementById('top').getBoundingClientRect(),esc=document.getElementById('esc').getBoundingClientRect();
-    const S=__sin,T3=window.THREE,cm=S.camera,out={n:(window.__lb||[]).length,esperados:DATA.rot.filter(q=>q.v===S.VIEW).length,solapes:[],fuera:[],noVertice:[],ocluido:[],canvas:[Math.round(cv.width),Math.round(cv.height)],cvBottom:cv.bottom,scrollW:document.documentElement.scrollWidth,escVis:esc.width>20&&getComputedStyle(document.getElementById('esc')).display!=='none'};
+    const S=__sin,T3=window.THREE,cm=S.camera,out={n:(window.__lb||[]).length,fundida:DATA.rot.some(q=>q.v===S.VIEW&&q.k==='vesd'&&S.M[q.p].morphTargetInfluences[1]>.5)?1:0/* vesícula ya unida a la membrana: su nombre no debe salir */,esperados:DATA.rot.filter(q=>q.v===S.VIEW).length,solapes:[],fuera:[],noVertice:[],ocluido:[],canvas:[Math.round(cv.width),Math.round(cv.height)],cvBottom:cv.bottom,scrollW:document.documentElement.scrollWidth,escVis:esc.width>20&&getComputedStyle(document.getElementById('esc')).display!=='none'};
     const L=window.__lb;const rects=L.map(l=>({k:l.k,x0:l.x,y0:l.y-l.h/2,x1:l.x+l.w,y1:l.y+l.h/2}));
     for(let i=0;i<rects.length;i++){const a=rects[i];if(a.x0<-1||a.x1>cv.width+1||a.y0<top.bottom-2||a.y1>cv.height+1||(a.y1>esc.top-cv.top&&a.x0<esc.right&&a.x1>esc.left))out.fuera.push(a.k);
       for(let j=i+1;j<rects.length;j++){const c=rects[j];if(a.x0<c.x1&&c.x0<a.x1&&a.y0<c.y1&&c.y0<a.y1)out.solapes.push(a.k+'×'+c.k);}}
@@ -66,7 +66,8 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
       if(mejor>1.2)out.noVertice.push(l.k+':'+mejor.toFixed(1));else{const P=new T3.Vector3(pos.getX(iv)*m.scale.x+m.position.x,pos.getY(iv)*m.scale.y+m.position.y,pos.getZ(iv)*m.scale.z+m.position.z),o=cm.position,dir=P.clone().sub(o).normalize(),rc=new T3.Raycaster(o,dir,0,P.distanceTo(o)+.01);
         const bl=Object.values(S.M).filter(q=>q.visible&&S.PM[q.name].v===S.VIEW&&S.PM[q.name].op>=1);const h=rc.intersectObjects(bl,false);if(h.length&&h[0].distance<P.distanceTo(o)-.35&&h[0].object!==m)out.ocluido.push(l.k+'←'+h[0].object.name);}}
     return out;});
-   const ess=await p.evaluate(()=>__sin.ESS[__sin.VIEW]);const esper=nom==='teléfono'&&ess?ess.length:R.esperados;const minimo=nom==='teléfono'&&ess?Math.ceil(esper*.8):R.esperados;
+   const ess=await p.evaluate(()=>__sin.ESS[__sin.VIEW]);const esper=(nom==='teléfono'&&ess?ess.length:R.esperados)-R.fundida;const minimo=nom==='teléfono'&&ess?Math.ceil(esper*.8):esper;
+   if(R.fundida)t(`(e) ${nom} vista ${v}: la vesícula fundida ya no lleva nombre`,!(await p.evaluate(()=>__lb.some(l=>l.k==='vesd'))));
    t(`(e) ${nom} vista ${v}: ${R.n}/${esper} rótulos${nom==='teléfono'&&ess?' esenciales (el resto, en la lista)':''}, sobre un vértice real de su pieza, visibles, sin pisarse y fuera del aviso`,R.n>=minimo&&(nom!=='teléfono'||!ess||R.n<=ess.length)&&!R.solapes.length&&!R.fuera.length&&!R.noVertice.length&&!R.ocluido.length,[R.solapes.join(','),R.fuera.join(','),R.noVertice.join(','),R.ocluido.join(',')].filter(Boolean).join(' · '));
    if(nom==='escritorio'&&v<3)t(`(e) escritorio vista ${v}: las líneas de los rótulos no se cruzan`,await p.evaluate(()=>window.__cruces)===0,String(await p.evaluate(()=>window.__cruces)));
    if(nom==='teléfono')t(`(e) teléfono vista ${v}: el 3D (${R.canvas.join('×')}) queda en la mitad de arriba, sin desbordar, y el aviso «NO a escala» se ve`,R.cvBottom<=772*.52&&R.scrollW<=392&&R.escVis,`bottom ${R.cvBottom} scrollW ${R.scrollW}`);

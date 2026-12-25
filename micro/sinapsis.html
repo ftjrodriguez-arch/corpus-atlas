@@ -294,7 +294,7 @@ let lbDirty=true,LB=[];const svg=document.querySelector('#lbs svg');
 function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.innerHTML='';
   const W=cv.clientWidth,H=cv.clientHeight,topM=$('top').offsetHeight+10,botM=$('esc').offsetHeight+16,items=[];
   cam.updateMatrixWorld();const cp=cam.position;
-  for(const q of DATA.rot){if(q.v!==VIEW)continue;if(isPh()&&ESS[VIEW]&&!ESS[VIEW].includes(q.k))continue;const pn=pieceOf(q.p),m=M[pn];if(!m||!visP(m))continue;
+  for(const q of DATA.rot){if(q.v!==VIEW)continue;if(isPh()&&ESS[VIEW]&&!ESS[VIEW].includes(q.k))continue;const pn=pieceOf(q.p),m=M[pn];if(!m||!visP(m))continue;if(q.k==='vesd'&&m.morphTargetInfluences&&m.morphTargetInfluences[1]>.5)continue;/* ya fundida con la membrana: no hay vesícula que nombrar */
     const pos=m.geometry.attributes.position,n=pos.count,t=new THREE.Vector3(...q.q),mp=m.position;
     const sc=[];for(let i=0;i<n;i+=1){const dx=pos.getX(i)*m.scale.x+mp.x-t.x,dy=pos.getY(i)*m.scale.y+mp.y-t.y,dz=pos.getZ(i)*m.scale.z+mp.z-t.z;sc.push([dx*dx+dy*dy+dz*dz,i]);}
     sc.sort((a,b)=>a[0]-b[0]);let best=null;const blk=Object.values(M).filter(o=>visP(o)&&!(PM[o.name].op<1));
@@ -305,7 +305,7 @@ function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.inn
       best={sx,sy,key:q.k,piece:pn};}
     if(best)items.push(best);}
   const nm=k=>L().fi[VK[VIEW]][k][0],mid=W/2,lo=topM+10,hi=H-botM-4,$l=$('lbs');
-  for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.visibility='hidden';$l.appendChild(el);a.el=el;a.w=el.offsetWidth;a.left=a.sx<mid;}
+  for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.visibility='hidden';$l.appendChild(el);a.el=el;a.w=el.offsetWidth;a.left=a.sx<mid;/* si el nombre taparía su propio punto, va al otro lado */if(a.left?a.sx<14+a.w&&a.sx<W-14-a.w:a.sx>W-14-a.w&&a.sx>14+a.w)a.left=!a.left;}
   const paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,items.length/2+1)));
   const placeSide=left=>{const arr=items.filter(a=>a.left===left).sort((a,b)=>a.sy-b.sy),pl=Math.min(paso,Math.max(18,(hi-lo)/Math.max(1,arr.length-1)));/* según los nombres de ese lado: si no caben, subían por encima de las pestañas */let last=lo-pl;for(const a of arr){a.ly=Math.max(a.sy,last+pl);last=a.ly;}
     for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-pl;if(arr[i].ly>lim)arr[i].ly=lim;}};
