@@ -107,11 +107,22 @@ class Escena:
         for a,b in zip(s.V[:-1],s.V[1:]):
             # las carillas del atlas se tocan o se cruzan: cada hueso se queda en su lado y entre los dos queda la interlínea articular (0,9 mm)
             A_,B_=s.F[a],s.F[b];g_=c.get('inter',.00045);s.F[a]=np.maximum(A_,(A_-B_)/2+g_);s.F[b]=np.maximum(B_,(B_-A_)/2+g_)
+        s.C=[]
+        for nm,ids,vs in c.get('cost',[]):
+            # costilla: las dos del nivel en un campo; entre cada una y sus vértebras queda la interlínea
+            s.C.append(nm);g_=c['icost'];F=None
+            for i in ids:
+                # la costilla entera no cabe en la caja: se mide en una mayor y se recorta por el plano «corte» (|x|, y, z; normal hacia el lado que se quita)
+                P=A[i+'|P'];a_=np.maximum(0,np.ceil((s.o-P.min(0))/s.h).astype(int)+4);b_=np.maximum(0,np.ceil((P.max(0)-s.o)/s.h).astype(int)-s.n+4);a_[2]=b_[2]=0
+                G=campo(P,A[i+'|I'],s.o-a_*s.h,s.h,s.n+a_+b_)[tuple(slice(u,u+n) for u,n in zip(a_,s.n))];F=G if F is None else np.minimum(F,G)
+            q=c['corte'][nm];ax=[s.o[i]+np.arange(s.n[i])*s.h for i in range(3)];N=np.array(q[3:])/np.linalg.norm(q[3:]);F=np.maximum(F,((np.abs(ax[0])-q[0])*N[0])[:,None,None]+((ax[1]-q[1])*N[1])[None,:,None]+((ax[2]-q[2])*N[2])[None,None,:]).astype(np.float32)
+            for v in vs: V_=s.F[v];s.F[v]=np.maximum(V_,(V_-F)/2+g_);F=np.maximum(F,(F-V_)/2+g_)
+            s.F[nm]=F
         X=np.stack(np.meshgrid(*[s.o[i]+np.arange(s.n[i])*s.h for i in range(3)],indexing='ij'),-1);s.X=X
         for v,q in c.get('puente',{}).items(): Y=X.copy();Y[...,0]=np.abs(Y[...,0]);s.F[v]=une(s.F[v],capsulas(Y,np.array(q)*mm),.0012).astype(np.float32)
         for v,q in (c.get('tunel',{}) if tunel else {}).items():
             Y=X.copy();Y[...,0]=np.abs(Y[...,0]);s.F[v]=np.maximum(s.F[v],-capsulas(Y,np.array(q)*mm)).astype(np.float32)
-        s.H=np.minimum.reduce([s.F[v] for v in s.V]);s.U=np.minimum(s.H,np.minimum.reduce([s.F[d] for d in s.D]))
+        s.H=np.minimum.reduce([s.F[v] for v in s.V+s.C]);s.U=np.minimum(s.H,np.minimum.reduce([s.F[d] for d in s.D]))
     def val(s,F,X): return nd.map_coordinates(F,((np.asarray(X)-s.o)/s.h).reshape(-1,3).T,order=1,mode='nearest').reshape(np.shape(X)[:-1])
     def rayo(s,F,X,d,L,paso=.0003):
         """distancia al primer punto con F<0 desde X hacia d; nan si no llega"""
@@ -123,7 +134,7 @@ def suaviza(z,s,ax=0):
 def escena(k,A):
     E=Escena(k,A);c=E.c;h=E.h;R={};dat={'disc':{},'eje':c['eje']};print(k,E.n)
     entero=Escena(k,A,False) if c.get('tunel') else E  # el conducto lo abre Blender en la malla (columna_bl.py)
-    for v in E.V:
+    for v in E.V+E.C:
         P,I=redes(entero.F[v],E.o,h);P=alisa(P,I,6);P,I=mayor(P,I);P,I=simple(P,I,15000 if v!='S1' else 17000);R[v]=(P,I)
         # esponjosa: la misma forma, metida lo que mide la cortical. En los cortes se ve el borde claro de la cortical alrededor
         P,I=redes(nd.gaussian_filter(E.F[v],.8)+c['corteza']*mm,E.o,h);P=alisa(P,I,6);P,I=mayor(P,I,.03);R['e'+v]=simple(P,I,7000)
@@ -166,7 +177,7 @@ def escena(k,A):
     def cinta(anchos,dz,gr,ini):
         X=np.stack([anchos[:,None]*s_,np.repeat(ys[:,None],15,1),np.repeat(ini[:,None],15,1)],-1);t=E.rayo(E.U,X,[0,0,-dz],.06);z=X[...,2]-dz*t;hz=suaviza(z,.6);z=suaviza(z,.8);zs=suaviza(z,2.2);z=np.maximum(z,zs) if dz>0 else np.minimum(z,zs);z=nd.gaussian_filter1d(z,1,axis=1,mode='nearest') if dz>0 else nd.gaussian_filter1d(np.minimum(z,z[:,7:8]+.0022),1,axis=1,mode='nearest');hz=hz if dz>0 else np.minimum(hz,z+.0006)
         e=gr*np.sqrt(np.maximum(0,1-s_**4))+.00012;b=X.copy();b[...,2]=hz+dz*.0001;z=np.maximum(z,hz) if dz>0 else np.minimum(z,hz);a=X.copy();a[...,2]=z+dz*e;return rejilla(a,b)
-    R['lla']=cinta(np.full(len(ys),c['wlla']*mm),1,.0013,np.full(len(ys),.03))
+    R['lla']=cinta(np.full(len(ys),c['wlla']*mm),1,.0013,np.full(len(ys),c.get('zlla',.03)))
     w=c['wllp'][0]*mm+(c['wllp'][1]-c['wllp'][0])*mm*np.exp(-np.min([((ys-y)/.0045)**2 for y in yd],0));R['llp']=cinta(w,-1,.0010,E.eje(ys)-.004)
     PU={}
     for a,b in zip(E.V[:-1],E.V[1:]):
@@ -188,7 +199,7 @@ def escena(k,A):
                     for e in (1,2):
                         c_=np.polyfit(ax_[fu],M[i,fu,e],2);re=np.abs(np.polyval(c_,ax_[fu])-M[i,fu,e]);b_=re<=np.quantile(re,.8);c_=np.polyfit(ax_[fu][b_],M[i,fu,e][b_],2 if e==2 else 1);M[i,:,e]=np.where(fu,.5*M[i,:,e]+.5*np.polyval(c_,ax_),np.polyval(c_,ax_))
                 M[...,1:]=nd.gaussian_filter1d(nd.gaussian_filter1d(M[...,1:],1.3,axis=1,mode='nearest'),.8,axis=0,mode='nearest')
-            if c.get('borde'):
+            if c.get('borde') or c.get('recto'):
                 # va casi recto de lámina a lámina: el rayo de media altura se cuela entre las espinosas y lo llevaba hasta 10 mm hacia atrás
                 t=np.linspace(0,1,NV)[:,None];zA=A_[...,2];k_=np.maximum(0,zA[:1]*(1-t)+zA[-1:]*t-.0008*np.sin(np.pi*t)-zA);k_=nd.gaussian_filter1d(k_,.8,axis=1,mode='nearest');A_[...,2]+=k_;B_[...,2]+=k_
             hs.append(rejilla(A_,B_))
@@ -231,9 +242,9 @@ def escena(k,A):
     pt=np.array(sorted(pt));y=np.arange(pt[0,0],pt[-1,0],.0012);z=nd.gaussian_filter1d(np.interp(y,pt[:,0],pt[:,1]),1.6,mode='nearest')-.0009;f=np.arange(17)/16*2*np.pi;kk=np.sqrt(np.clip(np.minimum(np.arange(len(y)),np.arange(len(y))[::-1])/4+.02,0,1))[:,None];Q=np.stack([.0032*kk*np.cos(f),np.repeat(y[:,None],17,1),z[:,None]+.0014*kk*np.sin(f)],-1);g=np.arange(len(y)*16).reshape(-1,16);G=np.c_[g,g[:,:1]];P=Q[:,:16].reshape(-1,3);I=np.concatenate([np.c_[G[:-1,:-1].ravel(),G[1:,:-1].ravel(),G[1:,1:].ravel()],np.c_[G[:-1,:-1].ravel(),G[1:,1:].ravel(),G[:-1,1:].ravel()]]);I=np.concatenate([I]+[np.c_[np.full(14,r_[0]),r_[1:-1],r_[2:]][:,::s] for r_,s in((g[0],1),(g[-1],-1))]);R['supra']=(P,I)
     v=np.einsum('ij,ij->i',P[I[:,0]],np.cross(P[I[:,1]],P[I[:,2]])).sum();R['supra']=(P,I if v>0 else I[:,::-1])
     # ningún ligamento entra en el hueso (se vería un jirón en los cortes)
-    for n,U in [(n,E.U if n in('lla','llp') else E.H) for n in R if n.lstrip('e') not in E.V]:
+    for n,U in [(n,E.U if n in('lla','llp') else E.H) for n in R if n.lstrip('e') not in E.V+E.C]:
         P,I=R[n];G=[np.gradient(U,E.h,axis=a) for a in range(3)]
-        if n[:4]=='ama_' and c.get('borde'):
+        if n[:4]=='ama_' and (c.get('borde') or c.get('recto')):
             # el amarillo sale del hueso hacia delante, hacia el conducto; por la normal, lo de la línea media se iba en pico entre las espinosas
             t=np.arange(0,.006,.0002);v=E.val(U,P[:,None]+t[:,None]*np.array([0,0,1.]))>.00018;P=P.copy();P[:,2]+=np.where(v.any(1),t[v.argmax(1)],0)
         for _ in range(12):
@@ -280,6 +291,50 @@ def guarda(R,b):
     for k,(P,I,N,*q) in R.items():
         a=P.astype(np.float32).tobytes()+N.astype(np.float32).tobytes()+I.astype(np.uint32).tobytes();at={'_q':[len(a),1]} if q else {};a+=q[0].astype(np.float32).tobytes() if q else b'';f.write(a);pl.append(dict(id=k,off=o,nv=len(P),ni=I.size,at=at));o+=len(a)
     json.dump(pl,open(b+'.json','w'));print(b,len(pl),'mallas',sum(p['nv'] for p in pl),'vértices')
+def junta(A,t,sal,ks,nom='columna',mas=None):
+    """une las mallas de las escenas «ks» con sus nervios, saco y médula, y guarda <t>/<nom>.bin y los datos"""
+    D=json.load(open(f'{t}/datos.json'));T={}
+    for k in ks:
+        E=Escena(k,A);c=E.c;Z=np.load(f'{t}/{k}_bl.npz');uso=lambda W,n:(W[n+'|P'],W[n+'|I'])
+        for n in sorted({x.split('|')[0] for x in Z.files}): P,I=uso(Z,n);T[f'{k}_{n}']=(P,I,normales(P,I))+((reparto(E,P,c['supra'] if n=='supra' else [n[4:6],n[6:]]),) if n[:3] in('ama','int','cap','sup') else ())
+        if c['parte']: Q=np.load(f'{t}/{k}_partes.npz')
+        base={e:(lambda x:(cKDTree(x[0]),x[2]))(T.pop(f'{k}_{e}{c["parte"]}')) for e in ('','e')} if c['parte'] else {}
+        for n in (sorted({x.split('|')[0] for x in Q.files}) if base else []):
+            # las tapas entran unas micras: dos caras en el mismo sitio dejarían jirones en los cortes. Cara de fuera: la normal de la vértebra entera (así no se ve la junta); tapas: normal propia, con sus vértices aparte
+            P,I=uso(Q,n);C=Q[n+'|C'];K,N0=base['e' if n[0]=='e' else ''];u,i=np.unique(I[C==0],return_inverse=True);e,j=K.query(P[u],k=3);w=1/(e+1e-6);N=(N0[j]*w[...,None]).sum(1);N/=np.linalg.norm(N,axis=1,keepdims=True);v=P[I[C==1]].reshape(-1,3);J=np.arange(len(v)).reshape(-1,3);g=np.cross(v[1::3]-v[::3],v[2::3]-v[::3]);g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-20
+            w=v-np.repeat(g,3,0)*.00001;h3=np.repeat(g,3,0)
+            if n[0]=='e': T[f'{k}_{n}']=(P[u],i.reshape(-1,3),N);T[f'{k}_t{n[1:]}']=(w,J,h3)  # tapas de la esponjosa, aparte: llevan otro material
+            else: T[f'{k}_{n}']=(np.concatenate([P[u],w]),np.concatenate([i.reshape(-1,3),J+len(u)]),np.concatenate([N,h3]))
+        if 'arteria' in c:
+            # arteria vertebral: eje y grosor medidos en el atlas a cada altura; malla nueva y lisa. Las raíces pasan por detrás
+            i_,y0,y1=c['arteria'];V=A[i_+'|P'];ce=[]
+            for y in np.arange(y0-.002,y1+.002,.0015): v=V[np.abs(V[:,1]-y)<.0011];ce.append([*(v.min(0)+v.max(0))[[0]]/2,y,(v[:,2].min()+v[:,2].max())/2,.00135]) if len(v)>4 else None
+            ce=np.array(ce);ce[:,[0,2]]=nd.gaussian_filter1d(ce[:,[0,2]],1.5,axis=0,mode='nearest');X=E.X;B=np.maximum(np.maximum(capsulas(X,ce),y0-X[...,1]),X[...,1]-y1).astype(np.float32);d_=E.val(E.H,ce[:,:3]);print('arteria: al hueso mm',(d_.min()*1000).round(2),'en',ce[d_.argmin(),:3].round(4));B=np.maximum(B,-(E.H-.0002));E.U=np.minimum(E.U,B-.0004)
+            P,I=redes(nd.gaussian_filter(B,.8),E.o,E.h);P=alisa(P,I,8);P,I=mayor(P,I);P,I=simple(P,I,2600);T[f'{k}_art']=(P,I,normales(P,I))
+        if 'medula' in c:
+            # médula: sección elíptica (ancha de lado a lado) con el surco medio anterior; medidas esquemáticas
+            ax_,az_,y0,y1=c['medula'];X=E.X;y_=E.o[1]+np.arange(E.n[1])*E.h;ez=nd.gaussian_filter1d(E.eje(y_),.004/E.h,mode='nearest')[None,:,None];zz=X[...,2]-ez;B=(np.hypot(X[...,0]/(ax_*mm),zz/(az_*mm))-1)*min(ax_,az_)*mm+.0009*np.exp(-(X[...,0]/.0007)**2)*(zz>0);B=np.maximum(np.maximum(B,y0-X[...,1]),X[...,1]-y1)
+            E.cordon=nd.gaussian_filter(B.astype(np.float32),.8);P,I=redes(E.cordon,E.o,E.h);P=alisa(P,I,8);P,I=mayor(P,I);P,I=simple(P,I,5000);T[f'{k}_medula']=(P,I,normales(P,I))
+        G=[np.gradient(E.U,E.h,axis=a) for a in range(3)];r={}
+        for n,q in c['raices'].items():
+            p=np.array(q['p'])*mm;L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];from_=np.linspace(0,L[-1],41)
+            from scipy.interpolate import PchipInterpolator as PC
+            X=PC(L,p)(from_);gi=int(round(L[q['g']]/L[-1]*40));rad=np.interp(np.arange(41),[0,gi-4,gi,gi+5,40],[1.5,1.7,2.7,2.1,2.0])*mm*c.get('kn',1)
+            for it in range(400):
+                d=E.val(E.U,X);g=np.stack([E.val(a,X) for a in G],-1);g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9;f=np.clip(rad+.0004-d,0,.0006)[:,None]*g
+                if 'libre' in q: f[X[:,1]<q['libre']*mm]=0
+                Y=X+.5*f;Y[1:-1]+=.3*((Y[:-2]+Y[2:])/2-Y[1:-1]);Y[0]=X[0];Y[-1]=X[-1];X=Y
+            d=E.val(E.U,X)-rad;print(n,'holgura mín mm',(d.min()*1000).round(2),'en',X[d.argmin()].round(4),'ganglio',X[gi].round(4));r[n]=dict(p=np.round(X*1000,2).tolist(),r=np.round(rad*1000,2).tolist(),g=gi)
+        D[k]['raices']=r;[D[k].__setitem__(q,c[q]) for q in ('kn','sube','abre','nace') if q in c];D[k]['saco']=c['saco'];D[k].pop('canal',None)
+        # saco dural con la vaina de cada raíz hasta el ganglio, en una sola superficie
+        sc=c['saco'];X=E.X;Y=X[...,1];kk=np.sqrt(np.clip((Y-sc['y'][0])/(sc['punta']-sc['y'][0]),.004,1));y1=E.o[1]+np.arange(E.n[1])*E.h;ez=nd.gaussian_filter1d(E.eje(y1),.004/E.h,mode='nearest')[None,:,None]
+        a_,b_=sc['ax']*mm*kk,sc['az']*mm*kk;q=np.hypot(X[...,0]/a_,(X[...,2]-ez)/b_);S=((q-1)*np.minimum(a_,b_)).astype(np.float32);Xa=X.copy();Xa[...,0]=np.abs(Xa[...,0])
+        for n,z in r.items():
+            g=z['g']-c.get('vaina',2);q=np.c_[np.array(z['p'])[:g+1],np.array(z['r'])[:g+1]+np.linspace(1.1,.35,g+1)*c.get('kn',1)]*mm;S=une(S,capsulas(Xa,q[::3] if (g%3)==0 else np.r_[q[::3],q[-1:]]),.0028)
+        S=np.maximum(S,-(E.H-.0002));S=np.maximum(S,Y-sc['y'][1]);S=np.maximum(S,sc['y'][0]-Y)
+        P,I=redes(nd.gaussian_filter(S,.9),E.o,E.h);P=alisa(P,I,8);P,I=mayor(P,I);P,I=simple(P,I,9000);T[f'{k}_saco']=(P,I,normales(P,I))
+        for n,m in nervios(D[k],E,getattr(E,'cordon',None)).items(): T[f'{k}_{n}']=m
+    mas and mas(T,D);guarda(T,f'{t}/{nom}');json.dump(D,open(sal,'w'),separators=(',',':'),allow_nan=False);print(os.path.getsize(sal),'bytes de datos')
 if __name__=='__main__':
     que,atl,t=sys.argv[1:4];A=np.load(atl)
     if que=='mallas':
@@ -290,46 +345,4 @@ if __name__=='__main__':
             for n,(P,I) in R.items(): e=np.sort(np.concatenate([I[:,[0,1]],I[:,[1,2]],I[:,[2,0]]]),1);u,c=np.unique(e,axis=0,return_counts=True);print(n,len(P),len(I),'abiertas',(c!=2).sum())
         json.dump(D,open(f'{t}/datos.json','w'));json.dump({k:c.get('tunel',{}) for k,c in ESC.items()},open(f'{t}/tuneles.json','w'))
 
-    if que=='junta':
-        sal=sys.argv[4];D=json.load(open(f'{t}/datos.json'));T={}
-        for k in ESC:
-            E=Escena(k,A);c=E.c;Z=np.load(f'{t}/{k}_bl.npz');uso=lambda W,n:(W[n+'|P'],W[n+'|I'])
-            for n in sorted({x.split('|')[0] for x in Z.files}): P,I=uso(Z,n);T[f'{k}_{n}']=(P,I,normales(P,I))+((reparto(E,P,c['supra'] if n=='supra' else [n[4:6],n[6:]]),) if n[:3] in('ama','int','cap','sup') else ())
-            if c['parte']: Q=np.load(f'{t}/{k}_partes.npz')
-            base={e:(lambda x:(cKDTree(x[0]),x[2]))(T.pop(f'{k}_{e}{c["parte"]}')) for e in ('','e')} if c['parte'] else {}
-            for n in (sorted({x.split('|')[0] for x in Q.files}) if base else []):
-                # las tapas entran unas micras: dos caras en el mismo sitio dejarían jirones en los cortes. Cara de fuera: la normal de la vértebra entera (así no se ve la junta); tapas: normal propia, con sus vértices aparte
-                P,I=uso(Q,n);C=Q[n+'|C'];K,N0=base['e' if n[0]=='e' else ''];u,i=np.unique(I[C==0],return_inverse=True);e,j=K.query(P[u],k=3);w=1/(e+1e-6);N=(N0[j]*w[...,None]).sum(1);N/=np.linalg.norm(N,axis=1,keepdims=True);v=P[I[C==1]].reshape(-1,3);J=np.arange(len(v)).reshape(-1,3);g=np.cross(v[1::3]-v[::3],v[2::3]-v[::3]);g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-20
-                w=v-np.repeat(g,3,0)*.00001;h3=np.repeat(g,3,0)
-                if n[0]=='e': T[f'{k}_{n}']=(P[u],i.reshape(-1,3),N);T[f'{k}_t{n[1:]}']=(w,J,h3)  # tapas de la esponjosa, aparte: llevan otro material
-                else: T[f'{k}_{n}']=(np.concatenate([P[u],w]),np.concatenate([i.reshape(-1,3),J+len(u)]),np.concatenate([N,h3]))
-            if 'arteria' in c:
-                # arteria vertebral: eje y grosor medidos en el atlas a cada altura; malla nueva y lisa. Las raíces pasan por detrás
-                i_,y0,y1=c['arteria'];V=A[i_+'|P'];ce=[]
-                for y in np.arange(y0-.002,y1+.002,.0015): v=V[np.abs(V[:,1]-y)<.0011];ce.append([*(v.min(0)+v.max(0))[[0]]/2,y,(v[:,2].min()+v[:,2].max())/2,.00135]) if len(v)>4 else None
-                ce=np.array(ce);ce[:,[0,2]]=nd.gaussian_filter1d(ce[:,[0,2]],1.5,axis=0,mode='nearest');X=E.X;B=np.maximum(np.maximum(capsulas(X,ce),y0-X[...,1]),X[...,1]-y1).astype(np.float32);d_=E.val(E.H,ce[:,:3]);print('arteria: al hueso mm',(d_.min()*1000).round(2),'en',ce[d_.argmin(),:3].round(4));B=np.maximum(B,-(E.H-.0002));E.U=np.minimum(E.U,B-.0004)
-                P,I=redes(nd.gaussian_filter(B,.8),E.o,E.h);P=alisa(P,I,8);P,I=mayor(P,I);P,I=simple(P,I,2600);T[f'{k}_art']=(P,I,normales(P,I))
-            if 'medula' in c:
-                # médula: sección elíptica (ancha de lado a lado) con el surco medio anterior; medidas esquemáticas
-                ax_,az_,y0,y1=c['medula'];X=E.X;y_=E.o[1]+np.arange(E.n[1])*E.h;ez=nd.gaussian_filter1d(E.eje(y_),.004/E.h,mode='nearest')[None,:,None];zz=X[...,2]-ez;B=(np.hypot(X[...,0]/(ax_*mm),zz/(az_*mm))-1)*min(ax_,az_)*mm+.0009*np.exp(-(X[...,0]/.0007)**2)*(zz>0);B=np.maximum(np.maximum(B,y0-X[...,1]),X[...,1]-y1)
-                E.cordon=nd.gaussian_filter(B.astype(np.float32),.8);P,I=redes(E.cordon,E.o,E.h);P=alisa(P,I,8);P,I=mayor(P,I);P,I=simple(P,I,5000);T[f'{k}_medula']=(P,I,normales(P,I))
-            G=[np.gradient(E.U,E.h,axis=a) for a in range(3)];r={}
-            for n,q in c['raices'].items():
-                p=np.array(q['p'])*mm;L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];from_=np.linspace(0,L[-1],41)
-                from scipy.interpolate import PchipInterpolator as PC
-                X=PC(L,p)(from_);gi=int(round(L[q['g']]/L[-1]*40));rad=np.interp(np.arange(41),[0,gi-4,gi,gi+5,40],[1.5,1.7,2.7,2.1,2.0])*mm*c.get('kn',1)
-                for it in range(400):
-                    d=E.val(E.U,X);g=np.stack([E.val(a,X) for a in G],-1);g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9;f=np.clip(rad+.0004-d,0,.0006)[:,None]*g
-                    if 'libre' in q: f[X[:,1]<q['libre']*mm]=0
-                    Y=X+.5*f;Y[1:-1]+=.3*((Y[:-2]+Y[2:])/2-Y[1:-1]);Y[0]=X[0];Y[-1]=X[-1];X=Y
-                d=E.val(E.U,X)-rad;print(n,'holgura mín mm',(d.min()*1000).round(2),'en',X[d.argmin()].round(4),'ganglio',X[gi].round(4));r[n]=dict(p=np.round(X*1000,2).tolist(),r=np.round(rad*1000,2).tolist(),g=gi)
-            D[k]['raices']=r;[D[k].__setitem__(q,c[q]) for q in ('kn','sube','abre','nace') if q in c];D[k]['saco']=c['saco'];D[k].pop('canal',None)
-            # saco dural con la vaina de cada raíz hasta el ganglio, en una sola superficie
-            sc=c['saco'];X=E.X;Y=X[...,1];kk=np.sqrt(np.clip((Y-sc['y'][0])/(sc['punta']-sc['y'][0]),.004,1));y1=E.o[1]+np.arange(E.n[1])*E.h;ez=nd.gaussian_filter1d(E.eje(y1),.004/E.h,mode='nearest')[None,:,None]
-            a_,b_=sc['ax']*mm*kk,sc['az']*mm*kk;q=np.hypot(X[...,0]/a_,(X[...,2]-ez)/b_);S=((q-1)*np.minimum(a_,b_)).astype(np.float32);Xa=X.copy();Xa[...,0]=np.abs(Xa[...,0])
-            for n,z in r.items():
-                g=z['g']-c.get('vaina',2);q=np.c_[np.array(z['p'])[:g+1],np.array(z['r'])[:g+1]+np.linspace(1.1,.35,g+1)*c.get('kn',1)]*mm;S=une(S,capsulas(Xa,q[::3] if (g%3)==0 else np.r_[q[::3],q[-1:]]),.0028)
-            S=np.maximum(S,-(E.H-.0002));S=np.maximum(S,Y-sc['y'][1]);S=np.maximum(S,sc['y'][0]-Y)
-            P,I=redes(nd.gaussian_filter(S,.9),E.o,E.h);P=alisa(P,I,8);P,I=mayor(P,I);P,I=simple(P,I,9000);T[f'{k}_saco']=(P,I,normales(P,I))
-            for n,m in nervios(D[k],E,getattr(E,'cordon',None)).items(): T[f'{k}_{n}']=m
-        guarda(T,f'{t}/columna');json.dump(D,open(sal,'w'),separators=(',',':'),allow_nan=False);print(os.path.getsize(sal),'bytes de datos')
+    if que=='junta': junta(A,t,sys.argv[4],list(ESC))
