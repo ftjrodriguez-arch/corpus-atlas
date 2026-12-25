@@ -234,8 +234,8 @@ def hcur(s, h=0.):
 def hsit(V): k = np.empty(len(V)); D = [np.linalg.norm(V[i:i + 20000, None] - HC[None], axis=2) for i in range(0, len(V), 20000)]; return np.concatenate([(lambda w: (w * np.arange(len(HC))).sum(1) / w.sum(1) * HPA)(np.exp(-(d - d.min(1, keepdims=True)) / 4.)) for d in D])
 def hest(V, s, h, k=0.):
     """puntos del esófago y del estómago con la hernia h (0–1); k = 1 en la cara de dentro, que se recoge hacia la curva para no cruzar la de fuera donde el hiato las aprieta"""
-    d = HSU * h * ss(HI - 205, HI + 6, s) * (1 - ss(HK + 6, HK + 104, s)); s2 = s - d; C, t = hcur(s); C2, t2 = hcur(s2, h); o = V - C; v = np.cross(t, t2); c = (t * t2).sum(1, keepdims=True); o = o * c + np.cross(v, o) + v * (v * o).sum(1, keepdims=True) / (1 + c)
-    z = s2 - HI; ab = 200 * (1 - ss(0, .25, h)) ** 2; b = 6.5 + .01 * (z - 28) ** 2 + ab; a = np.maximum(-o[:, 2], 0); o[:, 2] += a - a * (1 + (a / b) ** 2) ** -.5; r = np.linalg.norm(o, axis=1); L = HR + np.where(z < 0, .03 * z ** 2, .008 * z ** 2); L = np.minimum(L, 90.) + ab; return C2 + o * ((1 + (r / L) ** 2) ** -.5 * (1 - HM * k * ss(0, .2, h)))[:, None]
+    d = HSU * h * ss(HI - 205, HI + 6, s) * (1 - ss(HK + 6, HK + 104, s)); s2 = s - d; C, t = hcur(s); C2, t2 = hcur(s2, h); o = V - C; v = np.cross(t, t2); c = (t * t2).sum(1, keepdims=True); o = o * c + np.cross(v, o) + v * (v * o).sum(1, keepdims=True) / (1 + c); o0 = o.copy(); w = ss(HK + 60, HK + 108, s)[:, None]  # del cuerpo bajo al píloro nada se estrecha
+    z = s2 - HI; ab = 200 * (1 - ss(0, .25, h)) ** 2; b = 6.5 + .01 * (z - 28) ** 2 + ab; a = np.maximum(-o[:, 2], 0); o[:, 2] += a - a * (1 + (a / b) ** 2) ** -.5; r = np.linalg.norm(o, axis=1); L = HR + np.where(z < 0, .03 * z ** 2, .008 * z ** 2); L = np.minimum(L, 90.) + ab; return C2 + o * ((1 + (r / L) ** 2) ** -.5 * (1 - HM * k * ss(0, .2, h)))[:, None] * (1 - w) + o0 * w
 def hdia(V, h):
     """el hiato se ensancha: el músculo se aparta de la curva"""
     s = hsit(V); C, t = hcur(s, h); o = V - C; r = np.linalg.norm(o, axis=1); R = (HR + 2.2) * ss(0, .3, h) * (1 - ss(18, 46, np.abs(s - HI))); return C + (V - C) * (((r ** 3 + R ** 3) ** (1 / 3)) / r)[:, None]
