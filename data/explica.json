@@ -451,12 +451,7 @@
        ]
       },
       {
-       "at": "Middle phalanx of third finger of hand",
-       "off": [
-        0,
-        0,
-        0.006
-       ],
+       "at": "Humero-ulnar head of flexor digitorum superficialis",
        "txt": [
         "Lengüetas del superficial → bordes de la falange media",
         "Superficialis slips → sides of the middle phalanx"
@@ -464,7 +459,8 @@
        "t": [
         4,
         10
-       ]
+       ],
+       "near": "Middle phalanx of third finger of hand"
       },
       {
        "at": "Humero-ulnar head of flexor digitorum superficialis",
@@ -514,7 +510,7 @@
        0.01,
        0
       ],
-      "th": -1.15,
+      "th": -0.35,
       "ph": 1.5,
       "r": 0.2
      },
@@ -772,8 +768,8 @@
         -0.014
        ],
        "txt": [
-        "Extensor de los dedos (atenuado) · aparato extensor no modelado",
-        "Extensor digitorum (faded) · extensor apparatus not modelled"
+        "Extensor de los dedos (atenuado)",
+        "Extensor digitorum (faded)"
        ],
        "t": [
         2,
@@ -851,40 +847,38 @@
      ],
      "rot": [
       {
-       "at": "wrist",
+       "at": "Median nerve",
        "off": [
-        0.002,
-        0.07,
+        0,
+        0.06,
         0.012
        ],
        "txt": [
         "N. mediano (flexor superficial; mitad lateral del profundo por su rama interósea anterior)",
         "Median nerve (superficialis; lateral half of profundus via its anterior interosseous branch)"
-       ]
+       ],
+       "near": "wrist"
       },
       {
-       "at": "wrist",
+       "at": "Ulnar nerve",
        "off": [
         0.03,
-        0.04,
+        0.03,
         0
        ],
        "txt": [
         "N. cubital (mitad medial del profundo, interóseos, lumbricales 3.º y 4.º)",
         "Ulnar nerve (medial half of profundus, interossei, 3rd and 4th lumbricals)"
-       ]
+       ],
+       "near": "wrist"
       },
       {
-       "at": "mcp3",
-       "off": [
-        0,
-        0.045,
-        0.012
-       ],
+       "at": "Superficial palmar arch",
        "txt": [
         "Arcos palmares (aa. radial y cubital)",
         "Palmar arches (radial and ulnar aa.)"
-       ]
+       ],
+       "near": "@cam"
       }
      ],
      "txt": [
@@ -917,12 +911,12 @@
       "C8–T1 (Gray); C7–T1 (Latarjet)"
      ],
      "a": [
-      "Ramas de la arteria interósea (Latarjet p. 621; «anterior» es una inferencia) y de la arteria cubital.",
-      "Branches of the interosseous artery (Latarjet p. 621; «anterior» is an inference) and of the ulnar artery."
+      "Ramas de la arteria interósea y de la arteria cubital (Latarjet p. 621).",
+      "Branches of the interosseous artery and of the ulnar artery (Latarjet p. 621)."
      ],
      "acc": [
-      "Único flexor de la IFD; también flexiona la IFP, la MCF y la muñeca. Con la MCF y la IFP flexionadas a 90° de forma pasiva, casi no flexiona la IFD: queda «demasiado distendido» (laxo: demasiado corto para seguir tirando) (Kapandji I, fig. 72; el tipo de insuficiencia está pendiente de revisión profesional).",
-      "The only DIP flexor; it also flexes the PIP, the MCP and the wrist. With the MCP and PIP passively flexed to 90° it can hardly flex the DIP: it is left too slack (too short to keep pulling) (Kapandji I, fig. 72; the type of insufficiency is pending professional review)."
+      "Único flexor de la IFD; también flexiona la IFP, la MCF y la muñeca. Con la MCF y la IFP flexionadas a 90° de forma pasiva, casi no flexiona la IFD: queda demasiado distendido (laxo) y pierde eficacia (Kapandji I, fig. 72).",
+      "The only DIP flexor; it also flexes the PIP, the MCP and the wrist. With the MCP and PIP passively flexed to 90° it can hardly flex the DIP: it is left too slack and becomes ineffective (Kapandji I, fig. 72)."
      ],
      "fuente": [
       "Gray p. 781, tabla 7.12",
@@ -991,8 +985,8 @@
       "C7–C8 (Gray); C7 (Latarjet)"
      ],
      "a": [
-      "Arteria radial (Latarjet). La irrigación por la interósea anterior no está confirmada.",
-      "Radial artery (Latarjet). Supply by the anterior interosseous artery is not confirmed."
+      "Arteria radial (Latarjet).",
+      "Radial artery (Latarjet)."
      ],
      "acc": [
       "Único flexor de la IF del pulgar; ayuda en la MCF.",
@@ -1111,13 +1105,13 @@
      ]
     }
    ],
-   "pendiente": [
-    "Por confirmar (fisioterapeuta): tipo de insuficiencia del flexor profundo con la MCF y la IFP a 90°; prueba clínica del flexor superficial; excursión del tendón profundo; lumbrical activo en intrínseco plus frente a inactivo en el puño; extensor largo del pulgar como estabilizador; nivel del quiasma y paso del profundo entre las lengüetas. Faltan en el modelo los vínculos y el aparato extensor.",
-    "To be confirmed (physiotherapist): type of profundus insufficiency with MCP and PIP at 90°; clinical test for superficialis; profundus tendon excursion; lumbrical active in intrinsic plus versus inactive in a fist; extensor pollicis longus as stabiliser; level of the chiasm and passage of profundus between the slips. The vincula and the extensor apparatus are not yet modelled."
-   ],
    "inicio": {
     "pulgar": 6
-   }
+   },
+   "nota": [
+    "El modelo no incluye los vínculos tendinosos ni el aparato extensor.",
+    "The model does not include the vincula or the extensor apparatus."
+   ]
   },
   {
    "id": "rodilla_flexoext",
@@ -1475,12 +1469,12 @@
       "tgt": "knee",
       "off": [
        0,
-       0.14,
+       0.2,
        0
       ],
       "th": 3.14,
       "ph": 1.35,
-      "r": 1.05
+      "r": 1.3
      },
      "ver": [
       "@huesos",
@@ -1494,7 +1488,8 @@
       "Vastus intermedius muscle",
       "Sciatic nerve",
       "Tibial nerve",
-      "Common fibular nerve"
+      "Common fibular nerve",
+      "Hip bone"
      ],
      "color": {
       "Long head of biceps femoris": "ag",
@@ -1691,11 +1686,11 @@
       "tgt": "knee",
       "off": [
        0,
-       -0.25,
-       0.06
+       -0.2,
+       0.03
       ],
       "th": 0.2,
-      "ph": 0.45,
+      "ph": 0.95,
       "r": 0.95
      },
      "ver": [
@@ -2190,9 +2185,9 @@
       "Extends the knee and flexes the hip. With the hip flexed it is slack and extends little; with the hip extended it tightens and is more effective (Kapandji). With the hip extended it limits knee flexion (passive insufficiency; Ely test, Norkin)."
      ],
      "fuente": [
-      "Gray tabla 6.3 (PDF 616) y PDF 619",
-      "Latarjet PDF 810",
-      "Kapandji II PDF 123"
+      "Gray tabla 6.3 (p. 590) y p. 593",
+      "Latarjet p. 827",
+      "Kapandji II p. 148"
      ]
     },
     {
@@ -2222,7 +2217,7 @@
       "Extends the knee."
      ],
      "fuente": [
-      "Gray tabla 6.3 (PDF 616)"
+      "Gray tabla 6.3 (p. 590)"
      ]
     },
     {
@@ -2252,8 +2247,8 @@
       "Extends the knee. It reaches lower than vastus lateralis and resists lateral dislocation of the patella (Kapandji)."
      ],
      "fuente": [
-      "Gray tabla 6.3 (PDF 616)",
-      "Kapandji II PDF 121"
+      "Gray tabla 6.3 (p. 590)",
+      "Kapandji II p. 146"
      ]
     },
     {
@@ -2283,7 +2278,7 @@
       "Extends the knee. Behind the quadriceps tendon lies the suprapatellar bursa, continuous with the joint cavity."
      ],
      "fuente": [
-      "Gray tabla 6.3 (PDF 616) y PDF 635"
+      "Gray tabla 6.3 (p. 590) y p. 593"
      ]
     },
     {
@@ -2313,10 +2308,10 @@
       "Flexes the knee and extends the hip; with the knee flexed it turns the tibia outwards. The more the hip is flexed, the more effective it is as a knee flexor; with the hip extended active flexion reaches 120° (active insufficiency; Kapandji)."
      ],
      "fuente": [
-      "Gray tabla 6.5 y PDF 624",
-      "Latarjet PDF 817",
-      "Neumann PDF 479–480",
-      "Kapandji II PDF 125 y 128"
+      "Gray tabla 6.5 y p. 598",
+      "Latarjet p. 834",
+      "Neumann pp. 469–470",
+      "Kapandji II pp. 150 y 80"
      ]
     },
     {
@@ -2346,8 +2341,8 @@
       "Flexes the knee and, with it flexed, turns the tibia outwards. It is the only hamstring that does not cross the hip."
      ],
      "fuente": [
-      "Gray PDF 624",
-      "Kapandji II PDF 125"
+      "Gray p. 598",
+      "Kapandji II p. 150"
      ]
     },
     {
@@ -2369,16 +2364,17 @@
       "L5, S1, S2 (Gray)"
      ],
      "a": [
-      "Sin confirmar.",
-      "Not confirmed."
+      "Arterias circunflejas, ramas de la femoral profunda (Latarjet).",
+      "Circumflex arteries, branches of the deep femoral artery (Latarjet)."
      ],
      "acc": [
       "Flexiona la rodilla y extiende la cadera; con la rodilla flexionada rota la tibia hacia dentro.",
       "Flexes the knee and extends the hip; with the knee flexed it turns the tibia inwards."
      ],
      "fuente": [
-      "Gray tabla 6.5 y PDF 624",
-      "Neumann PDF 479–480"
+      "Latarjet p. 836",
+      "Gray tabla 6.5 y p. 598",
+      "Neumann pp. 469–470"
      ]
     },
     {
@@ -2412,9 +2408,9 @@
       "Flexes the knee and extends the hip; with the knee flexed it turns the tibia inwards."
      ],
      "fuente": [
-      "Gray tabla 6.5 y PDF 625",
-      "Neumann PDF 479",
-      "Latarjet PDF 820–822"
+      "Gray tabla 6.5 y p. 599",
+      "Neumann p. 469",
+      "Latarjet pp. 837–839"
      ]
     },
     {
@@ -2445,8 +2441,8 @@
      ],
      "fuente": [
       "Gray tabla 6.3",
-      "Latarjet PDF 806–807",
-      "Kapandji II PDF 125"
+      "Latarjet pp. 823–824",
+      "Kapandji II p. 150"
      ]
     },
     {
@@ -2476,9 +2472,9 @@
       "At the knee, flexion and internal rotation. At the hip, adduction."
      ],
      "fuente": [
-      "Gray tabla 6.4 (PDF 620)",
-      "Latarjet PDF 812",
-      "Kapandji II PDF 125"
+      "Gray tabla 6.4 (p. 594)",
+      "Latarjet p. 829",
+      "Kapandji II p. 150"
      ]
     },
     {
@@ -2512,10 +2508,10 @@
       "Unlocks the knee as flexion begins: in open chain it turns the tibia inwards; under load it turns the femur outwards on the fixed tibia. Flexor and internal rotator."
      ],
      "fuente": [
-      "Gray tabla 6.7 y PDF 650",
-      "Neumann PDF 481 y 483",
-      "Latarjet PDF 853",
-      "Kapandji II PDF 79 y 97"
+      "Gray tabla 6.7 y p. 624",
+      "Neumann pp. 471 y 473",
+      "Latarjet p. 870",
+      "Kapandji II pp. 104 y 122"
      ]
     },
     {
@@ -2545,10 +2541,10 @@
       "Plantar flexion of the ankle. At the knee, a weak synergist of flexion: Kapandji, “not really knee flexors”; Gray, “can flex the leg”."
      ],
      "fuente": [
-      "Gray PDF 647",
-      "Latarjet PDF 850 y 852",
-      "Kapandji II PDF 125",
-      "Neumann PDF 471"
+      "Gray p. 621",
+      "Latarjet pp. 867 y 869",
+      "Kapandji II p. 150",
+      "Neumann p. 461"
      ]
     },
     {
@@ -2578,8 +2574,8 @@
       "Plantar flexion; at the knee, a weak synergist of flexion."
      ],
      "fuente": [
-      "Gray PDF 647 y tabla 6.6",
-      "Latarjet PDF 850"
+      "Gray p. 621 y tabla 6.6",
+      "Latarjet p. 867"
      ]
     },
     {
@@ -2604,23 +2600,15 @@
       "S1, S2 (Gray)",
       "S1, S2 (Gray)"
      ],
-     "a": [
-      "Sin confirmar.",
-      "Not confirmed."
-     ],
      "acc": [
       "Flexión plantar y flexión débil de la rodilla.",
       "Plantar flexion and weak knee flexion."
      ],
      "fuente": [
-      "Gray tabla 6.6 y PDF 647",
-      "Neumann PDF 532"
+      "Gray tabla 6.6 y p. 621",
+      "Neumann p. 522"
      ]
     }
-   ],
-   "pendiente": [
-    "Por confirmar (fisioterapeuta): ventana y cuantía de la rotación automática (el modelo la enseña en esta pestaña: unos 10° externos en los últimos 30° de extensión, la mayor parte en los últimos 15°; en el resto del simulador aún no existe); irrigación del semitendinoso; articular de la rodilla sin leer.",
-    "To be confirmed (physiotherapist): window and amount of the screw-home rotation (the model shows it in this tab: about 10° external in the last 30° of extension, most of it in the last 15°; it does not exist yet in the rest of the simulator); blood supply of semitendinosus; articularis genus not yet read."
    ]
   },
   {
@@ -3318,7 +3306,7 @@
        0.07,
        0
       ],
-      "th": -0.45,
+      "th": -1.15,
       "ph": 1.42,
       "r": 0.62
      },
@@ -3430,11 +3418,6 @@
       {
        "at": "Soleus muscle",
        "near": "ankle",
-       "off": [
-        0,
-        0.2,
-        -0.05
-       ],
        "txt": [
         "Tríceps: se alarga sin trabajar",
         "Triceps: lengthens passively"
@@ -3442,6 +3425,11 @@
        "t": [
         5.6,
         10
+       ],
+       "off": [
+        0,
+        0.12,
+        -0.06
        ]
       },
       {
@@ -3612,8 +3600,8 @@
       }
      ],
      "txt": [
-      "El tibial anterior y los extensores suben el pie y se alargan al bajarlo. Los retináculos extensores los sujetan al tobillo (Gray, PDF 673); a 0° por completo y a 50° de flexión plantar solo en parte.",
-      "Tibialis anterior and the extensors lift the foot and lengthen as it goes down. The extensor retinacula hold them to the ankle (Gray, PDF 673); fully at 0° and only in part at 50° of plantar flexion."
+      "El tibial anterior y los extensores suben el pie y se alargan al bajarlo. Los retináculos extensores los sujetan al tobillo (Gray, p. 647).",
+      "Tibialis anterior and the extensors lift the foot and lengthen as it goes down. The extensor retinacula hold them to the ankle (Gray, p. 647)."
      ]
     },
     {
@@ -3748,13 +3736,13 @@
       }
      ],
      "txt": [
-      "De puntillas el antepié apoya y el cuerpo sube por extensión de las metatarsofalángicas; el tríceps sural se acorta para subirlo y los músculos intrínsecos sostienen el arco y rigidizan el antepié (Neumann PDF 536). Los ángulos mostrados (tobillo 40°, MTF 40°, tibia vertical) son del modelo [sin confirmar]; no son de Neumann.",
-      "On tiptoe the forefoot is on the ground and the body rises by extension of the metatarsophalangeal joints; triceps surae shortens to lift it, and the intrinsic muscles support the arch and stiffen the forefoot (Neumann PDF 536). The angles shown (ankle 40°, MTP 40°, vertical tibia) are the model's [not confirmed]; they are not from Neumann."
+      "De puntillas el antepié apoya y el cuerpo sube por extensión de las metatarsofalángicas; el tríceps sural se acorta para subirlo y los músculos intrínsecos sostienen el arco y rigidizan el antepié (Neumann, p. 526).",
+      "On tiptoe the forefoot is on the ground and the body rises by extension of the metatarsophalangeal joints; triceps surae shortens to lift it, and the intrinsic muscles support the arch and stiffen the forefoot (Neumann, p. 526)."
      ],
      "tt": 6,
      "txt2": [
-      "Al bajar, el tríceps frena el descenso (contracción excéntrica; no confirmado en Neumann para las puntillas). En la marcha, la excéntrica va del pie plano al despegue del talón (Neumann PDF 535).",
-      "On the way down, triceps brakes the descent (eccentric contraction; not confirmed in Neumann for tiptoe). In gait, the eccentric phase runs from foot flat to heel off (Neumann PDF 535)."
+      "Al bajar, el tríceps frena el descenso (contracción excéntrica). En la marcha, la excéntrica va del pie plano al despegue del talón (Neumann, p. 525).",
+      "On the way down, triceps brakes the descent (eccentric contraction). In gait, the eccentric phase runs from foot flat to heel off (Neumann, p. 525)."
      ]
     }
    ],
@@ -3762,8 +3750,8 @@
     {
      "en": "Medial head of gastrocnemius",
      "o": [
-      "Cabeza medial: cara posterior del extremo distal del fémur, por detrás del tubérculo del aductor y por encima del cóndilo medial (la tabla 6.6 de Gray dice «tibia», errata; el texto, Neumann y Latarjet dicen fémur). Cabeza lateral: carilla de la superficie lateral superior del cóndilo lateral, donde se une a la línea supracondílea lateral (Gray).",
-      "Medial head: posterior surface of the distal femur, behind the adductor tubercle and above the medial condyle (Gray table 6.6 says “tibia”, an erratum; the text, Neumann and Latarjet say femur). Lateral head: facet on the upper lateral surface of the lateral condyle, where it joins the lateral supracondylar line (Gray)."
+      "Cabeza medial: cara posterior del extremo distal del fémur, por detrás del tubérculo del aductor y por encima del cóndilo medial. Cabeza lateral: carilla de la superficie lateral superior del cóndilo lateral, donde se une a la línea supracondílea lateral (Gray).",
+      "Medial head: posterior surface of the distal femur, behind the adductor tubercle and above the medial condyle. Lateral head: facet on the upper lateral surface of the lateral condyle, where it joins the lateral supracondylar line (Gray)."
      ],
      "i": [
       "Tendón calcáneo → cara posterior del calcáneo.",
@@ -3786,14 +3774,14 @@
       "Sural artery of its side, a branch of the popliteal artery."
      ],
      "acc": [
-      "Flexión plantar; cruza la rodilla. Con la rodilla extendida se estira y la dorsiflexión medida refleja su longitud; con la rodilla flexionada se afloja (Norkin). Gemelos y sóleo pueden producir en teoría unos 80 % del momento máximo potencial de flexión plantar (Neumann PDF 535). Con el pie libre, al volver a neutro se alarga sin trabajar (lo devuelve el tibial anterior); su trabajo excéntrico es con el pie apoyado: en la marcha, desde el pie plano hasta antes del despegue del talón, y concéntrico hasta el despegue de los dedos. De puntillas (cadena cerrada, plano 9) el giro es sobre las articulaciones metatarsofalángicas (Neumann PDF 536): se acorta al subir.",
-      "Plantar flexion; crosses the knee. With the knee straight it stretches and measured dorsiflexion reflects its length; with the knee bent it slackens (Norkin). Gastrocnemius and soleus can in theory produce about 80 % of the maximum potential plantar flexion moment (Neumann PDF 535). With the foot free, it lengthens passively on the way back to neutral (tibialis anterior brings the foot back); its eccentric work happens with the foot on the ground: in gait, from foot flat to just before heel off, then concentric until toe off. On tiptoe (closed chain, shot 9) the pivot is the metatarsophalangeal joints (Neumann PDF 536): it shortens going up."
+      "Flexión plantar; cruza la rodilla. Con la rodilla extendida se estira y la dorsiflexión medida refleja su longitud; con la rodilla flexionada se afloja (Norkin). Gemelos y sóleo pueden producir en teoría unos 80 % del momento máximo potencial de flexión plantar (Neumann, p. 525). Con el pie libre, al volver a neutro se alarga sin trabajar (lo devuelve el tibial anterior); su trabajo excéntrico es con el pie apoyado: en la marcha, desde el pie plano hasta antes del despegue del talón, y concéntrico hasta el despegue de los dedos. De puntillas (cadena cerrada) el giro es sobre las articulaciones metatarsofalángicas (Neumann, p. 526): se acorta al subir.",
+      "Plantar flexion; crosses the knee. With the knee straight it stretches and measured dorsiflexion reflects its length; with the knee bent it slackens (Norkin). Gastrocnemius and soleus can in theory produce about 80 % of the maximum potential plantar flexion moment (Neumann, p. 525). With the foot free, it lengthens passively on the way back to neutral (tibialis anterior brings the foot back); its eccentric work happens with the foot on the ground: in gait, from foot flat to just before heel off, then concentric until toe off. On tiptoe (closed chain) the pivot is the metatarsophalangeal joints (Neumann, p. 526): it shortens going up."
      ],
      "fuente": [
-      "Gray PDF 647",
-      "Latarjet PDF 850 y 852",
-      "Neumann PDF 532, 535 y 536",
-      "Norkin PDF 245 y 252"
+      "Gray p. 621",
+      "Latarjet pp. 867 y 869",
+      "Neumann pp. 522, 525 y 526",
+      "Norkin pp. 249 y 256"
      ]
     },
     {
@@ -3823,9 +3811,9 @@
       "Plantar flexion. It does not cross the knee, so its length does not depend on it. It is slow-twitch and controls posture (Neumann). In closed chain it restrains the forward movement of the leg over the foot."
      ],
      "fuente": [
-      "Gray tabla 6.6 y PDF 649",
-      "Latarjet PDF 850 y 852",
-      "Neumann PDF 534–535"
+      "Gray tabla 6.6 y p. 623",
+      "Latarjet pp. 867 y 869",
+      "Neumann pp. 524–525"
      ]
     },
     {
@@ -3850,17 +3838,13 @@
       "S1, S2 (Gray)",
       "S1, S2 (Gray)"
      ],
-     "a": [
-      "Sin confirmar.",
-      "Not confirmed."
-     ],
      "acc": [
       "Flexión plantar y flexión débil de la rodilla.",
       "Plantar flexion and weak knee flexion."
      ],
      "fuente": [
-      "Gray tabla 6.6 y PDF 647",
-      "Neumann PDF 532"
+      "Gray tabla 6.6 y p. 621",
+      "Neumann p. 522"
      ]
     },
     {
@@ -3894,10 +3878,10 @@
       "Inverts the foot and assists plantar flexion; supports the medial arch in gait (Gray). Antagonist of fibularis brevis in abduction (Kapandji). Its share of plantar flexion is small compared with triceps (Neumann)."
      ],
      "fuente": [
-      "Gray tabla 6.7 (PDF 650), PDF 651 y 672",
-      "Neumann PDF 533 y 535",
-      "Latarjet PDF 856",
-      "Kapandji II PDF 147"
+      "Gray tabla 6.7 (p. 624), pp. 625 y 646",
+      "Neumann pp. 523 y 525",
+      "Latarjet p. 873",
+      "Kapandji II p. 224"
      ]
     },
     {
@@ -3931,9 +3915,9 @@
       "Flexes toes 2–5; plantar flexor, adductor and supinator (Kapandji)."
      ],
      "fuente": [
-      "Gray tabla 6.7 y PDF 651",
-      "Latarjet PDF 856",
-      "Kapandji II PDF 147"
+      "Gray tabla 6.7 y p. 625",
+      "Latarjet p. 873",
+      "Kapandji II p. 224"
      ]
     },
     {
@@ -3967,9 +3951,9 @@
       "Flexes the great toe; plantar flexor, adductor and supinator (Kapandji)."
      ],
      "fuente": [
-      "Gray tabla 6.7 y PDF 650",
-      "Neumann PDF 533",
-      "Latarjet PDF 856"
+      "Gray tabla 6.7 y p. 624",
+      "Neumann p. 523",
+      "Latarjet p. 873"
      ]
     },
     {
@@ -3991,20 +3975,20 @@
       "Superficial fibular nerve."
      ],
      "raiz": [
-      "L5, S1, S2 (Gray); Latarjet: sin confirmar (copia ilegible)",
-      "L5, S1, S2 (Gray); Latarjet: not confirmed (illegible copy)"
+      "L5, S1, S2 (Gray); L4, L5, S1, S2 (Latarjet)",
+      "L5, S1, S2 (Gray); L4, L5, S1, S2 (Latarjet)"
      ],
      "a": [
       "Arteria tibial anterior y, de forma inconstante, arteria fibular (Latarjet).",
       "Anterior tibial artery and, inconstantly, the fibular artery (Latarjet)."
      ],
      "acc": [
-      "Gray: eversión y flexión plantar del pie; sostiene los arcos (tabla 6.8, PDF 654). Latarjet (PDF 849): flexor plantar y rotador lateral del pie; antagonista del tríceps en el equilibrio transversal y sostén de la bóveda plantar.",
-      "Gray: eversion and plantar flexion of the foot; supports the arches (table 6.8, PDF 654). Latarjet (PDF 849): plantar flexor and lateral rotator of the foot; antagonist of triceps in the transverse balance and support of the plantar vault."
+      "Gray: eversión y flexión plantar del pie; sostiene los arcos (tabla 6.8, p. 628). Latarjet (p. 866): flexor plantar y rotador lateral del pie; antagonista del tríceps en el equilibrio transversal y sostén de la bóveda plantar.",
+      "Gray: eversion and plantar flexion of the foot; supports the arches (table 6.8, p. 628). Latarjet (p. 866): plantar flexor and lateral rotator of the foot; antagonist of triceps in the transverse balance and support of the plantar vault."
      ],
      "fuente": [
-      "Gray tabla 6.8 (PDF 654) y PDF 655",
-      "Latarjet PDF 849"
+      "Gray tabla 6.8 (p. 628) y p. 629",
+      "Latarjet p. 866"
      ]
     },
     {
@@ -4039,11 +4023,19 @@
      ],
      "fuente": [
       "Gray tabla 6.8",
-      "Latarjet PDF 849"
+      "Latarjet p. 866"
      ]
     },
     {
      "en": "Tibialis anterior muscle",
+     "o": [
+       "Dos tercios superiores de la cara lateral de la tibia y membrana interósea adyacente; también la fascia profunda (Gray).",
+       "Upper two thirds of the lateral surface of the tibia and adjacent interosseous membrane; also the deep fascia (Gray)."
+     ],
+     "i": [
+       "Caras medial e inferior del cuneiforme medial y parte adyacente del primer metatarsiano (Gray).",
+       "Medial and inferior surfaces of the medial cuneiform and adjacent part of the first metatarsal (Gray)."
+     ],
      "n": [
       "Nervio peroneo profundo.",
       "Deep fibular nerve."
@@ -4053,58 +4045,59 @@
       "L4, L5 (Gray)"
      ],
      "a": [
-      "Sin confirmar.",
-      "Not confirmed."
+      "Arteria tibial anterior (Latarjet).",
+      "Anterior tibial artery (Latarjet)."
      ],
      "acc": [
       "Flexión dorsal; en la flexión plantar se alarga. Con el pie libre, es el principal de los que devuelven el pie a neutro desde la flexión plantar, acortándose (concéntrica), junto con los extensores de los dedos y el peroneo tercero. Pasa bajo los retináculos extensores, que evitan que sus tendones se arqueen.",
       "Dorsiflexion; it lengthens in plantar flexion. With the foot free, it is the main muscle that brings the foot back to neutral from plantar flexion, together with the toe extensors and fibularis tertius, by shortening (concentric). It runs under the extensor retinacula, which stop its tendons from bowstringing."
      ],
      "fuente": [
-      "Gray tabla 6.9 (PDF 657) y PDF 673",
-      "Neumann PDF 528-530 (pp. 518-520)"
+      "Latarjet p. 864",
+      "Gray tabla 6.9 (p. 631) y p. 647",
+      "Neumann pp. 518-520"
      ]
     },
     {
      "en": "Superior extensor retinaculum of ankle",
      "o": [
-      "Esquemático: placas que no envuelven del todo. Engrosamiento de la fascia profunda de la parte distal de la pierna, justo por encima de la articulación del tobillo (Gray, PDF 673).",
-      "Schematic: plates that do not fully encircle the tendons. Thickening of the deep fascia of the distal leg, just above the ankle joint (Gray, PDF 673)."
+      "Esquemático: placas que no envuelven del todo. Engrosamiento de la fascia profunda de la parte distal de la pierna, justo por encima de la articulación del tobillo (Gray, p. 647).",
+      "Schematic: plates that do not fully encircle the tendons. Thickening of the deep fascia of the distal leg, just above the ankle joint (Gray, p. 647)."
      ],
      "i": [
-      "Bordes anteriores del peroné y de la tibia (Gray, PDF 673).",
-      "Anterior borders of the fibula and tibia (Gray, PDF 673)."
+      "Bordes anteriores del peroné y de la tibia (Gray, p. 647).",
+      "Anterior borders of the fibula and tibia (Gray, p. 647)."
      ],
      "acc": [
-      "Sujeta al tobillo los tendones de los extensores y evita que se arqueen en la extensión del pie y de los dedos (Gray, PDF 673). En el modelo los sujeta por completo a 0° y solo en parte a 50° de flexión plantar.",
-      "Holds the extensor tendons to the ankle and stops them from bowstringing during extension of the foot and toes (Gray, PDF 673). In the model it holds them fully at 0° and only in part at 50° of plantar flexion."
+      "Sujeta al tobillo los tendones de los extensores y evita que se arqueen en la extensión del pie y de los dedos (Gray, p. 647).",
+      "Holds the extensor tendons to the ankle and stops them from bowstringing during extension of the foot and toes (Gray, p. 647)."
      ],
      "fuente": [
-      "Gray PDF 673"
+      "Gray p. 647"
      ]
     },
     {
      "en": "Inferior extensor retinaculum of ankle",
      "o": [
-      "Esquemático: placas que no envuelven del todo. Forma de Y; la base se inserta en la cara lateral de la superficie superior del calcáneo (Gray, PDF 673).",
-      "Schematic: plates that do not fully encircle the tendons. Y-shaped; its base attaches to the lateral side of the superior surface of the calcaneus (Gray, PDF 673)."
+      "Esquemático: placas que no envuelven del todo. Forma de Y; la base se inserta en la cara lateral de la superficie superior del calcáneo (Gray, p. 647).",
+      "Schematic: plates that do not fully encircle the tendons. Y-shaped; its base attaches to the lateral side of the superior surface of the calcaneus (Gray, p. 647)."
      ],
      "i": [
-      "Un brazo cruza en sentido medial sobre el pie y se inserta en el maléolo medial; el otro lo rodea en sentido medial y se inserta en la cara medial de la aponeurosis plantar (Gray, PDF 673).",
-      "One arm crosses medially over the foot to the medial malleolus; the other passes medially around the foot to the medial side of the plantar aponeurosis (Gray, PDF 673)."
+      "Un brazo cruza en sentido medial sobre el pie y se inserta en el maléolo medial; el otro lo rodea en sentido medial y se inserta en la cara medial de la aponeurosis plantar (Gray, p. 647).",
+      "One arm crosses medially over the foot to the medial malleolus; the other passes medially around the foot to the medial side of the plantar aponeurosis (Gray, p. 647)."
      ],
      "acc": [
-      "Sujeta al tobillo los tendones de los extensores y evita que se arqueen (Gray, PDF 673). En el modelo los sujeta por completo a 0° y solo en parte a 50° de flexión plantar.",
-      "Holds the extensor tendons to the ankle and stops them from bowstringing (Gray, PDF 673). In the model it holds them fully at 0° and only in part at 50° of plantar flexion."
+      "Sujeta al tobillo los tendones de los extensores y evita que se arqueen (Gray, p. 647).",
+      "Holds the extensor tendons to the ankle and stops them from bowstringing (Gray, p. 647)."
      ],
      "fuente": [
-      "Gray PDF 673"
+      "Gray p. 647"
      ]
     }
    ],
-   "pendiente": [
-    "Por confirmar (fisioterapeuta): puntillas en el plano 9 con la tibia vertical y tobillo y MTF a 40° (en la realidad la tibia se inclina unos grados; sin cifra en los libros consultados); cifra de dorsiflexión con la rodilla extendida (en el plano 3 las dos fases usan el tope del modelo, −20°); inserciones del tibial anterior; irrigación del plantar.",
-    "To be confirmed (physiotherapist): tiptoe in shot 9 with the tibia vertical and ankle and MTP at 40° (in reality the tibia leans a few degrees; no figure in the books consulted); dorsiflexion figure with the knee straight (in shot 3 both phases use the model limit, −20°); tibialis anterior attachments; blood supply of plantaris."
+   "nota": [
+    "De puntillas, el modelo muestra la tibia vertical; en la realidad se inclina unos grados.",
+    "On tiptoe the model shows the tibia vertical; in reality it leans a few degrees."
    ]
   }
  ]

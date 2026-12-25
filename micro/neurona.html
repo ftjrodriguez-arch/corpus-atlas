@@ -256,9 +256,12 @@ function fit(){const b=bboxOf(VIEW);if(b.isEmpty())return;const c=b.getCenter(ne
   if(cv.clientWidth<=520){const w2=sz.x*.66;const cx=b.min.x+sz.x*fr;bx0=Math.max(b.min.x,cx-w2/2);bx1=bx0+w2;orb.tx=(bx0+bx1)/2;}
   const cs=[];for(const x of [bx0,bx1])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])cs.push(new THREE.Vector3(x,y,z));
   orb.r=Math.max(b.getSize(new THREE.Vector3()).length(),10);
+  /* conducción: los axones ocupan todo el ancho; se deja libre a la izquierda la columna de nombres (150 px) */
+  const lib=VIEW===2&&cv.clientWidth>520?150/cv.clientWidth:0;
   for(let it=0;it<8;it++){cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);cam.updateMatrixWorld();cam.updateProjectionMatrix();
     let mx=0,y0=9,y1=-9;for(const v of cs){const p=v.clone().project(cam);mx=Math.max(mx,Math.abs(p.x));y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
-    const f=Math.max(mx/.94,(y1-y0)/(top-bot)/.97);orb.r*=f;const mid=(y0+y1)/2,fm=(top+bot)/2;orb.ty-=(fm-mid)*orb.r*tg*.9/f;}
+    const f=Math.max(mx/(.94-lib),(y1-y0)/(top-bot)/.97);orb.r*=f;const mid=(y0+y1)/2,fm=(top+bot)/2;orb.ty-=(fm-mid)*orb.r*tg*.9/f;}
+  orb.tx-=lib*orb.r*tg*asp;
   dirty=true;lbDirty=true;}
 const P=new Map();let pd=0,moved=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY,e.button]);moved=0;});
@@ -291,7 +294,7 @@ function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.inn
       best={sx,sy,key:q.k,piece:q.p};}
     if(best)items.push(best);}
   /* colocación: dos columnas pegadas a los bordes del escenario (izquierda y derecha según el lado del vértice), separadas ≥ 22 px, con línea guía al vértice */
-  const mid=W/2,Lf=items.filter(a=>a.sx<mid).sort((a,b)=>a.sy-b.sy),Rt=items.filter(a=>a.sx>=mid).sort((a,b)=>a.sy-b.sy);
+  const mid=VIEW===2&&W>520?W:W/2,Lf=items.filter(a=>a.sx<mid).sort((a,b)=>a.sy-b.sy),Rt=items.filter(a=>a.sx>=mid).sort((a,b)=>a.sy-b.sy);
   const lo=topM,hi=H-botM-4,paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,Math.max(Lf.length,Rt.length))));
   const place=(arr,left)=>{let last=lo-paso;for(const a of arr){a.ly=Math.max(a.sy,last+paso);last=a.ly;}
     for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-paso;if(arr[i].ly>lim)arr[i].ly=lim;}

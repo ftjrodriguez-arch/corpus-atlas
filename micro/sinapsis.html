@@ -304,15 +304,16 @@ function layoutLabels(){lbDirty=false;LB.forEach(l=>l.el.remove());LB=[];svg.inn
       if(h.length&&h[0].distance<d-.35&&h[0].object!==m)continue;if(h.length&&h[0].object===m&&h[0].distance<d-.35)continue;
       best={sx,sy,key:q.k,piece:pn};}
     if(best)items.push(best);}
-  const nm=k=>L().fi[VK[VIEW]][k][0],mid=W/2,lo=topM,hi=H-botM-4,$l=$('lbs');
+  const nm=k=>L().fi[VK[VIEW]][k][0],mid=W/2,lo=topM+10,hi=H-botM-4,$l=$('lbs');
   for(const a of items){const el=document.createElement('div');el.className='lb'+(selK===a.key?' sel':'');el.textContent=nm(a.key);el.dataset.k=a.key;el.style.visibility='hidden';$l.appendChild(el);a.el=el;a.w=el.offsetWidth;a.left=a.sx<mid;}
   const paso=Math.min(24,Math.max(18,(hi-lo)/Math.max(1,items.length/2+1)));
-  const placeSide=left=>{const arr=items.filter(a=>a.left===left).sort((a,b)=>a.sy-b.sy);let last=lo-paso;for(const a of arr){a.ly=Math.max(a.sy,last+paso);last=a.ly;}
-    for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-paso;if(arr[i].ly>lim)arr[i].ly=lim;}};
+  const placeSide=left=>{const arr=items.filter(a=>a.left===left).sort((a,b)=>a.sy-b.sy),pl=Math.min(paso,Math.max(18,(hi-lo)/Math.max(1,arr.length-1)));/* según los nombres de ese lado: si no caben, subían por encima de las pestañas */let last=lo-pl;for(const a of arr){a.ly=Math.max(a.sy,last+pl);last=a.ly;}
+    for(let i=arr.length-1;i>=0;i--){const lim=i===arr.length-1?hi:arr[i+1].ly-pl;if(arr[i].ly>lim)arr[i].ly=lim;}};
   const ex=a=>a.left?6+a.w:W-6-a.w;
   const sg=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
   const cruza=(a,b)=>{if(a.left!==b.left)return 0;const A1=[a.sx,a.sy],A2=[ex(a),a.ly],B1=[b.sx,b.sy],B2=[ex(b),b.ly];return sg(A1,A2,B1)*sg(A1,A2,B2)<0&&sg(B1,B2,A1)*sg(B1,B2,A2)<0?1:0;};
-  const total=()=>{let n=0;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)n+=cruza(items[i],items[j]);return n;};
+  const cabe=Math.floor((hi-lo)/18)+1,sobra=l=>Math.max(0,items.filter(a=>a.left===l).length-cabe);/* los que no caben en un lado pasan al otro */
+  const total=()=>{let n=sobra(true)+sobra(false);for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)n+=cruza(items[i],items[j]);return n;};
   /* se prueba a intercambiar huecos de dos rótulos del mismo lado hasta que sus líneas no se crucen */
   const swapOpt=()=>{let tot=total();for(let it=0;it<20&&tot>0;it++){let imp=false;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){if(items[i].left!==items[j].left)continue;const a=items[i],b=items[j],t=a.ly;a.ly=b.ly;b.ly=t;const n=total();if(n<tot){tot=n;imp=true;}else{b.ly=a.ly;a.ly=t;}}if(!imp)break;}return tot;};
   const evalCfg=()=>{placeSide(true);placeSide(false);return swapOpt();};
