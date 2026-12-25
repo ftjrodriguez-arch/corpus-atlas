@@ -1291,12 +1291,12 @@
     "en": "The thigh bone."
    },
    "funcion": {
-    "es": "Sobre sus cóndilos se deslizan la rótula y la tibia.",
-    "en": "The patella and tibia glide on its condyles."
+    "es": "La tibia se desliza sobre sus cóndilos, y la rótula, por el surco que queda entre ellos por delante.",
+    "en": "The tibia glides on its condyles, and the patella in the groove between them at the front."
    },
    "cita": {
-    "es": "Gray, Anatomía para estudiantes, pág. PDF 615-618",
-    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 615-618"
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 610 y 615-618",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 610 and 615-618"
    },
    "rev": 1
   },
@@ -1472,8 +1472,8 @@
    "en": "Thoracic cord",
    "la": "Medulla spinalis",
    "que": {
-    "es": "Tramo de T1 a T11.",
-    "en": "Stretch from T1 to T11."
+    "es": "Tramo de T1 a T12.",
+    "en": "Stretch from T1 to T12."
    },
    "funcion": {
     "es": "Por ella suben el dolor y el tacto y baja la orden motora.",
@@ -1490,8 +1490,8 @@
    "en": "Lumbar and sacral cord",
    "la": "Medulla spinalis",
    "que": {
-    "es": "Tramo de T12 hasta el cono.",
-    "en": "Stretch from T12 to the conus."
+    "es": "Tramo de L1 hasta el cono.",
+    "en": "Stretch from L1 to the conus."
    },
    "funcion": {
     "es": "Por ella suben el dolor y el tacto y baja la orden motora.",

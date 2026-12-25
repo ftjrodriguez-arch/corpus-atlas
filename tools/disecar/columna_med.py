@@ -290,7 +290,7 @@ def vi(A,B,T,D):
         G=nd.binary_closing(G,iterations=cierre);G=nd.binary_fill_holes(G);d=np.where(G,-nd.distance_transform_edt(G)+.5,nd.distance_transform_edt(~G)-.5)*h;return malla(nd.gaussian_filter(d.astype(np.float32),.9),lo,h,obj,it,.05)
     ce=[f'n{i}' for i in list(range(3310,3370))+list(range(2904,2964)) if f'n{i}|P' in B];cb=[f'n{i}' for i in list(range(3290,3310))+list(range(3371,3385)) if f'n{i}|P' in B]
     T['vi_en']=masa(ce,h,30000);T['vi_cb']=masa(cb,h,9000);T['vi_bu']=masa(['n3418','n3038'],.0007,2600);T['vi_pu']=masa(['n3034','n3035'],.0008,2600);T['vi_mi']=masa(['n3022','n3025'],.0007,2200);T['vi_ta']=masa(['n2995'],.0008,1500)
-    f=np.arange(40)/40*2*np.pi;yl=SG['L3']['yc'];tr=dict(L=(SG['T12']['y0'],YC),T=(SG['T1']['y1'],SG['T12']['y0']),C=(1.5395,SG['T1']['y1']))
+    f=np.arange(40)/40*2*np.pi;yl=SG['L3']['yc'];tr=dict(L=(SG['L1']['y0'],YC),T=(SG['T1']['y0'],SG['T12']['y1']),C=(1.5395,SG['T1']['y0']))  # C1-C8, T1-T12 y L1-cono
     for k,(a,b) in tr.items(): y=np.linspace(a,b,max(20,int((a-b)/.003)));ra,rb=radio(y);T['vi_m'+k]=cierra(np.stack([ra[:,None]*np.cos(f),np.repeat(y[:,None],40,1),cz(y)[:,None]+rb[:,None]*np.sin(f)],-1))
     def baja(xt,zt,y): ra,rb=radio(y);return np.stack([xt/12.26*ra,y,cz(y)+(zt-Z0)/8.4*rb],-1)
     ys=np.linspace(yl+.012,1.533,26);rec=lambda i,n:np.array([r for r in vj[i]['ramas'] if r['nombre']==n][0]['puntos'])*mm;p1=lambda x,z,y=yl:baja(np.array([x]),z,np.array([y]))[0]
