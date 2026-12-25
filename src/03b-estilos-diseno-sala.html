@@ -263,7 +263,9 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
   & .da-esc #panel{display:none!important}
   /* explicación de una articulación: título bajo la barra y subtítulo en la zona que deja libre el panel */
   & #exOv .extop{top:72px;background:none}& #exOv :is(.exsub,.extop){left:0}& body:has(#exOv) :is(#toast,#daAv){bottom:150px!important}
-  @media (min-width:880px){& .da-pan #exOv :is(.exsub,.extop){left:440px}}
+  @media (min-width:880px){& .da-pan #exOv :is(.exsub,.extop){left:440px}& #exOv .exmd{display:none}& #exOv .exlab em{max-width:22vw}}
+  & #exOv .exmd{justify-content:center;gap:10px;margin-top:8px}& #exOv .exmd button{pointer-events:auto;min-width:64px;min-height:44px;font-size:18px;background:rgba(241,239,233,.14);color:#f1efe9;border:0;border-radius:4px}& #exOv .exmd button:disabled{opacity:.35}
+  @media (max-width:879px){& #exOv .exmd{display:flex}& #exOv .exlab em{max-width:34vw;font-size:12px}}
   @media (max-width:879px){& #exOv .extop{top:0;padding:62px 14px 16px;align-items:flex-start;gap:12px;background:linear-gradient(#000d 72%,#0000)}& #exOv .extop b{font-size:14px}& #exOv .extop span{white-space:nowrap}& #exOv .exsub{bottom:var(--sheet,62px);padding:18px 14px 6px}& #exOv .exsub p{font-size:14.5px}& #exOv .exsub small{font-size:12px}& body:has(#exOv) :is(#toast,#daAv){bottom:auto!important;top:92px!important}}
   & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel){top:var(--barra)!important;right:0!important;bottom:0!important;border:0!important;border-radius:0!important;background:rgba(var(--f3),.9)!important;color:var(--ink)!important;box-shadow:none!important;backdrop-filter:none!important;padding:8px 24px 24px!important;font-size:14.5px!important;line-height:1.5!important}
   & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) :is(select,button:not(.mx):not(.wmn)){border:0!important;border-radius:4px!important;background:rgba(var(--t3),.1)!important;color:var(--ink)!important;min-height:36px;padding:6px 11px!important;font:500 14px/1.2 var(--f-ui)!important}

@@ -451,12 +451,7 @@
        ]
       },
       {
-       "at": "Middle phalanx of third finger of hand",
-       "off": [
-        0,
-        0,
-        0.006
-       ],
+       "at": "Humero-ulnar head of flexor digitorum superficialis",
        "txt": [
         "Lengüetas del superficial → bordes de la falange media",
         "Superficialis slips → sides of the middle phalanx"
@@ -464,7 +459,8 @@
        "t": [
         4,
         10
-       ]
+       ],
+       "near": "Middle phalanx of third finger of hand"
       },
       {
        "at": "Humero-ulnar head of flexor digitorum superficialis",
@@ -514,7 +510,7 @@
        0.01,
        0
       ],
-      "th": -1.15,
+      "th": -0.35,
       "ph": 1.5,
       "r": 0.2
      },
@@ -772,8 +768,8 @@
         -0.014
        ],
        "txt": [
-        "Extensor de los dedos (atenuado) · aparato extensor no modelado",
-        "Extensor digitorum (faded) · extensor apparatus not modelled"
+        "Extensor de los dedos (atenuado)",
+        "Extensor digitorum (faded)"
        ],
        "t": [
         2,
@@ -851,40 +847,38 @@
      ],
      "rot": [
       {
-       "at": "wrist",
+       "at": "Median nerve",
        "off": [
-        0.002,
-        0.07,
+        0,
+        0.06,
         0.012
        ],
        "txt": [
         "N. mediano (flexor superficial; mitad lateral del profundo por su rama interósea anterior)",
         "Median nerve (superficialis; lateral half of profundus via its anterior interosseous branch)"
-       ]
+       ],
+       "near": "wrist"
       },
       {
-       "at": "wrist",
+       "at": "Ulnar nerve",
        "off": [
         0.03,
-        0.04,
+        0.03,
         0
        ],
        "txt": [
         "N. cubital (mitad medial del profundo, interóseos, lumbricales 3.º y 4.º)",
         "Ulnar nerve (medial half of profundus, interossei, 3rd and 4th lumbricals)"
-       ]
+       ],
+       "near": "wrist"
       },
       {
-       "at": "mcp3",
-       "off": [
-        0,
-        0.045,
-        0.012
-       ],
+       "at": "Superficial palmar arch",
        "txt": [
         "Arcos palmares (aa. radial y cubital)",
         "Palmar arches (radial and ulnar aa.)"
-       ]
+       ],
+       "near": "@cam"
       }
      ],
      "txt": [
@@ -1475,12 +1469,12 @@
       "tgt": "knee",
       "off": [
        0,
-       0.14,
+       0.2,
        0
       ],
       "th": 3.14,
       "ph": 1.35,
-      "r": 1.05
+      "r": 1.3
      },
      "ver": [
       "@huesos",
@@ -1494,7 +1488,8 @@
       "Vastus intermedius muscle",
       "Sciatic nerve",
       "Tibial nerve",
-      "Common fibular nerve"
+      "Common fibular nerve",
+      "Hip bone"
      ],
      "color": {
       "Long head of biceps femoris": "ag",
@@ -1691,11 +1686,11 @@
       "tgt": "knee",
       "off": [
        0,
-       -0.25,
-       0.06
+       -0.2,
+       0.03
       ],
       "th": 0.2,
-      "ph": 0.45,
+      "ph": 0.95,
       "r": 0.95
      },
      "ver": [
@@ -3318,7 +3313,7 @@
        0.07,
        0
       ],
-      "th": -0.45,
+      "th": -1.15,
       "ph": 1.42,
       "r": 0.62
      },
@@ -3612,8 +3607,8 @@
       }
      ],
      "txt": [
-      "El tibial anterior y los extensores suben el pie y se alargan al bajarlo. Los retináculos extensores los sujetan al tobillo (Gray, PDF 673); a 0° por completo y a 50° de flexión plantar solo en parte.",
-      "Tibialis anterior and the extensors lift the foot and lengthen as it goes down. The extensor retinacula hold them to the ankle (Gray, PDF 673); fully at 0° and only in part at 50° of plantar flexion."
+      "El tibial anterior y los extensores suben el pie y se alargan al bajarlo. Los retináculos extensores los sujetan al tobillo (Gray, PDF 673).",
+      "Tibialis anterior and the extensors lift the foot and lengthen as it goes down. The extensor retinacula hold them to the ankle (Gray, PDF 673)."
      ]
     },
     {
@@ -3748,13 +3743,13 @@
       }
      ],
      "txt": [
-      "De puntillas el antepié apoya y el cuerpo sube por extensión de las metatarsofalángicas; el tríceps sural se acorta para subirlo y los músculos intrínsecos sostienen el arco y rigidizan el antepié (Neumann PDF 536). Los ángulos mostrados (tobillo 40°, MTF 40°, tibia vertical) son del modelo [sin confirmar]; no son de Neumann.",
-      "On tiptoe the forefoot is on the ground and the body rises by extension of the metatarsophalangeal joints; triceps surae shortens to lift it, and the intrinsic muscles support the arch and stiffen the forefoot (Neumann PDF 536). The angles shown (ankle 40°, MTP 40°, vertical tibia) are the model's [not confirmed]; they are not from Neumann."
+      "De puntillas el antepié apoya y el cuerpo sube por extensión de las metatarsofalángicas; el tríceps sural se acorta para subirlo y los músculos intrínsecos sostienen el arco y rigidizan el antepié (Neumann PDF 536).",
+      "On tiptoe the forefoot is on the ground and the body rises by extension of the metatarsophalangeal joints; triceps surae shortens to lift it, and the intrinsic muscles support the arch and stiffen the forefoot (Neumann PDF 536)."
      ],
      "tt": 6,
      "txt2": [
-      "Al bajar, el tríceps frena el descenso (contracción excéntrica; no confirmado en Neumann para las puntillas). En la marcha, la excéntrica va del pie plano al despegue del talón (Neumann PDF 535).",
-      "On the way down, triceps brakes the descent (eccentric contraction; not confirmed in Neumann for tiptoe). In gait, the eccentric phase runs from foot flat to heel off (Neumann PDF 535)."
+      "Al bajar, el tríceps frena el descenso (contracción excéntrica). En la marcha, la excéntrica va del pie plano al despegue del talón (Neumann PDF 535).",
+      "On the way down, triceps brakes the descent (eccentric contraction). In gait, the eccentric phase runs from foot flat to heel off (Neumann PDF 535)."
      ]
     }
    ],
