@@ -255,12 +255,12 @@ def re_(A,B,T,D):
     q=ruta([L(18,-49.7,-.9),L(20.3,-48.7,-.9),L(23,-47.4,-.9)],19);T['re_ga']=tubo(q,.0175*np.sqrt(np.clip(1-np.linspace(-1,1,19)**2*.9,.08,1)),18)
     ner=[L(22.6,-47.6,-.9),L(25.5,-45.8,-.9),L(28.2,-41.5,-.9),V(.150,.640,.015),V(.130,.575,-.07),V(.124,.522,-.150)];T['re_ne']=tb(ner,np.linspace(.0095,.0065,70),70,14)
     # neurona Ia: del huso, por el nervio y la raíz posterior, al asta anterior. Va por delante (hacia quien mira) para que se siga entera
-    f=V(.013,0,0);hu=V(.128,.532,-.215);mo=L(6.9,-41.6,1.1);ia=[hu,hu+V(.012,.02,.05),ner[4]+f*.9,ner[3]+f*.95,ner[2]+f*1.05,ner[1]+f*1.1,g+f*1.65,L(16.4,-50.3,.75),L(12.5,-52,.75),L(8.4,zp+.3,.75),L(6.6,-51.2,1.),L(5.6,-47.5,1.1),L(6.1,-44.2,1.1),mo+V(0,.012,-.002)]
+    f=V(.013,0,0);hu=V(.128,.532,-.215);mo=L(7.8,-41.3,1.1);ia=[hu,hu+V(.012,.02,.05),ner[4]+f*.9,ner[3]+f*.95,ner[2]+f*1.05,ner[1]+f*1.1,g+f*1.65,L(16.4,-50.3,.75),L(12.5,-52,.75),L(8.4,zp+.3,.75),L(7.2,-51.2,1.),L(6.7,-47.7,1.1),L(7.5,-44.4,1.1),mo+V(0,.009,-.001)]
     T['re_ia']=junto([tb(ia,.0021,150,10),soma(g+f*1.75,.0085)]);D_ia=ruta(ia,90)
-    al=[mo,L(7.7,-39.8,1.1),L(9.2,-39.8,.9),L(12,-41.2,.75),L(16.5,-43.3,.75),L(21,-44.6,.75),ner[1]+f*1.05+V(0,-.006,-.004),ner[2]+f*1.05+V(0,-.004,-.006),ner[3]+f*.95+V(0,-.002,-.007),ner[4]+f*.9+V(0,-.006,-.002),V(.134,.522,-.128)];pl=[tb([al[-1],al[-1]+V(-.004,-.010,s),al[-1]+V(-.010,-.017,s*1.7)],.0014,10,8) for s in(-.02,0,.02)]
-    T['re_al']=junto([tb(al,.0025,140,10),soma(mo,.0135,7,3)]+pl);D_al=ruta(al,90)
-    # interneurona que frena a la motoneurona de los flexores
-    i0=L(3.6,-46.6,1.1);m2=L(4.4,-41.2,1.1);T['re_in']=junto([soma(i0,.0068,5,5),tb([L(5.7,-47.7,1.1),(L(5.7,-47.7,1.1)+i0)/2+V(0,.004,0),i0],.0013,12),tb([i0,L(3.2,-44,1.1),m2+V(0,.012,0)],.0016,20)]);T['re_m2']=soma(m2,.0112,6,9);D_in=ruta([L(5.7,-47.7,1.1),i0,L(3.2,-44,1.1),m2+V(0,.010,0)],40)
+    al=[mo,L(8.5,-40.1,1.1),L(9.8,-40.2,.9),L(12,-41.2,.75),L(16.5,-43.3,.75),L(21,-44.6,.75),ner[1]+f*1.05+V(0,-.006,-.004),ner[2]+f*1.05+V(0,-.004,-.006),ner[3]+f*.95+V(0,-.002,-.007),ner[4]+f*.9+V(0,-.006,-.002),V(.134,.522,-.128)];pl=[tb([al[-1],al[-1]+V(-.004,-.010,s),al[-1]+V(-.010,-.017,s*1.7)],.0014,10,8) for s in(-.02,0,.02)]
+    T['re_al']=junto([tb(al,.0025,140,10),soma(mo,.0095,7,3)]+pl);D_al=ruta(al,90)
+    # interneurona que frena a la motoneurona de los flexores; los cuerpos de las dos motoneuronas, dentro del asta anterior
+    i0=L(3.6,-46.6,1.1);m2=L(5.5,-43.4,1.1);T['re_in']=junto([soma(i0,.0068,5,5),tb([L(6.7,-47.7,1.1),(L(6.7,-47.7,1.1)+i0)/2+V(0,.004,0),i0],.0013,12),tb([i0,L(3.9,-44.9,1.1),m2+V(0,.003,-.007)],.0016,20)]);T['re_m2']=soma(m2,.0082,6,9);D_in=ruta([L(6.7,-47.7,1.1),i0,L(3.9,-44.9,1.1),m2+V(0,.003,-.007)],40)
     # huso muscular, muy aumentado: cápsula y espiral de la fibra Ia
     ax=V(0,.05,-1);ax/=np.linalg.norm(ax);t=np.linspace(-1,1,41);T['re_hc']=tubo(hu+ax*t[:,None]*.034,.0088*np.sqrt(np.clip(1-t**2,.03,1)),16);T['re_hf']=junto([tubo(hu+ax*t[:,None]*.043+V(.0028*np.cos(a),.0028*np.sin(a),0)*(1-.5*t[:,None]**2),.0011,8) for a in np.arange(4)*np.pi/2]);w=np.linspace(0,1,110);T['re_he']=tubo(hu+ax*((w-.5)*.030)[:,None]+np.stack([.0056*np.cos(w*10*np.pi),.0056*np.sin(w*10*np.pi),0*w],-1),.0009,7)
     # pierna: mallas del atlas, alisadas; en columna_med.js se doblan por la rodilla
