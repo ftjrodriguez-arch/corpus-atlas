@@ -65,7 +65,7 @@
 "es": "En el tabique queda la fosa oval, resto del foramen oval fetal.",
 "en": "The fossa ovalis on its septum is the remnant of the fetal foramen ovale."
 },
-"cita": "Gray para estudiantes, p. 191-192 (PDF 217-218)",
+"cita": {"es":"Gray para estudiantes, p. 191-192 (PDF 217-218)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 191-192 (PDF 217-218)"},
 "rev": 0
 },
 {
@@ -90,8 +90,8 @@
 "es": "La comunicación interventricular sobrecarga este ventrículo y puede causar hipertensión pulmonar.",
 "en": "A ventricular septal defect overloads this ventricle and may cause pulmonary hypertension."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218)",
-"rev": 0
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218)"},
+"rev": 1
 },
 {
 "id": "n2077",
@@ -115,7 +115,7 @@
 "es": "En la valvulopatía mitral se dilata y se hipertrofia.",
 "en": "In mitral valve disease it dilates and hypertrophies."
 },
-"cita": "Gray para estudiantes, p. 193-194 (PDF 219-220)",
+"cita": {"es":"Gray para estudiantes, p. 193-194 (PDF 219-220)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 193-194 (PDF 219-220)"},
 "rev": 0
 },
 {
@@ -140,7 +140,7 @@
 "es": "La valvulopatía mitral o aórtica altera sus paredes y puede acabar en insuficiencia cardíaca.",
 "en": "Mitral or aortic valve disease alters its walls and may lead to heart failure."
 },
-"cita": "Gray para estudiantes, p. 190 (PDF 216); Gray para estudiantes, p. 194 (PDF 220)",
+"cita": {"es":"Gray para estudiantes, p. 190 (PDF 216); Gray para estudiantes, p. 194 (PDF 220)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 190 (PDF 216); Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220)"},
 "rev": 0
 },
 {
@@ -165,7 +165,7 @@
 "es": "Son puntos de referencia en la vista externa del corazón.",
 "en": "They are landmarks on the external view of the heart."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218)"},
 "rev": 0,
 "falta": 1
 },
@@ -191,7 +191,7 @@
 "es": "Es la referencia anatómica para localizar el marcapasos natural.",
 "en": "It is the anatomical landmark for locating the natural pacemaker."
 },
-"cita": "Gray para estudiantes, p. 191-192 (PDF 217-218)",
+"cita": {"es":"Gray para estudiantes, p. 191-192 (PDF 217-218)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 191-192 (PDF 217-218)"},
 "rev": 0,
 "falta": 1
 },
@@ -217,7 +217,7 @@
 "es": "En algunos adultos no se sella por completo y deja pasar una sonda entre las aurículas.",
 "en": "In some adults it is not fully sealed and a probe can pass between the atria."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 194 (PDF 220)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 194 (PDF 220)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218); Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220)"},
 "rev": 0,
 "falta": 1
 },
@@ -243,7 +243,7 @@
 "es": "La comunicación interauricular produce un cortocircuito de izquierda a derecha.",
 "en": "An atrial septal defect produces a left-to-right shunt."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 203 (PDF 229)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 203 (PDF 229)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218); Gray’s Anatomy for Students (Spanish ed.), p. 203 (PDF 229)"},
 "rev": 0,
 "falta": 1
 },
@@ -269,8 +269,8 @@
 "es": "La comunicación interventricular es la cardiopatía congénita más frecuente y suele estar en la parte membranosa.",
 "en": "Ventricular septal defect is the commonest congenital heart disease and usually involves the membranous part."
 },
-"cita": "Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 203 (PDF 229)",
-"rev": 0,
+"cita": {"es":"Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 203 (PDF 229)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220); Gray’s Anatomy for Students (Spanish ed.), p. 203 (PDF 229)"},
+"rev": 1,
 "falta": 1
 },
 {
@@ -295,7 +295,7 @@
 "es": "Ayuda a reconocer el ventrículo derecho.",
 "en": "It helps to identify the right ventricle."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 206 (PDF 232)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 206 (PDF 232)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218); Gray’s Anatomy for Students (Spanish ed.), p. 206 (PDF 232)"},
 "rev": 0
 },
 {
@@ -320,7 +320,7 @@
 "es": "Distinguen el interior rugoso de la entrada del tracto de salida liso.",
 "en": "They distinguish the rough inflow from the smooth outflow tract."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 194 (PDF 220)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 194 (PDF 220)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218); Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220)"},
 "rev": 0,
 "falta": 1
 },
@@ -346,7 +346,7 @@
 "es": "Explica que el impulso tenga una única vía normal de aurículas a ventrículos.",
 "en": "It explains why the impulse has a single normal route from atria to ventricles."
 },
-"cita": "Gray para estudiantes, p. 197-198 (PDF 223-224)",
+"cita": {"es":"Gray para estudiantes, p. 197-198 (PDF 223-224)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 197-198 (PDF 223-224)"},
 "rev": 0,
 "falta": 1
 },
@@ -372,7 +372,7 @@
 "es": "Puede tener estenosis, insuficiencia o ambas, con congestión pulmonar.",
 "en": "It may be stenotic, regurgitant or both, with pulmonary congestion."
 },
-"cita": "Gray para estudiantes, p. 194 (PDF 220)",
+"cita": {"es":"Gray para estudiantes, p. 194 (PDF 220)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220)"},
 "rev": 0
 },
 {
@@ -397,7 +397,7 @@
 "es": "Si falla su sujeción puede prolapsar hacia la aurícula.",
 "en": "If its support fails it may prolapse into the atrium."
 },
-"cita": "Gray para estudiantes, p. 194 (PDF 220)",
+"cita": {"es":"Gray para estudiantes, p. 194 (PDF 220)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220)"},
 "rev": 0,
 "falta": 1
 },
@@ -423,7 +423,7 @@
 "es": "La infección es causa habitual de sus lesiones.",
 "en": "Infection is a usual cause of its damage."
 },
-"cita": "Gray para estudiantes, p. 192-193 (PDF 218-219)",
+"cita": {"es":"Gray para estudiantes, p. 192-193 (PDF 218-219)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192-193 (PDF 218-219)"},
 "rev": 0
 },
 {
@@ -448,7 +448,7 @@
 "es": "Su estenosis o insuficiencia puede causar insuficiencia cardíaca importante.",
 "en": "Stenosis or regurgitation can cause serious heart failure."
 },
-"cita": "Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 196 (PDF 222)",
+"cita": {"es":"Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 196 (PDF 222)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220); Gray’s Anatomy for Students (Spanish ed.), p. 196 (PDF 222)"},
 "rev": 0
 },
 {
@@ -473,7 +473,7 @@
 "es": "Sirve para identificar el origen de la coronaria derecha.",
 "en": "It identifies the origin of the right coronary artery."
 },
-"cita": "Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 196 (PDF 222)",
+"cita": {"es":"Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 196 (PDF 222)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220); Gray’s Anatomy for Students (Spanish ed.), p. 196 (PDF 222)"},
 "rev": 0
 },
 {
@@ -498,7 +498,7 @@
 "es": "Sus lesiones suelen deberse a infección.",
 "en": "Its lesions are usually due to infection."
 },
-"cita": "Gray para estudiantes, p. 193 (PDF 219)",
+"cita": {"es":"Gray para estudiantes, p. 193 (PDF 219)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 193 (PDF 219)"},
 "rev": 0
 },
 {
@@ -523,7 +523,7 @@
 "es": "Su nombre refleja la posición fetal, antes de la rotación de los tractos de salida.",
 "en": "Its name reflects the fetal position, before rotation of the outflow tracts."
 },
-"cita": "Gray para estudiantes, p. 193 (PDF 219)",
+"cita": {"es":"Gray para estudiantes, p. 193 (PDF 219)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 193 (PDF 219)"},
 "rev": 0
 },
 {
@@ -548,7 +548,7 @@
 "es": "Si se necrosa tras un infarto, la válvula puede prolapsar.",
 "en": "If it necroses after infarction, the valve may prolapse."
 },
-"cita": "Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 203 (PDF 229)",
+"cita": {"es":"Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 203 (PDF 229)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220); Gray’s Anatomy for Students (Spanish ed.), p. 203 (PDF 229)"},
 "rev": 0
 },
 {
@@ -573,7 +573,7 @@
 "es": "Su necrosis puede causar insuficiencia mitral por prolapso.",
 "en": "Its necrosis can cause mitral regurgitation by prolapse."
 },
-"cita": "Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 203 (PDF 229)",
+"cita": {"es":"Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 203 (PDF 229)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220); Gray’s Anatomy for Students (Spanish ed.), p. 203 (PDF 229)"},
 "rev": 0
 },
 {
@@ -598,7 +598,7 @@
 "es": "Recibe temprano el impulso por la rama derecha.",
 "en": "It receives the impulse early through the right branch."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218)"},
 "rev": 0
 },
 {
@@ -623,7 +623,7 @@
 "es": "Su daño puede favorecer el prolapso valvular.",
 "en": "Damage to it may favour valve prolapse."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218)"},
 "rev": 0
 },
 {
@@ -648,7 +648,7 @@
 "es": "Su ausencia es una variante normal.",
 "en": "Its absence is a normal variant."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218)"},
 "rev": 0
 },
 {
@@ -676,7 +676,7 @@
 "es": "Si fallan, la válvula deja de cerrar bien.",
 "en": "If they fail, the valve no longer closes properly."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 194 (PDF 220)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 194 (PDF 220)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218); Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220)"},
 "rev": 0
 },
 {
@@ -704,7 +704,7 @@
 "es": "Su rotura produce insuficiencia mitral.",
 "en": "Their rupture produces mitral regurgitation."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 194 (PDF 220)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 194 (PDF 220)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218); Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220)"},
 "rev": 1
 },
 {
@@ -733,7 +733,7 @@
 "es": "Su fallo permite el reflujo a la aurícula derecha.",
 "en": "Their failure allows regurgitation into the right atrium."
 },
-"cita": "Gray para estudiantes, p. 192-193 (PDF 218-219)",
+"cita": {"es":"Gray para estudiantes, p. 192-193 (PDF 218-219)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192-193 (PDF 218-219)"},
 "rev": 0
 },
 {
@@ -758,7 +758,7 @@
 "es": "Si se altera su riego pueden aparecer arritmias.",
 "en": "Impaired blood supply can produce arrhythmias."
 },
-"cita": "Gray para estudiantes, p. 206 (PDF 232)",
+"cita": {"es":"Gray para estudiantes, p. 206 (PDF 232)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 206 (PDF 232)"},
 "rev": 0
 },
 {
@@ -783,7 +783,7 @@
 "es": "La isquemia puede bloquear el paso de aurículas a ventrículos.",
 "en": "Ischaemia may block conduction from atria to ventricles."
 },
-"cita": "Gray para estudiantes, p. 206 (PDF 232); Gray para estudiantes, p. 198 (PDF 224)",
+"cita": {"es":"Gray para estudiantes, p. 206 (PDF 232); Gray para estudiantes, p. 198 (PDF 224)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 206 (PDF 232); Gray’s Anatomy for Students (Spanish ed.), p. 198 (PDF 224)"},
 "rev": 0
 },
 {
@@ -811,7 +811,7 @@
 "es": "Gray (p. 198) atribuye su riego sobre todo a la coronaria izquierda; en la mayoría de corazones también lo irriga la arteria del nodo AV, rama de la derecha.",
 "en": "Gray (p. 198) attributes most of its supply to the left coronary; in most hearts the AV-nodal artery, from the right, also supplies it."
 },
-"cita": "Gray para estudiantes, p. 197-198 (PDF 223-224); Gray para estudiantes, p. 206 (PDF 232)",
+"cita": {"es":"Gray para estudiantes, p. 197-198 (PDF 223-224); Gray para estudiantes, p. 206 (PDF 232)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 197-198 (PDF 223-224); Gray’s Anatomy for Students (Spanish ed.), p. 206 (PDF 232)"},
 "rev": 1
 },
 {
@@ -839,7 +839,7 @@
 "es": "Su interrupción retrasa la activación del ventrículo derecho.",
 "en": "Its interruption delays right ventricular activation."
 },
-"cita": "Gray para estudiantes, p. 206 (PDF 232)",
+"cita": {"es":"Gray para estudiantes, p. 206 (PDF 232)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 206 (PDF 232)"},
 "rev": 1
 },
 {
@@ -869,7 +869,7 @@
 "es": "La división en tres fascículos del modelo es esquemática y está pendiente de revisión.",
 "en": "The three-fascicle split shown in the model is schematic and awaits review."
 },
-"cita": "Gray para estudiantes, p. 206 (PDF 232)",
+"cita": {"es":"Gray para estudiantes, p. 206 (PDF 232)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 206 (PDF 232)"},
 "rev": 1
 },
 {
@@ -899,7 +899,7 @@
 "es": "Aquí hay muchos más contactos entre conducción y músculo que en los fascículos, que van aislados.",
 "en": "Far more conduction–muscle contacts occur here than along the insulated bundles."
 },
-"cita": "Gray para estudiantes, p. 206 (PDF 232)",
+"cita": {"es":"Gray para estudiantes, p. 206 (PDF 232)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 206 (PDF 232)"},
 "rev": 0
 },
 {
@@ -924,7 +924,7 @@
 "es": "Clínicamente se llama tronco principal izquierdo.",
 "en": "Clinically it is called the left main stem."
 },
-"cita": "Gray para estudiantes, p. 198 (PDF 224)",
+"cita": {"es":"Gray para estudiantes, p. 198 (PDF 224)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 198 (PDF 224)"},
 "rev": 0
 },
 {
@@ -949,7 +949,7 @@
 "es": "Su oclusión por aterosclerosis causa infarto de miocardio.",
 "en": "Its atherosclerotic occlusion causes myocardial infarction."
 },
-"cita": "Gray para estudiantes, p. 198 (PDF 224); Gray para estudiantes, p. 201 (PDF 227)",
+"cita": {"es":"Gray para estudiantes, p. 198 (PDF 224); Gray para estudiantes, p. 201 (PDF 227)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 198 (PDF 224); Gray’s Anatomy for Students (Spanish ed.), p. 201 (PDF 227)"},
 "rev": 0
 },
 {
@@ -974,7 +974,7 @@
 "es": "En corazones de dominancia izquierda da la interventricular posterior.",
 "en": "In left-dominant hearts it gives the posterior interventricular artery."
 },
-"cita": "Gray para estudiantes, p. 198 (PDF 224); Gray para estudiantes, p. 201 (PDF 227)",
+"cita": {"es":"Gray para estudiantes, p. 198 (PDF 224); Gray para estudiantes, p. 201 (PDF 227)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 198 (PDF 224); Gray’s Anatomy for Students (Spanish ed.), p. 201 (PDF 227)"},
 "rev": 0
 },
 {
@@ -999,7 +999,7 @@
 "es": "Su oclusión puede afectar al ritmo al faltar riego a los nódulos.",
 "en": "Its occlusion may affect rhythm by depriving the nodes."
 },
-"cita": "Gray para estudiantes, p. 198 (PDF 224)",
+"cita": {"es":"Gray para estudiantes, p. 198 (PDF 224)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 198 (PDF 224)"},
 "rev": 0
 },
 {
@@ -1024,7 +1024,7 @@
 "es": "Saber de dónde nace es clave para interpretar un infarto inferior.",
 "en": "Knowing its origin is key to interpreting an inferior infarct."
 },
-"cita": "Gray para estudiantes, p. 198 (PDF 224); Gray para estudiantes, p. 201 (PDF 227)",
+"cita": {"es":"Gray para estudiantes, p. 198 (PDF 224); Gray para estudiantes, p. 201 (PDF 227)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 198 (PDF 224); Gray’s Anatomy for Students (Spanish ed.), p. 201 (PDF 227)"},
 "rev": 0,
 "falta": 1
 },
@@ -1050,8 +1050,8 @@
 "es": "Su desembocadura es referencia del nódulo auriculoventricular.",
 "en": "Its opening is a landmark for the atrioventricular node."
 },
-"cita": "Gray para estudiantes, p. 198 (PDF 224); Gray para estudiantes, p. 204 (PDF 230)",
-"rev": 0
+"cita": {"es":"Gray para estudiantes, p. 198 (PDF 224); Gray para estudiantes, p. 204 (PDF 230)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 198 (PDF 224); Gray’s Anatomy for Students (Spanish ed.), p. 204 (PDF 230)"},
+"rev": 1
 },
 {
 "id": "n2128",
@@ -1075,7 +1075,7 @@
 "es": "También se llama vena interventricular anterior.",
 "en": "Also called the anterior interventricular vein."
 },
-"cita": "Gray para estudiantes, p. 204 (PDF 230)",
+"cita": {"es":"Gray para estudiantes, p. 204 (PDF 230)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 204 (PDF 230)"},
 "rev": 0
 },
 {
@@ -1100,7 +1100,7 @@
 "es": "Sirve de referencia del surco interventricular posterior.",
 "en": "It marks the posterior interventricular groove."
 },
-"cita": "Gray para estudiantes, p. 204 (PDF 230)",
+"cita": {"es":"Gray para estudiantes, p. 204 (PDF 230)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 204 (PDF 230)"},
 "rev": 0
 },
 {
@@ -1128,7 +1128,7 @@
 "es": "Su número y disposición varían.",
 "en": "Their number and arrangement vary."
 },
-"cita": "Gray para estudiantes, p. 204 (PDF 230)",
+"cita": {"es":"Gray para estudiantes, p. 204 (PDF 230)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 204 (PDF 230)"},
 "rev": 1
 },
 {
@@ -1153,7 +1153,7 @@
 "es": "Si la marginal derecha no se une a ella, drena directa en la aurícula derecha.",
 "en": "If the right marginal vein does not join it, it drains directly into the right atrium."
 },
-"cita": "Gray para estudiantes, p. 204 (PDF 230)",
+"cita": {"es":"Gray para estudiantes, p. 204 (PDF 230)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 204 (PDF 230)"},
 "rev": 0,
 "falta": 1
 },
@@ -1179,7 +1179,7 @@
 "es": "Su disección puede interrumpir el flujo coronario y cerebral.",
 "en": "Its dissection can cut off coronary and cerebral flow."
 },
-"cita": "Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 198 (PDF 224)",
+"cita": {"es":"Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 198 (PDF 224)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220); Gray’s Anatomy for Students (Spanish ed.), p. 198 (PDF 224)"},
 "rev": 0
 },
 {
@@ -1204,7 +1204,7 @@
 "es": "La coartación suele estar justo después de la subclavia izquierda.",
 "en": "Coarctation is usually just beyond the left subclavian artery."
 },
-"cita": "Gray para estudiantes, p. 216-217 (PDF 242-243)",
+"cita": {"es":"Gray para estudiantes, p. 216-217 (PDF 242-243)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 216-217 (PDF 242-243)"},
 "rev": 0
 },
 {
@@ -1229,7 +1229,7 @@
 "es": "Un frenazo brusco puede lesionarla en sus puntos fijos.",
 "en": "Sudden deceleration can injure it at its fixed points."
 },
-"cita": "Gray para estudiantes, p. 217 (PDF 243)",
+"cita": {"es":"Gray para estudiantes, p. 217 (PDF 243)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 217 (PDF 243)"},
 "rev": 0
 },
 {
@@ -1254,7 +1254,7 @@
 "es": "Puede tener un origen común con la carótida izquierda como variante.",
 "en": "A common origin with the left carotid is a variant."
 },
-"cita": "Gray para estudiantes, p. 216 (PDF 242)",
+"cita": {"es":"Gray para estudiantes, p. 216 (PDF 242)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 216 (PDF 242)"},
 "rev": 0
 },
 {
@@ -1279,7 +1279,7 @@
 "es": "Es una vía principal de riego cerebral.",
 "en": "It is a main route of blood to the brain."
 },
-"cita": "Gray para estudiantes, p. 216 (PDF 242)",
+"cita": {"es":"Gray para estudiantes, p. 216 (PDF 242)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 216 (PDF 242)"},
 "rev": 0
 },
 {
@@ -1304,7 +1304,7 @@
 "es": "Es una vía principal de riego del hemisferio izquierdo.",
 "en": "It is a main supply route to the left hemisphere."
 },
-"cita": "Gray para estudiantes, p. 216 (PDF 242)",
+"cita": {"es":"Gray para estudiantes, p. 216 (PDF 242)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 216 (PDF 242)"},
 "rev": 0
 },
 {
@@ -1329,7 +1329,7 @@
 "es": "Si nace distal en el arco, pasa tras el esófago y puede dificultar la deglución.",
 "en": "If it arises distally it passes behind the oesophagus and may hinder swallowing."
 },
-"cita": "Gray para estudiantes, p. 216-217 (PDF 242-243)",
+"cita": {"es":"Gray para estudiantes, p. 216-217 (PDF 242-243)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 216-217 (PDF 242-243)"},
 "rev": 0
 },
 {
@@ -1354,7 +1354,7 @@
 "es": "La coartación aórtica suele aparecer justo más allá de su origen.",
 "en": "Aortic coarctation usually sits just beyond its origin."
 },
-"cita": "Gray para estudiantes, p. 216 (PDF 242)",
+"cita": {"es":"Gray para estudiantes, p. 216 (PDF 242)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 216 (PDF 242)"},
 "rev": 0
 },
 {
@@ -1379,7 +1379,7 @@
 "es": "Se dilata en la hipertensión pulmonar por comunicación interauricular.",
 "en": "It dilates in pulmonary hypertension from an atrial septal defect."
 },
-"cita": "Gray para estudiantes, p. 193 (PDF 219); Gray para estudiantes, p. 216 (PDF 242)",
+"cita": {"es":"Gray para estudiantes, p. 193 (PDF 219); Gray para estudiantes, p. 216 (PDF 242)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 193 (PDF 219); Gray’s Anatomy for Students (Spanish ed.), p. 216 (PDF 242)"},
 "rev": 0
 },
 {
@@ -1404,7 +1404,7 @@
 "es": "El conducto arterioso persistente la comunica con la aorta.",
 "en": "A patent ductus arteriosus links it to the aorta."
 },
-"cita": "Gray para estudiantes, p. 203 (PDF 229); Gray para estudiantes, p. 216 (PDF 242)",
+"cita": {"es":"Gray para estudiantes, p. 203 (PDF 229); Gray para estudiantes, p. 216 (PDF 242)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 203 (PDF 229); Gray’s Anatomy for Students (Spanish ed.), p. 216 (PDF 242)"},
 "rev": 0
 },
 {
@@ -1429,7 +1429,7 @@
 "es": "Es vía de paso de los émbolos que llegan desde las venas.",
 "en": "Emboli coming from the veins pass through it."
 },
-"cita": "Gray para estudiantes, p. 216 (PDF 242)",
+"cita": {"es":"Gray para estudiantes, p. 216 (PDF 242)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 216 (PDF 242)"},
 "rev": 1
 },
 {
@@ -1457,7 +1457,7 @@
 "es": "La valvulopatía mitral eleva su presión y puede causar edema pulmonar.",
 "en": "Mitral disease raises their pressure and may cause pulmonary oedema."
 },
-"cita": "Gray para estudiantes, p. 193 (PDF 219); Gray para estudiantes, p. 195 (PDF 221)",
+"cita": {"es":"Gray para estudiantes, p. 193 (PDF 219); Gray para estudiantes, p. 195 (PDF 221)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 193 (PDF 219); Gray’s Anatomy for Students (Spanish ed.), p. 195 (PDF 221)"},
 "rev": 0
 },
 {
@@ -1485,7 +1485,7 @@
 "es": "Se ven en la TC entrando en la aurícula izquierda.",
 "en": "On CT they are seen entering the left atrium."
 },
-"cita": "Gray para estudiantes, p. 193 (PDF 219); Gray para estudiantes, p. 195 (PDF 221)",
+"cita": {"es":"Gray para estudiantes, p. 193 (PDF 219); Gray para estudiantes, p. 195 (PDF 221)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 193 (PDF 219); Gray’s Anatomy for Students (Spanish ed.), p. 195 (PDF 221)"},
 "rev": 0
 },
 {
@@ -1510,7 +1510,7 @@
 "es": "Forma el borde derecho superior de la silueta cardíaca en la radiografía.",
 "en": "It forms the upper right heart border on a chest film."
 },
-"cita": "Gray para estudiantes, p. 191 (PDF 217); Gray para estudiantes, p. 213 (PDF 239)",
+"cita": {"es":"Gray para estudiantes, p. 191 (PDF 217); Gray para estudiantes, p. 213 (PDF 239)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 191 (PDF 217); Gray’s Anatomy for Students (Spanish ed.), p. 213 (PDF 239)"},
 "rev": 0
 },
 {
@@ -1535,7 +1535,7 @@
 "es": "En el feto su válvula dirige la sangre hacia el foramen oval.",
 "en": "In the fetus its valve directs blood to the foramen ovale."
 },
-"cita": "Gray para estudiantes, p. 191-192 (PDF 217-218)",
+"cita": {"es":"Gray para estudiantes, p. 191-192 (PDF 217-218)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 191-192 (PDF 217-218)"},
 "rev": 0
 },
 {
@@ -1560,7 +1560,7 @@
 "es": "Es una vía habitual de paso de catéteres centrales.",
 "en": "It is a common path for central catheters."
 },
-"cita": "Gray para estudiantes, p. 213 (PDF 239)",
+"cita": {"es":"Gray para estudiantes, p. 213 (PDF 239)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 213 (PDF 239)"},
 "rev": 1
 },
 {
@@ -1585,7 +1585,7 @@
 "es": "En niños asoma por encima del manubrio y está menos protegida.",
 "en": "In children it rises above the manubrium and is less protected."
 },
-"cita": "Gray para estudiantes, p. 213 (PDF 239)",
+"cita": {"es":"Gray para estudiantes, p. 213 (PDF 239)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 213 (PDF 239)"},
 "rev": 0
 },
 {
@@ -1610,7 +1610,7 @@
 "es": "El dolor pericárdico puede referirse al hombro y al lado del cuello.",
 "en": "Pericardial pain may be referred to the shoulder and side of the neck."
 },
-"cita": "Gray para estudiantes, p. 182-183 (PDF 208-209)",
+"cita": {"es":"Gray para estudiantes, p. 182-183 (PDF 208-209)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 182-183 (PDF 208-209)"},
 "rev": 1,
 "falta": 1
 },
@@ -1632,7 +1632,7 @@
 "es": "Su base se fija al anillo fibroso; su borde libre recibe cuerdas tendinosas.",
 "en": "Its base attaches to the fibrous ring; its free margin receives tendinous cords."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218)"},
 "rev": 0,
 "clinica": {
 "es": "Si pierde su sujeción, la válvula deja de cerrar bien.",
@@ -1657,8 +1657,8 @@
 "es": "Se inserta junto al tabique, cerca del nodo auriculoventricular.",
 "en": "It attaches by the septum, near the atrioventricular node."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218)",
-"rev": 0,
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218)"},
+"rev": 1,
 "clinica": {
 "es": "Su inserción es referencia del nodo auriculoventricular.",
 "en": "Its attachment is a landmark for the atrioventricular node."
@@ -1682,7 +1682,7 @@
 "es": "En su seno nace la arteria coronaria izquierda.",
 "en": "The left coronary artery arises from its sinus."
 },
-"cita": "Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 196 (PDF 222)",
+"cita": {"es":"Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 196 (PDF 222)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220); Gray’s Anatomy for Students (Spanish ed.), p. 196 (PDF 222)"},
 "rev": 0,
 "clinica": {
 "es": "Su nombre orienta la lectura de las imágenes de la raíz aórtica.",
@@ -1707,7 +1707,7 @@
 "es": "De su seno no nace ninguna arteria coronaria.",
 "en": "No coronary artery arises from its sinus."
 },
-"cita": "Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 196 (PDF 222)",
+"cita": {"es":"Gray para estudiantes, p. 194 (PDF 220); Gray para estudiantes, p. 196 (PDF 222)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220); Gray’s Anatomy for Students (Spanish ed.), p. 196 (PDF 222)"},
 "rev": 0,
 "clinica": {
 "es": "Su nombre orienta la lectura de las imágenes de la raíz aórtica.",
@@ -1732,7 +1732,7 @@
 "es": "Se insertan en los bordes libres de las valvas; cada valva recibe cuerdas de los dos papilares.",
 "en": "They attach to the free margins of the leaflets; each leaflet gets cords from both papillary muscles."
 },
-"cita": "Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 194 (PDF 220)",
+"cita": {"es":"Gray para estudiantes, p. 192 (PDF 218); Gray para estudiantes, p. 194 (PDF 220)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 192 (PDF 218); Gray’s Anatomy for Students (Spanish ed.), p. 194 (PDF 220)"},
 "rev": 1,
 "clinica": {
 "es": "Si se rompen, la válvula deja de cerrar bien.",
@@ -1757,7 +1757,7 @@
 "es": "Puede unirse a la vena cardíaca menor o acabar directamente en la aurícula derecha, con las venas anteriores.",
 "en": "It may join the small cardiac vein or end directly in the right atrium, with the anterior veins."
 },
-"cita": "Gray para estudiantes, p. 204 (PDF 230)",
+"cita": {"es":"Gray para estudiantes, p. 204 (PDF 230)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 204 (PDF 230)"},
 "rev": 1
 },
 {
@@ -1778,7 +1778,7 @@
 "es": "Cruzan el surco coronario y entran directamente en la aurícula derecha, sin pasar por el seno coronario. En este modelo se ven solo hasta el surco.",
 "en": "They cross the coronary groove and enter the right atrium directly, without passing through the coronary sinus. In this model they are seen only up to the groove."
 },
-"cita": "Gray para estudiantes, p. 204 (PDF 230)",
+"cita": {"es":"Gray para estudiantes, p. 204 (PDF 230)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 204 (PDF 230)"},
 "rev": 1
 },
 {
@@ -1799,7 +1799,7 @@
 "es": "Acaba en la vena cardíaca mayor, donde empieza el seno coronario.",
 "en": "It ends in the great cardiac vein, where the coronary sinus begins."
 },
-"cita": "Gray para estudiantes, p. 204 (PDF 230), por su posición",
+"cita": {"es":"Gray para estudiantes, p. 204 (PDF 230), por su posición","en":"Gray’s Anatomy for Students (Spanish ed.), p. 204 (PDF 230), from its position"},
 "rev": 1
 },
 {
@@ -1820,7 +1820,7 @@
 "es": "Se une a la vena cardíaca mayor en el surco coronario.",
 "en": "It joins the great cardiac vein in the coronary groove."
 },
-"cita": "Gray para estudiantes, p. 204 (PDF 230), por su posición",
+"cita": {"es":"Gray para estudiantes, p. 204 (PDF 230), por su posición","en":"Gray’s Anatomy for Students (Spanish ed.), p. 204 (PDF 230), from its position"},
 "rev": 1
 }
 ]

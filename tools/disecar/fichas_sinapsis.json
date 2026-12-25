@@ -21,7 +21,7 @@
     "es": "Muchos fármacos y toxinas actúan aquí. La toxina botulínica impide que se libere la acetilcolina.",
     "en": "Many drugs and toxins act here. Botulinum toxin blocks acetylcholine release."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 293; Chicharro, Fisiología del ejercicio, p. 45-49"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 293; Chicharro, Fisiología del ejercicio, p. 45-49","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 293; Chicharro, Exercise Physiology (in Spanish), p. 45-49"}
   },
   {
    "id": "axon",
@@ -39,7 +39,7 @@
     "es": "Si la conducción tiene que ser rápida, lo envuelve una vaina de mielina.",
     "en": "Where conduction has to be fast, it is wrapped in a myelin sheath."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292"}
   },
   {
    "id": "tubulos",
@@ -60,7 +60,7 @@
     "es": "En la enfermedad de Alzheimer aparecen ovillos de neurofibrillas.",
     "en": "In Alzheimer disease, neurofibrils form tangles."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292; Neuroscience Online (UTHealth), cap. 8"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292; Neuroscience Online (UTHealth), cap. 8","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292; Neuroscience Online (UTHealth), ch. 8"}
   },
   {
    "id": "tubulosD",
@@ -73,7 +73,7 @@
     "es": "Dan soporte a la dendrita y sirven para el transporte.",
     "en": "They support the dendrite and are used for transport."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292; Neuroscience Online (UTHealth), cap. 8"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292; Neuroscience Online (UTHealth), cap. 8","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292; Neuroscience Online (UTHealth), ch. 8"}
   },
   {
    "id": "vesR",
@@ -87,7 +87,7 @@
     "es": "Son la reserva: se acercan a la membrana para reponer las que ya se han vaciado.",
     "en": "They are the reserve: they move up to the membrane to replace the ones already emptied."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 5"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 5","en":"Neuroscience Online (UTHealth), ch. 5"}
   },
   {
    "id": "vesA",
@@ -105,7 +105,7 @@
     "es": "Están muy cerca de los canales de calcio.",
     "en": "They lie very close to the calcium channels."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 5"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 5","en":"Neuroscience Online (UTHealth), ch. 5"}
   },
   {
    "id": "vesR2",
@@ -119,7 +119,7 @@
     "es": "La forma esférica es la habitual en las sinapsis excitadoras.",
     "en": "A spherical shape is usual in excitatory synapses."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 8 y 13"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 8 y 13","en":"Neuroscience Online (UTHealth), ch. 8 and 13"}
   },
   {
    "id": "vesO",
@@ -133,7 +133,7 @@
     "es": "Esta forma es la habitual en las sinapsis inhibidoras.",
     "en": "This shape is usual in inhibitory synapses."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 8 y 13"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 8 y 13","en":"Neuroscience Online (UTHealth), ch. 8 and 13"}
   },
   {
    "id": "vesACh",
@@ -151,7 +151,7 @@
     "es": "La toxina botulínica impide que se vacíen y paraliza el músculo.",
     "en": "Botulinum toxin stops them from emptying and paralyses the muscle."
    },
-   "cita": "Chicharro, Fisiología del ejercicio, p. 45-49"
+   "cita": {"es":"Chicharro, Fisiología del ejercicio, p. 45-49","en":"Chicharro, Exercise Physiology (in Spanish), p. 45-49"}
   },
   {
    "id": "mito",
@@ -169,7 +169,7 @@
     "es": "Abunda donde se gasta mucha energía: los botones y los nodos de Ranvier.",
     "en": "It is plentiful where much energy is used: the terminals and the nodes of Ranvier."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292, 294; Neuroscience Online (UTHealth), cap. 8",
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292, 294; Neuroscience Online (UTHealth), cap. 8","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292, 294; Neuroscience Online (UTHealth), ch. 8"},
    "rev": 1
   },
   {
@@ -187,7 +187,7 @@
     "es": "Quedan justo enfrente de los receptores de la otra célula.",
     "en": "They lie exactly opposite the receptors of the other cell."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 5 y 8; Chicharro, Fisiología del ejercicio, p. 46"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 5 y 8; Chicharro, Fisiología del ejercicio, p. 46","en":"Neuroscience Online (UTHealth), ch. 5 and 8; Chicharro, Exercise Physiology (in Spanish), p. 46"}
   },
   {
    "id": "mpre",
@@ -201,7 +201,7 @@
     "es": "Aquí se funden las vesículas y salen las moléculas de neurotransmisor.",
     "en": "Vesicles fuse here and the neurotransmitter molecules leave."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 293; Neuroscience Online (UTHealth), cap. 5"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 293; Neuroscience Online (UTHealth), cap. 5","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 293; Neuroscience Online (UTHealth), ch. 5"}
   },
   {
    "id": "canca",
@@ -218,7 +218,7 @@
     "es": "Están en la zona activa, al lado de las vesículas ancladas.",
     "en": "They are at the active zone, next to the docked vesicles."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 5"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 5","en":"Neuroscience Online (UTHealth), ch. 5"}
   },
   {
    "id": "traP",
@@ -235,7 +235,7 @@
     "es": "Los inhibidores selectivos de la recaptación de serotonina frenan el transportador de la serotonina. La cocaína bloquea los de dopamina, noradrenalina y serotonina.",
     "en": "Selective serotonin reuptake inhibitors slow the serotonin transporter. Cocaine blocks those of dopamine, noradrenaline and serotonin."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 12; Manual Merck, Neurotransmission (2025)"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 12; Manual Merck, Neurotransmission (2025)","en":"Neuroscience Online (UTHealth), ch. 12; Merck Manual, Neurotransmission (2025)"}
   },
   {
    "id": "hend",
@@ -253,7 +253,7 @@
     "es": "En la placa motora es más ancha: unos 50 a 60 nm.",
     "en": "It is wider at the neuromuscular junction: about 50 to 60 nm."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 8; Chicharro, Fisiología del ejercicio, p. 46"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 8; Chicharro, Fisiología del ejercicio, p. 46","en":"Neuroscience Online (UTHealth), ch. 8; Chicharro, Exercise Physiology (in Spanish), p. 46"}
   },
   {
    "id": "rec",
@@ -270,7 +270,7 @@
     "es": "El efecto depende del receptor, no solo del neurotransmisor.",
     "en": "The effect depends on the receptor, not only on the neurotransmitter."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292; Manual Merck, Neurotransmission (2025)"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292; Manual Merck, Neurotransmission (2025)","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292; Merck Manual, Neurotransmission (2025)"}
   },
   {
    "id": "mpost",
@@ -284,7 +284,7 @@
     "es": "Lleva los receptores. En ella nace el potencial postsináptico: excitador o inhibidor.",
     "en": "It carries the receptors. The postsynaptic potential starts here: excitatory or inhibitory."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292-293"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292-293","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292-293"}
   },
   {
    "id": "dens",
@@ -301,7 +301,7 @@
     "es": "Es gruesa en las sinapsis excitadoras y fina en las inhibidoras.",
     "en": "It is thick in excitatory synapses and thin in inhibitory ones."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 8 y 13; Synapse Web (Universidad de Texas)",
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 8 y 13; Synapse Web (Universidad de Texas)","en":"Neuroscience Online (UTHealth), ch. 8 and 13; Synapse Web (University of Texas)"},
    "rev": 1
   },
   {
@@ -320,7 +320,7 @@
     "es": "La mayoría de las sinapsis sobre espinas son excitadoras.",
     "en": "Most synapses on spines are excitatory."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 293; Neuroscience Online (UTHealth), cap. 8 y 13"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 293 (forma); Neuroscience Online (UTHealth), cap. 8 y 13","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 293 (shape); Neuroscience Online (UTHealth), ch. 8 and 13"}
   },
   {
    "id": "dend",
@@ -338,7 +338,7 @@
     "es": "Con el soma forma la parte receptora de la neurona.",
     "en": "Together with the soma it forms the receiving part of the neuron."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292-293"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292-293","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292-293"}
   },
   {
    "id": "astro",
@@ -360,7 +360,7 @@
     "es": "Forma la cicatriz del sistema nervioso central, por ejemplo tras un infarto cerebral.",
     "en": "It forms the scar of the central nervous system, for example after a stroke."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 294-295; Neuroscience Online (UTHealth), cap. 8 y 13"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 294-295; Neuroscience Online (UTHealth), cap. 8 y 13","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 294-295; Neuroscience Online (UTHealth), ch. 8 and 13"}
   },
   {
    "id": "traA",
@@ -377,7 +377,7 @@
     "es": "Si el glutamato se acumula, daña a las neuronas. Se llama excitotoxicidad.",
     "en": "If glutamate builds up it damages neurons. This is called excitotoxicity."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 13"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 13","en":"Neuroscience Online (UTHealth), ch. 13"}
   },
   {
    "id": "botE",
@@ -395,7 +395,7 @@
     "es": "Frente a él, la densidad postsináptica es gruesa. Por eso se llama sinapsis asimétrica, o de tipo I.",
     "en": "Opposite it, the postsynaptic density is thick. This is why it is called an asymmetric, or type I, synapse."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 8 y 13; Synapse Web (Universidad de Texas)"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 8 y 13; Synapse Web (Universidad de Texas)","en":"Neuroscience Online (UTHealth), ch. 8 and 13; Synapse Web (University of Texas)"}
   },
   {
    "id": "recE",
@@ -408,7 +408,7 @@
     "es": "Acercan la membrana al umbral: es el potencial postsináptico excitador (PEPS).",
     "en": "They bring the membrane closer to threshold: this is the excitatory postsynaptic potential (EPSP)."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 6 y 13"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 6 y 13","en":"Neuroscience Online (UTHealth), ch. 6 and 13"}
   },
   {
    "id": "densE",
@@ -421,7 +421,7 @@
     "es": "Es la seña de la sinapsis asimétrica, o de tipo I, casi siempre excitadora.",
     "en": "It is the mark of the asymmetric, or type I, synapse, almost always excitatory."
    },
-   "cita": "Synapse Web (Universidad de Texas); Neuroscience Online (UTHealth), cap. 13"
+   "cita": {"es":"Synapse Web (Universidad de Texas); Neuroscience Online (UTHealth), cap. 13","en":"Synapse Web (University of Texas); Neuroscience Online (UTHealth), ch. 13"}
   },
   {
    "id": "botI",
@@ -443,7 +443,7 @@
     "es": "Las benzodiacepinas aumentan el efecto del GABA sobre su receptor GABA-A.",
     "en": "Benzodiazepines increase the effect of GABA on its GABA-A receptor."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 6, 8 y 13"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 6, 8 y 13","en":"Neuroscience Online (UTHealth), ch. 6, 8 and 13"}
   },
   {
    "id": "recI",
@@ -460,7 +460,7 @@
     "es": "Sobre ellos actúan las benzodiacepinas.",
     "en": "Benzodiazepines act on them."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 6 y 13"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 6 y 13","en":"Neuroscience Online (UTHealth), ch. 6 and 13"}
   },
   {
    "id": "densI",
@@ -473,7 +473,7 @@
     "es": "Son la seña de la sinapsis simétrica, o de tipo II, casi siempre inhibidora.",
     "en": "They are the mark of the symmetric, or type II, synapse, almost always inhibitory."
    },
-   "cita": "Synapse Web (Universidad de Texas); Neuroscience Online (UTHealth), cap. 13"
+   "cita": {"es":"Synapse Web (Universidad de Texas); Neuroscience Online (UTHealth), cap. 13","en":"Synapse Web (University of Texas); Neuroscience Online (UTHealth), ch. 13"}
   },
   {
    "id": "soma",
@@ -491,7 +491,7 @@
     "es": "De él salen las dendritas y, por el cono axónico, el axón.",
     "en": "The dendrites arise from it, as does the axon, through the axon hillock."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292; Neuroscience Online (UTHealth), cap. 8"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292; Neuroscience Online (UTHealth), cap. 8","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292; Neuroscience Online (UTHealth), ch. 8"}
   },
   {
    "id": "nucleo",
@@ -509,7 +509,7 @@
     "es": "Por los poros pasan moléculas entre el núcleo y el citoplasma.",
     "en": "Molecules pass through the pores between nucleus and cytoplasm."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292",
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292"},
    "rev": 1
   },
   {
@@ -524,7 +524,7 @@
     "es": "En él se forman las piezas de los ribosomas.",
     "en": "The parts of the ribosomes are made in it."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292",
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292"},
    "rev": 1
   },
   {
@@ -547,7 +547,7 @@
     "es": "Su distribución se usa para valorar si la neurona está sana.",
     "en": "Its distribution is used to judge whether a neuron is healthy."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292; Neuroscience Online (UTHealth), cap. 8"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292; Neuroscience Online (UTHealth), cap. 8","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292; Neuroscience Online (UTHealth), ch. 8"}
   },
   {
    "id": "golgi",
@@ -561,7 +561,7 @@
     "es": "Termina de preparar las proteínas y las envía a su destino.",
     "en": "It finishes the proteins and sends them to their destination."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292",
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292"},
    "rev": 1
   },
   {
@@ -580,7 +580,7 @@
     "es": "No tiene ribosomas, y así se distingue del resto del soma.",
     "en": "It has no ribosomes, which sets it apart from the rest of the soma."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 292; Neuroscience Online (UTHealth), cap. 8"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 292; Neuroscience Online (UTHealth), cap. 8","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 292; Neuroscience Online (UTHealth), ch. 8"}
   },
   {
    "id": "otros",
@@ -597,7 +597,7 @@
     "es": "Una motoneurona puede recibir unos 10 000 contactos: 2 000 en el soma y 8 000 en las dendritas.",
     "en": "A motor neuron can receive about 10,000 contacts: 2,000 on the soma and 8,000 on the dendrites."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 8; Prometheus, Neuroanatomía, p. 292"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 8; Prometheus, Neuroanatomía, p. 292","en":"Neuroscience Online (UTHealth), ch. 8; Prometheus, Neuroanatomy (Spanish ed.), p. 292"}
   },
   {
    "id": "botB",
@@ -611,7 +611,7 @@
     "es": "Libera más o menos neurotransmisor según lo que le indica el otro axón.",
     "en": "It releases more or less neurotransmitter depending on the other axon."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 7; Prometheus, Neuroanatomía, p. 293"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 7; Prometheus, Neuroanatomía, p. 293","en":"Neuroscience Online (UTHealth), ch. 7; Prometheus, Neuroanatomy (Spanish ed.), p. 293"}
   },
   {
    "id": "botA",
@@ -629,7 +629,7 @@
     "es": "No actúa sobre la neurona entera: cambia solo esa conexión.",
     "en": "It does not act on the whole neuron: it changes only that connection."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 7"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 7","en":"Neuroscience Online (UTHealth), ch. 7"}
   },
   {
    "id": "recPre",
@@ -642,7 +642,7 @@
     "es": "Cambian la entrada de calcio en el botón: inhibición o facilitación presináptica.",
     "en": "They change calcium entry into the bouton: presynaptic inhibition or facilitation."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 7"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 7","en":"Neuroscience Online (UTHealth), ch. 7"}
   },
   {
    "id": "mitral",
@@ -660,7 +660,7 @@
     "es": "Es una dendrita que también envía: tiene sus propias vesículas.",
     "en": "It is a dendrite that also sends: it has its own vesicles."
    },
-   "cita": "McTavish y otros, Front Comput Neurosci 2012;6:3"
+   "cita": {"es":"McTavish y otros, Front Comput Neurosci 2012;6:3","en":"McTavish et al., Front Comput Neurosci 2012;6:3"}
   },
   {
    "id": "granulo",
@@ -678,7 +678,7 @@
     "es": "Los dos contactos están juntos y funcionan en sentido contrario.",
     "en": "The two contacts are side by side and work in opposite directions."
    },
-   "cita": "McTavish y otros, Front Comput Neurosci 2012;6:3",
+   "cita": {"es":"McTavish y otros, Front Comput Neurosci 2012;6:3","en":"McTavish et al., Front Comput Neurosci 2012;6:3"},
    "rev": 1
   },
   {
@@ -696,7 +696,7 @@
     "es": "Aquí las dos membranas están mucho más cerca que en una sinapsis química. En el esquema se han separado para ver los canales.",
     "en": "Here the two membranes are much closer than at a chemical synapse. They are drawn apart to show the channels."
    },
-   "cita": "Curti y otros, Biology 2022;11:81; Neuroscience Online (UTHealth), cap. 6"
+   "cita": {"es":"Curti y otros, Biology 2022;11:81; Neuroscience Online (UTHealth), cap. 6","en":"Curti et al., Biology 2022;11:81; Neuroscience Online (UTHealth), ch. 6"}
   },
   {
    "id": "celB",
@@ -709,7 +709,7 @@
     "es": "Recibe la corriente casi sin retraso. También puede enviarla: la sinapsis eléctrica suele funcionar en los dos sentidos.",
     "en": "It receives the current with almost no delay. It can also send it: electrical synapses usually work both ways."
    },
-   "cita": "Curti y otros, Biology 2022;11:81; Neuroscience Online (UTHealth), cap. 6"
+   "cita": {"es":"Curti y otros, Biology 2022;11:81; Neuroscience Online (UTHealth), cap. 6","en":"Curti et al., Biology 2022;11:81; Neuroscience Online (UTHealth), ch. 6"}
   },
   {
    "id": "conex",
@@ -726,7 +726,7 @@
     "es": "Muchos canales juntos forman una unión en hendidura. Hay sinapsis eléctricas en la retina, la oliva inferior y entre interneuronas.",
     "en": "Many channels together form a gap junction. There are electrical synapses in the retina, the inferior olive and between interneurons."
    },
-   "cita": "Curti y otros, Biology 2022;11:81"
+   "cita": {"es":"Curti y otros, Biology 2022;11:81","en":"Curti et al., Biology 2022;11:81"}
   },
   {
    "id": "axonM",
@@ -748,7 +748,7 @@
     "es": "Si se corta, los músculos que inerva se paralizan y se atrofian.",
     "en": "If it is cut, the muscles it supplies are paralysed and waste away."
    },
-   "cita": "Chicharro, Fisiología del ejercicio, p. 45"
+   "cita": {"es":"Chicharro, Fisiología del ejercicio, p. 45","en":"Chicharro, Exercise Physiology (in Spanish), p. 45"}
   },
   {
    "id": "mielina",
@@ -770,7 +770,7 @@
     "es": "En la esclerosis múltiple se daña la mielina del sistema nervioso central; la de los nervios periféricos se conserva.",
     "en": "In multiple sclerosis the myelin of the central nervous system is damaged; that of the peripheral nerves is spared."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 294-295; Neuroscience Online (UTHealth), cap. 3"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 294-295; Neuroscience Online (UTHealth), cap. 3","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 294-295; Neuroscience Online (UTHealth), ch. 3"}
   },
   {
    "id": "schwannT",
@@ -784,7 +784,7 @@
     "es": "Aísla el botón del tejido de alrededor.",
     "en": "It insulates the terminal from the surrounding tissue."
    },
-   "cita": "Chicharro, Fisiología del ejercicio, p. 46",
+   "cita": {"es":"Chicharro, Fisiología del ejercicio, p. 46","en":"Chicharro, Exercise Physiology (in Spanish), p. 46"},
    "rev": 1
   },
   {
@@ -803,7 +803,7 @@
     "es": "Lo separan del músculo la hendidura y la lámina basal.",
     "en": "The cleft and the basal lamina separate it from the muscle."
    },
-   "cita": "Chicharro, Fisiología del ejercicio, p. 45-49"
+   "cita": {"es":"Chicharro, Fisiología del ejercicio, p. 45-49","en":"Chicharro, Exercise Physiology (in Spanish), p. 45-49"}
   },
   {
    "id": "lamina",
@@ -817,7 +817,7 @@
     "es": "Sujeta la acetilcolinesterasa.",
     "en": "It holds acetylcholinesterase in place."
    },
-   "cita": "Chicharro, Fisiología del ejercicio, p. 46-47"
+   "cita": {"es":"Chicharro, Fisiología del ejercicio, p. 46-47","en":"Chicharro, Exercise Physiology (in Spanish), p. 46-47"}
   },
   {
    "id": "ache",
@@ -838,7 +838,7 @@
     "es": "La neostigmina la frena. Por eso mejora la fuerza en la miastenia grave.",
     "en": "Neostigmine blocks it. This is why it improves strength in myasthenia gravis."
    },
-   "cita": "Chicharro, Fisiología del ejercicio, p. 47-49; Neuroscience Online (UTHealth), cap. 4"
+   "cita": {"es":"Chicharro, Fisiología del ejercicio, p. 47-49; Neuroscience Online (UTHealth), cap. 4","en":"Chicharro, Exercise Physiology (in Spanish), p. 47-49; Neuroscience Online (UTHealth), ch. 4"}
   },
   {
    "id": "recN",
@@ -855,7 +855,7 @@
     "es": "En la miastenia grave, los anticuerpos reducen los receptores que funcionan. El curare los bloquea.",
     "en": "In myasthenia gravis, antibodies reduce the number of working receptors. Curare blocks them."
    },
-   "cita": "Chicharro, Fisiología del ejercicio, p. 47-49; Neuroscience Online (UTHealth), cap. 4"
+   "cita": {"es":"Chicharro, Fisiología del ejercicio, p. 47-49; Neuroscience Online (UTHealth), cap. 4","en":"Chicharro, Exercise Physiology (in Spanish), p. 47-49; Neuroscience Online (UTHealth), ch. 4"}
   },
   {
    "id": "sarco",
@@ -873,7 +873,7 @@
     "es": "Los receptores se concentran en las crestas de los pliegues y son muy escasos en el resto de la membrana.",
     "en": "Receptors are concentrated on the crests of the folds and are very scarce elsewhere on the membrane."
    },
-   "cita": "Chicharro, Fisiología del ejercicio, p. 46-47"
+   "cita": {"es":"Chicharro, Fisiología del ejercicio, p. 46-47","en":"Chicharro, Exercise Physiology (in Spanish), p. 46-47"}
   },
   {
    "id": "nucleoM",
@@ -887,7 +887,7 @@
     "es": "Dirige la fabricación de proteínas en su zona, como los receptores.",
     "en": "It directs protein production in its area, such as the receptors."
    },
-   "cita": "Chicharro, Fisiología del ejercicio, p. 46-47",
+   "cita": {"es":"Chicharro, Fisiología del ejercicio, p. 46-47","en":"Chicharro, Exercise Physiology (in Spanish), p. 46-47"},
    "rev": 1
   },
   {
@@ -902,7 +902,7 @@
     "es": "Se acortan cuando el potencial de acción recorre la fibra: es la contracción.",
     "en": "They shorten when the action potential runs along the fibre: this is contraction."
    },
-   "cita": "Chicharro, Fisiología del ejercicio, p. 45-49",
+   "cita": {"es":"Chicharro, Fisiología del ejercicio, p. 45-49","en":"Chicharro, Exercise Physiology (in Spanish), p. 45-49"},
    "rev": 1
   },
   {
@@ -925,7 +925,7 @@
     "es": "Es la célula que se daña en la esclerosis múltiple.",
     "en": "It is the cell damaged in multiple sclerosis."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 294-295"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 294-295","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 294-295"}
   },
   {
    "id": "schwann",
@@ -943,7 +943,7 @@
     "es": "El hueco entre dos células es el nodo de Ranvier.",
     "en": "The gap between two cells is the node of Ranvier."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 294-295"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 294-295","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 294-295"}
   },
   {
    "id": "canna",
@@ -960,7 +960,7 @@
     "es": "En el axón con mielina se concentra en los nodos de Ranvier; sin mielina, se reparte por todo el axón.",
     "en": "In the myelinated axon it is concentrated at the nodes of Ranvier; without myelin it is spread along the axon."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 2 y 3"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 2 y 3","en":"Neuroscience Online (UTHealth), ch. 2 and 3"}
   },
   {
    "id": "axonA",
@@ -978,7 +978,7 @@
     "es": "Es propio de lo que no necesita rapidez, como el dolor visceral.",
     "en": "It is typical where speed is not needed, as in visceral pain."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 294-295; Neuroscience Online (UTHealth), cap. 3"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 294-295; Neuroscience Online (UTHealth), cap. 3","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 294-295; Neuroscience Online (UTHealth), ch. 3"}
   },
   {
    "id": "remak",
@@ -996,7 +996,7 @@
     "es": "Una célula de Schwann con mielina envuelve un solo axón. Sin mielina, puede envolver varios.",
     "en": "A myelinating Schwann cell wraps a single axon. Without myelin, it can wrap several."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 295"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 295","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 295"}
   },
   {
    "id": "memb",
@@ -1013,7 +1013,7 @@
     "es": "Arriba está el exterior del axón; abajo, el interior.",
     "en": "Above is the outside of the axon; below, the inside."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 1",
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 1","en":"Neuroscience Online (UTHealth), ch. 1"},
    "rev": 1
   },
   {
@@ -1031,7 +1031,7 @@
     "es": "Mientras dura la inactivación, la membrana no puede dar otro impulso. Es el periodo refractario absoluto.",
     "en": "While inactivation lasts, the membrane cannot fire again. This is the absolute refractory period."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 2"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 2","en":"Neuroscience Online (UTHealth), ch. 2"}
   },
   {
    "id": "cank",
@@ -1048,7 +1048,7 @@
     "es": "Tarda en cerrarse. Por eso aparece la poshiperpolarización.",
     "en": "It is slow to close, which causes the afterhyperpolarisation."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 2"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 2","en":"Neuroscience Online (UTHealth), ch. 2"}
   },
   {
    "id": "canfuga",
@@ -1061,7 +1061,7 @@
     "es": "Por él sale algo de potasio. De ahí que el interior de la neurona sea negativo en reposo.",
     "en": "Some potassium leaves through it, which is why the inside of the neuron is negative at rest."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 1",
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 1","en":"Neuroscience Online (UTHealth), ch. 1"},
    "rev": 1
   },
   {
@@ -1079,7 +1079,7 @@
     "es": "No produce cada impulso: repone los iones a lo largo del tiempo.",
     "en": "It does not cause each impulse: it restores the ions over time."
    },
-   "cita": "Neuroscience Online (UTHealth), cap. 2; Prometheus, Neuroanatomía, p. 294"
+   "cita": {"es":"Neuroscience Online (UTHealth), cap. 2; Prometheus, Neuroanatomía, p. 294","en":"Neuroscience Online (UTHealth), ch. 2; Prometheus, Neuroanatomy (Spanish ed.), p. 294"}
   },
   {
    "id": "nodo",
@@ -1094,7 +1094,7 @@
     "es": "Reúne los canales de sodio. En cada nodo se vuelve a formar el potencial de acción.",
     "en": "It gathers the sodium channels. The action potential is formed again at each node."
    },
-   "cita": "Prometheus, Neuroanatomía, p. 294; Neuroscience Online (UTHealth), cap. 3"
+   "cita": {"es":"Prometheus, Neuroanatomía, p. 294; Neuroscience Online (UTHealth), cap. 3","en":"Prometheus, Neuroanatomy (Spanish ed.), p. 294; Neuroscience Online (UTHealth), ch. 3"}
   }
  ]
 }

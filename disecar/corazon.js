@@ -48,7 +48,7 @@ const VALV=['mit_ant','mit_post','tri_ant','tri_inf','tri_sep'],SEMI=['va_ao_d',
 /* giro y altura para mirar la aórtica y la pulmonar desde la arteria, a lo largo de su eje: se ven sus tres valvas */
 const EJE={ao:[-91,66],pu:[-173,40]};
 const todo=(ids,a)=>Object.fromEntries(ids.map(i=>[i,a]));
-const SN='Snell, Anatomía clínica por regiones, 10.ª ed., pág. ';
+const SN=DIS.ES?'Snell, Anatomía clínica por regiones, 10.ª ed., pág. ':'Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. ';
 DIS.organo({id:'corazon',titulo:['Corazón','Heart'],fichas:'corazon.json',
 modelos:['../trailers/modelos/corazon.glb','../data/corazon.glb','../trailers/modelos/corazon_red.glb','modelos/corazon_piezas.glb'],
 usa:n=>!/^(vs_|ch_mit_|cd_(haz|rama|purk)|va_ao$|va_pu$|rz_|un_cay|n2068|n2069|n2133|xMVa|xTVa)/.test(n),

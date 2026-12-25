@@ -22,7 +22,7 @@
 "es": "Se ausculta por delante, arriba, en la pared anterolateral.",
 "en": "Auscultate it high on the anterolateral chest."
 },
-"cita": "Gray para estudiantes, p. 169 (PDF 195); Gray para estudiantes, p. 171 (PDF 197)",
+"cita": {"es":"Gray para estudiantes, p. 169 (PDF 195); Gray para estudiantes, p. 171 (PDF 197)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 169 (PDF 195); Gray’s Anatomy for Students (Spanish ed.), p. 171 (PDF 197)"},
 "rev": 0
 },
 {
@@ -47,7 +47,7 @@
 "es": "Se ausculta por la cara anterior y lateral inferior, no por la espalda.",
 "en": "Auscultate it on the lower front and side, not the back."
 },
-"cita": "Gray para estudiantes, p. 169 (PDF 195); Gray para estudiantes, p. 171 (PDF 197)",
+"cita": {"es":"Gray para estudiantes, p. 169 (PDF 195); Gray para estudiantes, p. 171 (PDF 197)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 169 (PDF 195); Gray’s Anatomy for Students (Spanish ed.), p. 171 (PDF 197)"},
 "rev": 0
 },
 {
@@ -72,7 +72,7 @@
 "es": "Se ausculta por la espalda y abajo.",
 "en": "Auscultate it on the lower back."
 },
-"cita": "Gray para estudiantes, p. 169 (PDF 195); Gray para estudiantes, p. 171 (PDF 197)",
+"cita": {"es":"Gray para estudiantes, p. 169 (PDF 195); Gray para estudiantes, p. 171 (PDF 197)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 169 (PDF 195); Gray’s Anatomy for Students (Spanish ed.), p. 171 (PDF 197)"},
 "rev": 0
 },
 {
@@ -97,7 +97,7 @@
 "es": "Se ausculta en la pared anterolateral superior.",
 "en": "Auscultate it on the upper anterolateral wall."
 },
-"cita": "Gray para estudiantes, p. 169 (PDF 195); Gray para estudiantes, p. 171 (PDF 197)",
+"cita": {"es":"Gray para estudiantes, p. 169 (PDF 195); Gray para estudiantes, p. 171 (PDF 197)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 169 (PDF 195); Gray’s Anatomy for Students (Spanish ed.), p. 171 (PDF 197)"},
 "rev": 1
 },
 {
@@ -122,7 +122,7 @@
 "es": "Se ausculta por la espalda y abajo.",
 "en": "Auscultate it on the lower back."
 },
-"cita": "Gray para estudiantes, p. 169 (PDF 195); Gray para estudiantes, p. 171 (PDF 197)",
+"cita": {"es":"Gray para estudiantes, p. 169 (PDF 195); Gray para estudiantes, p. 171 (PDF 197)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 169 (PDF 195); Gray’s Anatomy for Students (Spanish ed.), p. 171 (PDF 197)"},
 "rev": 0
 },
 {
@@ -147,7 +147,7 @@
 "es": "Determinan dónde auscultar cada lóbulo.",
 "en": "They determine where to auscultate each lobe."
 },
-"cita": "Gray para estudiantes, p. 169-171 (PDF 195-197)",
+"cita": {"es":"Gray para estudiantes, p. 169-171 (PDF 195-197)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 169-171 (PDF 195-197)"},
 "rev": 0,
 "falta": 1
 },
@@ -173,7 +173,7 @@
 "es": "El bronquio lobar superior derecho se separa ya en el pedículo y queda por encima de la arteria; el izquierdo nace dentro del pulmón.",
 "en": "The right upper lobar bronchus branches off already in the root, above the artery; the left one arises inside the lung."
 },
-"cita": "Gray para estudiantes, p. 167-169 (PDF 193-195); Netter, lám. 196 (PDF 227)",
+"cita": {"es":"Gray para estudiantes, p. 167-169 (PDF 193-195); Netter, lám. 196 (PDF 227)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 167-169 (PDF 193-195); Netter, Atlas of Human Anatomy (Spanish ed.), plate 196 (PDF 227)"},
 "rev": 0,
 "falta": 1
 },
@@ -199,7 +199,7 @@
 "es": "La bifurcación (carina) queda hacia T4–T5.",
 "en": "The bifurcation (carina) lies about T4–T5."
 },
-"cita": "Gray para estudiantes, p. 172 (PDF 198)",
+"cita": {"es":"Gray para estudiantes, p. 172 (PDF 198)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 172 (PDF 198)"},
 "rev": 0
 },
 {
@@ -224,7 +224,7 @@
 "es": "En los bronquios el cartílago pasa a placas y falta en los bronquiolos.",
 "en": "In bronchi it becomes plates and is absent in bronchioles."
 },
-"cita": "Gray para estudiantes, p. 172 (PDF 198)",
+"cita": {"es":"Gray para estudiantes, p. 172 (PDF 198)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 172 (PDF 198)"},
 "rev": 0
 },
 {
@@ -249,7 +249,7 @@
 "es": "Los cuerpos extraños inhalados se alojan con más frecuencia en el lado derecho.",
 "en": "Inhaled foreign bodies lodge more often on the right side."
 },
-"cita": "Gray para estudiantes, p. 172 (PDF 198)",
+"cita": {"es":"Gray para estudiantes, p. 172 (PDF 198)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 172 (PDF 198)"},
 "rev": 0
 },
 {
@@ -274,7 +274,7 @@
 "es": "Recibe cuerpos extraños con menos frecuencia que el derecho.",
 "en": "Receives foreign bodies less often than the right."
 },
-"cita": "Gray para estudiantes, p. 172 (PDF 198)",
+"cita": {"es":"Gray para estudiantes, p. 172 (PDF 198)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 172 (PDF 198)"},
 "rev": 0
 },
 {
@@ -305,7 +305,7 @@
 "es": "La obstrucción de uno deja sin aire su lóbulo.",
 "en": "Blocking one leaves its lobe without air."
 },
-"cita": "Gray para estudiantes, p. 172-173 (PDF 198-199)",
+"cita": {"es":"Gray para estudiantes, p. 172-173 (PDF 198-199)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 172-173 (PDF 198-199)"},
 "rev": 1
 },
 {
@@ -330,7 +330,7 @@
 "es": "Su obstrucción afecta a dos lóbulos.",
 "en": "Its blockage affects two lobes."
 },
-"cita": "Gray para estudiantes, p. 173 (PDF 199)",
+"cita": {"es":"Gray para estudiantes, p. 173 (PDF 199)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173 (PDF 199)"},
 "rev": 1
 },
 {
@@ -355,7 +355,7 @@
 "es": "Se ven en la escena microscópica del acino.",
 "en": "Shown in the microscopic acinus scene."
 },
-"cita": "Gray para estudiantes, p. 173 (PDF 199)",
+"cita": {"es":"Gray para estudiantes, p. 173 (PDF 199)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173 (PDF 199)"},
 "rev": 0,
 "falta": 1
 },
@@ -381,7 +381,7 @@
 "es": "Es la vía por donde llegan los émbolos a los pulmones.",
 "en": "Route by which emboli reach the lungs."
 },
-"cita": "Gray para estudiantes, p. 174 (PDF 200)",
+"cita": {"es":"Gray para estudiantes, p. 174 (PDF 200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 174 (PDF 200)"},
 "rev": 1
 },
 {
@@ -406,7 +406,7 @@
 "es": "Da pronto una rama al lóbulo superior.",
 "en": "Gives off an upper lobe branch early."
 },
-"cita": "Gray para estudiantes, p. 174 (PDF 200)",
+"cita": {"es":"Gray para estudiantes, p. 174 (PDF 200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 174 (PDF 200)"},
 "rev": 0
 },
 {
@@ -431,7 +431,7 @@
 "es": "Se ramifica dentro del pulmón.",
 "en": "Branches inside the lung."
 },
-"cita": "Gray para estudiantes, p. 174 (PDF 200)",
+"cita": {"es":"Gray para estudiantes, p. 174 (PDF 200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 174 (PDF 200)"},
 "rev": 0
 },
 {
@@ -460,7 +460,7 @@
 "es": "Un émbolo puede atascarse en una de ellas.",
 "en": "A clot can lodge in one of them."
 },
-"cita": "Gray para estudiantes, p. 174 (PDF 200)",
+"cita": {"es":"Gray para estudiantes, p. 174 (PDF 200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 174 (PDF 200)"},
 "rev": 1
 },
 {
@@ -488,7 +488,7 @@
 "es": "Forman parte de la circulación funcional del pulmón.",
 "en": "Part of the lung's functional circulation."
 },
-"cita": "Gray para estudiantes, p. 174 (PDF 200)",
+"cita": {"es":"Gray para estudiantes, p. 174 (PDF 200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 174 (PDF 200)"},
 "rev": 0
 },
 {
@@ -516,7 +516,7 @@
 "es": "El ligamento pulmonar baja desde el pedículo, junto a ellas.",
 "en": "The pulmonary ligament hangs below the root near them."
 },
-"cita": "Gray para estudiantes, p. 174 (PDF 200)",
+"cita": {"es":"Gray para estudiantes, p. 174 (PDF 200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 174 (PDF 200)"},
 "rev": 1
 },
 {
@@ -550,7 +550,7 @@
 "es": "Sirven de guía al cirujano para separar segmentos.",
 "en": "Guide surgeons in separating segments."
 },
-"cita": "Gray para estudiantes, p. 173 (PDF 199)",
+"cita": {"es":"Gray para estudiantes, p. 173 (PDF 199)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173 (PDF 199)"},
 "rev": 1
 },
 {
@@ -584,7 +584,7 @@
 "es": "Marcan los límites de los segmentos.",
 "en": "Mark segment boundaries."
 },
-"cita": "Gray para estudiantes, p. 173 (PDF 199)",
+"cita": {"es":"Gray para estudiantes, p. 173 (PDF 199)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173 (PDF 199)"},
 "rev": 1
 },
 {
@@ -609,7 +609,7 @@
 "es": "Se anastomosan dentro del pulmón con vasos pulmonares.",
 "en": "They anastomose with pulmonary vessels inside the lung."
 },
-"cita": "Gray para estudiantes, p. 174 (PDF 200)",
+"cita": {"es":"Gray para estudiantes, p. 174 (PDF 200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 174 (PDF 200)"},
 "rev": 1,
 "falta": 1
 },
@@ -635,7 +635,7 @@
 "es": "El aire en ella (neumotórax) colapsa el pulmón.",
 "en": "Air in it (pneumothorax) collapses the lung."
 },
-"cita": "Gray para estudiantes, p. 164 (PDF 190)",
+"cita": {"es":"Gray para estudiantes, p. 164 (PDF 190)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 164 (PDF 190)"},
 "rev": 0,
 "falta": 1
 },
@@ -661,7 +661,7 @@
 "es": "Ahí se acumula el derrame pleural.",
 "en": "Pleural effusion collects there."
 },
-"cita": "Gray para estudiantes, p. 166-167 (PDF 192-193)",
+"cita": {"es":"Gray para estudiantes, p. 166-167 (PDF 192-193)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 166-167 (PDF 192-193)"},
 "rev": 1,
 "falta": 1
 },
@@ -687,7 +687,7 @@
 "es": "La cúpula derecha queda más alta, por el hígado.",
 "en": "The right dome sits higher because of the liver."
 },
-"cita": "Gray para estudiantes, p. 371 (PDF 397)",
+"cita": {"es":"Gray para estudiantes, p. 371 (PDF 397)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 371 (PDF 397)"},
 "rev": 0
 },
 {
@@ -716,7 +716,7 @@
 "es": "La esternotomía media da acceso al corazón.",
 "en": "Median sternotomy gives access to the heart."
 },
-"cita": "Gray para estudiantes, p. 147 (PDF 173)",
+"cita": {"es":"Gray para estudiantes, p. 147 (PDF 173)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 147 (PDF 173)"},
 "rev": 1
 },
 {
@@ -766,7 +766,7 @@
 "es": "El drenaje torácico entra por el borde superior de la costilla (4.º–5.º espacio).",
 "en": "A chest drain goes over the upper border of the rib (4th–5th space)."
 },
-"cita": "Gray para estudiantes, p. 144 (PDF 170); Gray para estudiantes, p. 159-160 (PDF 185-186)",
+"cita": {"es":"Gray para estudiantes, p. 144 (PDF 170); Gray para estudiantes, p. 159-160 (PDF 185-186)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 144 (PDF 170); Gray’s Anatomy for Students (Spanish ed.), p. 159-160 (PDF 185-186)"},
 "rev": 0
 },
 {
@@ -812,7 +812,7 @@
 "es": "Permiten el movimiento de la pared al respirar.",
 "en": "Allow chest wall movement in breathing."
 },
-"cita": "Gray para estudiantes, p. 144 (PDF 170)",
+"cita": {"es":"Gray para estudiantes, p. 144 (PDF 170)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 144 (PDF 170)"},
 "rev": 1
 },
 {
@@ -850,7 +850,7 @@
 "es": "Sirven para contar niveles en la auscultación y la imagen.",
 "en": "Used to count levels on examination and imaging."
 },
-"cita": "Gray para estudiantes, p. 143 (PDF 169); Gray para estudiantes, p. 172 (PDF 198)",
+"cita": {"es":"Gray para estudiantes, p. 143 (PDF 169); Gray para estudiantes, p. 172 (PDF 198)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 143 (PDF 169); Gray’s Anatomy for Students (Spanish ed.), p. 172 (PDF 198)"},
 "rev": 1
 },
 {
@@ -878,7 +878,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -906,7 +906,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -934,7 +934,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -962,7 +962,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -990,7 +990,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1018,7 +1018,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1046,7 +1046,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1074,7 +1074,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1102,7 +1102,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1130,7 +1130,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1159,7 +1159,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1187,7 +1187,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1215,7 +1215,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1243,7 +1243,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1271,7 +1271,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1299,7 +1299,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1327,7 +1327,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1355,7 +1355,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1383,7 +1383,7 @@
 "es": "Es la porción más pequeña de pulmón que se puede extirpar sin afectar a las vecinas.",
 "en": "The smallest piece of lung that can be removed without affecting its neighbours."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 },
 {
@@ -1408,7 +1408,7 @@
 "es": "La numeración varía según los textos.",
 "en": "Numbering varies between texts."
 },
-"cita": "Gray para estudiantes, p. 174 (PDF 200)",
+"cita": {"es":"Gray para estudiantes, p. 174 (PDF 200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 174 (PDF 200)"},
 "rev": 1
 },
 {
@@ -1427,7 +1427,7 @@
 "es": "Se continúa con la visceral en el hilio.",
 "en": "Continuous with the visceral layer at the hilum."
 },
-"cita": "Gray para estudiantes, p. 164 (PDF 190)",
+"cita": {"es":"Gray para estudiantes, p. 164 (PDF 190)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 164 (PDF 190)"},
 "rev": 0
 },
 {
@@ -1446,7 +1446,7 @@
 "es": "Se continúa con la parietal en el hilio.",
 "en": "Continuous with the parietal layer at the hilum."
 },
-"cita": "Gray para estudiantes, p. 164 (PDF 190)",
+"cita": {"es":"Gray para estudiantes, p. 164 (PDF 190)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 164 (PDF 190)"},
 "rev": 0
 },
 {
@@ -1465,7 +1465,7 @@
 "es": "Rodea cada pulmón por separado.",
 "en": "Surrounds each lung separately."
 },
-"cita": "Gray para estudiantes, p. 164 y 167 (PDF 190 y 193)",
+"cita": {"es":"Gray para estudiantes, p. 164 y 167 (PDF 190 y 193)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 164 and 167 (PDF 190 and 193)"},
 "rev": 0,
 "clinica": {
 "es": "Si entra aire (neumotórax), el pulmón se colapsa.",
@@ -1488,7 +1488,7 @@
 "es": "Recibe sangre de la arteriola y la entrega a la vénula.",
 "en": "Receives blood from the arteriole and passes it to the venule."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.4",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.4","en":"OpenStax, Anatomy and Physiology 2e, 22.4"},
 "rev": 0
 },
 {
@@ -1507,7 +1507,7 @@
 "es": "Hay más de 1000 en cada pulmón.",
 "en": "There are more than 1000 in each lung."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 0
 },
 {
@@ -1526,7 +1526,7 @@
 "es": "Sustituye al cartílago que falta en estas ramas.",
 "en": "These branches have muscle but no cartilage."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 1,
 "clinica": {
 "es": "En el asma se contrae y estrecha el bronquiolo.",
@@ -1549,7 +1549,7 @@
 "es": "Se abren en los conductos alveolares.",
 "en": "They open into the alveolar ducts."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 0
 },
 {
@@ -1568,7 +1568,7 @@
 "es": "Van del bronquiolo respiratorio al saco alveolar.",
 "en": "They run from the respiratory bronchiole to the alveolar sac."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 0
 },
 {
@@ -1587,7 +1587,7 @@
 "es": "Los alvéolos vecinos comparten el tabique y se comunican por poros.",
 "en": "Neighbouring alveoli share a septum and connect through pores."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 0
 },
 {
@@ -1606,7 +1606,7 @@
 "es": "Se abre al saco por su boca y comparte tabiques con los vecinos.",
 "en": "It opens into the sac through its mouth and shares septa with its neighbours."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 0
 },
 {
@@ -1625,7 +1625,7 @@
 "es": "Acompaña a la vía aérea.",
 "en": "It runs alongside the airway."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.4",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.4","en":"OpenStax, Anatomy and Physiology 2e, 22.4"},
 "rev": 0,
 "clinica": {
 "es": "Se estrecha donde hay poco oxígeno y desvía la sangre a zonas mejor ventiladas.",
@@ -1648,7 +1648,7 @@
 "es": "Corre separada de la vía aérea, por fuera del grupo.",
 "en": "It runs apart from the airway, at the edge of the unit."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.4",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.4","en":"OpenStax, Anatomy and Physiology 2e, 22.4"},
 "rev": 0
 },
 {
@@ -1667,7 +1667,7 @@
 "es": "Comparten membrana basal con el capilar donde se tocan.",
 "en": "They share a basement membrane with the capillary where they touch."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 0
 },
 {
@@ -1686,7 +1686,7 @@
 "es": "Suelen estar en los rincones del alvéolo.",
 "en": "They usually sit in the corners of the alveolus."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 1
 },
 {
@@ -1705,7 +1705,7 @@
 "es": "Se ven al quitar la célula o al cortarla.",
 "en": "Seen by removing or cutting the cell."
 },
-"cita": "Sin página en los libros consultados",
+"cita": {"es":"Sin página en los libros consultados","en":"No page in the books consulted"},
 "rev": 1
 },
 {
@@ -1724,7 +1724,7 @@
 "es": "Está entre el aire y los neumocitos.",
 "en": "It lies between the air and the pneumocytes."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 1,
 "clinica": {
 "es": "Si falta en el recién nacido prematuro, le cuesta respirar.",
@@ -1747,7 +1747,7 @@
 "es": "Donde se tocan epitelio y capilar, las dos se funden en una.",
 "en": "Where epithelium and capillary touch, the two fuse into one."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 0
 },
 {
@@ -1766,7 +1766,7 @@
 "es": "Por fuera está la membrana basal.",
 "en": "The basement membrane lies outside it."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 0
 },
 {
@@ -1785,7 +1785,7 @@
 "es": "Casi desaparece donde el capilar toca el epitelio.",
 "en": "It almost disappears where the capillary meets the epithelium."
 },
-"cita": "Sin página en los libros consultados",
+"cita": {"es":"Sin página en los libros consultados","en":"No page in the books consulted"},
 "rev": 1,
 "clinica": {
 "es": "Si se llena de líquido o de fibras, los gases pasan peor.",
@@ -1808,7 +1808,7 @@
 "es": "Van entre los capilares.",
 "en": "They run between the capillaries."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.3",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.3","en":"OpenStax, Anatomy and Physiology 2e, 22.3"},
 "rev": 1
 },
 {
@@ -1827,7 +1827,7 @@
 "es": "Pasan casi rozando el endotelio.",
 "en": "They pass almost touching the endothelium."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.4",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.4","en":"OpenStax, Anatomy and Physiology 2e, 22.4"},
 "rev": 0
 },
 {
@@ -1846,7 +1846,7 @@
 "es": "Está del lado del aire, sobre los neumocitos.",
 "en": "It sits on the air side, over the pneumocytes."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 0
 },
 {
@@ -1865,7 +1865,7 @@
 "es": "En las células planas hacen un pequeño relieve.",
 "en": "In the flat cells they make a small bulge."
 },
-"cita": "Sin página en los libros consultados",
+"cita": {"es":"Sin página en los libros consultados","en":"No page in the books consulted"},
 "rev": 1
 },
 {
@@ -1884,7 +1884,7 @@
 "es": "Se ven al separar o cortar el macrófago.",
 "en": "Seen by separating or cutting the macrophage."
 },
-"cita": "OpenStax, Anatomy and Physiology 2e, 22.1",
+"cita": {"es":"OpenStax, Anatomy and Physiology 2e, 22.1","en":"OpenStax, Anatomy and Physiology 2e, 22.1"},
 "rev": 1
 },
 {
@@ -1903,7 +1903,7 @@
 "es": "Cada una acompaña a su bronquio.",
 "en": "Each one runs with its bronchus."
 },
-"cita": "Gray para estudiantes, p. 173-174 (PDF 199-200)",
+"cita": {"es":"Gray para estudiantes, p. 173-174 (PDF 199-200)","en":"Gray’s Anatomy for Students (Spanish ed.), p. 173-174 (PDF 199-200)"},
 "rev": 0
 }
 ]

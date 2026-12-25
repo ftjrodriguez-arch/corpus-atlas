@@ -21,7 +21,7 @@
     "es": "Si se daña el dominante, cuesta formar frases (afasia motora). Lo irriga la cerebral media.",
     "en": "Damage on the dominant side makes it hard to form sentences (motor aphasia). Supplied by the middle cerebral artery."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 325 (PDF 342); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)"
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 325 (PDF 342); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 322 (PDF 339); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 325 (PDF 342); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 378 (PDF 395); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 534 (PDF 551)"}
   },
   {
    "id": "g_paracentral",
@@ -44,7 +44,7 @@
     "es": "Lo irriga la cerebral anterior: si se ocluye, la debilidad es mayor en la pierna contraria.",
     "en": "Supplied by the anterior cerebral artery: if it is blocked, weakness is greatest in the opposite leg."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 457 (PDF 474)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 457 (PDF 474)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 324 (PDF 341); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 378 (PDF 395); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 457 (PDF 474)"},
    "rev": 1
   },
   {
@@ -68,7 +68,7 @@
     "es": "Lo irriga la cerebral anterior: su oclusión quita sensibilidad sobre todo en la pierna contraria.",
     "en": "Supplied by the anterior cerebral artery: blockage mainly affects sensation in the opposite leg."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 447 (PDF 464)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 447 (PDF 464)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 324 (PDF 341); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 378 (PDF 395); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 447 (PDF 464)"},
    "rev": 1
   },
   {
@@ -92,7 +92,7 @@
     "es": "Si se daña en el lado dominante, puede alterarse la lectura.",
     "en": "Damage on the dominant side may impair reading."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 320 (PDF 337); Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 320 (PDF 337); Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 320 (PDF 337); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 322 (PDF 339); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 534 (PDF 551)"},
    "rev": 1
   },
   {
@@ -116,7 +116,7 @@
     "es": "Si se daña en el lado dominante, pueden alterarse la lectura y el cálculo.",
     "en": "Damage on the dominant side may impair reading and calculation."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 377 (PDF 394); Prometheus, Cabeza, cuello y neuroanatomía, p. 497 (PDF 514); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 377 (PDF 394); Prometheus, Cabeza, cuello y neuroanatomía, p. 497 (PDF 514); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 322 (PDF 339); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 377 (PDF 394); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 497 (PDF 514); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 534 (PDF 551)"},
    "rev": 1
   },
   {
@@ -136,7 +136,7 @@
     "es": "Está detrás del giro poscentral. Por la cara medial sigue con el precúneo.",
     "en": "It lies behind the postcentral gyrus. On the medial side it continues as the precuneus."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 454 (PDF 471)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 454 (PDF 471)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 322 (PDF 339); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 454 (PDF 471)"},
    "rev": 1
   },
   {
@@ -160,7 +160,7 @@
     "es": "Recibe ramas precuneales propias.",
     "en": "It receives its own precuneal branches."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 377 (PDF 394)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 377 (PDF 394)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 324 (PDF 341); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 377 (PDF 394)"},
    "rev": 1
   },
   {
@@ -184,7 +184,7 @@
     "es": "Si se daña el área de Wernicke, la persona no entiende las frases (afasia sensitiva).",
     "en": "If Wernicke's area is damaged, the person does not understand sentences (sensory aphasia)."
    },
-   "cita": "Snell, Anatomía clínica, p. 1128; Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 325 (PDF 342); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)"
+   "cita": {"es":"Snell, Anatomía clínica, p. 1128; Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 325 (PDF 342); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)","en":"Snell, Clinical Anatomy by Regions (Spanish ed.), p. 1128; Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 322 (PDF 339); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 325 (PDF 342); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 534 (PDF 551)"}
   },
   {
    "id": "g_tem_med",
@@ -203,7 +203,7 @@
     "es": "Está entre los surcos temporales superior e inferior.",
     "en": "It lies between the superior and inferior temporal sulci."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 322 (PDF 339)"},
    "rev": 1
   },
   {
@@ -223,7 +223,7 @@
     "es": "Por la base, el surco occipitotemporal lo separa del giro occipitotemporal lateral.",
     "en": "On the base, the occipitotemporal sulcus separates it from the lateral occipitotemporal gyrus."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 322 (PDF 339); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 323 (PDF 340)"},
    "rev": 1
   },
   {
@@ -243,7 +243,7 @@
     "es": "Está delante de los giros temporales, debajo del surco lateral.",
     "en": "It lies in front of the temporal gyri, below the lateral sulcus."
    },
-   "cita": "Netter, Atlas, lám. 106 (PDF 125)",
+   "cita": {"es":"Netter, Atlas, lám. 106 (PDF 125)","en":"Netter, Atlas of Human Anatomy (Spanish ed.), plate 106 (PDF 125)"},
    "rev": 1
   },
   {
@@ -267,7 +267,7 @@
     "es": "Su límite cambia mucho de una persona a otra; a veces no se distinguen los dos giros occipitotemporales.",
     "en": "Its limits vary a lot between people; sometimes the two occipitotemporal gyri cannot be told apart."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340); Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 325 (PDF 342)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340); Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 325 (PDF 342)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 323 (PDF 340); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 324 (PDF 341); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 325 (PDF 342)"},
    "rev": 1
   },
   {
@@ -287,7 +287,7 @@
     "es": "Por detrás y arriba sigue con el giro del cíngulo.",
     "en": "Behind and above, it continues as the cingulate gyrus."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340); Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341)"
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340); Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 323 (PDF 340); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 324 (PDF 341)"}
   },
   {
    "id": "g_cuneo",
@@ -310,7 +310,7 @@
     "es": "Si se daña, se pierde parte del campo visual del lado contrario. Lo irriga la cerebral posterior.",
     "en": "Damage causes loss of part of the opposite visual field. Supplied by the posterior cerebral artery."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)"
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 324 (PDF 341); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 378 (PDF 395); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 534 (PDF 551)"}
   },
   {
    "id": "g_lingual",
@@ -333,7 +333,7 @@
     "es": "Si se daña, se pierde parte del campo visual del lado contrario. Lo irriga la cerebral posterior.",
     "en": "Damage causes loss of part of the opposite visual field. Supplied by the posterior cerebral artery."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340); Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)"
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 323 (PDF 340); Prometheus, Cabeza, cuello y neuroanatomía, p. 324 (PDF 341); Prometheus, Cabeza, cuello y neuroanatomía, p. 378 (PDF 395); Prometheus, Cabeza, cuello y neuroanatomía, p. 534 (PDF 551)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 323 (PDF 340); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 324 (PDF 341); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 378 (PDF 395); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 534 (PDF 551)"}
   },
   {
    "id": "g_occ_lat",
@@ -352,7 +352,7 @@
     "es": "El surco calcarino termina cerca del polo.",
     "en": "The calcarine sulcus ends near the pole."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 329 (PDF 346); Prometheus, Cabeza, cuello y neuroanatomía, p. 494 (PDF 511)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 322 (PDF 339); Prometheus, Cabeza, cuello y neuroanatomía, p. 329 (PDF 346); Prometheus, Cabeza, cuello y neuroanatomía, p. 494 (PDF 511)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 322 (PDF 339); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 329 (PDF 346); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 494 (PDF 511)"},
    "rev": 1
   },
   {
@@ -376,7 +376,7 @@
     "es": "Se cruza en el mesencéfalo (decusación).",
     "en": "Crosses in the midbrain (decussation)."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 371 (PDF 388); Netter, Atlas, lám. 114 (PDF 133)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 371 (PDF 388); Netter, Atlas, lám. 114 (PDF 133)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 371 (PDF 388); Netter, Atlas of Human Anatomy (Spanish ed.), plate 114 (PDF 133)"},
    "rev": 1
   },
   {
@@ -400,7 +400,7 @@
     "es": "Es vía clave del circuito de la memoria.",
     "en": "Key pathway of the memory circuit."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 331 (PDF 348); Prometheus, Cabeza, cuello y neuroanatomía, p. 349 (PDF 366)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 331 (PDF 348); Prometheus, Cabeza, cuello y neuroanatomía, p. 349 (PDF 366)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 331 (PDF 348); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 349 (PDF 366)"},
    "rev": 1
   },
   {
@@ -424,7 +424,7 @@
     "es": "Un aneurisma aquí puede causar hemorragia subaracnoidea.",
     "en": "An aneurysm here can cause subarachnoid haemorrhage."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 375 (PDF 392)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 375 (PDF 392)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 375 (PDF 392)"},
    "rev": 1
   },
   {
@@ -452,7 +452,7 @@
     "es": "Su lesión, junto con la del paraventricular, causa diabetes insípida.",
     "en": "Its lesion, together with that of the paraventricular nucleus, causes diabetes insipidus."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 348 (PDF 365); Prometheus, Cabeza, cuello y neuroanatomía, p. 349 (PDF 366); Prometheus, Cabeza, cuello y neuroanatomía, p. 350 (PDF 367)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 348 (PDF 365); Prometheus, Cabeza, cuello y neuroanatomía, p. 349 (PDF 366); Prometheus, Cabeza, cuello y neuroanatomía, p. 350 (PDF 367)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 348 (PDF 365); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 349 (PDF 366); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 350 (PDF 367)"},
    "rev": 0,
    "origen": "modelado: forma, límites y tamaño aproximados"
   },
@@ -481,7 +481,7 @@
     "es": "Su destrucción produce síndrome frontal con cambios de personalidad.",
     "en": "Destruction gives a frontal syndrome with personality change."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 347 (PDF 364)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 347 (PDF 364)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 347 (PDF 364)"},
    "rev": 1
   },
   {
@@ -509,7 +509,7 @@
     "es": "Sus circuitos se alteran en los trastornos del movimiento.",
     "en": "Its circuits are disturbed in movement disorders."
    },
-   "cita": "Prometheus, Cabeza, cuello y neuroanatomía, p. 337 (PDF 354); Prometheus, Cabeza, cuello y neuroanatomía, p. 353 (PDF 370)",
+   "cita": {"es":"Prometheus, Cabeza, cuello y neuroanatomía, p. 337 (PDF 354); Prometheus, Cabeza, cuello y neuroanatomía, p. 353 (PDF 370)","en":"Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 337 (PDF 354); Prometheus, Head, Neck, and Neuroanatomy (Spanish ed.), p. 353 (PDF 370)"},
    "rev": 1
   }
  ]

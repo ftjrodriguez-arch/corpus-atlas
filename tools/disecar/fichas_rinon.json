@@ -930,7 +930,7 @@
     "es": "Por un polo entran y salen los vasos; por el otro empieza el túbulo.",
     "en": "Vessels enter and leave at one pole; the tubule starts at the other."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.4",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.4","en":"OpenStax, Anatomy and Physiology 2e, 25.4"},
    "rev": 1
   },
   {
@@ -949,7 +949,7 @@
     "es": "Dentro de la cápsula de Bowman. La sangre sale por otra arteriola, no por una vena.",
     "en": "Inside Bowman’s capsule. Blood leaves through another arteriole, not a vein."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.5",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.5","en":"OpenStax, Anatomy and Physiology 2e, 25.5"},
    "rev": 1
   },
   {
@@ -968,7 +968,7 @@
     "es": "Entre las asas capilares, junto al polo de los vasos.",
     "en": "Between the capillary loops, near the vascular pole."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.4",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.4","en":"OpenStax, Anatomy and Physiology 2e, 25.4"},
    "rev": 1
   },
   {
@@ -1009,7 +1009,7 @@
     "es": "Aquí, junto a la médula, da también los vasos rectos.",
     "en": "Here, next to the medulla, it also gives off the vasa recta."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.4",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.4","en":"OpenStax, Anatomy and Physiology 2e, 25.4"},
    "rev": 1
   },
   {
@@ -1050,7 +1050,7 @@
     "es": "Entre la rama ascendente gruesa y el túbulo distal.",
     "en": "Between the thick ascending limb and the distal tubule."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.4",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.4","en":"OpenStax, Anatomy and Physiology 2e, 25.4"},
    "rev": 1
   },
   {
@@ -1069,7 +1069,7 @@
     "es": "En la corteza. Su parte recta baja hacia la médula.",
     "en": "In the cortex. Its straight part descends towards the medulla."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.6",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.6","en":"OpenStax, Anatomy and Physiology 2e, 25.6"},
    "rev": 1
   },
   {
@@ -1088,7 +1088,7 @@
     "es": "Corre junto a los vasos rectos.",
     "en": "Runs beside the vasa recta."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.6",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.6","en":"OpenStax, Anatomy and Physiology 2e, 25.6"},
    "rev": 1
   },
   {
@@ -1107,7 +1107,7 @@
     "es": "Se continúa con la rama ascendente gruesa.",
     "en": "Continues as the thick ascending limb."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.6",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.6","en":"OpenStax, Anatomy and Physiology 2e, 25.6"},
    "rev": 1
   },
   {
@@ -1126,7 +1126,7 @@
     "es": "Vuelve a su propio glomérulo.",
     "en": "Returns to its own glomerulus."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.6",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.6","en":"OpenStax, Anatomy and Physiology 2e, 25.6"},
    "rev": 1
   },
   {
@@ -1145,7 +1145,7 @@
     "es": "Desemboca en el túbulo colector.",
     "en": "Drains into the collecting duct."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.6",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.6","en":"OpenStax, Anatomy and Physiology 2e, 25.6"},
    "rev": 1
   },
   {
@@ -1164,7 +1164,7 @@
     "es": "Cruza toda la médula, paralelo al asa.",
     "en": "Crosses the whole medulla, parallel to the loop."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.6; 25.8",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.6; 25.8","en":"OpenStax, Anatomy and Physiology 2e, 25.6; 25.8"},
    "rev": 1
   },
   {
@@ -1183,7 +1183,7 @@
     "es": "Nacen de la arteriola eferente y acaban en venas interlobulillares.",
     "en": "They arise from the efferent arteriole and end in interlobular veins."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.6",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.6","en":"OpenStax, Anatomy and Physiology 2e, 25.6"},
    "rev": 1
   },
   {
@@ -1202,7 +1202,7 @@
     "es": "Nacen de la arteriola eferente de las nefronas próximas a la médula.",
     "en": "They arise from the efferent arteriole of nephrons near the medulla."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.6",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.6","en":"OpenStax, Anatomy and Physiology 2e, 25.6"},
    "rev": 1
   },
   {
@@ -1221,7 +1221,7 @@
     "es": "Desembocan en las venas de la zona entre corteza y médula.",
     "en": "They drain into the veins between cortex and medulla."
    },
-   "cita": "OpenStax, Anatomy and Physiology 2e, 25.6",
+   "cita": {"es":"OpenStax, Anatomy and Physiology 2e, 25.6","en":"OpenStax, Anatomy and Physiology 2e, 25.6"},
    "rev": 1
   },
   {
