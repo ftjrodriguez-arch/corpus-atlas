@@ -10,7 +10,11 @@ def L4():
     m=menos;med=[m(cu),m(tp)];det=med+[m(sa),m(pe)];x0=(1,0,0,0);tqd=(-tq[0],0,tq[2],tq[3])
     res=[det+[m(ez),x0],det+[ez,m(ex)]]
     return {'cu':('uno',[[cu,m(tq),m(tqd)],[m(cu),pe,(0,-1,0,-1011.8)]]),'tr':('par',[[cu,tq],[m(cu),tp]]),'sa':('par',[med+[sa,x0]]),'pe':('par',[med+[m(sa),pe,x0,(0,1,0,1011.8)]]),'es':('uno',[[ez,ex,(1,0,0,-6.5)]]),'ia':('par',[c+[ia] for c in res]),'la':('par',[c+[m(ia)] for c in res])}
-CORTES={'lum':('L4',L4),'cer':(None,None)};SOLO=os.environ.get('ESC','').split(',') if os.environ.get('ESC') else list(CORTES)
+def T6():
+    # cada pieza, lo que queda tras quitar las anteriores: cuerpo, transversa, articular superior, pedículo, espinosa, articular inferior (por debajo de un plano oblicuo) y lámina
+    m=menos;cu=(0,0,1,-69.2);tp=(.93,0,-.37,.93*15.2+.37*79);sa=(0,1,.55,1333.2-.55*79);pe=(0,0,1,-77.6);es=(-1,0,0,-4.2);s1=(.61,-.7924,0,.61*4.2-.7924*1309.5);s2=(0,-1,0,-1317.8);x0=(1,0,0,0);r=[m(cu),m(tp)];r2=r+[m(sa),m(pe)]
+    return {'cu':('uno',[[cu]]),'tr':('par',[[m(cu),tp,m(s2)]]),'sa':('par',[r+[sa,x0]]),'pe':('par',[r+[m(sa),pe,x0]]),'es':('uno',[r2+[es,(1,0,0,-4.2),(-.93,0,-.37,-99)]]),'ia':('par',[[m(cu),m(es),s1,s2]]),'la':('par',[r2+[m(es),m(s1)]])}
+CORTES={'lum':('L4',L4),'cer':(None,None),'tor':('T6',T6)};SOLO=os.environ.get('ESC','').split(',') if os.environ.get('ESC') else ['lum','cer']
 def celda(P,I,pl,dentro=None):
     """con «dentro» (la esponjosa), las tapas son solo el aro de cortical que la rodea"""
     m=bpy.data.meshes.new('m');k=len(I)

@@ -1,0 +1,817 @@
+{
+ "o": "columna",
+ "piezas": [
+  {
+   "id": "T6cu",
+   "es": "Cuerpo de T6",
+   "en": "T6 body",
+   "la": "Corpus vertebrae",
+   "que": {
+    "es": "Bloque de hueso con forma de corazón visto desde arriba, casi igual de ancho que de profundo.",
+    "en": "Block of bone, heart-shaped from above, almost as deep as it is wide."
+   },
+   "funcion": {
+    "es": "Soporta la carga y da apoyo a las cabezas de dos costillas por lado.",
+    "en": "Bears load and supports the heads of two ribs on each side."
+   },
+   "rel": {
+    "es": "A cada lado tiene dos fositas: la de arriba para la 6.ª costilla y la de abajo para la 7.ª.",
+    "en": "Each side has two facets: the upper for the 6th rib and the lower for the 7th."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 169-170; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 357-358",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 169-170; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 357-358"
+   }
+  },
+  {
+   "id": "T6pe",
+   "es": "Pedículo de T6",
+   "en": "T6 pedicle",
+   "la": "Pediculus arcus vertebrae",
+   "que": {
+    "es": "Puente entre el cuerpo y el arco.",
+    "en": "Bridge between the body and the arch."
+   },
+   "funcion": {
+    "es": "Cierra por el lado el agujero vertebral, que en la torácica es pequeño y redondo.",
+    "en": "Closes the side of the vertebral foramen, which is small and round in the thoracic spine."
+   },
+   "rel": {
+    "es": "Debajo pasa el nervio T6, por el agujero de conjunción T6-T7.",
+    "en": "The T6 nerve passes below it, through the T6-T7 intervertebral foramen."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 98 y 169",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 98 and 169"
+   },
+   "rev": 1
+  },
+  {
+   "id": "T6la",
+   "es": "Lámina de T6",
+   "en": "T6 lamina",
+   "la": "Lamina arcus vertebrae",
+   "que": {
+    "es": "Placa ancha del arco posterior.",
+    "en": "Broad plate of the rear arch."
+   },
+   "funcion": {
+    "es": "Protege la médula: cada lámina se monta sobre la de abajo, como una teja.",
+    "en": "Protects the cord: each lamina overlaps the one below, like a roof tile."
+   },
+   "rel": {
+    "es": "En su cara de delante se inserta el ligamento amarillo.",
+    "en": "The ligamentum flavum attaches to its front surface."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 98 y 169; Neumann, Fundamentos de rehabilitación física, pág. PDF 272",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 98 and 169; Neumann, Kinesiology of the Musculoskeletal System (Spanish ed.), PDF p. 272"
+   }
+  },
+  {
+   "id": "T6es",
+   "es": "Apófisis espinosa de T6",
+   "en": "T6 spinous process",
+   "la": "Processus spinosus",
+   "que": {
+    "es": "Saliente larga y muy inclinada hacia abajo. Su punta queda a la altura de la vértebra siguiente.",
+    "en": "Long process sloping steeply downwards. Its tip lies level with the next vertebra."
+   },
+   "funcion": {
+    "es": "Da inserción a músculos y ligamentos y hace tope en la extensión.",
+    "en": "Gives attachment to muscles and ligaments and stops extension."
+   },
+   "rel": {
+    "es": "Casi toca la espinosa de abajo.",
+    "en": "It nearly touches the spinous process below."
+   },
+   "clinica": {
+    "es": "Al palpar la espalda hay que contar con esa inclinación: la punta no está a la altura de su cuerpo.",
+    "en": "When feeling the back, allow for that slope: the tip is not level with its own body."
+   },
+   "cita": {
+    "es": "Kapandji, Fisiología articular, tomo III, pág. PDF 154 y 156; Gray, Anatomía para estudiantes, pág. PDF 169",
+    "en": "Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 154 and 156; Gray’s Anatomy for Students (Spanish ed.), PDF p. 169"
+   },
+   "rev": 1
+  },
+  {
+   "id": "T6tr",
+   "es": "Apófisis transversa de T6",
+   "en": "T6 transverse process",
+   "la": "Processus transversus",
+   "que": {
+    "es": "Saliente en forma de maza, hacia fuera y hacia atrás.",
+    "en": "Club-shaped process pointing outwards and backwards."
+   },
+   "funcion": {
+    "es": "Sostiene la 6.ª costilla por su tubérculo.",
+    "en": "Supports the 6th rib at its tubercle."
+   },
+   "rel": {
+    "es": "En la punta, por delante, tiene la fosita costal.",
+    "en": "Its tip carries the costal facet on the front."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 170; Kapandji, Fisiología articular, tomo III, pág. PDF 154",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 170; Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 154"
+   }
+  },
+  {
+   "id": "T6sa",
+   "es": "Apófisis articular superior de T6",
+   "en": "T6 superior articular process",
+   "la": "Processus articularis superior",
+   "que": {
+    "es": "Lengüeta que sube, con la carilla mirando hacia atrás y algo hacia fuera y arriba.",
+    "en": "Tongue pointing up, its facet facing backwards and slightly outwards and up."
+   },
+   "funcion": {
+    "es": "Guía el movimiento: deja rotar e inclinar.",
+    "en": "Guides movement: it allows rotation and side bending."
+   },
+   "rel": {
+    "es": "Se articula con T5.",
+    "en": "It joins T5."
+   },
+   "cita": {
+    "es": "Kapandji, Fisiología articular, tomo III, pág. PDF 154; Neumann, Fundamentos de rehabilitación física, pág. PDF 299",
+    "en": "Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 154; Neumann, Kinesiology of the Musculoskeletal System (Spanish ed.), PDF p. 299"
+   }
+  },
+  {
+   "id": "T6ia",
+   "es": "Apófisis articular inferior de T6",
+   "en": "T6 inferior articular process",
+   "la": "Processus articularis inferior",
+   "que": {
+    "es": "Parte baja de la lámina, con la carilla mirando hacia delante.",
+    "en": "Lower part of the lamina, its facet facing forwards."
+   },
+   "funcion": {
+    "es": "Resbala sobre T7 y hace tope en la extensión.",
+    "en": "Slides on T7 and stops extension."
+   },
+   "rel": {
+    "es": "Se articula con la apófisis superior de T7.",
+    "en": "It joins the superior process of T7."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 169-170; Kapandji, Fisiología articular, tomo III, pág. PDF 156",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 169-170; Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 156"
+   }
+  },
+  {
+   "id": "fcs",
+   "es": "Fosita costal superior",
+   "en": "Superior costal facet",
+   "la": "Fovea costalis superior",
+   "que": {
+    "es": "Media carilla en el borde superior del cuerpo, junto al pedículo.",
+    "en": "Half facet on the upper edge of the body, next to the pedicle."
+   },
+   "funcion": {
+    "es": "Recibe parte de la cabeza de la costilla de su mismo número, la 6.ª.",
+    "en": "Receives part of the head of the rib with its own number, the 6th."
+   },
+   "rel": {
+    "es": "Es mayor que la inferior.",
+    "en": "It is larger than the lower one."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 357-358; Gray, Anatomía para estudiantes, pág. PDF 98 y 170",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 357-358; Gray’s Anatomy for Students (Spanish ed.), PDF p. 98 and 170"
+   },
+   "rev": 1
+  },
+  {
+   "id": "fci",
+   "es": "Fosita costal inferior",
+   "en": "Inferior costal facet",
+   "la": "Fovea costalis inferior",
+   "que": {
+    "es": "Media carilla en el borde inferior del cuerpo.",
+    "en": "Half facet on the lower edge of the body."
+   },
+   "funcion": {
+    "es": "Recibe parte de la cabeza de la costilla siguiente, la 7.ª.",
+    "en": "Receives part of the head of the next rib, the 7th."
+   },
+   "rel": {
+    "es": "T10, T11 y T12 no la tienen; a menudo, tampoco T9.",
+    "en": "T10, T11 and T12 lack it; T9 often lacks it too."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 357-358; Gray, Anatomía para estudiantes, pág. PDF 170",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 357-358; Gray’s Anatomy for Students (Spanish ed.), PDF p. 170"
+   },
+   "rev": 1
+  },
+  {
+   "id": "fct",
+   "es": "Fosita costal de la transversa",
+   "en": "Costal facet of the transverse process",
+   "la": "Fovea costalis processus transversi",
+   "que": {
+    "es": "Carilla ovalada en la punta de la transversa.",
+    "en": "Oval facet at the tip of the transverse process."
+   },
+   "funcion": {
+    "es": "Se articula con el tubérculo de su costilla.",
+    "en": "Joins the tubercle of its rib."
+   },
+   "rel": {
+    "es": "T11 y T12 no la tienen.",
+    "en": "T11 and T12 lack it."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 170; Kapandji, Fisiología articular, tomo III, pág. PDF 154 y 160",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 170; Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 154 and 160"
+   },
+   "rev": 1
+  },
+  {
+   "id": "cas",
+   "es": "Carilla articular superior",
+   "en": "Superior articular facet",
+   "la": "Facies articularis superior",
+   "que": {
+    "es": "Superficie de cartílago casi en el plano frontal, de 0 a 30° respecto a la vertical.",
+    "en": "Cartilage surface nearly in the frontal plane, 0 to 30° from vertical."
+   },
+   "funcion": {
+    "es": "Su orientación permite rotar y favorece la inclinación.",
+    "en": "Its orientation allows rotation and favours side bending."
+   },
+   "rel": {
+    "es": "Mira hacia atrás, contra la carilla inferior de T5.",
+    "en": "It faces backwards, against the inferior facet of T5."
+   },
+   "cita": {
+    "es": "Neumann, Fundamentos de rehabilitación física, pág. PDF 299; Kapandji, Fisiología articular, tomo III, pág. PDF 154",
+    "en": "Neumann, Kinesiology of the Musculoskeletal System (Spanish ed.), PDF p. 299; Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 154"
+   },
+   "rev": 1
+  },
+  {
+   "id": "cai",
+   "es": "Carilla articular inferior",
+   "en": "Inferior articular facet",
+   "la": "Facies articularis inferior",
+   "que": {
+    "es": "Superficie de cartílago que mira hacia delante.",
+    "en": "Cartilage surface facing forwards."
+   },
+   "funcion": {
+    "es": "Resbala hacia arriba en la flexión y hacia abajo en la extensión.",
+    "en": "Slides up in flexion and down in extension."
+   },
+   "rel": {
+    "es": "Se apoya en la carilla superior de T7.",
+    "en": "It rests on the superior facet of T7."
+   },
+   "cita": {
+    "es": "Kapandji, Fisiología articular, tomo III, pág. PDF 156; Neumann, Fundamentos de rehabilitación física, pág. PDF 301",
+    "en": "Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 156; Neumann, Kinesiology of the Musculoskeletal System (Spanish ed.), PDF p. 301"
+   },
+   "rev": 1
+  },
+  {
+   "id": "T5",
+   "es": "Vértebra T5",
+   "en": "T5 vertebra",
+   "la": "Vertebra thoracica",
+   "que": {
+    "es": "Vértebra torácica típica: cuerpo en forma de corazón, agujero redondo y espinosa larga.",
+    "en": "Typical thoracic vertebra: heart-shaped body, round foramen and long spinous process."
+   },
+   "rel": {
+    "es": "Con T6 recibe la cabeza de la 6.ª costilla.",
+    "en": "With T6 it receives the head of the 6th rib."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 169-170; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 357-358",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 169-170; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 357-358"
+   }
+  },
+  {
+   "id": "T7",
+   "es": "Vértebra T7",
+   "en": "T7 vertebra",
+   "la": "Vertebra thoracica",
+   "que": {
+    "es": "Vértebra torácica típica: cuerpo en forma de corazón, agujero redondo y espinosa larga.",
+    "en": "Typical thoracic vertebra: heart-shaped body, round foramen and long spinous process."
+   },
+   "rel": {
+    "es": "Con T6 recibe la cabeza de la 7.ª costilla.",
+    "en": "With T6 it receives the head of the 7th rib."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 169-170; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 357-358",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 169-170; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 357-358"
+   }
+  },
+  {
+   "id": "T8",
+   "es": "Vértebra T8",
+   "en": "T8 vertebra",
+   "la": "Vertebra thoracica",
+   "que": {
+    "es": "Vértebra torácica típica: cuerpo en forma de corazón, agujero redondo y espinosa larga.",
+    "en": "Typical thoracic vertebra: heart-shaped body, round foramen and long spinous process."
+   },
+   "rel": {
+    "es": "Última vértebra de este segmento. Aquí no se dibuja la 8.ª costilla, para que se vea su lado.",
+    "en": "Last vertebra of this segment. The 8th rib is not drawn here, so its side can be seen."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 169-170; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 357-358",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 169-170; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 357-358"
+   }
+  },
+  {
+   "id": "costilla",
+   "es": "Parte posterior de la costilla",
+   "en": "Rear part of the rib",
+   "la": "Costa",
+   "que": {
+    "es": "Cabeza, cuello y tubérculo de la costilla. Está cortada poco después del ángulo.",
+    "en": "Head, neck and tubercle of the rib. It is cut just past the angle."
+   },
+   "funcion": {
+    "es": "Une la columna con el esternón y gira al respirar sobre el eje de su cuello.",
+    "en": "Links the spine with the sternum and turns on the axis of its neck during breathing."
+   },
+   "rel": {
+    "es": "La cabeza toca dos cuerpos vertebrales y el disco; el tubérculo, la transversa de su vértebra.",
+    "en": "The head meets two vertebral bodies and the disc; the tubercle meets the transverse process of its own vertebra."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 170 y 174; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 357; Kapandji, Fisiología articular, tomo III, pág. PDF 162",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 170 and 174; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 357; Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 162"
+   }
+  },
+  {
+   "id": "anilloT",
+   "es": "Anillo fibroso torácico",
+   "en": "Thoracic annulus fibrosus",
+   "la": "Anulus fibrosus",
+   "que": {
+    "es": "Capas concéntricas de fibras cruzadas. El disco torácico mide unos 5 mm de alto, frente a los 9 mm del lumbar.",
+    "en": "Concentric layers of crossed fibres. The thoracic disc is about 5 mm high, against 9 mm in the lumbar spine."
+   },
+   "funcion": {
+    "es": "Une los cuerpos, contiene el núcleo y se tuerce con la rotación.",
+    "en": "Joins the bodies, contains the nucleus and twists with rotation."
+   },
+   "rel": {
+    "es": "A los lados recibe el haz medio del ligamento radiado.",
+    "en": "Its sides receive the middle band of the radiate ligament."
+   },
+   "cita": {
+    "es": "Kapandji, Fisiología articular, tomo III, pág. PDF 42, 158 y 160; Neumann, Fundamentos de rehabilitación física, pág. PDF 288",
+    "en": "Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 42, 158 and 160; Neumann, Kinesiology of the Musculoskeletal System (Spanish ed.), PDF p. 288"
+   },
+   "rev": 1
+  },
+  {
+   "id": "nucleoT",
+   "es": "Núcleo pulposo torácico",
+   "en": "Thoracic nucleus pulposus",
+   "la": "Nucleus pulposus",
+   "que": {
+    "es": "Gel aplanado en el centro del disco.",
+    "en": "Flattened gel at the centre of the disc."
+   },
+   "funcion": {
+    "es": "Reparte la presión. Va hacia atrás al flexionar y hacia delante al extender.",
+    "en": "Spreads pressure. It moves back in flexion and forwards in extension."
+   },
+   "rel": {
+    "es": "Lo rodea el anillo fibroso.",
+    "en": "The annulus fibrosus surrounds it."
+   },
+   "cita": {
+    "es": "Kapandji, Fisiología articular, tomo III, pág. PDF 156; Neumann, Fundamentos de rehabilitación física, pág. PDF 287",
+    "en": "Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 156; Neumann, Kinesiology of the Musculoskeletal System (Spanish ed.), PDF p. 287"
+   },
+   "rev": 1
+  },
+  {
+   "id": "rad",
+   "es": "Ligamento radiado de la cabeza de la costilla",
+   "en": "Radiate ligament of the head of the rib",
+   "la": "Ligamentum capitis costae radiatum",
+   "que": {
+    "es": "Abanico de tres haces por delante de la cabeza de la costilla.",
+    "en": "Fan of three bands in front of the head of the rib."
+   },
+   "funcion": {
+    "es": "Sujeta la cabeza de la costilla a la columna.",
+    "en": "Holds the head of the rib to the spine."
+   },
+   "rel": {
+    "es": "El haz superior y el inferior van a los dos cuerpos vecinos; el medio, al disco.",
+    "en": "The upper and lower bands go to the two neighbouring bodies; the middle one goes to the disc."
+   },
+   "cita": {
+    "es": "Kapandji, Fisiología articular, tomo III, pág. PDF 160; Netter, Atlas de anatomía humana, lám. 184",
+    "en": "Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 160; Netter, Atlas of Human Anatomy (Spanish ed.), plate 184"
+   },
+   "rev": 1
+  },
+  {
+   "id": "lia",
+   "es": "Ligamento intraarticular",
+   "en": "Intra-articular ligament",
+   "la": "Ligamentum capitis costae intraarticulare",
+   "que": {
+    "es": "Lámina corta dentro de la articulación. En el modelo es muy pequeña.",
+    "en": "Short band inside the joint. It is very small in this model."
+   },
+   "funcion": {
+    "es": "Divide la articulación en dos compartimentos.",
+    "en": "Divides the joint into two compartments."
+   },
+   "rel": {
+    "es": "Va de la cresta de la cabeza de la costilla al disco.",
+    "en": "It runs from the crest of the head of the rib to the disc."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 174; Netter, Atlas de anatomía humana, lám. 184",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 174; Netter, Atlas of Human Anatomy (Spanish ed.), plate 184"
+   },
+   "rev": 1
+  },
+  {
+   "id": "lct",
+   "es": "Ligamento costotransverso",
+   "en": "Costotransverse ligament",
+   "la": "Ligamentum costotransversarium",
+   "que": {
+    "es": "Fibras cortas y muy resistentes entre el cuello de la costilla y la transversa. Aquí se dibuja solo su parte central.",
+    "en": "Short, very strong fibres between the neck of the rib and the transverse process. Only its central part is drawn here."
+   },
+   "funcion": {
+    "es": "Ancla el cuello de la costilla a la vértebra.",
+    "en": "Anchors the neck of the rib to the vertebra."
+   },
+   "rel": {
+    "es": "Queda por dentro de la articulación costotransversa.",
+    "en": "It lies medial to the costotransverse joint."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 175; Kapandji, Fisiología articular, tomo III, pág. PDF 160; Neumann, Fundamentos de rehabilitación física, pág. PDF 299",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 175; Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 160; Neumann, Kinesiology of the Musculoskeletal System (Spanish ed.), PDF p. 299"
+   },
+   "rev": 1
+  },
+  {
+   "id": "llt",
+   "es": "Ligamento costotransverso lateral",
+   "en": "Lateral costotransverse ligament",
+   "la": "Ligamentum costotransversarium laterale",
+   "que": {
+    "es": "Cinta de 1,5 cm de largo por 1 cm de ancho. Kapandji la llama posterior.",
+    "en": "Band 1.5 cm long and 1 cm wide. Kapandji calls it posterior."
+   },
+   "funcion": {
+    "es": "Refuerza por fuera y por detrás la articulación costotransversa.",
+    "en": "Strengthens the outer and rear side of the costotransverse joint."
+   },
+   "rel": {
+    "es": "Va de la punta de la transversa a la parte rugosa del tubérculo de la costilla.",
+    "en": "It runs from the tip of the transverse process to the rough part of the tubercle of the rib."
+   },
+   "cita": {
+    "es": "Kapandji, Fisiología articular, tomo III, pág. PDF 160; Gray, Anatomía para estudiantes, pág. PDF 175",
+    "en": "Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 160; Gray’s Anatomy for Students (Spanish ed.), PDF p. 175"
+   },
+   "rev": 1
+  },
+  {
+   "id": "lcs",
+   "es": "Ligamento costotransverso superior",
+   "en": "Superior costotransverse ligament",
+   "la": "Ligamentum costotransversarium superius",
+   "que": {
+    "es": "Lámina fuerte y plana de cuatro lados.",
+    "en": "Strong, flat, four-sided sheet."
+   },
+   "funcion": {
+    "es": "Cuelga la costilla de la vértebra de encima.",
+    "en": "Suspends the rib from the vertebra above."
+   },
+   "rel": {
+    "es": "Va del borde superior del cuello al borde inferior de la transversa de encima. El nervio intercostal pasa por delante.",
+    "en": "It runs from the upper edge of the neck to the lower edge of the transverse process above. The intercostal nerve passes in front."
+   },
+   "cita": {
+    "es": "Kapandji, Fisiología articular, tomo III, pág. PDF 160; Neumann, Fundamentos de rehabilitación física, pág. PDF 300; Netter, Atlas de anatomía humana, lám. 184",
+    "en": "Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 160; Neumann, Kinesiology of the Musculoskeletal System (Spanish ed.), PDF p. 300; Netter, Atlas of Human Anatomy (Spanish ed.), plate 184"
+   },
+   "rev": 1
+  },
+  {
+   "id": "cco",
+   "es": "Cápsula costotransversa",
+   "en": "Costotransverse joint capsule",
+   "la": "Capsula articularis",
+   "que": {
+    "es": "Envoltura fina de la articulación entre el tubérculo y la transversa.",
+    "en": "Thin sleeve around the joint between the tubercle and the transverse process."
+   },
+   "funcion": {
+    "es": "Permite un ligero deslizamiento.",
+    "en": "Allows slight gliding."
+   },
+   "rel": {
+    "es": "La protegen los ligamentos costotransversos.",
+    "en": "The costotransverse ligaments protect it."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 175; Kapandji, Fisiología articular, tomo III, pág. PDF 160",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 175; Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 160"
+   },
+   "rev": 1
+  },
+  {
+   "id": "sacoT",
+   "es": "Saco dural",
+   "en": "Dural sac",
+   "la": "Dura mater spinalis",
+   "que": {
+    "es": "Funda de duramadre con líquido cefalorraquídeo alrededor de la médula.",
+    "en": "Sleeve of dura mater with cerebrospinal fluid around the cord."
+   },
+   "funcion": {
+    "es": "Protege la médula.",
+    "en": "Protects the spinal cord."
+   },
+   "rel": {
+    "es": "Acompaña a cada raíz hasta el agujero de conjunción.",
+    "en": "It follows each root to the intervertebral foramen."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 133",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 133"
+   },
+   "rev": 1
+  },
+  {
+   "id": "medulaT",
+   "es": "Médula espinal torácica",
+   "en": "Thoracic spinal cord",
+   "la": "Medulla spinalis, pars thoracica",
+   "que": {
+    "es": "Parte más delgada de la médula, entre el engrosamiento cervical y el lumbosacro.",
+    "en": "Thinnest part of the cord, between the cervical and lumbosacral enlargements."
+   },
+   "funcion": {
+    "es": "Lleva las vías entre el encéfalo y las piernas y da los nervios del tronco.",
+    "en": "Carries the pathways between the brain and the legs and gives off the nerves of the trunk."
+   },
+   "rel": {
+    "es": "Ocupa un conducto estrecho y redondo.",
+    "en": "It lies in a narrow, round canal."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 98 y 125",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 98 and 125"
+   },
+   "rev": 1
+  },
+  {
+   "id": "raizT",
+   "es": "Raíz torácica y nervio intercostal",
+   "en": "Thoracic root and intercostal nerve",
+   "la": "Nervus intercostalis",
+   "que": {
+    "es": "Raíces anterior y posterior que se unen en el agujero de conjunción. Su ramo anterior es el nervio intercostal; el ramo posterior no se dibuja.",
+    "en": "Anterior and posterior roots that join in the intervertebral foramen. Its anterior ramus is the intercostal nerve; the posterior ramus is not drawn."
+   },
+   "funcion": {
+    "es": "Lleva sensibilidad y movimiento a una franja del tronco.",
+    "en": "Carries sensation and movement for a strip of the trunk."
+   },
+   "rel": {
+    "es": "Sale por debajo de la vértebra de su número y sigue el borde inferior de su costilla.",
+    "en": "It leaves below the vertebra with its number and follows the lower edge of its rib."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 176 y 186; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 140",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 176 and 186; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 140"
+   },
+   "rev": 1
+  },
+  {
+   "id": "ganglioT",
+   "es": "Ganglio espinal torácico",
+   "en": "Thoracic spinal ganglion",
+   "la": "Ganglion sensorium nervi spinalis",
+   "que": {
+    "es": "Abultamiento de la raíz posterior.",
+    "en": "Swelling of the posterior root."
+   },
+   "funcion": {
+    "es": "Contiene los cuerpos de las neuronas sensitivas.",
+    "en": "Contains the cell bodies of the sensory neurons."
+   },
+   "rel": {
+    "es": "Está en el agujero de conjunción, detrás de la cabeza de la costilla.",
+    "en": "It lies in the intervertebral foramen, behind the head of the rib."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 56-60; Netter, Atlas de anatomía humana, lám. 184",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 56-60; Netter, Atlas of Human Anatomy (Spanish ed.), plate 184"
+   },
+   "rev": 1
+  },
+  {
+   "id": "cosV",
+   "es": "Costilla verdadera",
+   "en": "True rib",
+   "la": "Costa vera",
+   "que": {
+    "es": "Costillas 1.ª a 7.ª: cada una llega al esternón por su propio cartílago.",
+    "en": "Ribs 1 to 7: each reaches the sternum through its own cartilage."
+   },
+   "funcion": {
+    "es": "En la inspiración, las de arriba empujan el esternón hacia arriba y hacia delante.",
+    "en": "In inspiration, the upper ones push the sternum up and forwards."
+   },
+   "rel": {
+    "es": "Por detrás se unen a la columna.",
+    "en": "They join the spine at the back."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 170 y 188-189; Kapandji, Fisiología articular, tomo III, pág. PDF 162",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 170 and 188-189; Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 162"
+   }
+  },
+  {
+   "id": "cosF",
+   "es": "Costilla falsa",
+   "en": "False rib",
+   "la": "Costa spuria",
+   "que": {
+    "es": "Costillas 8.ª a 10.ª: su cartílago se une al de la costilla de encima.",
+    "en": "Ribs 8 to 10: their cartilage joins that of the rib above."
+   },
+   "funcion": {
+    "es": "Al subir se separan hacia los lados, como el asa de un cubo.",
+    "en": "As they rise they move outwards, like a bucket handle."
+   },
+   "rel": {
+    "es": "Con la 7.ª forman el borde de las costillas.",
+    "en": "With the 7th they form the costal margin."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 170 y 188-189; Kapandji, Fisiología articular, tomo III, pág. PDF 162",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 170 and 188-189; Kapandji, Physiology of the Joints, vol. III (Spanish ed.), PDF p. 162"
+   }
+  },
+  {
+   "id": "cosL",
+   "es": "Costilla flotante",
+   "en": "Floating rib",
+   "la": "Costa fluctuans",
+   "que": {
+    "es": "Costillas 11.ª y 12.ª: su punta queda libre en la musculatura del abdomen.",
+    "en": "Ribs 11 and 12: their tip ends free in the abdominal muscles."
+   },
+   "funcion": {
+    "es": "Dan inserción a músculos del abdomen y la espalda.",
+    "en": "They give attachment to abdominal and back muscles."
+   },
+   "rel": {
+    "es": "Se unen solo a su vértebra y no tienen articulación con la transversa.",
+    "en": "They join only their own vertebra and have no joint with the transverse process."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 170; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 355 y 357",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 170; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 355 and 357"
+   },
+   "rev": 1
+  },
+  {
+   "id": "kos",
+   "es": "Cartílagos costales",
+   "en": "Costal cartilages",
+   "la": "Cartilagines costales",
+   "que": {
+    "es": "Barras de cartílago entre las costillas y el esternón.",
+    "en": "Bars of cartilage between the ribs and the sternum."
+   },
+   "funcion": {
+    "es": "Se tuercen al inspirar y dan elasticidad a la caja.",
+    "en": "They twist in inspiration and give the cage its spring."
+   },
+   "rel": {
+    "es": "Los siete primeros llegan al esternón; el 8.º, el 9.º y el 10.º, al cartílago de encima.",
+    "en": "The first seven reach the sternum; the 8th, 9th and 10th reach the cartilage above."
+   },
+   "clinica": {
+    "es": "Con la edad se calcifican y la caja se vuelve más rígida.",
+    "en": "With age they calcify and the cage stiffens."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 357; Neumann, Fundamentos de rehabilitación física, pág. PDF 388",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 357; Neumann, Kinesiology of the Musculoskeletal System (Spanish ed.), PDF p. 388"
+   }
+  },
+  {
+   "id": "manu",
+   "es": "Manubrio del esternón",
+   "en": "Manubrium of the sternum",
+   "la": "Manubrium sterni",
+   "que": {
+    "es": "Parte superior del esternón.",
+    "en": "Upper part of the sternum."
+   },
+   "funcion": {
+    "es": "Recibe las dos primeras costillas.",
+    "en": "Receives the first two ribs."
+   },
+   "rel": {
+    "es": "Con el cuerpo forma el ángulo del esternón, a la altura de la 2.ª costilla.",
+    "en": "With the body it forms the sternal angle, level with the 2nd rib."
+   },
+   "clinica": {
+    "es": "El ángulo se palpa: sirve para contar las costillas.",
+    "en": "The angle can be felt: it is used to count the ribs."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 355",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 355"
+   }
+  },
+  {
+   "id": "ester",
+   "es": "Cuerpo del esternón",
+   "en": "Body of the sternum",
+   "la": "Corpus sterni",
+   "que": {
+    "es": "Hueso plano y largo del centro del pecho.",
+    "en": "Long, flat bone in the centre of the chest."
+   },
+   "funcion": {
+    "es": "Une por delante las costillas verdaderas; sube y avanza al inspirar.",
+    "en": "Joins the true ribs in front; it rises and moves forwards in inspiration."
+   },
+   "rel": {
+    "es": "Recibe los cartílagos 2.º a 7.º.",
+    "en": "It receives cartilages 2 to 7."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 355; Gray, Anatomía para estudiantes, pág. PDF 188",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 355; Gray’s Anatomy for Students (Spanish ed.), PDF p. 188"
+   }
+  },
+  {
+   "id": "xifo",
+   "es": "Apófisis xifoides",
+   "en": "Xiphoid process",
+   "la": "Processus xiphoideus",
+   "que": {
+    "es": "Punta inferior del esternón, de forma muy variable.",
+    "en": "Lower tip of the sternum, very variable in shape."
+   },
+   "funcion": {
+    "es": "En ella se inserta la línea blanca del abdomen.",
+    "en": "The linea alba of the abdomen attaches to it."
+   },
+   "rel": {
+    "es": "Su unión con el cuerpo queda delante de T9.",
+    "en": "Its joint with the body lies in front of T9."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 355",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 355"
+   }
+  },
+  {
+   "id": "verC",
+   "es": "Vértebras torácicas",
+   "en": "Thoracic vertebrae",
+   "la": "Vertebrae thoracicae",
+   "que": {
+    "es": "Doce vértebras, las únicas que se unen a las costillas.",
+    "en": "Twelve vertebrae, the only ones that join the ribs."
+   },
+   "funcion": {
+    "es": "Son el gozne sobre el que giran las costillas.",
+    "en": "They are the hinge on which the ribs turn."
+   },
+   "rel": {
+    "es": "Forman una curva con la concavidad hacia delante.",
+    "en": "They form a curve that is hollow at the front."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 357; Gray, Anatomía para estudiantes, pág. PDF 169-170",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 357; Gray’s Anatomy for Students (Spanish ed.), PDF p. 169-170"
+   }
+  }
+ ]
+}

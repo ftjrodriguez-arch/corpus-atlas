@@ -1,0 +1,1704 @@
+{
+ "o": "columna",
+ "piezas": [
+  {
+   "id": "marcos",
+   "es": "Arcos vertebrales",
+   "en": "Vertebral arches",
+   "la": "Arcus vertebrae",
+   "que": {
+    "es": "Pedículos, láminas y apófisis de cada vértebra. En el sacro están soldados.",
+    "en": "Pedicles, laminae and processes of each vertebra. In the sacrum they are fused."
+   },
+   "funcion": {
+    "es": "Cierran el conducto vertebral por detrás y por los lados.",
+    "en": "They close the vertebral canal at the back and sides."
+   },
+   "rel": {
+    "es": "Entre un pedículo y el siguiente queda el agujero por el que sale el nervio.",
+    "en": "Between one pedicle and the next lies the foramen where the nerve leaves."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 130",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 130"
+   }
+  },
+  {
+   "id": "mcuerpos",
+   "es": "Cuerpos vertebrales",
+   "en": "Vertebral bodies",
+   "la": "Corpora vertebrarum",
+   "que": {
+    "es": "Parte delantera y maciza de las vértebras.",
+    "en": "The solid front part of the vertebrae."
+   },
+   "funcion": {
+    "es": "Soportan el peso y forman la pared anterior del conducto.",
+    "en": "They bear weight and form the front wall of the canal."
+   },
+   "rel": {
+    "es": "Entre ellos van los discos. Detrás está el ligamento longitudinal posterior, que aquí no se dibuja.",
+    "en": "The discs lie between them. Behind is the posterior longitudinal ligament, not drawn here."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 130",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 130"
+   }
+  },
+  {
+   "id": "mdis",
+   "es": "Discos intervertebrales",
+   "en": "Intervertebral discs",
+   "la": "Disci intervertebrales",
+   "que": {
+    "es": "Almohadillas entre los cuerpos vertebrales, de C2-C3 a L5-S1.",
+    "en": "Pads between the vertebral bodies, from C2-C3 to L5-S1."
+   },
+   "funcion": {
+    "es": "Unen las vértebras y reparten la carga.",
+    "en": "They join the vertebrae and spread the load."
+   },
+   "rel": {
+    "es": "El disco L1-L2 es la referencia del final de la médula.",
+    "en": "The L1-L2 disc is the landmark for the end of the cord."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 125 y 130",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 125 and 130"
+   }
+  },
+  {
+   "id": "mC14",
+   "es": "Médula cervical alta",
+   "en": "Upper cervical cord",
+   "la": "Pars cervicalis medullae spinalis",
+   "que": {
+    "es": "Segmentos C1 a C4, a continuación del bulbo raquídeo.",
+    "en": "Segments C1 to C4, continuing from the medulla oblongata."
+   },
+   "funcion": {
+    "es": "Por ella pasan todas las vías entre el encéfalo y el resto del cuerpo.",
+    "en": "Every pathway between the brain and the rest of the body passes through it."
+   },
+   "rel": {
+    "es": "Empieza en el agujero magno.",
+    "en": "It begins at the foramen magnum."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 125",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 125"
+   }
+  },
+  {
+   "id": "meC",
+   "es": "Engrosamiento cervical",
+   "en": "Cervical enlargement",
+   "la": "Intumescentia cervicalis",
+   "que": {
+    "es": "Parte más ancha de la médula cervical, segmentos C5 a T1.",
+    "en": "The widest part of the cervical cord, segments C5 to T1."
+   },
+   "funcion": {
+    "es": "Tiene más neuronas porque de aquí salen los nervios del miembro superior.",
+    "en": "It holds more neurons because the nerves of the upper limb arise here."
+   },
+   "rel": {
+    "es": "C8 queda a la altura del límite entre C6 y C7.",
+    "en": "C8 lies level with the border between C6 and C7."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 125; Prometheus, tomo III, pág. PDF 412",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 125; Prometheus, vol. III (Spanish ed.), PDF p. 412"
+   }
+  },
+  {
+   "id": "mT",
+   "es": "Médula torácica",
+   "en": "Thoracic cord",
+   "la": "Pars thoracica medullae spinalis",
+   "que": {
+    "es": "El tramo más largo y delgado. Aquí se marcan los segmentos T2 a T12.",
+    "en": "The longest and thinnest stretch. Segments T2 to T12 are marked here."
+   },
+   "funcion": {
+    "es": "Da los nervios del tronco. También contiene neuronas del sistema simpático, en el asta lateral.",
+    "en": "It gives the nerves of the trunk. It also holds sympathetic neurons, in the lateral horn."
+   },
+   "rel": {
+    "es": "El segmento T6 está a la altura de la vértebra T5; el T12, a la de T10.",
+    "en": "The T6 segment lies level with the T5 vertebra; T12, with T10."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 297, 313 y 412",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 297, 313 and 412"
+   }
+  },
+  {
+   "id": "meL",
+   "es": "Engrosamiento lumbosacro",
+   "en": "Lumbosacral enlargement",
+   "la": "Intumescentia lumbosacralis",
+   "que": {
+    "es": "Segundo ensanchamiento de la médula, segmentos L1 a S3.",
+    "en": "The second widening of the cord, segments L1 to S3."
+   },
+   "funcion": {
+    "es": "De él salen los nervios del miembro inferior.",
+    "en": "The nerves of the lower limb arise from it."
+   },
+   "rel": {
+    "es": "Sus segmentos se aprietan frente a las vértebras T11 y T12.",
+    "en": "Its segments are packed together opposite the T11 and T12 vertebrae."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 125; Prometheus, tomo III, pág. PDF 412",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 125; Prometheus, vol. III (Spanish ed.), PDF p. 412"
+   }
+  },
+  {
+   "id": "mcono",
+   "es": "Cono medular",
+   "en": "Conus medullaris",
+   "la": "Conus medullaris",
+   "que": {
+    "es": "Punta de la médula, en forma de cono.",
+    "en": "The cone-shaped tip of the cord."
+   },
+   "funcion": {
+    "es": "Contiene los últimos segmentos sacros y el coccígeo.",
+    "en": "It contains the last sacral segments and the coccygeal one."
+   },
+   "rel": {
+    "es": "En el adulto termina hacia el disco L1-L2, pero puede quedar entre T12 y L2-L3. De su punta sale el filum terminal.",
+    "en": "In adults it ends near the L1-L2 disc, but it may lie anywhere from T12 to L2-L3. The filum terminale leaves its tip."
+   },
+   "clinica": {
+    "es": "En el recién nacido llega más abajo, hasta L3, y alguna vez hasta L4.",
+    "en": "In the newborn it reaches lower, to L3 and sometimes L4."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 125; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 134",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 125; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 134"
+   }
+  },
+  {
+   "id": "mfi",
+   "es": "Filum terminal interno",
+   "en": "Internal filum terminale",
+   "la": "Filum terminale internum",
+   "que": {
+    "es": "Hilo de piamadre que sigue a la médula por dentro del saco.",
+    "en": "A thread of pia that continues the cord inside the sac."
+   },
+   "funcion": {
+    "es": "Ancla la médula por abajo y ayuda a estabilizarla.",
+    "en": "It anchors the cord from below and helps to stabilise it."
+   },
+   "rel": {
+    "es": "Va en el centro de la cola de caballo, del cono a S2.",
+    "en": "It runs in the middle of the cauda equina, from the conus to S2."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 133",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 133"
+   }
+  },
+  {
+   "id": "mfe",
+   "es": "Filum terminal externo",
+   "en": "External filum terminale",
+   "la": "Filum terminale externum",
+   "que": {
+    "es": "Continuación del filum por debajo del saco, envuelta en duramadre.",
+    "en": "The filum continued below the sac, wrapped in dura."
+   },
+   "funcion": {
+    "es": "Fija el saco dural al cóccix.",
+    "en": "It fixes the dural sac to the coccyx."
+   },
+   "rel": {
+    "es": "Va de S2 a la cara posterior del cóccix.",
+    "en": "It runs from S2 to the back of the coccyx."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 129; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 133",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 129; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 133"
+   }
+  },
+  {
+   "id": "mraC",
+   "es": "Raíces cervicales",
+   "en": "Cervical roots",
+   "la": "Radices cervicales",
+   "que": {
+    "es": "Raicillas y raíces de los ocho nervios cervicales.",
+    "en": "Rootlets and roots of the eight cervical nerves."
+   },
+   "funcion": {
+    "es": "Las de atrás traen la sensibilidad y las de delante llevan la orden motora.",
+    "en": "The rear ones bring sensation; the front ones carry motor commands."
+   },
+   "rel": {
+    "es": "Son cortas y casi horizontales, porque aquí médula y vértebras van casi a la par.",
+    "en": "They are short and almost horizontal, because cord and vertebrae are nearly level here."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 132; Prometheus, tomo III, pág. PDF 412",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 132; Prometheus, vol. III (Spanish ed.), PDF p. 412"
+   }
+  },
+  {
+   "id": "mraT",
+   "es": "Raíces torácicas",
+   "en": "Thoracic roots",
+   "la": "Radices thoracicae",
+   "que": {
+    "es": "Raíces de los doce nervios torácicos.",
+    "en": "Roots of the twelve thoracic nerves."
+   },
+   "funcion": {
+    "es": "Llevan la sensibilidad y el movimiento del tronco.",
+    "en": "They carry sensation and movement for the trunk."
+   },
+   "rel": {
+    "es": "Cuanto más abajo, más bajan dentro del saco antes de salir.",
+    "en": "The lower they are, the further they run down inside the sac before leaving."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 132; Prometheus, tomo III, pág. PDF 412",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 132; Prometheus, vol. III (Spanish ed.), PDF p. 412"
+   }
+  },
+  {
+   "id": "mcola",
+   "es": "Cola de caballo",
+   "en": "Cauda equina",
+   "la": "Cauda equina",
+   "que": {
+    "es": "Haz de raíces lumbares, sacras y coccígea por debajo del cono medular.",
+    "en": "Bundle of lumbar, sacral and coccygeal roots below the conus medullaris."
+   },
+   "funcion": {
+    "es": "Lleva la sensibilidad y el movimiento de las piernas y de la zona perineal.",
+    "en": "It carries sensation and movement for the legs and the perineal area."
+   },
+   "rel": {
+    "es": "Flota en el líquido de la cisterna lumbar.",
+    "en": "It floats in the fluid of the lumbar cistern."
+   },
+   "clinica": {
+    "es": "Una compresión importante a este nivel puede afectar a varias raíces a la vez, incluidas las que controlan vejiga e intestino: es una urgencia.",
+    "en": "Marked compression here can affect several roots at once, including those controlling bladder and bowel: it is an emergency."
+   },
+   "cita": {
+    "es": "Snell, Anatomía clínica por regiones, 10.ª ed., pág. 133-134; Gray, Anatomía para estudiantes, pág. PDF 125 y 130",
+    "en": "Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 133-134; Gray’s Anatomy for Students (Spanish ed.), PDF p. 125 and 130"
+   },
+   "rev": 1
+  },
+  {
+   "id": "mganglio",
+   "es": "Ganglios espinales",
+   "en": "Spinal ganglia",
+   "la": "Ganglion sensorium nervi spinalis",
+   "que": {
+    "es": "Abultamiento de cada raíz posterior.",
+    "en": "Swelling on each posterior root."
+   },
+   "funcion": {
+    "es": "Reúne los cuerpos de las neuronas sensitivas.",
+    "en": "It gathers the cell bodies of the sensory neurons."
+   },
+   "rel": {
+    "es": "Suele estar en el agujero intervertebral. Los sacros quedan dentro del conducto del sacro.",
+    "en": "It usually lies in the intervertebral foramen. The sacral ones lie inside the sacral canal."
+   },
+   "clinica": {
+    "es": "En ellos puede quedar latente el virus de la varicela, que al reactivarse causa el herpes zóster.",
+    "en": "The chickenpox virus can lie dormant here; when it reactivates it causes shingles."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 132",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 132"
+   },
+   "rev": 1
+  },
+  {
+   "id": "mnervio",
+   "es": "Nervios espinales",
+   "en": "Spinal nerves",
+   "la": "Nervi spinales",
+   "que": {
+    "es": "Hay unos 31 pares: 8 cervicales, 12 torácicos, 5 lumbares, 5 sacros y 1 coccígeo.",
+    "en": "There are about 31 pairs: 8 cervical, 12 thoracic, 5 lumbar, 5 sacral and 1 coccygeal."
+   },
+   "funcion": {
+    "es": "Cada uno une una raíz sensitiva y una motora.",
+    "en": "Each one joins a sensory and a motor root."
+   },
+   "rel": {
+    "es": "De C1 a C7 salen por encima de su vértebra; C8, entre C7 y T1; los demás, por debajo de la suya. Aquí solo se dibuja su comienzo.",
+    "en": "C1 to C7 leave above their vertebra; C8, between C7 and T1; the rest, below their own. Only their beginning is drawn here."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 135",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 135"
+   }
+  },
+  {
+   "id": "mdura",
+   "es": "Saco dural",
+   "en": "Dural sac",
+   "la": "Saccus durae matris",
+   "que": {
+    "es": "Tubo de duramadre que envuelve la médula y la cola de caballo. Aquí se abre en dos mitades.",
+    "en": "Tube of dura mater wrapping the cord and the cauda equina. Here it opens in two halves."
+   },
+   "funcion": {
+    "es": "Protege y contiene el líquido cefalorraquídeo.",
+    "en": "It protects, and holds the cerebrospinal fluid."
+   },
+   "rel": {
+    "es": "Va del agujero magno al borde inferior de S2. Acompaña a cada raíz con una vaina. Fuera queda el espacio extradural, con grasa y venas.",
+    "en": "It runs from the foramen magnum to the lower border of S2. It gives each root a sleeve. Outside is the extradural space, with fat and veins."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 129-130",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 129-130"
+   }
+  },
+  {
+   "id": "cap",
+   "es": "Asta posterior",
+   "en": "Posterior horn",
+   "la": "Cornu posterius",
+   "que": {
+    "es": "Punta trasera y estrecha de la «H» de sustancia gris.",
+    "en": "The narrow rear tip of the grey “H”."
+   },
+   "funcion": {
+    "es": "Recibe las fibras sensitivas. Aquí hace sinapsis la vía del dolor.",
+    "en": "It receives sensory fibres. The pain pathway synapses here."
+   },
+   "rel": {
+    "es": "Mira al punto por donde entra la raíz posterior.",
+    "en": "It points to where the posterior root enters."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 297 y 419",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 297 and 419"
+   }
+  },
+  {
+   "id": "can",
+   "es": "Asta anterior",
+   "en": "Anterior horn",
+   "la": "Cornu anterius",
+   "que": {
+    "es": "Parte delantera de la sustancia gris, más ancha.",
+    "en": "The front, broader part of the grey matter."
+   },
+   "funcion": {
+    "es": "Contiene las motoneuronas que mueven los músculos.",
+    "en": "It holds the motor neurons that move the muscles."
+   },
+   "rel": {
+    "es": "Sus fibras salen por la raíz anterior.",
+    "en": "Their fibres leave by the anterior root."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 132; Prometheus, tomo III, pág. PDF 297",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 132; Prometheus, vol. III (Spanish ed.), PDF p. 297"
+   }
+  },
+  {
+   "id": "cla",
+   "es": "Asta lateral",
+   "en": "Lateral horn",
+   "la": "Cornu laterale",
+   "que": {
+    "es": "Pequeño saliente entre las dos astas.",
+    "en": "A small projection between the two horns."
+   },
+   "funcion": {
+    "es": "Contiene las neuronas del sistema simpático.",
+    "en": "It holds the neurons of the sympathetic system."
+   },
+   "rel": {
+    "es": "Solo existe en la parte baja de la médula cervical, en la torácica y en la parte alta de la lumbar. Por eso está en este corte de T2 y no en el de L3 del reflejo.",
+    "en": "It exists only in the lower cervical, the thoracic and the upper lumbar cord. That is why it appears in this T2 section and not in the L3 one of the reflex."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 297, 313 y 414",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 297, 313 and 414"
+   }
+  },
+  {
+   "id": "cme",
+   "es": "Sustancia gris intermedia",
+   "en": "Intermediate grey matter",
+   "la": "Substantia grisea intermedia",
+   "que": {
+    "es": "Barra que une las dos mitades de la «H».",
+    "en": "The bar joining the two halves of the “H”."
+   },
+   "funcion": {
+    "es": "Contiene interneuronas, que conectan lo que entra con lo que sale.",
+    "en": "It holds interneurons, linking what comes in with what goes out."
+   },
+   "rel": {
+    "es": "El conducto central la atraviesa por el medio.",
+    "en": "The central canal passes through its middle."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 126; Prometheus, tomo III, pág. PDF 417",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 126; Prometheus, vol. III (Spanish ed.), PDF p. 417"
+   },
+   "rev": 1
+  },
+  {
+   "id": "cca",
+   "es": "Conducto central",
+   "en": "Central canal",
+   "la": "Canalis centralis",
+   "que": {
+    "es": "Tubo muy fino en el centro de la médula.",
+    "en": "A very thin tube in the centre of the cord."
+   },
+   "rel": {
+    "es": "Está rodeado de sustancia gris.",
+    "en": "It is surrounded by grey matter."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 126",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 126"
+   }
+  },
+  {
+   "id": "ccp",
+   "es": "Cordón posterior",
+   "en": "Posterior column",
+   "la": "Funiculus posterior",
+   "que": {
+    "es": "Sustancia blanca entre las dos astas posteriores.",
+    "en": "White matter between the two posterior horns."
+   },
+   "funcion": {
+    "es": "Lleva hacia arriba el tacto fino y el sentido de la posición.",
+    "en": "It carries fine touch and position sense upwards."
+   },
+   "rel": {
+    "es": "Lo ocupan casi por completo los fascículos grácil y cuneiforme. El surco medio lo separa del otro lado.",
+    "en": "It is almost filled by the gracile and cuneate fasciculi. The median sulcus separates it from the other side."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 421; Gray, Anatomía para estudiantes, pág. PDF 126",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 421; Gray’s Anatomy for Students (Spanish ed.), PDF p. 126"
+   }
+  },
+  {
+   "id": "ccl",
+   "es": "Cordón lateral",
+   "en": "Lateral column",
+   "la": "Funiculus lateralis",
+   "que": {
+    "es": "Sustancia blanca a los lados de la gris.",
+    "en": "White matter at the sides of the grey."
+   },
+   "funcion": {
+    "es": "Mezcla vías que suben y que bajan.",
+    "en": "It mixes ascending and descending pathways."
+   },
+   "rel": {
+    "es": "Va de la raíz posterior a la anterior.",
+    "en": "It runs from the posterior root to the anterior root."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 419, 423 y 425",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 419, 423 and 425"
+   }
+  },
+  {
+   "id": "ccA",
+   "es": "Cordón anterior",
+   "en": "Anterior column",
+   "la": "Funiculus anterior",
+   "que": {
+    "es": "Sustancia blanca entre la fisura media y la raíz anterior.",
+    "en": "White matter between the median fissure and the anterior root."
+   },
+   "funcion": {
+    "es": "Contiene los tractos corticoespinal y espinotalámico anteriores.",
+    "en": "It contains the anterior corticospinal and spinothalamic tracts."
+   },
+   "rel": {
+    "es": "La fisura media anterior lo separa del otro lado.",
+    "en": "The anterior median fissure separates it from the other side."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 419 y 425; Gray, Anatomía para estudiantes, pág. PDF 126",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 419 and 425; Gray’s Anatomy for Students (Spanish ed.), PDF p. 126"
+   }
+  },
+  {
+   "id": "ccom",
+   "es": "Comisura blanca anterior",
+   "en": "Anterior white commissure",
+   "la": "Commissura alba anterior",
+   "que": {
+    "es": "Puente fino de sustancia blanca delante de la gris.",
+    "en": "A thin bridge of white matter in front of the grey."
+   },
+   "funcion": {
+    "es": "Por ella cruzan al otro lado las fibras del dolor y la temperatura.",
+    "en": "Pain and temperature fibres cross to the other side here."
+   },
+   "rel": {
+    "es": "Está en el fondo de la fisura media anterior.",
+    "en": "It lies at the bottom of the anterior median fissure."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 419",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 419"
+   }
+  },
+  {
+   "id": "tgr",
+   "es": "Fascículo grácil",
+   "en": "Gracile fasciculus",
+   "la": "Fasciculus gracilis",
+   "que": {
+    "es": "Haz interno del cordón posterior.",
+    "en": "Inner bundle of the posterior column."
+   },
+   "funcion": {
+    "es": "Sube el tacto fino, la vibración y la posición del miembro inferior.",
+    "en": "It carries up fine touch, vibration and position from the lower limb."
+   },
+   "rel": {
+    "es": "No cruza en la médula: lo hace en el bulbo.",
+    "en": "It does not cross in the cord but in the medulla."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 421",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 421"
+   }
+  },
+  {
+   "id": "tcu",
+   "es": "Fascículo cuneiforme",
+   "en": "Cuneate fasciculus",
+   "la": "Fasciculus cuneatus",
+   "que": {
+    "es": "Haz externo del cordón posterior.",
+    "en": "Outer bundle of the posterior column."
+   },
+   "funcion": {
+    "es": "Hace lo mismo que el grácil, para el miembro superior.",
+    "en": "It does the same as the gracile, for the upper limb."
+   },
+   "rel": {
+    "es": "Solo está en la parte alta de la médula: desaparece por debajo de T3. En este corte, en T2, ya es delgado, y se va ensanchando hacia el cuello según entran las fibras del brazo.",
+    "en": "It exists only in the upper cord: it disappears below T3. In this section, at T2, it is already thin; it widens towards the neck as the fibres from the arm enter."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 421; Latarjet y Ruiz Liard, Anatomía humana, tomo I, pág. PDF 150",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 421; Latarjet and Ruiz Liard, Human Anatomy, vol. I (Spanish), PDF p. 150"
+   },
+   "rev": 1
+  },
+  {
+   "id": "tcl",
+   "es": "Tracto corticoespinal lateral",
+   "en": "Lateral corticospinal tract",
+   "la": "Tractus corticospinalis lateralis",
+   "que": {
+    "es": "Haz grueso del cordón lateral, junto al asta posterior.",
+    "en": "A thick bundle in the lateral column, beside the posterior horn."
+   },
+   "funcion": {
+    "es": "Baja la orden del movimiento voluntario.",
+    "en": "It brings down the command for voluntary movement."
+   },
+   "rel": {
+    "es": "Lleva cerca del 80 % de las fibras, ya cruzadas en el bulbo. Las sacras van por fuera y las cervicales por dentro.",
+    "en": "It carries about 80% of the fibres, already crossed in the medulla. Sacral fibres run outside and cervical ones inside."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 425",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 425"
+   }
+  },
+  {
+   "id": "tcs",
+   "es": "Tracto corticoespinal anterior",
+   "en": "Anterior corticospinal tract",
+   "la": "Tractus corticospinalis anterior",
+   "que": {
+    "es": "Haz fino pegado a la fisura media.",
+    "en": "A thin bundle beside the median fissure."
+   },
+   "funcion": {
+    "es": "Baja la parte de la orden motora que no cruzó en el bulbo.",
+    "en": "It brings down the motor fibres that did not cross in the medulla."
+   },
+   "rel": {
+    "es": "Lleva cerca del 20 % de las fibras.",
+    "en": "It carries about 20% of the fibres."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 425",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 425"
+   }
+  },
+  {
+   "id": "tel",
+   "es": "Tracto espinotalámico lateral",
+   "en": "Lateral spinothalamic tract",
+   "la": "Tractus spinothalamicus lateralis",
+   "que": {
+    "es": "Haz situado por delante, en el cordón lateral.",
+    "en": "A bundle towards the front of the lateral column."
+   },
+   "funcion": {
+    "es": "Sube el dolor y la temperatura.",
+    "en": "It carries up pain and temperature."
+   },
+   "rel": {
+    "es": "Sus fibras vienen del otro lado del cuerpo: ya cruzaron por la comisura blanca anterior.",
+    "en": "Its fibres come from the other side of the body: they already crossed in the anterior white commissure."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 419-420",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 419-420"
+   }
+  },
+  {
+   "id": "tea",
+   "es": "Tracto espinotalámico anterior",
+   "en": "Anterior spinothalamic tract",
+   "la": "Tractus spinothalamicus anterior",
+   "que": {
+    "es": "Haz del cordón anterior, cerca de la superficie.",
+    "en": "A bundle in the anterior column, near the surface."
+   },
+   "funcion": {
+    "es": "Sube el tacto grueso y la presión.",
+    "en": "It carries up crude touch and pressure."
+   },
+   "rel": {
+    "es": "También cruza en la médula, algunos segmentos por encima de donde entra.",
+    "en": "It also crosses in the cord, some segments above its entry."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 419-420",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 419-420"
+   }
+  },
+  {
+   "id": "tep",
+   "es": "Tracto espinocerebeloso posterior",
+   "en": "Posterior spinocerebellar tract",
+   "la": "Tractus spinocerebellaris posterior",
+   "que": {
+    "es": "Lámina de fibras en el borde trasero del cordón lateral.",
+    "en": "A sheet of fibres at the rear edge of the lateral column."
+   },
+   "funcion": {
+    "es": "Informa al cerebelo de la posición de músculos y articulaciones, sin que lo notemos.",
+    "en": "It tells the cerebellum about the position of muscles and joints, without us noticing."
+   },
+   "rel": {
+    "es": "No lleva fibras de la médula cervical.",
+    "en": "It carries no fibres from the cervical cord."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 423",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 423"
+   }
+  },
+  {
+   "id": "teA",
+   "es": "Tracto espinocerebeloso anterior",
+   "en": "Anterior spinocerebellar tract",
+   "la": "Tractus spinocerebellaris anterior",
+   "que": {
+    "es": "Lámina de fibras en el borde delantero del cordón lateral.",
+    "en": "A sheet of fibres at the front edge of the lateral column."
+   },
+   "funcion": {
+    "es": "Lleva al cerebelo información para coordinar el movimiento.",
+    "en": "It takes information to the cerebellum for coordinating movement."
+   },
+   "rel": {
+    "es": "Queda justo por delante del posterior.",
+    "en": "It lies just in front of the posterior one."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 423",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 423"
+   }
+  },
+  {
+   "id": "crp",
+   "es": "Raíz posterior",
+   "en": "Posterior root",
+   "la": "Radix posterior",
+   "que": {
+    "es": "Raicillas que entran por el surco posterolateral y se juntan en una raíz.",
+    "en": "Rootlets entering at the posterolateral sulcus and joining into one root."
+   },
+   "funcion": {
+    "es": "Trae la sensibilidad a la médula.",
+    "en": "It brings sensation to the cord."
+   },
+   "rel": {
+    "es": "Lleva el ganglio espinal en su extremo.",
+    "en": "It bears the spinal ganglion at its end."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 126 y 132",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 126 and 132"
+   }
+  },
+  {
+   "id": "cra",
+   "es": "Raíz anterior",
+   "en": "Anterior root",
+   "la": "Radix anterior",
+   "que": {
+    "es": "Raicillas que salen por delante y se juntan en una raíz.",
+    "en": "Rootlets leaving at the front and joining into one root."
+   },
+   "funcion": {
+    "es": "Lleva la orden motora a los músculos.",
+    "en": "It carries the motor command to the muscles."
+   },
+   "rel": {
+    "es": "Pasa por delante del ganglio y se une a la raíz posterior.",
+    "en": "It passes in front of the ganglion and joins the posterior root."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 132",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 132"
+   }
+  },
+  {
+   "id": "cga",
+   "es": "Ganglio espinal",
+   "en": "Spinal ganglion",
+   "la": "Ganglion sensorium nervi spinalis",
+   "que": {
+    "es": "Abultamiento al final de la raíz posterior.",
+    "en": "Swelling at the end of the posterior root."
+   },
+   "funcion": {
+    "es": "Contiene los cuerpos de las neuronas sensitivas.",
+    "en": "It contains the cell bodies of the sensory neurons."
+   },
+   "rel": {
+    "es": "Suele estar en el agujero intervertebral.",
+    "en": "It usually lies in the intervertebral foramen."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 132",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 132"
+   }
+  },
+  {
+   "id": "cne",
+   "es": "Nervio espinal y sus ramos",
+   "en": "Spinal nerve and its rami",
+   "la": "Nervus spinalis",
+   "que": {
+    "es": "Tronco corto que se divide enseguida en dos ramos.",
+    "en": "A short trunk that soon divides into two rami."
+   },
+   "funcion": {
+    "es": "Es mixto: sensitivo y motor.",
+    "en": "It is mixed: sensory and motor."
+   },
+   "rel": {
+    "es": "El ramo posterior, más fino, va a la espalda; el anterior, al resto del tronco y a los miembros.",
+    "en": "The thinner posterior ramus goes to the back; the anterior one, to the rest of the trunk and the limbs."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 132 y 134",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 132 and 134"
+   }
+  },
+  {
+   "id": "cpi",
+   "es": "Piamadre",
+   "en": "Pia mater",
+   "la": "Pia mater spinalis",
+   "que": {
+    "es": "Membrana muy fina y con vasos, pegada a la médula.",
+    "en": "A very thin membrane with vessels, stuck to the cord."
+   },
+   "funcion": {
+    "es": "Cubre la médula y las raicillas.",
+    "en": "It covers the cord and rootlets."
+   },
+   "rel": {
+    "es": "Entra en la fisura media anterior. Aquí se dibuja más gruesa de lo que es.",
+    "en": "It enters the anterior median fissure. It is drawn thicker than it is."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 130",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 130"
+   }
+  },
+  {
+   "id": "cde",
+   "es": "Ligamento dentado",
+   "en": "Denticulate ligament",
+   "la": "Ligamentum denticulatum",
+   "que": {
+    "es": "Lámina de piamadre a cada lado, con dientes que llegan a la duramadre.",
+    "en": "A sheet of pia on each side, with teeth reaching the dura."
+   },
+   "funcion": {
+    "es": "Mantiene la médula en el centro del líquido.",
+    "en": "It keeps the cord in the middle of the fluid."
+   },
+   "rel": {
+    "es": "Pasa entre las raicillas anteriores y las posteriores.",
+    "en": "It passes between the anterior and posterior rootlets."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 130; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 133",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 130; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 133"
+   }
+  },
+  {
+   "id": "clc",
+   "es": "Líquido cefalorraquídeo",
+   "en": "Cerebrospinal fluid",
+   "la": "Liquor cerebrospinalis",
+   "que": {
+    "es": "Líquido que llena el espacio subaracnoideo, entre la aracnoides y la piamadre.",
+    "en": "Fluid filling the subarachnoid space, between the arachnoid and the pia."
+   },
+   "funcion": {
+    "es": "Rodea y protege la médula.",
+    "en": "It surrounds and protects the cord."
+   },
+   "rel": {
+    "es": "El espacio sigue hacia arriba alrededor del encéfalo y termina abajo en S2. Aquí se dibuja como una pieza para que se vea.",
+    "en": "The space continues upwards around the brain and ends below at S2. It is drawn as a solid part so it can be seen."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 129; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 133",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 129; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 133"
+   }
+  },
+  {
+   "id": "car",
+   "es": "Aracnoides",
+   "en": "Arachnoid mater",
+   "la": "Arachnoidea mater spinalis",
+   "que": {
+    "es": "Membrana fina, apoyada en la duramadre sin pegarse a ella.",
+    "en": "A thin membrane lying against the dura without sticking to it."
+   },
+   "funcion": {
+    "es": "Encierra el líquido cefalorraquídeo.",
+    "en": "It encloses the cerebrospinal fluid."
+   },
+   "rel": {
+    "es": "La unen a la piamadre unas bandas finas, las trabéculas, que aquí no se dibujan.",
+    "en": "Fine bands, the trabeculae, join it to the pia; they are not drawn here."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 129; Snell, Anatomía clínica por regiones, 10.ª ed., pág. 133",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 129; Snell, Clinical Anatomy by Regions (Spanish ed., 10th), p. 133"
+   }
+  },
+  {
+   "id": "cdu",
+   "es": "Duramadre",
+   "en": "Dura mater",
+   "la": "Dura mater spinalis",
+   "que": {
+    "es": "La más externa y resistente de las meninges.",
+    "en": "The outermost and toughest of the meninges."
+   },
+   "funcion": {
+    "es": "Protege la médula y envuelve las raíces hasta su salida.",
+    "en": "It protects the cord and wraps the roots as far as their exit."
+   },
+   "rel": {
+    "es": "Por fuera queda el espacio extradural, con grasa y venas.",
+    "en": "Outside lies the extradural space, with fat and veins."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 129-130",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 129-130"
+   }
+  },
+  {
+   "id": "rbl",
+   "es": "Sustancia blanca",
+   "en": "White matter",
+   "la": "Substantia alba",
+   "que": {
+    "es": "Fibras que suben y bajan alrededor de la gris. Corte lumbar esquemático.",
+    "en": "Fibres running up and down around the grey matter. Schematic lumbar section."
+   },
+   "funcion": {
+    "es": "Conecta la médula con el encéfalo.",
+    "en": "It links the cord with the brain."
+   },
+   "rel": {
+    "es": "El reflejo no la necesita para llegar al encéfalo: se resuelve en la propia médula.",
+    "en": "The reflex does not need to reach the brain: it is completed in the cord itself."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 126; Prometheus, tomo III, pág. PDF 417",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 126; Prometheus, vol. III (Spanish ed.), PDF p. 417"
+   },
+   "rev": 1
+  },
+  {
+   "id": "rgr",
+   "es": "Sustancia gris",
+   "en": "Grey matter",
+   "la": "Substantia grisea",
+   "que": {
+    "es": "Zona en «H» con los cuerpos de las neuronas. Es más abundante en los niveles lumbares.",
+    "en": "The “H”-shaped area with the neuron cell bodies. It is larger at lumbar levels."
+   },
+   "funcion": {
+    "es": "Aquí se conecta la fibra sensitiva con la motoneurona.",
+    "en": "Here the sensory fibre connects with the motor neuron."
+   },
+   "rel": {
+    "es": "Asta posterior arriba y anterior abajo, según esta vista.",
+    "en": "In this view the posterior horn is up and the anterior horn down."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 126; Prometheus, tomo III, pág. PDF 417",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 126; Prometheus, vol. III (Spanish ed.), PDF p. 417"
+   },
+   "rev": 1
+  },
+  {
+   "id": "rrp",
+   "es": "Raíz posterior",
+   "en": "Posterior root",
+   "la": "Radix posterior",
+   "que": {
+    "es": "Raíz sensitiva del nervio espinal.",
+    "en": "Sensory root of the spinal nerve."
+   },
+   "funcion": {
+    "es": "Por ella entra la señal del huso.",
+    "en": "The spindle’s signal enters through it."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 132; Prometheus, tomo III, pág. PDF 417",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 132; Prometheus, vol. III (Spanish ed.), PDF p. 417"
+   }
+  },
+  {
+   "id": "rra",
+   "es": "Raíz anterior",
+   "en": "Anterior root",
+   "la": "Radix anterior",
+   "que": {
+    "es": "Raíz motora del nervio espinal.",
+    "en": "Motor root of the spinal nerve."
+   },
+   "funcion": {
+    "es": "Por ella sale la orden al cuádriceps.",
+    "en": "The command to the quadriceps leaves through it."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 132; Prometheus, tomo III, pág. PDF 417",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 132; Prometheus, vol. III (Spanish ed.), PDF p. 417"
+   }
+  },
+  {
+   "id": "rga",
+   "es": "Ganglio espinal",
+   "en": "Spinal ganglion",
+   "la": "Ganglion sensorium nervi spinalis",
+   "que": {
+    "es": "Abultamiento de la raíz posterior.",
+    "en": "Swelling of the posterior root."
+   },
+   "funcion": {
+    "es": "Guarda el cuerpo de la neurona sensitiva del reflejo.",
+    "en": "It holds the cell body of the reflex’s sensory neuron."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 132; Prometheus, tomo III, pág. PDF 417",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 132; Prometheus, vol. III (Spanish ed.), PDF p. 417"
+   }
+  },
+  {
+   "id": "rnf",
+   "es": "Nervio femoral",
+   "en": "Femoral nerve",
+   "la": "Nervus femoralis",
+   "que": {
+    "es": "Nervio de la cara anterior del muslo, con fibras de L2 a L4. Trayecto simplificado.",
+    "en": "Nerve of the front of the thigh, with fibres from L2 to L4. Simplified course."
+   },
+   "funcion": {
+    "es": "Lleva las fibras sensitivas y motoras del cuádriceps.",
+    "en": "It carries the sensory and motor fibres of the quadriceps."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 615-616",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 615-616"
+   },
+   "rev": 1
+  },
+  {
+   "id": "ria",
+   "es": "Fibra Ia y su neurona",
+   "en": "Ia fibre and its neuron",
+   "la": "Neuron sensorium",
+   "que": {
+    "es": "Neurona sensitiva con el cuerpo en el ganglio espinal. Una punta rodea el centro del huso; la otra entra en la médula.",
+    "en": "Sensory neuron with its cell body in the spinal ganglion. One end coils around the middle of the spindle; the other enters the cord."
+   },
+   "funcion": {
+    "es": "Avisa de que el músculo se ha estirado.",
+    "en": "It reports that the muscle has been stretched."
+   },
+   "rel": {
+    "es": "Se conecta sin intermediarios con la motoneurona α del mismo músculo.",
+    "en": "It connects directly with the α motor neuron of the same muscle."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 417; López Chicharro, Fisiología del ejercicio, pág. PDF 70",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 417; López Chicharro, Exercise Physiology (in Spanish), PDF p. 70"
+   }
+  },
+  {
+   "id": "ral",
+   "es": "Motoneurona α",
+   "en": "α motor neuron",
+   "la": "Motoneuron",
+   "que": {
+    "es": "Neurona grande del asta anterior. Su fibra llega hasta el músculo.",
+    "en": "Large neuron of the anterior horn. Its fibre reaches the muscle."
+   },
+   "funcion": {
+    "es": "Hace que el cuádriceps se contraiga.",
+    "en": "It makes the quadriceps contract."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 417; Gray, Anatomía para estudiantes, pág. PDF 132",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 417; Gray’s Anatomy for Students (Spanish ed.), PDF p. 132"
+   }
+  },
+  {
+   "id": "rin",
+   "es": "Interneurona inhibidora",
+   "en": "Inhibitory interneuron",
+   "la": "Interneuron",
+   "que": {
+    "es": "Neurona corta que no sale de la médula.",
+    "en": "A short neuron that never leaves the cord."
+   },
+   "funcion": {
+    "es": "Frena a la motoneurona de los músculos contrarios. Se llama inervación recíproca.",
+    "en": "It holds back the motor neuron of the opposing muscles. This is called reciprocal innervation."
+   },
+   "cita": {
+    "es": "López Chicharro, Fisiología del ejercicio, pág. PDF 70",
+    "en": "López Chicharro, Exercise Physiology (in Spanish), PDF p. 70"
+   }
+  },
+  {
+   "id": "rm2",
+   "es": "Motoneurona de los flexores",
+   "en": "Flexor motor neuron",
+   "la": "Motoneuron",
+   "que": {
+    "es": "Motoneurona de los músculos que doblan la rodilla.",
+    "en": "Motor neuron of the muscles that bend the knee."
+   },
+   "funcion": {
+    "es": "Durante el reflejo queda frenada, y esos músculos no se oponen.",
+    "en": "During the reflex it is held back, so those muscles do not resist."
+   },
+   "cita": {
+    "es": "López Chicharro, Fisiología del ejercicio, pág. PDF 70",
+    "en": "López Chicharro, Exercise Physiology (in Spanish), PDF p. 70"
+   }
+  },
+  {
+   "id": "rhu",
+   "es": "Huso muscular",
+   "en": "Muscle spindle",
+   "la": "Fusus neuromuscularis",
+   "que": {
+    "es": "Receptor con unas pocas fibras musculares finas, dentro del músculo. Muy ampliado.",
+    "en": "A receptor with a few thin muscle fibres, inside the muscle. Greatly enlarged."
+   },
+   "funcion": {
+    "es": "Mide el estiramiento del músculo.",
+    "en": "It measures how much the muscle is stretched."
+   },
+   "rel": {
+    "es": "Va en paralelo a las fibras del músculo.",
+    "en": "It lies parallel to the muscle fibres."
+   },
+   "cita": {
+    "es": "López Chicharro, Fisiología del ejercicio, pág. PDF 68-70",
+    "en": "López Chicharro, Exercise Physiology (in Spanish), PDF p. 68-70"
+   },
+   "rev": 1
+  },
+  {
+   "id": "rhc",
+   "es": "Cápsula del huso",
+   "en": "Spindle capsule",
+   "la": "Capsula fusi",
+   "que": {
+    "es": "Funda fina que envuelve el huso.",
+    "en": "A thin sheath wrapping the spindle."
+   },
+   "cita": {
+    "es": "López Chicharro, Fisiología del ejercicio, pág. PDF 68-70",
+    "en": "López Chicharro, Exercise Physiology (in Spanish), PDF p. 68-70"
+   },
+   "rev": 1
+  },
+  {
+   "id": "rrf",
+   "es": "Recto femoral",
+   "en": "Rectus femoris",
+   "la": "Musculus rectus femoris",
+   "que": {
+    "es": "Parte del cuádriceps que cruza también la cadera.",
+    "en": "The part of the quadriceps that also crosses the hip."
+   },
+   "funcion": {
+    "es": "Extiende la rodilla.",
+    "en": "It extends the knee."
+   },
+   "rel": {
+    "es": "Lo inerva el nervio femoral (L2 a L4).",
+    "en": "It is supplied by the femoral nerve (L2 to L4)."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 615-618",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 615-618"
+   }
+  },
+  {
+   "id": "rvl",
+   "es": "Vasto lateral",
+   "en": "Vastus lateralis",
+   "la": "Musculus vastus lateralis",
+   "que": {
+    "es": "Parte externa del cuádriceps.",
+    "en": "The outer part of the quadriceps."
+   },
+   "funcion": {
+    "es": "Extiende la rodilla.",
+    "en": "It extends the knee."
+   },
+   "rel": {
+    "es": "Lo inerva el nervio femoral (L2 a L4).",
+    "en": "It is supplied by the femoral nerve (L2 to L4)."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 615-618",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 615-618"
+   }
+  },
+  {
+   "id": "rvm",
+   "es": "Vasto medial",
+   "en": "Vastus medialis",
+   "la": "Musculus vastus medialis",
+   "que": {
+    "es": "Parte interna del cuádriceps.",
+    "en": "The inner part of the quadriceps."
+   },
+   "funcion": {
+    "es": "Extiende la rodilla.",
+    "en": "It extends the knee."
+   },
+   "rel": {
+    "es": "Lo inerva el nervio femoral (L2 a L4).",
+    "en": "It is supplied by the femoral nerve (L2 to L4)."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 615-618",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 615-618"
+   }
+  },
+  {
+   "id": "rvi",
+   "es": "Vasto intermedio",
+   "en": "Vastus intermedius",
+   "la": "Musculus vastus intermedius",
+   "que": {
+    "es": "Parte profunda del cuádriceps, bajo el recto femoral.",
+    "en": "The deep part of the quadriceps, under the rectus femoris."
+   },
+   "funcion": {
+    "es": "Extiende la rodilla.",
+    "en": "It extends the knee."
+   },
+   "rel": {
+    "es": "Lo inerva el nervio femoral (L2 a L4).",
+    "en": "It is supplied by the femoral nerve (L2 to L4)."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 615-618",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 615-618"
+   }
+  },
+  {
+   "id": "rlr",
+   "es": "Ligamento rotuliano",
+   "en": "Patellar ligament",
+   "la": "Ligamentum patellae",
+   "que": {
+    "es": "Cinta gruesa de la rótula a la tuberosidad de la tibia. Forma simplificada.",
+    "en": "A thick band from the patella to the tibial tuberosity. Simplified shape."
+   },
+   "funcion": {
+    "es": "Transmite la fuerza del cuádriceps a la pierna.",
+    "en": "It transmits the force of the quadriceps to the leg."
+   },
+   "clinica": {
+    "es": "Es el punto que se golpea para explorar el reflejo.",
+    "en": "It is the spot tapped to test the reflex."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 618",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 618"
+   },
+   "rev": 1
+  },
+  {
+   "id": "rfe",
+   "es": "Fémur",
+   "en": "Femur",
+   "la": "Femur",
+   "que": {
+    "es": "Hueso del muslo.",
+    "en": "The thigh bone."
+   },
+   "funcion": {
+    "es": "La tibia se desliza sobre sus cóndilos, y la rótula, por el surco que queda entre ellos por delante.",
+    "en": "The tibia glides on its condyles, and the patella in the groove between them at the front."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 610 y 615-618",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 610 and 615-618"
+   },
+   "rev": 1
+  },
+  {
+   "id": "rro",
+   "es": "Rótula",
+   "en": "Patella",
+   "la": "Patella",
+   "que": {
+    "es": "Hueso dentro del tendón del cuádriceps.",
+    "en": "A bone within the quadriceps tendon."
+   },
+   "funcion": {
+    "es": "Al golpear debajo, tira de ella y estira el músculo.",
+    "en": "A tap below it pulls it and stretches the muscle."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 618",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 618"
+   },
+   "rev": 1
+  },
+  {
+   "id": "rti",
+   "es": "Tibia, peroné y pie",
+   "en": "Tibia, fibula and foot",
+   "la": "Tibia, fibula, ossa pedis",
+   "que": {
+    "es": "Huesos de la pierna y del pie.",
+    "en": "Bones of the leg and foot."
+   },
+   "funcion": {
+    "es": "Se adelantan cuando el cuádriceps se contrae.",
+    "en": "They swing forward when the quadriceps contracts."
+   },
+   "cita": {
+    "es": "Gray, Anatomía para estudiantes, pág. PDF 618",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), PDF p. 618"
+   },
+   "rev": 1
+  },
+  {
+   "id": "ven",
+   "es": "Cerebro",
+   "en": "Cerebrum",
+   "la": "Cerebrum",
+   "que": {
+    "es": "Los dos hemisferios. Aquí, solo su forma exterior.",
+    "en": "The two hemispheres. Only their outer shape is shown here."
+   },
+   "funcion": {
+    "es": "El hemisferio izquierdo siente y mueve el lado derecho del cuerpo.",
+    "en": "The left hemisphere feels and moves the right side of the body."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 420, 422 y 425-426",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 420, 422 and 425-426"
+   }
+  },
+  {
+   "id": "vcb",
+   "es": "Cerebelo",
+   "en": "Cerebellum",
+   "la": "Cerebellum",
+   "que": {
+    "es": "Parte del encéfalo bajo el cerebro, por detrás del tronco.",
+    "en": "Part of the brain below the cerebrum, behind the brainstem."
+   },
+   "funcion": {
+    "es": "Coordina el movimiento con lo que recibe de los tractos espinocerebelosos.",
+    "en": "It coordinates movement with what it receives from the spinocerebellar tracts."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 423",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 423"
+   }
+  },
+  {
+   "id": "vta",
+   "es": "Tálamo izquierdo",
+   "en": "Left thalamus",
+   "la": "Thalamus",
+   "que": {
+    "es": "Masa de sustancia gris en el centro del cerebro.",
+    "en": "A mass of grey matter in the centre of the brain."
+   },
+   "funcion": {
+    "es": "Aquí empieza la tercera neurona del dolor y del tacto.",
+    "en": "The third neuron of pain and touch starts here."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 420 y 422",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 420 and 422"
+   }
+  },
+  {
+   "id": "vmi",
+   "es": "Mesencéfalo",
+   "en": "Midbrain",
+   "la": "Mesencephalon",
+   "que": {
+    "es": "Parte más alta del tronco del encéfalo.",
+    "en": "The uppermost part of the brainstem."
+   },
+   "funcion": {
+    "es": "Lo atraviesan las tres vías.",
+    "en": "All three pathways pass through it."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 420, 422 y 426",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 420, 422 and 426"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vpu",
+   "es": "Puente",
+   "en": "Pons",
+   "la": "Pons",
+   "que": {
+    "es": "Parte media del tronco del encéfalo.",
+    "en": "The middle part of the brainstem."
+   },
+   "funcion": {
+    "es": "Lo atraviesan las tres vías.",
+    "en": "All three pathways pass through it."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 420, 422 y 426",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 420, 422 and 426"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vbu",
+   "es": "Bulbo raquídeo",
+   "en": "Medulla oblongata",
+   "la": "Medulla oblongata",
+   "que": {
+    "es": "Parte baja del tronco del encéfalo, que se continúa con la médula.",
+    "en": "The lower part of the brainstem, continuous with the cord."
+   },
+   "funcion": {
+    "es": "Aquí cruzan el tacto fino y la vía motora.",
+    "en": "Fine touch and the motor pathway cross here."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 421-422 y 425",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 421-422 and 425"
+   }
+  },
+  {
+   "id": "vmC",
+   "es": "Médula cervical",
+   "en": "Cervical cord",
+   "la": "Medulla spinalis",
+   "que": {
+    "es": "Tramo de C1 a C8.",
+    "en": "Stretch from C1 to C8."
+   },
+   "funcion": {
+    "es": "Por ella suben el dolor y el tacto y baja la orden motora.",
+    "en": "Pain and touch climb through it and the motor command comes down."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 412 y 419-425",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 412 and 419-425"
+   }
+  },
+  {
+   "id": "vmT",
+   "es": "Médula torácica",
+   "en": "Thoracic cord",
+   "la": "Medulla spinalis",
+   "que": {
+    "es": "Tramo de T1 a T12.",
+    "en": "Stretch from T1 to T12."
+   },
+   "funcion": {
+    "es": "Por ella suben el dolor y el tacto y baja la orden motora.",
+    "en": "Pain and touch climb through it and the motor command comes down."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 412 y 419-425",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 412 and 419-425"
+   }
+  },
+  {
+   "id": "vmL",
+   "es": "Médula lumbar y sacra",
+   "en": "Lumbar and sacral cord",
+   "la": "Medulla spinalis",
+   "que": {
+    "es": "Tramo de L1 hasta el cono.",
+    "en": "Stretch from L1 to the conus."
+   },
+   "funcion": {
+    "es": "Por ella suben el dolor y el tacto y baja la orden motora.",
+    "en": "Pain and touch climb through it and the motor command comes down."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 412 y 419-425",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 412 and 419-425"
+   }
+  },
+  {
+   "id": "vcg",
+   "es": "Sustancia gris en L3",
+   "en": "Grey matter at L3",
+   "la": "Substantia grisea",
+   "que": {
+    "es": "Rebanada de la médula a la altura del segmento L3. Esquemática.",
+    "en": "Slice of the cord at the L3 segment. Schematic."
+   },
+   "funcion": {
+    "es": "En el asta posterior hace sinapsis el dolor; en la anterior está la motoneurona.",
+    "en": "Pain synapses in the posterior horn; the motor neuron is in the anterior horn."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 419 y 425",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 419 and 425"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vcw",
+   "es": "Sustancia blanca en L3",
+   "en": "White matter at L3",
+   "la": "Substantia alba",
+   "que": {
+    "es": "Sustancia blanca de la misma rebanada. Esquemática.",
+    "en": "White matter of the same slice. Schematic."
+   },
+   "funcion": {
+    "es": "Por delante de la gris cruzan las fibras del dolor.",
+    "en": "Pain fibres cross in front of the grey matter."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 419",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 419"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vd1",
+   "es": "Dolor: primera neurona",
+   "en": "Pain: first neuron",
+   "la": "Neuron primum",
+   "que": {
+    "es": "Neurona con el cuerpo en el ganglio espinal.",
+    "en": "Neuron with its cell body in the spinal ganglion."
+   },
+   "funcion": {
+    "es": "Trae el dolor y la temperatura desde la piel hasta el asta posterior.",
+    "en": "It brings pain and temperature from the skin to the posterior horn."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 419-420",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 419-420"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vd2",
+   "es": "Dolor: segunda neurona",
+   "en": "Pain: second neuron",
+   "la": "Tractus spinothalamicus lateralis",
+   "que": {
+    "es": "Va del asta posterior al tálamo.",
+    "en": "It runs from the posterior horn to the thalamus."
+   },
+   "funcion": {
+    "es": "Cruza en la médula, por la comisura blanca anterior, y sube por el lado contrario.",
+    "en": "It crosses in the cord, through the anterior white commissure, and climbs on the opposite side."
+   },
+   "clinica": {
+    "es": "Por eso una lesión de media médula quita el dolor del lado contrario, por debajo de ella.",
+    "en": "This is why damage to half the cord removes pain on the opposite side, below it."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 419-420",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 419-420"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vd3",
+   "es": "Dolor: tercera neurona",
+   "en": "Pain: third neuron",
+   "la": "Neuron tertium",
+   "que": {
+    "es": "Va del tálamo a la corteza sensitiva.",
+    "en": "It runs from the thalamus to the sensory cortex."
+   },
+   "funcion": {
+    "es": "Hace que el dolor se note y se localice.",
+    "en": "It lets pain be felt and located."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 420",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 420"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vt1",
+   "es": "Tacto fino: primera neurona",
+   "en": "Fine touch: first neuron",
+   "la": "Fasciculus gracilis",
+   "que": {
+    "es": "Sube desde el ganglio hasta el bulbo por el fascículo grácil, sin cambiar de lado.",
+    "en": "It climbs from the ganglion to the medulla in the gracile fasciculus, without changing sides."
+   },
+   "funcion": {
+    "es": "Lleva tacto fino, vibración y sentido de la posición.",
+    "en": "It carries fine touch, vibration and position sense."
+   },
+   "clinica": {
+    "es": "Por eso una lesión de media médula quita el tacto fino del mismo lado.",
+    "en": "This is why damage to half the cord removes fine touch on the same side."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 421",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 421"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vt2",
+   "es": "Tacto fino: segunda neurona",
+   "en": "Fine touch: second neuron",
+   "la": "Lemniscus medialis",
+   "que": {
+    "es": "Va del núcleo grácil al tálamo.",
+    "en": "It runs from the gracile nucleus to the thalamus."
+   },
+   "funcion": {
+    "es": "Cruza en el bulbo y sube como lemnisco medial.",
+    "en": "It crosses in the medulla and climbs as the medial lemniscus."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 421-422",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 421-422"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vt3",
+   "es": "Tacto fino: tercera neurona",
+   "en": "Fine touch: third neuron",
+   "la": "Neuron tertium",
+   "que": {
+    "es": "Va del tálamo a la corteza sensitiva.",
+    "en": "It runs from the thalamus to the sensory cortex."
+   },
+   "funcion": {
+    "es": "Llega a la zona de la pierna, en la cara interna del hemisferio.",
+    "en": "It reaches the leg area, on the inner side of the hemisphere."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 422",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 422"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vm1",
+   "es": "Orden motora: primera neurona",
+   "en": "Motor command: first neuron",
+   "la": "Tractus corticospinalis",
+   "que": {
+    "es": "Va de la corteza motora a la médula.",
+    "en": "It runs from the motor cortex to the cord."
+   },
+   "funcion": {
+    "es": "Lleva la orden del movimiento voluntario. Cerca del 80 % de las fibras cruza en las pirámides del bulbo.",
+    "en": "It carries the command for voluntary movement. About 80% of the fibres cross at the pyramids of the medulla."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 425-426",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 425-426"
+   },
+   "rev": 1
+  },
+  {
+   "id": "vm2",
+   "es": "Orden motora: motoneurona",
+   "en": "Motor command: motor neuron",
+   "la": "Motoneuron",
+   "que": {
+    "es": "Neurona del asta anterior, cuya fibra sale por la raíz anterior.",
+    "en": "Neuron of the anterior horn whose fibre leaves by the anterior root."
+   },
+   "funcion": {
+    "es": "Lleva la orden hasta el músculo.",
+    "en": "It takes the command to the muscle."
+   },
+   "cita": {
+    "es": "Prometheus, tomo III, pág. PDF 425; Gray, Anatomía para estudiantes, pág. PDF 132",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 425; Gray’s Anatomy for Students (Spanish ed.), PDF p. 132"
+   },
+   "rev": 1
+  }
+ ]
+}
