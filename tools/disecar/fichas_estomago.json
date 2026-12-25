@@ -1,5 +1,5 @@
 {
- "nota": "Fichas de «Esófago y estómago». Cita comprobada en el libro; rev:1 = por revisar (las de OpenStax están sin cotejar).",
+ "nota": "Fichas de «Esófago y estómago». Cita comprobada en el libro; rev:1 = por revisar (sin fuente cotejada o dibujo esquemático).",
  "piezas": [
   {
    "id": "e_cer",
@@ -1196,8 +1196,7 @@
    "cita": {
     "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
     "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
-   },
-   "rev": 1
+   }
   },
   {
    "id": "w_gla",
@@ -1216,8 +1215,7 @@
    "cita": {
     "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
     "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
-   },
-   "rev": 1
+   }
   },
   {
    "id": "w_mmu",
@@ -1238,10 +1236,9 @@
     "en": "A loss of mucosa that crosses it is called an ulcer; if it does not, an erosion."
    },
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
-   },
-   "rev": 1
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.1; Manual MSD para profesionales, «Úlcera péptica»",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.1; MSD Manual Professional, “Peptic Ulcer Disease”"
+   }
   },
   {
    "id": "w_sub",
@@ -1318,8 +1315,7 @@
    "cita": {
     "es": "Gray para estudiantes, p. 364 (PDF 390); OpenStax, Anatomy and Physiology 2e, 23.1",
     "en": "Gray’s Anatomy for Students (Spanish ed.), p. 364 (PDF 390); OpenStax, Anatomy and Physiology 2e, 23.1"
-   },
-   "rev": 1
+   }
   },
   {
    "id": "w_obl",
@@ -1424,8 +1420,7 @@
    "cita": {
     "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
     "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
-   },
-   "rev": 1
+   }
   },
   {
    "id": "g_cue",
@@ -1443,8 +1438,7 @@
    "cita": {
     "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
     "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
-   },
-   "rev": 1
+   }
   },
   {
    "id": "g_par",
@@ -1469,10 +1463,9 @@
     "en": "If they are lost, intrinsic factor is lacking and vitamin B12 is not absorbed."
    },
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
-   },
-   "rev": 1
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.4; Manual MSD para profesionales, «Déficit de vitamina B12»",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.4; MSD Manual Professional, “Vitamin B12 Deficiency”"
+   }
   },
   {
    "id": "g_pri",
@@ -1491,8 +1484,7 @@
    "cita": {
     "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
     "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
-   },
-   "rev": 1
+   }
   },
   {
    "id": "g_mad",
@@ -1510,8 +1502,7 @@
    "cita": {
     "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
     "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
-   },
-   "rev": 1
+   }
   },
   {
    "id": "g_nuc",
@@ -1523,8 +1514,8 @@
     "en": "The nucleus of each cell. In parietal cells it is round and central."
    },
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
+    "es": "Fisiología general, aún sin fuente cotejada",
+    "en": "General physiology, source not yet checked"
    },
    "rev": 1
   },
@@ -1546,8 +1537,8 @@
     "en": "H2 antagonists block this signal."
    },
    "cita": {
-    "es": "Gray para estudiantes, p. 315 (PDF 341); OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 315 (PDF 341); OpenStax, Anatomy and Physiology 2e, 23.4"
+    "es": "Gray para estudiantes, p. 315 (PDF 341); Manual MSD para profesionales, «Secreción ácida»",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 315 (PDF 341); MSD Manual Professional, “Overview of Acid Secretion”"
    },
    "rev": 1
   },
@@ -1565,10 +1556,9 @@
     "en": "They release somatostatin, which slows acid secretion."
    },
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
-   },
-   "rev": 1
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.4; Manual MSD para profesionales, «Secreción ácida»",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.4; MSD Manual Professional, “Overview of Acid Secretion”"
+   }
   },
   {
    "id": "g_gg",
@@ -1586,8 +1576,7 @@
    "cita": {
     "es": "Snell, p. 612; OpenStax, Anatomy and Physiology 2e, 23.4",
     "en": "Snell (Spanish ed.), p. 612; OpenStax, Anatomy and Physiology 2e, 23.4"
-   },
-   "rev": 1
+   }
   },
   {
    "id": "g_pil",
@@ -1626,8 +1615,8 @@
     "en": "Anti-inflammatory drugs and Helicobacter pylori weaken it."
    },
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
+    "es": "OpenStax, Anatomy and Physiology 2e, 23.4; Manual MSD para profesionales, «Secreción ácida»; Manual MSD para profesionales, «Infección por Helicobacter pylori»",
+    "en": "OpenStax, Anatomy and Physiology 2e, 23.4; MSD Manual Professional, “Overview of Acid Secretion”; MSD Manual Professional, “Helicobacter pylori Infection”"
    },
    "rev": 1
   },
@@ -1650,8 +1639,8 @@
     "en": "It is a common cause of gastritis and ulcer. Removing it greatly reduces duodenal ulcers."
    },
    "cita": {
-    "es": "Gray para estudiantes, p. 315 (PDF 341); OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 315 (PDF 341); OpenStax, Anatomy and Physiology 2e, 23.4"
+    "es": "Gray para estudiantes, p. 315 (PDF 341); Manual MSD para profesionales, «Infección por Helicobacter pylori»",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 315 (PDF 341); MSD Manual Professional, “Helicobacter pylori Infection”"
    },
    "rev": 1
   },
@@ -1690,10 +1679,9 @@
     "en": "It is the boundary between erosion and ulcer."
    },
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.1",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.1"
-   },
-   "rev": 1
+    "es": "Manual MSD para profesionales, «Úlcera péptica»",
+    "en": "MSD Manual Professional, “Peptic Ulcer Disease”"
+   }
   },
   {
    "id": "g_sub",
@@ -1725,8 +1713,8 @@
     "en": "They bring gastrin to the parietal cells and collect the bicarbonate these release."
    },
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
+    "es": "Fisiología general, aún sin fuente cotejada",
+    "en": "General physiology, source not yet checked"
    },
    "rev": 1
   },
@@ -1774,8 +1762,8 @@
     "en": "Makes protons and bicarbonate from carbon dioxide and water."
    },
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
+    "es": "Fisiología general, aún sin fuente cotejada",
+    "en": "General physiology, source not yet checked"
    },
    "rev": 1
   },
@@ -1797,8 +1785,8 @@
     "en": "Proton pump inhibitors act here."
    },
    "cita": {
-    "es": "Gray para estudiantes, p. 315 (PDF 341); OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 315 (PDF 341); OpenStax, Anatomy and Physiology 2e, 23.4"
+    "es": "Gray para estudiantes, p. 315 (PDF 341); Fisiología general, aún sin fuente cotejada",
+    "en": "Gray’s Anatomy for Students (Spanish ed.), p. 315 (PDF 341); General physiology, source not yet checked"
    },
    "rev": 1
   },
@@ -1816,8 +1804,8 @@
     "en": "They store proton pumps and bring them to the canaliculus when the cell is activated."
    },
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
+    "es": "Fisiología general, aún sin fuente cotejada",
+    "en": "General physiology, source not yet checked"
    },
    "rev": 1
   },
@@ -1836,8 +1824,8 @@
     "en": "They supply the energy the proton pump uses."
    },
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
+    "es": "Fisiología general, aún sin fuente cotejada",
+    "en": "General physiology, source not yet checked"
    },
    "rev": 1
   },
@@ -1852,8 +1840,8 @@
    },
    "la": "Nucleus",
    "cita": {
-    "es": "OpenStax, Anatomy and Physiology 2e, 23.4",
-    "en": "OpenStax, Anatomy and Physiology 2e, 23.4"
+    "es": "Fisiología general, aún sin fuente cotejada",
+    "en": "General physiology, source not yet checked"
    },
    "rev": 1
   }
