@@ -421,18 +421,17 @@
     "en": "A small projection between the two horns."
    },
    "funcion": {
-    "es": "En la médula torácica contiene neuronas del sistema simpático.",
-    "en": "In the thoracic cord it holds sympathetic neurons."
+    "es": "Contiene las neuronas del sistema simpático.",
+    "en": "It holds the neurons of the sympathetic system."
    },
    "rel": {
-    "es": "Solo existe en algunos niveles, sobre todo los torácicos.",
-    "en": "It exists only at some levels, mainly thoracic."
+    "es": "Solo existe en la parte baja de la médula cervical, en la torácica y en la parte alta de la lumbar. Por eso está en este corte de T2 y no en el de L3 del reflejo.",
+    "en": "It exists only in the lower cervical, the thoracic and the upper lumbar cord. That is why it appears in this T2 section and not in the L3 one of the reflex."
    },
    "cita": {
-    "es": "Prometheus, tomo III, pág. PDF 297 y 313",
-    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 297 and 313"
-   },
-   "rev": 1
+    "es": "Prometheus, tomo III, pág. PDF 297, 313 y 414",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 297, 313 and 414"
+   }
   },
   {
    "id": "cme",
@@ -599,12 +598,12 @@
     "en": "It does the same as the gracile, for the upper limb."
    },
    "rel": {
-    "es": "Solo está en la parte alta de la médula: según Prometheus desaparece por debajo de T3. La lámina de este corte, de T4-T5, aún lo dibuja.",
-    "en": "It exists only in the upper cord: according to Prometheus it disappears below T3. The plate used here, T4-T5, still shows it."
+    "es": "Solo está en la parte alta de la médula: desaparece por debajo de T3. En este corte, en T2, ya es delgado, y se va ensanchando hacia el cuello según entran las fibras del brazo.",
+    "en": "It exists only in the upper cord: it disappears below T3. In this section, at T2, it is already thin; it widens towards the neck as the fibres from the arm enter."
    },
    "cita": {
-    "es": "Prometheus, tomo III, pág. PDF 421",
-    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 421"
+    "es": "Prometheus, tomo III, pág. PDF 421; Latarjet y Ruiz Liard, Anatomía humana, tomo I, pág. PDF 150",
+    "en": "Prometheus, vol. III (Spanish ed.), PDF p. 421; Latarjet and Ruiz Liard, Human Anatomy, vol. I (Spanish), PDF p. 150"
    },
    "rev": 1
   },
