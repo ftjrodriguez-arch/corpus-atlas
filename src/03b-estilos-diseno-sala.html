@@ -302,7 +302,7 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
     & .phy-on #panel{display:none!important}
     & .da-pan[data-sheet=full] #unhide{display:none!important}& .ecoebox{top:64px!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;transform:none!important}
     & :is([data-sheet=peek],[data-sheet=mini]):not([data-da=fic]) #daCab .da-atr{display:none!important}& :is([data-sheet=peek],[data-sheet=mini]):not([data-da=fic]) #daCab h2{font-size:19px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel){max-height:50%!important;overflow:auto!important}
+    & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel){max-height:calc(54% - 62px)!important;overflow:auto!important}
     & .da-pan[data-sheet=full]:not(.phy-on) #cv,& .da-pan[data-sheet=full]:not(.phy-on) #stage .lbl{visibility:hidden!important}
     & .btn,& .da-h :is(.btn,.opt,.jbtn),& .phycard .btn{min-height:44px!important}& .da-h :is(.chips,.patchips,.lms,.gloChips,.depth) button,& .seg button,& .actbtns button,& .phyopt button,& .phyopt select{min-height:44px!important}
     & .chk{min-height:44px}
@@ -317,11 +317,14 @@ try{const H=document.documentElement,s=location.search,q=(/[?&]diseno=(\w+)/.exe
     & [data-da=esc]:not(.da-pan) #daAv{bottom:calc(62px + 62px)!important}
     & .da-esc #daBar{background:var(--fondo)!important}
     & #gloAZ button,& .asiaRow,& .da-h :is(button.link,#goalEdit){min-height:44px!important}
-    & #daAv{bottom:calc(var(--sheet,62px) + 10px)!important}& [data-da=exp]:not(.da-pan) #daAv{bottom:120px!important}
+    & #daAv{bottom:calc(var(--sheet,62px) + 10px)!important}& .phy-on.phy-on.phy-on #daAv{bottom:calc(72px + var(--phyh,0px))!important}& [data-da=exp]:not(.da-pan) #daAv{bottom:120px!important}
     & [data-dah=rom]:not(.phy-on,.am-on) .lbl.axl:not(.gonl){left:16px!important;top:70px!important}
     & #xplP{bottom:0!important}& #xplP .xplm{padding:78px 18px 96px!important}& #xplP .xplt b{font-size:36px!important}& #xplP .xplg{grid-template-columns:1fr 1fr!important;gap:22px 14px!important}& #xplP .xplf{flex-wrap:nowrap!important;padding:12px 0 18px!important}& #xplP #xplQ{max-width:none!important}
     & #trlP{bottom:62px!important}& #trlP.viendo{bottom:0!important}
     & :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame):not(.min){bottom:62px!important}
+    /* en un recorrido, la escena acaba donde empieza la tarjeta: «Siguiente» tiene que poder tocarse */
+    & .phy-on :is(#acinoFrame,#embFrame,#neuFrame,#sinFrame,#conFrame,#nefFrame,#audFrame,#digFrame,#ostFrame,#broFrame):not(.min){bottom:calc(62px + var(--phyh,0px))!important}
+    & .phy-on.da-esc .phycard:not(.open) #phyText{display:none}& .phy-on.da-esc .phycard{padding:8px 20px 10px!important}& .phy-on.da-esc .phycard h2{font-size:19px!important}& .phy-on.da-esc .phydots{visibility:hidden;flex:1 1 0;min-width:0;overflow:hidden}& .phy-on.da-esc .phyctl .btn{white-space:nowrap}
     & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) .mrow:has(button){flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;margin-right:-18px!important;padding-right:18px!important;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}& #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) .mrow:has(button) > *{flex:none!important}& #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel){background:var(--fondo)!important}
     & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel){left:0!important;right:0!important;top:auto!important;bottom:62px!important;padding:4px 18px 16px!important;width:auto!important}
     & #stage :is(#medPanel,#viaPanel,#wilPanel,#pcrPanel,#encPanel,#visPanel,#calPanel,#corPanel) :is(select,button:not(.mx):not(.wmn)){min-height:40px;padding:6px 9px!important;font-size:13.5px!important}
