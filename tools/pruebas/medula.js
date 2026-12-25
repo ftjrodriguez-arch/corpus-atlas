@@ -3,10 +3,10 @@
 //  (b) asta lateral en T1–L2 (y en C8, PRO p. 397) y no en C6 ni S2;
 //  (c) segmento ↔ vértebra: los 6 puntos de PRO p. 395 con ±1 nivel (cuerpo vertebral medido en las mallas).
 // Uso (desde la raíz): python -m http.server 8972 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/medula.js http://localhost:8972/index.html [salida.json]
-const {chromium}=require('playwright');const fs=require('fs');
+const {chromium}=require('playwright');const {entrar}=require('./comun_inicio.js');const fs=require('fs');
 const url=(process.argv[2]||'http://localhost:8972/index.html')+'?qa';
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const p=await b.newPage({viewport:{width:1200,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});
+ await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p);
  const ev=s=>p.evaluate(s=>__qa.ev(s),s);await ev("medOpen()");await p.waitForFunction(()=>__qa.ev('MED.on&&MED.M!==undefined'),null,{timeout:120000});await new Promise(r=>setTimeout(r,2500));
  const T=JSON.parse(await ev(`JSON.stringify(MED.d.seg.map(s=>{const M=medMedidas(s.yc);return {n:s.n,i:s.i,yc:s.yc,vert:medVert(s.yc),ancho:+M.ancho.toFixed(2),ap:+M.ap.toFixed(2),gris:+M.gris.toFixed(1),total:+M.total.toFixed(1),razon:+M.razon.toFixed(3),asta:M.asta,tractos:M.tractos.length}}))`));
  const R=n=>T.find(x=>x.n===n);const ok=[];const t=(nom,c,det)=>{ok.push([c,nom,det]);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};

@@ -10,7 +10,7 @@
 //  (g) español e inglés con las mismas claves y el mismo número de párrafos; en la app: el paso mi15 abre la escena y los otros pasos la cierran, el botón de Estudiar existe, sin errores de página.
 // Uso (desde la raíz): python -m http.server 8997 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/neurona.js http://localhost:8997
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
-const base=(process.argv[2]||'http://localhost:8997').replace(/\/$/,'');
+const {base:dir,entrar}=require('./comun_inicio.js'),base=dir(process.argv[2],'http://localhost:8997');
 const raiz=path.join(__dirname,'..','..');
 const w=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const res=[];const t=(nom,c,det)=>{res.push(c);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};
@@ -77,7 +77,7 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
   await p.close();}
  // (g) en la app
  {const p=await b.newPage({viewport:{width:1360,height:860},locale:'es-ES'});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>=400&&!/importado\.txt/.test(r.url()))errs.push(r.status()+' '+r.url());});
-  await p.goto(base+'/index.html?qa');await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});await w(4000);
+  await p.goto(base+'/index.html?qa');await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p);await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});await w(4000);
   const ev=s=>p.evaluate(s=>__qa.ev(s),s);
   const bt=await ev("!!document.querySelector('.neulink')&&document.querySelector('.neulink').textContent");
   t('(g) en Estudiar hay un botón «Neurona y glía 3D»',/Neurona y glía 3D/.test(bt||''),String(bt));
@@ -87,11 +87,11 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
   t('(g) el paso «La neurona y la glía» (mi15) abre la escena 3D en el escenario',f&&!f.hid&&/micro\/neurona\.html\?embed=1/.test(f.src)&&f.w>300,JSON.stringify(f));
   await w(3000);const ifr=p.frames().find(x=>/neurona\.html/.test(x.url()));const li=ifr?await ifr.evaluate(()=>!!window.__listo&&document.querySelectorAll('.lb').length):0;
   t('(g) la escena dentro de la app carga las mallas y pone rótulos',li>0,String(li));
-  await p.close();const q=await b.newPage({viewport:{width:390,height:772},locale:'es-ES'});await q.goto(base+'/index.html?qa');await q.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await q.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});await w(3000);
+  await p.close();const q=await b.newPage({viewport:{width:390,height:772},locale:'es-ES'});await q.goto(base+'/index.html?qa');await q.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(q);await q.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});await w(3000);
   await q.evaluate(i=>__qa.ev(`phyStart('micro',${i})`),i15);await w(7000);
-  const ph=await q.evaluate(()=>{const f=document.getElementById('neuFrame').getBoundingClientRect(),c=document.querySelector('.phycard').getBoundingClientRect(),a=document.querySelector('#neuFrame .acx').getBoundingClientRect(),n=document.querySelector('#panel').getBoundingClientRect(),nv=document.getElementById('mnav').getBoundingClientRect(),ins=document.querySelector('.phyinset,#phyInset');return {fb:f.bottom,ct:c.top,ab:a.bottom,pt:n.top,nt:nv.top,insVis:ins?!ins.hidden&&ins.offsetParent!==null:false,fh:f.height};});
+  const ph=await q.evaluate(()=>{const f=document.getElementById('neuFrame').getBoundingClientRect(),c=document.querySelector('.phycard').getBoundingClientRect(),a=document.querySelector('#neuFrame .acx').getBoundingClientRect(),nv=document.querySelector('#daBar nav').getBoundingClientRect(),pe=document.querySelector('#panel'),n=getComputedStyle(pe).display==='none'?nv:pe.getBoundingClientRect()/* diseño «Sala»: la barra inferior sustituye a #mnav y en las escenas el panel no se dibuja; el límite es entonces la barra */,ins=document.querySelector('.phyinset,#phyInset');return {fb:f.bottom,ct:c.top,ab:a.bottom,pt:n.top,nt:nv.top,insVis:ins?!ins.hidden&&ins.offsetParent!==null:false,fh:f.height};});
   t('(g) teléfono en la app: la escena y «Cerrar» terminan por encima de la tarjeta del recorrido, las pestañas y la narración, y la escena mide ≥ 380 px de alto',ph.fb<=ph.ct+1&&ph.ab<=ph.ct+1&&ph.ab<=ph.pt&&ph.fh>=380,JSON.stringify(ph));
-  await q.close();const p2=await b.newPage({viewport:{width:1360,height:860},locale:'es-ES'});await p2.goto(base+'/index.html?qa');await p2.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await p2.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});await w(3000);
+  await q.close();const p2=await b.newPage({viewport:{width:1360,height:860},locale:'es-ES'});await p2.goto(base+'/index.html?qa');await p2.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p2);await p2.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});await w(3000);
   const ev2=s=>p2.evaluate(s=>__qa.ev(s),s);await ev2(`phyStart('micro',${i15})`);await w(5000);
   await ev2(`phyGo(${i15}+1)`);await w(3000);
   t('(g) al pasar al paso siguiente la escena se cierra',await p2.evaluate(()=>{const f=document.getElementById('neuFrame');return !f||f.hidden;}));

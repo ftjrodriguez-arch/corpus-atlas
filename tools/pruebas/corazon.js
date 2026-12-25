@@ -10,7 +10,7 @@
 //  (h) cierre limpio, escenas que se cierran entre sí, sin errores de página ni 404.
 // Uso (desde la raíz): python -m http.server 9008 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/corazon.js http://localhost:9008 [salida.json]
 const {chromium}=require('playwright');const fs=require('fs');
-const base=process.argv[2]||'http://localhost:9008';
+const {base:dir,entrar}=require('./comun_inicio.js'),base=dir(process.argv[2],'http://localhost:9008');
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const res=[];
  const t=(nom,c,det)=>{res.push(!!c);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};
  // ---- (a) datos y guion ----
@@ -25,7 +25,7 @@ const base=process.argv[2]||'http://localhost:9008';
  t('(a) corazon.glb ≤ 2 MB y la escena sin conexión: sw.js precarga data/corazon.glb y data/corazon.json',fs.statSync('data/corazon.glb').size<=2e6&&/data\/corazon\.glb/.test(fs.readFileSync('sw.js','utf8'))&&/data\/corazon\.json/.test(fs.readFileSync('sw.js','utf8')),(fs.statSync('data/corazon.glb').size/1e6).toFixed(2)+' MB');
  t('(a) ninguna pieza usa Math primitivas de three.js (Sphere/Box/Cylinder/Cone/Icosahedron) en la parte de la app',!/(Sphere|Box|Cylinder|Cone|Icosahedron|Torus|Capsule)Geometry/.test(fs.readFileSync('src/70m-corazon.js','utf8')));
  const mk=async(W,H,tel)=>{const p=await b.newPage({viewport:{width:W,height:H},locale:'es-ES',isMobile:!!tel,hasTouch:!!tel});const errs=[],bad=[];p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>=400&&!/importado\.txt/.test(r.url()))bad.push(r.status()+' '+r.url());});
-   await p.goto(base+'/index.html?qa');await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
+   await p.goto(base+'/index.html?qa');await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p);await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
    const ev=s=>p.evaluate(s=>__qa.ev(s),s);await ev("setLang('es')");return {p,ev,errs,bad};};
  const w=ms=>new Promise(r=>setTimeout(r,ms));
  {const {p,ev,errs,bad}=await mk(1360,860);

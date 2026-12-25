@@ -6,10 +6,10 @@
 //  (c) hemisección izquierda a T10 (Brown-Séquard): corticoespinal y columna dorsal izquierdas bajo T10; espinotalámica derecha bajo T11–T12; nada más;
 //  (d) la lesión apaga solo lo que se pierde (gris más allá del corte en el sentido de la conducción) y el resto sigue con su color; sin errores de página; sin primitivas.
 // Uso (desde la raíz): python -m http.server 8980 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/vias.js http://localhost:8980/index.html [salida.json]
-const {chromium}=require('playwright');const fs=require('fs');
+const {chromium}=require('playwright');const {entrar}=require('./comun_inicio.js');const fs=require('fs');
 const url=(process.argv[2]||'http://localhost:8980/index.html')+'?qa';
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const p=await b.newPage({viewport:{width:1200,height:800},locale:'es-ES'});const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});
+ await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p);
  const ev=s=>p.evaluate(s=>__qa.ev(s),s);await ev("viaOpen()");await p.waitForFunction(()=>__qa.ev('VIA.on&&VIA.S'),null,{timeout:120000});await new Promise(r=>setTimeout(r,2500));
  const ok=[];const t=(nom,c,det)=>{ok.push([c,nom,det]);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};
  // ---- (a) ----

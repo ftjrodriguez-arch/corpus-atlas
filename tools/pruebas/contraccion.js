@@ -11,7 +11,7 @@
 //  (h) en la app: botón «Contracción muscular 3D», el paso mi1 abre la escena y los demás la cierran, el sarcómero antiguo (primitivas) ya no está; sin errores ni 404.
 // Uso (desde la raíz): python -m http.server 9001 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/contraccion.js http://localhost:9001
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
-const base=(process.argv[2]||'http://localhost:9001').replace(/\/$/,'');
+const {base:dir,entrar}=require('./comun_inicio.js'),base=dir(process.argv[2],'http://localhost:9001');
 const raiz=path.join(__dirname,'..','..');
 const w=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const res=[];const t=(nom,c,det)=>{res.push(!!c);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};
@@ -132,7 +132,7 @@ const w=ms=>new Promise(r=>setTimeout(r,ms));
   await p.close();}
  // (h) en la app
  {const p=await b.newPage({viewport:{width:1360,height:860},locale:'es-ES'});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>=400&&!/importado\.txt/.test(r.url()))errs.push(r.status()+' '+r.url());});
-  await p.goto(base+'/index.html?qa');await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});await w(4000);
+  await p.goto(base+'/index.html?qa');await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p);await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});await w(4000);
   const ev=s=>p.evaluate(s=>__qa.ev(s),s);
   const bt=await ev("!!document.querySelector('.conlink')&&document.querySelector('.conlink').textContent");
   t('(h) en Estudiar hay un botón «Contracción muscular 3D»',/Contracción muscular 3D/.test(bt||''),String(bt));

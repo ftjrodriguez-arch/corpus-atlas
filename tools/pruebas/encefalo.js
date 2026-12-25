@@ -6,11 +6,11 @@
 //  (e) registro: error medio del ajuste ≤ 3 mm, deformación sin pliegues (jacobiano > 0) y ninguna pieza transferida invade > 15 % de las del hombre (tools/neuro/registro.json y medidas.json);
 //  (f) modo «Pregunta»: acierto y fallo; abrir, cortar y cerrar restaura capas, aislamiento y ocultos; la mujer (Visible Human) abre y corta sin errores; sin errores de página.
 // Uso (desde la raíz): python -m http.server 8987 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/encefalo.js http://localhost:8987/index.html [salida.json]
-const {chromium}=require('playwright');const fs=require('fs');
+const {chromium}=require('playwright');const {entrar}=require('./comun_inicio.js');const fs=require('fs');
 const url=(process.argv[2]||'http://localhost:8987/index.html')+'?qa';
 const ESP={m:{F:38,P:22,T:22,O:22,L:12,I:4,bas:16,tal:30,hip:8,tro:22,cer:33,ven:6,todo:116},vh:{F:32,P:14,T:18,O:10,L:18,I:10,bas:20,tal:30,hip:8,tro:22,cer:16,ven:18,todo:102}};
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const p=await b.newPage({viewport:{width:1360,height:860}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});
+ await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p);
  await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
  const ev=s=>p.evaluate(s=>__qa.ev(s),s);const w=ms=>new Promise(r=>setTimeout(r,ms));const byId_ok=()=>true;const ok=[];const t=(nom,c,det)=>{ok.push([c,nom,det]);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};
  await ev("setLang('es')");await w(600);
@@ -94,7 +94,7 @@ const ESP={m:{F:38,P:22,T:22,O:22,L:12,I:4,bas:16,tal:30,hip:8,tro:22,cer:33,ven
  t('(g) mujer: el corte 2D dibuja un casco convexo por pieza (sin trozos sueltos) y rotula las estructuras de referencia',HM.n>8&&HM.frag===0&&['Núcleo caudado','Putamen','Tálamo'].every(x=>HM.l2.includes(x)),JSON.stringify(HM));
  await ev("encClose()");await w(500);
  // teléfono: los rótulos del tálamo no se amontonan
- const p2=await b.newPage({viewport:{width:390,height:772},isMobile:true,hasTouch:true,locale:'es-ES'});p2.on('pageerror',e=>errs.push('tel: '+e.message));await p2.goto(url);await p2.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});
+ const p2=await b.newPage({viewport:{width:390,height:772},isMobile:true,hasTouch:true,locale:'es-ES'});p2.on('pageerror',e=>errs.push('tel: '+e.message));await p2.goto(url);await p2.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p2);
  await p2.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});const ev2=q=>p2.evaluate(q=>__qa.ev(q),q);await ev2("setLang('es')");await w(600);
  await ev2("encOpen()");await p2.waitForFunction(()=>__qa.ev('ENC.on&&ENC.cls&&ENC.show&&ENC.show.size>0&&!!document.getElementById("encPanel")'),null,{timeout:120000});await w(2000);
  await ev2("ENC.lob={F:0,P:0,T:0,O:0,L:0,I:0};ENC.gr={tal:1};encEstado();encFocus()");await w(2500);

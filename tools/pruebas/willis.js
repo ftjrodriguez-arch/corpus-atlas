@@ -6,10 +6,10 @@
 //  (e) ventana 2D: el corte axial a la altura de la cápsula pinta de gris solo el hemisferio ocluido;
 //  (f) abrir, barrer y cerrar restaura capas, aislamiento y ocultos; sin errores de página (hombre y mujer).
 // Uso (desde la raíz): python -m http.server 8973 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/willis.js http://localhost:8973/index.html [salida.json]
-const {chromium}=require('playwright');const fs=require('fs');
+const {chromium}=require('playwright');const {entrar}=require('./comun_inicio.js');const fs=require('fs');
 const url=(process.argv[2]||'http://localhost:8973/index.html')+'?qa';
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const p=await b.newPage({viewport:{width:1360,height:860}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});
+ await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p);
  const ev=s=>p.evaluate(s=>__qa.ev(s),s);const w=ms=>new Promise(r=>setTimeout(r,ms));
  const antes=JSON.parse(await ev("JSON.stringify({sys:Object.fromEntries(Object.keys(SYS).map(k=>[k,SYS[k].on])),iso:[isoOnly,isoSet?[...isoSet].length:-1],hid:[...hiddenIds].length})"));
  await ev("wilOpen()");await p.waitForFunction(()=>__qa.ev('WIL.on&&WIL.R&&!!WIL.sup'),null,{timeout:120000});await w(2500);

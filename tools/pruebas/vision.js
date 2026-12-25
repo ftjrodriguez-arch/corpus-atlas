@@ -7,10 +7,10 @@
 //  (f) rótulos: cada uno sobre un vértice visible (nada lo tapa) de su pieza y sin pisarse, en los cuatro modos;
 //  (g) cierre limpio (sin piezas v/y, sin panel, iris restaurado) y sin errores de página.
 // Uso (desde la raíz): python -m http.server 8991 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/vision.js http://localhost:8991/index.html [salida.json]
-const {chromium}=require('playwright');const fs=require('fs');
+const {chromium}=require('playwright');const {entrar}=require('./comun_inicio.js');const fs=require('fs');
 const url=(process.argv[2]||'http://localhost:8991/index.html')+'?qa';
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const p=await b.newPage({viewport:{width:1360,height:860},locale:'es-ES'});const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});
+ await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p);
  await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
  const ev=s=>p.evaluate(s=>__qa.ev(s),s);const w=ms=>new Promise(r=>setTimeout(r,ms));
  const ok=[];const t=(nom,c,det)=>{ok.push([c,nom,det]);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};
@@ -129,7 +129,7 @@ const url=(process.argv[2]||'http://localhost:8991/index.html')+'?qa';
 
  // ---- teléfono: 3D en la mitad superior, rótulos sin pisarse (DOM real), sin desbordar ----
  {const pt=await b.newPage({viewport:{width:390,height:772},locale:'es-ES',isMobile:true,hasTouch:true});pt.on('pageerror',e=>errs.push('tel: '+e.message));
-  await pt.goto(url);await pt.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await pt.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
+  await pt.goto(url);await pt.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(pt);await pt.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
   const e2=s=>pt.evaluate(s=>__qa.ev(s),s);await e2("setLang('es')");await w(500);await e2("visOpen()");await pt.waitForFunction(()=>__qa.ev('VIS.on&&!!document.getElementById("visPanel")&&VIS.p&&VIS.mode'),null,{timeout:120000});await w(3000);
   for(const [modo,js] of [['ojo corte',"1"],['ojo frente',"VIS.fv='front';visScene();visCam();visIrisSet('D',VIS.pup.D);visRefresh()"],['retina',"visMode('retina')"],['vía',"visMode('via')"],['vía con lesión',"VIS.lado='D';visPreset('cin')"],['pupila',"visMode('pupila')"]]){
    await e2(js);await w(3200);

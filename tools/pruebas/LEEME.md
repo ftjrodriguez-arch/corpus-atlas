@@ -46,6 +46,33 @@ contacto con los huesos, carga de mallas o posturas de `CTESTS`). Con el servido
   conocidos (menos de 1 cm), sobre todo en el retináculo rotuliano medial (malla de 31 vértices), así que sale con código 1:
   compara la lista de posturas con la de la versión anterior.
 
+## Pruebas de las escenas (una por módulo)
+
+Cada una tarda entre 20 s y 3 min. Ejecútalas de una en una, desde la raíz, con el servidor en marcha y con la tarjeta gráfica:
+
+    CORPUS_GPU=1 NODE_PATH=<node_modules con playwright> node tools/pruebas/<guion>.js <dirección>
+
+- Con `…/index.html`: `vision`, `encefalo`, `pares`, `calloso`, `vias`, `willis`, `medula` (segundo argumento opcional: salida .json) y `explorar` (galería «Escenas», con las tarjetas de «Disecar»).
+- Con la raíz o con `…/index.html`: `sinapsis`, `contraccion`, `corazon`, `audicion`, `broncoscopia`, `digestion`, `nefrona`, `neurona`, `osteona`.
+- No existe ningún guion «uso».
+
+### Diseño «Sala» (`src/70v-diseno-sala.js`)
+
+La app arranca en la portada: el modelo gira solo y el primer toque la cierra (y con ella la escena abierta). Toda prueba que abra
+la app debe llamar a `entrar(p)` de `comun_inicio.js` después de cargar. «Escenas» está en `#daBar [data-ir="esc"]` (arriba en el
+ordenador, abajo en el teléfono; ya no hay `#xplBtn` visible ni `#mnav`). Quien mida píxeles del 3D tiene que ocultar antes la barra,
+las capas, los rótulos HTML y el degradado del fondo de `#stage` (ver `calloso.js`, apartado (e)).
+
+### Fallos conocidos de la app (los guiones los marcan con ✘ a propósito)
+
+Estado a 2026-12-25 (rama `v188-verificacion`):
+
+- `pares.js` (e), teléfono 390×772: el panel empieza al 42 % de la altura (el guion pide ≥ 45 %) y al 3D le queda menos de media pantalla
+  (`src/03b-estilos-diseno-sala.html`, `max-height:50%` y `bottom:62px` de los paneles en el teléfono).
+- `neurona.js` (g), teléfono: la escena abierta desde el recorrido tapa la tarjeta del recorrido y su «Siguiente»
+  (`src/03b-estilos-diseno-sala.html`, `top/bottom … !important; z-index:45` de `#neuFrame` y las demás, que anulan el ajuste de `neuronaShow`).
+- `calloso.js` (a) ha fallado alguna vez de forma intermitente (cruces del plano medio q1–q5: 20/26, 71/120…) y pasa al repetir.
+
 ## Posturas en la GPU (rendimiento del movimiento)
 
 Mientras un movimiento avanza, la app no deforma en la CPU: interpola en el sombreador entre posturas clave (`src/25-posturas-gpu.js`,

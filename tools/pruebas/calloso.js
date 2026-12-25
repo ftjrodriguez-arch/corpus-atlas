@@ -6,10 +6,10 @@
 //  (e) lados: el esquema 2D, el 3D desde arriba y el recuadro de déficit ponen el lado izquierdo del paciente a la izquierda; se comprueba en los píxeles del esquema y de la captura del 3D;
 //  (f) rótulos: cada uno sobre un vértice visible de su pieza y sin pisarse, en todos los modos y vistas; (g) teléfono; (h) cierre limpio y escenas que se cierran entre sí; (i) fichas con cita en español e inglés.
 // Uso (desde la raíz): python -m http.server 8995 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/calloso.js http://localhost:8995/index.html [salida.json]
-const {chromium}=require('playwright');const fs=require('fs');
+const {chromium}=require('playwright');const {entrar}=require('./comun_inicio.js');const fs=require('fs');
 const url=(process.argv[2]||'http://localhost:8995/index.html')+'?qa';
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const p=await b.newPage({viewport:{width:1360,height:860},locale:'es-ES'});const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});
+ await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p);
  await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
  const ev=s=>p.evaluate(s=>__qa.ev(s),s);const w=ms=>new Promise(r=>setTimeout(r,ms));
  const ok=[];const t=(nom,c,det)=>{ok.push([c,nom,det]);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};
@@ -64,7 +64,10 @@ const url=(process.argv[2]||'http://localhost:8995/index.html')+'?qa';
  // 3D desde arriba: la mitad izquierda del paciente a la izquierda de la imagen; el gris queda a la izquierda de la banda blanca y lo coloreado a la derecha (captura real)
  await ev("CAL.on1.q6=CAL.on1.q7=CAL.on1.q8=CAL.on1.q9=0;CAL.on1.cor=0;CAL.on1.cc=0;CAL.on1.fx=0;CAL.on1.proy=0;CAL.on1.wm=0;CAL.les='total';CAL.pulso=0;calMode('clinica');calView('sup');calScene();calRefresh();calTint(null);document.getElementById('calPanel').hidden=true");await w(2500);
  const sr=JSON.parse(await ev(`JSON.stringify((()=>{const r=stage.getBoundingClientRect(),pr=x=>{const v=new V3(x/1000,1.65,-.02).project(camera);return r.left+(v.x+1)/2*r.width;};return {izq:pr(30),der:pr(-30),mid:pr(0)-r.left,l:r.left,w:r.width,t:r.top,h:r.height};})())`));
- const buf=await p.screenshot({clip:{x:sr.l,y:sr.t,width:sr.w,height:sr.h}});if(process.argv[4])fs.writeFileSync(process.argv[4],buf);
+ /* diseño «Sala»: la barra, las capas y las acciones flotan sobre el 3D y sus letras grises se contarían como «gris»; se ocultan solo para esta captura, igual que los rótulos HTML; el degradado claro del fondo (CSS, no es el 3D) se pone en negro */
+ const sinMenus=await p.addStyleTag({content:'#daBar,#daCab,#daCapas,#daTira,#daChip,#stage>:not(canvas){visibility:hidden!important}'});await w(400);
+ await p.evaluate(()=>document.getElementById('stage').style.setProperty('background','#000','important'));await w(300);
+ const buf=await p.screenshot({clip:{x:sr.l,y:sr.t,width:sr.w,height:sr.h}});await sinMenus.evaluate(e=>e.remove());await p.evaluate(()=>document.getElementById('stage').style.removeProperty('background'));if(process.argv[4])fs.writeFileSync(process.argv[4],buf);
  const PX=await p.evaluate(async ([b64,mid])=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;const r={g:[0,0,0],c:[0,0,0]};for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4,R=d[i],G=d[i+1],B=d[i+2],mx=Math.max(R,G,B),mn=Math.min(R,G,B);let k=null;if(mx>70&&mx-mn<28&&B>=R-6)k='g';else if(mx>110&&mx-mn>90)k='c';if(k&&Math.abs(x-mid)>6){r[k][0]+=x;r[k][1]++;r[k][2]+=(k==='g'?(x<mid?1:0):(x>mid?1:0));}}return {mid,gris:r.g[1]?r.g[0]/r.g[1]:null,ng:r.g[1],fg:r.g[2]/Math.max(1,r.g[1]),col:r.c[1]?r.c[0]/r.c[1]:null,nc:r.c[1],fc:r.c[2]/Math.max(1,r.c[1])};},[buf.toString('base64'),sr.mid]);
  await ev("document.getElementById('calPanel').hidden=false");
  t(`(e) 3D desde arriba (captura): el hemisferio izquierdo del paciente queda a la izquierda de la imagen (x=+30 mm → ${Math.round(sr.izq)} px, x=−30 → ${Math.round(sr.der)} px)`,sr.izq<sr.der,'');
@@ -108,7 +111,7 @@ const url=(process.argv[2]||'http://localhost:8995/index.html')+'?qa';
  await ev("visClose()");await w(800);
  // ---- (g) teléfono ----
  {const pt=await b.newPage({viewport:{width:390,height:772},locale:'es-ES',isMobile:true,hasTouch:true});pt.on('pageerror',e=>errs.push('tel: '+e.message));
-  await pt.goto(url);await pt.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await pt.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
+  await pt.goto(url);await pt.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(pt);await pt.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
   const e2=s=>pt.evaluate(s=>__qa.ev(s),s);await e2("setLang('es')");await w(500);await e2("calOpen()");await pt.waitForFunction(()=>__qa.ev('CAL.on&&!!document.getElementById("calPanel")&&CAL.p&&CAL.mode'),null,{timeout:120000});await w(3000);
   for(const [modo,js] of [['calloso sagital',"1"],['calloso coronal',"calView('fro');calCutMove(-5)"],['calloso desde arriba',"calView('sup')"],['comisuras sagital',"calMode('comisuras');calView('sag')"],['clínica callosotomía',"calMode('clinica')"],['clínica comisurotomía',"CAL.les='comi';calScene();calRefresh()"],['clínica fórnix',"CAL.les='fornix';calScene();calRefresh()"]]){
    await e2(js);await w(3200);

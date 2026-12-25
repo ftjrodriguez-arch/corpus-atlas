@@ -7,12 +7,12 @@
 //  (e) rótulos «núcleo», «origen aparente», «orificio» y «territorio» dentro de la zona libre y sin solaparse (escritorio y teléfono); en el teléfono, el 3D ocupa la mitad de arriba y el dibujo 2D mide ≥ 300×150 px;
 //  (f) abrir y cerrar restaura capas, aislamiento, ocultos y sistemas de las piezas (hombre y mujer); sin errores de página.
 // Uso (desde la raíz): python -m http.server 8976 &  NODE_PATH=<node_modules con playwright> node tools/pruebas/pares.js http://localhost:8976/index.html
-const {chromium}=require('playwright');
+const {chromium}=require('playwright');const {entrar}=require('./comun_inicio.js');
 const url=(process.argv[2]||'http://localhost:8976/index.html')+'?qa';
 const w=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch({args:['--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu']});const ok=[];const t=(nom,c,det)=>{ok.push([c,nom,det]);console.log((c?'✔ ':'✘ ')+nom+(det?'  '+det:''));};
  async function abre(vp,genero){const p=await b.newPage({viewport:vp,locale:'es-ES'});const errs=[],r404=[];p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>=400&&!/importado\.txt/.test(r.url()))r404.push(r.status()+' '+r.url());});
-  await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});
+  await p.goto(url);await p.waitForFunction(()=>window.__qa&&__qa.ready&&__corpus.meshes.length>500,null,{timeout:180000});await entrar(p);
   await p.evaluate(()=>{const x=document.querySelector('#welcome');if(x)x.hidden=true;document.body.classList.remove('wopen');});
   const ev=s=>p.evaluate(s=>__qa.ev(s),s);await w(5000);
   if(genero==='f'){await ev("setSex&&setSex('f')").catch(()=>{});await w(4000);}
