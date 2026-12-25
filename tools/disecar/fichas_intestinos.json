@@ -16,8 +16,8 @@
     "en": "Receives the acid contents of the stomach."
    },
    "rel": {
-    "es": "Es el único tramo del duodeno que no es retroperitoneal.",
-    "en": "The only part of the duodenum that is not retroperitoneal."
+    "es": "Su comienzo es la única parte del duodeno que no es retroperitoneal: lo une al hígado el ligamento hepatoduodenal.",
+    "en": "Its beginning is the only part of the duodenum that is not retroperitoneal: the hepatoduodenal ligament joins it to the liver."
    },
    "clinica": {
     "es": "La mayoría de las úlceras duodenales aparecen aquí.",
@@ -390,7 +390,7 @@
     "en": "Joins the transverse and the descending colon."
    },
    "rel": {
-    "es": "Está bajo el bazo y lo sujeta el ligamento frenocólico.",
+    "es": "Está bajo el bazo y lo sujeta el ligamento frenicocólico.",
     "en": "It lies below the spleen, held by the phrenicocolic ligament."
    },
    "clinica": {
@@ -633,8 +633,8 @@
     "en": "Carries the vessels, nerves and lymph of the loops and lets them move."
    },
    "rel": {
-    "es": "Su raíz es corta: baja en diagonal desde el ángulo duodenoyeyunal hasta la unión ileocecal.",
-    "en": "Its root is short: it runs obliquely from the duodenojejunal flexure to the ileocaecal junction."
+    "es": "Su raíz baja en diagonal desde el ángulo duodenoyeyunal hasta la unión ileocecal; esa línea de fijación larga evita que el intestino gire.",
+    "en": "Its root runs obliquely from the duodenojejunal flexure to the ileocaecal junction; this long line of attachment keeps the bowel from twisting."
    },
    "clinica": {
     "es": "Si la raíz queda corta por malrotación, el intestino puede retorcerse.",
@@ -914,8 +914,8 @@
     "en": "Supplies from the distal third of the transverse colon to the upper rectum."
    },
    "rel": {
-    "es": "Baja por la izquierda de la aorta.",
-    "en": "It runs down to the left of the aorta."
+    "es": "Baja primero por delante de la aorta y después hacia la izquierda.",
+    "en": "It runs down in front of the aorta at first, then to the left."
    },
    "cita": {
     "es": "Gray para estudiantes, p. 350 (PDF 376); Gray para estudiantes, p. 351 (PDF 377)",
@@ -933,8 +933,8 @@
    },
    "la": "Arteria colica sinistra",
    "funcion": {
-    "es": "Riega el colon descendente y el ángulo izquierdo.",
-    "en": "Supplies the descending colon and the left flexure."
+    "es": "Riega el colon descendente, el ángulo izquierdo y la parte distal del transverso.",
+    "en": "Supplies the descending colon, the left flexure and the distal transverse colon."
    },
    "rel": {
     "es": "Se divide en rama ascendente y descendente.",
@@ -1768,8 +1768,8 @@
     "en": "They finish digestion and absorb nutrients."
    },
    "rel": {
-    "es": "Se unen entre sí con uniones estrechas: casi todo pasa a través de ellas, no entre ellas.",
-    "en": "Tight junctions join them, so almost everything goes through them, not between them."
+    "es": "Las uniones estrechas cierran el espacio entre ellas: casi todo lo que se absorbe pasa por dentro de las células.",
+    "en": "Tight junctions seal the gaps between them, so almost everything absorbed passes through the cells."
    },
    "clinica": {
     "es": "En la enfermedad celíaca el gluten desencadena una reacción inmunitaria que daña este epitelio.",
@@ -1801,7 +1801,8 @@
    "cita": {
     "es": "OpenStax, Anatomy and Physiology 2e, 23.5",
     "en": "OpenStax, Anatomy and Physiology 2e, 23.5"
-   }
+   },
+   "rev": 1
   },
   {
    "id": "v_cal",
@@ -2230,13 +2231,14 @@
     "en": "They do not form villi."
    },
    "clinica": {
-    "es": "El butirato cubre al menos el 70 % de su energía.",
-    "en": "Butyrate covers at least 70 % of their energy."
+    "es": "El butirato cubre alrededor del 70 % de su energía.",
+    "en": "Butyrate covers about 70 % of their energy."
    },
    "cita": {
     "es": "OpenStax, Anatomy and Physiology 2e, 23.5; McNabney y Henagan, Nutrients 2017;9(12) (PMC5748798)",
     "en": "OpenStax, Anatomy and Physiology 2e, 23.5; McNabney & Henagan, Nutrients 2017;9(12) (PMC5748798)"
-   }
+   },
+   "rev": 1
   },
   {
    "id": "b_cal",
