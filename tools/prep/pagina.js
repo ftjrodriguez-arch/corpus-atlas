@@ -34,7 +34,7 @@ async function ppGenerar(){
   await new Promise(r=>setTimeout(r,1500));
   grafos('B',VA,'A');
   /* campos de distancia de todos los huesos que usa la deformación */
-  const HU=new Set(['Femur','Radius','Ulna','Talus','Calcaneus','Tibia','Fibula','Patella','Humerus','Scapula','Clavicle',...MUS_BONES]);
+  const HU=new Set(['Femur','Radius','Ulna','Talus','Calcaneus','Navicular bone','Tibia','Fibula','Patella','Humerus','Scapula','Clavicle',...MUS_BONES]);
   for(const r in GX_REG)for(const b of GX_REG[r].b)HU.add(b[0]);for(const p of PXB)for(const b of p[2])HU.add(b);for(const x of BP_T)for(const b of x[1])HU.add(b[0]);
   for(const b of HU)for(const S of ['R','L'])bsdf(b,S);
   /* pesos: todas las piezas y todas las articulaciones, en el orden de gxIdleGen (el tobillo antes que subt y mdt) */

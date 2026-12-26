@@ -3069,6 +3069,8 @@
       "Tendon sheath of flexor digitorum longus",
       "Tendon sheath of flexor hallucis longus",
       "Tibial nerve",
+      "Medial plantar nerve",
+      "Lateral plantar nerve",
       "Posterior tibial artery"
      ],
      "color": {
@@ -3079,6 +3081,8 @@
       "Tendon sheath of flexor digitorum longus": "polea",
       "Tendon sheath of flexor hallucis longus": "fant",
       "Tibial nerve": "nervio",
+      "Medial plantar nerve": "nervio",
+      "Lateral plantar nerve": "nervio",
       "Tibia": "oro"
      },
      "pose0": {
@@ -3146,23 +3150,28 @@
       {
        "at": "Flexor hallucis longus",
        "near": "ankle",
-       "txt": [
-        "Flexor largo del dedo gordo, bajo el sustentáculo",
-        "Flexor hallucis longus, under the sustentaculum tali"
-       ],
-       "t": [
-        4,
-        7
-       ],
        "off": [
         0,
         0.006,
         -0.02
+       ],
+       "txt": [
+        "Flexor largo del dedo gordo",
+        "Flexor hallucis longus"
+       ],
+       "t": [
+        4,
+        7
        ]
       },
       {
        "at": "Tibial nerve",
        "near": "ankle",
+       "off": [
+        0,
+        0.012,
+        0
+       ],
        "txt": [
         "Nervio tibial",
         "Tibial nerve"
@@ -3170,11 +3179,6 @@
        "t": [
         7,
         12
-       ],
-       "off": [
-        0,
-        0.012,
-        0
        ]
       }
      ],
@@ -3429,6 +3433,11 @@
       {
        "at": "Soleus muscle",
        "near": "ankle",
+       "off": [
+        0,
+        0.12,
+        -0.06
+       ],
        "txt": [
         "Tríceps: se alarga sin trabajar",
         "Triceps: lengthens passively"
@@ -3436,11 +3445,6 @@
        "t": [
         5.6,
         10
-       ],
-       "off": [
-        0,
-        0.12,
-        -0.06
        ]
       },
       {
@@ -3539,9 +3543,9 @@
        "at": "Tibialis anterior muscle",
        "near": "ankle",
        "off": [
-        0.01,
-        0.08,
-        0.04
+        0,
+        0.09,
+        0.06
        ],
        "txt": [
         "Tibial anterior",
@@ -3553,12 +3557,12 @@
        ]
       },
       {
-       "at": "Extensor digitorum longus",
+       "at": "Tendon of extensor digitorum longus",
        "near": "ankle",
        "off": [
         -0.02,
-        0.1,
-        0.03
+        -0.01,
+        0.1
        ],
        "txt": [
         "Extensor largo de los dedos",
@@ -3588,7 +3592,12 @@
       },
       {
        "at": "Superior extensor retinaculum of ankle",
-       "near": "@cam",
+       "near": "ankle",
+       "off": [
+        -0.004,
+        0.07,
+        0.06
+       ],
        "txt": [
         "Retináculo extensor superior",
         "Superior extensor retinaculum"
@@ -3601,6 +3610,11 @@
       {
        "at": "Inferior extensor retinaculum of ankle",
        "near": "ankle",
+       "off": [
+        -0.012,
+        0.045,
+        0.06
+       ],
        "txt": [
         "Retináculo extensor inferior",
         "Inferior extensor retinaculum"
@@ -3608,11 +3622,6 @@
        "t": [
         3.6,
         9
-       ],
-       "off": [
-        0,
-        0.02,
-        0.06
        ]
       }
      ],

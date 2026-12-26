@@ -11,7 +11,7 @@ if(!URL){console.log('Uso: node tools/prep/comprobar.js URL [m,f]');process.exit
 const PAG=`(async()=>{ppOpen();for(let i=0;i<200&&PP.wait;i++)await new Promise(r=>setTimeout(r,100));await skinFetch();if(!PP.ok)return JSON.stringify({error:'sin preparación guardada (¿huella distinta?)'});
   const ord=['trunk','lumb','thor'];for(const j of ['hip','knee','ankle','subt','mdt','shoulder','elbow','fore','mtp1','mtp2','mtp3','mtp4','mtp5'])for(const S of ['R','L']){const k=j+'_'+S;if(JOINTS[k]||/^(subt|mdt)_/.test(k))ord.push(k);}
   for(const k of Object.keys(JOINTS))if(!ord.includes(k))ord.push(k);
-  const HU=['Femur','Radius','Ulna','Talus','Calcaneus','Tibia','Fibula','Patella','Humerus','Scapula','Clavicle'];
+  const HU=['Femur','Radius','Ulna','Talus','Calcaneus','Navicular bone','Tibia','Fibula','Patella','Humerus','Scapula','Clavicle'];
   const bytes=a=>a==null?'null':ArrayBuffer.isView(a)?Array.from(new Uint8Array(a.buffer,a.byteOffset,a.byteLength)).join(','):JSON.stringify(a);
   const foto=()=>{boneReset();PP.kk=PP.vk=PP.v=null;const F={};for(const b of HU)for(const S of ['R','L']){const f=bsdf(b,S);F['campo '+b+S]=f?bytes(f.D)+'|'+[f.x0,f.y0,f.z0,f.h,f.NX,f.NY,f.NZ].join():'null';}
     const P=gxParts();for(const t in P){const S=t.slice(-1);for(const [m,T] of P[t]){const G=gxGroup(T,S);if(!G)continue;const bd=gxBind(m,G,T,S);

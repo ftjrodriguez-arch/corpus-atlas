@@ -1,31 +1,36 @@
-"""D22 tobillo (2026-12-25): retináculo extensor inferior con sus tres inserciones y flexor largo de los dedos (tendón y vaina) por el borde
-del sustentáculo. Reproducible, parte siempre de --rev:
+"""D22 tobillo (2026-12-25; 2.ª vuelta 2026-12-26): retináculos del tobillo, flexor largo de los dedos y paquete del túnel del tarso.
+Reproducible, parte siempre de --rev (hace falta un Python con numpy y scipy):
 
-    python tools/mallas/d22_tobillo.py [--rev 41a7896] [--trabajo CARPETA] [--solo-medir]
+    python tools/mallas/d22_tobillo.py [--rev 41a7896] [--solo-medir]
 
-1. Retináculo extensor inferior (n1927, n1942). Antes la rama del maléolo acababa sobre los tendones y la del pie en el aire. Ahora:
+1. Retináculo extensor inferior (n1927, n1942), en Y, por fuera de todos los tendones extensores y de sus vainas:
    - base: parte lateral de la cara superior del calcáneo (Gray, Anatomía para estudiantes, p. 647, PDF 673; Latarjet I, p. 876: parte
      lateral del seno del tarso);
    - rama superior: borde anterior del maléolo medial (Gray p. 647; Latarjet p. 876: también el borde anterior distal de la tibia);
-   - rama inferior: cara medial del navicular, cuneiforme medial y borde medial de la aponeurosis plantar (Latarjet p. 876; Gray p. 647).
-   Las dos ramas se tensan en Blender (d22_tobillo_blender.py) sobre huesos, tendones y abductor del dedo gordo. Grosor (1 mm) y anchuras
-   (14 y 12 mm): los de B3.5b, sin fuente, POR REVISAR.
-2. Flexor largo de los dedos y su vaina (n1876, n1880, n2052, n2055). El tendón bajaba en vertical 10 mm por detrás del maléolo y doblaba por
+   - rama inferior: por delante del tibial anterior y la cara medial del navicular y el cuneiforme medial, hasta el borde medial de la aponeurosis
+     plantar (Latarjet p. 876; Gray p. 647).
+2. Retináculo flexor (n1931, n1946): conserva sus inserciones y su contorno (maléolo medial y borde inferomedial del calcáneo, Gray p. 646) y pasa
+   por encima de las vainas, los vasos y el nervio; antes los cortaba.
+   Las dos bandas se tensan con d22_bandas.py. Grosor (1 y 0,8 mm) y anchuras: sin fuente, POR REVISAR. Los dos lados del modelo son simétricos (comprobado, 0 mm de
+   mediana), así que se hace una vez, con las mallas normales y las de alta resolución del lado derecho como obstáculos, y se refleja.
+3. Flexor largo de los dedos y su vaina (n1876, n1880, n2052, n2055). El tendón bajaba en vertical 10 mm por detrás del maléolo y doblaba por
    debajo del flexor largo del dedo gordo; su vaina «se adhiere al borde saliente del sustentaculum tali» (Latarjet I, p. 878; Gray p. 646:
    surco posterior del maléolo medial, junto al tibial posterior). Se lleva su eje a ese borde conservando cada sección, y vuelve al
    recorrido de antes en la planta (z > 32 mm). Los puntos del eje nuevo son del modelo (medidos en cortes), POR REVISAR.
-3. No lo escribe este guion: data/rig.json → «tarso», el peso del tobillo de lo que dobla tras el maléolo medial (tarTen, src/20). Valores elegidos
-   por rejilla sobre el modelo, buscando la menor hondura en tibia, astrágalo y calcáneo y el menor estiramiento a -20, 20 y 50°. POR REVISAR.
-Los vértices de las piezas de (2) conservan número y orden (seam.json y tendones.json siguen valiendo). Las demás piezas conservan sus bytes.
+4. Nervio tibial, arteria y venas tibiales posteriores: entre la vaina del flexor largo de los dedos y la del flexor largo del dedo gordo, en
+   el orden vasos, nervio (Gray p. 646). El nervio y la vena iban por dentro de la vaina del primero y la arteria, pegada a la tibia. Los puntos (PAS)
+   son del modelo, POR REVISAR.
+5. No lo escribe este guion: data/rig.json → «tarso» y «dorso», los pesos del tobillo de lo que pasa por detrás y por delante (src/20).
 Después: tools/prep/generar.js, y tamaños de BG_FILES."""
 import argparse, base64, json, os, struct, subprocess, sys
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(AQUI, '..', '..')); sys.path.insert(0, AQUI)
 from draco_puente import Draco, U8, U16
+from d22_bandas import Nivel, cinta, y_banda, tensa, grosor, nrm, suave
 ap = argparse.ArgumentParser()
-ap.add_argument('--blender', default='X:/software/Blender 5.2/blender.exe'); ap.add_argument('--rev', default='41a7896')
-ap.add_argument('--trabajo', default='X:/tmp/corpus-v173/TOBILLO/malla'); ap.add_argument('--solo-medir', action='store_true')
-A = ap.parse_args(); W = A.trabajo; os.makedirs(W, exist_ok=True); D = Draco()
+ap.add_argument('--rev', default='41a7896')
+ap.add_argument('--solo-medir', action='store_true')
+A = ap.parse_args(); D = Draco()
 
 def leer(rel):
     b = subprocess.run(['git', '-C', REPO, 'show', f'{A.rev}:{rel}'], capture_output=True, check=True).stdout.strip()
@@ -102,30 +107,93 @@ def mover(P, infla=1.0):
     U = F1[1][k] * np.cos(g)[:, None] + F1[2][k] * np.sin(g)[:, None]; V = np.cross(F1[0][k], U)
     R[m] = C1[k] + (U * u[:, None] + V * v[:, None]) * infla + F1[0][k] * s[m][:, None]; return R
 
-PAQ = {'lr': ['m2/muscular.txt', 'm2/bolsas.txt', 'm2/oseo.txt', 'm2/nervioso_periferico.txt', 'm2/arterial.txt'], 'hr': ['hr/inferior_loc.txt', 'hr/inferior_nv.txt']}
-IDS = {'R': dict(fdl=['n1876', 'n2052'], inf='n1927', apo='n1930', tib='n154', cal='n95',
-                 obst=['n154', 'n155', 'n94', 'n95', 'n96', 'n97', 'n98', 'n99', 'n100', 'n101', 'n103', 'n1856', 'n1858', 'n1852', 'n1853', 'n1857', 'n1878', 'n1894', 'n3241', 'n2048', 'n2049']),
-       'L': dict(fdl=['n1880', 'n2055'], inf='n1942', apo='n1945', tib='n269', cal='n211',
-                 obst=['n269', 'n270', 'n210', 'n211', 'n212', 'n213', 'n214', 'n215', 'n216', 'n218', 'n1859', 'n1861', 'n1854', 'n1855', 'n1860', 'n1882', 'n1904', 'n3244', 'n2050', 'n2051'])}
+# ── 4. paquete del túnel: por alturas (y, mm), centro (x, z) de antes (medido en la malla de alta resolución) y el nuevo
+PY = [60, 45, 32, 24, 16, 8, 0, -6, -12]
+PAS = {'nervio': ([[6.2, -17.3], [8.7, -17.4], [14.7, -18.1], [18.5, -18.4], [21.1, -18.1], [21.8, -17.6], [21.3, -16.2], [21, -14.7], [21, -14.7]],
+                  [[6.2, -17.3], [8.7, -17.6], [10.4, -20.3], [12.3, -22.5], [14.6, -23.3], [17, -23], [19.6, -21], [21.3, -19.5], [21.3, -19.5]]),
+       'arteria': ([[13, -18.8], [12.7, -17.1], [11.9, -14.4], [11.9, -12.6], [12.2, -10.9], [14.1, -10.9], [18.4, -13.1], [22.2, -15.7], [25, -16.6]],
+                   [[13, -18.8], [12.6, -18], [13.2, -19], [15, -20.5], [17.2, -20.5], [18.8, -20], [20.8, -17.6], [22.7, -16.5], [25, -16.6]]),
+       'venas': ([[17.2, -20.1], [19.5, -19.8], [19.3, -18.1], [18.9, -16.7], [19.4, -15.3], [21.3, -14.8], [24.1, -16.5], [26.6, -18.4], [28.8, -19.1]],
+                 [[17.2, -20.1], [13.5, -22.3], [15.2, -23.3], [16.3, -24.6], [18.4, -24.3], [20.5, -23.2], [23, -20.8], [25.5, -19.6], [28.8, -19.1]])}
+PLANTAR = (16.0, 1.6)   # los nervios plantares salen del final nuevo del tibial y vuelven a su sitio en 16 mm, 1,6 mm más hacia medial a medio camino (por fuera de la vaina del flexor largo del dedo gordo)
+def paquete(P, k):
+    R = P.copy()
+    if k == 'plantar':
+        a, b = PAS['nervio']; d = np.array(b[-1]) - a[-1]; s = np.linalg.norm(P - P[P[:, 1].argmax()], axis=1) / PLANTAR[0]; f = 1 - suave(s); R[:, [0, 2]] += d * f[:, None]; R[:, 0] += PLANTAR[1] * np.sin(np.pi * np.clip(s, 0, 1)); return R
+    d = np.array(PAS[k][1]) - PAS[k][0]; o = np.argsort(PY)
+    for e, c in ((0, 0), (2, 1)): R[:, e] += np.interp(P[:, 1], np.array(PY)[o], d[o, c])
+    return R
+
+# ── 1 y 2. bandas (puntos de paso en mm, por fuera de los tendones; se apoyan solos; POR REVISAR)
+G, RB = .6, 12.0   # holgura entre la banda y lo que tapa, y radio de la esfera que cierra los huecos (mm)
+def apoya(N, B, fila, n):
+    """la última columna de B pasa a ser fila (su inserción) y las n anteriores la acompañan por la superficie"""
+    d = fila - B[:, -1]; m = B.shape[1]; B = B.copy()
+    for k in range(1, n): B[:, m - 1 - k] = N.pon(B[:, m - 1 - k] + d * (1 - suave(k / n)), G)
+    B[:, -1] = fila; return B
+def alisa(q, n):
+    for _ in range(n): q[1:-1] = .5 * q[1:-1] + .25 * (q[:-2] + q[2:])
+    return q
+def hueso(fila, cerca):
+    """puntos del hueso más cercanos a la fila, alisados: el hueso tiene aristas"""
+    for _ in range(4): fila = alisa(np.stack([cerca(p)[0] for p in fila]), 8)
+    return fila
+def muestra(m):
+    P, I = m; T = P[I]; rng = np.random.default_rng(1); a = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1); k = rng.choice(len(T), 40000, p=a / a.sum()); r = rng.random((40000, 2)); f = r.sum(1) > 1; r[f] = 1 - r[f]
+    Q = T[k, 0] + (T[k, 1] - T[k, 0]) * r[:, :1] + (T[k, 2] - T[k, 0]) * r[:, 1:]; from_ = __import__('scipy.spatial', fromlist=['cKDTree']).cKDTree(Q); return lambda p: (Q[from_.query(p)[1]], Q)
+def banda_inferior(M, huesos):
+    N = Nivel(M, [-45, -55, -15], [45, 55, 80], RB)
+    A1 = cinta(N, G, [[-20, -14, 5], [-27, -2, 16], [-27, 14, 28], [-19, 27, 38], [-2, 31, 41], [13, 31, 37], [23, 24, 25], [28, 16, 11]], [8, 10, 13, 14, 14, 14, 13, 12, 12], 46, 9, 6)
+    e = 0 if A1[0, 20, 1] < A1[-1, 20, 1] else -1; j0 = int(np.argmax(A1[e, :, 0] > -9)); ini = A1[e, j0:j0 + 9]
+    A2 = cinta(N, G, [ini.mean(0), [10, 15, 46], [21, 5, 45], [27, -6, 43], [28, -20, 46], [27, -30, 48], [22, -37, 48], [17, -37, 46]], [15, 12, 11, 11, 11, 11, 11, 11], 38, 9, 6)
+    if (A2[-1, 3] - A2[0, 3]) @ (ini[-1] - ini[0]) < 0: A2 = A2[::-1]
+    f = suave(np.arange(38) / 8)[None, :, None]; A2 = N.pon((A2 * f + (ini[:, None] + (A2[4] - A2[4, 0])[None]) * (1 - f)).reshape(-1, 3), G).reshape(A2.shape); A2[:, 0] = ini
+    A1 = apoya(N, A1, hueso(A1[:, -1], huesos['tib']), 8); A1 = apoya(N, A1[:, ::-1], hueso(A1[:, 0], huesos['cal']), 6)[:, ::-1]
+    q = huesos['apo'](A2[0, 0])[1]; z = np.linspace(*APO, 9); f = np.stack([(lambda c: c[c[:, 0].argmax()])(q[abs(q[:, 2] - k) < .8]) for k in z]); A2 = apoya(N, A2, alisa(f if A2[0, -11, 2] < A2[-1, -11, 2] else f[::-1], 10), 10)
+    print('D22 fin', A2[[0, 4, -1], -1].round(1).tolist(), A2[[0, 4, -1], -6].round(1).tolist())
+    return y_banda(N, G, A1, A2, j0, e, 1.0, 60)
+APO = (40, 51)   # z (mm) del tramo del borde medial de la aponeurosis en el que acaba la rama inferior, POR REVISAR
+def banda_flexora(M, V, I, huesos):
+    """la lámina de antes (82 puntos), subdividida y llevada por fuera de las vainas; los puntos que tocaban el hueso siguen en él"""
+    N = Nivel(M, [-10, -65, -60], [50, 45, 30], RB); u, inv = np.unique(V.round(3), axis=0, return_inverse=True); V, I = u, inv.ravel()[I]; I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])]
+    for _ in range(2):
+        E = np.sort(np.vstack([I[:, [0, 1]], I[:, [1, 2]], I[:, [2, 0]]]), 1); w, k = np.unique(E, axis=0, return_inverse=True); k = k.ravel() + len(V); n = len(I); a, b, c = k[:n], k[n:2 * n], k[2 * n:]
+        V = np.vstack([V, V[w].mean(1)]); I = np.vstack([np.stack(t, 1) for t in ((I[:, 0], a, c), (a, I[:, 1], b), (c, b, I[:, 2]), (a, b, c))])
+    from d22_bandas import malla_ref
+    _, bor, _ = malla_ref(I, len(V)); q = np.stack([min((huesos[h](p)[0] for h in ('tib', 'cal')), key=lambda x: np.linalg.norm(x - p)) for p in V]); d = np.linalg.norm(q - V, axis=1); fijo = bor & (d < FLEX_INS); print('D22 flexor: puntos', len(V), 'en el hueso', fijo.sum())
+    S = N.pon(V, G); S = tensa(N, G, S, I, fijo, 40); S[fijo] = q[fijo]; ins = np.linalg.norm(S[:, None] - S[fijo][None], axis=2).min(1); return grosor(N, S, I, ins, .8)
+FLEX_INS = 3.0   # mm: borde de la lámina que se considera inserción
+
+PAQ = {'lr': ['m2/muscular.txt', 'm2/bolsas.txt', 'm2/oseo.txt', 'm2/nervioso_periferico.txt', 'm2/arterial.txt', 'm2/venoso.txt'], 'hr': ['hr/inferior_loc.txt', 'hr/inferior_nv.txt']}
+IDS = {'R': dict(fdl=['n1876', 'n2052'], inf='n1927', flex='n1931', nv={'n3246': 'nervio', 'n3250': 'plantar', 'n3249': 'plantar', 'n2461': 'arteria', 'n2636': 'venas'}),
+       'L': dict(fdl=['n1880', 'n2055'], inf='n1942', flex='n1946', nv={'n3253': 'nervio', 'n3257': 'plantar', 'n3256': 'plantar', 'n2463': 'arteria', 'n2639': 'venas'})}
+HUE = ['n154', 'n155', 'n94', 'n95', 'n96', 'n97', 'n98', 'n99', 'n100', 'n101', 'n103']
+OBI = HUE + ['n1856', 'n1858', 'n1852', 'n1853', 'n1857', 'n1894', 'n3241', 'n2048', 'n2049', 'n2433', 'n2439', 'n1930']
+OBF = HUE + ['n1878', 'n1876', 'n1879', 'n2052', 'n2053', 'n2054', 'n3246', 'n3249', 'n3250', 'n2461', 'n2636']
 if __name__ == '__main__':
-    for v, rels in PAQ.items():
-        G = {r: leer(r) for r in rels}; busca = lambda n: next(((r, m) for r in rels for m in [malla(*G[r], n)] if m), (None, None)); nuevas = {r: {} for r in rels}
+    G0 = {v: {r: leer(r) for r in rels} for v, rels in PAQ.items()}; nue = {r: {} for rels in PAQ.values() for r in rels}; loc_ = {}   # nue: r → n → (P local, C, I, lado)
+    busca = lambda v, n: next(((r, m) for r in PAQ[v] for m in [malla(*G0[v][r], n)] if m), (None, None))
+    for v in PAQ:
         for S, K in IDS.items():
-            piv, esc = marco(S); loc = lambda P: (P - piv) * esc
-            for n in K['fdl']:
-                r, m = busca(n); P, C, I = m; Q = mover(loc(P), 1.0 if n == K['fdl'][0] else 1.22); print(v, S, n, 'máx. movido (mm)', np.linalg.norm(Q - loc(P), axis=1).max().round(1)); nuevas[r][n] = (Q / esc + piv, C, I)
-            dat = {}; falta = []
-            for n in K['obst'] + [K['apo'], K['inf']]:
-                r, m = busca(n)
-                if not m: falta.append(n); continue
-                dat[n + '_P'] = loc(costura(r, n, m[0]) if n == K['apo'] else m[0]); dat[n + '_I'] = m[2] if S == 'R' else m[2][:, ::-1]
-            if falta: print(v, S, 'faltan', falta)
-            ent, sal = f'{W}/{v}_{S}.npz', f'{W}/{v}_{S}_sal.npz'; np.savez(ent, **dat)
-            r = subprocess.run([A.blender, '-b', '--factory-startup', '--python', AQUI + '/d22_tobillo_blender.py', '--', ent, sal, json.dumps(K)], capture_output=True, text=True, encoding='utf8', errors='replace')
-            if 'D22_OK' not in r.stdout: sys.exit('Blender falló:\n' + r.stdout[-3000:] + r.stderr[-1500:])
-            print('\n'.join(l for l in r.stdout.splitlines() if l.startswith('D22')))
-            z = np.load(sal); P, I = z['P'], z['I']; r, (P0, Cc, _) = busca(K['inf']); q = loc(P0)
-            Cc = Cc[np.array([((q - p) ** 2).sum(1).argmin() for p in P])]; nuevas[r][K['inf']] = (P / esc + piv, Cc, I if S == 'R' else I[:, ::-1])
-        if not A.solo_medir:
+            piv, esc = marco(S)
+            for n, k in [(n, 'fdl') for n in K['fdl']] + list(K['nv'].items()):
+                r, m = busca(v, n)
+                if not m: print(v, S, 'falta', n); continue
+                P = (m[0] - piv) * esc; Q = mover(P, 1.0 if n == K['fdl'][0] else 1.22) if k == 'fdl' else paquete(P, k); print(v, S, n, 'máx. movido (mm)', np.linalg.norm(Q - P, axis=1).max().round(1)); nue[r][n] = (Q, m[1], m[2], S)
+    piv, esc = marco('R'); ob = {}
+    for n in set(OBI + OBF + ['n1931']):
+        for v in PAQ:
+            r, m = busca(v, n)
+            if m: ob.setdefault(n, []).append((nue[r][n][0] if n in nue[r] else (costura(r, n, m[0]) - piv) * esc if n == 'n1930' else (m[0] - piv) * esc, m[2]))
+    ins = {k: muestra(ob[n][0]) for k, n in (('cal', 'n95'), ('tib', 'n154'), ('apo', 'n1930'))}; lista = lambda ns: [x for n in ns for x in ob[n]]
+    B = {'inf': banda_inferior(lista(OBI), ins), 'flex': banda_flexora(lista(OBF), *ob['n1931'][0], ins)}
+    for k, (P, I) in B.items(): print('D22', k, 'vértices', len(P), 'triángulos', len(I))
+    for v in PAQ:
+        for S, K in IDS.items():
+            piv, esc = marco(S)
+            for k, (P, I) in B.items():
+                r, (P0, C0_, _) = busca(v, K[k]); q = (P0 - piv) * esc; C = C0_[np.array([((q - p) ** 2).sum(1).argmin() for p in P])]; nue[r][K[k]] = (P, C, I if S == 'R' else I[:, ::-1], S)
+    if not A.solo_medir:
+        for v, rels in PAQ.items():
             for r in rels:
-                if nuevas[r]: escribir(r, *G[r], nuevas[r])
+                if nue[r]: escribir(r, *G0[v][r], {n: (P / marco(S)[1] + marco(S)[0], C, I) for n, (P, C, I, S) in nue[r].items()})
