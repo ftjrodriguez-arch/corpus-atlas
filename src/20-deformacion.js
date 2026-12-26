@@ -155,7 +155,8 @@ function digTen(m,jn,W){const u=m.userData;if(!u.c||!DIGT.test(u.c.en))return W;
     for(let i=0;i<out.length;i++){const w=(W?W[i]:0)+d[K.get(T.rep[i])];out[i]=w<0?0:w>1?1:w;}}
   if(out!==W){u.W=u.W||{};u.W[jn]=out;}return out;}
 /* Tobillo (B3.5b–c, D22; rehecho el 2026-12-26). Lo que cruza el tobillo no lleva un peso propio de cada malla, sino el de su SITIO: un mismo
-   campo para todo lo de delante (rig.json → dorso: retináculo extensor inferior, tendones, vainas, arteria y nervio) y otro para el túnel del tarso
+   campo para lo de delante (rig.json → dorso: retináculo extensor inferior, tendones y vainas; dorsoP: arteria, venas y nervio, que van sobre el hueso
+   y doblan solo entre el borde de la tibia y el navicular: con el peso de los tendones entraban 3 mm en la flexión dorsal) y otro para el túnel del tarso
    (rig.json → tarso: tendones, vainas, vasos, nervio y retináculo flexor). Al ser la misma transformación para todos, el orden de las capas no
    cambia: con pesos distintos los tendones salían por encima del retináculo en la flexión dorsal y a 50° de flexión plantar se metían hasta 6 mm
    en la tibia o el maléolo. El giro va en cuerda (lin). subt y mdt salen de este peso (footW), que también depende solo del sitio.
@@ -166,21 +167,24 @@ function dorW(T,S,p,x,y,z){const Y=y-p.y,Z=z-p.z;if(Y>0&&Z<Y*.32)return 0;/* por
   const f=l((X-A[i-1])/(A[i]-A[i-1])),e=l((G[j-1]-h)/(G[j-1]-G[j])),a=T.w[i-1],b=T.w[i];return (a[j-1]+(b[j-1]-a[j-1])*f)*(1-e)+(a[j]+(b[j]-a[j])*f)*e;}
 function tarW(T,p,y,z){y-=p.y;z-=p.z;const a=T.alto[0]-T.alto[1]*z-y,b=y-T.bajo[0]-T.bajo[1]*z-T.talon[1]*Math.max(0,T.talon[0]-z),k=x=>x<0?0:x>1?1:x;return 1-(1-k(a/Math.max(a+b,T.min)))*(1-k((z-T.delante[0])/(T.delante[1]-T.delante[0]))*k((T.techo[1]-y)/(T.techo[1]-T.techo[0])));}
 function tobTen(m,jn,W){const J=/^(ankle|subt|mdt)_([RL])$/.exec(jn),u=m.userData,c=u.c,S=J&&J[2];if(!J||!c||!RIG||BS(u.sys)==='insercion'||c.side!==(S==='R'?'derecho':'izquierdo'))return W;if(c.en==='Superior extensor retinaculum of ankle')return u.W[jn]=null;
-  if(J[1]!=='ankle')return W;const D=RIG.dorso,T=RIG.tarso,d=D&&dorRe(D,'n').test(c.en);if(!d&&!(T&&dorRe(T,'n').test(c.en)))return W;
+  if(J[1]!=='ankle')return W;const D=[RIG.dorso,RIG.dorsoP].find(D=>D&&dorRe(D,'n').test(c.en)),T=RIG.tarso,d=!!D;if(!d&&!(T&&dorRe(T,'n').test(c.en)))return W;
   const R=u.rest||m.geometry.attributes.position.array,p=JOINTS[jn].pivot,n=R.length/3,out=new Float32Array(n);for(let i=0;i<n;i++)out[i]=d?dorW(D,S,p,R[i*3],R[i*3+1],R[i*3+2]):tarW(T,p,R[i*3+1],R[i*3+2]);
   u.lin=u.lin||{};u.lin[jn]=true;return u.W[jn]=out;}
 /* Deslizamiento de los tendones extensores: el tendón no se estira lo que se alarga su camino por delante del tobillo, corre por él. Cada punto pasa, en
    reposo, al sitio del eje de su PROPIO músculo que tras el giro queda a la longitud que tenía (y ahí toma el peso); hacia arriba el
    desplazamiento se reparte por el vientre hasta 0 en el origen. Antes corría a lo largo de la pierna y el tendón, que va oblicuo, se metía en
    la tibia y salía del retináculo. Devuelve las posiciones de partida y los pesos de cada giro */
-const DOR_PASO=0.002,DOR_N=130;
+const DOR_PASO=0.002,DOR_N=130,DOR_LIS=60,DOR_VI=[0.05,0.09];
 function dorEje(m){const u=m.userData,c=u.c,S=c.side==='derecho'?'R':'L',p=JOINTS['ankle_'+S].pivot,mus=c.en.replace(/^Tendon of /,'').toLowerCase(),P=[];let hi=-1e9;
   for(const b of meshes){const e=b.userData.c;if(!e||e.side!==c.side||BS(b.userData.sys)!=='muscular'||e.en.replace(/^Tendon of /,'').toLowerCase()!==mus)continue;const R=b.userData.rest||b.geometry.attributes.position.array;for(let i=0;i<R.length;i+=3)if(R[i+2]-p.z<0.06&&R[i+1]-p.y>-0.007){P.push(R[i],R[i+1],R[i+2]);if(R[i+1]>hi)hi=R[i+1];}}
   let lo=1e9;for(let i=1;i<P.length;i+=3)if(P[i]<lo)lo=P[i];const n=Math.ceil((hi-lo)/DOR_PASO)+1,A=new Float64Array(n*3);for(let i=0;i<P.length;i+=3){const k=(P[i+1]-lo)/DOR_PASO,a=Math.max(0,Math.round(k)-1),b=Math.min(n-1,Math.round(k)+1);for(let j=a;j<=b;j++){A[j*3]+=P[i];A[j*3+1]+=P[i+2];A[j*3+2]++;}}
   let E=[];for(let j=0;j<n;j++)if(A[j*3+2]>3)E.push([A[j*3]/A[j*3+2],lo+j*DOR_PASO,A[j*3+1]/A[j*3+2]]);for(let k=0;k<3;k++)E=E.map((e,j)=>j&&j<E.length-1?[.25*E[j-1][0]+.5*e[0]+.25*E[j+1][0],e[1],.25*E[j-1][2]+.5*e[2]+.25*E[j+1][2]]:e);
   if(E.length<5)return null;/* a paso constante de longitud */const s=[0];for(let j=1;j<E.length;j++)s.push(s[j-1]+Math.hypot(E[j][0]-E[j-1][0],E[j][1]-E[j-1][1],E[j][2]-E[j-1][2]));const F=new Float64Array(DOR_N*3),h=s[s.length-1]/(DOR_N-1);let j=1;for(let i=0;i<DOR_N;i++){while(j<s.length-1&&i*h>s[j])j++;const f=(i*h-s[j-1])/(s[j]-s[j-1]);for(let k=0;k<3;k++)F[i*3+k]=E[j-1][k]+(E[j][k]-E[j-1][k])*f;}
   /* medio ancho y medio fondo de la sección por alturas: al correr, cada sección toma el tamaño del sitio al que pasa (el vientre no cabe bajo la banda) */const q=new Float64Array(DOR_N),r=[new Float64Array(DOR_N),new Float64Array(DOR_N)],L=q.map((_,i)=>F[i*3+1]);for(let i=0;i<P.length;i+=3){let l=0,g=DOR_N-1;while(g-l>1){const k=(l+g)>>1;if(L[k]>P[i+1])g=k;else l=k;}q[l]++;r[0][l]+=Math.abs(P[i]-F[l*3]);r[1][l]+=Math.abs(P[i+2]-F[l*3+2]);}
-  const Q=r.map(r=>r.map((_,i)=>{let a=0,b=0;for(let e=Math.max(0,i-2);e<=Math.min(DOR_N-1,i+2);e++){a+=r[e];b+=q[e];}return b?a/b:0.003;}));return {F,h,r:Q,g:m.geometry};}
+  const Q=r.map(r=>r.map((_,i)=>{let a=0,b=0;for(let e=Math.max(0,i-2);e<=Math.min(DOR_N-1,i+2);e++){a+=r[e];b+=q[e];}return b?a/b:0.003;}));
+  /* en el vientre el eje y el tamaño medidos por alturas llevan el ruido de la malla: al correr, cada altura se movía distinto y el vientre se arrugaba. Ahí se alisan (unos 15 mm); cerca del tobillo se quedan como están */
+  for(const [A,e] of [[F,3],...Q.map(q=>[q,1])]){const B=A.slice(),T=A.slice();for(let k=0;k<DOR_LIS;k++){for(let i=e;i<A.length-e;i++)T[i]=.5*B[i]+.25*(B[i-e]+B[i+e]);B.set(T);}for(let i=0;i<A.length;i++){const y=L[e===3?i/3|0:i]-p.y,t=y<DOR_VI[0]?0:y>DOR_VI[1]?1:(y-DOR_VI[0])/(DOR_VI[1]-DOR_VI[0]);A[i]+=(B[i]-A[i])*t*t*(3-2*t);}}
+  return {F,h,r:Q,g:m.geometry};}
 function dorDes(m,opsM,WsM){const u=m.userData,c=u.c,D=RIG&&RIG.dorso;if(!D||!c||BS(u.sys)!=='muscular'||!dorRe(D,'des').test(c.en))return null;const S=c.side==='derecho'?'R':'L',k=opsM.findIndex(o=>o.jn==='ankle_'+S);if(k<0||!WsM[k]||Math.abs(opsM[k].ang)<1e-4)return null;
   let Z=u.dz;if(!Z||Z.g!==m.geometry){Z=dorEje(m);if(!Z)return null;u.dz=Z;}const {F,h,r:rs}=Z,N=DOR_N,o=opsM[k],p=JOINTS['ankle_'+S].pivot,ct=Math.cos(o.ang),st=Math.sin(o.ang),a=o.ax,L=new Float64Array(N),d=new Float64Array(N);let i0=-1,qx=0,qy=0,qz=0;
   for(let i=0;i<N;i++){const x=F[i*3],y=F[i*3+1],z=F[i*3+2],w=dorW(D,S,p,x,y,z),vx=x-o.p.x,vy=y-o.p.y,vz=z-o.p.z,e=a.x*vx+a.y*vy+a.z*vz,gx=x+w*(vx*ct+(a.y*vz-a.z*vy)*st+a.x*e*(1-ct)-vx),gy=y+w*(vy*ct+(a.z*vx-a.x*vz)*st+a.y*e*(1-ct)-vy),gz=z+w*(vz*ct+(a.x*vy-a.y*vx)*st+a.z*e*(1-ct)-vz);if(i)L[i]=L[i-1]+Math.hypot(gx-qx,gy-qy,gz-qz);qx=gx;qy=gy;qz=gz;if(i0<0&&w<0.995)i0=i;}

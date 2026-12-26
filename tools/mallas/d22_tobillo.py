@@ -112,7 +112,7 @@ PY = [60, 45, 32, 24, 16, 8, 0, -6, -12]
 PAS = {'nervio': ([[6.2, -17.3], [8.7, -17.4], [14.7, -18.1], [18.5, -18.4], [21.1, -18.1], [21.8, -17.6], [21.3, -16.2], [21, -14.7], [21, -14.7]],
                   [[6.2, -17.3], [8.7, -17.6], [10.4, -20.3], [12.3, -22.5], [14.6, -23.3], [17, -23], [19.6, -21], [21.3, -19.5], [21.3, -19.5]]),
        'arteria': ([[13, -18.8], [12.7, -17.1], [11.9, -14.4], [11.9, -12.6], [12.2, -10.9], [14.1, -10.9], [18.4, -13.1], [22.2, -15.7], [25, -16.6]],
-                   [[13, -18.8], [12.6, -18], [13.2, -19], [15, -20.5], [17.2, -20.5], [18.8, -20], [20.8, -17.6], [22.7, -16.5], [25, -16.6]]),
+                   [[13, -18.8], [12.6, -18], [13.2, -19], [15, -20.5], [17.2, -20.5], [18.9, -20.3], [21.1, -18.6], [22.8, -17.1], [25, -16.6]]),
        'venas': ([[17.2, -20.1], [19.5, -19.8], [19.3, -18.1], [18.9, -16.7], [19.4, -15.3], [21.3, -14.8], [24.1, -16.5], [26.6, -18.4], [28.8, -19.1]],
                  [[17.2, -20.1], [13.5, -22.3], [15.2, -23.3], [16.3, -24.6], [18.4, -24.3], [20.5, -23.2], [23, -20.8], [25.5, -19.6], [28.8, -19.1]])}
 PLANTAR = (16.0, 1.6)   # los nervios plantares salen del final nuevo del tibial y vuelven a su sitio en 16 mm, 1,6 mm más hacia medial a medio camino (por fuera de la vaina del flexor largo del dedo gordo)
@@ -125,7 +125,7 @@ def paquete(P, k):
     return R
 
 # ── 1 y 2. bandas (puntos de paso en mm, por fuera de los tendones; se apoyan solos; POR REVISAR)
-G, RB = .6, 12.0   # holgura entre la banda y lo que tapa, y radio de la esfera que cierra los huecos (mm)
+G, RB, RBI = .6, 12.0, 20.0   # holgura entre la banda y lo que tapa, y radio de la esfera que cierra los huecos (mm): RB, retináculo flexor; RBI, extensor inferior (con 12, la base se hundía en el seno del tarso por detrás del peroneo tercero y parecía partida)
 def apoya(N, B, fila, n):
     """la última columna de B pasa a ser fila (su inserción) y las n anteriores la acompañan por la superficie"""
     d = fila - B[:, -1]; m = B.shape[1]; B = B.copy()
@@ -142,8 +142,8 @@ def muestra(m):
     P, I = m; T = P[I]; rng = np.random.default_rng(1); a = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1); k = rng.choice(len(T), 40000, p=a / a.sum()); r = rng.random((40000, 2)); f = r.sum(1) > 1; r[f] = 1 - r[f]
     Q = T[k, 0] + (T[k, 1] - T[k, 0]) * r[:, :1] + (T[k, 2] - T[k, 0]) * r[:, 1:]; from_ = __import__('scipy.spatial', fromlist=['cKDTree']).cKDTree(Q); return lambda p: (Q[from_.query(p)[1]], Q)
 def banda_inferior(M, huesos):
-    N = Nivel(M, [-45, -55, -15], [45, 55, 80], RB)
-    A1 = cinta(N, G, [[-20, -14, 5], [-27, -2, 16], [-27, 14, 28], [-19, 27, 38], [-2, 31, 41], [13, 31, 37], [23, 24, 25], [28, 16, 11]], [8, 10, 13, 14, 14, 14, 13, 12, 12], 46, 9, 6)
+    N = Nivel(M, [-45, -55, -15], [45, 55, 80], RBI)
+    A1 = cinta(N, G, [[-20, -14, 5], [-27, -2, 16], [-27, 14, 28], [-19, 27, 38], [-2, 31, 41], [13, 31, 37], [23, 24, 25], [28, 16, 11]], [14, 15, 15, 14, 14, 14, 13, 12, 12], 46, 9, 6)
     e = 0 if A1[0, 20, 1] < A1[-1, 20, 1] else -1; j0 = int(np.argmax(A1[e, :, 0] > -9)); ini = A1[e, j0:j0 + 9]
     A2 = cinta(N, G, [ini.mean(0), [10, 15, 46], [21, 5, 45], [27, -6, 43], [28, -20, 46], [27, -30, 48], [22, -37, 48], [17, -37, 46]], [15, 12, 11, 11, 11, 11, 11, 11], 38, 9, 6)
     if (A2[-1, 3] - A2[0, 3]) @ (ini[-1] - ini[0]) < 0: A2 = A2[::-1]

@@ -3070,7 +3070,6 @@
       "Tendon sheath of flexor hallucis longus",
       "Tibial nerve",
       "Medial plantar nerve",
-      "Lateral plantar nerve",
       "Posterior tibial artery"
      ],
      "color": {
@@ -3082,7 +3081,6 @@
       "Tendon sheath of flexor hallucis longus": "fant",
       "Tibial nerve": "nervio",
       "Medial plantar nerve": "nervio",
-      "Lateral plantar nerve": "nervio",
       "Tibia": "oro"
      },
      "pose0": {
@@ -3106,8 +3104,8 @@
        "near": "ankle",
        "off": [
         0.03,
-        0,
-        -0.01
+        0.012,
+        -0.006
        ],
        "txt": [
         "Maléolo medial: polea",
@@ -3560,9 +3558,9 @@
        "at": "Tendon of extensor digitorum longus",
        "near": "ankle",
        "off": [
-        -0.02,
-        -0.01,
-        0.1
+        -0.021,
+        0.003,
+        0.056
        ],
        "txt": [
         "Extensor largo de los dedos",
@@ -3611,9 +3609,9 @@
        "at": "Inferior extensor retinaculum of ankle",
        "near": "ankle",
        "off": [
-        -0.012,
-        0.045,
-        0.06
+        -0.004,
+        0.036,
+        0.042
        ],
        "txt": [
         "Retináculo extensor inferior",
