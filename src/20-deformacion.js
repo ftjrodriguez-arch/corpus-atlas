@@ -212,6 +212,13 @@ function retTen(m,jn,W){const u=m.userData,c=u.c;if(!c||BS(u.sys)!=='muscular')r
   /* entre las dos bandas el tendón va tenso: interpolación lineal (cuerda) y no en arco alrededor del eje, que lo separaba del hueso */
   if(J[1]==='ankle'){u.lin=u.lin||{};u.lin[jn]=true;}
   u.W[jn]=any?out:null;return u.W[jn];}
+/* D22 (2026-12-26): túnel del tarso. Todo lo que dobla tras el maléolo medial lleva un mismo peso del tobillo según su sitio (rig.json → tarso), y va
+   tenso (cuerda). Con el peso propio de cada malla, el giro empezaba 2–3 cm por encima de la interlínea: a 50° los tendones se metían hasta
+   6 mm en el maléolo. subt y mdt salen de este peso (footW) */
+function tarTen(m,jn,W){const T=RIG&&RIG.tarso,J=T&&/^ankle_([RL])$/.exec(jn),u=m.userData,c=u.c;if(!J||!c||!new RegExp(T.n).test(c.en)||c.side!==(J[1]==='R'?'derecho':'izquierdo'))return W;
+  const R=u.rest||m.geometry.attributes.position.array,p=JOINTS[jn].pivot,n=R.length/3,out=new Float32Array(n);
+  for(let i=0;i<n;i++){const y=R[i*3+1]-p.y,z=R[i*3+2]-p.z,a=T.alto[0]-T.alto[1]*z-y,b=y-T.bajo[0]-T.bajo[1]*z,k=x=>x<0?0:x>1?1:x;out[i]=1-(1-k(a/Math.max(a+b,T.min)))*(1-k((z-T.delante[0])/(T.delante[1]-T.delante[0]))*k((T.techo[1]-y)/(T.techo[1]-T.techo[0])));}
+  u.lin=u.lin||{};u.lin[jn]=true;return u.W[jn]=out;}
 /* deslizamiento del tendón bajo el retináculo superior: el tendón no se estira lo que se separan la tibia y el pie, se desliza. Cada
    punto se mueve a lo largo de la pierna lo mismo que el centro del retináculo inferior (el ancla, con su propio peso), multiplicado
    por (1 − su peso del tobillo) y por la fracción de altura (1 hasta el ancla, 0 en lo más alto del músculo: el origen, fijo). Con el
@@ -308,7 +315,7 @@ function bfKneeW(m,jn){const u=m.userData,c=u.c,r=/^knee_([RL])$/.exec(jn);if(!c
   u.W=u.W||{};return u.W[jn]=any?W:null;}
 function weightsFor(m,jn){{const W=m.userData.W;if(W&&jn in W)return W[jn];}{const b=bfKneeW(m,jn);if(b!==undefined)return b;}/* E3 (supervisión): bfKneeW va antes de ppPesos a propósito: probado detrás, prep guardaba para el bíceps los pesos generales de la rodilla (prep_*.bin +30 kB) y picos.js empeoraba (rodilla m R 5→6 de 15 posturas); así prep guarda lo que da bfKneeW y prep/comprobar da 0 distintas */ /* W9: ya calculado (todas las ramas de abajo devuelven lo guardado) */if(VC_SUB.test(jn)){const u=m.userData;u.W=u.W||{};if(jn in u.W)return u.W[jn];return u.W[jn]=vcSubW(m,jn);}/* segmento de la cadena de la columna */if(PP.ok&&!(m.userData.W&&jn in m.userData.W))ppPesos(m,jn);/* preparación guardada */{const D=digRank(jn),P=D&&digP(m);if(P&&!(m.userData.W&&jn in m.userData.W)){const foot=jn.startsWith('mtp'),W=new Float32Array(P.of.length);let any=false;if(foot===P.foot&&m.userData.c.side===(jn.endsWith('_R')?'derecho':'izquierdo'))for(let i=0;i<W.length;i++)if(P.f[P.of[i]]===D[0]&&D[1]<=P.lv){W[i]=1;any=true;}
     m.userData.W=m.userData.W||{};return m.userData.W[jn]=any?W:null;}}
-  if(m.userData.sys==='insercion'&&!(m.userData.W&&jn in m.userData.W)){const I=insBones(m);if(I){const v=I.bone.map(b=>{const w=b&&weightsFor(b,jn);return w?w[0]:0;}),W=v.some(x=>x>0)?Float32Array.from(I.of,k=>v[k]):null;m.userData.W=m.userData.W||{};m.userData.W[jn]=W;return W;}}const u=m.userData;if(u.W&&jn in u.W)return u.W[jn];const W=retTen(m,jn,digTen(m,jn,wClean(m,jn,weightsFor0(m,jn))));
+  if(m.userData.sys==='insercion'&&!(m.userData.W&&jn in m.userData.W)){const I=insBones(m);if(I){const v=I.bone.map(b=>{const w=b&&weightsFor(b,jn);return w?w[0]:0;}),W=v.some(x=>x>0)?Float32Array.from(I.of,k=>v[k]):null;m.userData.W=m.userData.W||{};m.userData.W[jn]=W;return W;}}const u=m.userData;if(u.W&&jn in u.W)return u.W[jn];const W=tarTen(m,jn,retTen(m,jn,digTen(m,jn,wClean(m,jn,weightsFor0(m,jn)))));
   /* tendón del dorsal ancho: origen fijo en el tronco y tendón clavado al húmero (surco intertubercular); el vientre solo se alarga entre ambos */
   if(u.shS&&u.shS.pin&&/^(shoulder|acr|sc)_/.test(jn)&&u.shS.S===jn.split('_')[1]){const s=u.shS.s,n=s.length,V=W||new Float32Array(n);for(let i=0;i<n;i++){let t=(s[i]-0.8)/0.15;t=t<0?0:t>1?1:t*t*(3-2*t);if(t>V[i])V[i]=t;}u.W[jn]=V;u.lin=u.lin||{};u.lin[jn]=true;return V;}
   return W;}

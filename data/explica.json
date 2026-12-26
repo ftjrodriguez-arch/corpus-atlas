@@ -3056,7 +3056,7 @@
        -0.035,
        0.01
       ],
-      "th": 1.57,
+      "th": 2.2,
       "ph": 1.42,
       "r": 0.34
      },
@@ -3145,14 +3145,19 @@
       },
       {
        "at": "Flexor hallucis longus",
-       "near": "Calcaneus",
+       "near": "ankle",
        "txt": [
         "Flexor largo del dedo gordo, bajo el sustentáculo",
         "Flexor hallucis longus, under the sustentaculum tali"
        ],
        "t": [
-        5,
-        12
+        4,
+        7
+       ],
+       "off": [
+        0,
+        0.006,
+        -0.02
        ]
       },
       {
@@ -3165,6 +3170,11 @@
        "t": [
         7,
         12
+       ],
+       "off": [
+        0,
+        0.012,
+        0
        ]
       }
      ],
@@ -3320,7 +3330,8 @@
       "Calcaneal tendon",
       "Tibialis anterior muscle",
       "Superior extensor retinaculum of ankle",
-      "Inferior extensor retinaculum of ankle"
+      "Inferior extensor retinaculum of ankle",
+      "Plantar aponeurosis"
      ],
      "color": {
       "Medial head of gastrocnemius": "ag",
@@ -3482,7 +3493,8 @@
       "Deep fibular nerve",
       "Anterior tibial artery",
       "Superior extensor retinaculum of ankle",
-      "Inferior extensor retinaculum of ankle"
+      "Inferior extensor retinaculum of ankle",
+      "Plantar aponeurosis"
      ],
      "color": {
       "Tibialis anterior muscle": "ag",
@@ -3588,7 +3600,7 @@
       },
       {
        "at": "Inferior extensor retinaculum of ankle",
-       "near": "@cam",
+       "near": "ankle",
        "txt": [
         "Retináculo extensor inferior",
         "Inferior extensor retinaculum"
@@ -3596,6 +3608,11 @@
        "t": [
         3.6,
         9
+       ],
+       "off": [
+        0,
+        0.02,
+        0.06
        ]
       }
      ],
@@ -4029,12 +4046,12 @@
     {
      "en": "Tibialis anterior muscle",
      "o": [
-       "Dos tercios superiores de la cara lateral de la tibia y membrana interósea adyacente; también la fascia profunda (Gray).",
-       "Upper two thirds of the lateral surface of the tibia and adjacent interosseous membrane; also the deep fascia (Gray)."
+      "Dos tercios superiores de la cara lateral de la tibia y membrana interósea adyacente; también la fascia profunda (Gray).",
+      "Upper two thirds of the lateral surface of the tibia and adjacent interosseous membrane; also the deep fascia (Gray)."
      ],
      "i": [
-       "Caras medial e inferior del cuneiforme medial y parte adyacente del primer metatarsiano (Gray).",
-       "Medial and inferior surfaces of the medial cuneiform and adjacent part of the first metatarsal (Gray)."
+      "Caras medial e inferior del cuneiforme medial y parte adyacente del primer metatarsiano (Gray).",
+      "Medial and inferior surfaces of the medial cuneiform and adjacent part of the first metatarsal (Gray)."
      ],
      "n": [
       "Nervio peroneo profundo.",

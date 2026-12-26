@@ -3,7 +3,7 @@
    MV = versión de los modelos 3D (m2/, hr/, draco/): cambiarla solo cuando cambien las mallas,
         así una actualización de la app no obliga a volver a descargar ~50 MB. */
 const V='corpus-v181';
-const MV='4';
+const MV='5';
 const SHELL='corpus-shell-'+V, MODELS='corpus-models-'+MV;
 const CORE=['./','index.html','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png',
  'lib/three.min.js','lib/GLTFLoader.js','lib/RoomEnvironment.js','lib/DRACOLoader.js',
