@@ -20,7 +20,10 @@ Reproducible, parte siempre de --rev (hace falta un Python con numpy y scipy):
 4. Nervio tibial, arteria y venas tibiales posteriores: entre la vaina del flexor largo de los dedos y la del flexor largo del dedo gordo, en
    el orden vasos, nervio (Gray p. 646). El nervio y la vena iban por dentro de la vaina del primero y la arteria, pegada a la tibia. Los puntos (PAS)
    son del modelo, POR REVISAR.
-5. No lo escribe este guion: data/rig.json → «tarso» y «dorso», los pesos del tobillo de lo que pasa por detrás y por delante (src/20).
+5. Remate (2026-12-26), después de tensar las bandas para no cambiarlas: arteria tibial anterior por detrás del retináculo extensor superior
+   (Latarjet I, p. 912; Gray p. 647); extensor largo del dedo gordo y su huella hasta la cara dorsal de la base de la falange distal (Gray p. 631):
+   acababan en la proximal; arteria dorsal del pie, por fuera de los cuneiformes. El contorno de la huella nueva y los puntos del eje son del modelo, POR REVISAR.
+6. No lo escribe este guion: data/rig.json → «tarso» y «dorso», los pesos del tobillo de lo que pasa por detrás y por delante (src/20).
 Después: tools/prep/generar.js, y tamaños de BG_FILES."""
 import argparse, base64, json, os, struct, subprocess, sys
 import numpy as np
@@ -124,6 +127,25 @@ def paquete(P, k):
     for e, c in ((0, 0), (2, 1)): R[:, e] += np.interp(P[:, 1], np.array(PY)[o], d[o, c])
     return R
 
+# ── 5. remate: lo que se mueve la pieza (mm) según su altura (y); medido en cortes de las dos mallas
+RS_ATA = ([44, 52, 58, 64, 70, 76, 82, 90, 100, 112], [0, -.3, -1.5, -2.8, -4.3, -4.7, -4.4, -3.1, -1.3, 0])   # la banda superior va de y 46 a 72: 0,5 mm entre su cara profunda y la arteria
+ELD0 = [[108, 7.1, -23.9], [114, 6.9, -27.2], [120, 6.5, -30.6], [126, 5.6, -33.9], [132, 3.7, -36.5], [138, 2.5, -39.6], [141, 2.1, -41.1]]   # extensor largo del dedo gordo, eje (z, x, y) de antes
+ELD1 = [[108, 7.1, -23.9], [114, 6.9, -27.2], [120, 6.5, -30.6], [126, 5.7, -33.3], [132, 4.4, -35.8], [138, 3.4, -38.7], [144, 2.2, -40.5], [148, 1.5, -41.5], [152, .8, -42.3], [155, .3, -43.6], [157, 0, -44.7]]   # y el nuevo
+DOR = ([46, 51, 57, 62, 69, 75, 82, 90], [0, .7, 1.5, 2.1, 2.35, 1.6, .6, 0])   # arteria dorsal del pie: mm hacia fuera del dorso, según z; entraba 2 mm en el cuneiforme medial en reposo. Más atrás no se toca: a -20 grados apretaría el extensor largo del dedo gordo
+def remate(P, k, falange=None):
+    R = P.copy()
+    if k == 'dorsal': R += np.interp(P[:, 2], *DOR)[:, None] * [0, .88, .47]
+    if k == 'ata': R[:, 2] += np.interp(P[:, 1], *RS_ATA)
+    if k == 'eldg':
+        a, b = np.array(ELD0), np.array(ELD1); m = P[:, 2] > 110; z = P[m, 2]; z1 = z + 15.6 * ((z - 110) / 30.9) ** 2; R[m, 2] = z1   # el alargamiento crece hacia la punta
+        for e, c in ((0, 1), (1, 2)): R[m, e] += np.interp(z1, b[:, 0], b[:, c]) - np.interp(z, a[:, 0], a[:, c])
+    if k == 'huella':   # la huella se lleva a la falange distal: mismo contorno, 6 mm de largo, apoyada desde arriba
+        R[:, 0] = (P[:, 0] - 4.3) * .9; R[:, 2] = 153.8 + (P[:, 2] - P[:, 2].min()) / np.ptp(P[:, 2]) * 6
+        T = falange[0][falange[1]]; u, v = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; q = u[:, 2] * v[:, 0] - u[:, 0] * v[:, 2]
+        for r in R:
+            w = r - T[:, 0]; a = (w[:, 2] * v[:, 0] - w[:, 0] * v[:, 2]) / q; b = (u[:, 2] * w[:, 0] - u[:, 0] * w[:, 2]) / q; i = (a >= 0) & (b >= 0) & (a + b <= 1); r[1] = (T[i, 0, 1] + a[i] * u[i, 1] + b[i] * v[i, 1]).max() + .12
+    return R
+
 # ── 1 y 2. bandas (puntos de paso en mm, por fuera de los tendones; se apoyan solos; POR REVISAR)
 G, RB, RBI = .6, 12.0, 20.0   # holgura entre la banda y lo que tapa, y radio de la esfera que cierra los huecos (mm): RB, retináculo flexor; RBI, extensor inferior (con 12, la base se hundía en el seno del tarso por detrás del peroneo tercero y parecía partida)
 def apoya(N, B, fila, n):
@@ -164,7 +186,8 @@ def banda_flexora(M, V, I, huesos):
     S = N.pon(V, G); S = tensa(N, G, S, I, fijo, 40); S[fijo] = q[fijo]; ins = np.linalg.norm(S[:, None] - S[fijo][None], axis=2).min(1); return grosor(N, S, I, ins, .8)
 FLEX_INS = 3.0   # mm: borde de la lámina que se considera inserción
 
-PAQ = {'lr': ['m2/muscular.txt', 'm2/bolsas.txt', 'm2/oseo.txt', 'm2/nervioso_periferico.txt', 'm2/arterial.txt', 'm2/venoso.txt'], 'hr': ['hr/inferior_loc.txt', 'hr/inferior_nv.txt']}
+REM = {'R': {'n2439': 'ata', 'n2433': 'dorsal', 'n1858': 'eldg', 'n583': 'huella'}, 'L': {'n2440': 'ata', 'n2436': 'dorsal', 'n1861': 'eldg', 'n895': 'huella'}}; FDI = {'R': 'n107', 'L': 'n223'}
+PAQ = {'lr': ['m2/muscular.txt', 'm2/bolsas.txt', 'm2/oseo.txt', 'm2/insercion.txt', 'm2/nervioso_periferico.txt', 'm2/arterial.txt', 'm2/venoso.txt'], 'hr': ['hr/inferior_loc.txt', 'hr/inferior_nv.txt']}
 IDS = {'R': dict(fdl=['n1876', 'n2052'], inf='n1927', flex='n1931', nv={'n3246': 'nervio', 'n3250': 'plantar', 'n3249': 'plantar', 'n2461': 'arteria', 'n2636': 'venas'}),
        'L': dict(fdl=['n1880', 'n2055'], inf='n1942', flex='n1946', nv={'n3253': 'nervio', 'n3257': 'plantar', 'n3256': 'plantar', 'n2463': 'arteria', 'n2639': 'venas'})}
 HUE = ['n154', 'n155', 'n94', 'n95', 'n96', 'n97', 'n98', 'n99', 'n100', 'n101', 'n103']
@@ -193,6 +216,8 @@ if __name__ == '__main__':
             piv, esc = marco(S)
             for k, (P, I) in B.items():
                 r, (P0, C0_, _) = busca(v, K[k]); q = (P0 - piv) * esc; C = C0_[np.array([((q - p) ** 2).sum(1).argmin() for p in P])]; nue[r][K[k]] = (P, C, I if S == 'R' else I[:, ::-1], S)
+            for n, k in REM[S].items():
+                r, m = busca(v, n); P = (m[0] - piv) * esc; fa = busca(v, FDI[S])[1]; Q = remate(P, k, ((fa[0] - piv) * esc, fa[2])); print(v, S, n, k, 'máx. movido (mm)', np.linalg.norm(Q - P, axis=1).max().round(1)); nue[r][n] = (Q, m[1], m[2], S)
     if not A.solo_medir:
         for v, rels in PAQ.items():
             for r in rels:
